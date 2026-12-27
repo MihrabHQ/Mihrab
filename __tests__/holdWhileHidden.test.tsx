@@ -5,7 +5,7 @@
  */
 import React, { act } from 'react';
 import { Text, View } from 'react-native';
-import { create } from 'react-test-renderer';
+import { create } from '../jest/tree';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 let mockFocused = true;

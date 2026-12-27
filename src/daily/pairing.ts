@@ -12,7 +12,7 @@
 export const BACKGROUND_CATEGORIES = ['night', 'dawn', 'sea', 'green', 'mountains', 'fields', 'space', 'textures'] as const;
 export type BackgroundCategory = (typeof BACKGROUND_CATEGORIES)[number];
 
-/** The ayah-of-the-day areas (scripts/quran/daily-list.js `AREAS`). */
+/** The ayah-of-the-day areas (scripts/quran/daily-list.ts `AREAS`). */
 export const AYAH_AREAS = ['mercy', 'gratitude', 'patience', 'trust', 'character', 'justice', 'signs', 'remembrance', 'knowledge', 'hope'] as const;
 export type AyahArea = (typeof AYAH_AREAS)[number];
 
@@ -36,7 +36,7 @@ export const AREA_CATEGORIES: Readonly<Record<AyahArea, readonly BackgroundCateg
 
 /**
  * The hadith of the day's areas: HadeethEnc topic ids, one level below the
- * root of its tree (`scripts/hadith/daily-list.js` names each pick's), with
+ * root of its tree (`scripts/hadith/daily-list.ts` names each pick's), with
  * the background categories that suit them (plan §6, decided 2026-12-15).
  */
 export const HADITH_AREA_CATEGORIES: Readonly<Record<string, readonly BackgroundCategory[]>> = {

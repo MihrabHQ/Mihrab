@@ -45,7 +45,7 @@ export function TransliterationSwitch({
 } = {}) {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — resolveRiwayah() (pageCache); riwayahLabel() (i18n.t  [src/i18n/index.ts)
-  // (tools/compiler-impure.js; babel.reactCompiler.js has why that matters).
+  // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
   'use no memo';
   const { t } = useTranslation();
   const { palette } = useAppPalette();
@@ -53,7 +53,7 @@ export function TransliterationSwitch({
   const on = prefs.transliteration === true;
   const riwayah = resolveRiwayah(prefs.riwayah);
   const fits = transliterationFits(riwayah);
-  const { settings } = usePrayerSettings();
+  const { settings } = usePrayerSettings('language');
   // The spelling in use: the reader's choice, or their language's own.
   const edition = resolveTransliteration(prefs.transliterationStyle, settings.language);
   const dl = useQuranDownloadRun();

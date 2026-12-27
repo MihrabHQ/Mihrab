@@ -1,6 +1,6 @@
 /**
  * THE LIVE ACTIVITY, ONE PAYLOAD FOR BOTH PLATFORMS — the contract's
- * `LiveActivity` (scripts/contract/widget-contract.js; docs/rewrite-plan.md,
+ * `LiveActivity` (scripts/contract/widget-contract.ts; docs/rewrite-plan.md,
  * step 1.5).
  *
  * There were two: `PrayerLiveActivityContent` built in syncLiveActivity.ts
@@ -108,7 +108,7 @@ export type EpochOf = (dateKey: string, minutes: number) => number;
 
 /** In the device's zone — `WallClock.date` natively. */
 export const deviceEpochOf: EpochOf = (dateKey, minutes) => {
-  const [y, m, d] = dateKey.split('-').map(Number);
+  const [y = NaN, m = NaN, d] = dateKey.split('-').map(Number);
   return new Date(y, m - 1, d, 0, minutes, 0, 0).getTime();
 };
 

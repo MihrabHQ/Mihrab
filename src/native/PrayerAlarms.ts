@@ -8,6 +8,7 @@
  * the module, so callers can simply call.
  */
 import { Platform } from 'react-native';
+import NativeFullScreenAlarm from './specs/NativeFullScreenAlarm';
 import NativePrayerAlarms from './specs/NativePrayerAlarms';
 import { nativeModule } from './nativeModule';
 
@@ -45,15 +46,23 @@ type PrayerAlarmsNative = {
   requestAccess(): Promise<AlarmAccess>;
   schedule(alarms: PrayerAlarm[]): Promise<number>;
   clear(): Promise<void>;
-};
+} & AlertPlanNative;
+/** Absent on a binary older than the one that added it. */
+type AlertPlanNative = { saveAlertPlan?(json: string): Promise<void> };
 
 const native: PrayerAlarmsNative | undefined =
   Platform.OS === 'ios'
     ? (nativeModule(NativePrayerAlarms, 'PrayerAlarms') as PrayerAlarmsNative | undefined)
     : undefined;
 
-/** Whether this build could offer prayer alarms at all (iOS only). */
-export const prayerAlarmsModulePresent = native != null;
+/** Who keeps the alerts made ahead: on Android the module beside the alarm screen's. */
+const planKeeper: AlertPlanNative | undefined =
+  Platform.OS === 'android'
+    ? (nativeModule(NativeFullScreenAlarm, 'FullScreenAlarm') as AlertPlanNative | undefined)
+    : native;
+
+/** Whether alerts can be left with the native side to be registered later. */
+export const keepsAlertPlan = (): boolean => typeof planKeeper?.saveAlertPlan === 'function';
 
 /** Whether this device can: iOS 26 or later, not a Mac. */
 export async function prayerAlarmsAvailable(): Promise<boolean> {
@@ -107,5 +116,18 @@ export async function clearPrayerAlarms(): Promise<void> {
     await native.clear();
   } catch (e) {
     console.warn('PrayerAlarms.clear:', e);
+  }
+}
+
+/**
+ * Hand the native side the alerts made ahead, for it to register more of in
+ * the background (`notifications/alertPlan.ts`), or null to forget them.
+ * Never throws: without it the alerts already registered stand.
+ */
+export async function saveAlertPlan(plan: object | null): Promise<void> {
+  try {
+    await planKeeper?.saveAlertPlan?.(plan ? JSON.stringify(plan) : '');
+  } catch (e) {
+    console.warn('PrayerAlarms.saveAlertPlan:', e);
   }
 }

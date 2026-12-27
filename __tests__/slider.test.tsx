@@ -3,7 +3,7 @@
  * §12.12: "Slider maths in LTR and RTL" is a jest check).
  */
 import React from 'react';
-import { act, create } from 'react-test-renderer';
+import { act, create } from '../jest/tree';
 
 import { keyDirection, positionOf, shadedRects, Slider, valueAt, slides, taps } from '../src/components/Slider';
 import { readFileSync } from 'fs';

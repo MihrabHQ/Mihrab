@@ -23,6 +23,8 @@ import com.prayer_times.contract.WidgetPayloadV1
  */
 object WidgetPayloadSource {
   const val PREFS_KEY_V2 = "payload_v2"
+  /** When that was written, epoch ms. */
+  const val PREFS_KEY_V2_AT = "payload_v2_at"
 
   /** When a rebuild for a stale offset was last started, epoch ms (see `askForRebuildIfStale`). */
   private const val PREFS_STALE_ASK_MS = "stale_rebuild_ask_ms"
@@ -41,7 +43,7 @@ object WidgetPayloadSource {
   /** A v2 that did not adapt, so it is not re-parsed (and re-logged) on every read. */
   private var failedV2: String? = null
 
-  /** The v1-shaped payload JSON to draw now, or null when there is none. */
+  /** The v1-shaped payload JSON for now, or null when there is none: what the alarms at each prayer are set by. */
   @Synchronized
   fun json(context: Context): String? {
     val prefs = context.getSharedPreferences(PrayerWidgetProvider.PREFS_NAME, Context.MODE_PRIVATE)
@@ -59,7 +61,7 @@ object WidgetPayloadSource {
         // A later schema is a different contract, not a lenient read of this one.
         WidgetContract.Payload.parse(v2)?.takeIf { it.schemaVersion == WidgetContract.VERSION }?.let { p ->
           p.days.firstOrNull { it.dateKey == todayKey }?.let { askForRebuildIfStale(context, v2, it) }
-          WidgetPayloadV1.fromV2(p, todayKey, nowMinutes)
+          WidgetPayloadV1.fromV2(FurtherDays.payload(p, FurtherDays.of(v2), todayKey), todayKey, nowMinutes)
         }
       } catch (e: Exception) {
         Log.w(TAG, "payload v2 could not be adapted", e)

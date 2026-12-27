@@ -145,7 +145,7 @@ export function SalamScreen({ onAdvance }: { onAdvance: () => void }) {
   const { t, i18n } = useTranslation();
   const { palette } = useAppPalette();
   const vbar = useVerticalBar();
-  const { settings, updateSettings } = usePrayerSettings();
+  const { settings, updateSettings } = usePrayerSettings('language');
   const [picker, setPicker] = useState(false);
 
   // Named in the language itself, never translated: somebody looking for
@@ -170,6 +170,7 @@ export function SalamScreen({ onAdvance }: { onAdvance: () => void }) {
       progress={null}
       topRow={
         <Pressable
+          testID="onboarding-language"
           accessibilityRole="button"
           accessibilityLabel={t('onboarding.welcome.language', 'Language')}
           accessibilityHint={current}

@@ -298,7 +298,7 @@ function SavedLocationsCardImpl({
     // searched city saves with one tap and no typing.
     const finalName =
       name ||
-      (label?.split(',')[0].trim() || '') ||
+      (label?.split(',')[0]?.trim() || '') ||
       `${(lat as number).toFixed(2)}°, ${(lng as number).toFixed(2)}°`;
 
     const next = addPreset(workingPresets, {

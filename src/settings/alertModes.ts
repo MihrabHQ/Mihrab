@@ -91,7 +91,7 @@ export function nextAlertMode(
 ): PrayerAlertMode {
   const modes = modesFor(key);
   const i = modes.indexOf(current);
-  return modes[(i + 1) % modes.length];
+  return modes[(i + 1) % modes.length] ?? current;
 }
 
 /** Storage hands us whatever was on disk. */

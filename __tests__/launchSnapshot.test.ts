@@ -9,6 +9,7 @@
  */
 import fs from 'fs';
 import path from 'path';
+import { sourceOf } from '../jest/sourceOf';
 
 const REPO = path.resolve(__dirname, '..');
 const read = (p: string) => fs.readFileSync(path.join(REPO, p), 'utf-8');
@@ -16,7 +17,7 @@ const read = (p: string) => fs.readFileSync(path.join(REPO, p), 'utf-8');
 const NATIVE = read('android/app/src/main/java/com/prayer_times/LaunchSnapshot.kt');
 const ACTIVITY = read('android/app/src/main/java/com/prayer_times/MainActivity.kt');
 const APPLICATION = read('android/app/src/main/java/com/prayer_times/MainApplication.kt');
-const HOME = read('src/screens/HomeScreen.tsx');
+const HOME = sourceOf('src/screens/HomeScreen.tsx');
 const FIRST_PAINT = read('src/boot/firstPaint.ts');
 const ROOT = read('src/AppNavigationRoot.tsx');
 

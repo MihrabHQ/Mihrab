@@ -24,14 +24,12 @@ import {
   RELEASE_CERT,
   REPO,
   SITE_URL,
-  TEAM,
   WIDGET_EXT_ID,
   apkAbis,
   apkGoogleClasses,
   apkName,
   assetUrl,
   caskAgainstApp,
-  caskAgainstZip,
   charCount,
   codesignDetails,
   codesignEntitlements,
@@ -245,7 +243,7 @@ export async function verify(ctx: Ctx, tag: string, opts: { self?: string } = {}
   // three versions because nothing looked at either.
   const site = fs.readText(`${ctx.root}/docs/index.html`);
   if (has(site, `Version ${version} (`) && has(site, `Mihrab ${version} (`)) ok('V9', `docs/index.html names ${version}`);
-  else fail('V9', `docs/index.html does not name ${version} — run: node scripts/sync-version.js`);
+  else fail('V9', `docs/index.html does not name ${version} — run: node scripts/sync-version.ts`);
   const bust = `${SITE_URL}?bust=${Math.floor(ctx.io.clock.now() / 1000)}`;
   const liveRes = await ctx.io.http.request({ method: 'GET', url: bust, timeoutMs: 20_000 });
   const live = liveRes.status >= 200 && liveRes.status < 300 ? liveRes.text : '';
@@ -430,23 +428,6 @@ async function publishedApp(ctx: Ctx, zip: string, cask: string): Promise<void> 
       else r.fail('V6', text);
     }
   };
-  if (ctx.shadow) {
-    // NOT UNPACKED BESIDE THE SHELL. Unpacking registers the app, and the
-    // unregister after it takes the installed widget down lazily — the
-    // shell has just done both, and shadow mode is not to do them again.
-    // Its ✓ for the signature, the group, the ticket and the widget are
-    // trusted; the cask is still compared, off the plist and executable
-    // taken out of the zip alone, which puts no bundle on disk.
-    const trusted = [
-      `published app signed by team ${TEAM}`,
-      'published app carries the App Group',
-      'published app is notarized, ticket stapled',
-      ...(ctx.io.fs.isDir(INSTALLED_EXT) ? ["this Mac's own Mihrab widget extension is still registered"] : []),
-    ];
-    for (const t of trusted) r.skip('V6', `${t} (not re-unpacked beside the shell)`, t);
-    verdicts(await caskAgainstZip(ctx, cask, zip));
-    return;
-  }
   const dir = ctx.io.fs.mkdtemp('mihrab-verifyapp-');
   const app = `${dir}/Mihrab.app`;
   const unpacked = (await ctx.io.exec.run('ditto', ['-xk', zip, dir])).code === 0 && ctx.io.fs.isDir(app);

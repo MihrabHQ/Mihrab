@@ -171,7 +171,7 @@ export async function wordStudyAyah(
   const file = await wordStudySurah(surah);
   const entry = file?.ayahs[ayah - 1];
   if (!file || !entry) return null;
-  return { words: entry.w, graphs: entry.g.map(i => file.graphs[i]).filter(Boolean) };
+  return { words: entry.w, graphs: entry.g.map(i => file.graphs[i]).filter(g => g !== undefined) };
 }
 
 /**
@@ -188,7 +188,7 @@ export function wordStudyAyahCached(
   const file = surahs.get(surah);
   if (!file) return undefined;
   const entry = file.ayahs[ayah - 1];
-  return entry ? { words: entry.w, graphs: entry.g.map(i => file.graphs[i]).filter(Boolean) } : null;
+  return entry ? { words: entry.w, graphs: entry.g.map(i => file.graphs[i]).filter(g => g !== undefined) } : null;
 }
 
 /** Every root's places — about a megabyte, read on first need and kept. */

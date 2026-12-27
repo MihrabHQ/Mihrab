@@ -4,6 +4,7 @@
  */
 import fs from 'fs';
 import path from 'path';
+import { sourceOf } from '../jest/sourceOf';
 
 const read = (p: string) => fs.readFileSync(path.join(__dirname, '..', p), 'utf-8');
 
@@ -15,8 +16,8 @@ describe("the Log's status chips", () => {
     expect(chip).toContain('grow && !fit && styles.grow');
     expect(chip).toContain("numberOfLines={fit && label.trim().includes(' ') ? 2 : 1}");
     expect(chip).toContain('adjustsFontSizeToFit={fit}');
-    const log = read('src/screens/LogScreen.tsx');
-    expect(log).toMatch(/grow\s+fit\s+compact\s+label=\{t\(`journal\.statusShort\./);
+    const log = sourceOf('src/screens/LogScreen.tsx');
+    expect(log).toMatch(/grow\s+fit\s+compact\s+label=\{t\(keyUnder\('journal\.statusShort'/);
   });
 });
 

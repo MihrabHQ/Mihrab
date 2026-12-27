@@ -8,8 +8,10 @@
  * the time before and the app closed: "Rendered fewer hooks than expected".
  */
 import React, { useState } from 'react';
-import { act, create, type ReactTestRenderer } from 'react-test-renderer';
+import { Dimensions, StyleSheet } from 'react-native';
+import { act, create, type ReactTestRenderer } from '../jest/tree';
 import { MinimalTabBar } from '../src/navigation/MinimalTabBar';
+import { settlePagerBase } from '../src/navigation/minimalPager';
 import { hideTabBar, resetTabBarVisibility, showTabBar } from '../src/navigation/tabBarVisibility';
 
 jest.mock('../src/hooks/useAppPalette', () => ({
@@ -53,6 +55,34 @@ describe('the Minimal bar under a pushed screen', () => {
     // Back on the list: it returns, icons and all.
     expect(() => act(() => showTabBar())).not.toThrow();
     expect(tree!.toJSON()).not.toBeNull();
+    act(() => tree!.unmount());
+  });
+});
+
+describe('the fade behind the icons', () => {
+  it('is a page aside from Today and comes in with the next page, not once it has landed', () => {
+    // A phone's window: a tablet's Today has the fade itself.
+    Dimensions.set({ window: { width: 390, height: 844, scale: 3, fontScale: 1 } });
+    let tree: ReactTestRenderer | null = null;
+    const today = { ...props, state: { ...props.state, index: 0 } } as typeof props;
+    act(() => {
+      tree = create(<MinimalTabBar {...today} />);
+    });
+    const width = 390;
+    const aside = () => {
+      const [view] = tree!.root.findAll(n => n.props.testID === 'minimal-tab-fade');
+      const x = StyleSheet.flatten(view!.props.style).transform[0].translateX;
+      return typeof x === 'number' ? x : x.__getValue();
+    };
+    act(() => settlePagerBase(0, false));
+    expect(aside()).toBe(width);
+    // Half way across, and the navigator still on Today.
+    act(() => settlePagerBase(0.5, false));
+    expect(aside()).toBe(width / 2);
+    act(() => settlePagerBase(1, false));
+    expect(aside()).toBe(0);
+    act(() => settlePagerBase(4, false));
+    expect(aside()).toBe(0);
     act(() => tree!.unmount());
   });
 });

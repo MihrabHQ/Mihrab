@@ -7,6 +7,7 @@
  */
 import * as fs from 'fs';
 import * as path from 'path';
+import { sourceOf } from '../jest/sourceOf';
 
 const read = (p: string) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
 
@@ -22,7 +23,7 @@ it('the spread reader pads below the header on every platform', () => {
 });
 
 it('the phone reader does too', () => {
-  expect(read('src/quran/MushafPhoneReader.tsx')).toMatch(
+  expect(sourceOf('src/quran/MushafPhoneReader.tsx')).toMatch(
     /const chromePad =\s*!isFullscreen \? headerHeight \|\| \(landscape \? 0 : uprightHeader\) : 0;/,
   );
 });

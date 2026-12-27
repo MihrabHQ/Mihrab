@@ -8,7 +8,7 @@
  * value that settles.
  */
 import React, { act } from 'react';
-import { create, type ReactTestRenderer } from 'react-test-renderer';
+import { create, type ReactTestRenderer } from '../jest/tree';
 import {
   FOOTER_GAP,
   H_PADDING,

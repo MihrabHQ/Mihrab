@@ -179,7 +179,7 @@ describe('the per-release translation cost stays at three languages', () => {
  */
 describe('the listings are one listing', () => {
   it('the Play import is generated from the fastlane files', () => {
-    const { render, OUT } = require('../scripts/store-listing-csv.js');
+    const { render, OUT } = require('../scripts/store-listing-csv.ts');
     expect(readFileSync(OUT, 'utf8')).toBe(render());
   });
 

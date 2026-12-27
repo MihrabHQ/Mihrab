@@ -16,7 +16,7 @@
  */
 import { useCallback, useState, useRef } from 'react';
 import { ProviderPickerModal } from '../../../components/ProviderPickerModal';
-import { usePrayerSettings } from '../../../context/PrayerSettingsContext';
+import { useAllPrayerSettings } from '../../../context/PrayerSettingsContext';
 import { useAppPalette } from '../../../hooks/useAppPalette';
 import { CalculationCard } from '../CalculationCard';
 import { DataSourceCard } from '../DataSourceCard';
@@ -32,7 +32,7 @@ import { DataStatsPanel } from '../../home/DataStatsPanel';
 import { useKeepLatest } from '../../../hooks/useLatest';
 
 export function PrayerTimesSettingsScreen() {
-  const { settings, updateSettings } = usePrayerSettings();
+  const { settings, updateSettings } = useAllPrayerSettings();
   const { palette } = useAppPalette();
   const [providerModal, setProviderModal] = useState(false);
   const [methodModal, setMethodModal] = useState(false);

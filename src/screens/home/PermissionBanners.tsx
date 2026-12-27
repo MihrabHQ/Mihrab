@@ -186,7 +186,7 @@ function PermissionBannersImpl({
 }: PermissionBannersProps) {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — putAway (written to, src/screens/home/PermissionBanners.tsx)
-  // (tools/compiler-impure.js; babel.reactCompiler.js has why that matters).
+  // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
   'use no memo';
   const { t } = useTranslation();
   const { palette } = useAppPalette();
@@ -334,7 +334,8 @@ function PermissionBannersImpl({
       clamp: true,
     });
   }
-  if (notices.length === 0) return null;
+  const [front] = notices;
+  if (!front) return null;
 
   // OVER THE PAGE, ONE AT A TIME. Three cards under the status bar covered
   // the place's name, the date and half the sky, and a long note (a
@@ -343,7 +344,7 @@ function PermissionBannersImpl({
   // forward as the one before it is put away. A note longer than two
   // lines is held to two until it is touched.
   if (floating) {
-    const n = notices[0];
+    const n = front;
     const more = notices.length - 1;
     const open = openKey === n.key;
     return (

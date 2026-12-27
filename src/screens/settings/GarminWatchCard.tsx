@@ -45,11 +45,11 @@ import { TYPE } from '../../theme/typography';
 function GarminWatchCardImpl() {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — new Date()
-  // (tools/compiler-impure.js; babel.reactCompiler.js has why that matters).
+  // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
   'use no memo';
   const { t, i18n } = useTranslation();
   const clock = useClockFormatter();
-  const { settings, updateSettings } = usePrayerSettings();
+  const { settings, updateSettings } = usePrayerSettings('garminWatch');
   const { palette } = useAppPalette();
   const watch = settings.garminWatch;
   const [draft, setDraft] = useState(watch.address);
@@ -137,10 +137,11 @@ function GarminWatchCardImpl() {
         return;
       }
       const garmin = list.filter(d => d.garmin);
-      if (garmin.length === 1) {
+      const [only] = garmin;
+      if (only && garmin.length === 1) {
         setChoices(null);
-        setDraft(garmin[0].address);
-        apply({ ...watch, address: garmin[0].address });
+        setDraft(only.address);
+        apply({ ...watch, address: only.address });
         return;
       }
       if (list.length === 0) {

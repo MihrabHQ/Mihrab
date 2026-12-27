@@ -11,6 +11,7 @@
  * the manifest names takes the old one's place, that the pack is readable
  * all the way through, and that a book waits for Wi-Fi.
  */
+jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
 import { createHash } from 'crypto';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';

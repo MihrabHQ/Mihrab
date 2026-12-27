@@ -16,14 +16,13 @@
  * is the translation reader on its own.
  */
 import { NO_TEXT_SELECTION } from '../../quran/noTextSelection';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { ChoiceSheet } from '../../components/ui/ChoiceSheet';
 import { HIFZ_COLOR, dayOf, hifzInk, portionSpan } from '../../quran/hifz';
 import { ayahIndexOf } from '../../quran/ayahIndex';
 import { hifzAyahsName, hifzElsewhereInSurah, hifzSurahName } from '../../quran/hifzLabels';
 import { useRenderClock } from '../../hooks/useRenderClock';
-import { reciteAll, suggestedGrade, useHifzGradeChoices } from './HifzEntry';
 import { appReciteSession } from '../../quran/recite/nativeEngine';
 import {
   ReciteFirstSheet,
@@ -43,9 +42,7 @@ import {
 import { MemoriseBar, useMemorise } from '../../quran/recite/memorise';
 import {
   addRunSitting,
-  joinSittings,
   keepUnconfirmed,
-  runSittings,
   takeRunSittings,
 } from '../../quran/recite/hifzSittings';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -53,7 +50,6 @@ import {
   FlatList,
   Platform,
   Pressable,
-  StyleSheet,
   Switch,
   Text,
   View,
@@ -69,15 +65,15 @@ import { TopActivity } from '../../navigation/TopActivity';
 import { desktopSize } from '../../responsive/desktop';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppPalette } from '../../hooks/useAppPalette';
-import { loadSurah, type SurahIndex } from '../../quran/quran';
-import { findTranslationEdition, getSurahTranslation } from '../../quran/translations';
+import { type SurahIndex } from '../../quran/quran';
+import { findTranslationEdition } from '../../quran/translations';
 import { TransliterationLine } from '../../quran/TransliterationLine';
 import { foreignText, ownSideAlign } from '../../i18n/foreignText';
 import { useLayoutRtl } from '../../i18n/useLayoutRtl';
 import { useVerticalBarInsets } from '../../native/VerticalBar';
 import { resolveTransliteration, useSurahTransliteration } from '../../quran/transliteration';
 import { useActiveEdition } from '../../quran/useActiveEdition';
-import { loadTafsirPassage, resolveTafsirEdition } from '../../quran/tafsir';
+import { resolveTafsirEdition } from '../../quran/tafsir';
 import {
   CompanionTextSheet,
   useCompanionChoice,
@@ -105,7 +101,10 @@ import {
   recordReading,
 } from '../../quran/readerMarks';
 import { usePlaybackStatus } from '../../quran/audio/playback';
-import { useActiveWordIndex } from '../../quran/audio/useWordTiming';
+import { rowsOfPlaying, useFollowPlayback } from './useFollowPlayback';
+import { ActiveWordProbe } from '../../quran/audio/ActiveWordProbe';
+import { RecitedWords } from '../../quran/audio/RecitedWords';
+import { useIsActive } from '../../hooks/useIsActive';
 import { countedWordIndices } from '../../quran/audio/countedWords';
 import { RangePickBanner } from '../../quran/audio/RangePickBanner';
 import { AyahActionSheet } from '../../quran/mushaf/AyahActionSheet';
@@ -113,17 +112,14 @@ import { MiniPlayer } from '../../quran/audio/MiniPlayer';
 import { usePrayerSettings } from '../../context/PrayerSettingsContext';
 import type { RootStackParamList } from '../../navigation/types';
 import { cardEdgeStyle } from '../../theme/chrome';
-import { TYPE, arabicTextStyle } from '../../theme/typography';
+import { TYPE } from '../../theme/typography';
 import { READING_BASE } from '../../theme/readingText';
 import { useReadingText } from '../../hooks/useReadingText';
 import { TextSizeStepper } from '../../components/ui';
 import { TabBackButton } from '../../navigation/TabBackButton';
-import { RADIUS, SPACING } from '../../theme/tokens';
-import { resolveRiwayah, riwayahById, riwayahTextFontFamily } from '../../quran/riwayat';
-import { useRiwayahAvailability } from '../../quran/riwayahData';
-import { riwayahRows, type RiwayahRow } from '../../quran/riwayahRows';
+import { SPACING } from '../../theme/tokens';
+import { riwayahById } from '../../quran/riwayat';
 import { riwayahLabel } from '../../quran/quranDownloadManager';
-import { tajweedColoursShown } from '../../quran/tajweed/tajweedSupport';
 import { TajweedAyahGlyphs } from '../../quran/tajweed/TajweedAyahGlyphs';
 import { AyahWordBlocks } from '../../quran/wordStudy/AyahWordBlocks';
 import { useWordStudy } from '../../quran/wordStudy/useWordStudy';
@@ -131,7 +127,6 @@ import { wordStudySurah } from '../../quran/wordStudy/wordStudyStore';
 import { queueQuranDownload } from '../../quran/quranDownloadManager';
 import { IS_WEB_APP } from '../../config/webApp';
 import {
-  loadWarshSurah,
   shapedRuns,
   warshAyahWords,
   type WarshTajweedWord,
@@ -140,28 +135,13 @@ import { tajweedInk } from '../../quran/tajweed/rules';
 import { solidColor } from '../../theme/appPalette';
 import { useKeepLatest } from '../../hooks/useLatest';
 import { useConst } from '../../hooks/useConst';
+import { TafsirRowText, headerSide, styles, LIST_FIRST_ROWS, type AyahRow } from './translationSurahParts';
+import { useRowWindow } from './useRowWindow';
+import { useReviewGrade } from './useReviewGrade';
+import { useOwnRiwayah } from './useOwnRiwayah';
 
 /** The page font's size for a coloured āyah, dp — the āyah sheet's. */
 const AYAH_GLYPH_SIZE = 30;
-/** How far Amiri Quran's ink can run under its last line, dp (`ayahArabic`). */
-const ARABIC_INK_BELOW = 14;
-
-/** The list's `initialNumToRender`. */
-const LIST_FIRST_ROWS = 8;
-/**
- * How many earlier rows a landing's window grows by. No more than the list
- * always draws (`LIST_FIRST_ROWS`): its first rows are drawn whatever its
- * window, so a chunk that size is on screen at its real height in the commit
- * that adds it. A larger one (it was 40) is added as a spacer of GUESSED
- * height, and the page drifts as the guess is replaced — the first pull
- * above 2:282 jumped to 2:273.
- */
-const LEAD_CHUNK = LIST_FIRST_ROWS;
-
-type AyahRow = {
-  ayah: number; // 1-based
-  arabic: string;
-};
 
 /** Room the review bar takes at the foot of the list (#121). */
 const REVIEW_BAR_ROOM = 136;
@@ -170,7 +150,7 @@ const RECITE_BAR_ROOM = 72;
 /** A scroll this soon after the list followed a recitation is that follow, not a hand. */
 const FOLLOW_SCROLL_MS = 1200;
 
-type Props = {
+export type Props = {
   surah: SurahIndex;
   surahNumber: number;
   /** Scroll to this āyah on open (deep links from bookmarks and search). */
@@ -181,6 +161,8 @@ type Props = {
   /** Switch to the muṣḥaf. */
   /** Given the āyah at the top of the list, so the muṣḥaf opens on its page. */
   onToggleMode: (topAyah?: number | null) => void;
+  /** The recitation this list was following has gone on into another surah. */
+  onSurah?: (surah: number, ayah: number) => void;
   /**
    * Reciting a hifz portion from memory (#121): these ayahs of this surah
    * are hidden — Arabic and companion text both — until each is tapped
@@ -213,11 +195,12 @@ export function TranslationSurahScreen({
   tafsirAyah,
   onTafsirShown,
   onToggleMode,
+  onSurah,
   hifzReview,
 }: Props) {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — resolveRiwayah() (pageCache); riwayahTextFontFamily() (fontCache); hifzSurahName() (i18n.language  [src/i18n/index.ts); findPageForAyah() (pageCache)
-  // (tools/compiler-impure.js; babel.reactCompiler.js has why that matters).
+  // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
   'use no memo';
   const { t, i18n } = useTranslation();
   const isArabic = i18n.language === 'ar';
@@ -226,7 +209,7 @@ export function TranslationSurahScreen({
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
   /** Whatever the app is downloading — drawn as the strip, see below. */
-  const { settings } = usePrayerSettings();
+  const { settings } = usePrayerSettings('language');
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const quran = useQuranState();
@@ -244,11 +227,11 @@ export function TranslationSurahScreen({
   // keepAwakeLock.ts on why the count matters when two are mounted.
   useKeepAwake(quran.prefs.readerKeepAwake);
   const playback = usePlaybackStatus();
+  const onScreen = useIsActive();
   // Header closures read playback via a ref so the nav header doesn't
   // rebuild on every ayah change.
   const playbackRef = useRef(playback);
   useKeepLatest(playbackRef, playback);
-  const activeWord = useActiveWordIndex();
   // The window's settled size, so the header row is rebuilt after a Mac
   // resize instead of answering the mouse where it used to be.
   const win = useWindowSize();
@@ -268,87 +251,7 @@ export function TranslationSurahScreen({
   const [rows, setRows] = useState<AyahRow[] | null>(null);
   const [translations, setTranslations] = useState<string[] | null>(null);
 
-  useEffect(() => {
-    let cancelled = false;
-    setRows(null);
-    void loadSurah(surahNumber).then(loaded => {
-      if (cancelled || !loaded) return;
-      setRows(
-        loaded.arabic.map((arabic, i) => ({ ayah: i + 1, arabic })),
-      );
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [surahNumber]);
-
-  /**
-   * THE READER'S OWN RIWAYAH, WHILE REVISING (#138).
-   *
-   * Reciting from memory is reciting in the riwayah one memorised: a Warsh
-   * reader checked against the Ḥafṣ wording was checked against the wrong
-   * text (مَلِكِ for مَالِكِ, and every hamza and imāla). So under a review
-   * each row carries the riwayah's ayah(s) for that Ḥafṣ ayah — placed by
-   * the Ḥafṣ ayahs it is recited in, never by its number (`riwayahRows`) —
-   * in the riwayah's font, and with Warsh's tajwīd colours when they are
-   * on. Only under a review: the reading view is the Ḥafṣ text its
-   * translation, recitations and word timing are cut to.
-   */
-  useRiwayahAvailability();
-  const shownRiwayah = resolveRiwayah(quran.prefs.riwayah);
-  const rowCount = rows?.length ?? 0;
-  const reviewing = hifzReview != null;
-  const ownRows = useMemo<RiwayahRow[] | null>(
-    () => (reviewing && rowCount > 0 ? riwayahRows(shownRiwayah, surahNumber, rowCount) : null),
-    [reviewing, rowCount, shownRiwayah, surahNumber],
-  );
-  const ownFont = ownRows ? riwayahTextFontFamily(shownRiwayah) : null;
-  // Ḥafṣ's colours are in its page fonts (a `glyph` riwayah); Warsh's are
-  // spans over its own text, below.
-  const hafsColours =
-    riwayahById(shownRiwayah).render === 'glyph' &&
-    tajweedColoursShown(shownRiwayah, quran.prefs.tajweedColours);
-  const warshColours =
-    ownRows != null &&
-    shownRiwayah === 'warsh' &&
-    tajweedColoursShown(shownRiwayah, quran.prefs.tajweedColours);
-  const [warshData, setWarshData] = useState<Awaited<ReturnType<typeof loadWarshSurah>>>(null);
-  useEffect(() => {
-    if (!warshColours) {
-      setWarshData(null);
-      return;
-    }
-    let alive = true;
-    void loadWarshSurah(surahNumber).then(data => {
-      if (alive) setWarshData(data);
-    });
-    return () => {
-      alive = false;
-    };
-  }, [warshColours, surahNumber]);
-
-  useEffect(() => {
-    let cancelled = false;
-    setTranslations(null);
-    // Defer the (potentially first-time) 1–2 MB edition read until after
-    // the transition/paint. The timeout stays now that the read is off
-    // the bundle and onto the disk: it is what keeps the first frame of
-    // the screen from waiting on it at all.
-    const timer = setTimeout(() => {
-      if (cancelled) return;
-      getSurahTranslation(edition, surahNumber)
-        .then(texts => {
-          if (!cancelled) setTranslations(texts);
-        })
-        .catch(() => {
-          if (!cancelled) setTranslations([]);
-        });
-    }, 0);
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [edition, surahNumber]);
+  const { shownRiwayah, ownRows, ownFont, hafsColours, warshData } = useOwnRiwayah({ setRows, surahNumber, quran, rows, hifzReview, setTranslations, edition });
 
   // The ayahs in Latin letters, for a reader who asked (`transliteration.ts`).
   // Under the bundled Arabic only, which is Ḥafṣ: a row in the reader's own
@@ -422,66 +325,7 @@ export function TranslationSurahScreen({
    * unmount, so kept in a ref the render does not read.
    */
   const sittingSettled = useRef(false);
-  /** Settled: graded, or carried on to the run's next surah — nothing to keep on leaving. */
-  const settleSitting = () => {
-    sittingSettled.current = true;
-  };
-  /** The review's grade sheet, open once the reader says they are done. */
-  const [reviewGrading, setReviewGrading] = useState(false);
-  /**
-   * After a sitting: on to the run's next surah, if it has one — the same
-   * screen in place of this one, so a juz' is one sitting and Back still
-   * leads out — and otherwise back where the reader came from.
-   */
-  const afterSitting = () => {
-    const rest = hifzReview?.rest ?? [];
-    const next = rest.length > 0 ? quran.hifz?.portions.find(p => p.id === rest[0]) : undefined;
-    if (next) {
-      const span = portionSpan(next);
-      navigation.replace('QuranSurah', {
-        surahNumber: span.surah,
-        scrollToAyah: span.from,
-        hifzReview: next.id,
-        ...(rest.length > 1 ? { hifzReviewIds: rest } : {}),
-        ...(hifzReview?.practice ? { hifzPractice: true } : {}),
-        ...(hifzReview?.day ? { hifzDay: true } : {}),
-      });
-      return;
-    }
-    if (navigation.canGoBack()) navigation.goBack();
-  };
-  const marksMissed = [...marks].filter(([, m]) => m === 'missed').length;
-  const reviewChoices = useHifzGradeChoices(
-    grade => {
-      if (hifzReview) {
-        // What the sitting marked, as the schedule keeps it; nothing when
-        // it marked no ayah either way.
-        const missedNow =
-          marks.size > 0
-            ? [...marks].filter(([, m]) => m === 'missed').map(([a]) => ayahIndexOf(surahNumber, a))
-            : undefined;
-        // The run's earlier surahs, heard to their ends, are graded with this one.
-        const earlier = takeRunSittings();
-        if (earlier.length > 0) {
-          const all = joinSittings([
-            ...earlier,
-            { ids: hifzReview.ids ?? [hifzReview.id], missed: missedNow ?? [], checked: marks.size },
-          ]);
-          reciteAll(all.ids, grade, all.missed);
-        } else {
-          reciteAll(hifzReview.ids ?? [hifzReview.id], grade, missedNow);
-        }
-      }
-      settleSitting();
-      setReviewGrading(false);
-      afterSitting();
-    },
-    hifzReview ? quran.hifz?.portions.find(p => p.id === hifzReview.id) : null,
-    suggestedGrade(
-      marksMissed + runSittings().reduce((n, r) => n + r.missed.length, 0),
-      marks.size + runSittings().reduce((n, r) => n + r.checked, 0),
-    ),
-  );
+  const { settleSitting, reviewGrading, setReviewGrading, afterSitting, reviewChoices } = useReviewGrade({ sittingSettled, hifzReview, quran, navigation, marks, surahNumber });
 
   useEffect(() => {
     // Reset per-surah reveal state when hide mode or surah changes.
@@ -779,10 +623,17 @@ export function TranslationSurahScreen({
   const handMovedAt = useRef(0);
   /** The hand moved the list while a recitation is followed: the chip's state. */
   const [handAway, setHandAway] = useState(false);
+  /**
+   * The list opened again at an ayah it could not scroll to: a recitation
+   * followed past the rows it has measured. A landing like the reader's own,
+   * and for the same reasons.
+   */
+  const [jump, setJump] = useState<number | null>(null);
   /** The absolute row index the reader asked for, or undefined for the top. */
+  const landOn = jump ?? scrollToAyah;
   const landingIndex =
-    rows && scrollToAyah && scrollToAyah > 1 && scrollToAyah <= rows.length
-      ? scrollToAyah - 1
+    rows && landOn && landOn > 1 && landOn <= rows.length
+      ? landOn - 1
       : undefined;
   /**
    * THE AYAH OF THE DAY, WITH ITS TAFSIR (#154): the ayah opened in its
@@ -823,67 +674,7 @@ export function TranslationSurahScreen({
    * used to be four seconds, which is how long the walk took.
    */
   const landingUntil = useRef(0);
-  const LANDING_SETTLE_MS = 1500;
-  const MOUNT_SETTLE_MS = 600;
-
-  /**
-   * How many rows above the landing have been prepended so far, and how
-   * many to add each time the reader reaches the top of the window.
-   *
-   * Zero at a landing: the window begins AT the ayah, so it is on screen
-   * in the list's first batch without anything being scrolled. A surah
-   * opened normally has no landing and no window — `windowStart` is 0 and
-   * this is the whole surah, exactly as before.
-   */
-  const [leadRows, setLeadRows] = useState(0);
-  const windowStart =
-    landingIndex == null ? 0 : Math.max(0, landingIndex - leadRows);
-  const windowed = useMemo(
-    () => (rows == null ? null : windowStart > 0 ? rows.slice(windowStart) : rows),
-    [rows, windowStart],
-  );
-  const readEarlier = useCallback(() => {
-    if (windowStart > 0) setLeadRows(n => n + LEAD_CHUNK);
-  }, [windowStart]);
-
-  /**
-   * The rows above arrive when the READER goes up for them, never by
-   * themselves.
-   *
-   * They used to come through the list's `onStartReached`, and a list
-   * opened at a landing is at its own top: the first chunk arrived the
-   * moment the list had laid out, forty rows the list had never measured,
-   * and nothing held the page. Al-Baqarah opened at 282 showed 242 on
-   * Android — exactly one chunk short — and on iOS a blank stretch above
-   * 275, the offset moved by forty guessed heights. So: only once the
-   * reader has taken the list, and only on their way up — a scroll that
-   * moved toward the top and is within reach of it, or a drag let go at the
-   * very top (a pull there moves nothing to scroll by). Once per window:
-   * the next chunk waits for the window to have grown.
-   */
-  const lastOffset = useRef(0);
-  const earlierAskedAt = useRef(-1);
-  const START_REACH = 0.6;
-  const reachForEarlier = useCallback(
-    (offset: number, viewport: number, movedUp: boolean) => {
-      if (!readerScrolled.current || windowStart <= 0 || !movedUp) return;
-      if (offset > viewport * START_REACH) return;
-      if (earlierAskedAt.current === windowStart) return;
-      earlierAskedAt.current = windowStart;
-      readEarlier();
-    },
-    [windowStart, readEarlier],
-  );
-
-  useEffect(() => {
-    readerScrolled.current = false;
-    landed.current = landingIndex == null;
-    setLeadRows(0);
-    lastOffset.current = 0;
-    earlierAskedAt.current = -1;
-    landingUntil.current =
-      Date.now() + (landingIndex == null ? MOUNT_SETTLE_MS : LANDING_SETTLE_MS);
-  }, [rows, landingIndex]);
+  const { windowStart, windowed, readEarlier, lastOffset, reachForEarlier } = useRowWindow({ landingIndex, rows, readerScrolled, landed, landingUntil });
   /**
    * The list has moved from where the landing put it.
    *
@@ -918,7 +709,7 @@ export function TranslationSurahScreen({
       }
       reachForEarlier(offset, e.nativeEvent.layoutMeasurement.height, movedUp);
     },
-    [takeOver, reachForEarlier],
+    [takeOver, reachForEarlier, lastOffset],
   );
   const onScrollEndDrag = useCallback(
     (e: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -967,28 +758,18 @@ export function TranslationSurahScreen({
   useKeepLatest(surahNumberRef, surahNumber);
 
   // ── Auto-scroll to the playing ayah ─────────────────────────────────
-  const lastAutoScrolled = useRef<number>(0);
-  useEffect(() => {
-    if (!playback.active || !playback.playing) return;
-    if (playback.active.surah !== surahNumber) return;
-    const idx = playback.active.ayah - 1;
-    if (idx === lastAutoScrolled.current) return;
-    // The list may hold a WINDOW of the surah rather than all of it (see
-    // the landing), so its indices are offset. An ayah above the window
-    // is not in the list at all — reciting from before where the reader
-    // came in pulls the earlier rows in first, and the next ayah scrolls.
-    const row = idx - windowStart;
-    if (row < 0) {
-      readEarlier();
-      return;
-    }
-    lastAutoScrolled.current = idx;
-    listRef.current?.scrollToIndex({
-      index: row,
-      viewPosition: 0.3,
-      animated: true,
-    });
-  }, [playback.active, playback.playing, surahNumber, windowStart, readEarlier]);
+  useFollowPlayback({
+    playback,
+    surahNumber,
+    onScreen,
+    count: (windowed ?? rows)?.length ?? 0,
+    windowStart,
+    readEarlier,
+    listRef,
+    jumpTo: setJump,
+    onSurah: hifzReview || recite.active ? undefined : onSurah,
+  });
+  const playingRows = playback.playing ? rowsOfPlaying(playback.active, surahNumber) : null;
 
   // ── Translation mode ────────────────────────────────────────────────
   const hideMode = quran.prefs.hideMode;
@@ -1023,7 +804,7 @@ export function TranslationSurahScreen({
     if (!ownRows) return out;
     for (let h = a + 1; h <= ownRows.length; h++) {
       const r = ownRows[h - 1];
-      if (r.kind === 'joined' && r.into === a) out.push(h);
+      if (r?.kind === 'joined' && r.into === a) out.push(h);
       else break;
     }
     return out;
@@ -1072,7 +853,7 @@ export function TranslationSurahScreen({
       // This sitting's marks: the hand's where it marked, the session's elsewhere.
       const all = new Map<number, 'knew' | 'missed'>();
       for (const [key, m] of heard) {
-        const [s, a] = key.split(':').map(Number);
+        const [s, a = NaN] = key.split(':').map(Number);
         if (s === surahNumber && a >= hifzReview.from && a <= hifzReview.to && m !== 'unchecked') all.set(a, m);
       }
       for (const [a, m] of marks) if (handMarked.has(a)) all.set(a, m);
@@ -1179,16 +960,7 @@ export function TranslationSurahScreen({
       readingMark?.surah === surahNumber && readingMark.ayah === ayah;
     const khatmahHere =
       khatmahMark?.surah === surahNumber && khatmahMark.ayah === ayah;
-    const isPlayingThis =
-      playback.active?.surah === surahNumber &&
-      playback.active?.ayah === ayah &&
-      playback.playing;
-    const wordIdx =
-      activeWord &&
-      activeWord.surah === surahNumber &&
-      activeWord.ayah === ayah
-        ? activeWord.wordIndex
-        : -1;
+    const isPlayingThis = playingRows != null && ayah >= playingRows[0] && ayah <= playingRows[1];
     const translation = translations?.[ayah - 1] ?? '';
     // Held to peek: the āyah and any row joined to it, while the finger stays.
     const peeking = peekAyah != null && (peekAyah === ayah || joinedTo(peekAyah).includes(ayah));
@@ -1223,7 +995,7 @@ export function TranslationSurahScreen({
     const shownArabic = ownText ? ownText.text : arabic;
     const ownWords: WarshTajweedWord[] | null =
       ownText && warshData
-        ? ownText.ayahs.flatMap((a, i) => warshAyahWords(warshData, a, ownText.parts[i]))
+        ? ownText.ayahs.flatMap((a, i) => warshAyahWords(warshData, a, ownText.parts[i] ?? ''))
         : null;
 
     const words = arabic.split(' ');
@@ -1248,16 +1020,6 @@ export function TranslationSurahScreen({
         {arabic}
       </Text>
     );
-    // The timing counts QPC's words; the text is Tanzil's. Map one onto
-    // the other, or the lit word drifts by one past every pause mark and
-    // the basmalah lights on every first ayah — see `countedWords.ts`.
-    // The lit word is counted in the Ḥafṣ words its timing is cut to: not
-    // on another riwayah's text.
-    const litIndex =
-      wordIdx >= 0 && !ownText
-        ? (countedWordIndices(surahNumber, ayah, words)[wordIdx] ?? -1)
-        : -1;
-
     // Word by word, where it can be: not over a hidden āyah, nor under a
     // Hifz review even once revealed (the reader is checking a recitation,
     // not studying), nor in another riwayah's text.
@@ -1292,7 +1054,7 @@ export function TranslationSurahScreen({
               const counted = countedWordIndices(surahNumber, ayah, words);
               return words.map((w, i) => {
                 let pos = 0;
-                for (let c = 0; c < counted.length && counted[c] <= i; c++) pos = c + 1;
+                for (let c = 0; c < counted.length && (counted[c] ?? Infinity) <= i; c++) pos = c + 1;
                 const isCursor = recite.cursor?.ayah === ayah && recite.cursor.position === pos;
                 // "I said it" (plan E6): a word shown as not heard, tapped, is heard.
                 const notHeard = recite.hidden && pos > 0 && reciteStates.get(pos) === 'muted';
@@ -1320,28 +1082,13 @@ export function TranslationSurahScreen({
                 );
               });
             })()
-          : litIndex >= 0
-          ? words.map((w, i) => (
-              <Text
-                key={i}
-                style={
-                  i === litIndex
-                    ? {
-                        color: palette.accentSolid,
-                        backgroundColor: palette.accentBg,
-                      }
-                    : undefined
-                }>
-                {w}
-                {i < words.length - 1 ? ' ' : ''}
-              </Text>
-            ))
-          : arabic}
+          : <RecitedWords surah={surahNumber} ayah={ayah} arabic={arabic} />}
       </Text>
     );
 
     return (
       <Pressable
+        testID={`ayah-${ayah}`}
         accessibilityRole="button"
         accessibilityLabel={t('quran.ayahA11y', {
           defaultValue: 'Ayah {{ayah}} — tap for actions',
@@ -1486,7 +1233,6 @@ export function TranslationSurahScreen({
             arabic={arabic}
             glyphs={hafsColours ? 'tajweed' : 'v2'}
             line={studyLine}
-            litWord={wordIdx}
             onWord={openWord}
             fallback={arabicNode}
             arabicStyle={styles.ayahArabic}
@@ -1656,6 +1402,9 @@ export function TranslationSurahScreen({
     // column; the verse-by-verse cards ran on under the bar and its clock.
     // Null on every other device (AGENTS.md §8).
     <View style={[{ flex: 1, backgroundColor: palette.bg }, NO_TEXT_SELECTION, columnPad]}>
+      {/* Publishes the recited word for the cards to follow (activeWordStore.ts),
+          only while something plays and somebody is looking. */}
+      {playback.active && playback.playing && onScreen ? <ActiveWordProbe /> : null}
       {rows == null ? (
         // The list is NOT mounted yet, and that is the fix rather than an
         // oversight: `initialScrollIndex` is read at mount and never
@@ -1676,6 +1425,7 @@ export function TranslationSurahScreen({
         </View>
       ) : (
         <FlatList
+          key={jump ?? 'list'}
           ref={listRef}
           data={windowed ?? rows}
           keyExtractor={r => String(r.ayah)}
@@ -1712,22 +1462,13 @@ export function TranslationSurahScreen({
           initialNumToRender={LIST_FIRST_ROWS}
           maxToRenderPerBatch={10}
           windowSize={9}
-          onScrollToIndexFailed={info => {
-            // Only recitation's auto-scroll can reach here — the landing
-            // does not scroll at all any more. Without `getItemLayout`,
-            // `scrollToIndex` refuses any index above the highest cell it
-            // has measured, so go as far as the list HAS measured and
-            // leave it: a listener whose ayah is off past unmeasured rows
-            // is better served by the list catching up on the next ayah
-            // than by a retry loop chasing this one. The loop that used
-            // to live here is what made opening a surah cost three
-            // seconds of walking.
-            const reach = Math.max(
-              0,
-              Math.min(info.index, info.highestMeasuredFrameIndex),
-            );
-            listRef.current?.scrollToIndex({ index: reach, animated: false });
-          }}
+          // Only a recitation being followed scrolls to an index, and this is
+          // one further on than any row the list has measured (there is no
+          // `getItemLayout`). It went as far as it had measured and waited to
+          // catch up on the next ayah, which it did not: a listener deep in a
+          // surah had the list ayahs behind for the rest of it. Walking there
+          // is the loop that used to cost three seconds; so it opens there.
+          onScrollToIndexFailed={info => setJump(windowStart + info.index + 1)}
           viewabilityConfig={VIEWABILITY}
           onViewableItemsChanged={onViewableItemsChanged}
           onScrollBeginDrag={onDragBegin}
@@ -1986,281 +1727,5 @@ export function TranslationSurahScreen({
     </View>
   );
 }
-
-/**
- * Per-row tafsir text (v2.7.40) — lazy: fetched (or read from the offline
- * cache) when the row mounts, so long surahs only load what scrolls into
- * view. Long tafsir collapses to a few lines with a Show-more expand.
- */
-function TafsirRowText({
-  surah,
-  ayah,
-  editionId,
-  rtl,
-}: {
-  surah: number;
-  ayah: number;
-  editionId: string;
-  rtl: boolean;
-}) {
-  const { t } = useTranslation();
-  const { palette } = useAppPalette();
-  const readingText = useReadingText();
-  const layoutRtl = useLayoutRtl();
-  // undefined = loading, null = unavailable (offline + uncached).
-  const [passage, setPassage] = useState<
-    { text: string; from: number; to: number } | null | undefined
-  >(undefined);
-  const [expanded, setExpanded] = useState(false);
-  useEffect(() => {
-    let cancelled = false;
-    setPassage(undefined);
-    setExpanded(false);
-    void loadTafsirPassage(editionId, surah, ayah).then(loaded => {
-      if (!cancelled) setPassage(loaded);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [editionId, surah, ayah]);
-  const text = passage === undefined ? undefined : (passage?.text ?? null);
-
-  if (text === undefined) {
-    return (
-      <View style={[styles.skeleton, { backgroundColor: palette.accentBg }]} />
-    );
-  }
-  if (text === null) {
-    return (
-      <Text
-        style={[
-          styles.ayahTranslation,
-          readingText.style(READING_BASE),
-          { color: palette.muted },
-        ]}>
-        {t(
-          'quran.tafsirUnavailable',
-          'Tafsir unavailable — connect to the internet once to download it.',
-        )}
-      </Text>
-    );
-  }
-  // A commentary on a passage (#162): said once, under its first ayah and
-  // headed with the ayahs it covers; under the others, where it is.
-  const shared = passage != null && passage.from < passage.to;
-  if (shared && ayah > passage.from) {
-    return (
-      <Text
-        style={[
-          styles.ayahTranslation,
-          readingText.style(READING_BASE),
-          { color: palette.muted, fontStyle: 'italic' },
-        ]}>
-        {t('quran.tafsirPassageAbove', {
-          defaultValue: 'The tafsir of ayahs {{from}}–{{to}} is under ayah {{from}}.',
-          from: passage.from,
-          to: passage.to,
-        })}
-      </Text>
-    );
-  }
-  const long = text.length > 420;
-  return (
-    <>
-      {shared ? (
-        <Text style={[styles.tafsirPassageHead, { color: palette.accentSolid }]}>
-          {t('quran.tafsirPassage', {
-            defaultValue: 'Tafsir of ayahs {{from}}–{{to}}',
-            from: passage.from,
-            to: passage.to,
-          })}
-        </Text>
-      ) : null}
-      <Text
-        numberOfLines={expanded ? undefined : 6}
-        style={[
-          styles.ayahTranslation,
-          readingText.style(READING_BASE),
-          { color: palette.muted },
-          { writingDirection: rtl ? 'rtl' : 'ltr', textAlign: ownSideAlign(rtl, layoutRtl) },
-        ]}>
-        {text}
-      </Text>
-      {long ? (
-        // Own Pressable — claims the touch so the row's action-sheet press
-        // doesn't also fire when expanding the tafsir.
-        <Pressable
-          hitSlop={6}
-          accessibilityRole="button"
-          onPress={() => setExpanded(v => !v)}>
-          <Text
-            style={{
-              color: palette.accentSolid,
-              fontSize: TYPE.label.fontSize,
-              fontWeight: '500',
-              marginTop: SPACING.xs,
-            }}>
-            {expanded
-              ? t('quran.showLess', 'Show less')
-              : t('quran.showMore', 'Show more')}
-          </Text>
-        </Pressable>
-      ) : null}
-    </>
-  );
-}
-
-
-/**
- * The header's leading slot: the back arrow and the size control, as one
- * row. Its own sheet rather than a line in `styles` below, because this
- * is header chrome handed to the navigator — it is not laid out with the
- * list, and it is built inside a `setOptions` effect that must not reach
- * for anything that re-renders.
- */
-const headerSide = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs },
-  padStart: { paddingStart: SPACING.sm },
-});
-
-const styles = StyleSheet.create({
-  headerTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  scroll: { padding: SPACING.lg, gap: SPACING.md },
-  header: {
-    padding: SPACING.xl,
-    borderRadius: RADIUS.lg,
-    alignItems: 'center',
-    gap: SPACING.sm,
-    marginBottom: SPACING.xs,
-  },
-  surahArabic: { fontSize: 32, lineHeight: 62, ...arabicTextStyle('body') }, // tokens-ok-line: display or Arabic scale, sized by hand
-  surahRomanized: { fontSize: TYPE.title3.fontSize, fontWeight: '500' },
-  surahMeta: { fontSize: TYPE.label.fontSize },
-  wordByWordRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    // The row is as wide as its two parts, so space-between leaves them
-    // touching on iOS: the gap is what keeps the label off the switch.
-    gap: SPACING.md,
-    marginTop: SPACING.sm,
-  },
-  editionRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    // Wraps rather than squeezes. "Tafsir: التفسير الميسر" next to the
-    // CHOOSE hint overruns a narrow header, and a row that cannot wrap
-    // fits itself by shrinking its children — which truncated the
-    // edition's name away and left the bare word "Tafsir". Same fault
-    // as the chips in AyahActionSheet, same fix.
-    flexWrap: 'wrap',
-    gap: SPACING.sm,
-    paddingTop: SPACING.xs,
-  },
-  editionLabel: { fontSize: TYPE.label.fontSize, flexShrink: 0 },
-  editionHint: {
-    fontSize: TYPE.label.fontSize,
-    flexShrink: 0,
-    fontWeight: '400',
-  },
-  hideHint: { fontSize: TYPE.label.fontSize, fontWeight: '400', textAlign: 'center', marginTop: SPACING.sm },
-  reviewBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: SPACING.md,
-    paddingHorizontal: SPACING.lg,
-    paddingTop: SPACING.sm,
-    borderTopWidth: StyleSheet.hairlineWidth,
-  },
-  reviewText: { flex: 1, minWidth: 0 },
-  reviewTitle: { fontSize: TYPE.callout.fontSize, fontWeight: '500' },
-  reviewSub: { fontSize: TYPE.footnote.fontSize, marginTop: 1 },
-  reviewActions: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: SPACING.sm, marginTop: SPACING.sm },
-  reviewSpring: { flex: 1 },
-  reviewLeave: { minHeight: 44, justifyContent: 'center', paddingHorizontal: SPACING.xs },
-  reviewLeaveText: { fontSize: TYPE.footnote.fontSize, fontWeight: '600' },
-  reviewDone: { paddingHorizontal: SPACING.lg, paddingVertical: SPACING.sm, borderRadius: RADIUS.full },
-  markRow: {
-    flexDirection: 'row',
-    gap: SPACING.sm,
-    marginTop: SPACING.sm,
-  },
-  markBtn: {
-    flex: 1,
-    minHeight: 44,
-    borderRadius: RADIUS.md,
-    borderWidth: StyleSheet.hairlineWidth * 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: SPACING.sm,
-  },
-  markText: { fontSize: TYPE.callout.fontSize, fontWeight: '600' },
-  missedAgain: {
-    minHeight: 44,
-    borderRadius: RADIUS.full,
-    borderWidth: StyleSheet.hairlineWidth * 2,
-    paddingHorizontal: SPACING.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginEnd: SPACING.sm,
-  },
-  missedAgainText: { fontSize: TYPE.footnote.fontSize, fontWeight: '600' },
-  reviewDoneText: { color: '#fff', fontSize: TYPE.callout.fontSize, fontWeight: '600' },
-  ayahCard: { padding: SPACING.lg, borderRadius: RADIUS.md, gap: SPACING.md, marginTop: SPACING.md },
-  ayahMetaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    gap: SPACING.sm,
-  },
-  bookmarkBar: { width: 18, height: 5, borderRadius: RADIUS.xs },
-  markerPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: SPACING.xs,
-    paddingHorizontal: SPACING.sm,
-    paddingVertical: 2,
-    borderRadius: RADIUS.full,
-    borderWidth: StyleSheet.hairlineWidth,
-  },
-  markerDot: { width: 6, height: 6, borderRadius: RADIUS.full },
-  markerLabel: { fontSize: TYPE.label.fontSize, fontWeight: '500' },
-  ayahNumber: { fontSize: TYPE.footnote.fontSize, fontWeight: '500', fontVariant: ['tabular-nums'] },
-  ayahArabic: {
-    fontSize: TYPE.title2.fontSize,
-    // Amiri Quran carries tall stacked diacritics — ~2.2× line height
-    // keeps fatha/kasra clusters unclipped (see arabicTextStyle docs).
-    lineHeight: 54,
-    // Room under the last line, taken back from the layout. The face's
-    // ink runs below the line it is set on — the tail of a final م with a
-    // kasra under it ("ٱلرَّحِيمِ", "ٱلْعَظِيمِ") — and a Text is cut at its own
-    // bottom edge, which is the last line's. The padding moves that edge
-    // down past the ink; the margin keeps what follows where it was.
-    paddingBottom: ARABIC_INK_BELOW,
-    marginBottom: -ARABIC_INK_BELOW,
-    // textAlign is set where it is drawn: which word means the right edge
-    // depends on the layout's direction (foreignText.ownSideAlign).
-    writingDirection: 'rtl',
-    ...arabicTextStyle('quran'),
-  },
-  // The page-font āyah lays itself out in lines; the air the text had.
-  ayahGlyphs: { paddingVertical: SPACING.xs },
-  tafsirPassageHead: {
-    fontSize: TYPE.label.fontSize,
-    fontWeight: '500',
-    marginBottom: SPACING.xs,
-  },
-  ayahTranslation: { fontSize: TYPE.callout.fontSize, lineHeight: 22 },
-  // A prompt rather than a placeholder; and upright, since Arabic has no italic to slant into.
-  maskedUpright: { fontStyle: 'normal' },
-  masked: {
-    fontSize: TYPE.callout.fontSize,
-    fontStyle: 'italic',
-    textAlign: 'center',
-    paddingVertical: SPACING.md,
-  },
-  skeleton: { height: 14, borderRadius: RADIUS.sm, opacity: 0.5, marginTop: SPACING.xs },
-  comingSoon: { padding: SPACING.xl, borderRadius: RADIUS.md, alignItems: 'center', gap: SPACING.sm, marginTop: SPACING.md },
-  comingSoonText: { fontSize: TYPE.callout.fontSize, textAlign: 'center', fontWeight: '400' },
-});
 
 

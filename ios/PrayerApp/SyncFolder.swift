@@ -348,22 +348,6 @@ class SyncFolder: NSObject, UIDocumentPickerDelegate {
     resolve(exists && isDirectory.boolValue)
   }
 
-  /**
-   Give the folder back.
-
-   There is nothing to release on iOS — the bookmark is the grant, and the
-   JS side is about to forget it. This exists so both platforms have the
-   same shape and the JS side needs no branch.
-   */
-  @objc(forget:resolver:rejecter:)
-  func forget(
-    _ handle: NSString,
-    resolver resolve: @escaping RCTPromiseResolveBlock,
-    rejecter reject: @escaping RCTPromiseRejectBlock
-  ) {
-    resolve(true)
-  }
-
   // ── Files ──────────────────────────────────────────────────────────────
 
   @objc(list:resolver:rejecter:)

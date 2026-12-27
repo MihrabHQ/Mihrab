@@ -1,0 +1,24 @@
+# An ayah's sheet opens on the ayah that was tapped, and closes.
+appId: com.prayer_times
+name: An ayah's sheet
+---
+- runFlow: ../parts/fresh.yaml
+- tapOn:
+    id: tab-quran
+    waitToSettleTimeoutMs: 800
+- tapOn:
+    id: surah-1
+- tapOn:
+    id: reader-to-verses
+- tapOn:
+    id: ayah-2
+- extendedWaitUntil:
+    visible:
+      id: ayah-sheet
+    timeout: 10000
+- assertVisible: ".*1:2.*"
+- back
+- assertNotVisible:
+    id: ayah-sheet
+- assertVisible:
+    id: ayah-2

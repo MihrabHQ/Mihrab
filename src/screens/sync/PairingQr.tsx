@@ -42,12 +42,12 @@ function PairingQrImpl({ code, size = 220 }: Props) {
     for (let y = 0; y < qr.size; y++) {
       let x = 0;
       while (x < qr.size) {
-        if (!qr.modules[y][x]) {
+        if (!qr.modules[y]?.[x]) {
           x++;
           continue;
         }
         let run = 1;
-        while (x + run < qr.size && qr.modules[y][x + run]) run++;
+        while (x + run < qr.size && qr.modules[y]?.[x + run]) run++;
         d += `M${x} ${y}h${run}v1h-${run}z`;
         x += run;
       }

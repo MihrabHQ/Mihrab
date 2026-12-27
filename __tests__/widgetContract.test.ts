@@ -21,8 +21,8 @@ import {
 } from '../src/widget/wallClock';
 import { WIDGET_CONTRACT_VERSION } from '../src/widget/contract.generated';
 
-const gen = require('../scripts/gen-widget-contract.js');
-const contract = require('../scripts/contract/widget-contract.js');
+const gen = require('../scripts/gen-widget-contract.ts');
+const contract = require('../scripts/contract/widget-contract.ts');
 
 describe('the generated contract', () => {
   const model = gen.load(contract);

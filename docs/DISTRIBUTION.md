@@ -80,8 +80,15 @@ machine's caches and none of its build artefacts, and it is the copy
 everyone else reads to decide whether the tree is healthy. Nothing in the
 cycle mentioned it existed, so a red `main` was invisible from inside the
 only tool anyone ran — and a permanently red `main` teaches people to stop
-opening CI at all, which costs more than the failure it is reporting. Two
+opening CI at all, which costs more than the failure it is reporting. These
 gates now ask, and they deliberately ask different questions:
+
+- **preflight, everything on the very commit** — `ci.yml` on a push is the
+  small check (types, lint, jest). The release starts `release-checks.yml` on
+  the commit it is cut from, unless it is green there already, and waits: all
+  of CI, Android as F-Droid builds it, iOS, the Mac, desktop and web. About an
+  hour. Start it yourself beforehand and the release does not wait:
+  `gh workflow run release-checks.yml --ref main`.
 
 - **preflight** — the last *completed* `ci.yml` run on `main`. Not the
   newest, which is usually still in flight on the commit being released
@@ -119,63 +126,23 @@ the one before it having already succeeded.
 `--dry-run` stops at exactly that line, having done all the work and none
 of the publishing.
 
-### The TypeScript release tool (the default; `RELEASE_TS=0` runs the shell)
+### What runs: `scripts/release/`
 
-`scripts/release/` is this whole cycle ported to TypeScript — `release.sh`,
-`verify-release.sh`, `build-catalyst.sh`, `build-ios-appstore.sh`,
-`xcode-cloud.py` and `appstore-metadata.py`, gate for gate — so each gate
-can be tested by running it rather than by searching its text (rewrite
-plan, Phase 3). It runs on the Mac's Node with its built-in type
-stripping (Node 22.6 or later); there is nothing to install or build.
+The whole cycle is TypeScript, run by Node itself (22.6 or later; nothing to
+install or build), so that each gate can be tested by running it. `release.sh`,
+`verify-release.sh`, `build-catalyst.sh` and `build-ios-appstore.sh` are the
+names people type: each hands its arguments over and exits with the tool's
+status (0; 1 for a stop, a failed verification, or a release commit that fails
+CI), and says so on an older Node. The shell scripts it was ported from stood
+by until 25 December 2026, without being needed again,
+and are in the history before it.
 
-**Since 2026-09-30 the TypeScript decides** (rewrite plan, 3.5). What follows
-is shadow mode, which runs only under `RELEASE_TS=0`, when the shell cuts the
-release and the TypeScript only watches; the shell is retired after two real
-releases have been cut by the TypeScript:
-
-- `release.sh` notes every ✓ and ✗ it prints and, at the end of preflight
-  (or a stop inside it), at the end of the build and after verification,
-  runs the same phase in TypeScript with every irreversible step in dry
-  run and jest, Gradle and the Catalyst build taken from the shell's own ✓
-  — or its ✗, where the shell stopped on jest or tsc.
-  `verify-release.sh` does the same for every check before its summary.
-- **It touches nothing on the machine.** It does not fetch: P4 asks
-  origin whether it answers with `git ls-remote` and reads `origin/main`
-  as the shell's own fetch left it, seconds earlier. Every git command
-  runs with `GIT_OPTIONAL_LOCKS=0`, so not even the index's stat cache is
-  written. It stamps, rebuilds and commits nothing, and it unpacks no app:
-  an unpacked `.app` is registered with LaunchServices, and the unregister
-  after it is what has blanked the release Mac's widgets before. The
-  signature, App Group and ticket of the zip (and of the published app)
-  are taken from the shell's ✓; the cask's `depends_on` is still compared,
-  off the `Info.plist` and executable taken out of the zip on their own.
-  Its HTTP requests are GETs and HEADs. What it does write: files in the
-  system temp directory (the downloaded APK and zip, the dex files, those
-  two files), removed as it goes, and its entry in `.release-shadow.log`.
-  A test holds every command each phase runs to a list of read-only ones.
-- Each run prints one line — `◦ shadow (TypeScript) preflight: agrees…`
-  or how many disagreements — and appends the detail to
-  `.release-shadow.log` (gitignored). It cannot stop or change a release:
-  its status is ignored, it has a deadline, and a Node too old to run it is
-  a line saying so. Read the log after each release; a disagreement is a
-  bug on one side or the other. The iOS and CI lines of verification are
-  asked a minute apart on the two sides, so a ⧗ on either side there is a
-  note in the log, not a disagreement; ✗ against ✓ still is one.
-- `RELEASE_SHADOW=0` turns it off. Beside verification it downloads the
-  APK and the zip a second time, which costs a minute or two.
-
-**The default.** `./scripts/release.sh X.Y.Z [--dry-run]` and
-`./scripts/verify-release.sh vX.Y.Z` hand their arguments to the
-TypeScript and exit with its status: the same flags and environment
-(`SKIP_CATALYST`, `SKIP_APP_STORE`, `IOS_LOCAL`, `NO_IOS_LOCAL`,
-`RELEASE_NOTES`), the same lines, the same `.release-attempts.log` and
-journal entry, the same exit status (0; 1 for a stop, a failed
-verification, or a release commit that fails CI). On a Node older than 22.6
-it prints a ⚠ saying so and the shell scripts run. `RELEASE_TS=0` runs the
-shell scripts instead, with the TypeScript in shadow mode beside them. The
-signing identities, the notary profile, `~/.config/mihrab/asc.json` and
-the provisioning profile are read where they always were. Its first run
-should be `./scripts/release.sh X.Y.Z --dry-run`.
+Taking them out showed that five gates written into the shell after the
+TypeScript had taken over were never asked: that `../mihrab-methods` is
+current and the app's copies match it, that compiled and as written draw the
+same, that a build with the React Compiler has been lived with (said, not
+held), and that the APK keeps what a hardened Android asks. They are asked
+now. A gate is written once, in `scripts/release/`, with a test that runs it.
 
 The parts also run on their own:
 `node --experimental-strip-types --no-warnings scripts/release/main.ts
@@ -185,15 +152,14 @@ xcode-cloud runs 3` (and `verify vX.Y.Z`, `catalyst`, `ios-appstore`,
 ### The two stores it submits to itself (since 2026-12)
 
 Play and the App Store used to be "still yours to do". The TypeScript
-release now does both (`scripts/release/stores.ts`); the shell
-(`RELEASE_TS=0`) does not.
+release now does both (`scripts/release/stores.ts`).
 
 - **Before anything is public (G1).** Once the bundle is built, Play is
   handed it and asked whether it would take it:
-  `play-release.js publish --dry-run`, an edit that is validated and
+  `play-release.ts publish --dry-run`, an edit that is validated and
   deleted. A refusal is a stop, and a `--dry-run` of the release asks too.
 - **Play (G2).** After the release is out and verified,
-  `play-release.js publish`: the bundle to the production track with the
+  `play-release.ts publish`: the bundle to the production track with the
   release notes of its versionCode, and to the internal track, sent for
   review.
 - **The last release still waiting for review (G3, first).** App Store
@@ -419,16 +385,15 @@ warns and the schedules are the only way in, as before.
 The installers are attached only while the repository variable
 `DESKTOP_RELEASE` is `true` (Settings → Secrets and variables → Actions →
 Variables). `desktop/package.json` and its lockfile are stamped by
-`sync-version.js` with everything else and go into the release commit — a
+`sync-version.ts` with everything else and go into the release commit — a
 tag with the previous desktop version would build installers the Store
 refuses, since a package must be newer than the last. `verify-release.sh`
 checks the installers, the repositories and the web (V13); until each has
 caught up it is pending, not failed.
 
-Every push to `main` builds and launches the Linux app too. That check is
-not required: a change to the app that breaks the desktop still merges, and
-the red run goes to the desktop maintainer — but cut no release over a red
-one, or the tag's installers will not build.
+The app is built and launched every night on Linux, and before every release on
+Windows too (`release-checks.yml`). A push does not wait for it, so a change to
+the app that breaks the desktop still lands; the release stops on a red one.
 
 Not yet: code signing on Windows (SmartScreen warns on the .exe; Scoop
 unpacks it without running it, and the Store and winget's Store package are
@@ -449,11 +414,11 @@ For known build pitfalls — Kotlin 2.2 SAM regressions, RemoteViews allowed-vie
 
 ## 3. Google Play
 
-After `release.sh` has built the bundle, `node scripts/play-release.js publish` uploads it and puts it on the production track with the release notes of its versionCode (`--dry-run` validates and changes nothing; `--fraction 0.2` for a staged rollout; `status` says what each track holds). It is a step of its own, after the release, and not yet one of the release tool's. The Console (below) still works.
+After `release.sh` has built the bundle, `node scripts/play-release.ts publish` uploads it and puts it on the production track with the release notes of its versionCode (`--dry-run` validates and changes nothing; `--fraction 0.2` for a staged rollout; `status` says what each track holds). It is a step of its own, after the release, and not yet one of the release tool's. The Console (below) still works.
 
 ### Internal testing (unreleased builds from Play)
 
-`node scripts/play-release.js internal` builds the working tree as a Play bundle and puts it on the internal testing track: no review, there within minutes, for the addresses on the track's tester list (Console › Internal testing › Testers; opt in once at <https://play.google.com/apps/internaltest/4701249046448341819>). `--dry-run` builds, uploads and validates, and changes nothing. The service account needs "Release apps to testing tracks" on the app as well as the production permission (granted 2026-12-11; without it `edits.validate` answers 403).
+`node scripts/play-release.ts internal` builds the working tree as a Play bundle and puts it on the internal testing track: no review, there within minutes, for the addresses on the track's tester list (Console › Internal testing › Testers; opt in once at <https://play.google.com/apps/internaltest/4701249046448341819>). `--dry-run` builds, uploads and validates, and changes nothing. The service account needs "Release apps to testing tracks" on the app as well as the production permission (granted 2026-12-11; without it `edits.validate` answers 403).
 
 - **The build number is its own.** `build.gradle`'s `versionCode` is the shipped release's (the site and the F-Droid recipe are stamped from it, and `siteVersion.test.ts` holds them to it), so an internal build is given one on the command line (`-PinternalBuildNumber=N`). The script picks N: the first after the shipped code, after every code in `android/play-internal-codes.txt` and after every code Play holds. It writes N into that file. **Commit the file.**
 - **The release steps over those numbers.** Play never takes a code twice, and says so only at the upload, which is after the tag. `release.sh` (and `scripts/release/common.ts` `nextCode`) take the first code after `build.gradle`'s and after every one in the file: 2.43.0 (306), then internal 307, makes the next release 308.
@@ -602,6 +567,7 @@ the fastlane order, not the date — has a say. So:
 `build.mjs fdroid-en` among the sets):
 
 ```sh
+sh branding/tools/artwork.sh              # once: the captures and panels, from MihrabHQ/mihrab-artwork
 python3 branding/tools/panels/publish.py
 python3 branding/tools/fdroid_served.py   # what F-Droid serves now, against these folders: no STALE line
 python3 branding/tools/verify_store.py    # ALL STORE ASSETS PASS — it compares each picture with its panel, in F-Droid's order
@@ -807,7 +773,7 @@ By hand, after Xcode Cloud finishes the **Release** workflow:
 The app sends nothing by itself. When it crashes it writes a report on the device, and the next launch offers to email it to `mihrab@elghamri.se` from the person's own mail app (`ARCHITECTURE.md` §6, "Crash reports"). A report from a release build has a stack made of positions in the Hermes bundle, and native frames outside `com.prayer_times` carry names R8 shortened.
 
 - **At release:** `scripts/release.sh` runs `scripts/keep-release-maps.sh` after the Android builds. It copies each flavor's bundle source map and R8 `mapping.txt`, gzipped, to `release-maps/<versionName>-<versionCode>/` (about 30 MB a release, not in git). They are overwritten in `android/app/build` by the next build, so a release whose maps were not kept cannot have its reports read: keep the folder, and back it up with the keystore.
-- **Reading one:** save the email's text and run `node scripts/symbolicate-crash.js report.txt` (or `pbpaste | node scripts/symbolicate-crash.js -`). It finds the build from the report's `App:` line, prints the JavaScript stack as files and lines, and passes a native trace through `retrace` where the Android command-line tools are installed.
+- **Reading one:** save the email's text and run `node scripts/symbolicate-crash.ts report.txt` (or `pbpaste | node scripts/symbolicate-crash.ts -`). It finds the build from the report's `App:` line, prints the JavaScript stack as files and lines, and passes a native trace through `retrace` where the Android command-line tools are installed.
 - **iOS:** the bundle is built by Xcode Cloud and its map is not kept here; a report still names the functions, the screen and what led up to the crash. Native iOS crashes arrive through Xcode's Organizer, not through this.
 
 ## Recitation listening — what the stores are told
@@ -833,7 +799,9 @@ off it, recorded or stored; nothing is collected.
   carries Microsoft's telemetry (`__tests__/reciteNoTelemetry.test.ts`).
 - **iOS builds** (Xcode Cloud included) download ONNX Runtime from
   api.nuget.org during `pod install` (~140 MB, pinned by SHA-256:
-  `ios/MihrabOnnxRuntime.podspec`).
+  `ios/MihrabOnnxRuntime.podspec`). A release on the Mac then puts the engine
+  with only our model's operations in its place, built when the list of them
+  has changed (`tools/ort-reduced/build.sh --apple`, about eight minutes).
 - **The model** is a download of its own: `data-recite-v2` release assets
   (`model.int8.onnx`, `tokens.txt`, `recite-model.json`, `NOTICE`, from
   `release-maps/recite-v2/`; v1 was step 25,301), published before the release that offers it —
@@ -921,7 +889,7 @@ The "What's new" sheet that opens on the first launch after an update,
 and again from Settings → About, is built from every
 `release-notes/<locale>/<code>.txt` there is, falling back per locale to
 `changelogs/<code>.txt` — joined to the version name and the tag date in
-`src/polish/releaseNotes.generated.ts`, which `release.sh` rebuilds after
+`src/polish/releaseNotes.generated.json`, which `release.sh` rebuilds after
 stamping the version and commits with the release. The other ten
 languages fall back to the English note; add a `release-notes/<locale>/`
 folder and the app picks it up. Write for the reader, not the reviewer:

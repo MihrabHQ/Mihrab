@@ -8,7 +8,6 @@
  * its sunrise is then a morning on the runner's clock in every zone, where
  * Stockholm's is 23:33 the evening before in Los Angeles.
  */
-jest.unmock('adhan');
 
 import {
   DEFAULT_ISHRAQ_RULE,

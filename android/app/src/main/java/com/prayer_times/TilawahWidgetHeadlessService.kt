@@ -54,7 +54,7 @@ class TilawahWidgetHeadlessService : HeadlessJsTaskService() {
     val extras: Bundle = intent?.extras ?: Bundle()
     extras.remove(EXTRA_FOREGROUND)
     // The widget's task unless another is named: the car's requests come
-    // through here too (CarPlayback, MihrabMediaBrowserService.kt), for the
+    // through here too (CarPlayback.kt), for the
     // same reason — a listen started with no activity in front.
     val task = extras.getString(EXTRA_TASK) ?: "TilawahWidget"
     extras.remove(EXTRA_TASK)
@@ -109,8 +109,6 @@ class TilawahWidgetHeadlessService : HeadlessJsTaskService() {
     private const val NOTIF_ID = 0x7117
     private const val EXTRA_FOREGROUND = "mihrab_foreground"
     private const val EXTRA_TASK = "mihrab_task"
-    /** Android's allowance after a widget tap is about ten seconds; the start of a listen fits. */
-    private const val BACKGROUND_SETUP_WINDOW_MS = 10_000L
 
     /** Hand a control to the task: as a plain service when allowed, else in the foreground. */
     fun start(context: Context, action: String) =
@@ -121,14 +119,6 @@ class TilawahWidgetHeadlessService : HeadlessJsTaskService() {
       val intent = Intent(context, TilawahWidgetHeadlessService::class.java)
         .putExtras(extras)
         .putExtra(EXTRA_TASK, task)
-      // The player is set up from here when this tap is the listen's first
-      // (react-native-track-player refuses that with no activity in front,
-      // unless told this is a widget's tap; see the patch).
-      // Never shortened: a connected car holds it open (MihrabMediaBrowserService).
-      com.doublesymmetry.trackplayer.module.MusicModule.allowBackgroundSetupUntil = maxOf(
-        com.doublesymmetry.trackplayer.module.MusicModule.allowBackgroundSetupUntil,
-        android.os.SystemClock.elapsedRealtime() + BACKGROUND_SETUP_WINDOW_MS,
-      )
       try {
         context.startService(intent)
       } catch (refused: IllegalStateException) {

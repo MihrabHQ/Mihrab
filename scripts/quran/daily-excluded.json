@@ -1,5 +1,5 @@
 {
- "note": "Ranges an ayah of the day is unlikely to come from, each with its reason. A FLAG for the reviewer, never a drop (scripts/quran/daily-candidates.js): good ayat sit inside these, such as 2:186 in the fasting rulings. Drafted 2026-12-15 for Hassan to correct; coarse on purpose.",
+ "note": "Ranges an ayah of the day is unlikely to come from, each with its reason. A FLAG for the reviewer, never a drop (scripts/quran/daily-candidates.ts): good ayat sit inside these, such as 2:186 in the fasting rulings. Drafted 2026-12-15 for Hassan to correct; coarse on purpose.",
  "ranges": [
   { "s": 2, "from": 40, "to": 123, "why": "addressed to the Children of Israel, with their history" },
   { "s": 2, "from": 124, "to": 150, "why": "Ibrahim's house, the People of the Book, the change of qiblah" },

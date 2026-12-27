@@ -129,7 +129,7 @@ function channels(hex: string): [number, number, number] {
 export function tintedBy(surface: string, altitudeDeg: number): string {
   const [r, g, b] = channels(surface);
   const t = transmittance(altitudeDeg);
-  const lit = [r * t.r, g * t.g, b * t.b];
+  const lit = [r * t.r, g * t.g, b * t.b] as const;
   const peak = Math.max(...lit);
   if (peak <= 0) return surface;
   const scale = 255 / peak;

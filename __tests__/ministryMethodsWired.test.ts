@@ -6,7 +6,6 @@
  * provider gives it; outside, for the reader's own spot. AlAdhan is never
  * asked for them.
  */
-jest.unmock('adhan');
 jest.mock('../src/providers/aladhan', () => ({
   fetchAladhanTimes: jest.fn(async () => {
     throw new Error('AlAdhan must not be asked for a ministry’s method');

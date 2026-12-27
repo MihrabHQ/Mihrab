@@ -6,7 +6,7 @@
  * file is compiled into the app; and the library is gone, with the Android
  * autolinking exclusion that only existed for it.
  */
-import { existsSync, readFileSync } from 'fs';
+import { readFileSync } from 'fs';
 import path from 'path';
 
 const ROOT = path.join(__dirname, '..');
@@ -46,9 +46,8 @@ describe('GlassBlur', () => {
     expect(project.match(/GlassBlur\.m in Sources \*\/,/g)).toHaveLength(1);
   });
 
-  it('replaced the library, and the exclusion that existed for it', () => {
+  it('replaced the library', () => {
     const pkg = JSON.parse(read('package.json'));
     expect(Object.keys({ ...pkg.dependencies, ...pkg.devDependencies })).not.toContain('@react-native-community/blur');
-    expect(existsSync(path.join(ROOT, 'react-native.config.js'))).toBe(false);
   });
 });

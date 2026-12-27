@@ -49,6 +49,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     LaunchSnapshotStore.shared.preload()
     let delegate = ReactNativeDelegate()
     let factory = RCTReactNativeFactory(delegate: delegate)
+    AnimationDriver.keepFormer?()
     delegate.dependencyProvider = RCTAppDependencyProvider()
     // Left is left, on every phone: React Native must not turn `left`/`right`
     // into `start`/`end` on a right-to-left device. The app mirrors itself by
@@ -353,9 +354,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
   }
 
   func sceneDidEnterBackground(_ scene: UIScene) {
-    // Queue the next Live Activity refresh as we background, so iOS has a
-    // pending task to run while suspended (no-op when no activity is
-    // running). This was `applicationDidEnterBackground`, which a
+    // Queue the next background refresh as we background (the Live
+    // Activity's and the prayer alerts'), so iOS has a pending task to run
+    // while suspended (no-op with neither). This was `applicationDidEnterBackground`, which a
     // scene-based app never receives.
     LiveActivityRefresher.scheduleRefresh()
   }
@@ -363,11 +364,26 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
 /**
  The root view controller React Native would make — a plain
- `UIViewController` — with one addition: it hears about a rotation BEFORE
- UIKit animates it, which nothing in JavaScript can, and tells the
- muṣḥaf's rotation cover (MihrabRotationCover.swift).
+ `UIViewController` that answers for the status bar — with one addition: it
+ hears about a rotation BEFORE UIKit animates it, which nothing in JavaScript
+ can, and tells the muṣḥaf's rotation cover (MihrabRotationCover.swift).
  */
 final class MihrabRootViewController: UIViewController {
+  /// What the app's `<StatusBar>` says, as React Native's own root answers.
+  /// Without these the bar never hides and never changes its ink (Info.plist,
+  /// UIViewControllerBasedStatusBarAppearance).
+  override var prefersStatusBarHidden: Bool { RCTStatusBarAppearance.hidden }
+  override var preferredStatusBarStyle: UIStatusBarStyle { RCTStatusBarAppearance.style }
+  override var preferredStatusBarUpdateAnimation: UIStatusBarAnimation {
+    RCTStatusBarAppearance.updateAnimation
+  }
+  /// And nobody else: react-native-screens has every controller hand the
+  /// question to the screen on show, which says "shown" and "default" when it
+  /// was given no `statusBar…` option. Only the welcome is given one: it is
+  /// presented over this controller, and iOS asks it and not this.
+  override var childForStatusBarHidden: UIViewController? { nil }
+  override var childForStatusBarStyle: UIViewController? { nil }
+
   /**
    PORTRAIT UNTIL A SCREEN SAYS OTHERWISE. react-native-screens answers this
    for the root from the screen on show (its `orientation` option: portrait
@@ -416,10 +432,6 @@ final class MihrabRootViewController: UIViewController {
 class ReactNativeDelegate: RCTDefaultReactNativeFactoryDelegate {
   override func createRootViewController() -> UIViewController {
     MihrabRootViewController()
-  }
-
-  override func sourceURL(for bridge: RCTBridge) -> URL? {
-    self.bundleURL()
   }
 
   override func bundleURL() -> URL? {

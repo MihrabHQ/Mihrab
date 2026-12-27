@@ -1,12 +1,12 @@
 ---
 description: Scan for raw hex codes, magic spacing/radius numbers, and inline fontSize values outside src/theme/tokens.ts. Enforces the design system after task #34 lands.
-allowed-tools: Bash(node scripts/tokens-audit.js)
+allowed-tools: Bash(node scripts/tokens-audit.ts)
 ---
 
 Run the design tokens audit:
 
 ```bash
-node scripts/tokens-audit.js
+node scripts/tokens-audit.ts
 ```
 
 Reports:

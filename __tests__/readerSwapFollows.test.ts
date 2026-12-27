@@ -6,6 +6,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { findPageForAyah, listPlaceOfPage, pageMetaIn } from '../src/quran/pages';
+import { sourceOf } from '../jest/sourceOf';
 
 const read = (p: string) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
 
@@ -44,7 +45,7 @@ describe('the swap moves the route first', () => {
 
   test('from the list: the āyah at its top', () => {
     expect(screen).toContain('navigation.setParams({ scrollToAyah: topAyah, initialPage: undefined });');
-    expect(read('src/screens/quran/TranslationSurahScreen.tsx')).toContain('onToggleMode(topAyahRef.current);');
+    expect(sourceOf('src/screens/quran/TranslationSurahScreen.tsx')).toContain('onToggleMode(topAyahRef.current);');
   });
 
   test('the muṣḥaf says which page it is on', () => {

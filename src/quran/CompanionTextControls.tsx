@@ -27,6 +27,8 @@ import {
 import { useTranslation } from 'react-i18next';
 import { usePrayerSettings } from '../context/PrayerSettingsContext';
 import { useAppPalette } from '../hooks/useAppPalette';
+import { ownSideAlign } from '../i18n/foreignText';
+import { useLayoutRtl } from '../i18n/useLayoutRtl';
 import { setQuranPrefs, useQuranPrefs } from './quranState';
 import { QURAN_TRANSLATIONS } from './translations';
 import { useActiveEdition } from './useActiveEdition';
@@ -46,7 +48,7 @@ export function useCompanionChoice(): {
   mode: CompanionMode;
   editionLabel: string;
 } {
-  const { settings } = usePrayerSettings();
+  const { settings } = usePrayerSettings('language');
   const quranPrefs = useQuranPrefs();
   const translationEdition = useActiveEdition();
   const mode = quranPrefs.companionMode;
@@ -77,8 +79,9 @@ export function CompanionTextControls({
   onPick?: () => void;
 } = {}) {
   const { t } = useTranslation();
-  const { settings, updateSettings } = usePrayerSettings();
+  const { settings, updateSettings } = usePrayerSettings('language');
   const { palette } = useAppPalette();
+  const arabicAlign = ownSideAlign(true, useLayoutRtl());
   const quranPrefs = useQuranPrefs();
   const mode = quranPrefs.companionMode;
   const translationEdition = useActiveEdition();
@@ -245,7 +248,7 @@ export function CompanionTextControls({
                   style={[
                     styles.rowLabel,
                     { color: palette.text },
-                    ed.rtl && styles.rtl,
+                    ed.rtl && [styles.rtl, { textAlign: arabicAlign }],
                     selected && { fontWeight: '500' },
                   ]}>
                   {ed.label}
@@ -351,7 +354,7 @@ const styles = StyleSheet.create({
     paddingStart: SPACING.md,
   },
   rowLabel: { fontSize: TYPE.body.fontSize, flexShrink: 1, paddingEnd: SPACING.md },
-  rtl: { writingDirection: 'rtl', textAlign: 'right' },
+  rtl: { writingDirection: 'rtl' },
   check: { fontSize: TYPE.title3.fontSize, fontWeight: '500' },
   backdrop: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   sheet: {

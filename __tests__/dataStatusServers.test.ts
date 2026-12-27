@@ -8,6 +8,7 @@
  * whichever had polled last under a heading that named neither: one
  * country's eleven days of coverage, looking like another's broken server.
  */
+jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   getDataStatus,

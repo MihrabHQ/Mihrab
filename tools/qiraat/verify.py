@@ -22,7 +22,6 @@ and fifteen in Warsh, and the renderer centres a short line by itself.
 """
 import json
 import os
-import re
 import sys
 
 import grid as G

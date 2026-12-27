@@ -9,7 +9,7 @@
  * be opened at all. These press page 2's first line the way a browser does.
  */
 import React, { act } from 'react';
-import { create, type ReactTestRenderer } from 'react-test-renderer';
+import { create, type ReactTestRenderer } from '../jest/tree';
 import MushafTextPage from '../src/quran/MushafTextPage';
 import { pressLocationX } from '../src/components/pressLocation';
 

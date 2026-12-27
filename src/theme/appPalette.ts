@@ -288,7 +288,7 @@ const ACCENT_SWATCHES: Record<
 function shiftHex(hex: string, amount: number): string {
   const m = /^#([0-9a-fA-F]{6})$/.exec(hex.trim());
   if (!m) return hex;
-  const n = parseInt(m[1], 16);
+  const n = parseInt(m[1] ?? '', 16);
   let r = (n >> 16) & 0xff;
   let g = (n >> 8) & 0xff;
   let b = n & 0xff;
@@ -437,12 +437,13 @@ export function darkTonalSurfaces(base: PaletteBase, h: number): DarkSurfaces {
     oklchToHex({ L: pureBlack && sinks ? t.L * OLED_SINK : t.L, C: t.C, h });
 
   return {
-    // OLED keeps absolute black for the page; every elevate sinks one step.
+    // OLED keeps absolute black for the page and its tab bar; every elevate sinks one step.
     bg: pureBlack ? '#000000' : tone(DARK_TONES.bg, false),
     card: tone(DARK_TONES.card, true),
     controlBg: tone(DARK_TONES.controlBg, true),
     border: tone(DARK_TONES.border, true),
-    accentSurface: tone(DARK_TONES.accentSurface, true),
+    // The tab bar and Android's system bar under it: black with the page.
+    accentSurface: pureBlack ? '#000000' : tone(DARK_TONES.accentSurface, true),
     accentSurfaceStrong: tone(DARK_TONES.accentSurfaceStrong, true),
     accentHairline: tone(DARK_TONES.accentHairline, true),
   };
@@ -491,7 +492,7 @@ function brandAccents(
 export function readableOn(hex: string): string {
   const m = /^#([0-9a-fA-F]{6})$/.exec(hex.trim());
   if (!m) return '#FFFFFF';
-  const n = parseInt(m[1], 16);
+  const n = parseInt(m[1] ?? '', 16);
   const channel = (c: number) => {
     const s = c / 255;
     return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);

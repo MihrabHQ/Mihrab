@@ -118,12 +118,6 @@ export function getTimings(reciterId: string): Promise<TimingsMap | null> {
   return p;
 }
 
-/** Test seam: drop everything this module is holding. */
-export function _resetWordTimingCacheForTests(): void {
-  cache.clear();
-  inFlight.clear();
-}
-
 /**
  * Index (0-based, in Uthmani word order) of the word being recited in
  * the active ayah — or null when unknown/idle.
@@ -135,7 +129,7 @@ export function useActiveWordIndex(): {
 } | null {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — resolveRiwayah() (pageCache)
-  // (tools/compiler-impure.js; babel.reactCompiler.js has why that matters).
+  // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
   'use no memo';
   const { active, playing, reciterId, resting } = usePlaybackStatus();
   const riwayah = resolveRiwayah(useQuranPrefs().riwayah);
@@ -174,8 +168,9 @@ export function useActiveWordIndex(): {
   const ms = position * 1000;
   for (const seg of segments) {
     // seg = [wordStart, wordEnd, startMs, endMs]
-    if (ms >= seg[2] && ms < seg[3]) {
-      return { surah: active.surah, ayah: active.ayah, wordIndex: seg[0] };
+    const [word, , from, until] = seg;
+    if (word !== undefined && from !== undefined && until !== undefined && ms >= from && ms < until) {
+      return { surah: active.surah, ayah: active.ayah, wordIndex: word };
     }
   }
   return null;

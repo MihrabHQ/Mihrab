@@ -120,7 +120,11 @@ export function useHistoryScroll({
     onSized();
   };
   const onLayout = (e: LayoutChangeEvent) => {
-    viewportWidth.current = e.nativeEvent.layout.width;
+    const width = e.nativeEvent.layout.width;
+    const changed = width !== viewportWidth.current;
+    viewportWidth.current = width;
+    // The page found its width after the record was parked (the iPhone Duo opened on the Log): today is further on.
+    if (changed && parked.current && !touched.current) parkOnToday();
   };
   const onScrollBeginDrag = () => {
     touched.current = true;

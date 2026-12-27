@@ -9,7 +9,7 @@ name: Accuracy figures
 #
 # The pull request is opened as the Mihrab Automation App when it is set up
 # (MIHRAB_APP_CLIENT_ID, MIHRAB_APP_PRIVATE_KEY), so CI starts on it. When
-# nothing the figures claim got worse (scripts/copy/figures-guard.js: every
+# nothing the figures claim got worse (scripts/copy/figures-guard.ts: every
 # authority still certified, no time off, no authority, place, check or dated
 # span lost, only generated files touched) and CI is green, bot-merge.yml
 # merges it. Anything else waits for a person, with the reasons at the top of
@@ -45,11 +45,11 @@ jobs:
           node-version: 22
       - name: Sync the record and regenerate
         run: |
-          node scripts/copy/sync-certification.js https://raw.githubusercontent.com/MihrabHQ/mihrab-methods/main
-          node scripts/build-site.js >/dev/null
-          node scripts/build-copy.js >/dev/null
-          node scripts/build-site.js --check
-          node scripts/build-copy.js --check
+          node scripts/copy/sync-certification.ts https://raw.githubusercontent.com/MihrabHQ/mihrab-methods/main
+          node scripts/build-site.ts >/dev/null
+          node scripts/build-copy.ts >/dev/null
+          node scripts/build-site.ts --check
+          node scripts/build-copy.ts --check
       - name: Did anything change
         id: diff
         run: |
@@ -87,7 +87,7 @@ jobs:
           git show HEAD~1:data/methods/certification.json > before.json
           git diff --name-only HEAD~1 HEAD > changed.txt
           set +e
-          node scripts/copy/figures-guard.js before.json data/methods/certification.json changed.txt > held.txt
+          node scripts/copy/figures-guard.ts before.json data/methods/certification.json changed.txt > held.txt
           guard=$?
           set -e
           if [ -n "$APP_TOKEN" ]; then
@@ -100,7 +100,7 @@ jobs:
             if [ "$guard" = 0 ]; then
               echo "**Nothing the figures claim got worse**: every authority still certified, no time off, no authority, place, check or dated span lost, only generated files touched. It merges by itself once CI is green (\`bot-merge.yml\`)."
             else
-              echo "**Waiting for a person.** \`scripts/copy/figures-guard.js\` found:"
+              echo "**Waiting for a person.** \`scripts/copy/figures-guard.ts\` found:"
               echo
               sed 's/^/- /' held.txt
             fi
@@ -111,7 +111,7 @@ jobs:
             git diff --stat HEAD~1 HEAD
             echo '```'
             echo
-            echo "Checked in the job: \`build-site.js --check\` and \`build-copy.js --check\` (store limits, wording)."
+            echo "Checked in the job: \`build-site.ts --check\` and \`build-copy.ts --check\` (store limits, wording)."
             [ -n "$APP_TOKEN" ] || { echo; echo "Opened with the workflow's own token: CI does not start on its own; close and reopen this to run it, and merge by hand."; }
           } > body.md
           title="Accuracy figures: mihrab-methods' record as of ${checked:-today}"

@@ -122,7 +122,7 @@ Quran translation. Three convenient delivery channels:
 1. Download from Tanzil:
    - Arabic: `simple-clean` Uthmani JSON.
    - Translation: `en.sahih` JSON.
-2. Run a one-time import script `scripts/quran-import.js` (to be
+2. Run a one-time import script `scripts/quran-import.ts` (to be
    authored) that splits the corpus into 114 per-surah files at
    `src/quran/data/surahs/{NNN}.json` (zero-padded).
 3. Update `src/quran/quran.ts` to expose `loadSurah(n)` that does a
@@ -515,7 +515,7 @@ companion-text sheet, already grouped by language, is unchanged.
 
 ### The mirror — a release per edition
 
-`scripts/mirror/build-mirror.js` reads both registries, fetches every
+`scripts/mirror/build-mirror.ts` reads both registries, fetches every
 edition from its own source and writes one directory per release tag. They
 were built and uploaded on 2026-11-05, so the app reads these editions from
 this repository and asks a source only when the mirror cannot answer — an
@@ -553,7 +553,7 @@ those versions are out there. Nothing new is written to it.
 Rebuilding and uploading, after adding an edition:
 
 ```sh
-node scripts/mirror/build-mirror.js /tmp/mihrab-mirror   # resumable; skips what it has
+node scripts/mirror/build-mirror.ts /tmp/mihrab-mirror   # resumable; skips what it has
 # then, per new tag: gh release create <tag> … && gh release upload <tag> <files>
 ```
 
@@ -657,7 +657,7 @@ picks another:
   The app asks the mirror, and the edition's own host only when the mirror
   cannot answer (Mihrab Web always asks the host: a release asset has no
   CORS header). Each release's notes carry the credit and the licence.
-  Rebuild: `MIRROR_ONLY=transliteration node scripts/mirror/build-mirror.js`,
+  Rebuild: `MIRROR_ONLY=transliteration node scripts/mirror/build-mirror.ts`,
   then upload as for the translations. Abay's Turkish is mirrored on the
   same footing as the Tanzil translations already are.
 - **Ḥafṣ only.** Shown only under an Arabic text that is Ḥafṣ
@@ -1067,7 +1067,7 @@ every āyah (`__tests__/wordStudyAlignment.test.ts`).
 
 Mirror first, original second, the same bytes checked against the same
 pins: the release `data-qac-v1` of this repository
-(`scripts/mirror/build-mirror.js`, `MIRROR_ONLY=qac`; not marked Latest),
+(`scripts/mirror/build-mirror.ts`, `MIRROR_ONLY=qac`; not marked Latest),
 then `raw.githubusercontent.com` at the pinned commit. The four files,
 `NOTICE.txt` and `manifest.json` were downloaded back from the release and
 matched by SHA-256 when it was published. Not offered in the browser (no
@@ -1103,7 +1103,7 @@ storage there).
 
 ## HadeethEnc — the terms a shared card must meet (recorded 2026-12-15)
 
-The hadith packs (`scripts/hadith/build-packs.js`) are HadeethEnc.com's
+The hadith packs (`scripts/hadith/build-packs.ts`) are HadeethEnc.com's
 translations, explanations, grades and topics, republished unmodified.
 A daily card shared outside the app republishes them again, so the card
 must meet HadeethEnc's own conditions, read on 2026-12-15 from the

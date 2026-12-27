@@ -6,7 +6,6 @@
  * League's angles by number, which is what the phone computed there
  * already; the neighbours are as before.
  */
-jest.unmock('adhan');
 
 import { autoMethodForCoords, autoMethodToAsk, DEFAULT_AUTO_METHOD } from '../src/providers/autoMethod';
 import { fetchPrayerTimesUnified } from '../src/providers/fetchPrayerTimes';

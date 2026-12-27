@@ -1,5 +1,5 @@
 {
- "note": "HadeethEnc entries its Arabic attribution calls agreed upon (متفق عليه, and nothing else) and its Arabic grade ṣaḥīḥ. Written by scripts/hadith/agreed-list.js; do not edit.",
+ "note": "HadeethEnc entries its Arabic attribution calls agreed upon (متفق عليه, and nothing else) and its Arabic grade ṣaḥīḥ. Written by scripts/hadith/agreed-list.ts; do not edit.",
  "asOf": "2026-11-25",
  "ids": [
   "3330",

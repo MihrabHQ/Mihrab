@@ -15,7 +15,6 @@ export interface Spec extends TurboModule {
   /** Page `page` (from 0) drawn `width` pixels wide into the cache: `{ uri, width, height }`. */
   renderPage(path: string, page: number, width: number): Promise<Object>;
   /** Throw the drawn pages away. */
-  clearCache(): Promise<boolean>;
 }
 
 export default TurboModuleRegistry.get<Spec>('MihrabPdf');

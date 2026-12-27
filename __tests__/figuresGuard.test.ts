@@ -1,6 +1,6 @@
 /**
  * The accuracy figures merge by themselves only when nothing they claim got
- * worse (scripts/copy/figures-guard.js, used by accuracy-figures.yml and
+ * worse (scripts/copy/figures-guard.ts, used by accuracy-figures.yml and
  * bot-merge.yml). These hold which changes go out and which wait.
  */
 const { reasons } = require('../scripts/copy/figures-guard');
@@ -69,8 +69,8 @@ describe('figures guard', () => {
   });
 
   it('a file the generators do not write waits, the copy of figures.mjs included', () => {
-    expect(reasons(record, record, [...FILES, 'scripts/copy/figures.js', 'src/providers/x.ts'])).toEqual([
-      'scripts/copy/figures.js: not a generated figures file',
+    expect(reasons(record, record, [...FILES, 'scripts/copy/figures.mjs', 'src/providers/x.ts'])).toEqual([
+      'scripts/copy/figures.mjs: not a generated figures file',
       'src/providers/x.ts: not a generated figures file',
     ]);
   });

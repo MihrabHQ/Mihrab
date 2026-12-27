@@ -10,7 +10,7 @@
  */
 import { existsSync, readFileSync } from 'fs';
 import { relative } from 'path';
-const { generate } = require('../scripts/sync-widget-strings.js');
+const { generate } = require('../scripts/sync-widget-strings.ts');
 
 describe('the iOS widget string tables', () => {
   const files: Map<string, string> = generate();

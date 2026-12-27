@@ -169,7 +169,7 @@ export function useHifzLaid() {
 function DrillOffer() {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — hifzSurahName() (i18n.language  [src/i18n/index.ts)
-  // (tools/compiler-impure.js; babel.reactCompiler.js has why that matters).
+  // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
   'use no memo';
   const { t, i18n } = useTranslation();
   const { palette } = useAppPalette();
@@ -292,7 +292,7 @@ export function HifzEntry() {
       {shown.map(run => {
         const name = hifzRunName(run, t, i18n.language);
         return (
-          <View key={run.portions[0].id} style={styles.portion}>
+          <View key={run.portions[0]?.id} style={styles.portion}>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={`${name} — ${t('hifz.reciteFromMemory', 'Recite from memory')}`}

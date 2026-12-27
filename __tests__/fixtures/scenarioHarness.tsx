@@ -10,7 +10,7 @@
  */
 import * as React from 'react';
 import { act } from 'react';
-import { create, type ReactTestRenderer } from 'react-test-renderer';
+import { create, type ReactTestRenderer } from '../../jest/tree';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   usePrayerDay,
@@ -48,7 +48,8 @@ afterAll(() => {
  * UTC+1 (what the Date getters read), the phone says it is in
  * Africa/Casablanca, and Intl answers +1 for that zone.
  *
- * Call from `beforeEach` — the spy goes with `jest.restoreAllMocks()`.
+ * Call from `beforeEach`, after `jest.useFakeTimers` (which replaces Intl) —
+ * the spy goes with `jest.restoreAllMocks()`.
  */
 export function emulateStaleMoroccoPhone(): void {
   realProcess.env.TZ = 'Etc/GMT-1'; // POSIX sign: UTC+1

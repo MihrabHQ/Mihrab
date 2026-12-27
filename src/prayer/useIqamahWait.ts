@@ -38,7 +38,7 @@ export function useIqamahWait(
   tomorrow: TimingsMap | undefined,
   baseDate: Date | undefined,
 ): IqamahWait | null {
-  const { settings } = usePrayerSettings();
+  const { settings } = usePrayerSettings('iqamahEnabled', 'iqamahMinutes');
   const active = useIsActive();
   const enabled = settings.iqamahEnabled;
   const minutes = settings.iqamahMinutes;

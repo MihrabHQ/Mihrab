@@ -172,9 +172,9 @@ export function placeOf(state: unknown): KeptPlace | null {
   // Only what is on show and under it: a state can hold routes above the
   // index for a moment, while a screen is being closed.
   const shown = typeof index === 'number' ? routes.slice(0, index + 1) : routes;
-  if (shown.length === 0 || shown[0].name !== 'Home') return null;
-
   const home = shown[0];
+  if (home?.name !== 'Home') return null;
+
   const tabRoutes = routesOf(home.state);
   const tabIndex = (home.state as AnyState | undefined)?.index;
   const tabRoute = tabRoutes[typeof tabIndex === 'number' ? tabIndex : 0];
@@ -226,15 +226,15 @@ export function stateOf(place: KeptPlace) {
 type Fast = {
   getString(key: string): string | undefined;
   set(key: string, value: string): void;
-  delete(key: string): void;
+  remove(key: string): boolean;
 };
 let fast: Fast | null | undefined;
 function store(): Fast | null {
   if (fast !== undefined) return fast;
   if (Platform.OS === 'web') return (fast = null);
   try {
-    const { MMKV } = require('react-native-mmkv') as { MMKV: new (c: { id: string }) => Fast };
-    fast = new MMKV({ id: 'mihrab.launch' });
+    const { createMMKV } = require('react-native-mmkv') as typeof import('react-native-mmkv');
+    fast = createMMKV({ id: 'mihrab.launch' });
   } catch {
     fast = null;
   }
@@ -269,7 +269,7 @@ function write(now: number): void {
   if (!f) return;
   try {
     if (!current || isJustToday(current)) {
-      f.delete(RESUME_KEY);
+      f.remove(RESUME_KEY);
       return;
     }
     const kept: Kept = { v: 1, at: now, place: withReader(current) };

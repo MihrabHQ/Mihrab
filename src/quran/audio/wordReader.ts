@@ -95,9 +95,10 @@ export function segmentForWord(
     // alone, and `[3, 5, …]` two words the aligner could not tell apart.
     // A degenerate `[n, n, …]` is read as word n, so a range written the
     // other way round by hand still lands.
-    const end = seg[1] > seg[0] ? seg[1] : seg[0] + 1;
-    if (index >= seg[0] && index < end && seg[3] > seg[2]) {
-      return { startMs: seg[2], endMs: seg[3] };
+    const [first = NaN, after = NaN, from = NaN, until = NaN] = seg;
+    const end = after > first ? after : first + 1;
+    if (index >= first && index < end && until > from) {
+      return { startMs: from, endMs: until };
     }
   }
   return null;

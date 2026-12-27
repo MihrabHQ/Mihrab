@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import java.util.Calendar
+import com.prayer_times.contract.WallClock
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -487,13 +488,13 @@ object PracticeGridBitmap {
     return out
   }
 
-  /** Local YYYY-MM-DD, matching the payload's own day keys. */
-  private fun keyOf(cal: Calendar): String = String.format(
-    "%04d-%02d-%02d",
-    cal.get(Calendar.YEAR),
-    cal.get(Calendar.MONTH) + 1,
-    cal.get(Calendar.DAY_OF_MONTH),
-  )
+  /**
+   * Local YYYY-MM-DD, matching the payload's own day keys. `WallClock` writes
+   * it in Western digits and Gregorian years whatever the phone is set to: a
+   * phone in Arabic or Persian wrote ٢٠٢٦-١٢-٢٥ here, no day matched, and
+   * its grid stayed empty.
+   */
+  private fun keyOf(cal: Calendar): String = WallClock.dateKey(cal.timeInMillis, cal.timeZone)
 
   /**
    * The fill, and it is the Log screen's `fillFor` with the names changed.

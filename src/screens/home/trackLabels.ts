@@ -176,9 +176,10 @@ export function placeTrackLabels(
     const up = track.base.filter(p => !p.under);
     const lineFirst = horizonFirst || up.length <= 1;
     if (lineFirst) placeHorizon();
-    if (up.length > 1) {
+    const [rises] = up, sets = up[up.length - 1];
+    if (up.length > 1 && rises && sets) {
       const w = labelWidth(texts.path, fontScale);
-      let peak: TrackBase = up[0];
+      let peak: TrackBase = rises;
       for (const p of up) if (p.y < peak.y) peak = p;
       const px = g.X(peak);
       const py = g.Y(peak);
@@ -189,8 +190,8 @@ export function placeTrackLabels(
         const fy = g.Y(from);
         return { x: fx + (px - fx) * 0.4, y: fy + (py - fy) * 0.6 };
       };
-      const rise = side(up[0]);
-      const set = side(up[up.length - 1]);
+      const rise = side(rises);
+      const set = side(sets);
       tryPlace('path', texts.path, [
         // Over the arc's top.
         centred(px, py - GAP - h, w),

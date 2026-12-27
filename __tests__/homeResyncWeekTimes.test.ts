@@ -6,8 +6,6 @@
  * place within the gap read as "nothing changed" and the old place's
  * reminders stayed scheduled. The week's times are now in it.
  */
-import { readFileSync } from 'fs';
-import path from 'path';
 import {
   dayTzFingerprint,
   forgetResyncGates,
@@ -15,6 +13,7 @@ import {
   shouldResync,
   weekTimesKey,
 } from '../src/utils/resyncGate';
+import { sourceOf } from '../jest/sourceOf';
 
 const stockholm = [
   {
@@ -84,10 +83,7 @@ describe('weekTimesKey', () => {
 });
 
 describe('HomeScreen puts the week in each reminder fingerprint', () => {
-  const src = readFileSync(
-    path.join(__dirname, '..', 'src', 'screens', 'HomeScreen.tsx'),
-    'utf-8',
-  );
+  const src = sourceOf('src/screens/HomeScreen.tsx');
 
   it.each([
     ['eodPrint', 'phoneView.table.week'],

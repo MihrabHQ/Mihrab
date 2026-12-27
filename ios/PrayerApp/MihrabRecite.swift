@@ -61,6 +61,9 @@ class MihrabRecite: RCTEventEmitter {
   private var timer: DispatchSourceTimer?
   private let queue = DispatchQueue(label: "MihrabReciteHop", qos: .userInitiated)
   private var running = false
+  /// What JavaScript is looking for (`lookFor`), kept as plain values under `lock`; empty: nothing.
+  private var lookWords = ""
+  private var lookStart = 0
   private var hasListeners = false
   private var interruption: NSObjectProtocol?
   /// The audio session as it was before listening, put back on stop — kept
@@ -354,7 +357,19 @@ class MihrabRecite: RCTEventEmitter {
     if perPause && !quietTail { return }
     guard let (lp, t) = try? score(wave, n) else { return }
     let data = lp.withUnsafeBufferPointer { Data(buffer: $0) }
-    emit("reciteWindow", ["logp": data.base64EncodedString(), "T": t, "speech": loud])
+    var body: [String: Any] = ["logp": data.base64EncodedString(), "T": t, "speech": loud]
+    lock.lock()
+    let (words, startMax) = (lookWords, lookStart)
+    lock.unlock()
+    if !words.isEmpty {
+      // Against the words looked for: what forced.ts would answer, worked out here.
+      let r = ReciteForced.force(lp, t, words.split(separator: " ", omittingEmptySubsequences: false).map(String.init), startMax)
+      body["matched"] = [
+        "words": words, "startMax": startMax, "present": r.present, "last": r.last,
+        "elsewhere": r.elsewhere, "letters": ReciteForced.greedy(lp, t),
+      ] as [String: Any]
+    }
+    emit("reciteWindow", body)
     lastScored = total
   }
 
@@ -393,7 +408,16 @@ class MihrabRecite: RCTEventEmitter {
       beforeMode = nil
     }
     lock.lock()
+    lookWords = ""
     for i in 0..<ring.count { ring[i] = 0 }
+    lock.unlock()
+  }
+
+  @objc(lookFor:startMax:)
+  func lookFor(_ words: String, startMax: Double) {
+    lock.lock()
+    lookWords = words
+    lookStart = Int(startMax)
     lock.unlock()
   }
 

@@ -25,6 +25,7 @@ import {
   type LiveActivityDesign,
   type LiveActivityRenderer,
 } from '../../settings/liveActivityDesign';
+import type { TextKey } from '../../i18n/textKey';
 
 // tokens-ok: the previews are miniatures of a system notification, drawn at a third of its size
 type LADesign = LiveActivityDesign;
@@ -269,7 +270,7 @@ function LiveActivityCardImpl({
         ? 'markers'
         : 'timeline';
 
-  const options: { id: LADesign; labelKey: string }[] = LIVE_ACTIVITY_DESIGNS.map(id => ({
+  const options: { id: LADesign; labelKey: TextKey }[] = LIVE_ACTIVITY_DESIGNS.map(id => ({
     id,
     labelKey:
       id === 'timeline'

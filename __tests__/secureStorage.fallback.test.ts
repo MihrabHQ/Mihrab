@@ -14,6 +14,7 @@
  * accepts writes again, the fallback is drained.
  */
 
+jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 const EncryptedStorageMock = require('../src/native/SecureStore');

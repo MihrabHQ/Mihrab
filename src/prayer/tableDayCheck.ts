@@ -56,7 +56,7 @@ export function equationOfTimeMinutes(day: Date): number {
  * midnight on the clock of `timeZone`.
  */
 export function solarNoonMinutes(dateKey: string, longitude: number, timeZone: string): number {
-  const [y, m, d] = dateKey.split('-').map(Number);
+  const [y = NaN, m = NaN, d] = dateKey.split('-').map(Number);
   const noonUtc = Date.UTC(y, m - 1, d, 12);
   const offset = zoneOffsetMinutes(timeZone, new Date(noonUtc));
   const noon = 720 - 4 * longitude - equationOfTimeMinutes(new Date(noonUtc));

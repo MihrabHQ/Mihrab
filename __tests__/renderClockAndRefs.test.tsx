@@ -3,7 +3,7 @@
  * (src/hooks/useRenderClock.ts, useLatest.ts, useConst.ts).
  */
 import React, { useRef } from 'react';
-import TestRenderer, { act } from 'react-test-renderer';
+import { act, create, type ReactTestRenderer } from '../jest/tree';
 import { AppState } from 'react-native';
 import { onDayChange, useRenderClock } from '../src/hooks/useRenderClock';
 import { useKeepLatest } from '../src/hooks/useLatest';
@@ -53,9 +53,9 @@ describe('the day turning', () => {
       seen.push(new Date(useRenderClock()).getDate());
       return null;
     }
-    let tree: TestRenderer.ReactTestRenderer;
+    let tree: ReactTestRenderer;
     act(() => {
-      tree = TestRenderer.create(<Probe />);
+      tree = create(<Probe />);
     });
     expect(seen).toEqual([25]);
     act(() => {
@@ -77,9 +77,9 @@ describe('a ref kept at the newest value', () => {
       });
       return null;
     }
-    let tree: TestRenderer.ReactTestRenderer;
+    let tree: ReactTestRenderer;
     act(() => {
-      tree = TestRenderer.create(<Probe n={1} />);
+      tree = create(<Probe n={1} />);
     });
     act(() => tree!.update(<Probe n={2} />));
     expect(read).toEqual([1, 2]);
@@ -94,9 +94,9 @@ describe('a value made once', () => {
       got.push(useConst(make));
       return <>{n}</>;
     }
-    let tree: TestRenderer.ReactTestRenderer;
+    let tree: ReactTestRenderer;
     act(() => {
-      tree = TestRenderer.create(<Probe n={1} />);
+      tree = create(<Probe n={1} />);
     });
     act(() => tree!.update(<Probe n={2} />));
     expect(make).toHaveBeenCalledTimes(1);

@@ -3,7 +3,7 @@
  *
  * In place of `PixelRatio.getFontScale()` read while rendering: that is a
  * read of something outside React, which a compiled component asks once
- * and keeps (tools/compiler-impure.js). The window's dimensions are a
+ * and keeps (tools/compiler-impure.ts). The window's dimensions are a
  * subscription, and carry the same number.
  */
 import { useWindowDimensions } from 'react-native';

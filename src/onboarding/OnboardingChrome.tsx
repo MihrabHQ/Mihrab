@@ -85,6 +85,7 @@ export function ProgressRule({
 
   return (
     <View
+      accessible
       accessibilityRole="progressbar"
       accessibilityLabel={t('onboarding.progressA11y', 'Setup progress')}
       accessibilityValue={{ min: 1, max: total, now }}

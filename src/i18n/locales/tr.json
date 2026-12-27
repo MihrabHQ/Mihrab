@@ -59,6 +59,10 @@
     "save": "Kaydet"
   },
   "home": {
+    "tilawahOpen": "Bu sayfada tilavet",
+    "tilawahBack": "Namaz vakitlerine dön",
+    "tilawahShuffleNew": "Yeni karışık dinleme başlat",
+    "tilawahQueue": "Sıra",
     "loadingPrayer": "Namaz vakitleri yükleniyor…",
     "nextPrayer": "Sonraki dua",
     "nextIn": "{{time}} yılında",
@@ -148,8 +152,12 @@
     "locationNotFound": "Konumunuz bulunamadı. Konumun açık olduğunu kontrol edip yeniden deneyin veya yerinizi aşağıya girin."
   },
   "month": {
+    "earlierTimes": "Önceki vakitler",
+    "laterTimes": "Sonraki vakitler",
     "locationNotReadyTitle": "Konum hazır değil",
     "locationNotReadyBody": "Bu ekranın GPS konumunuzu kullanabilmesi için Ana Sayfa'yı açın ve bugünün saatlerini bir kez yükleyin.",
+    "previousMonth": "Önceki ay",
+    "nextMonth": "Sonraki ay",
     "thisMonth": "Bu ay",
     "standardView": "Standart",
     "shareView": "Paylaşılabilir",
@@ -218,6 +226,8 @@
     "pureBlackHelp": "OLED ekranlar için karanlık modda gerçek siyah arka plan.",
     "launchAnimation": "Açılış animasyonu",
     "launchAnimationHelp": "Uygulama açıldığında geri sayım ve ilerleme çubuğu, mevcut namaz vaktinin başından şimdiye kadar akar. Kapalıyken uygulama olabildiğince hızlı şekilde doğrudan şimdiki zamanda açılır.",
+    "tilawahOnToday": "Bugün sayfasında tilavet",
+    "tilawahOnTodayHelp": "Bugün sayfasındaki kulaklık simgesi sayfayı tilavet oynatıcısına çevirir: okuyucu, düğmeler ve sırada ne olduğu. Namaz vakitleri için simgeye yeniden veya başka bir sekmeye dokunun.",
     "dataSource": "Veri kaynağı",
     "provider": "Namaz vakitleri sağlayıcısı",
     "providerAutoLine": "Otomatik · {{label}}",
@@ -582,7 +592,7 @@
     "minimalUiHelp": "Her ekranda tek bir şey. Bugün geri sayımı tutar; günün vakitleri için yukarı kaydırın. Diğer sekmeler ne için varsa onu tutar.",
     "minimalTabIcons": "Noktalar yerine simgeler",
     "minimalTabIconsHelp": "Sekmelerin küçük simgeleri sayfanın altında kalsın; yalnızca sayfa değişirken gösteren noktalar yerine.",
-    "minimalClassicOnly": "Minimal klasik renkleri korur. Bir renk teması veya sistem renkleri seçmek için kapatın.",
+    "minimalLeaveBody": "Minimal, Gökyüzü temasının bir parçasıdır; bu yüzden Bugün tam sayfaya döner. Değişikliğin her ekrana yansıması için uygulamanın yeniden başlaması gerekir. Şimdi yeniden başlatılsın mı?",
     "minimalRestartBody": "Minimal Gökyüzü temasıyla açılır, bu yüzden sistem renkleri kapatılacak. Değişikliğin her ekrana yansıması için uygulamanın yeniden başlaması gerekir. Şimdi yeniden başlatılsın mı?",
     "layoutRestartBody": "Düzeni değiştirmek için uygulamanın yeniden başlatılması gerekir; böylece her ekran ona göre kurulur. Şimdi yeniden başlatılsın mı?",
     "widgetSinceAdhanTitle": "Ezandan bu yana geçen süre",
@@ -981,6 +991,8 @@
     "searching": "Arama…"
   },
   "alertCopy": {
+    "coverageEndsTitle": "Namaz bildirimlerinin sürmesi için Mihrab'ı açın",
+    "coverageEndsBody": "Cihazınız ileriye dönük yalnızca sınırlı sayıda bildirim tutar. Uygulamayı bir kez açın, sonrakiler ayarlanır.",
     "atPrayer": "Namaz vakti",
     "prePrayer": "{{count}} dk. içinde başlıyor",
     "iqamahIn": "Kamete {{count}} dk",
@@ -2015,6 +2027,7 @@
     "loadFailedBody": "Verileriniz cihazda güvende ama şu anda okunamadı. Kaydı tekrar açmayı deneyin.",
     "saveFailedTitle": "Kaydedilemedi",
     "saveFailedBody": "Lütfen tekrar deneyin.",
+    "notKeptBody": "Son değişiklik bu cihaza kaydedilemedi. Depolama alanı dolu olabilir.",
     "noteLabel": "Kişisel not (özel, şifreli)",
     "notYet": "Henüz değil — vakti gelmedi",
     "jam": "Cem",

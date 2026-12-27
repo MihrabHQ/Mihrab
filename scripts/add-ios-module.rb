@@ -12,12 +12,14 @@ group = project.main_group.find_subpath('PrayerApp', true)
 # red and the build fails with "Build input file cannot be found", which
 # nothing on Android or in jest can see (caught by release.sh's Catalyst
 # step on 2.25.1). Name it from where the file really is.
-["#{name}.swift", "#{name}.m"].each do |file|
+["#{name}.swift", "#{name}.mm", "#{name}.m"].select { |f| File.exist?(File.join(__dir__, "..", "ios", "PrayerApp", f)) }.each do |file|
   next if group.files.any? { |f| f.path.to_s.end_with?(file) }
   on_disk = File.join(__dir__, '..', 'ios', 'PrayerApp', file)
   abort("#{file} is not in ios/PrayerApp/") unless File.exist?(on_disk)
   ref = group.new_reference("PrayerApp/#{file}")
   ref.name = file
+  # xcodeproj does not know .mm, and Xcode takes a file of no type for data.
+  ref.last_known_file_type = 'sourcecode.cpp.objcpp' if file.end_with?('.mm')
   target.source_build_phase.add_file_reference(ref)
   puts "added #{file}"
 end

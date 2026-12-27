@@ -6,9 +6,7 @@
  */
 import * as React from 'react';
 import { act } from 'react';
-import { create, type ReactTestRenderer } from 'react-test-renderer';
-import { readFileSync } from 'fs';
-import { join } from 'path';
+import { create, type ReactTestRenderer } from '../jest/tree';
 import { Text, View } from 'react-native';
 
 jest.mock('../src/hooks/useAppPalette', () => ({
@@ -33,9 +31,11 @@ jest.mock('../src/quran/tajweed/TajweedAyahGlyphs', () => {
 });
 jest.mock('../src/quran/wordStudy/useWordStudy', () => ({ useWordStudy: () => mockStudy }));
 
+import { _resetActiveWordForTests, publishActiveWord } from '../src/quran/audio/activeWordStore';
 import { AyahWordBlocks } from '../src/quran/wordStudy/AyahWordBlocks';
 import { parseWordLine } from '../src/quran/wordStudy/parse';
 import { coerceQuranState, DEFAULT_QURAN_STATE } from '../src/quran/quranState';
+import { sourceOf } from '../jest/sourceOf';
 
 const FATIHAH_1 = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
 const words = [
@@ -66,7 +66,6 @@ async function render(over: Partial<React.ComponentProps<typeof AyahWordBlocks>>
         arabic={FATIHAH_1}
         glyphs="v2"
         line="meaning"
-        litWord={-1}
         onWord={onWord}
         fallback={<Text testID="fallback">{FATIHAH_1}</Text>}
         arabicStyle={{ fontSize: 22 }}
@@ -80,6 +79,7 @@ async function render(over: Partial<React.ComponentProps<typeof AyahWordBlocks>>
 }
 
 beforeEach(() => {
+  _resetActiveWordForTests();
   mockFont = { family: 'QCF_P001', failed: false };
   mockStudy = { state: 'ready', words, graphs: [] };
 });
@@ -97,8 +97,7 @@ describe('the blocks', () => {
           arabic={FATIHAH_1}
           glyphs="v2"
           line="meaning"
-          litWord={-1}
-          onWord={jest.fn()}
+            onWord={jest.fn()}
           fallback={<Text>{FATIHAH_1}</Text>}
           arabicStyle={{ fontSize: 26 }}
           captionSize={14}
@@ -139,10 +138,14 @@ describe('the blocks', () => {
   });
 
   it('wash the word being recited, and only it', async () => {
-    const { r } = await render({ litWord: 2 });
+    const { r } = await render();
+    act(() => publishActiveWord({ surah: 1, ayah: 2, wordIndex: 2 }));
+    const wash = () => buttons(r).filter(b => styleOf({ props: { style: b.props.style({ pressed: false }) } }).backgroundColor === '#08033');
+    expect(wash()).toHaveLength(0); // another ayah's word
+    act(() => publishActiveWord({ surah: 1, ayah: 1, wordIndex: 2 }));
     // Not `accentBg`: in dark mode that is the accent darkened to near the
     // card's colour, and the wash could not be seen on a device.
-    const washed = buttons(r).filter(b => styleOf({ props: { style: b.props.style({ pressed: false }) } }).backgroundColor === '#08033');
+    const washed = wash();
     expect(washed).toHaveLength(1);
     expect(washed[0].props.accessibilityLabel).toContain('the Most Gracious,');
     const lit = r.root.findAllByType(Text).filter(n => n.props.numberOfLines === 2 && styleOf(n).color === '#080');
@@ -216,7 +219,7 @@ describe('the preference', () => {
 });
 
 describe('the verse view', () => {
-  const screen = readFileSync(join(__dirname, '..', 'src', 'screens', 'quran', 'TranslationSurahScreen.tsx'), 'utf8');
+  const screen = sourceOf('src/screens/quran/TranslationSurahScreen.tsx');
 
   it('offers it on Ḥafṣ in the page fonts, never in the browser', () => {
     expect(screen).toMatch(

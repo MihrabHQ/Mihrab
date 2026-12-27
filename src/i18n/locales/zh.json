@@ -59,6 +59,10 @@
     "save": "保存"
   },
   "home": {
+    "tilawahOpen": "在此页诵读",
+    "tilawahBack": "返回礼拜时间",
+    "tilawahShuffleNew": "开始新的随机播放",
+    "tilawahQueue": "播放队列",
     "loadingPrayer": "正在加载祈祷时间...",
     "nextPrayer": "下一个祷告",
     "nextIn": "在{{time}}",
@@ -148,8 +152,12 @@
     "locationNotFound": "无法找到你的位置。请确认定位已开启后重试，或在下方输入你的地点。"
   },
   "month": {
+    "earlierTimes": "较早的时间",
+    "laterTimes": "较晚的时间",
     "locationNotReadyTitle": "位置未准备好",
     "locationNotReadyBody": "打开主页并加载一次今天的时间，以便此屏幕可以使用您的 GPS 位置。",
+    "previousMonth": "上个月",
+    "nextMonth": "下个月",
     "thisMonth": "本月",
     "standardView": "标准",
     "shareView": "可分享",
@@ -218,6 +226,8 @@
     "pureBlackHelp": "OLED 显示器深色模式下的纯黑色背景。",
     "launchAnimation": "启动动画",
     "launchAnimationHelp": "打开应用时，倒计时和进度条会从当前礼拜时间的开始一直走到现在。关闭后，应用会尽快直接打开在当前时间。",
+    "tilawahOnToday": "在“今天”页诵读",
+    "tilawahOnTodayHelp": "“今天”页上的耳机按钮会把页面翻转为诵读播放器：诵读者、控制按钮和接下来播放的章。再按一次或切换到其他标签页，即可回到礼拜时间。",
     "dataSource": "数据来源",
     "provider": "祈祷时间提供者",
     "providerAutoLine": "自动·{{label}}",
@@ -582,7 +592,7 @@
     "minimalUiHelp": "每个页面只留一样。「今天」保留倒计时，向上滑动查看当天礼拜时间。其他标签页只保留各自的主要功能。",
     "minimalTabIcons": "用图标代替圆点",
     "minimalTabIconsHelp": "在页面底部始终显示各标签的小图标，而不是只在翻页时才显示图标的圆点。",
-    "minimalClassicOnly": "极简模式保留经典配色。关闭它即可选择颜色主题或系统颜色。",
+    "minimalLeaveBody": "极简模式属于天空主题，因此“今天”将恢复为完整页面。应用需要重新启动，才能让每个页面应用此更改。现在重新启动？",
     "minimalRestartBody": "极简模式会以天空主题开启，因此将关闭系统颜色。应用需要重新启动，才能让每个页面应用此更改。现在重新启动？",
     "layoutRestartBody": "切换布局需要重启应用，以便每个页面都按该布局构建。现在重启吗？",
     "widgetSinceAdhanTitle": "宣礼后的时间",
@@ -981,6 +991,8 @@
     "searching": "正在寻找..."
   },
   "alertCopy": {
+    "coverageEndsTitle": "打开 Mihrab 以继续接收礼拜提醒",
+    "coverageEndsBody": "您的设备只能预先保存有限数量的提醒。打开一次应用，即可设置后续提醒。",
     "atPrayer": "祈祷时间",
     "prePrayer": "{{count}} 分钟后开始",
     "iqamahIn": "{{count}} 分钟后伊卡麦",
@@ -2015,6 +2027,7 @@
     "loadFailedBody": "你的数据在设备上是安全的，但此刻无法读取。请重新打开记录。",
     "saveFailedTitle": "无法保存",
     "saveFailedBody": "请重试。",
+    "notKeptBody": "上次更改未能保存到此设备。存储空间可能已满。",
     "noteLabel": "私人笔记（私密、已加密）",
     "notYet": "还未到——时间尚未到来",
     "jam": "并礼",

@@ -53,7 +53,7 @@ function EidScreenHostImpl() {
   const { t, i18n } = useTranslation();
   const navigation = useNavigation();
   const { palette } = useAppPalette();
-  const { settings, hydrated } = usePrayerSettings();
+  const { settings, hydrated } = usePrayerSettings('ramadanConfirmEdges', 'hijriUserMonthStarts', 'onboardingComplete');
   const store = usePracticeHistory();
   const focused = useIsFocused();
   const reduceMotion = useReduceMotion();
@@ -109,7 +109,7 @@ function EidScreenHostImpl() {
 
   if (!showing) return null;
   const effort = ramadanEffort(store, showing);
-  const [y, m, d] = today.split('-').map(Number);
+  const [y = NaN, m = NaN, d] = today.split('-').map(Number);
   const close = () => setShowing(null);
   const openDuas = () => {
     setShowing(null);

@@ -1,5 +1,5 @@
 {
- "note": "The hadith of the day: hand-picked from the hadith al-Bukhari or Muslim reports that HadeethEnc grades sahih, by its topics, that fit a card in every app language. Written by scripts/hadith/daily-list.js from scripts/hadith/daily-picks.json and daily-card-draft.json; do not edit.",
+ "note": "The hadith of the day: hand-picked from the hadith al-Bukhari or Muslim reports that HadeethEnc grades sahih, by its topics, that fit a card in every app language. Written by scripts/hadith/daily-list.ts from scripts/hadith/daily-picks.json and daily-card-draft.json; do not edit.",
  "reviewed": true,
  "ids": [
   "3272",

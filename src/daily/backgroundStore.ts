@@ -150,6 +150,7 @@ export function createBackgroundStore(deps: StoreDeps) {
           return;
         }
         const f = todo[next++];
+        if (!f) break;
         let got = false;
         for (let attempt = 0; attempt < TRIES && !got && !cancelled; attempt++) got = await fetchOne(f);
         if (got) {

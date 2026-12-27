@@ -216,8 +216,11 @@ export async function buildIosAppStore(ctx: Ctx, args: string[]): Promise<number
   // ── A6 ── build-catalyst regenerates the Pods project with Catalyst on,
   // which breaks the plain iOS device archive; put it back rather than assume.
   if (env(ctx, 'SKIP_PODS') !== '1') {
+    if ((await run(abs('tools/ort-reduced/build.sh'), ['--apple', '--if-older'], { stream: true })).code !== 0) {
+      die('A6', 'the small speech engine did not build (tools/ort-reduced/build.sh --apple).');
+    }
     say('pod install (plain iOS — undoing any Catalyst pod state)…');
-    if ((await run('pod', ['install', '--silent'], { cwd: abs('ios'), stream: true })).code !== 0) {
+    if ((await run('pod', ['install', '--silent'], { cwd: abs('ios'), env: { MIHRAB_SMALL_ENGINE: '1' }, stream: true })).code !== 0) {
       die('A6', 'pod install failed.');
     }
   }

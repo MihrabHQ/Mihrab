@@ -11,11 +11,11 @@
 # launch is too coarse to read: take ten or more and aggregate them —
 #
 #   for i in $(seq 1 12); do tools/startup-trace/profile.sh out/run$i; done
-#   for f in out/run*.cpuprofile; do node tools/startup-trace/profile-annotate.js \
+#   for f in out/run*.cpuprofile; do node tools/startup-trace/profile-annotate.ts \
 #     $f android/app/build/generated/sourcemaps/react/githubRelease/index.android.bundle.map; done
 #   python3 tools/startup-trace/profile-aggregate.py out commit raf
 #
-# profile-annotate.js names every frame from the bundle's source map;
+# profile-annotate.ts names every frame from the bundle's source map;
 # profile-aggregate.py counts the samples between two boot marks across the
 # runs, by leaf function and by the first frame in src/.
 OUT=${1:-/tmp/launch}

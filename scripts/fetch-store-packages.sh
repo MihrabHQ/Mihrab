@@ -38,7 +38,7 @@ notes() {
   local code
   code="$(git -C "$ROOT" show "$TAG:android/app/build.gradle" 2>/dev/null | sed -n 's/^ *versionCode \([0-9]*\).*/\1/p' | head -1)"
   [ -n "$code" ] || { say "no versionCode at $TAG — no What's new files"; return; }
-  node "$ROOT/scripts/ms-store-submit.js" --notes-out "$DEST" --code "$code" --root "$ROOT" >/dev/null && say "What's new: $DEST/whats-new-{en,sv,ar}.txt"
+  node "$ROOT/scripts/ms-store-submit.ts" --notes-out "$DEST" --code "$code" --root "$ROOT" >/dev/null && say "What's new: $DEST/whats-new-{en,sv,ar}.txt"
 }
 
 if ls "$DEST"/*.appx >/dev/null 2>&1; then notes; say "already here:"; ls -1 "$DEST"/*.appx; exit 0; fi

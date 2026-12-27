@@ -26,6 +26,7 @@
  * layout; these tests are what make regenerating non-optional.
  */
 import { findPageForAyah, MUSHAF_PAGES } from '../src/quran/pages';
+import { sourceOf } from '../jest/sourceOf';
 
 // The raw layout, not the decoded one: this asks which ayahs a page
 // declares, which is exactly what the renderer tags its glyphs with.
@@ -158,7 +159,7 @@ describe('following the recitation is not switched off by starting it', () => {
     expect(read('src/quran/MushafSpreadReader.tsx')).toMatch(
       /onTurnStart: core\.suspendFollow,/,
     );
-    const phone = read('src/quran/MushafPhoneReader.tsx');
+    const phone = sourceOf('src/quran/MushafPhoneReader.tsx');
     expect(phone).toMatch(/onTurnStart: \(\) => \{[^}]*core\.suspendFollow\(\);/);
     expect(phone).toMatch(/onSettleNoop: \(\) => \{[^}]*core\.resumeFollow\(\);/);
   });

@@ -1,7 +1,7 @@
 /**
  * Playback orchestrator — QR-16/17/19 (docs/quran-reader-plan.md).
  *
- * Thin, typed layer over react-native-track-player:
+ * Thin, typed layer over the player (engine.ts):
  *
  *   • Builds per-ayah track queues (one EveryAyah MP3 per ayah, local
  *     file when downloaded, streaming URL otherwise).
@@ -14,20 +14,17 @@
  * The player is set up lazily on first play — never at app startup.
  */
 import { useSyncExternalStore } from 'react';
-import { Platform } from 'react-native';
 import TrackPlayer, {
+  joinsInPlayer,
   RepeatMode,
-  AppKilledPlaybackBehavior,
   Capability,
   Event,
-  IOSCategory,
-  IOSCategoryMode,
   State,
   type Track,
 } from './engine';
 import { findSurah, SURAHS } from '../quran';
 import { noteDrillFinished } from '../hifzDrill';
-import { getQuranState } from '../quranState';
+import { getQuranState, setQuranPrefs } from '../quranState';
 import { ayahCountForRiwayah } from '../pages';
 import { DEFAULT_RIWAYAH, resolveRiwayah, type RiwayahId } from '../riwayat';
 import { filesOf } from '../riwayahAudio';
@@ -41,6 +38,8 @@ import {
   surahAudioUrl,
   type Reciter,
 } from './reciters';
+import { reciterName } from './reciterName';
+import { surahName } from '../surahName';
 import { ayahClip, surahFileSeconds } from './surahRecitation';
 import { recordedAyahs } from './recordedAyahs';
 import {
@@ -59,12 +58,21 @@ import {
   surahChangedAtSource,
 } from './audioStore';
 import { setNowPlayingState } from '../../native/NowPlayingState';
-import { noteListenPaused, recordListened } from './listenProgress';
+import { getListenProgress, noteListenPaused, recordListened } from './listenProgress';
 import { onAudioRouteLost } from '../../native/AudioRoute';
 import { onBeforeAdhanPlays } from '../../native/AdhanPlayer';
 import { quiet } from '../../utils/quiet';
+import {
+  type AyahRef,
+  MAX_QUEUE_TRACKS,
+  trackId,
+  parseTrackId,
+  ARTWORK,
+  LENGTH_SLACK_S,
+  nextAyahRef,
+} from './playbackTracks';
 
-export type AyahRef = { surah: number; ayah: number };
+export { trackId, parseTrackId, nextAyahRef, type AyahRef } from './playbackTracks';
 
 export type PlaybackStatus = {
   /** Ayah currently loaded (playing or paused). Null when idle. */
@@ -193,8 +201,8 @@ function setStatus(next: Partial<PlaybackStatus>): void {
    *
    * On macOS — and a Mac Catalyst build is macOS here —
    * `MPNowPlayingInfoCenter.playbackState` is required before Control
-   * Center will show anything at all, and track-player's iOS half never
-   * sets it. This is the one funnel every state change passes through, so
+   * Center will show anything at all, and the player leaves it
+   * to this. This is the one funnel every state change passes through, so
    * publishing from here is the only way the system's answer cannot drift
    * from the app's. No-op on Android, where the media session carries the
    * state already. See src/native/NowPlayingState.ts.
@@ -253,21 +261,6 @@ export function usePlaybackStatus(): PlaybackStatus {
  */
 async function applyPlayerOptions(): Promise<void> {
   await TrackPlayer.updateOptions({
-    android: {
-      /**
-       * Swiping the app away does NOT stop the recitation.
-       *
-       * It used to, which was defensible while the only way to start
-       * audio was "play from here" inside the reader — you were looking
-       * at the page, and closing the app meant you were done. It stopped
-       * being defensible the moment there was a listening page: someone
-       * puts a surah on, locks the phone, clears their recents an hour
-       * later out of habit, and the recitation dies mid-ayah. No music
-       * player behaves that way, and the notification's own controls are
-       * what the person would reach for instead.
-       */
-      appKilledPlaybackBehavior: AppKilledPlaybackBehavior.ContinuePlayback,
-    },
     capabilities: [
       Capability.Play,
       Capability.Pause,
@@ -324,13 +317,11 @@ async function ensureSetup(): Promise<void> {
          * long-form audio apps to adopt (it keeps the recitation on the
          * route the user picked, e.g. an AirPlay speaker, instead of
          * following the system route, and is a requirement for the
-         * HomePod/Siri audio integration). The library's TypeScript type
-         * omits the policy key, but its Swift reads it — see
-         * RNTrackPlayer.swift, `iosCategoryPolicy`.
+         * HomePod/Siri audio integration).
          */
-        iosCategory: IOSCategory.Playback,
-        iosCategoryMode: IOSCategoryMode.SpokenAudio,
-        ...({ iosCategoryPolicy: 'longFormAudio' } as object),
+        iosCategory: 'playback',
+        iosCategoryMode: 'spokenAudio',
+        iosCategoryPolicy: 'longFormAudio',
         /**
          * Android: a disk cache under ExoPlayer's network source. A
          * whole-surah recitation streamed is one file queued as many
@@ -338,9 +329,7 @@ async function ensureSetup(): Promise<void> {
          * item's bytes afresh — so every ayah began with a second or two
          * of buffering, though the previous clip had already pulled the
          * next minute of the same file. With the cache, those bytes are
-         * on disk and the next clip starts from them. Bytes, not the
-         * kilobytes the library's type says: MusicService hands the number
-         * to the evictor as it is.
+         * on disk and the next clip starts from them. Bytes.
          */
         maxCacheSize: STREAM_CACHE_BYTES,
       });
@@ -659,6 +648,7 @@ async function keepUpcomingSurahs({ queue, idx }: QueueSnapshot): Promise<void> 
         if (!snap) return;
         for (let i = snap.idx + 2; i < snap.queue.length && i <= snap.idx + 2 + PREFETCH_AHEAD; i++) {
           const tr = snap.queue[i];
+          if (tr === undefined) continue;
           const ref = parseTrackId(String(tr?.id ?? ''));
           if (ref?.surah === surah) await swapToLocal(i, String(tr.id), path);
         }
@@ -668,21 +658,6 @@ async function keepUpcomingSurahs({ queue, idx }: QueueSnapshot): Promise<void> 
     quiet('quran/audio/playback', quietError);
     /* best effort: the stream keeps playing */
   }
-}
-
-// ── Queue building ───────────────────────────────────────────────────
-
-/** Hard cap so repeat expansion can never build a pathological queue. */
-const MAX_QUEUE_TRACKS = 700;
-
-export function trackId(surah: number, ayah: number, index: number): string {
-  return `${surah}:${ayah}:${index}`;
-}
-
-export function parseTrackId(id: string): AyahRef | null {
-  const m = /^(\d+):(\d+):\d+$/.exec(id);
-  if (!m) return null;
-  return { surah: Number(m[1]), ayah: Number(m[2]) };
 }
 
 /**
@@ -695,10 +670,10 @@ export function parseTrackId(id: string): AyahRef | null {
  * issue #83). Fixed when a queue is built, so a queue never changes
  * numbering halfway through.
  */
-let queueRiwayah: RiwayahId = DEFAULT_RIWAYAH;
+export let queueRiwayah: RiwayahId = DEFAULT_RIWAYAH;
 
 /** Ayahs in a surah, counted as the queue counts them. */
-function ayahsIn(surah: number, riwayah: RiwayahId = queueRiwayah): number {
+export function ayahsIn(surah: number, riwayah: RiwayahId = queueRiwayah): number {
   return ayahCountForRiwayah(riwayah, surah);
 }
 
@@ -773,23 +748,6 @@ export function applyRepeats(
   return out.slice(0, MAX_QUEUE_TRACKS);
 }
 
-/**
- * What the lock screen shows next to the transport.
- *
- * The app's own icon. A media notification with no artwork is a grey
- * rectangle and a line of text, and the phone's own player, the car and
- * the watch all reserve the space whether we fill it or not. There is
- * nothing to picture for a recitation — no cover exists — so the honest
- * thing to put there is the app it is coming from.
- *
- * The SQUARE icon, not the rounded one. Every player draws album art in
- * its own frame — the lock screen's card, the notification's thumbnail —
- * and rounds it itself. The rounded PNG had transparent corners, which
- * iOS composited onto the card's white, so the icon sat in a square with
- * four white corners on the lock screen.
- */
-const ARTWORK = require('../../../assets/app-icon-square.png');
-
 async function buildTracks(
   refs: AyahRef[],
   reciterId: string,
@@ -846,12 +804,14 @@ async function buildTracks(
   if (restFactor > 0) {
     const restByAyah = new Map<string, number[]>();
     for (let i = 0; i < plan.length; i++) {
-      const { r, n } = plan[i];
+      const here = plan[i], next = plan[i + 1];
+      if (!here) continue;
+      const { r, n } = here;
       // Not after the ayah's first file when it has a second, and not after
       // the last of the queue: the drill is over there.
-      if (i + 1 >= plan.length || plan[i + 1].n === n) continue;
+      if (!next || next.n === n) continue;
       let first = i;
-      while (first > 0 && plan[first - 1].n === n) first--;
+      while (plan[first - 1]?.n === n) first--;
       const files = plan.slice(first, i + 1).map(p => p.file);
       const key = `${r.surah}:${files.join(',')}`;
       let pieces = restByAyah.get(key);
@@ -892,11 +852,11 @@ async function buildTracks(
        * like it is answering and is not.
        */
       title: meta
-        ? `${meta.romanized} · ${r.ayah} / ${ayahsIn(r.surah, riwayah)}`
+        ? `${surahName(meta)} · ${r.ayah} / ${ayahsIn(r.surah, riwayah)}`
         : `${r.surah}:${r.ayah}`,
-      artist: reciter.name,
+      artist: reciterName(reciter),
       // The surah on its own, for the surfaces that show an album line.
-      album: meta?.romanized ?? undefined,
+      album: meta ? surahName(meta) : undefined,
       artwork: ARTWORK,
     };
     tracks.push(ayahTrack);
@@ -1002,6 +962,7 @@ async function buildClipTracks(
   let before = previous;
   for (let n = 0; n < refs.length; n++) {
     const r = refs[n];
+    if (r === undefined) continue;
     if (!sources.has(r.surah)) {
       const source = await surahSource(reciter.id, r.surah);
       sources.set(r.surah, 'url' in source ? source.url : null);
@@ -1014,7 +975,7 @@ async function buildClipTracks(
     if (!path) {
       lastBuildStop = {
         surah: r.surah,
-        afterId: tracks.length ? String(tracks[tracks.length - 1].id) : null,
+        afterId: tracks.length ? String(tracks[tracks.length - 1]?.id) : null,
       };
       break;
     }
@@ -1042,10 +1003,10 @@ async function buildClipTracks(
       // The file is the surah: a place in it is the place in the surah.
       ...(surahLength != null ? { surahOffset: 0, surahSeconds: surahLength } : {}),
       title: meta
-        ? `${meta.romanized} · ${r.ayah} / ${ayahsIn(r.surah, reader)}`
+        ? `${surahName(meta)} · ${r.ayah} / ${ayahsIn(r.surah, reader)}`
         : `${r.surah}:${r.ayah}`,
-      artist: reciter.name,
-      album: meta?.romanized ?? undefined,
+      artist: reciterName(reciter),
+      album: meta ? surahName(meta) : undefined,
       artwork: ARTWORK,
     };
     tracks.push(track);
@@ -1118,8 +1079,8 @@ function showBlocked(
  * Where a track begins: its `trimStart`, or 0.
  *
  * Passed to every skip, so a clip of a surah file starts at its ayah and
- * not at the top of the file with a seek after it (see MusicService.jumpTo
- * in the track-player patch; on iOS the track's own initial time).
+ * not at the top of the file with a seek after it (on Android
+ * and iOS the player starts it there itself).
  */
 function startOf(track: Track | null | undefined): number {
   const v = (track as { trimStart?: unknown } | null | undefined)?.trimStart;
@@ -1150,8 +1111,6 @@ function clipOf(track: Track | null | undefined): { start: number; end: number }
  * session. Logged, so a report can say which.
  */
 const offLength = new Set<string>();
-const LENGTH_SLACK_S = 2;
-
 async function checkClipFile(track: Track | null | undefined, ref: AyahRef): Promise<void> {
   if (clipEndOf(track) == null) return;
   const reciterId = status.reciterId;
@@ -1203,7 +1162,7 @@ async function catchClipOverrun(position: number): Promise<void> {
   if (late <= 0.3) return;
   overrunBusy = true;
   try {
-    if (Platform.OS !== 'android') {
+    if (!joinsInPlayer) {
       await seams.watchSeam();
       return;
     }
@@ -1301,8 +1260,9 @@ export async function seekInRecitation(position: number): Promise<void> {
   // The nearest such ayah to here: a drill holds the same one many times.
   let found = -1;
   for (let d = 1; d < snap.queue.length && found < 0; d++) {
-    if (snap.idx + d < snap.queue.length && holds(snap.queue[snap.idx + d])) found = snap.idx + d;
-    else if (snap.idx - d >= 0 && holds(snap.queue[snap.idx - d])) found = snap.idx - d;
+    const later = snap.queue[snap.idx + d], earlier = snap.queue[snap.idx - d];
+    if (later && holds(later)) found = snap.idx + d;
+    else if (earlier && holds(earlier)) found = snap.idx - d;
   }
   if (found >= 0) {
     await TrackPlayer.skip(found, position);
@@ -1312,8 +1272,7 @@ export async function seekInRecitation(position: number): Promise<void> {
 }
 
 /**
- * Skip to a queue entry: a clip at its own start (MusicService.jumpTo in
- * the track-player patch; the clip's initial time on iOS), every other
+ * Skip to a queue entry: a clip at its own start, every other
  * track exactly as the player always skipped — no position passed, so the
  * proven path for a file per ayah is the one it runs.
  */
@@ -1371,18 +1330,6 @@ let listenCursor: AyahRef | null = null;
 /** Monotonic, so an appended track can never reuse an id. */
 let listenIndex = 0;
 
-/** The ayah after this one, or null at 114:6. */
-export function nextAyahRef(
-  ref: AyahRef,
-  riwayah: RiwayahId = queueRiwayah,
-): AyahRef | null {
-  if (!findSurah(ref.surah)) return null;
-  if (ref.ayah < ayahsIn(ref.surah, riwayah))
-    return { surah: ref.surah, ayah: ref.ayah + 1 };
-  if (ref.surah >= 114) return null;
-  return { surah: ref.surah + 1, ayah: 1 };
-}
-
 /**
  * SHUFFLE IS A SURAH SHUFFLE, AND ONLY EVER COULD BE.
  *
@@ -1392,20 +1339,56 @@ export function nextAyahRef(
  * changes exactly one thing: which surah follows this one. Inside a
  * surah, nothing moves.
  *
- * A bag, not a die. Rolling 1–114 each time replays surahs before it has
- * touched most of them, which people read as broken. Every surah is heard
- * once before any is heard twice, and the bag refills when it empties.
+ * A deck, not a die. Rolling 1–114 each time replays surahs before it has
+ * touched most of them, which people read as broken. The 114 are dealt in
+ * one order, starting from the surah it began at: every surah is heard once
+ * before any is heard twice, and a new order is dealt when it runs out.
+ *
+ * Dealt, and not drawn as the queue needs one: so what comes next is known
+ * before it is queued. The queue on Today shows it (`upcomingSurahs`), and
+ * the "next" arrow goes where the queue said.
  */
 let shuffle = false;
-const heard = new Set<number>();
+/** The shuffle's order, from the surah it was dealt at; empty until one is needed. */
+let order: number[] = [];
+
+function deal(first: number): number[] {
+  const left: number[] = [];
+  for (let n = 1; n <= 114; n++) if (n !== first) left.push(n);
+  const dealt = [first];
+  while (left.length > 0) dealt.push(...left.splice(Math.floor(Math.random() * left.length), 1));
+  return dealt;
+}
 
 function pickNextSurah(after: number): number {
-  heard.add(after);
-  if (heard.size >= 114) heard.clear();
-  const left: number[] = [];
-  for (let n = 1; n <= 114; n++) if (!heard.has(n) && n !== after) left.push(n);
-  if (left.length === 0) return after === 114 ? 1 : after + 1;
-  return left[Math.floor(Math.random() * left.length)];
+  const at = order.indexOf(after);
+  if (at < 0 || at === order.length - 1) {
+    order = deal(after);
+    return order[1] ?? after;
+  }
+  return order[at + 1] ?? after;
+}
+
+/**
+ * A listen begins at `surah` by hand. It is played now and the rest of the
+ * order stays: a surah picked from the queue does not deal a new one.
+ */
+function moveInOrder(surah: number): void {
+  if (!shuffle || !order.includes(surah)) return;
+  // A new shuffle begins at its own first (`listenShuffled`).
+  if (status.active == null && order[0] === surah) return;
+  const now = status.active?.surah ?? getListenProgress()?.surah;
+  if (now === surah) return;
+  const rest = order.filter(n => n !== surah);
+  const at = now == null ? -1 : rest.indexOf(now);
+  order = [...rest.slice(0, at + 1), surah, ...rest.slice(at + 1)];
+}
+
+/** The surahs a listen goes on to after `surah`, in order: the shuffle's, or the muṣḥaf's. */
+export function upcomingSurahs(surah: number, shuffled: boolean = shuffle): number[] {
+  if (!shuffled) return Array.from({ length: Math.max(0, 114 - surah) }, (_, i) => surah + 1 + i);
+  if (!order.includes(surah)) order = deal(surah);
+  return order.slice(order.indexOf(surah) + 1);
 }
 
 /**
@@ -1430,7 +1413,7 @@ function pickNextSurah(after: number): number {
 export function setShuffleSurahs(on: boolean): void {
   const was = shuffle;
   shuffle = on;
-  if (!on) heard.clear();
+  if (!on) order = [];
   if (was !== on && listening) void reshapeListenTail();
 }
 
@@ -1494,7 +1477,7 @@ export function isShuffling(): boolean {
 /** For tests: an empty bag and a known ordering. */
 export function _resetShuffleForTests(): void {
   shuffle = false;
-  heard.clear();
+  order = [];
 }
 
 /** The step the listening queue walks with — sequential, or shuffled. */
@@ -1709,8 +1692,9 @@ export async function playRanges(
   spans: ReadonlyArray<{ from: AyahRef; to: AyahRef }>,
   opts: { loop?: boolean } = {},
 ): Promise<void> {
-  if (spans.length === 0) return;
-  if (spans.length === 1) return playRange(spans[0].from, spans[0].to, { useRepeats: false, loop: opts.loop });
+  const [only] = spans;
+  if (!only) return;
+  if (spans.length === 1) return playRange(only.from, only.to, { useRepeats: false, loop: opts.loop });
   await ensureSetup();
   endListening();
   const prefs = getQuranState().prefs;
@@ -1808,6 +1792,7 @@ export async function listenFrom(
   // listen started from the notification or a widget may never have had
   // the screen open. Read it here so the first window is already shaped.
   shuffle = prefs.shuffleSurahs;
+  moveInOrder(start.surah);
   const { refs, cursor } = listenWindow(start, LISTEN_WINDOW, nextListenRef);
   const tracks = await buildTracks(refs, reciterId, 0);
   await TrackPlayer.reset();
@@ -1846,22 +1831,21 @@ export function isListening(): boolean {
  * leave it.
  */
 export async function listenNextSurah(): Promise<void> {
-  const current = status.active?.surah ?? 0;
+  // Nothing playing: from the place the player shows, the one last heard. It
+  // went to Al-Fatihah from there, whatever the card said.
+  const current = status.active?.surah ?? getListenProgress()?.surah ?? null;
+  if (current == null) return listenFrom(1, 1);
   // Shuffle owns "next" too: the arrow going to N+1 while the queue was
-  // going to draw from the bag was the other half of "shuffle doesn't
-  // shuffle". The bag is the same one the queue draws from, so a surah
-  // skipped past still counts as heard.
-  if (shuffle && current > 0) {
-    await listenFrom(pickNextSurah(current), 1);
-    return;
-  }
-  if (current >= 114) return;
-  await listenFrom(Math.max(1, current) + (current === 0 ? 0 : 1), 1);
+  // going to draw another was the other half of "shuffle doesn't
+  // shuffle". The order is the one the queue walks.
+  const next = surahAfter(current);
+  if (next != null) await listenFrom(next, 1);
 }
 
 export async function listenPreviousSurah(): Promise<void> {
-  const current = status.active?.surah ?? 1;
-  const ayah = status.active?.ayah ?? 1;
+  const at = status.active ?? getListenProgress();
+  const current = at?.surah ?? 1;
+  const ayah = at?.ayah ?? 1;
   if (ayah > 1) {
     await listenFrom(current, 1);
     return;
@@ -1870,10 +1854,22 @@ export async function listenPreviousSurah(): Promise<void> {
 }
 
 /**
+ * A new shuffle, from a surah of its own: the order is dealt again, whatever
+ * was left of the last one.
+ */
+export async function listenShuffled(): Promise<void> {
+  setQuranPrefs({ shuffleSurahs: true });
+  setShuffleSurahs(true);
+  const first = 1 + Math.floor(Math.random() * 114);
+  order = deal(first);
+  await listenFrom(first, 1);
+}
+
+/**
  * The surah after `surah` for a listen that is not running: a widget's
  * arrow pressed over the place kept on disk, with nothing queued yet
  * (widget/tilawahWidgetTask.ts). The same step `listenNextSurah` takes —
- * the shuffle's bag when shuffling — and null past An-Nās.
+ * the shuffle's order when shuffling — and null past An-Nās.
  */
 export function surahAfter(surah: number): number | null {
   if (shuffle) return pickNextSurah(surah);

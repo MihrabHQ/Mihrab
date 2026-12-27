@@ -30,6 +30,6 @@ export function useAppPalette(): AppPaletteValue {
 }
 
 function useOwnAppPalette(): AppPaletteValue {
-  const { settings } = usePrayerSettings();
+  const { settings } = usePrayerSettings('appearance', 'useSystemDynamicTheme', 'pureBlackDark', 'appAccentId', 'appAccentCustomHex', 'tintedSurfaces');
   return useResolvedAppPalette(settings);
 }

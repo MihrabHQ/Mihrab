@@ -8,7 +8,7 @@
  * handed before it was ever opened.
  */
 import React, { act } from 'react';
-import { create, type ReactTestInstance, type ReactTestRenderer } from 'react-test-renderer';
+import { create, type ReactTestInstance, type ReactTestRenderer } from '../jest/tree';
 import { Text } from 'react-native';
 import { CommonActions, NavigationContainer, createNavigationContainerRef } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';

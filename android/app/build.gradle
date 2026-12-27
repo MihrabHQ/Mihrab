@@ -202,6 +202,8 @@ android {
             // "Refresh watch face" hands it to Gadgetbridge to install. A
             // build without it (F-Droid's, CI's) simply has no face to offer.
             assets.srcDirs += ["$buildDir/generated/garminAssets"]
+            // The tables that are files beside the app's code (copyTables below).
+            assets.srcDirs += ["$buildDir/generated/tableAssets"]
         }
     }
 
@@ -273,7 +275,7 @@ android {
         // for hunting one down; `off` opts out.
         manifestPlaceholders.memtagMode = (project.findProperty("memtagMode") ?: "async")
         // An internal test build for Play takes a build number of its own
-        // (`-PinternalBuildNumber=N`, from scripts/play-release.js): Play
+        // (`-PinternalBuildNumber=N`, from scripts/play-release.ts): Play
         // wants one it has not seen, and the number above is the shipped
         // release's, which the site and the F-Droid recipe are stamped from.
         if (project.hasProperty("internalBuildNumber")) {
@@ -391,6 +393,10 @@ android {
         }
     }
 
+    // src/test runs with the app's own resources (its drawables and channels).
+    testOptions {
+        unitTests.includeAndroidResources = true
+    }
     lint {
         // The F-Droid build runs lintVitalAnalyze on every native module in
         // parallel with R8 and OOM-kills the CI runner, so skip release lint for
@@ -489,15 +495,15 @@ tasks.register('checkFdroidLibraries') {
 tasks.matching { it.name == 'preBuild' }.configureEach { dependsOn 'checkFdroidLibraries' }
 
 dependencies {
+    // src/test: the app's own Kotlin against Android's classes, on this
+    // machine (Robolectric): `./gradlew :app:testFdroidDebugUnitTest`.
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.18'
+    testImplementation 'androidx.test:core:1.6.1'
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
-    // The alerts' engine: notifee's core and bridge, built from source in
-    // our tree (android/alerts/build.gradle says why, and what must not be
-    // renamed). DownloadForegroundService extends its foreground service.
-    implementation project(':alerts')
-    // Android Auto's media browser (MihrabMediaBrowserService): AndroidX's
-    // media compat library, which the player already brings in at this
-    // version. No Google Play Services in it.
+    // Android Auto's rows (CarCatalogue.kt) are AndroidX's media compat
+    // library's. No Google Play Services in it.
     implementation "androidx.media:media:1.6.0"
     // The recitation's player on Android (docs/media3-player-plan.md):
     // Google's Media3, Apache-2.0, AndroidX. ExoPlayer plays; the session
@@ -574,6 +580,8 @@ dependencies {
     // work-runtime itself, so the two versions ship the same classes
     // and the build stops on duplicates. The 2.8 ktx is the empty shell
     // that lines them up.
+    // Is the app in front (alerts/AlertEvents.kt)?
+    implementation("androidx.lifecycle:lifecycle-process:2.3.1")
     implementation("androidx.work:work-runtime-ktx:2.8.1")
     // The encrypted preferences behind SecureStoreModule. The version
     // react-native-encrypted-storage shipped with: the file it wrote is the
@@ -608,6 +616,47 @@ dependencies {
 }
 
 /*
+ * The speech engine with only the operations our model uses, a third of the
+ * size (tools/ort-reduced/README.md), in the Play and GitHub apps. It takes
+ * the place of Maven's two libraries; the Java half stays Maven's, of the same
+ * version. F-Droid's app keeps Maven's: its machines cannot build this one.
+ * `-PsmallEngine` puts it in any build, `-PmavenEngine` in none.
+ */
+def smallEngineDir = new File(System.getenv('MIHRAB_ORT_DIR') ?: "${System.getProperty('user.home')}/.cache/mihrab-ort", 'out')
+def smallEngineOf = {
+    java.security.MessageDigest.getInstance('SHA-256')
+        .digest(('1.28.0 27.1.12297006\n' + file("$rootDir/../tools/ort-reduced/ops.config").text).getBytes('UTF-8'))
+        .encodeHex().toString().substring(0, 16)
+}
+android.applicationVariants.configureEach { variant ->
+    if (project.hasProperty('mavenEngine')) return
+    if (!project.hasProperty('smallEngine') && !(variant.flavorName in ['play', 'github'])) return
+    tasks.named("merge${variant.name.capitalize()}NativeLibs").configure {
+        inputs.files(fileTree(smallEngineDir)).withPropertyName('smallEngine')
+        def of = smallEngineOf()
+        doLast {
+            def made = new File(smallEngineDir, 'made-from')
+            if (!made.exists() || made.text.trim() != of) {
+                def say = "The small speech engine (${of}) is not at ${smallEngineDir}: run tools/ort-reduced/build.sh"
+                if (!variant.buildType.debuggable) throw new GradleException(say)
+                logger.warn("${say}. This debug build carries Maven's.")
+                return
+            }
+            def lib = new File(outputDir.get().asFile, 'lib')
+            lib.listFiles().each { abi ->
+                ['libonnxruntime.so', 'libonnxruntime4j_jni.so'].each { name ->
+                    def ours = new File(smallEngineDir, "${abi.name}/${name}")
+                    def theirs = new File(abi, name)
+                    if (!ours.exists()) return // x86: an emulator's, Maven's stays
+                    if (!theirs.exists()) throw new GradleException("${theirs} is not in the build: the engine's libraries have another name now")
+                    java.nio.file.Files.copy(ours.toPath(), theirs.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+                }
+            }
+        }
+    }
+}
+
+/*
  * The watch face the phone can install (GarminWatch.installFace): copied
  * from garmin/build/ before every build, so the APK carries whichever face
  * was built last next to it — or none, where nothing was built.
@@ -622,6 +671,20 @@ tasks.register('copyGarminFace', Copy) {
     }
     into "$buildDir/generated/garminAssets/garmin"
 }
+/*
+ * The tables that are files beside the app's code (src/native/Tables.ts),
+ * from where they are kept: one copy in the repository.
+ */
+tasks.register('copyTables', Sync) {
+    def list = file("$rootDir/../src/native/tables.txt")
+    inputs.file(list)
+    from("$rootDir/../src") {
+        list.readLines().findAll { it && !it.startsWith('#') }.each { include it - 'src/' }
+        eachFile { path = name }
+        includeEmptyDirs = false
+    }
+    into "$buildDir/generated/tableAssets/tables"
+}
 tasks.named('preBuild') {
-    dependsOn 'copyGarminFace'
+    dependsOn 'copyGarminFace', 'copyTables'
 }

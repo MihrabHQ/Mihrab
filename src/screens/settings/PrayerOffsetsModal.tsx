@@ -28,6 +28,7 @@ import { useSystemNavigationReserve } from '../../navigation/tabBarInset';
 import { modalStyles } from './modalStyles';
 import { useSheetPadding } from '../../responsive/sheetSides';
 import { useKeepLatest } from '../../hooks/useLatest';
+import { keyUnder } from '../../i18n/textKey';
 
 /**
  * Per-prayer offsets modal — task #22.
@@ -138,13 +139,13 @@ export const PrayerOffsetsModal = memo(function PrayerOffsetsModal({
               return (
                 <View key={prayer} style={styles.row}>
                   <Text style={[styles.label, { color: palette.text }]}>
-                    {t(`prayer.${prayer}`)}
+                    {t(keyUnder('prayer', prayer))}
                   </Text>
                   <View style={styles.stepper}>
                     <StepperButton
                       label="-"
                       a11y={t('settings.prayerOffsetsDecrease', {
-                        prayer: t(`prayer.${prayer}`),
+                        prayer: t(keyUnder('prayer', prayer)),
                       })}
                       onStep={big => setOffset(prayer, big ? -5 : -1)}
                       palette={palette}
@@ -163,7 +164,7 @@ export const PrayerOffsetsModal = memo(function PrayerOffsetsModal({
                     <StepperButton
                       label="+"
                       a11y={t('settings.prayerOffsetsIncrease', {
-                        prayer: t(`prayer.${prayer}`),
+                        prayer: t(keyUnder('prayer', prayer)),
                       })}
                       onStep={big => setOffset(prayer, big ? 5 : 1)}
                       palette={palette}

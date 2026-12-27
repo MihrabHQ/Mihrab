@@ -66,7 +66,7 @@ export function parseSpans(line: string): Span[] {
     if (m.index > at) {
       spans.push({ text: line.slice(at, m.index), bold: false });
     }
-    spans.push({ text: m[1], bold: true });
+    spans.push({ text: m[1] ?? '', bold: true });
     at = m.index + m[0].length;
   }
   if (at < line.length) {

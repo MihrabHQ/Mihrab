@@ -24,6 +24,7 @@ import { civilDayKey } from '../src/hijri/islamicDay';
 import { ramadanToday } from '../src/ramadan/ramadanYear';
 import { DEFAULT_SETTINGS } from '../src/settings/types';
 import type { UserMonthStart } from '../src/hijri/userMonthStarts';
+import { sourceOf } from '../jest/sourceOf';
 
 const at = (ymd: string, hh: number, mm = 0) => {
   const [y, m, d] = ymd.split('-').map(Number);
@@ -237,7 +238,7 @@ describe('the setting', () => {
     }
     // Maghrib is published whether or not the setting is on.
     expect(read('src/widget/republishWidgetPayload.ts')).toMatch(
-      /setHijriMaghrib\(window\[0\]\.Maghrib \? eventAt\('Maghrib', window\[0\], now\) : null\)/,
+      /setHijriMaghrib\(window\[0\]\?\.Maghrib \? eventAt\('Maghrib', window\[0\], now\) : null\)/,
     );
   });
 
@@ -250,7 +251,7 @@ describe('the setting', () => {
   });
 
   test('Today moves only its own page, by the clock', () => {
-    const home = read('src/screens/HomeScreen.tsx');
+    const home = sourceOf('src/screens/HomeScreen.tsx');
     expect(home).toMatch(
       /dayOffset === 0\s*\?\s*formatHijriNow\(new Date\(\)\)\s*:\s*formatHijriLabel\(addDays\(new Date\(\), dayOffset\)\)/,
     );

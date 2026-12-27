@@ -6,7 +6,7 @@
  * `turnPagerTo`). And a swipe's release leaves at the finger's speed.
  */
 import React from 'react';
-import { act, create } from 'react-test-renderer';
+import { act, create } from '../jest/tree';
 import {
   _resetPagerEngagementForTests,
   _resetPagerTurnForTests,

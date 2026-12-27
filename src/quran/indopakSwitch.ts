@@ -69,9 +69,3 @@ export function subscribeIndopakSwitch(listener: () => void): () => void {
     listeners.delete(listener);
   };
 }
-
-/** Tests only. */
-export function _resetIndopakSwitchForTests(): void {
-  answer = null;
-  asking = null;
-}

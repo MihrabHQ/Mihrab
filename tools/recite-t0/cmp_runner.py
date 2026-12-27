@@ -13,7 +13,6 @@ import sys
 import onnxruntime as ort
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import eval_tiny as ev  # noqa: E402  (the published model: word ends)
 import plain_ort as po  # noqa: E402
 
 new_dir, script = sys.argv[1], sys.argv[2]

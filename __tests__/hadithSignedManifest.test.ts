@@ -64,12 +64,12 @@ describe('the signature', () => {
   it('has two keys, a spare beside the one in use, and only public halves in the repository', () => {
     expect(Object.keys(HADITH_MANIFEST_KEYS)).toEqual(['2026a', '2026b']);
     for (const key of Object.values(HADITH_MANIFEST_KEYS)) expect(Buffer.from(key, 'base64')).toHaveLength(32);
-    const signer = read('scripts/hadith/sign-manifest.js');
+    const signer = read('scripts/hadith/sign-manifest.ts');
     expect(signer).toContain("'find-generic-password'");
     expect(signer).not.toMatch(/secretKey\s*=\s*['"]/);
     // Publishing signs, and uploads the signature after the manifest it is of.
     const upload = read('scripts/hadith/upload-packs.sh');
-    expect(upload).toMatch(/sign-manifest\.js" "\$STAGE\/manifest\.json" \|\| \{[^}]*exit 1/);
+    expect(upload).toMatch(/sign-manifest\.ts" "\$STAGE\/manifest\.json" \|\| \{[^}]*exit 1/);
     expect(upload.indexOf('upload "$STAGE/manifest.json"\n')).toBeLessThan(upload.indexOf('upload "$STAGE/manifest.json.sig"'));
   });
 });

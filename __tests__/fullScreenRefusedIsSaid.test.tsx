@@ -10,15 +10,10 @@
  */
 import fs from 'fs';
 import path from 'path';
-import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import { Platform } from 'react-native';
+import { fireEvent, renderApp, screen } from '../jest/render';
+import { common, settings as words } from '../src/i18n/locales/en.json';
 
-jest.mock('../src/hooks/useAppPalette', () => ({
-  useAppPalette: () => ({
-    palette: { accentBg: '#EEEEEE', card: '#FFFFFF', border: '#DDDDDD', text: '#111111', muted: '#777777', accent: '#2E7D5B', accentSolid: '#2E7D5B' },
-    isDark: false,
-  }),
-}));
 const mockOpen = jest.fn(async () => {});
 jest.mock('../src/native/FullScreenAlarm', () => ({
   openFullScreenAlarmSettings: () => mockOpen(),
@@ -27,6 +22,7 @@ jest.mock('../src/native/FullScreenAlarm', () => ({
 }));
 
 import { PermissionBanners, permissionBannersShown } from '../src/screens/home/PermissionBanners';
+import { sourceOf } from '../jest/sourceOf';
 
 const base = {
   usingLocalFallback: false,
@@ -34,13 +30,6 @@ const base = {
   notifPermDenied: false,
   onRetryFetch: () => {},
 };
-
-function texts(tree: ReactTestRenderer): string {
-  return tree.root
-    .findAll(n => typeof n.type === 'string' && (n.type as string) === 'Text')
-    .map(n => (Array.isArray(n.props.children) ? n.props.children.join('') : String(n.props.children ?? '')))
-    .join(' | ');
-}
 
 describe('the notice on Today', () => {
   const os = Platform.OS;
@@ -55,40 +44,23 @@ describe('the notice on Today', () => {
   });
 
   it('nothing is drawn when the system allows it', async () => {
-    let tree!: ReactTestRenderer;
-    await act(async () => {
-      tree = create(<PermissionBanners {...base} fullScreenBlocked={false} />);
-    });
-    expect(tree.toJSON()).toBeNull();
+    const { isBlank } = await renderApp(<PermissionBanners {...base} fullScreenBlocked={false} />);
+    expect(isBlank()).toBe(true);
   });
 
   it('Android: says what is off and what happens instead, and opens the system’s switch', async () => {
     Platform.OS = 'android';
-    let tree!: ReactTestRenderer;
-    await act(async () => {
-      tree = create(<PermissionBanners {...base} fullScreenBlocked />);
-    });
-    const said = texts(tree);
-    // (No translations are loaded here: a key stands for its sentence, and
-    // the last test of this group holds that every language has it.)
-    expect(said).toContain('settings.prayerAlertFullScreenBlocked. settings.prayerAlertFullScreenBlockedHelp');
-    expect(said).toContain('common.openSettings');
-    const button = tree.root.findAll(n => n.props.accessibilityRole === 'button' && typeof n.props.onPress === 'function');
-    expect(button.length).toBeGreaterThan(0);
-    await act(async () => {
-      button[0].props.onPress();
-    });
+    await renderApp(<PermissionBanners {...base} fullScreenBlocked />);
+    expect(screen.getByText(`${words.prayerAlertFullScreenBlocked}. ${words.prayerAlertFullScreenBlockedHelp}`)).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: common.openSettings }));
     expect(mockOpen).toHaveBeenCalledTimes(1);
   });
 
   it('iPhone: the words for alarms there', async () => {
     Platform.OS = 'ios';
-    let tree!: ReactTestRenderer;
-    await act(async () => {
-      tree = create(<PermissionBanners {...base} fullScreenBlocked />);
-    });
-    expect(texts(tree)).toContain('settings.prayerAlertFullScreenBlockedHelpIos');
-    expect(texts(tree)).not.toContain('settings.prayerAlertFullScreenBlockedHelp ');
+    await renderApp(<PermissionBanners {...base} fullScreenBlocked />);
+    expect(screen.getByText(words.prayerAlertFullScreenBlockedHelpIos, { exact: false })).toBeTruthy();
+    expect(screen.queryByText(words.prayerAlertFullScreenBlockedHelp, { exact: false })).toBeNull();
   });
 
   it('uses the sentences every language already has', () => {
@@ -103,7 +75,7 @@ describe('the notice on Today', () => {
 });
 
 describe('Today asks', () => {
-  const home = fs.readFileSync(path.join(__dirname, '..', 'src', 'screens', 'HomeScreen.tsx'), 'utf8');
+  const home = sourceOf('src/screens/HomeScreen.tsx');
 
   it('only while alerts and the full-screen switch are both on', () => {
     expect(home).toMatch(

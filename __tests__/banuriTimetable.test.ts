@@ -4,7 +4,6 @@
  * a minute after the zenith it prints, the Asr of the reader's school, the
  * reader's own spot away from the cities, and where Automatic picks it.
  */
-jest.unmock('adhan');
 jest.mock('../src/providers/aladhan', () => ({
   fetchAladhanTimes: jest.fn(async () => {
     throw new Error('AlAdhan must not be asked inside Pakistan');

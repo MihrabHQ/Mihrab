@@ -5,6 +5,7 @@ import com.facebook.react.bridge.NativeModule
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.module.model.ReactModuleInfo
 import com.facebook.react.module.model.ReactModuleInfoProvider
+import com.prayer_times.alerts.MihrabAlertsModule
 
 /**
  * The app's own native modules, in one package: each is made when
@@ -38,7 +39,7 @@ import com.facebook.react.module.model.ReactModuleInfoProvider
  *
  * The muṣḥaf line (a view manager, `MushafLinePackage`), the location
  * module (`geolocation/GeolocationPackage`) and the alerts' engine
- * (`io.invertase.notifee.NotifeePackage`) keep packages of their own.
+ * keep packages of their own.
  *
  * A NEW MODULE is added in two places below — the `when` and the list —
  * and `__tests__/androidModulesOnDemand.test.ts` fails if they differ,
@@ -59,6 +60,7 @@ class MihrabPackage : BaseReactPackage() {
         "MihrabCardVideo" -> MihrabCardVideoModule(reactContext)
         "MihrabClipboard" -> MihrabClipboardModule(reactContext)
         "MihrabFoldPosture" -> FoldPostureModule(reactContext)
+        "MihrabKeepAwake" -> KeepAwakeModule(reactContext)
         "MihrabLaunchSnapshot" -> LaunchSnapshotModule(reactContext)
         "MihrabLiveActivity" -> MihrabLiveActivityModule(reactContext)
         "MihrabPdf" -> MihrabPdfModule(reactContext)
@@ -75,6 +77,8 @@ class MihrabPackage : BaseReactPackage() {
         "SecureRandom" -> SecureRandomModule(reactContext)
         "SyncFolder" -> SyncFolderModule(reactContext)
         "SystemClock" -> SystemClockModule(reactContext)
+        "MihrabAlerts" -> MihrabAlertsModule(reactContext)
+        "MihrabTables" -> MihrabTablesModule(reactContext)
         "SystemTheme" -> SystemThemeModule(reactContext)
         "WordPlayer" -> WordPlayerModule(reactContext)
         else -> null
@@ -109,6 +113,7 @@ class MihrabPackage : BaseReactPackage() {
             "MihrabCardVideo" to MihrabCardVideoModule::class.java,
             "MihrabClipboard" to MihrabClipboardModule::class.java,
             "MihrabFoldPosture" to FoldPostureModule::class.java,
+            "MihrabKeepAwake" to KeepAwakeModule::class.java,
             "MihrabLaunchSnapshot" to LaunchSnapshotModule::class.java,
             "MihrabLiveActivity" to MihrabLiveActivityModule::class.java,
             "MihrabPdf" to MihrabPdfModule::class.java,
@@ -125,6 +130,8 @@ class MihrabPackage : BaseReactPackage() {
             "SecureRandom" to SecureRandomModule::class.java,
             "SyncFolder" to SyncFolderModule::class.java,
             "SystemClock" to SystemClockModule::class.java,
+            "MihrabAlerts" to MihrabAlertsModule::class.java,
+            "MihrabTables" to MihrabTablesModule::class.java,
             "SystemTheme" to SystemThemeModule::class.java,
             "WordPlayer" to WordPlayerModule::class.java,
         )

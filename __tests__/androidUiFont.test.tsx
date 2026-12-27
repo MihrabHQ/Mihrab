@@ -21,7 +21,7 @@ function load(os: 'android' | 'ios') {
   const before = RN.Text;
   require('../src/theme/androidUiFont');
   const React = require('react') as typeof import('react');
-  const { act, create } = require('react-test-renderer') as typeof import('react-test-renderer');
+  const { act, create } = require('../jest/tree') as typeof import('../jest/tree');
   const render = (style: object, text: string) => {
     let tree: ReturnType<typeof create> | undefined;
     act(() => {
@@ -38,7 +38,7 @@ describe('the Android UI font', () => {
     // nothing: it only has to start before everything else does.
     const index = read('index.js');
     const imports = index.match(/^import .*$/gm) ?? [];
-    expect(imports[0]).toBe("import { bootMark } from './src/boot/bootTimeline';");
+    expect(imports[0]).toBe("import './src/boot/bootTimeline';");
     expect(read('src/boot/bootTimeline.ts')).not.toMatch(/^import /m);
     expect(imports[1]).toBe("import './src/theme/androidUiFont';");
   });
@@ -65,7 +65,7 @@ describe('the Android UI font', () => {
     const { RN } = load('android');
     const React = require('react') as typeof import('react');
     const Ancestor = (require('react-native/Libraries/Text/TextAncestorContext') as { default: React.Context<boolean> }).default;
-    const { act, create } = require('react-test-renderer') as typeof import('react-test-renderer');
+    const { act, create } = require('../jest/tree') as typeof import('../jest/tree');
     let tree: ReturnType<typeof create> | undefined;
     act(() => {
       tree = create(

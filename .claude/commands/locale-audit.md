@@ -1,12 +1,12 @@
 ---
 description: Diff all 13 locale JSON files against en.json. Reports missing/extra keys per language so locale drift is visible.
-allowed-tools: Bash(node scripts/audit-locales.js)
+allowed-tools: Bash(node scripts/audit-locales.ts)
 ---
 
 Run the locale parity audit:
 
 ```bash
-node scripts/audit-locales.js
+node scripts/audit-locales.ts
 ```
 
 The script compares every locale file in `src/i18n/locales/` against `en.json` and reports:

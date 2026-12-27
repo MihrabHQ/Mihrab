@@ -7,7 +7,6 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 
-jest.unmock('adhan');
 
 import { AUTHORITIES, indonesiaZone } from '../tools/verify-methods/authorities';
 import { describe as describeReport, verifyAuthority, type Accepted } from '../tools/verify-methods/verify';

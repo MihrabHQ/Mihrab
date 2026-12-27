@@ -9,6 +9,7 @@ import { sheetSides, SHEET_MAX_WIDTH } from '../src/responsive/sheetSides';
 import * as fs from 'fs';
 import * as path from 'path';
 import { todayCardSource } from './fixtures/todayCardSource';
+import { sourceOf } from '../jest/sourceOf';
 
 const read = (p: string) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
 
@@ -121,7 +122,7 @@ describe('tabletop', () => {
 
 describe('the open foldable', () => {
   it("runs Today's sky to both edges and keeps the content to the measure", () => {
-    const home = read('src/screens/HomeScreen.tsx');
+    const home = sourceOf('src/screens/HomeScreen.tsx');
     expect(home).toMatch(/Platform\.OS === 'android' &&[\s\S]{0,120}!book &&/);
     expect(home).toMatch(/Math\.round\(\(screenWidth - MAX_CONTENT_WIDTH\) \/ 2\)/);
     expect(home).toMatch(/sideInset=\{wideInset\}/);

@@ -51,11 +51,11 @@ const KEYS = [
 /** A `t` over one locale file, with interpolation — enough to read the lines. */
 function tFor(lang: string): Translate {
   const j = load(lang);
-  return (key, opts) => {
+  return ((key: string, opts?: Record<string, unknown>) => {
     const v = get(j, key);
     if (typeof v !== 'string') throw new Error(`${lang}: no label ${key}`);
     return v.replace(/\{\{(\w+)\}\}/g, (_, k) => String(opts?.[k] ?? ''));
-  };
+  }) as unknown as Translate;
 }
 
 describe('labels', () => {

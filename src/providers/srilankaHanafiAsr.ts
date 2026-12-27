@@ -21,7 +21,7 @@ function load(): Map<string, Map<string, number>> {
   for (const [point, entries] of Object.entries(extraListInForce('srilanka').points)) {
     const byDate = new Map<string, number>();
     for (const e of entries) {
-      const [date, key, step] = e.split(' ');
+      const [date = '', key, step] = e.split(' ');
       if (key === 'asr') byDate.set(date.slice(5), Number(step));
     }
     index.set(point, byDate);

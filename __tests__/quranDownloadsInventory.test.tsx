@@ -13,7 +13,7 @@
  * its own case because leftovers from an upgrade are the other half of what
  * this screen is for — reclaiming space nothing will ever read again.
  */
-import { act, create, type ReactTestRenderer } from 'react-test-renderer';
+import { act, create, type ReactTestRenderer } from '../jest/tree';
 
 /** path → byte size. Directories are implied by their children. */
 const mockFiles = new Map<string, number>();

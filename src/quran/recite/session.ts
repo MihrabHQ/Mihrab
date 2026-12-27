@@ -17,6 +17,7 @@ import {
 } from './constants';
 import type { ExpectedWord } from './expected';
 import {
+  lookOf, type Look, type Matched,
   createFollower, cursorOf, heardOf, saidIt as followerSaidIt, step, type FollowState,
 } from './follow';
 import { ayahKey, marksOf, type AyahMark, type WordState } from './marks';
@@ -53,13 +54,17 @@ export type SessionSnapshot = {
   silentInput: boolean;
   resumable: { where: ReciteWhere; cursor: WordKey | null; at: number } | null;
   reason: SessionReason | null;
+  /** Where listening was asked for and could not begin (`reason` says why). */
+  tried: ReciteWhere | null;
   endedWhy: StopWhy | null;
 };
 
 export type ReciteWindow = {
-  /** T × VOCAB log-probabilities. */
-  logp: Float32Array;
+  /** T × VOCAB log-probabilities; read only where `matched` does not answer. */
+  logp: Float32Array | (() => Float32Array);
   T: number;
+  /** The window already scored against what `lookFor` asked. */
+  matched?: Matched | null;
   /** Loudness of the window's 100 ms frames, oldest first. */
   speech: readonly number[];
 };
@@ -70,6 +75,8 @@ export type ReciteEngine = {
   modelPresent(): boolean;
   permission(): Promise<Permission>;
   requestPermission(): Promise<Permission>;
+  /** What the next window is to be scored against, where the engine can do it off this thread. */
+  lookFor?(look: Look): void;
   isLoaded(): boolean;
   load(): Promise<void>;
   unload(): void;
@@ -100,8 +107,14 @@ export type SessionDeps = {
 
 const IDLE: SessionSnapshot = {
   phase: 'idle', where: null, level: 0, words: [], ayahs: new Map(), cursor: null,
-  stuck: false, stepAside: false, stillReciting: false, silentInput: false, resumable: null, reason: null, endedWhy: null,
+  stuck: false, stepAside: false, stillReciting: false, silentInput: false, resumable: null, reason: null, tried: null, endedWhy: null,
 };
+
+/**
+ * Whose the snapshot is: where it listens, or where it was asked to and could
+ * not. A screen that looked at `where` alone never said why nothing happened.
+ */
+export const reciteWhereOf = (s: SessionSnapshot): ReciteWhere | null => s.where ?? s.tried;
 
 /** Unload the model this long after a session ends. */
 const UNLOAD_AFTER_MS = 60_000;
@@ -160,7 +173,7 @@ export function createSession(deps: SessionDeps) {
   function reference(): number {
     if (frames.length === 0) return SPEECH_REF_FLOOR;
     const sorted = frames.map(f => f.e).sort((a, b) => a - b);
-    return Math.max(SPEECH_REF_FLOOR, sorted[Math.min(sorted.length - 1, Math.floor(0.95 * (sorted.length - 1)))]);
+    return Math.max(SPEECH_REF_FLOOR, sorted[Math.min(sorted.length - 1, Math.floor(0.95 * (sorted.length - 1)))] ?? 0);
   }
 
   /** Speech over most of [a, b] (stream_sim.speaking, with the sitting so far as the reference). */
@@ -179,6 +192,7 @@ export function createSession(deps: SessionDeps) {
 
   function publish(finished = false) {
     if (!follower) return;
+    engine.lookFor?.(lookOf(follower));
     const m = marksOf(words, heardOf(follower), cursorOf(follower), {
       peeked, hinted, stuckIn, silentPassed, skipped, startAnywhere: anywhere, finished,
     });
@@ -189,7 +203,7 @@ export function createSession(deps: SessionDeps) {
     }
     ayahs = new Map(ayahs);
     set({
-      words: words.map((w, i) => ({ ...w, state: m.words[i] })),
+      words: words.map((w, i) => ({ ...w, state: m.words[i] ?? 'hidden' })),
       ayahs,
       cursor: cursorKey(),
       phase: snap.phase === 'paused' ? 'paused' : follower.finding ? 'finding' : 'listening',
@@ -237,7 +251,7 @@ export function createSession(deps: SessionDeps) {
       }
     }
 
-    const events = step(follower, { logp: w.logp, T: w.T, end: t }, {
+    const events = step(follower, { logp: w.logp, T: w.T, matched: w.matched, end: t }, {
       relocate: speaking(t - RELOCATE_AFTER_S, t),
       stuck: speaking(t - STUCK_SPEECH_S, t),
     });
@@ -299,7 +313,11 @@ export function createSession(deps: SessionDeps) {
   }
 
   function end(why: StopWhy) {
-    if (!active()) return;
+    if (!active()) {
+      // Nothing listens, but why it could not may still be said: put away.
+      if (snap.reason) set({ ...IDLE, resumable: snap.resumable });
+      return;
+    }
     generation += 1;
     release();
     clearTimers();
@@ -356,7 +374,7 @@ export function createSession(deps: SessionDeps) {
     if (!restore) forget();
     set({ ...IDLE, phase: 'preparing', where, resumable: restore ? snap.resumable : null });
     const fail = (reason: SessionReason) => {
-      if (gen === generation) set({ ...IDLE, reason, resumable: snap.resumable });
+      if (gen === generation) set({ ...IDLE, reason, tried: where, resumable: snap.resumable });
     };
     if (!engine.modelPresent()) return fail('no-model');
     let perm = await engine.permission();
@@ -454,11 +472,14 @@ export function createSession(deps: SessionDeps) {
       // carrying that over fixed the sitting to the top of the page — Hide
       // pressed, or a page turned, before the first word was heard.
       const at = follower.finding ? null : cursorKey();
-      const keyAt = (i: number) => `${words[i].surah}:${words[i].ayah}:${words[i].position}`;
+      const keyAt = (i: number) => {
+        const w = words[i];
+        return w ? `${w.surah}:${w.ayah}:${w.position}` : '';
+      };
       const skippedBefore = new Set([...skipped].filter(i => i < words.length).map(keyAt));
       const heardBefore = new Map<string, number>();
       heardOf(follower).forEach((h, i) => {
-        if (h !== null) heardBefore.set(`${words[i].surah}:${words[i].ayah}:${words[i].position}`, h);
+        if (h !== null) heardBefore.set(keyAt(i), h);
       });
       const gen = generation;
       const w = await deps.wordsFor(where);

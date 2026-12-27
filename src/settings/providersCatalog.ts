@@ -1,5 +1,6 @@
 import i18n from '../i18n';
 import type { PrayerDataProviderId } from './types';
+import type { TextKey } from '../i18n/textKey';
 
 export type ProviderOption = {
   id: PrayerDataProviderId;
@@ -8,7 +9,7 @@ export type ProviderOption = {
   /** English fallback description. */
   description: string;
   /** i18next key for the localized name. */
-  nameKey: string;
+  nameKey: TextKey;
   /** i18next key for the localized description. */
   descriptionKey: string;
 };
@@ -350,11 +351,4 @@ export function getProviderLabel(
   const found = PRAYER_DATA_PROVIDERS.find(p => p.id === id);
   if (!found) return id;
   return translate(found.nameKey, { defaultValue: found.name });
-}
-
-/** Resolve the localized description of a provider. */
-export function getProviderDescription(id: PrayerDataProviderId): string {
-  const found = PRAYER_DATA_PROVIDERS.find(p => p.id === id);
-  if (!found) return '';
-  return i18n.t(found.descriptionKey, { defaultValue: found.description });
 }

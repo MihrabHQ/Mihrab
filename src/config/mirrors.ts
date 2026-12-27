@@ -3,7 +3,7 @@
  *
  * Everything the app fetches that is static — tafsir, word meanings, the
  * Warsh / Qālūn / Shuʿbah text — is mirrored as GitHub Release assets of
- * this repository (`scripts/mirror/build-mirror.js` builds them, byte for
+ * this repository (`scripts/mirror/build-mirror.ts` builds them, byte for
  * byte what the original host answered). The app asks the mirror FIRST and
  * the original host only if the mirror cannot answer, so a host changing
  * its terms, moving, or going away does not take a downloaded feature with
@@ -26,7 +26,7 @@ export const MIRROR_TAGS = {
    */
   legacyTafsir: 'data-tafsir-v1',
   /**
-   * The Hadith packs (`scripts/hadith/build-packs.js`, published by
+   * The Hadith packs (`scripts/hadith/build-packs.ts`, published by
    * `scripts/hadith/upload-packs.sh`): every pack plus `manifest.json`,
    * an asset each, named by `hadithAssetName`. The shape of a pack is
    * read by installed apps — a change that breaks it is a new tag.

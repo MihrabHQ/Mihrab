@@ -483,16 +483,6 @@ export function springPagerDrag(onDone?: () => void, velocity = 0): void {
   }).start(() => onDone?.());
 }
 
-/** The hold's run back to zero, as the navigator slides the pages. */
-export function settlePagerHold(onDone?: () => void): void {
-  Animated.timing(pagerHold, {
-    toValue: 0,
-    duration: PAGER_TRANSITION_MS,
-    easing: pagerEasing,
-    useNativeDriver: true,
-  }).start(() => onDone?.());
-}
-
 /**
  * Things on a page that scroll SIDEWAYS themselves and keep the right to —
  * the Log's graphs, which run back through the months. The page's own

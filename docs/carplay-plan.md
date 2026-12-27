@@ -1,5 +1,7 @@
 # Mihrab on CarPlay
 
+Status (2026-12-11): waiting. Built and signed with the entitlement; no device or car has seen it.
+
 Status (2026-12-11): Part A (no entitlement) is built. Part B (the app in
 the car) is built, and Apple granted the CarPlay audio entitlement the same
 day (request 554MWGW29X): the app is signed with it in every build. It has

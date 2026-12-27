@@ -4,12 +4,13 @@
  * the widget's and notifications' headless tasks too) does not pull every
  * locale in with i18n. The names are read through `methods.ts`.
  */
+import type { TextKey } from '../i18n/textKey';
 export type CalculationMethodOption = {
   id: number | 'auto';
   /** English fallback name (used when no translation key resolves). */
   name: string;
   /** i18next key path under `methods.<id>` — translated name. */
-  nameKey: string;
+  nameKey: TextKey;
 };
 
 export const CALCULATION_METHODS: CalculationMethodOption[] = [

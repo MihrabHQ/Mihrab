@@ -33,6 +33,7 @@ import type { Box } from '../card/readability';
 import { jobFromTimeline } from './jobFromTimeline';
 import type { CardVideoResult } from './job';
 import type { PreparedVideo } from './prepareVideo';
+import { sure } from '../../utils/sure';
 
 export type VideoJob = {
   prepared: PreparedVideo;
@@ -121,8 +122,8 @@ export function CardVideoStage({ job, onStep, onDone }: { job: VideoJob; onStep:
   const shot = shots[n];
   // A word with no rectangle on its screen (or a screen that reported none) is skipped, not guessed.
   const wordRect = shot?.kind === 'word' || shot?.kind === 'trail' ? (() => {
-    const tw = tl.words[shot.i];
-    return cardWordFor(job.screens[tw.screen], out.current.rects[tw.screen] ?? [], tl.surah, tw.hafsAyah, tw.word);
+    const tw = sure(tl.words[shot.i], 'the word being drawn');
+    return cardWordFor(sure(job.screens[tw.screen], 'the screen of a word'), out.current.rects[tw.screen] ?? [], tl.surah, tw.hafsAyah, tw.word);
   })() : null;
   // What is captured for it: the word with room for its halo and its marks;
   // or, for the trail, the whole of its screen's Arabic.
@@ -131,7 +132,7 @@ export function CardVideoStage({ job, onStep, onDone }: { job: VideoJob; onStep:
     : shot.kind === 'word'
       ? grown(wordRect, arabicPt * 0.45, arabicPt * 0.75, w, h)
       : (() => {
-          const all = out.current.rects[tl.words[shot.i].screen] ?? [];
+          const all = out.current.rects[tl.words[shot.i]?.screen ?? -1] ?? [];
           const x0 = Math.min(...all.map(r => r.x));
           const y0 = Math.min(...all.map(r => r.y));
           const x1 = Math.max(...all.map(r => r.x + r.w));
@@ -141,7 +142,7 @@ export function CardVideoStage({ job, onStep, onDone }: { job: VideoJob; onStep:
 
   useEffect(() => {
     if (finished.current) return;
-    if (n >= shots.length) {
+    if (!shot) {
       void encode();
       return;
     }
@@ -232,7 +233,7 @@ export function CardVideoStage({ job, onStep, onDone }: { job: VideoJob; onStep:
   if (shot.kind === 'background') {
     body = (
       <View ref={ref} collapsable={false} style={{ width: w, height: h }}>
-        <CardView {...common} layer="background" content={job.screens[0]} />
+        <CardView {...common} layer="background" content={sure(job.screens[0], 'a screen of the video')} />
       </View>
     );
   } else if (shot.kind === 'screen') {
@@ -242,7 +243,7 @@ export function CardVideoStage({ job, onStep, onDone }: { job: VideoJob; onStep:
           key={`s${shot.i}`}
           {...common}
           layer="text"
-          content={job.screens[shot.i]}
+          content={sure(job.screens[shot.i], 'the screen being drawn')}
           onWords={ws => {
             out.current.rects[shot.i] = ws;
             setReady(true);
@@ -252,8 +253,8 @@ export function CardVideoStage({ job, onStep, onDone }: { job: VideoJob; onStep:
     );
   } else {
     const r = area!;
-    const tw = tl.words[shot.i];
-    const content = job.screens[tw.screen];
+    const tw = sure(tl.words[shot.i], 'the word being drawn');
+    const content = sure(job.screens[tw.screen], 'the screen of a word');
     const index = (out.current.rects[tw.screen] ?? []).indexOf(wordRect!);
     body = (
       <View ref={ref} collapsable={false} style={{ width: r.w, height: r.h, overflow: 'hidden' }}>

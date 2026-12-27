@@ -14,7 +14,7 @@ import { PixelRatio, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 
 import { GeneratedBackgroundView } from '../../daily/card/GeneratedBackgroundView';
-import { GENERATED_BACKGROUNDS } from '../../daily/generated';
+import { firstBackground, GENERATED_BACKGROUNDS } from '../../daily/generated';
 import type { CardVideoJob, CardVideoResult } from '../../daily/video/job';
 import NativeMihrabCardVideo from '../../native/specs/NativeMihrabCardVideo';
 import { prefetchAyahAudio } from '../../quran/audio/audioStore';
@@ -98,7 +98,7 @@ export function VideoSpikeScreen() {
     return () => clearTimeout(timer);
   }, []);
 
-  const bgDef = GENERATED_BACKGROUNDS.find(b => b.id === 'g-indigo') ?? GENERATED_BACKGROUNDS[0];
+  const bgDef = GENERATED_BACKGROUNDS.find(b => b.id === 'g-indigo') ?? firstBackground();
   const pt = (px: number) => px / ratio;
   const screen = (text: string) => (
     <View style={[styles.full, { width: pt(W), height: pt(H) }]}>

@@ -1,5 +1,7 @@
 # The first frame — where the cold start's time goes, and the plan
 
+Status (2026-12-26): done. Looked at again that day (§4.10). The launch picture is in the app; section 3 stays on the shelf.
+
 Written 2026-11-03, against the tree at `c6b8838b` (the launch's reads from
 MMKV, WorkManager on demand), at Hassan's request: *"check for general
 performance improvement opportunities … start with 1 2 and 3, plan 4"* — this
@@ -153,7 +155,7 @@ What it costs:
 Verdict: not now. It is a month of work for ~370 ms of correctness on the
 hero only, when the picture already makes the start look instant, and
 every pixel of it is a second place to break when the hero changes — and
-the hero changes often (docs/hero-plan.md). Revisit if the live screen
+the hero changes often (docs/archive/hero-plan.md). Revisit if the live screen
 cannot be brought under ~400 ms from the process's birth by §4, or if the
 no-picture launches (after every update) are what readers notice.
 
@@ -168,7 +170,7 @@ done, in the order it was done, with the numbers; §4.9 is what is left.
 started with `--ez mihrab.profile true` and dumps it to logcat
 (`tools/startup-trace/profile.sh`); 100 Hz is too coarse for one launch,
 so ten to sixteen are aggregated between two boot marks
-(`profile-annotate.js` names the frames from the bundle's source map,
+(`profile-annotate.ts` names the frames from the bundle's source map,
 `profile-aggregate.py` counts them). Every number below is from that,
 on the Pixel 10 Pro, with the sky theme on and a sync folder paired.
 
@@ -243,7 +245,7 @@ The five items this section listed are done or closed:
   built at the variant's first use (`skyMoodsOf`, `trackOf`); a classic
   theme never pays, a Sky theme pays for its own variant only.
 - **The bundled Diyanet list at launch**: the bundled lists' summaries are
-  written at build time (`scripts/build-corrections-summaries.js`,
+  written at build time (`scripts/build-corrections-summaries.ts`,
   pinned to the lists by a test) and the launch compares against those.
 - **`releaseNotes.generated.ts` at the first render**: `changelog()`
   requires the table at its first call; the sheet reads it once visible,
@@ -282,6 +284,44 @@ Where it stands (cold start, median of five, after `js0`): `settings`
 ~70, `home` ~97, `commit` ~220, `raf` ~255, `paint` ~265; `js0` ~50 ms
 after the activity. The live Today on the glass ~450 ms from the
 process's birth. §3 stays on the shelf.
+
+### 4.10 Looked at again, 2026-12-26
+
+Seven weeks on. The phone was not at hand: these are cold starts on an API 31
+emulator (arm64, the release build, compiled whole), in turns, twenty-four of
+each, so the milliseconds are not §4's; what ran is.
+
+1,257 modules initialise before the paint, from 1,143. Three things had come
+in, or had always been there and were not seen:
+
+- **`react-native-blob-util` asked for every storage folder as it loaded**: a
+  dozen `getExternalFilesDir` calls behind one synchronous `getConstants`, 27
+  of the 88 ms of module code. Asked when a folder is first named (patch).
+- **NetInfo's native module**, 12–18 ms, for three listeners that wait for the
+  first paint anyway. They register after it (`startAfterFirstPaint`).
+- **The bundled faces**, 25 ms in `Application.onCreate` ahead of React
+  Native's own libraries. Beside them now, on a thread joined before
+  `onCreate` ends.
+
+And Norway's outline is read only for a point in its box, and the timeline is
+imported bare: a named import is loaded at its first use, so the clock had
+been starting whenever the first mark was made.
+
+| from the process's birth | before | after |
+|---|---|---|
+| React Native up (`nrn`) | 152 | 130 |
+| `settings` | 434 | 409 |
+| `commit` | 572 | 534 |
+| `paint` | 714 | 675 |
+
+Tried and dropped: Metro's `experimentalImportSupport`, which defers default
+imports too. It brought in a second i18next (the CommonJS build beside the ES
+one), never initialised, and the app did not start; and it reorders loading
+everywhere. `__tests__/launchLoadsLittle.test.ts` holds the ones above instead.
+
+Left: the Baseline Profile is from 11 November, before React Native 0.89 and
+our own native modules, and is due again (tools/baseline-profile). `commit` →
+`paint` is the widest gap now, ~140 ms here, and has not been sampled since §4.
 
 ## 5. Not doing
 

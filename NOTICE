@@ -52,7 +52,7 @@ Open-Hadith-Data (https://github.com/mhashim6/Open-Hadith-Data), made available
 under the Open Database License 1.0 (https://opendatacommons.org/licenses/odbl/1-0/),
 its contents under the Database Contents License 1.0. Mihrab's copies, published
 as assets of the data-hadith-v1 release of this repository, are derived from
-those sources by scripts/hadith/build-packs.js and are offered under the same
+those sources by scripts/hadith/build-packs.ts and are offered under the same
 terms.
 The Garmin watch face's fonts (garmin/watchface/resources/fonts) are bitmaps
 made from Tektur, copyright 2023 The Tektur Project Authors, under the SIL Open
@@ -60,20 +60,17 @@ Font License 1.1 (garmin/tools/fonts/OFL.txt).
 
 THIRD-PARTY CODE KEPT IN THIS TREE
 ----------------------------------
-The notification engine is Notifee 9.1.8, copyright 2016-present Invertase
-Limited, under the Apache License 2.0: its Android core and React Native
-bridge in android/alerts/, its iOS ones in ios/Alerts/, its JavaScript in
-src/native/notifee/, each with the licence beside it. It is no longer
-maintained upstream and is kept here so it can be. Changed from the release,
-so far: the two Android manifests are one; the build files are this
-project's; NotificationAndroidStyleModel.java names the overload it calls
-(bigLargeIcon((Bitmap) null)); in the TypeScript, one type React Native no
-longer exports is declared locally, four values are asserted non-null, lint
-comments that no longer apply are gone, the unused web stub
-(NotifeeNativeModule.web.ts) is removed, and documentation links in comments
-are written without their scheme (this project's network test reads every
-host named in src/ as one the app may contact). Files changed later say so in the
-file.
+The types of the notifications and the checks on what is asked of them, in
+src/native/notifee/, are the JavaScript of Notifee 9.1.8, copyright
+2016-present Invertase Limited, under the Apache License 2.0, with the licence
+beside it. Its native engine was in this app until version 2.47 and is gone.
+Changed from the release: it asks this app's own native code
+(src/native/ownAlerts.ts); one type React Native no longer exports is declared
+locally, four values are asserted non-null, lint comments that no longer apply
+are gone, the unused web stub (NotifeeNativeModule.web.ts) is removed, and
+documentation links in comments are written without their scheme (this
+project's network test reads every host named in src/ as one the app may
+contact). Files changed later say so in the file.
 
 The location module (android/app/src/main/java/com/prayer_times/geolocation/,
 ios/PrayerApp/MihrabGeolocation.{h,mm}, src/native/Geolocation.ts) is

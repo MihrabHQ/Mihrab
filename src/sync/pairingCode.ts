@@ -95,7 +95,7 @@ function toBase32(bytes: Uint8Array, chars: number): string {
   let i = 0;
   while (out.length < chars) {
     if (bits < 5) {
-      buffer = (buffer << 8) | (i < bytes.length ? bytes[i] : 0);
+      buffer = (buffer << 8) | (bytes[i] ?? 0);
       bits += 8;
       i++;
     }
@@ -185,8 +185,8 @@ export function decode(input: string): PairingCodeResult {
   }
   const key = fromBase32(text.slice(0, KEY_CHARS), KEY_BYTES);
   const claimed =
-    (ALPHABET.indexOf(text[KEY_CHARS]) << 5) |
-    ALPHABET.indexOf(text[KEY_CHARS + 1]);
+    (ALPHABET.indexOf(text.charAt(KEY_CHARS)) << 5) |
+    ALPHABET.indexOf(text.charAt(KEY_CHARS + 1));
   if (claimed !== checksum(key)) {
     return { ok: false, reason: 'checksum' };
   }

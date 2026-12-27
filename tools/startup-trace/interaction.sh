@@ -11,7 +11,7 @@
 # MainActivity.onNewIntent starts the sampler for <ms> when the activity is
 # started again with `--ez mihrab.profile true --ei mihrab.profileMs <ms>`,
 # and dumps it to logcat as profile.sh's does. Name the frames with
-# profile-annotate.js and the bundle's source map, as there.
+# profile-annotate.ts and the bundle's source map, as there.
 #
 # 100 Hz: one sample is 10 ms. Read a tap as "which functions hold the
 # thread", not to the millisecond; repeat it before believing a small one.

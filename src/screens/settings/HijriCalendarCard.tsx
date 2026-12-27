@@ -12,7 +12,7 @@
 import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { usePrayerSettings } from '../../context/PrayerSettingsContext';
+import { useAllPrayerSettings } from '../../context/PrayerSettingsContext';
 import { useAppPalette } from '../../hooks/useAppPalette';
 import {
   HIJRI_ADJUST_MAX,
@@ -44,13 +44,13 @@ const DESC_DEFAULTS: Record<'tabular' | 'mabims' | 'khgt', string> = {
 function HijriCalendarCardImpl() {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — formatHijriLabel() (i18n.exists  [src/i18n/index.ts)
-  // (tools/compiler-impure.js; babel.reactCompiler.js has why that matters).
+  // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
   'use no memo';
   // The time as of this render, as a value the React Compiler sees change
   // (hooks/useRenderClock.ts): the clock read here directly is kept stale.
   const clock = useRenderClock();
   const { t, i18n } = useTranslation();
-  const { settings, updateSettings } = usePrayerSettings();
+  const { settings, updateSettings } = useAllPrayerSettings();
   const { palette } = useAppPalette();
   // Re-render when the calendar moves, so the preview below follows.
   // (The fasting reminders are rescheduled by AppNavigationRoot.)

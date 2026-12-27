@@ -194,7 +194,7 @@ export function mushafPageColors(
  * on its side) the band is their ornament, and the room is the text's.
  */
 export function pageInset(
-  page: number,
+  _page: number,
   width: number,
   layout: MushafPageLayout | null,
 ): number {
@@ -432,7 +432,7 @@ function GlyphPageSurface({
 }: MushafTextPageSurfaceProps) {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — getPageLayout() (glyphSet)
-  // (tools/compiler-impure.js; babel.reactCompiler.js has why that matters).
+  // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
   'use no memo';
   const nightMode = toneIsDark(tone);
   // The set before the layout: `getPageLayout` measures with the set's

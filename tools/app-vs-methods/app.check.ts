@@ -6,7 +6,7 @@
  * zone of the places it checks (AVM_TZ), as a phone standing in that place would be. Writes the
  * mismatches to OUT/result-<zone>.json for `report.ts`.
  *
- *   TZ=Asia/Colombo AVM_TZ=Asia/Colombo OUT=/tmp/avm npx jest -c tools/app-vs-methods/jest.config.js
+ *   TZ=Asia/Colombo AVM_TZ=Asia/Colombo OUT=/tmp/avm npx jest -c tools/app-vs-methods/jest.config.ts
  */
 import fs from 'node:fs';
 import path from 'node:path';

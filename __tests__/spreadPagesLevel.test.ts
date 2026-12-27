@@ -11,7 +11,7 @@ const read = (p: string) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8
 
 describe('a spread keeps its two pages level', () => {
   it("gives the empty header row the label's line, unseen", () => {
-    const core = read('src/quran/mushafReaderCore.tsx');
+    const core = [read('src/quran/mushafReaderCore.tsx'), read('src/quran/mushafReaderBars.tsx')].join('\n');
     expect(core).toMatch(/show === 'none' \? \(\s*<Text[\s\S]{0,200}styles\.pageHeaderText, styles\.pageHeaderGhost\]\}>\s*\{label\}/);
     expect(core).toMatch(/pageHeaderGhost: \{ opacity: 0 \}/);
   });
@@ -19,7 +19,7 @@ describe('a spread keeps its two pages level', () => {
   it("gives the facing page the lock badge's height too, in fullscreen", () => {
     const spread = read('src/quran/MushafSpreadReader.tsx');
     expect(spread).toMatch(/lock=\{isFullscreen && chrome !== 'pill' \? lock : null\}/);
-    expect(read('src/quran/mushafReaderCore.tsx')).toMatch(
+    expect([read('src/quran/mushafReaderCore.tsx'), read('src/quran/mushafReaderBars.tsx')].join('\n')).toMatch(
       /testID=\{show === 'none' \? undefined : 'mushaf-lock-badge'\}/,
     );
   });

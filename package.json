@@ -4,7 +4,7 @@
   "private": true,
   "license": "AGPL-3.0-or-later",
   "scripts": {
-    "android": "node scripts/run-android-phone.js",
+    "android": "node scripts/run-android-phone.ts",
     "android:rn": "react-native run-android",
     "android:fdroid": "react-native run-android --mode fdroidDebug",
     "android:github": "react-native run-android --mode githubDebug",
@@ -14,46 +14,47 @@
     "android:bundlePlayRelease": "cd android && ./gradlew bundlePlayRelease",
     "android:releaseAll": "cd android && ./gradlew assemblePlayRelease bundlePlayRelease && ./gradlew assembleGithubRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a && ./gradlew assembleFdroidRelease",
     "ios": "react-native run-ios --target PrayerApp",
-    "lint": "eslint .",
-    "lint:errors": "eslint . --quiet --cache --cache-location node_modules/.cache/eslint/",
+    "lint": "oxlint && eslint src --cache --cache-location node_modules/.cache/eslint/",
+    "lint:errors": "oxlint --quiet --report-unused-disable-directives-severity=error",
     "postinstall": "patch-package",
     "start": "react-native start",
     "test": "jest",
-    "preflight": "tsc --noEmit && npm run lint:errors && node scripts/build-site.js --check && node scripts/build-copy.js --check && node scripts/sync-methods.js --check && jest --ci --silent && node tools/compiler-differential.js && sh scripts/fdroid-check.sh --if-android-changed",
+    "typecheck": "node node_modules/typescript7/bin/tsc --noEmit && node node_modules/typescript7/bin/tsc --noEmit -p tsconfig.app.json && node node_modules/typescript7/bin/tsc -p scripts/release && node node_modules/typescript7/bin/tsc -p scripts && node node_modules/typescript7/bin/tsc --noEmit -p tools/api-health",
+    "test:android": "cd android && ./gradlew :app:testFdroidDebugUnitTest",
+    "preflight": "npm run typecheck && node scripts/ci/desktop-types.mts && npm run lint:errors && node scripts/build-site.ts --check && node scripts/build-copy.ts --check && node scripts/sync-methods.ts --check && jest --ci --silent && node tools/compiler-differential.ts && sh scripts/fdroid-check.sh --if-android-changed",
     "fdroid-check": "sh scripts/fdroid-check.sh",
-    "generate-icons": "node scripts/generate-app-icons.js",
+    "generate-icons": "node scripts/generate-app-icons.ts",
     "e2e": "maestro test .maestro/flows",
-    "sync-version": "node scripts/sync-version.js && node scripts/build-site.js",
-    "build-site": "node scripts/build-site.js",
-    "build-release-notes": "node scripts/build-release-notes.js",
-    "build-corrections-summaries": "node scripts/build-corrections-summaries.js",
-    "sync-widget-strings": "node scripts/sync-widget-strings.js",
-    "gen-widget-contract": "node scripts/gen-widget-contract.js",
+    "sync-version": "node scripts/sync-version.ts && node scripts/build-site.ts",
+    "build-site": "node scripts/build-site.ts",
+    "build-release-notes": "node scripts/build-release-notes.ts",
+    "build-corrections-summaries": "node scripts/build-corrections-summaries.ts",
+    "sync-widget-strings": "node scripts/sync-widget-strings.ts",
+    "gen-widget-contract": "node scripts/gen-widget-contract.ts",
     "contract-fixtures": "UPDATE_CONTRACT_FIXTURES=1 jest __tests__/widgetContractFixtures.test.ts",
     "contract-test-native": "scripts/contract-test-native.sh",
     "verify-release": "./scripts/verify-release.sh"
   },
   "dependencies": {
-    "@react-native-async-storage/async-storage": "^2.1.2",
+    "@react-native-async-storage/async-storage": "^2.2.1",
     "@react-native-community/netinfo": "^12.0.1",
     "@react-navigation/bottom-tabs": "^7.18.14",
     "@react-navigation/native": "^7.2.2",
     "@react-navigation/native-stack": "^7.14.10",
-    "@sayem314/react-native-keep-awake": "^2.0.0",
     "adhan": "^4.4.3",
     "fflate": "^0.8.3",
-    "i18next": "^26.3.4",
+    "i18next": "^27.2.17",
     "react": "19.3.0",
-    "react-i18next": "^17.0.2",
-    "react-native": "0.88.1",
+    "react-i18next": "^18.0.5",
+    "react-native": "0.89.1",
     "react-native-blob-util": "^0.24.13",
-    "react-native-gesture-handler": "^2.33.0",
-    "react-native-mmkv": "^3.3.3",
+    "react-native-gesture-handler": "^3.5.2",
+    "react-native-mmkv": "^4.3.2",
+    "react-native-nitro-modules": "^0.37.2",
     "react-native-safe-area-context": "^5.10.1",
     "react-native-screens": "^4.28.0",
     "react-native-share": "^12.2.6",
-    "react-native-svg": "^15.15.4",
-    "react-native-track-player": "^4.1.2",
+    "react-native-svg": "15.16.2",
     "react-native-view-shot": "^6.0.1",
     "tweetnacl": "^1.0.3"
   },
@@ -61,34 +62,33 @@
     "@babel/core": "^7.25.2",
     "@babel/preset-env": "^7.25.3",
     "@babel/runtime": "^7.25.0",
-    "@react-native-community/cli": "20.2.0",
-    "@react-native-community/cli-platform-android": "20.2.0",
-    "@react-native-community/cli-platform-ios": "20.2.0",
-    "@react-native/babel-preset": "0.88.1",
-    "@react-native/eslint-config": "0.88.1",
-    "@react-native/jest-preset": "0.88.1",
-    "@react-native/metro-config": "0.88.1",
-    "@react-native/typescript-config": "0.88.1",
-    "@types/jest": "^29.5.14",
+    "@react-native-community/cli": "21.1.2",
+    "@react-native-community/cli-platform-android": "21.1.2",
+    "@react-native-community/cli-platform-ios": "21.1.2",
+    "@react-native/babel-preset": "0.89.1",
+    "@react-native/community-cli-plugin": "0.89.1",
+    "@react-native/jest-preset": "0.89.1",
+    "@react-native/metro-config": "0.89.1",
+    "@react-native/typescript-config": "0.89.1",
+    "@testing-library/react-native": "14.1.1",
+    "@types/jest": "^30.0.0",
     "@types/react": "^19.2.0",
-    "@types/react-test-renderer": "^19.1.0",
+    "@typescript-eslint/parser": "^8.77.0",
     "babel-plugin-react-compiler": "1.0.0",
-    "eslint": "^8.19.0",
-    "jest": "^29.6.3",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "jest": "^30.5.2",
     "jimp": "^1.6.1",
+    "oxlint": "1.99.0",
     "patch-package": "^8.0.1",
     "prettier": "2.8.8",
-    "react-test-renderer": "19.3.0",
     "sharp": "^0.34.5",
-    "typescript": "^5.8.3"
-  },
-  "overrides": {
-    "react-native-svg": {
-      "css-select": "^7.0.0"
-    }
+    "test-renderer": "1.3.4",
+    "typescript": "^5.8.3",
+    "typescript7": "npm:typescript@^7.1.2"
   },
   "engines": {
-    "node": ">= 22.11.0"
+    "node": ">= 22.18.0"
   },
   "codegenConfig": {
     "name": "MihrabSpec",
@@ -96,6 +96,16 @@
     "jsSrcsDir": "src/native/specs",
     "android": {
       "javaPackageName": "com.prayer_times.specs"
+    }
+  },
+  "overrides": {
+    "react-native-svg": {
+      "css-select": "^7.0.0"
+    },
+    "@react-native/jest-preset": {
+      "jest-environment-node": "^30.5.2",
+      "babel-jest": "^30.5.2",
+      "@jest/create-cache-key-function": "^30.0.0"
     }
   }
 }

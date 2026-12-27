@@ -20,7 +20,7 @@
  *
  * Nothing of the audio leaves the ring and the worker: no file, no log, no
  * request. The model is the app's own file: on Mihrab Web it is preloaded
- * beside the site (desktop/scripts/build-web.js), on Windows and Linux the
+ * beside the site (desktop/scripts/build-web.ts), on Windows and Linux the
  * download manager fetches it as on a phone.
  */
 import { desktop } from './desktop';
@@ -156,7 +156,7 @@ let levelSum = 0;
 function toBase64(f32) {
   const bytes = new Uint8Array(f32.buffer, f32.byteOffset, f32.byteLength);
   let s = '';
-  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return btoa(s);
 }
 

@@ -34,10 +34,11 @@
  * how much room it used (`onMeasure`), which is what those work from.
  * A page of a paged tafsir is a card with no Arabic: `content.arabic` empty.
  */
-import React, { useCallback, useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Image, Platform, StyleSheet, Text, View, type ImageSourcePropType, type LayoutChangeEvent } from 'react-native';
 import Svg, { Defs, Path, Polygon, RadialGradient, Rect, Stop } from 'react-native-svg';
 
+import { ownSideAlign } from '../../i18n/foreignText';
 import { ayahMark, printedMarkText } from '../../quran/MushafUnicodePage';
 import { easternNumerals } from '../../quran/pages';
 import { SURAH_HEADER_FONT, surahHeaderGlyph } from '../../quran/surahHeaderGlyph';
@@ -48,6 +49,7 @@ import type { CardStyle } from '../types';
 import { PAPER } from './paper';
 import { START_TYPE, textRoom, type Line } from './fit';
 import { GeneratedBackgroundView } from './GeneratedBackgroundView';
+import { webTextLines } from './webTextLines';
 import type { Box } from './readability';
 
 const GRAIN_TILE = require('./grain.png');
@@ -223,7 +225,7 @@ function CornerAccents({ width, size, color }: { width: number; size: number; co
   ];
   return (
     <Svg style={StyleSheet.absoluteFill}>
-      {centres.flatMap(([x, y], i) =>
+      {centres.flatMap(([x = 0, y = 0], i) =>
         star(x, y).map((pts, j) => <Polygon key={`${i}-${j}`} points={pts} fill="none" stroke={color} strokeWidth={Math.max(1, size / 40)} />),
       )}
     </Svg>
@@ -292,7 +294,7 @@ export function arabicLayout(content: Pick<CardContent, 'arabic'>): { words: Ara
   // « ». What comes before the mark is set smaller and quieter, so the
   // Prophet's ﷺ words are the card's and not a clause at the end of a
   // sentence. No mark, no change: nothing is guessed.
-  const sayingAt = content.arabic.length === 1 && content.arabic[0].ayah === 0 ? words.findIndex(x => x.w.includes('«')) : -1;
+  const sayingAt = content.arabic.length === 1 && content.arabic[0]?.ayah === 0 ? words.findIndex(x => x.w.includes('«')) : -1;
   const leadIn = sayingAt > 0 && sayingAt < words.length - 1 ? sayingAt : 0;
   // ONE AYAH TO A LINE, for a few short ayat (94:5–6 broke inside its second
   // ayah: "…يُسْرًا ۝ إِنَّ مَعَ / ٱلْعُسْرِ يُسْرًا"). Only for a short run: a long
@@ -343,13 +345,53 @@ function Mark({ size, color }: { size: number; color: string }) {
   );
 }
 
+/** How long a card may go without saying where its text is before it is drawn again. Doubles each time. */
+export const SILENT_MS = 600;
+/** After this many the waits have passed a minute: something else is wrong. */
+const MAX_REDRAWS = 6;
+
+/**
+ * The card, drawn again when its layout is never reported.
+ *
+ * Everything the editor does waits for the card's `onLayout`s: the fitting,
+ * the tone, the export. On a Mac, in a wide window, a card mounted while the
+ * page is still settling was drawn and never reported: React Native lost the
+ * events, for every view in it at once, and does not send them again for a
+ * layout that has not changed. The editor stood empty with Share greyed out
+ * for as long as it was open (2026-12-26). A fresh mount is a fresh layout,
+ * so a card that stays silent is mounted again.
+ */
 export function CardView(props: CardViewProps) {
-  const { width, height, exportWidth, background, dim, blur, tone, content, onBlocks, onMeasure } = props;
+  const listened = !!(props.onMeasure || props.onBlocks || props.onWords) && props.layer !== 'background';
+  const [draws, setDraws] = useState(0);
+  const heard = useRef(false);
+  const onHeard = useCallback(() => {
+    heard.current = true;
+  }, []);
+  useEffect(() => {
+    if (!listened || heard.current || draws >= MAX_REDRAWS) return;
+    const timer = setTimeout(() => {
+      if (!heard.current) setDraws(draws + 1);
+    }, SILENT_MS * 2 ** draws);
+    return () => clearTimeout(timer);
+  }, [draws, listened]);
+  return <DrawnCard key={draws} {...props} onHeard={onHeard} />;
+}
+
+function DrawnCard(props: CardViewProps & { onHeard: () => void }) {
+  const { width, height, exportWidth, background, dim, blur, tone, content, onBlocks, onMeasure, onHeard } = props;
   const type = props.type ?? START_TYPE;
   const style: CardStyle = props.style ?? 'atmospheric';
   const paperDark = tone >= 0.5;
   const block = props.block ?? DEFAULT_BLOCK;
-  const inks = { arabic: INK.arabic, translation: INK.translation, tafsir: INK.tafsir, credits: INK.credits, ...props.inks };
+  // An ink not worked out yet comes as undefined, and spread over these it
+  // drew the text black on a dark picture.
+  const inks = {
+    arabic: props.inks?.arabic ?? INK.arabic,
+    translation: props.inks?.translation ?? INK.translation,
+    tafsir: props.inks?.tafsir ?? INK.tafsir,
+    credits: props.inks?.credits ?? INK.credits,
+  };
   const k = width / exportWidth; // export px → layout points
   const u = (px: number) => px * k;
 
@@ -376,6 +418,7 @@ export function CardView(props: CardViewProps) {
   const at = useRef<{ column?: Area; inner?: Area; foot?: Area; lines?: Line[] | null }>({});
   const wordAt = useRef<{ row?: Area; words: (Area | undefined)[] }>({ words: [] });
   const wordCount = useRef(0);
+  const tafsirText = useRef<React.ComponentRef<typeof Text>>(null);
   // The credits' room under the text: their lines, the wordmark, and the gap above them.
   const footRoom = useRef(0);
   footRoom.current = u(type.credits * 1.4) * (content.credits.length + 1) + u(CREDITS_GAP);
@@ -383,6 +426,8 @@ export function CardView(props: CardViewProps) {
   const report = useCallback(() => {
     const { column, inner, foot, lines } = at.current;
     const r = rects.current;
+    // One of its own views reported: the rest of that layout comes with it.
+    if (column && inner) onHeard();
     if (onMeasure && column && inner && (!content.tafsir || lines !== undefined)) {
       // A word wider than its row does not fit, however short the card:
       // the larger type a short ayah is tried at (`growSteps`) must not run
@@ -415,7 +460,7 @@ export function CardView(props: CardViewProps) {
       tafsir: frac(ix, iy, r.tafsir),
       credits: frac(column.x + foot.x, column.y + foot.y, r.credits)!,
     });
-  }, [content.arabic.length, content.tafsir, content.translation, height, onBlocks, onMeasure, width]);
+  }, [content.arabic.length, content.tafsir, content.translation, height, onBlocks, onHeard, onMeasure, width]);
   const rectOf = (e: LayoutChangeEvent): Area => {
     const { x, y, width: w, height: h } = e.nativeEvent.layout;
     return { x, y, w, h };
@@ -490,7 +535,7 @@ export function CardView(props: CardViewProps) {
       [(1 - cx) * width, cy * height],
       [cx * width, (1 - cy) * height],
       [(1 - cx) * width, (1 - cy) * height],
-    ].map(([dx, dy]) => Math.hypot(dx / ax, dy / ay)),
+    ].map(([dx = 0, dy = 0]) => Math.hypot(dx / ax, dy / ay)),
   );
   const inner = 1 / reach;
 
@@ -708,8 +753,14 @@ export function CardView(props: CardViewProps) {
           ) : null}
 
           {content.tafsir ? (
-            <View onLayout={measure('tafsir')} style={{ marginTop: content.arabic.length || content.translation ? u(24) : 0, direction: content.tafsir.rtl ? 'rtl' : 'ltr' }}>
+            <View
+              onLayout={e => {
+                if (Platform.OS === 'web') at.current.lines = webTextLines(tafsirText.current, u(type.tafsir * 1.5));
+                measure('tafsir')(e);
+              }}
+              style={{ marginTop: content.arabic.length || content.translation ? u(24) : 0, direction: content.tafsir.rtl ? 'rtl' : 'ltr' }}>
               <Text
+                ref={tafsirText}
                 onTextLayout={e => {
                   at.current.lines = e.nativeEvent.lines.map(l => ({ text: l.text, height: l.height }));
                   report();
@@ -718,7 +769,8 @@ export function CardView(props: CardViewProps) {
                   fontSize: u(type.tafsir),
                   lineHeight: u(type.tafsir * 1.5),
                   color: color(inks.tafsir),
-                  textAlign: content.tafsir.rtl ? 'right' : 'left',
+                  // Its block runs the text's own way, so the two always agree.
+                  textAlign: ownSideAlign(content.tafsir.rtl, content.tafsir.rtl),
                   writingDirection: content.tafsir.rtl ? 'rtl' : 'ltr',
                   ...shadow,
                 }}

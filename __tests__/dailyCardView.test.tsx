@@ -5,9 +5,9 @@
  */
 import React from 'react';
 import { I18nManager, StyleSheet, Text, View } from 'react-native';
-import { act, create, type ReactTestInstance } from 'react-test-renderer';
+import { act, create, type ReactTestInstance } from '../jest/tree';
 
-import { CardView, type CardContent } from '../src/daily/card/CardView';
+import { CardView, SILENT_MS, type CardContent } from '../src/daily/card/CardView';
 import { GENERATED_BACKGROUNDS } from '../src/daily/generated';
 
 const content: CardContent = {
@@ -150,5 +150,60 @@ describe('the three styles (§4.6)', () => {
     expect(chooseTone(0.9, { bg: paperGround(0.9), dim: 0, block, blurPx: 0, card }, layers)).toMatchObject({ tone: 0.9, moved: false });
     expect(luminanceOf(PAPER.parchment)).toBeGreaterThan(0.8);
     expect(luminanceOf(PAPER.obsidian)).toBeLessThan(0.02);
+  });
+});
+
+describe('a card whose layout is never reported', () => {
+  // A Mac, in a wide window: React Native lost every onLayout of the card
+  // the text is measured in, and the editor stood empty (2026-12-26).
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  const measured = (onMeasure: () => void) => {
+    let r!: ReturnType<typeof create>;
+    act(() => {
+      r = create(
+        <CardView width={360} height={640} exportWidth={1080} background={{ kind: 'generated', bg: GENERATED_BACKGROUNDS[0] }} dim={0} blur={0} tone={1} content={content} onMeasure={onMeasure} />,
+      );
+    });
+    return r;
+  };
+  const listeners = (r: ReturnType<typeof create>) => r.root.findAll(n => n.type === View && typeof n.props.onLayout === 'function');
+  const layout = { nativeEvent: { layout: { x: 0, y: 0, width: 300, height: 100 } } };
+  const mountOf = (r: ReturnType<typeof create>) => listeners(r)[0].instance ?? listeners(r)[0].props.onLayout;
+
+  it('is mounted again, and measured then', () => {
+    const onMeasure = jest.fn();
+    const r = measured(onMeasure);
+    const first = mountOf(r);
+    act(() => jest.advanceTimersByTime(SILENT_MS + 10));
+    expect(mountOf(r)).not.toBe(first);
+    act(() => listeners(r).forEach(n => n.props.onLayout(layout)));
+    act(() => r.root.findAll(n => n.type === Text && typeof n.props.onLayout === 'function').forEach(n => n.props.onLayout(layout)));
+    expect(onMeasure).toHaveBeenCalled();
+  });
+
+  it('is left alone once it has reported', () => {
+    const r = measured(jest.fn());
+    act(() => listeners(r).forEach(n => n.props.onLayout(layout)));
+    const first = mountOf(r);
+    act(() => jest.advanceTimersByTime(SILENT_MS * 100));
+    expect(mountOf(r)).toBe(first);
+  });
+});
+
+describe('the tafsir', () => {
+  // Its block sets its own direction, and a phone mirrors `right` inside a
+  // right-to-left one: an Arabic tafsir set `right` was against the left edge.
+  it.each([
+    ['Arabic', true, false],
+    ['Arabic', true, true],
+    ['English', false, false],
+    ['English', false, true],
+  ])('in %s starts at its block’s own start, whichever way the app runs', (_name, rtl, appRtl) => {
+    const root = render({ ...content, translation: null, tafsir: { text: 'tafsir', rtl } }, appRtl).root;
+    const line = root.findAll(n => n.type === Text && textOf(n) === 'tafsir')[0];
+    expect(flat(line)).toMatchObject({ textAlign: 'left', writingDirection: rtl ? 'rtl' : 'ltr' });
+    expect(root.findAll(n => n.type === View && flat(n).direction === (rtl ? 'rtl' : 'ltr') && textOf(n) === 'tafsir').length).toBeGreaterThan(0);
   });
 });

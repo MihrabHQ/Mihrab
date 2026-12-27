@@ -30,6 +30,7 @@ import { HERO_SCENE_MIN } from '../src/screens/home/homeBudget';
 import { filterOptionalTimes } from '../src/utils/nightTimes';
 import type { TimingsMap } from '../src/types/prayer';
 import { todayCardSource } from './fixtures/todayCardSource';
+import { sourceOf } from '../jest/sourceOf';
 
 const read = (p: string) => readFileSync(join(__dirname, '..', p), 'utf8');
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -391,7 +392,7 @@ describe('the open sky, on every phone and every table', () => {
 
 describe('the hero grows but never shrinks under its text', () => {
   const card = todayCardSource();
-  const home = read('src/screens/HomeScreen.tsx');
+  const home = sourceOf('src/screens/HomeScreen.tsx');
   it('every link in the chain is grow-only', () => {
     for (const key of ['cardBleed', 'heroWrapBleed', 'heroFill']) {
       const m = card.match(new RegExp(`${key}: \\{[^}]*\\}`, 's'));
@@ -416,7 +417,7 @@ describe('the hero grows but never shrinks under its text', () => {
   });
 
   it('the Log gives up graph height on a short phone, never the day', () => {
-    const log = read('src/screens/LogScreen.tsx');
+    const log = sourceOf('src/screens/LogScreen.tsx');
     expect(log).toMatch(/LOG_DENSE_BELOW_HEIGHT = 760/);
     expect(log).toMatch(/HEATMAP_SHORT_SCALE = 0\.8/);
     expect(log).toMatch(/compact=\{shortScreen\}/);
@@ -427,7 +428,7 @@ describe('the hero grows but never shrinks under its text', () => {
   });
 
   it('the sky is the wrap’s only ground on the phone', () => {
-    expect(card).toMatch(/backgroundColor: fullBleed \? 'transparent' : palette\.accentBg/);
+    expect(card).toMatch(/backgroundColor: heroFill \? 'transparent' : palette\.accentBg/);
   });
 
   it('reads the sky from the raw day and the rail from the drawn one', () => {

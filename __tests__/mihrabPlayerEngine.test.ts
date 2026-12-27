@@ -3,11 +3,11 @@
  * on Media3, behind the same calls and events as the library it replaces.
  *
  * What is held here is what a device does not show until it goes wrong:
- * that exactly one of the two players is switched on in a build, that the
- * new one keeps the shape the listen logic was written against, and the
+ * that there is one player in an Android build, that it
+ * keeps the shape the listen logic was written against, and the
  * few lines of native code the design rests on.
  */
-import { existsSync, readFileSync } from 'fs';
+import { readFileSync } from 'fs';
 import path from 'path';
 import { DeviceEventEmitter, NativeModules } from 'react-native';
 import { ayahIndexOf } from '../src/quran/ayahIndex';
@@ -25,33 +25,12 @@ const service = read('android/app/src/main/java/com/prayer_times/player/MihrabPl
 const session = read('android/app/src/main/java/com/prayer_times/player/MihrabSession.kt');
 const sessionPlayer = read('android/app/src/main/java/com/prayer_times/player/MihrabSessionPlayer.kt');
 
-const bools = (xml: string) =>
-  Object.fromEntries([...xml.matchAll(/<bool name="(\w+)">(true|false)<\/bool>/g)].map(m => [m[1], m[2] === 'true']));
-
 describe('one player per build', () => {
-  const main = bools(read('android/app/src/main/res/values/player.xml'));
-
-  it('the two spellings of the switch always disagree', () => {
-    expect(Object.keys(main).sort()).toEqual(['mihrab_library_player', 'mihrab_own_player']);
-    expect(main.mihrab_own_player).toBe(!main.mihrab_library_player);
-  });
-
-  it('every build plays through our own, with no build type saying otherwise', () => {
-    expect(main.mihrab_own_player).toBe(true);
-    for (const type of ['debug', 'beta', 'fdroid', 'play', 'github']) {
-      expect(existsSync(path.join(__dirname, '..', `android/app/src/${type}/res/values/player.xml`))).toBe(false);
-    }
-  });
-
-  it('each media browser is on exactly where its player is', () => {
+  it('its service is on, and is the car’s media browser too', () => {
     expect(manifest).toMatch(
-      /android:name="\.MihrabMediaBrowserService"\s+android:enabled="@bool\/mihrab_library_player"/,
+      /android:name="\.player\.MihrabPlaybackService"\s+android:exported="true"\s+android:foregroundServiceType="mediaPlayback">\s*<intent-filter>\s*<action android:name="androidx\.media3\.session\.MediaLibraryService" \/>\s*<action android:name="android\.media\.browse\.MediaBrowserService" \/>/,
     );
-    expect(manifest).toMatch(
-      /android:name="\.player\.MihrabPlaybackService"\s+android:enabled="@bool\/mihrab_own_player"\s+android:exported="true"\s+android:foregroundServiceType="mediaPlayback">\s*<intent-filter>\s*<action android:name="androidx\.media3\.session\.MediaLibraryService" \/>\s*<action android:name="android\.media\.browse\.MediaBrowserService" \/>/,
-    );
-    // …and the module answers from the same switch.
-    expect(service).toContain('context.resources.getBoolean(R.bool.mihrab_own_player)');
+    expect(manifest.match(/android\.media\.browse\.MediaBrowserService/g)).toHaveLength(1);
   });
 
   it('asks for what a playing service needs itself, not through the library it replaces', () => {
@@ -188,14 +167,15 @@ describe('the player as JavaScript holds it', () => {
     getActiveTrackIndex: jest.fn(async () => -1),
   };
 
-  function load(): {
+  function load(os?: 'android'): {
     player: typeof import('../src/quran/audio/mihrabPlayer').default;
-    enabled: () => boolean;
+    emitter: typeof DeviceEventEmitter;
   } {
     let out: ReturnType<typeof load> | undefined;
     jest.isolateModules(() => {
+      if (os) require('react-native').Platform.OS = os;
       const m = require('../src/quran/audio/mihrabPlayer');
-      out = { player: m.default, enabled: m.ownPlayerEnabled };
+      out = { player: m.default, emitter: require('react-native').DeviceEventEmitter };
     });
     return out!;
   }
@@ -206,12 +186,6 @@ describe('the player as JavaScript holds it', () => {
   });
   afterEach(() => {
     delete (NativeModules as Record<string, unknown>).MihrabPlayer;
-  });
-
-  it('is on where the native side says so, and off where there is none', () => {
-    expect(load().enabled()).toBe(true);
-    delete (NativeModules as Record<string, unknown>).MihrabPlayer;
-    expect(load().enabled()).toBe(false);
   });
 
   it("hands a track over with its own fields, one or many, at the index asked for", async () => {
@@ -256,27 +230,23 @@ describe('the player as JavaScript holds it', () => {
   });
 
   it("hears the native side's events under the library's names", () => {
-    const { player } = load();
+    // As on Android, where they come on the device's one emitter; on iOS they
+    // come through the module itself (contract-tests/swift-player).
+    const { player, emitter } = load('android');
     const heard = jest.fn();
     const sub = player.addEventListener('playback-state', heard);
-    DeviceEventEmitter.emit('playback-state', { state: 'playing' });
+    emitter.emit('playback-state', { state: 'playing' });
     expect(heard).toHaveBeenCalledWith({ state: 'playing' });
     sub.remove();
   });
 });
 
 describe('the engine', () => {
-  it('is the library where there is no player of ours (iOS, the Mac, and here)', () => {
+  it('is the platform’s, and nothing over it names another', () => {
     const engine = require('../src/quran/audio/engine');
-    const library = require('react-native-track-player');
-    expect(engine.default).toBe(library.default);
-    expect(engine.useProgress).toBe(library.useProgress);
-  });
-
-  it('is the only file that imports the library', () => {
-    for (const f of ['playback.ts', 'seams.ts', 'PlaybackService.ts', 'useProgressWhileActive.ts', 'mihrabPlayer.ts']) {
-      expect(read(`src/quran/audio/${f}`)).not.toMatch(/from 'react-native-track-player'/);
+    expect(engine.default).toBe(require('../src/quran/audio/enginePlayer').player);
+    for (const f of ['playback.ts', 'seams.ts', 'PlaybackService.ts', 'useProgressWhileActive.ts']) {
+      expect(read(`src/quran/audio/${f}`)).not.toMatch(/from '\.\/(enginePlayer|mihrabPlayer)'/);
     }
-    expect(read('index.js')).not.toContain("require('react-native-track-player')");
   });
 });

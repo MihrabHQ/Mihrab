@@ -3,7 +3,7 @@
  *
  * Dev builds only (`mihrab://dev/card-spike`). It answers three questions
  * the editor is built on, and writes everything it made to
- * <Documents>/card-spike/ for the Mac to compare (scripts/daily/spike-compare.js):
+ * <Documents>/card-spike/ for the Mac to compare (scripts/daily/spike-compare.ts):
  *
  *  1. A bundled WebP loads through `require`, and the same file from a
  *     `file://` path.
@@ -168,7 +168,7 @@ function SpaceProbe({ family, onSpace }: { family: string | null; onSpace: (w: n
 
 async function ensureRiwayah(id: RiwayahId): Promise<string | null> {
   await hydrateRiwayahData();
-  if (riwayahAyahText(id, SURAH, AYAT[0]) && riwayahTextFontFamily(id)) return null;
+  if (riwayahAyahText(id, SURAH, AYAT[0] ?? 1) && riwayahTextFontFamily(id)) return null;
   const def = RIWAYAT.find(r => r.id === id);
   const outcome = await downloadRiwayah(id, { direct: def?.source?.direct }).promise;
   await hydrateRiwayahData();
@@ -241,7 +241,7 @@ export function CardSpikeScreen() {
     if (!ready || ran.current) return;
     ran.current = true;
     (async () => {
-      await new Promise(r => setTimeout(r, 2500)); // images decoded, fonts in
+      await new Promise<void>(r => setTimeout(() => r(), 2500)); // images decoded, fonts in
       const shots: Record<string, { w: number; h: number; path: string } | string> = {};
       for (const [name, view] of refs.current) {
         if (!view) continue;

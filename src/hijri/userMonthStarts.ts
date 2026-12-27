@@ -132,12 +132,3 @@ export function withUserMonthStart(
 ): UserMonthStart[] {
   return sorted([...list.filter(r => rowKey(r) !== rowKey(row)), row]);
 }
-
-/** The row for one month, or undefined. */
-export function userMonthStartFor(
-  list: readonly UserMonthStart[],
-  year: number,
-  month: 9 | 10,
-): UserMonthStart | undefined {
-  return list.find(r => r.year === year && r.month === month);
-}

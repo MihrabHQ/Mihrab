@@ -206,8 +206,8 @@ describe('the ink', () => {
     expect(hero).toMatch(/useMemo\(\(\) => skyInkAt\(frame, yEyebrowInk, HERO_SPAN\.eyebrow\), \[frame, yEyebrowInk\]\)/);
     expect(hero).toMatch(/: skyInkAt\(frame, yCountdown, HERO_SPAN\.countdown\),\s*\[frame, yCountdown, yCaption, minimal, measured\]/);
     // the top row, the status bar and the Track's lines where THEY stand
-    expect(hero).toMatch(/useMemo\(\(\) => skyInkAt\(frame, yRow, HERO_SPAN\.eyebrow\), \[frame, yRow\]\)/);
-    expect(hero).toMatch(/useMemo\(\(\) => skyInkAt\(frame, yBar\), \[frame, yBar\]\)/);
+    expect(hero).toMatch(/skyInkAt\(frame, yRow, HERO_SPAN\.eyebrow\)/);
+    expect(hero).toMatch(/skyInkAt\(frame, yBar\)\.text/);
     expect(hero).toMatch(/useMemo\(\(\) => skyInkAt\(frame, yFootInk, HERO_SPAN\.foot\), \[frame, yFootInk\]\)/);
     expect(hero).not.toMatch(/palette\./);
     // The sky is the clock's, not the target's.

@@ -16,17 +16,17 @@ type State = { hasError: boolean };
  * the boundary swallows the error and renders `fallback` (nothing by default).
  */
 export class ErrorBoundary extends React.Component<Props, State> {
-  state: State = { hasError: false };
+  override state: State = { hasError: false };
 
   static getDerivedStateFromError(): State {
     return { hasError: true };
   }
 
-  componentDidCatch(error: unknown): void {
+  override componentDidCatch(error: unknown): void {
     console.warn(`[ErrorBoundary${this.props.label ? ` ${this.props.label}` : ''}]`, error);
   }
 
-  render(): React.ReactNode {
+  override render(): React.ReactNode {
     if (this.state.hasError) return this.props.fallback ?? null;
     return this.props.children;
   }

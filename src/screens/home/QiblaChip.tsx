@@ -8,6 +8,7 @@ import { useAppPalette } from '../../hooks/useAppPalette';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { TABULAR_MAX_FONT_SCALE } from '../../theme/textScale';
 import { typeStyle } from '../../theme/typography';
+import { glassOf } from './tilawah/TilawahToggle';
 
 /**
  * The Qibla, in the corner of the hero.
@@ -55,9 +56,16 @@ export type QiblaChipProps = {
    * and one card.
    */
   ink?: { text: string; muted: string };
+  /**
+   * With `ink`: a pill under it, beside the headphones in the hero's corner
+   * and drawn as they are — of `pill`'s colour on the hero without a sky
+   * (plainHero.ts), of glass in `sky`'s where the sun may pass behind it.
+   */
+  pill?: string;
+  sky?: string;
 };
 
-function QiblaChipImpl({ bearing, onPress, ink, column = false }: QiblaChipProps) {
+function QiblaChipImpl({ bearing, onPress, ink, pill, sky, column = false }: QiblaChipProps) {
   const { t } = useTranslation();
   const { palette } = useAppPalette();
 
@@ -127,8 +135,11 @@ function QiblaChipImpl({ bearing, onPress, ink, column = false }: QiblaChipProps
   // needs the card and the hairline to separate it from what is behind.
   // In a vertical bar's column it is a chip again: a glyph alone there
   // read as a stray mark rather than a button.
-  const skin =
-    ink && !column
+  const skin = pill
+    ? { backgroundColor: pill, borderColor: 'transparent' }
+    : ink && sky
+    ? glassOf(sky, ink.text)
+    : ink && !column
       ? { backgroundColor: 'transparent', borderColor: 'transparent' }
       : { backgroundColor: palette.card, borderColor: palette.border };
 
@@ -138,7 +149,7 @@ function QiblaChipImpl({ bearing, onPress, ink, column = false }: QiblaChipProps
         accessible
         accessibilityRole="text"
         accessibilityLabel={label}
-        style={[styles.chip, skin, column && styles.chipColumn]}>
+        style={[styles.chip, skin, pill || (ink && sky) ? styles.pill : null, column && styles.chipColumn]}>
         {face}
       </View>
     );
@@ -154,21 +165,12 @@ function QiblaChipImpl({ bearing, onPress, ink, column = false }: QiblaChipProps
       style={({ pressed }) => [
         styles.chip,
         skin,
+        pill || (ink && sky) ? styles.pill : null,
         column && styles.chipColumn,
         pressed && styles.pressed,
       ]}>
       {face}
     </Pressable>
-  );
-}
-
-/** Wrapper that parks the chip in the hero's top-right corner. */
-export function QiblaChipCorner(props: QiblaChipProps) {
-  if (props.bearing == null) return null;
-  return (
-    <View style={styles.corner} pointerEvents="box-none">
-      <QiblaChip {...props} />
-    </View>
   );
 }
 
@@ -178,14 +180,6 @@ export const QiblaChip = memo(QiblaChipImpl);
 export const COLUMN_CHIP_W = 44;
 
 const styles = StyleSheet.create({
-  corner: {
-    position: 'absolute',
-    top: SPACING.sm,
-    // `end` rather than `right`: the hero mirrors in RTL and the chip
-    // should sit opposite the eyebrow, not always on the same side.
-    end: SPACING.sm,
-    zIndex: 1,
-  },
   chipColumn: {
     flexDirection: 'column',
     gap: 2,
@@ -203,6 +197,8 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.full,
     borderWidth: StyleSheet.hairlineWidth,
   },
+  /** As tall as the headphones beside it (TILAWAH_TOGGLE). */
+  pill: { height: 36, paddingHorizontal: SPACING.md },
   pressed: { opacity: 0.75 },
   label: {
     fontWeight: '500',

@@ -13,7 +13,7 @@ import fs from 'fs';
 import path from 'path';
 import * as React from 'react';
 import { act } from 'react';
-import { create } from 'react-test-renderer';
+import { create } from '../jest/tree';
 import { Animated, NativeModules } from 'react-native';
 import { SETTLING_MAX_MS, useRotationFade } from '../src/quran/rotationFade';
 import { VEIL_OUT_MS, VEIL_SETTLE_MS } from '../src/quran/fullscreenVeil';
@@ -23,6 +23,7 @@ import {
   phonePageGeometry,
   geometryKey,
 } from '../src/quran/phonePageGeometry';
+import { sourceOf } from '../jest/sourceOf';
 
 const read = (p: string) =>
   fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
@@ -290,7 +291,7 @@ describe('the rotation fade', () => {
 });
 
 describe('after a turn the page on show is drawn first', () => {
-  const source = read('src/quran/MushafPhoneReader.tsx');
+  const source = sourceOf('src/quran/MushafPhoneReader.tsx');
   it('the pages out of sight wait for the cover to have gone, or for a finger', () => {
     expect(source).toContain('onUncovered: drawBeside');
     expect(source).toContain('Math.abs(page - drawnAround) <= reach ? geometry : null');

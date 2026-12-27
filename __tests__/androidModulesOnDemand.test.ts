@@ -21,7 +21,7 @@ const listed = [...pkg.matchAll(/^\s+"(\w+)" to (\w+)::class\.java,$/gm)].map(m 
 
 /** Every Kotlin class that implements a contract: [the name it answers to, the class]. */
 const modules = fs
-  .readdirSync(dir)
+  .readdirSync(dir, { recursive: true, encoding: 'utf8' })
   .filter(f => f.endsWith('.kt'))
   .flatMap(f => {
     const text = read(f);
@@ -75,13 +75,12 @@ describe('the application', () => {
       .filter(f => f.endsWith('.kt'))
       .filter(f => /override fun createNativeModules\([^)]*\)[^=]*=\s*(?:\n\s*)?listOf\(/.test(read(f)));
     expect(old).toEqual([]);
-    // The muṣḥaf line's view manager, the location module and the alerts'
-    // engine are the three packages that remain beside it.
+    // The muṣḥaf line's view manager and the location module are the two
+    // packages that remain beside it.
     expect([...app.matchAll(/^\s+add\(([\w.]+)\(\)\)$/gm)].map(m => m[1])).toEqual([
       'MihrabPackage',
       'MushafLinePackage',
       'com.prayer_times.geolocation.GeolocationPackage',
-      'io.invertase.notifee.NotifeePackage',
     ]);
   });
 });

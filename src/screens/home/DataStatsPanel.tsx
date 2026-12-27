@@ -35,6 +35,7 @@ import type { DataSource } from '../../providers/types';
 import type { PrayerDataProviderId } from '../../settings/types';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
+import type { TextKey } from '../../i18n/textKey';
 
 /**
  * The prepared datasets, in the order the panel lists them, each with the
@@ -43,7 +44,7 @@ import { TYPE } from '../../theme/typography';
 const SERVERS: {
   id: ServerDatasetId;
   provider: PrayerDataProviderId;
-  labelKey: string;
+  labelKey: TextKey;
   labelDefault: string;
   nextRun: () => Date;
   /**
@@ -51,7 +52,7 @@ const SERVERS: {
    * misleading — Malaysia's. It is the difference between "the
    * build is broken" and "that is everything the ministry publishes".
    */
-  coverageNoteKey?: string;
+  coverageNoteKey?: TextKey;
   coverageNoteDefault?: string;
 }[] = [
   {
@@ -139,7 +140,7 @@ const WARN_AMBER = '#d99a2b';
  */
 function DataStatsPanelImpl() {
   const { t, i18n } = useTranslation();
-  const { settings, updateSettings } = usePrayerSettings();
+  const { settings, updateSettings } = usePrayerSettings('locationMode', 'manualLatitude', 'manualLongitude', 'lastFetchedLatitude', 'lastFetchedLongitude', 'dataProviderAuto', 'dataProvider', 'calculationMethod', 'school', 'dataStatsExpanded');
   const { palette } = useAppPalette();
   const clock = useClockFormatter();
   const [status, setStatus] = useState<DataStatus | null>(null);

@@ -134,6 +134,7 @@ export function findPageForAyah(
   while (lo <= hi) {
     const mid = (lo + hi) >> 1;
     const p = pages[mid];
+    if (!p) break;
     const startCmp = compare(p.start, { surah, ayah });
     const endCmp = p.end ? compare(p.end, { surah, ayah }) : 1;
     if (startCmp <= 0 && endCmp > 0) return p.page;

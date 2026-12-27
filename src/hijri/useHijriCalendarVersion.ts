@@ -52,6 +52,6 @@ export function useHijriCalendarVersion(): number {
  *
  * `__tests__/hijriVersionCompiled.test.ts` holds every compiled file to it.
  */
-export function inCalendar<T>(version: number, read: () => T): T {
+export function inCalendar<T>(_version: number, read: () => T): T {
   return read();
 }

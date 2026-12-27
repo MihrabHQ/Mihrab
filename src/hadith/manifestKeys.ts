@@ -13,7 +13,7 @@
  * That cannot be done here: a pack is CORRECTED in place, and a correction
  * has to reach the packs already on a device without an update of the app
  * (`packUpdates.ts`). So the app carries a KEY instead, the manifest is
- * signed with it (`scripts/hadith/sign-manifest.js`, at publishing), and
+ * signed with it (`scripts/hadith/sign-manifest.ts`, at publishing), and
  * a pack is taken from our copy only as the file a signed manifest names.
  * The private half is not in this repository or in its CI: it is in the
  * maintainer's Keychain, so that a compromise of the repository is not a
@@ -36,7 +36,7 @@ export const HADITH_MANIFEST_KEYS: Readonly<Record<string, string>> = {
   '2026b': 'z7uvATnFN05KRYggdXZ281HzH927eYh7dW7UG2+uTHs=',
 };
 
-/** `manifest.json.sig`, as `sign-manifest.js` writes it. */
+/** `manifest.json.sig`, as `sign-manifest.ts` writes it. */
 export type ManifestSignature = { v: 1; alg: 'ed25519'; key: string; sig: string };
 
 /**
@@ -53,8 +53,9 @@ export function manifestSigned(
     if (!s || typeof s !== 'object' || s.alg !== 'ed25519' || typeof s.key !== 'string' || typeof s.sig !== 'string') {
       return false;
     }
-    if (!Object.prototype.hasOwnProperty.call(keys, s.key)) return false;
-    const publicKey = fromBase64(keys[s.key]);
+    const ours = Object.prototype.hasOwnProperty.call(keys, s.key) ? keys[s.key] : undefined;
+    if (ours === undefined) return false;
+    const publicKey = fromBase64(ours);
     const sig = fromBase64(s.sig);
     if (publicKey.length !== nacl.sign.publicKeyLength || sig.length !== nacl.sign.signatureLength) return false;
     return nacl.sign.detached.verify(utf8Encode(text), sig, publicKey);

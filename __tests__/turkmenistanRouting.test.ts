@@ -3,7 +3,6 @@
  * method throughout the country — near one of the towns Diyanet lists and
  * away from them alike — and nowhere over the border on that account.
  */
-jest.unmock('adhan');
 
 import { fetchPrayerTimesUnified } from '../src/providers/fetchPrayerTimes';
 import { getEffectiveDataProvider } from '../src/settings/effectiveProvider';

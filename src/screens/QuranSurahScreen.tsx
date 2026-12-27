@@ -51,12 +51,12 @@ import { withArabicUi } from '../i18n/ArabicUiScope';
 function QuranSurahScreenPage() {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — riwayahDataHydrated() (hydrated); resolveRiwayah() (pageCache)
-  // (tools/compiler-impure.js; babel.reactCompiler.js has why that matters).
+  // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
   'use no memo';
   useBreakpoint();
   const { t } = useTranslation();
   const { palette } = useAppPalette();
-  const { settings, updateSettings } = usePrayerSettings();
+  const { settings, updateSettings } = usePrayerSettings('quranVerseByVerseEnabled', 'quranReadingMode');
   const route = useRoute<RouteProp<RootStackParamList, 'QuranSurah'>>();
   const {
     surahNumber,
@@ -205,10 +205,10 @@ function QuranSurahScreenPage() {
     const here = [first];
     for (const p of run.slice(1)) {
       const last = here[here.length - 1];
-      if (p.start !== last.end + 1 || portionSpan(p).surah !== surahNumber) break;
+      if (p.start !== (last?.end ?? NaN) + 1 || portionSpan(p).surah !== surahNumber) break;
       here.push(p);
     }
-    const lastSpan = portionSpan(here[here.length - 1]);
+    const lastSpan = portionSpan(here[here.length - 1] ?? first);
     return {
       id: first.id,
       ids: here.map(p => p.id),
@@ -290,6 +290,18 @@ function QuranSurahScreenPage() {
     },
     [inReview, navigation, toggleMode],
   );
+  // The recitation went on into the next surah, and the list goes with it, as
+  // the muṣḥaf turns its page.
+  const followToSurah = useCallback(
+    (next: number, ayah: number) =>
+      navigation.setParams({
+        surahNumber: next,
+        scrollToAyah: ayah > 1 ? ayah : undefined,
+        initialPage: undefined,
+        playFromAyah: undefined,
+      }),
+    [navigation],
+  );
   /**
    * The ayah of the day's tafsir (#154) is opened once: cleared from the
    * route as soon as a reader has shown it, so a swap of readers, a fold or
@@ -363,12 +375,16 @@ function QuranSurahScreenPage() {
     />
   ) : (
     <TranslationSurahScreen
+      // Another surah is another list. Not under a review, whose run goes from
+      // surah to surah in one sitting.
+      key={inReview ? 'review' : surahNumber}
       surah={surah}
       surahNumber={surahNumber}
       scrollToAyah={scrollToAyah}
       tafsirAyah={tafsirToOpen}
       onTafsirShown={onTafsirShown}
       onToggleMode={toggleFromList}
+      onSurah={followToSurah}
       hifzReview={review}
     />
   );

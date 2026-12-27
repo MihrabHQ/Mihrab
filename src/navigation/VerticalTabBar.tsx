@@ -21,6 +21,7 @@ import { useAppPalette } from '../hooks/useAppPalette';
 import { SPACING } from '../theme/tokens';
 import { useVerticalBarActions, type VerticalBar } from '../native/VerticalBar';
 import { useTabBarHidden } from './tabBarVisibility';
+import { sure } from '../utils/sure';
 
 const BUTTON = 44;
 /**
@@ -62,7 +63,7 @@ export function VerticalTabBar({
       <VerticalBarActionsBand actions={actions} />
       <View style={styles.tabs}>
         {state.routes.map((route, index) => {
-          const { options } = descriptors[route.key];
+          const { options } = sure(descriptors[route.key], `the options of ${route.name}`);
           const focused = state.index === index;
           const color = String(focused ? palette.accentSolid : palette.mutedSolid);
           const label = typeof options.title === 'string' ? options.title : route.name;

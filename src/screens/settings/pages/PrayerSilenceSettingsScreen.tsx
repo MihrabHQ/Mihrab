@@ -23,7 +23,7 @@ import { TimePickerSheet } from '../TimePickerSheet';
 
 export function PrayerSilenceSettingsScreen() {
   const { t } = useTranslation();
-  const { settings, updateSettings } = usePrayerSettings();
+  const { settings, updateSettings } = usePrayerSettings('prayerSilence');
   const { palette } = useAppPalette();
   // The quiet windows' four pickers: one sheet at a time.
   const [silenceModal, setSilenceModal] = useState<
@@ -46,7 +46,7 @@ export function PrayerSilenceSettingsScreen() {
       updateSettings({ prayerSilence: { ...silence, ...part } }),
     [silence, updateSettings],
   );
-  const [jumuahHour, jumuahMinute] = (silence.jumuahTime ?? '13:00')
+  const [jumuahHour = NaN, jumuahMinute = NaN] = (silence.jumuahTime ?? '13:00')
     .split(':')
     .map(Number);
 

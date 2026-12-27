@@ -7,6 +7,7 @@
  * dataset file, which for Morocco is read BEFORE the cache and so decides
  * everything.
  */
+jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   dropStoredMonths,

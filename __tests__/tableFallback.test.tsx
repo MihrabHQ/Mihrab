@@ -3,11 +3,10 @@
  * provider row in Settings and in the month table's subtitle — instead of
  * computing the authority's method in silence.
  */
-jest.unmock('adhan');
 jest.mock('../src/utils/fetchWithRetry', () => ({ fetchWithRetry: jest.fn(async () => ({ ok: false, status: 404 })) }));
 
 import React from 'react';
-import ReactTestRenderer, { act } from 'react-test-renderer';
+import ReactTestRenderer, { act } from '../jest/tree';
 import { useTableFallback } from '../src/hooks/useTableFallback';
 import { isTableProvider } from '../src/prayer/prayerStorage';
 import { jakimTable } from '../src/providers/nationalTables';

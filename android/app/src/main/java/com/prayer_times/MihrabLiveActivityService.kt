@@ -173,6 +173,16 @@ class MihrabLiveActivityService : Service() {
     }
   }
 
+  /** Another city's days, on the card that is up. */
+  private fun take(payload: String) {
+    lastPayload = payload
+    persistIfAdvanced(payload)
+    repostNow()
+    scheduleTicker()
+    scheduleWakeAlarm(payload)
+    scheduleMinuteAlarm()
+  }
+
   /** The rich notification as the foreground service's own. */
   private fun postRichForeground(payload: String) {
     try {
@@ -447,7 +457,16 @@ class MihrabLiveActivityService : Service() {
         // Isha→Fajr interval) without the app being reopened, which is the
         // fix for the times going stale after ~24h. When no `days[]` is
         // present (older payloads), fall back to the single-day HH:MM advance.
-        val advancedPayload = recomputeFromDays(payload) ?: tryAdvanceToNextPrayer(payload)
+        // Past the last of the days it holds: those after them, from the stored
+        // payload (`currentPayload`), or the card is taken down — the last
+        // day's times drawn again tomorrow would be a wrong minute.
+        val dated = MihrabLiveActivityModule.hasDatedDays(this)
+        val advancedPayload = recomputeFromDays(payload)
+          ?: if (dated) MihrabLiveActivityModule.currentPayload(this) else tryAdvanceToNextPrayer(payload)
+        if (dated && advancedPayload == null) {
+          MihrabLiveActivityModule.takeDown(this)
+          return@Runnable
+        }
         val currentPayload = if (advancedPayload != null) {
           lastPayload = advancedPayload
           advancedPayload
@@ -1012,6 +1031,19 @@ class MihrabLiveActivityService : Service() {
         }
       }.onFailure { Log.w(TAG, "arming the window alarm failed", it) }
       Log.i(TAG, "out of sight until $opens, without a service start")
+    }
+
+    /** The card drawn from this payload now, by the instance that has it up; out of sight, its window is set anew. */
+    fun redraw(context: Context, payload: String) {
+      if (MihrabLiveActivityModule.windowHides(JSONObject(payload), System.currentTimeMillis())) {
+        hideUntilWindow(context, payload)
+        return
+      }
+      val instance = running
+      if (instance != null) Handler(Looper.getMainLooper()).post { instance.take(payload) }
+      else androidx.core.content.ContextCompat.startForegroundService(
+        context, Intent(context, MihrabLiveActivityService::class.java).putExtra(EXTRA_PAYLOAD, payload),
+      )
     }
 
     /** MainActivity.onPause: a rich notification held back while the app was in front goes up. */

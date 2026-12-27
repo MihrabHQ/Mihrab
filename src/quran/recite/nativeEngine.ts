@@ -12,19 +12,19 @@ import { MihrabRecite, onReciteEvent } from '../../native/mihrabRecite';
 import { ayahAtIndex, ayahCount, ayahIndexOf } from '../ayahIndex';
 import { loadSurah } from '../quran';
 import { HOP_S } from './constants';
+import type { Look, Matched } from './follow';
 import { greedyLetters } from './forced';
 import { expectedWords, type AyahText, type ExpectedWord } from './expected';
 import { ayahsOnPage, keepOnPages } from './mushafRecite';
 import { AppVersionModule } from '../../native/AppVersion';
 import { hopFor, reciteDir, reciteModelPresent, setMeasuredCapability, storeCapability, storedBenchmark, storedCapability } from './reciteStore';
 import { createSession, type Permission, type ReciteEngine, type ReciteSession, type ReciteWhere } from './session';
+import { fromBase64 } from '../../sync/secureRandom';
 import { installReciteSession, reciteSession } from './sessionStore';
 
 function decode(b64: string, T: number): Float32Array {
-  const bin = globalThis.atob(b64);
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return new Float32Array(bytes.buffer, 0, Math.min(T * 31, bytes.length / 4));
+  const bytes = fromBase64(b64);
+  return new Float32Array(bytes.buffer, 0, Math.min(T * 31, bytes.length >> 2));
 }
 
 /** Debug builds: each window's letters in the log (`adb logcat -s ReactNativeJS`). */
@@ -84,16 +84,19 @@ export function nativeReciteEngine(): ReciteEngine | null {
       m.unload();
       loaded = false;
     },
+    // The phones' modules score the window themselves; the browser's
+    // (desktop/web/shims/recite.js) sends the probabilities and is not asked.
+    ...(m.lookFor ? { lookFor: (l: Look) => m.lookFor!(l.words, l.startMax) } : null),
     start: () => m.start(hopS * 1000, perPause),
     stop: () => m.stop(),
     onWindow: cb =>
-      onReciteEvent<{ logp: string; T: number; speech: number[] }>('reciteWindow', w => {
-        const logp = decode(w.logp, w.T);
+      onReciteEvent<{ logp: string; T: number; speech: number[]; matched?: Matched }>('reciteWindow', w => {
+        const logp = () => decode(w.logp, w.T);
         if (RECITE_DEBUG) {
           // What the model writes on its own, and how loud the window was: text only, never audio.
-          console.log(`[recite] T=${w.T} loud=${Math.max(0, ...w.speech).toFixed(3)} ${greedyLetters(logp, w.T).join('')}`);
+          console.log(`[recite] T=${w.T} loud=${Math.max(0, ...w.speech).toFixed(3)} ${w.matched?.letters ?? greedyLetters(logp(), w.T).join('')}`);
         }
-        cb({ logp, T: w.T, speech: w.speech });
+        cb({ logp, T: w.T, speech: w.speech, matched: w.matched });
       }),
     onLevel: cb => onReciteEvent<{ level: number }>('reciteLevel', e => cb(e.level)),
     onInterrupted: cb => onReciteEvent('reciteInterrupted', () => cb()),
@@ -136,6 +139,7 @@ export async function wordsForPlace(where: ReciteWhere): Promise<ExpectedWord[]>
       if (ayahs.length === 0) return [];
       const first = ayahs[0];
       const last = ayahs[ayahs.length - 1];
+      if (!first || !last) return [];
       const all = expectedWords(await ayahTexts(ayahIndexOf(first.surah, first.ayah), ayahIndexOf(last.surah, last.ayah)));
       return keepOnPages(all, where.pages);
     }

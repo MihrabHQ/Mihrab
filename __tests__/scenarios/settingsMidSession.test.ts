@@ -8,8 +8,8 @@
  * without a single request. Keys for different answers must not collide,
  * or one setting's year would be served under another's.
  */
-jest.unmock('adhan');
 
+jest.mock('react-native-mmkv', () => require('../../jest/noFastStore'));
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
 import * as prayerStorage from '../../src/prayer/prayerStorage';

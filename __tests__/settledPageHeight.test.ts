@@ -3,7 +3,7 @@
  * height must not chase a fraction (the launch crash of 2026-11-27).
  */
 jest.mock('../src/screens/home/HeroToday', () => ({}));
-import { settledPageHeight } from '../src/screens/home/TodayCard';
+import { settledPageHeight } from '../src/screens/home/useTableHeight';
 
 /** Run the feedback: each measure is answered, and answers the next. */
 function settle(measures: number[], start?: number): number[] {

@@ -10,6 +10,7 @@
  * combination. Re-marking a prayer overwrites the previous status.
  */
 
+import { sure } from '../utils/sure';
 /**
  * What the log can say about one prayer.
  *
@@ -148,7 +149,7 @@ export function setEntryNote(
     ];
   }
   const next = entries.slice();
-  const prev = next[idx];
+  const prev = sure(next[idx], 'the prayer found above');
   next[idx] = {
     ...prev,
     note: trimmed || undefined,

@@ -9,7 +9,8 @@
  * the alert schedule reads); the clocks-changed notice is raised once; and
  * the saved places' slots — written on the places' clocks — are untouched.
  */
-jest.unmock('adhan');
+
+jest.mock('react-native-mmkv', () => require('../../jest/noFastStore'));
 
 const mockFix = { lat: 59.3293, lng: 18.0686 };
 jest.mock('../../src/utils/getPosition', () => ({

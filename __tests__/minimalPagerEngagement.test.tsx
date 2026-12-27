@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { Animated, I18nManager } from 'react-native';
-import { act, create } from 'react-test-renderer';
+import { act, create } from '../jest/tree';
 import {
   _resetPagerEngagementForTests,
   EDGE_GIVE,

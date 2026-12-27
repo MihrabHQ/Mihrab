@@ -16,7 +16,7 @@ import {
 import { regionalProviderForCoords } from '../src/settings/regionalProviders';
 import { nearestDiyanetPlace } from '../src/providers/diyanetMethod';
 import {
-  NATIONAL_METHOD_COUNTRIES,
+  nationalMethodCountries,
   nationalMethodCountryAt,
 } from '../src/utils/countryAt';
 
@@ -99,7 +99,7 @@ describe('Automatic and a country with a method of its own', () => {
   });
 
   it('knows every country whose method is listed', () => {
-    expect(NATIONAL_METHOD_COUNTRIES).toEqual(
+    expect(nationalMethodCountries()).toEqual(
       [
         'AE',
         'BD',

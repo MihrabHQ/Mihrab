@@ -11,7 +11,7 @@
  *   • The four Sunan and the Muwaṭṭaʾ carry, for each hadith, what the
  *     graders in fawazahmed0/hadith-api ruled, and a pack holds only the
  *     hadith EVERY one of them who ruled calls ṣaḥīḥ or ḥasan
- *     (`scripts/hadith/book-grades.js` has the rule and how a grade is
+ *     (`scripts/hadith/book-grades.ts` has the rule and how a grade is
  *     paired with a text). The grades are as that dataset records them;
  *     the page shows each grader's own verdict, in its words.
  *   • Musnad Aḥmad and Sunan ad-Dārimī are not offered: no open dataset
@@ -52,7 +52,7 @@ export type BookRow = [number | null, string] | [number | null, string, number, 
 /**
  * What a grade says of a hadith: weak, sound, or nothing either way
  * ("Maqtu", "-"). Anything weak in it makes it weak. The same rule as in
- * `scripts/hadith/book-grades.js` (`__tests__/hadithBookGrades.test.ts`
+ * `scripts/hadith/book-grades.ts` (`__tests__/hadithBookGrades.test.ts`
  * holds the two together).
  */
 // book-grade-rule:start

@@ -18,7 +18,7 @@ const DOCS = path.join(ROOT, 'docs');
 const LANGS = JSON.parse(
   readFileSync(path.join(ROOT, 'scripts', 'site', 'strings.json'), 'utf-8'),
 ) as Record<string, { path: string; accuracy?: { table?: unknown } }>;
-const { PLATFORMS, OPERATING_SYSTEMS, WEB_APP_URL, CSS_V } = require('../scripts/build-site.js');
+const { PLATFORMS, OPERATING_SYSTEMS, WEB_APP_URL, CSS_V } = require('../scripts/build-site.ts');
 
 const codes = Object.keys(LANGS);
 const pageOf = (code: string) =>

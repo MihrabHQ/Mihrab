@@ -59,6 +59,10 @@
     "save": "Save"
   },
   "home": {
+    "tilawahOpen": "Tilawah on this page",
+    "tilawahBack": "Back to the prayer times",
+    "tilawahShuffleNew": "Start a new shuffle",
+    "tilawahQueue": "Queue",
     "loadingPrayer": "Loading prayer times…",
     "nextPrayer": "Next prayer",
     "nextIn": "in {{time}}",
@@ -148,8 +152,12 @@
     "locationNotFound": "Your location could not be found. Check that Location is on and try again, or enter your place below."
   },
   "month": {
+    "earlierTimes": "Earlier times",
+    "laterTimes": "Later times",
     "locationNotReadyTitle": "Location not ready",
     "locationNotReadyBody": "Open Home and load today's times once so this screen can use your GPS position.",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
     "thisMonth": "This month",
     "standardView": "Standard",
     "shareView": "Shareable",
@@ -218,6 +226,8 @@
     "pureBlackHelp": "True black background in dark mode for OLED displays.",
     "launchAnimation": "Launch animation",
     "launchAnimationHelp": "When the app opens, the countdown and the progress bar run from the start of the current prayer time to now. Off, the app opens straight on the current time, as quickly as it can.",
+    "tilawahOnToday": "Tilawah on Today",
+    "tilawahOnTodayHelp": "Headphones on the Today page that turn it into the Tilawah player: the reciter, the controls and what plays next. Press them again, or another tab, for the prayer times.",
     "dataSource": "Data source",
     "provider": "Prayer times provider",
     "providerAutoLine": "Automatic · {{label}}",
@@ -582,7 +592,7 @@
     "minimalUiHelp": "One thing per screen. Today keeps the countdown; swipe up for the day’s times. The other tabs keep what each is for.",
     "minimalTabIcons": "Icons instead of dots",
     "minimalTabIconsHelp": "Keep the tabs’ small icons at the foot of the page, instead of dots that show them only while turning.",
-    "minimalClassicOnly": "Minimal keeps the classic colours. Turn it off to choose a colour theme or system colours.",
+    "minimalLeaveBody": "Minimal is part of the Sky theme, so Today goes back to the full page. The app needs to restart so every screen picks up the change. Restart now?",
     "minimalRestartBody": "Minimal comes on in the Sky theme, so system colours will be turned off. The app needs to restart so every screen picks up the change. Restart now?",
     "layoutRestartBody": "Switching the layout needs the app to restart so every screen is built for it. Restart now?",
     "widgetSinceAdhanTitle": "Time since the adhan",
@@ -981,6 +991,8 @@
     "searching": "Searching…"
   },
   "alertCopy": {
+    "coverageEndsTitle": "Open Mihrab to keep your prayer alerts",
+    "coverageEndsBody": "Your device holds only so many alerts ahead. Open the app once and the next ones are set.",
     "atPrayer": "Prayer time",
     "prePrayer": "Starts in {{count}} min",
     "iqamahIn": "Iqamah in {{count}} min",
@@ -2015,6 +2027,7 @@
     "loadFailedBody": "Your data is safe on disk but could not be read right now. Please try opening the journal again.",
     "saveFailedTitle": "Could not save",
     "saveFailedBody": "Please try again.",
+    "notKeptBody": "The last change could not be kept on this device. Its storage may be full.",
     "noteLabel": "Personal note (private, encrypted)",
     "notYet": "Not yet — its time has not come",
     "jam": "Jamʿ",

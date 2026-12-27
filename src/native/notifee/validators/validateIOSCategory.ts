@@ -114,6 +114,7 @@ export default function validateIOSCategory(
 
     for (let i = 0; i < category.intentIdentifiers.length; i++) {
       const intentIdentifier = category.intentIdentifiers[i];
+      if (intentIdentifier === undefined) continue;
 
       if (!identifiers.includes(intentIdentifier)) {
         throw new Error(
@@ -135,9 +136,9 @@ export default function validateIOSCategory(
 
     const actions: IOSNotificationCategoryAction[] = [];
 
-    for (let i = 0; i < category.actions.length; i++) {
+    for (const [i, action] of category.actions.entries()) {
       try {
-        actions[i] = validateIOSCategoryAction(category.actions[i]);
+        actions[i] = validateIOSCategoryAction(action);
       } catch (e) {
         throw new Error(`'category.actions' invalid action at index "${i}". ${e}`);
       }

@@ -40,7 +40,7 @@
  * them rather than in the background, which is the honest most that
  * platform allows.
  */
-import NetInfo from '@react-native-community/netinfo';
+import { netInfo } from '../utils/netInfo';
 import { isFreeConnection } from '../utils/freeConnection';
 import {
   hydrateResumableJob,
@@ -79,7 +79,7 @@ export function startDownloadResumeWatch(): () => void {
   // app is exactly who this is for.
   void hydrateResumableJob().then(() => {
     if (stopped) return;
-    void NetInfo.fetch().then(state => {
+    void netInfo().fetch().then(state => {
       if (stopped) return;
       lastFree = isFreeConnection(state);
       // Already on wifi when the app opened — the commonest shape of the
@@ -88,7 +88,7 @@ export function startDownloadResumeWatch(): () => void {
     });
   });
 
-  const unsubscribeNet = NetInfo.addEventListener(state => {
+  const unsubscribeNet = netInfo().addEventListener(state => {
     const free = isFreeConnection(state);
     const arrived = free && !lastFree;
     lastFree = free;

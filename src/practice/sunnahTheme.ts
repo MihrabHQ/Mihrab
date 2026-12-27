@@ -28,13 +28,3 @@
 export function sunnahMark(palette: { accentSolid: string }): string {
   return palette.accentSolid;
 }
-
-/**
- * The heart marking a night that held Qiyam al-Layl.
- *
- * White in both themes, deliberately: it sits on top of the day's fill, which
- * ranges from warm paper to deep accent, and white is the only value that
- * stays visible across all of it. On the palest squares it gets a hairline of
- * the fill colour behind it — see the heatmap.
- */
-export const QIYAM_MARK = '#FFFFFF';

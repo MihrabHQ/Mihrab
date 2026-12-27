@@ -117,7 +117,7 @@ export function hsvToHex({ h, s, v }: Hsv): string {
   const c = val * sat;
   const x = c * (1 - Math.abs(((hue / 60) % 2) - 1));
   const m = val - c;
-  const seg = Math.floor(hue / 60) % 6;
+  const seg = (Math.floor(hue / 60) % 6) as 0 | 1 | 2 | 3 | 4 | 5;
   const [r, g, b] = (
     [
       [c, x, 0],

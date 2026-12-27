@@ -13,5 +13,6 @@ const OWN: Record<string, string> = {
 };
 
 export function hijriCalendarName(id: string, t: TFunction, language: string): string {
-  return id in OWN ? t(`settings.hijriCalendar_${id}`, OWN[id]) : feedCalendarName(id, language) ?? id;
+  const own = OWN[id];
+  return own !== undefined ? t(`settings.hijriCalendar_${id}`, own) : feedCalendarName(id, language) ?? id;
 }

@@ -3,7 +3,7 @@
  * against the totals measured in phase 0 (docs/quran-word-study-plan.md
  * §2). The files are not in the repository, so this runs only with
  * WORD_STUDY_DIR set to a directory holding them — the one
- * `node scripts/word-study/make-fixtures.js` downloads and verifies:
+ * `node scripts/word-study/make-fixtures.ts` downloads and verifies:
  *
  *   WORD_STUDY_DIR=/tmp/mihrab-word-study npx jest wordStudyParseFull
  */

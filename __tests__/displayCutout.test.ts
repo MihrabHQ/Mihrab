@@ -10,6 +10,7 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { classifyTopCutout } from '../src/native/DisplayCutout';
+import { sourceOf } from '../jest/sourceOf';
 
 const read = (p: string) => readFileSync(join(__dirname, '..', p), 'utf8');
 const W = 411; // a Pixel's portrait width in dp
@@ -47,8 +48,8 @@ describe('classifyTopCutout', () => {
 });
 
 describe('the fullscreen phone reader', () => {
-  const phone = read('src/quran/MushafPhoneReader.tsx');
-  const core = read('src/quran/mushafReaderCore.tsx');
+  const phone = sourceOf('src/quran/MushafPhoneReader.tsx');
+  const core = [read('src/quran/mushafReaderCore.tsx'), read('src/quran/mushafReaderBars.tsx')].join('\n');
   const reader = read('src/quran/MushafReader.tsx');
 
   it('puts the surah name on the side away from the camera', () => {

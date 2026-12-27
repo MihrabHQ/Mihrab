@@ -66,9 +66,9 @@
 <!-- accuracy:start -->
 <div align="center">
 
-<a href="https://github.com/MihrabHQ/mihrab-methods"><img src="branding/badges/certification.svg" alt="certified: 0 of 83,735,925 times off the printed minute"></a>
+<a href="https://github.com/MihrabHQ/mihrab-methods"><img src="branding/badges/certification.svg" alt="certified: 0 of 83,740,865 times off the printed minute"></a>
 
-Prayer times computed with **[mihrab-methods](https://github.com/MihrabHQ/mihrab-methods)**, the authorities’ own methods checked against every time they have published across **28 authorities** (**83,735,925** times checked, **0** off the printed minute).
+Prayer times computed with **[mihrab-methods](https://github.com/MihrabHQ/mihrab-methods)**, the authorities’ own methods checked against every time they have published across **28 authorities** (**83,740,865** times checked, **0** off the printed minute).
 
 </div>
 
@@ -96,7 +96,7 @@ Prayer times computed with **[mihrab-methods](https://github.com/MihrabHQ/mihrab
 | United Arab Emirates: General Authority of Islamic Affairs, Endowments and Zakat | 179,580 | **0** |
 | Iran: Institute of Geophysics, University of Tehran | 90,520 | **0** |
 | United Kingdom: Wifaqul Ulama (Britain) | 350,400 | **0** |
-| Tunisia: Institut National de la Météorologie | 984,165 | **0** |
+| Tunisia: Institut National de la Météorologie | 989,105 | **0** |
 | Saudi Arabia: the Umm al-Qura calendar (King Abdulaziz City for Science and Technology) | 757,740 | **0** |
 | Norway: Islamsk Råd Norge (bonnetid.no) | 1,568,040 | **0** |
 | the Ministry of Islamic Affairs (Maldives) | 276,144 | **0** |
@@ -107,7 +107,7 @@ Prayer times computed with **[mihrab-methods](https://github.com/MihrabHQ/mihrab
 
 </details>
 
-<sub>Last checked 22 December 2026. Generated from mihrab-methods’ <code>certification.json</code> by <code>scripts/build-copy.js</code>. Mihrab is independent and not affiliated with any of these authorities.</sub>
+<sub>Last checked 25 December 2026. Generated from mihrab-methods’ <code>certification.json</code> by <code>scripts/build-copy.ts</code>. Mihrab is independent and not affiliated with any of these authorities.</sub>
 <!-- accuracy:end -->
 
 ---
@@ -200,7 +200,7 @@ sudo pacman -Syu mihrab
 
 ## Build
 
-You need Node 22.11 or later; for Android, the Android SDK (compile SDK 37, NDK 27.1) and a JDK; for iOS and the Mac, Xcode on a Mac.
+You need Node 22.18 or later; for Android, the Android SDK (compile SDK 37, NDK 27.1) and a JDK; for iOS and the Mac, Xcode on a Mac.
 
 ```sh
 npm install
@@ -248,8 +248,8 @@ npm run dist:linux   # or dist:win
 
 ```sh
 cd desktop
-npx webpack --mode production --env web
-node scripts/build-web.js
+npx rspack build --mode production --env web
+node scripts/build-web.ts
 ```
 
 It is published from [MihrabHQ.github.io](https://github.com/MihrabHQ/MihrabHQ.github.io).
@@ -269,6 +269,8 @@ npm run e2e         # Maestro end-to-end flows (needs a running emulator/simulat
 Mihrab is part of the **[MihrabHQ](https://github.com/MihrabHQ)** open-source ecosystem:
 
 - **[mihrab-methods](https://github.com/MihrabHQ/mihrab-methods)** — Standalone, certified prayer-time calculation library in **TypeScript, Python, Swift, Kotlin, and Dart**, plus a free HTTP API. Use it in your own apps and websites.
+- **[mihrab-cli](https://github.com/MihrabHQ/mihrab-cli)** — Offline-first prayer times (Salah/Namaz), Qibla, Hijri & Ramadan CLI, status-bar widget (Waybar, Polybar, tmux, Starship), and self-hosted Docker / homelab server with Home Assistant MQTT & Add-on, Nextcloud CalDAV & Talk, iCalendar, RSS, Prometheus, and Quran OpenSubsonic streaming.
+- **[mihrab-nextcloud](https://github.com/MihrabHQ/mihrab-nextcloud)** — Prayer times on the Nextcloud dashboard and Quran recitations in Subsonic music players, powered by `mihrab-cli`.
 - **[MihrabHQ.github.io](https://github.com/MihrabHQ/MihrabHQ.github.io)** — Mihrab Web, rebuilt from each release.
 - **[packages](https://github.com/MihrabHQ/packages)** · **[homebrew-tap](https://github.com/MihrabHQ/homebrew-tap)** · **[scoop-bucket](https://github.com/MihrabHQ/scoop-bucket)** — Signed Linux repositories, macOS Homebrew cask, and Windows Scoop bucket.
 
@@ -334,7 +336,7 @@ Religious content is sourced and attributed (also listed in-app under Settings �
 Everything the app downloads from those sources — the tafsir, the
 translations that are not bundled, the word meanings, the riwāyāt, the
 IndoPak text and font — is also **mirrored in this repository's releases**,
-byte for byte as the source answered. `scripts/mirror/build-mirror.js`
+byte for byte as the source answered. `scripts/mirror/build-mirror.ts`
 builds them; the `data-…` tags hold them, a release per text edition
 (a release takes at most 1,000 assets, and twenty-five tafsir editions at
 114 surahs each is 2,850).

@@ -14,7 +14,7 @@
  */
 import * as React from 'react';
 import { act } from 'react';
-import { create, type ReactTestRenderer } from 'react-test-renderer';
+import { create, type ReactTestRenderer } from '../jest/tree';
 
 const mockFocused = { value: true };
 
@@ -47,10 +47,10 @@ jest.mock('../src/hooks/useAppPalette', () => ({
 // The page turning the moment the last time comes ('isha-begins'): what is
 // pinned here is where the pager opens once the day HAS turned, not when.
 jest.mock('../src/context/PrayerSettingsContext', () => ({
-  usePrayerSettings: () => ({
+  ...require('../jest/settingsStandIn').settingsHooks(() => ({
     settings: { prayerAlertModes: {}, notificationSound: 'default', todayTurn: 'isha-begins' },
     updateSettings: jest.fn(),
-  }),
+  })),
 }));
 
 jest.mock('../src/hooks/useClockFormatter', () => {

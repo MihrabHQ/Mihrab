@@ -1,1 +1,15 @@
-{}
+{
+  "ignore_dirs": [
+    "ios/build",
+    "ios/Pods",
+    "android/build",
+    "android/app/build",
+    "android/.gradle",
+    "android/app/.cxx",
+    "desktop/build",
+    "desktop/dist",
+    "desktop/node_modules",
+    "build",
+    "tmp"
+  ]
+}

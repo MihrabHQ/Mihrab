@@ -814,7 +814,7 @@ describe('the merge', () => {
 
 describe('the stock line', () => {
   const { hifzStockLine } = require('../src/quran/hifzLabels');
-  const t = (k: string, o: { defaultValue: string; count: number }) => o.defaultValue.replace('{{count}}', String(o.count));
+  const t = (_k: string, o: { defaultValue: string; count: number }) => o.defaultValue.replace('{{count}}', String(o.count));
   it('names the surahs and the ayahs', () => {
     expect(hifzStockLine({ surahs: 2, ayahs: 10 }, t)).toBe('2 surahs · 10 ayahs by heart');
   });

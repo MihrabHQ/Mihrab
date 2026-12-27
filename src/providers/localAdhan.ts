@@ -44,6 +44,7 @@ import {
 } from './swedenCorrections';
 import { DIYANET_METHOD_ID } from './diyanetMethodId';
 import { diyanetInstants } from './diyanetMethod';
+import { heard } from './calculationHeard';
 import { algeriaTimes } from './algeriaMethod';
 import { tatarstanTimes } from './tatarstanMethod';
 import { cdumTimes } from './cdumMethod';
@@ -97,6 +98,7 @@ import { CDUM_METHOD_ID, TATARSTAN_METHOD_ID, tatarstanDipAt } from './russiaPla
 import { moroccoTimes, moroccoDipEast, moroccoDipWest } from './moroccoMethod';
 import { kemenagTimes } from './indonesiaMethod';
 import { jakimTimes } from './malaysiaMethod';
+import { sure } from '../utils/sure';
 
 // ── METHOD IDS ARE ALADHAN'S, AND SO ARE THE ANGLES ───────────────────
 //
@@ -366,8 +368,9 @@ function allTimesValid(pt: PrayerTimes): boolean {
   const times = [pt.fajr, pt.sunrise, pt.dhuhr, pt.asr, pt.maghrib, pt.isha];
   if (!times.every(d => d instanceof Date && !Number.isNaN(d.getTime())))
     return false;
-  for (let i = 1; i < times.length; i++) {
-    if (!(times[i - 1].getTime() < times[i].getTime())) return false;
+  for (const [i, at] of times.entries()) {
+    const before = times[i - 1];
+    if (before && !(before.getTime() < at.getTime())) return false;
   }
   return true;
 }
@@ -405,7 +408,7 @@ export type PrayerInstants = {
   isha: Date;
 };
 
-type LocalAdhanParams = {
+export type LocalAdhanParams = {
   latitude: number;
   longitude: number;
   date: Date;
@@ -502,6 +505,8 @@ export function computeLocalAdhanInstants(
     params.calculationMethod === 'auto'
       ? autoMethodForCoords(params.latitude, params.longitude)
       : params.calculationMethod;
+  const written = clockFor(params.placeClock).zone;
+  heard({ ...params, zone: written === DEVICE_CLOCK ? undefined : written }, PACK_AUTHORITY[methodId]);
   // A newer revision of the authority's method, taken from the feed and in
   // use for this point (`methodPackUse.ts`): its times, with its own list.
   // Null for nearly every call — no pack held, not an authority a pack
@@ -576,7 +581,6 @@ export function computeLocalAdhanInstants(
     // Türkiye's method is Diyanet's: computed as its tables are, for the
     // spot (`diyanetMethod.ts`) — not adhan.js's "Turkey" preset, which is
     // its angles without the temkins, the floors or the summer rule.
-    const written = clockFor(params.placeClock).zone;
     return diyanetInstants(
       params.latitude,
       params.longitude,
@@ -768,11 +772,11 @@ export function computeLocalAdhanInstants(
     // side of a minute. The list is for the Institute's Asr, at one shadow
     // length; a Hanafi reader's is the method's own at two. It gives no
     // sunrise, so the list never touches the method's.
-    // Kairouan and Sidi Bouzid: the Institute lowered their Fajr and Isha
-    // through 2025 and not after, so the place says which year has which.
+    // Kairouan, Sidi Bouzid and the delegations around them had a plain 18°
+    // at Fajr and Isha in 2026 alone, so the place says which year has which.
     const place = tunisiaPlaceAt(params.latitude, params.longitude);
     const twilight = place
-      ? tunisiaTwilightDip({ dipDeg: place.dip, dipDegEarlier: place.dipEarlier, dipDegUntil: place.dipEarlierUntil }, y)
+      ? tunisiaTwilightDip({ dipDeg: place.dip, dipDegEarlier: place.dipEarlier, dipDegFrom: place.dipEarlierFrom, dipDegUntil: place.dipEarlierUntil }, y)
       : undefined;
     const at = tunisiaTimes(params.latitude, params.longitude, y, m, day, params.school === 1 ? 2 : 1, twilight, place?.dipSunset);
     if (at) return corrected(at, correctionFor('tunisia', params.latitude, params.longitude, y, m, day), params.school ?? 0);
@@ -848,7 +852,7 @@ export function computeLocalAdhanInstants(
         : methodId === KAZAKHSTAN_METHOD_ID
         ? kazakhstanTimes(lat, lon, y, m, day)
         : bruneiTimes(lon, y, m, day, shadow);
-    const authority = MINISTRY_AUTHORITY[methodId];
+    const authority = sure(MINISTRY_AUTHORITY[methodId], 'the ministry of this method');
     if (at)
       return corrected(
         at,

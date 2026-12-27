@@ -1,5 +1,7 @@
 # Quran Reader v2 — Comprehensive Plan
 
+Status (2026-07-05): done. Phases 0 to 4 are in the app; the comments in the code cite its items.
+
 > **Status (2026-07-05): Phases 0–4 implemented** (QR-1…QR-24, except the
 > deviations below) and verified on the Android emulator + iPhone 17
 > simulator. See CHANGELOG "Unreleased" for the user-facing summary.
@@ -151,7 +153,7 @@ playback prefs, memorization loop settings.
 | ID | Task |
 |---|---|
 | QR-14 | Add `react-native-track-player`; reviewer pass for F-Droid/FOSS compliance **before** merging the dep. |
-| QR-15 | Audio content pipeline: script (like `scripts/quran-import.js`) that pulls a reciter's EveryAyah set + quran-align timings, checksums them, and publishes a `audio-{reciter}-v1` GitHub release + manifest. |
+| QR-15 | Audio content pipeline: script (like `scripts/quran-import.ts`) that pulls a reciter's EveryAyah set + quran-align timings, checksums them, and publishes a `audio-{reciter}-v1` GitHub release + manifest. |
 | QR-16 | Playback core: play ayah / surah / page / juz / continuous; queue built from ayah files; gapless-feeling transitions (preload next ayah); background + lock-screen controls; speed 0.75×–2×. |
 | QR-17 | Sync highlighting: ayah-level highlight on the mushaf (geometry DB) and auto page-turn following playback; word-level highlight in translation view using quran-align timestamps. |
 | QR-18 | Reciter picker + per-surah offline downloads with the managed store (§2.3); streaming fallback when not downloaded (direct fetch from our release, generic User-Agent). |

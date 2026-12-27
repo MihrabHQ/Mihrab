@@ -8,7 +8,7 @@
  * whose words are timed is the only one offered.
  *
  * This file is what every app build gets. The web build swaps it for
- * `desktop/web/webapp/webApp.js` (desktop/webpack.config.js, `--env web`),
+ * `desktop/web/webapp/webApp.js` (desktop/rspack.config.js, `--env web`),
  * so nothing here can switch the web app on in a phone or desktop app.
  */
 export const IS_WEB_APP: boolean = false;

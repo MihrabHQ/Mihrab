@@ -32,8 +32,7 @@ export type LockScreenPayload = {
  * Build the lock-screen payload from today's timings.
  *
  * `isRamadan` is passed in (rather than computed here) so this module
- * stays pure and Hijri-conversion-free; the caller wires
- * `useTodaysIslamicEvent`'s flag through.
+ * stays pure and Hijri-conversion-free.
  */
 export function buildLockScreenPayload(
   today: TimingsMap,

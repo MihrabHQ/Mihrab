@@ -34,18 +34,15 @@
  * on the list of reciters, so that is where it went: see
  * `ReciterPickerSheet`.
  */
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
-  PanResponder,
   Platform,
   Pressable,
   ScrollView,
-  StyleSheet,
   Text,
   View,
-  type ColorValue,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
   type ScrollViewInstance,
@@ -54,10 +51,8 @@ import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useProgressWhileActive } from '../../quran/audio/useProgressWhileActive';
 import { useIsActive } from '../../hooks/useIsActive';
 import { useKeepAwake } from '../../quran/keepAwakeLock';
-import Svg, { Path } from 'react-native-svg';
 import { useAppPalette } from '../../hooks/useAppPalette';
 import { useAndroidSubScreenBack } from '../../navigation/useAndroidSubScreenBack';
 import type { RootStackParamList } from '../../navigation/types';
@@ -67,63 +62,44 @@ import MushafTextPageSurface, {
 } from '../../quran/MushafTextPageSurface';
 import { ActiveWordProbe } from '../../quran/audio/ActiveWordProbe';
 import { ayahLineIndex } from '../../quran/mushafFollowScroll';
-import { ayahCountForRiwayah, findPageForAyah } from '../../quran/pages';
+import { findPageForAyah } from '../../quran/pages';
 import { hydrateRiwayahData, useRiwayahAvailability } from '../../quran/riwayahData';
-import { resolveRiwayah } from '../../quran/riwayat';
-import { riwayahAyahOf } from '../../quran/riwayahAudio';
 import { SURAHS, type SurahIndex } from '../../quran/quran';
 import {
   isListening,
   listenFrom,
-  playRange,
   listenNextSurah,
   listenPreviousSurah,
   setShuffleSurahs,
   stopPlayback,
-  pausePlayback,
   resumePlayback,
-  seekTo,
-  setPlaybackRate,
   skipToNextAyah,
   skipToPreviousAyah,
-  usePlaybackStatus,
 } from '../../quran/audio/playback';
-import { findReciter } from '../../quran/audio/reciters';
 import { ReciterPickerSheet } from '../../quran/audio/ReciterPickerSheet';
 import { WholeSurahNotice } from '../../quran/audio/WholeSurahNotice';
 import { ReadingVoiceHint } from '../../quran/audio/ReadingVoiceHint';
-import {
-} from '../../quran/audio/audioStore';
-import { setQuranPrefs, useQuranPrefs } from '../../quran/quranState';
+import { setQuranPrefs } from '../../quran/quranState';
 import { useBreakpoint } from '../../responsive/breakpoints';
-import { RADIUS, SPACING } from '../../theme/tokens';
-import { TYPE } from '../../theme/typography';
-import {
-  surahHeaderGlyph,
-  surahHeaderStyle,
-  SURAH_ROW_DIRECTION,
-  surahNameSize,
-} from '../../quran/surahHeaderGlyph';
+import { surahHeaderGlyph, surahNameSize } from '../../quran/surahHeaderGlyph';
 import { InfoButton } from '../../components/ui/InfoSheet';
-import { isListenStale, useListenProgress } from '../../quran/audio/listenProgress';
-import type { ListenSuggestion } from '../../quran/audio/listenSuggestions';
+import { isListenStale } from '../../quran/audio/listenProgress';
 import { todaysMaghrib } from '../../hijri/islamicDay';
 import { ListenAgainPanel } from './ListenAgainPanel';
-import { useKeepLatest } from '../../hooks/useLatest';
-import { useConst } from '../../hooks/useConst';
-import { useRenderClock } from '../../hooks/useRenderClock';
 import { withArabicUi } from '../../i18n/ArabicUiScope';
-
-/** Playback speeds, matching the reader's own chips. */
-const RATES = [0.75, 1, 1.25, 1.5, 2] as const;
-
-/**
- * Sleep-timer choices, in minutes. `0` is off; `-1` is "when this surah
- * ends", which is the one people actually want at night — a recitation cut
- * off mid-ayah by a clock is worse than one that runs four minutes long.
- */
-const SLEEP_CHOICES = [0, 15, 30, 60, -1] as const;
-const SLEEP_END_OF_SURAH = -1;
+import {
+  formatClock,
+  Scrubber,
+  ShuffleIcon,
+  CoffeeIcon,
+  TopArrowIcon,
+  PageIcon,
+  TransportIcon,
+  OptionChip,
+  styles,
+} from './tilawahParts';
+import { useTilawahPlayer } from './useTilawahPlayer';
+import { SurahListenRow } from './SurahListenRow';
 
 /**
  * How much of the page is on screen at once.
@@ -165,374 +141,11 @@ const TO_TOP_AFTER = 700;
 /** Movement in one direction before it counts as a direction. */
 const SCROLL_HYSTERESIS = 8;
 
-function formatClock(seconds: number): string {
-  if (!Number.isFinite(seconds) || seconds <= 0) return '0:00';
-  const total = Math.floor(seconds);
-  const m = Math.floor(total / 60);
-  const s = total % 60;
-  return `${m}:${String(s).padStart(2, '0')}`;
-}
-
-/**
- * A bar you can drag, in units of nothing.
- *
- * It takes a ratio and hands one back, because it is used twice for two
- * different things: where you are in the SURAH, and where you are in the
- * ayah being recited. The captions belong to the caller for the same
- * reason — one of them counts ayahs and the other counts seconds.
- *
- * A bare View with a PanResponder rather than a slider dependency, which
- * the app does not carry. While a finger is down the fill follows the
- * FINGER and not the player, or the next progress tick yanks it back to
- * where playback still is and the thumb fights the person holding it.
- */
-function Scrubber({
-  ratio,
-  onSeekRatio,
-  palette,
-  label,
-  minor,
-}: {
-  ratio: number;
-  onSeekRatio: (ratio: number) => void;
-  palette: ReturnType<typeof useAppPalette>['palette'];
-  label: string;
-  /** The ayah bar is thinner: it is the second thing you look at. */
-  minor?: boolean;
-}) {
-  const [width, setWidth] = useState(0);
-  const [dragging, setDragging] = useState<number | null>(null);
-  const widthRef = useRef(width);
-  useKeepLatest(widthRef, width);
-
-  const ratioAt = useCallback((x: number) => {
-    const w = widthRef.current;
-    if (w <= 0) return 0;
-    return Math.max(0, Math.min(1, x / w));
-  }, []);
-
-  // Made once, and told of the newest `onSeekRatio` through a ref: a
-  // responder made again while a finger is on the bar loses the drag, and
-  // one made in a `useMemo` whose handlers read refs is, to the React
-  // Compiler, refs read while rendering.
-  const seekRef = useRef(onSeekRatio);
-  useKeepLatest(seekRef, onSeekRatio);
-  const responder = useConst(() =>
-    PanResponder.create({
-      onStartShouldSetPanResponder: () => true,
-      onMoveShouldSetPanResponder: () => true,
-      onPanResponderGrant: e => setDragging(ratioAt(e.nativeEvent.locationX)),
-      onPanResponderMove: e => setDragging(ratioAt(e.nativeEvent.locationX)),
-      onPanResponderRelease: e => {
-        const at = ratioAt(e.nativeEvent.locationX);
-        setDragging(null);
-        seekRef.current(at);
-      },
-      onPanResponderTerminate: () => setDragging(null),
-    }),
-  );
-
-  const shown = dragging ?? Math.max(0, Math.min(1, ratio));
-
-  return (
-    <View
-      accessible
-      accessibilityRole="adjustable"
-      accessibilityLabel={label}
-      style={minor ? styles.scrubTouchMinor : styles.scrubTouch}
-      onLayout={e => setWidth(e.nativeEvent.layout.width)}
-      {...responder.panHandlers}>
-      {/* The EMPTY track is neutral, not a dimmer accent. Both were greens
-          before, and at three to five pixels a dark-green track and a
-          bright-green fill are two green lines: an untouched bar read as a
-          finished one. */}
-      <View
-        style={[
-          minor ? styles.scrubTrackMinor : styles.scrubTrack,
-          { backgroundColor: palette.controlBg },
-        ]}>
-        <View
-          style={[
-            minor ? styles.scrubTrackMinor : styles.scrubTrack,
-            { width: `${shown * 100}%`, backgroundColor: palette.accentSolid },
-          ]}
-        />
-      </View>
-      {minor ? null : (
-        <View
-          style={[
-            styles.scrubThumb,
-            { left: `${shown * 100}%`, backgroundColor: palette.accentSolid },
-          ]}
-        />
-      )}
-    </View>
-  );
-}
-
-/**
- * Two arrows crossing. The one glyph here that Views cannot draw, so it
- * is the one that gets an SVG — and therefore a resolved hex, since
- * react-native-svg renders nothing at all when handed a PlatformColor.
- */
-function ShuffleIcon({ color }: { color: string }) {
-  return (
-    <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
-      <Path
-        d="M3 6h3.5l4 6M3 18h3.5l4-6"
-        stroke={color}
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <Path
-        d="M14.5 6H21M14.5 18H21"
-        stroke={color}
-        strokeWidth={2}
-        strokeLinecap="round"
-      />
-      <Path
-        d="M18.5 3.5 21 6l-2.5 2.5M18.5 15.5 21 18l-2.5 2.5"
-        stroke={color}
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </Svg>
-  );
-}
-
-/**
- * A cup, for "do not let the screen go dark".
- *
- * Drawn rather than set as an emoji. An emoji is somebody else's artwork
- * at somebody else's weight: it lands full-colour in a row of thin
- * monochrome strokes, it changes shape per platform and per Android
- * skin, and it cannot take the accent when the toggle is on — so it
- * always looked like a sticker on the control rather than the control.
- */
-function CoffeeIcon({ color }: { color: string }) {
-  return (
-    <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
-      <Path
-        d="M4 9h12v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V9Z"
-        stroke={color}
-        strokeWidth={2}
-        strokeLinejoin="round"
-      />
-      <Path
-        d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16"
-        stroke={color}
-        strokeWidth={2}
-        strokeLinecap="round"
-      />
-      <Path
-        d="M8 3v2.5M12 3v2.5"
-        stroke={color}
-        strokeWidth={2}
-        strokeLinecap="round"
-      />
-    </Svg>
-  );
-}
-
-/** An arrow at a ceiling — back to the top of the list. */
-function TopArrowIcon({ color }: { color: string }) {
-  return (
-    <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
-      <Path
-        d="M12 20V5"
-        stroke={color}
-        strokeWidth={2}
-        strokeLinecap="round"
-      />
-      <Path
-        d="M6 11l6-6 6 6"
-        stroke={color}
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </Svg>
-  );
-}
-
-/** Lines on a page, for the muṣḥaf preview toggle. */
-function PageIcon({ color }: { color: string }) {
-  return (
-    <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
-      <Path
-        d="M5 4h14v16H5z"
-        stroke={color}
-        strokeWidth={2}
-        strokeLinejoin="round"
-      />
-      <Path
-        d="M8 9h8M8 12.5h8M8 16h5"
-        stroke={color}
-        strokeWidth={2}
-        strokeLinecap="round"
-      />
-    </Svg>
-  );
-}
-
-/**
- * Play / pause / skip / stop, drawn rather than typed.
- *
- * Views with borders and backgrounds, not SVG — two bars, a triangle and a
- * square do not need a drawing library, and a View takes the palette's
- * semantic `ColorValue` directly, where `react-native-svg` would have
- * needed the resolved hex (see `textSolid`).
- */
-function TransportIcon({
-  kind,
-  color,
-  size = 26,
-}: {
-  kind: 'play' | 'pause' | 'next' | 'prev' | 'stop';
-  color: ColorValue;
-  size?: number;
-}) {
-  // Simple filled glyphs built from views: two bars, a triangle, a square.
-  // An SVG would be five more imports for shapes this plain.
-  if (kind === 'pause') {
-    // `styles.iconCentre`, not `styles.iconRow`. The row had a fixed
-    // width and no justification, so two five-point bars packed against
-    // its leading edge inside a twenty-eight-point box — which is why the
-    // pause sat visibly left of the circle it was in, but only while
-    // playing, since the play triangle fills its own box.
-    return (
-      <View style={[styles.iconCentre, { width: size, height: size }]}>
-        <View style={[styles.bar, { backgroundColor: color, height: size }]} />
-        <View style={[styles.bar, { backgroundColor: color, height: size }]} />
-      </View>
-    );
-  }
-  if (kind === 'stop') {
-    return (
-      <View
-        style={{
-          width: size * 0.72,
-          height: size * 0.72,
-          borderRadius: RADIUS.xs,
-          backgroundColor: color,
-        }}
-      />
-    );
-  }
-  const triangle = (
-    <View
-      style={{
-        width: 0,
-        height: 0,
-        borderTopWidth: size * 0.42,
-        borderBottomWidth: size * 0.42,
-        // rtl-safe: the 0x0-with-transparent-borders triangle hack. This
-        // is a play button, and a play button points the same way in every
-        // language — transport controls are not mirrored for RTL on either
-        // platform. Mirroring it would give Arabic readers a rewind glyph.
-        borderLeftWidth: size * 0.68, // rtl-safe: triangle hack, see above
-        borderTopColor: 'transparent',
-        borderBottomColor: 'transparent',
-        borderLeftColor: color, // rtl-safe: triangle hack, see above
-      }}
-    />
-  );
-  // A triangle's mass sits behind its point, so a geometrically centred
-  // one reads as too far left. The nudge is the standard correction every
-  // play button carries.
-  if (kind === 'play') {
-    return <View style={{ marginStart: size * 0.12 }}>{triangle}</View>;
-  }
-  // Skip: a triangle with a bar, mirrored for previous.
-  return (
-    <View
-      style={[
-        styles.iconRow,
-        kind === 'prev' ? styles.mirrored : null,
-        { width: size, height: size, alignItems: 'center' },
-      ]}>
-      <View
-        style={{
-          width: 0,
-          height: 0,
-          borderTopWidth: size * 0.32,
-          borderBottomWidth: size * 0.32,
-          // rtl-safe: same triangle hack, same reason. `prev` is this
-          // glyph under `styles.mirrored`, so the pair is defined once and
-          // flipped deliberately rather than by the layout direction.
-          borderLeftWidth: size * 0.5, // rtl-safe: triangle hack, see above
-          borderTopColor: 'transparent',
-          borderBottomColor: 'transparent',
-          borderLeftColor: color, // rtl-safe: triangle hack, see above
-        }}
-      />
-      <View
-        style={{
-          width: 3,
-          height: size * 0.64,
-          backgroundColor: color,
-          marginStart: 2,
-        }}
-      />
-    </View>
-  );
-}
-
-/**
- * One of the player's options: a value chip that cycles on a tap (speed,
- * sleep) or an icon toggle (shuffle, keep awake, show the page). Painted
- * only when on — the redesign's chip rule: ink for the chosen, nothing
- * for the rest.
- */
-function OptionChip({
-  label,
-  icon,
-  a11y,
-  on = false,
-  onPress,
-  palette,
-}: {
-  label?: string;
-  icon?: ReactNode;
-  a11y: string;
-  on?: boolean;
-  onPress: () => void;
-  palette: ReturnType<typeof useAppPalette>['palette'];
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label ? `${a11y}: ${label}` : a11y}
-      accessibilityState={{ selected: on }}
-      onPress={onPress}
-      hitSlop={6}
-      style={({ pressed }) => [
-        styles.optionChip,
-        { backgroundColor: on ? palette.accentBg : palette.controlBg },
-        pressed && styles.pressed,
-      ]}>
-      {icon}
-      {label ? (
-        <Text
-          style={[styles.optionChipText, { color: on ? palette.accentSolid : palette.text }]}
-          numberOfLines={1}>
-          {label}
-        </Text>
-      ) : null}
-    </Pressable>
-  );
-}
-
 function TilawahScreenPage() {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — findReciter() (decoded); ayahCountForRiwayah() (pageCache); resolveRiwayah() (pageCache); isListening() (listening); and 1 more
-  // (tools/compiler-impure.js; babel.reactCompiler.js has why that matters).
+  // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
   'use no memo';
-  // The time as of this render, as a value the React Compiler sees change
-  // (hooks/useRenderClock.ts): the clock read here directly is kept stale.
-  const clock = useRenderClock();
   const { t } = useTranslation();
   const { palette } = useAppPalette();
   /**
@@ -551,125 +164,15 @@ function TilawahScreenPage() {
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   useAndroidSubScreenBack();
   const insets = useSafeAreaInsets();
-  const status = usePlaybackStatus();
-  /**
-   * The position poller, and everything else here that only matters
-   * while a human is looking: throttled to nothing when they are not.
-   *
-   * "Not looking" is two things, and `useIsActive` is both. This page
-   * stays mounted under the reader it opens, so it was polling at 400ms
-   * and re-rendering its whole header tree on every tick behind a screen
-   * with its own poller for the same number. And it stays focused with
-   * the screen OFF — which is how this page is used: the blurb at the
-   * top promises the recitation keeps going in a pocket, and it did,
-   * while the page kept scrolling a preview and lighting words in the
-   * dark for as long as the surah ran.
-   */
   const active = useIsActive();
-  const progress = useProgressWhileActive(400);
-  const quranPrefs = useQuranPrefs();
-  const reciterId = quranPrefs.reciterId;
-  const reciter = findReciter(reciterId);
 
+  const {
+    clock, status, progress, quranPrefs, reciter, listened, idle, riwayah,
+    shownSurah, shownAyah, ayahRatio, surahRatio, seekSurah, seekAyah,
+    togglePlay, playSuggestion, shuffleOn, toggleShuffle, cycleRate, cycleSleep,
+    sleepMinutes, sleepEndsAt, sleepLabel,
+  } = useTilawahPlayer();
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [sleepMinutes, setSleepMinutes] = useState(0);
-  const [sleepEndsAt, setSleepEndsAt] = useState<number | null>(null);
-
-  // ── The sleep timer ─────────────────────────────────────────────────
-  //
-  // A wall-clock deadline rather than a countdown in state: the screen can
-  // be closed, and a timer that only exists while a component is mounted
-  // is not a sleep timer. The pause itself is a `setTimeout`, which lives
-  // as long as the JS context does — the same context the playback service
-  // runs in, so it survives the screen and the app being backgrounded.
-  const sleepTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const clearSleep = useCallback(() => {
-    if (sleepTimer.current) clearTimeout(sleepTimer.current);
-    sleepTimer.current = null;
-    setSleepEndsAt(null);
-  }, []);
-
-  const chooseSleep = useCallback(
-    (choice: number) => {
-      setSleepMinutes(choice);
-      clearSleep();
-      if (choice === 0) return;
-      if (choice === SLEEP_END_OF_SURAH) return; // handled on track change
-      const at = Date.now() + choice * 60_000;
-      setSleepEndsAt(at);
-      sleepTimer.current = setTimeout(() => {
-        void pausePlayback();
-        clearSleep();
-        setSleepMinutes(0);
-      }, choice * 60_000);
-    },
-    [clearSleep],
-  );
-
-  // End-of-surah: watch the active ayah and stop when the surah turns over.
-  const surahAtArm = useRef<number | null>(null);
-  useEffect(() => {
-    if (sleepMinutes !== SLEEP_END_OF_SURAH) {
-      surahAtArm.current = null;
-      return;
-    }
-    const current = status.active?.surah ?? null;
-    if (surahAtArm.current == null) {
-      surahAtArm.current = current;
-      return;
-    }
-    if (current != null && current !== surahAtArm.current) {
-      void pausePlayback();
-      setSleepMinutes(0);
-      surahAtArm.current = null;
-    }
-  }, [sleepMinutes, status.active?.surah]);
-
-  useEffect(() => () => clearSleep(), [clearSleep]);
-
-  // ── Playing ─────────────────────────────────────────────────────────
-
-  /**
-   * What the card is ABOUT — which is not the same as what is playing.
-   *
-   * Idle, it is about what pressing play would start, and it says so.
-   * "Nothing playing" told the reader what the silence had already told
-   * them, and left the biggest text on the screen doing no work; where
-   * they left off reading is an answer to a question they might actually
-   * have.
-   *
-   * Where they left off LISTENING, not reading. This used to be the
-   * reading marker (`lastRead`), so a listen stopped half way through
-   * Al-Baqarah came back as whatever the muṣḥaf had been opened at since.
-   * The two places are kept apart now — see `listenProgress`.
-   */
-  const idle = status.active == null;
-  const listened = useListenProgress();
-  const shownSurah =
-    SURAHS.find(
-      s => s.number === (status.active?.surah ?? listened?.surah ?? 1),
-    ) ?? SURAHS[0];
-  const shownAyah = status.active?.ayah ?? listened?.ayah ?? 1;
-  // Counted as the queue counts: the reader's riwayah (issue #83).
-  const shownAyahCount = ayahCountForRiwayah(
-    resolveRiwayah(quranPrefs.riwayah),
-    shownSurah.number,
-  );
-
-  const togglePlay = useCallback(() => {
-    if (status.playing) {
-      void pausePlayback();
-      return;
-    }
-    if (status.active) {
-      void resumePlayback();
-      return;
-    }
-    // Start where the card said it would. Someone who has been listening
-    // gets picked up there; someone who has not gets the opening.
-    void listenFrom(shownSurah.number, listened?.ayah ?? 1);
-  }, [listened?.ayah, shownSurah.number, status.active, status.playing]);
-
   /**
    * Carry on, shuffle, or what the hour recommends — offered when there is
    * nothing playing, and when a listen has sat paused long enough to have
@@ -689,78 +192,6 @@ function TilawahScreenPage() {
     setShuffleSurahs(true);
     void listenFrom(1 + Math.floor(Math.random() * SURAHS.length), 1);
   }, []);
-  const riwayah = resolveRiwayah(quranPrefs.riwayah);
-  const playSuggestion = useCallback(
-    (sg: ListenSuggestion) => {
-      // Suggestions are written in the Ḥafṣ count; the queue speaks the
-      // reader's (riwayahAudio.ts).
-      const from = { surah: sg.surah, ayah: riwayahAyahOf(riwayah, sg.surah, sg.ayah) };
-      if (sg.to) {
-        // A passage: just these ayahs, and stop.
-        const to = {
-          surah: sg.to.surah,
-          ayah: riwayahAyahOf(riwayah, sg.to.surah, sg.to.ayah, true),
-        };
-        void playRange(from, to, { useRepeats: false });
-        return;
-      }
-      void listenFrom(from.surah, from.ayah);
-    },
-    [riwayah],
-  );
-
-  // ── Two progressions, one inside the other ──────────────────────────
-  //
-  // The surah is what a listener is actually in the middle of: an ayah is
-  // six seconds and a surah is an hour, and a bar that fills and empties
-  // every six seconds tells you nothing about either. So the surah leads
-  // and the ayah sits under it, thinner, for the person who wants to
-  // scrub back over the line just recited.
-  //
-  // The surah's own bar is measured in AYAHS, not seconds — nothing knows
-  // how long a surah runs until it has been played — refined by how far
-  // into the current ayah we are, so it advances smoothly rather than in
-  // steps.
-  const ayahRatio =
-    progress.duration > 0 ? progress.position / progress.duration : 0;
-  const surahRatio = idle
-    ? 0
-    : Math.max(
-        0,
-        Math.min(1, (shownAyah - 1 + ayahRatio) / shownAyahCount),
-      );
-
-  const seekSurah = useCallback(
-    (ratio: number) => {
-      // Dragging the surah bar moves to an AYAH, and moving to an ayah
-      // means rebuilding the queue from there — which is exactly what
-      // starting a listen does.
-      const target = Math.max(
-        1,
-        Math.min(shownAyahCount, Math.floor(ratio * shownAyahCount) + 1),
-      );
-      void listenFrom(shownSurah.number, target);
-    },
-    [shownSurah, shownAyahCount],
-  );
-
-  /**
-   * Shuffle is a preference, and the player is where it takes effect.
-   *
-   * The pref is the record; the playback module holds the live flag,
-   * because the queue's own step function is what consults it and that
-   * runs long after this screen is gone. Pushed on mount too — a listen
-   * resumed from the notification after a restart has to shuffle if that
-   * is what the user last chose.
-   */
-  const shuffleOn = quranPrefs.shuffleSurahs;
-  useEffect(() => {
-    setShuffleSurahs(shuffleOn);
-  }, [shuffleOn]);
-  const toggleShuffle = useCallback(() => {
-    setQuranPrefs({ shuffleSurahs: !shuffleOn });
-  }, [shuffleOn]);
-
   /**
    * The coffee toggle: don't let the screen go dark while I listen.
    *
@@ -929,105 +360,24 @@ function TilawahScreenPage() {
     });
   }, [navigation, playingPage, status.active]);
 
-  const seekAyah = useCallback(
-    (ratio: number) => {
-      if (progress.duration > 0) void seekTo(ratio * progress.duration);
-    },
-    [progress.duration],
-  );
-
   const onSurah = useCallback((surah: number) => {
     void listenFrom(surah, 1);
   }, []);
 
-  const setRate = useCallback((rate: number) => {
-    setQuranPrefs({ playbackRate: rate });
-    void setPlaybackRate(rate);
-  }, []);
-  // One chip each for speed and sleep, cycling through the same choices
-  // the two rows of chips offered — see the options row in the header.
-  const cycleRate = useCallback(() => {
-    const i = RATES.findIndex(r => Math.abs(quranPrefs.playbackRate - r) < 0.01);
-    setRate(RATES[(i + 1) % RATES.length]);
-  }, [quranPrefs.playbackRate, setRate]);
-  const cycleSleep = useCallback(() => {
-    const i = SLEEP_CHOICES.indexOf(sleepMinutes as (typeof SLEEP_CHOICES)[number]);
-    chooseSleep(SLEEP_CHOICES[(i + 1) % SLEEP_CHOICES.length]);
-  }, [sleepMinutes, chooseSleep]);
-  const sleepLabel =
-    sleepMinutes === 0
-      ? t('quran.listenSleep', { defaultValue: 'Sleep timer' })
-      : sleepMinutes === SLEEP_END_OF_SURAH
-        ? t('quran.listenSleepSurah', { defaultValue: 'End of surah' })
-        : t('quran.listenSleepMinutes', {
-            defaultValue: '{{count}} min',
-            count: sleepMinutes,
-          });
-
   // ── Rows ────────────────────────────────────────────────────────────
 
   const renderSurah = useCallback(
-    ({ item }: { item: SurahIndex }) => {
-      const isActive = status.active?.surah === item.number;
-      return (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={item.romanized}
-          onPress={() => onSurah(item.number)}
-          style={({ pressed }) => [
-            styles.surahRow,
-            listCap,
-            { backgroundColor: isActive ? palette.accentBg : 'transparent' },
-            pressed && styles.pressed,
-          ]}>
-          {/* An inset hairline instead of a card per surah (redesign-plan
-              P2/P3): a hundred and fourteen cards was a wall. BETWEEN rows
-              only: a line under An-Nas separates it from nothing and read
-              as a lip at the foot of the page. */}
-          {!palette.flatChrome && item.number < SURAHS.length ? (
-            <View
-              pointerEvents="none"
-              style={[styles.surahDivider, { backgroundColor: palette.border }]}
-            />
-          ) : null}
-          <Text
-            style={[
-              styles.surahNumber,
-              { color: isActive ? palette.accentSolid : palette.muted },
-            ]}>
-            {item.number}
-          </Text>
-          <View style={styles.surahNames}>
-            <Text
-              numberOfLines={1}
-              style={[
-                styles.surahRoman,
-                { color: isActive ? palette.accentSolid : palette.text },
-              ]}>
-              {item.romanized}
-            </Text>
-            <Text
-              numberOfLines={1}
-              style={[styles.surahMeta, { color: palette.muted }]}>
-              {t('quran.listenSurahMeta', {
-                defaultValue: '{{count}} ayahs',
-                count: item.ayahCount,
-              })}
-            </Text>
-          </View>
-          <Text
-            style={[
-              styles.surahArabic,
-              { color: palette.text, fontSize: surahNameSize(item.number) },
-            ]}
-            accessible={false}
-            importantForAccessibility="no">
-            {surahHeaderGlyph(item.number)}
-          </Text>
-        </Pressable>
-      );
-    },
-    [listCap, onSurah, palette, status.active?.surah, t],
+    ({ item }: { item: SurahIndex }) => (
+      <SurahListenRow
+        surah={item}
+        name={item.romanized}
+        on={status.active?.surah === item.number}
+        onPress={onSurah}
+        style={listCap}
+        last={item.number === SURAHS.length}
+      />
+    ),
+    [listCap, onSurah, status.active?.surah],
   );
 
   const header = (
@@ -1419,7 +769,6 @@ function TilawahScreenPage() {
         scrollEventThrottle={16}
       />
       {/* Back to the player.
-          
           The page is the transport and then a hundred and fourteen rows
           under it, so someone who has scrolled down to find a surah is a
           long way from the controls they started at. The button appears
@@ -1461,215 +810,6 @@ function TilawahScreenPage() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  toTop: {
-    position: 'absolute',
-    end: 18,
-    bottom: 24,
-    width: 46,
-    height: 46,
-    borderRadius: RADIUS.xl,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    // Enough to read as floating over the list rather than as a row in it.
-    elevation: 4,
-    shadowColor: '#000',
-    shadowOpacity: 0.18,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
-  },
-  root: { flex: 1 },
-  /** The bottom is `listBottom`, set inline — see there. */
-  list: { padding: SPACING.lg },
-  /**
-   * The reading measure on iPad and Mac. 720 is QuranScreen's number, and
-   * matching it is the point: the two pages sit one tap apart.
-   */
-  listWide: { maxWidth: 720, width: '100%', alignSelf: 'center' as const },
-  headerWrap: { gap: SPACING.md, marginBottom: SPACING.sm },
-  card: {
-    borderRadius: RADIUS.xl,
-    borderWidth: StyleSheet.hairlineWidth,
-    padding: SPACING.lg,
-    gap: SPACING.sm,
-  },
-  nowHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  nowLabel: { fontSize: TYPE.label.fontSize, fontWeight: '400', flexShrink: 1 },
-  nowNames: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    justifyContent: 'space-between',
-    gap: SPACING.md,
-  },
-  nowSurah: { fontSize: TYPE.title1.fontSize, fontWeight: '500', flexShrink: 1 },
-  // The name as the muṣḥaf writes it — see surahHeaderGlyph.ts.
-  nowArabic: {
-    flexShrink: 0,
-    ...surahHeaderStyle(),
-  },
-  // A line, not a card: the tertiary style for "a choice you can change".
-  reciterLine: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs, alignSelf: 'flex-start' },
-  reciterName: { fontSize: TYPE.footnote.fontSize, fontWeight: '400' },
-  reciterChevron: { fontSize: TYPE.body.fontSize, fontWeight: '400' },
-
-  // A thin track needs a tall touch target; the bar is 4pt, the finger is not.
-  // Left to right in every language, like the transport under it: the
-  // thumb is placed by `left` and a drag is read from `locationX`, both
-  // physical, while the fill grew from the START — in Arabic the fill ran
-  // from the right and the thumb from the left, and a drag went backwards.
-  scrubTouch: { height: 28, justifyContent: 'center', direction: 'ltr' },
-  scrubTrack: { height: 5, borderRadius: 2.5, overflow: 'hidden' },
-  // The ayah's bar is the second thing you look at, and says so.
-  scrubTouchMinor: { height: 18, justifyContent: 'center', direction: 'ltr' },
-  scrubTrackMinor: { height: 3, borderRadius: 1.5, overflow: 'hidden' },
-  scrubThumb: {
-    position: 'absolute',
-    width: 12,
-    height: 12,
-    borderRadius: RADIUS.sm,
-    marginStart: -6,
-  },
-  scrubCaption: { fontSize: TYPE.label.fontSize, fontWeight: '400', flexShrink: 1 },
-  scrubTimes: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: SPACING.md,
-    marginTop: -SPACING.xs,
-  },
-  scrubTime: { fontSize: TYPE.caption.fontSize, fontVariant: ['tabular-nums'] },
-
-  nowHeadActions: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm },
-  dismissBtn: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  dismissGlyph: { fontSize: TYPE.footnote.fontSize, fontWeight: '500' },
-  transport: {
-    // Not mirrored in Arabic or Urdu. Media transport keeps its
-    // left-to-right order on both platforms (Material and the HIG agree):
-    // previous on the left, next on the right, the arrows pointing the way
-    // the recitation runs. Mirrored, the row put "next" on the left and the
-    // skip glyphs' bar on the wrong side of their triangles.
-    direction: 'ltr',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: SPACING.lg,
-    marginTop: SPACING.sm,
-    marginBottom: SPACING.xs,
-  },
-  transportBtn: { padding: SPACING.sm, minWidth: 40, alignItems: 'center' },
-  // The ayah step: a glyph at the transport's ends, quiet by size.
-  ayahStepGlyph: { fontSize: TYPE.title1.fontSize, fontWeight: '400', lineHeight: 32 },
-  optionsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: SPACING.sm,
-    marginTop: SPACING.xs,
-  },
-  optionChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: SPACING.xs,
-    minHeight: 34,
-    minWidth: 44,
-    paddingHorizontal: SPACING.md,
-    borderRadius: RADIUS.full,
-  },
-  optionChipText: { fontSize: TYPE.footnote.fontSize, fontWeight: '400' },
-  playBtn: {
-    width: 64,
-    height: 64,
-    borderRadius: RADIUS.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  iconRow: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs },
-  // Same row, justified. See the pause branch of TransportIcon.
-  iconCentre: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: SPACING.xs,
-  },
-  pageCard: { paddingHorizontal: SPACING.md, paddingVertical: SPACING.md, gap: SPACING.sm },
-  pageHead: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  pageOpen: { fontSize: TYPE.footnote.fontSize, fontWeight: '500' },
-  mirrored: { transform: [{ scaleX: -1 }] },
-  bar: { width: 5, borderRadius: 1.5 },
-
-
-  cardTitle: { fontSize: TYPE.body.fontSize, fontWeight: '500' },
-  cardBody: { fontSize: TYPE.footnote.fontSize, lineHeight: 19 },
-  hint: { fontSize: TYPE.label.fontSize, marginTop: SPACING.sm },
-  progressTrack: {
-    height: 6,
-    borderRadius: RADIUS.xs,
-    overflow: 'hidden',
-    marginTop: SPACING.md,
-  },
-  progressFill: { height: 6 },
-  actionRow: { flexDirection: 'row', gap: SPACING.sm, marginTop: SPACING.md },
-  action: {
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.sm,
-    borderRadius: RADIUS.md,
-    borderWidth: StyleSheet.hairlineWidth,
-    marginTop: SPACING.md,
-  },
-  actionText: { fontSize: TYPE.callout.fontSize, fontWeight: '400' },
-
-  listLabel: {
-    fontSize: TYPE.caption.fontSize,
-    fontWeight: '500',
-    letterSpacing: 0.6,
-    marginTop: SPACING.sm,
-  },
-  surahRow: {
-    // Never mirrored — see SURAH_ROW_DIRECTION.
-    ...SURAH_ROW_DIRECTION,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: SPACING.md,
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.md,
-    borderRadius: RADIUS.md,
-    position: 'relative',
-  },
-  surahDivider: {
-    position: 'absolute',
-    bottom: 0,
-    start: SPACING.lg + 28 + SPACING.md,
-    end: 0,
-    height: StyleSheet.hairlineWidth,
-  },
-  surahNumber: {
-    fontSize: TYPE.footnote.fontSize,
-    fontWeight: '500',
-    minWidth: 28,
-    fontVariant: ['tabular-nums'],
-  },
-  surahNames: { flex: 1 },
-  surahRoman: { fontSize: TYPE.callout.fontSize, fontWeight: '400' },
-  surahMeta: { fontSize: TYPE.label.fontSize, marginTop: 1 },
-  surahArabic: {
-    flexShrink: 0,
-    ...surahHeaderStyle(),
-  },
-  pressed: { opacity: 0.6 },
-});
 
 /** Inside `ArabicUiScope`: Arabic and mirrored when Settings › Appearance asks for the Qur'an pages in Arabic. */
 export const TilawahScreen = withArabicUi(TilawahScreenPage, 'TilawahScreen', 'quran');

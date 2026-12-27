@@ -8,6 +8,7 @@
  * start an ayah later. The place now keeps its riwayah, and an old one is
  * converted once, when it is read.
  */
+jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );

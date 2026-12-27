@@ -13,22 +13,13 @@
  */
 import { readFileSync } from 'fs';
 import path from 'path';
+import { sourceOf } from '../jest/sourceOf';
 
 const screen = readFileSync(
   path.join(__dirname, '..', 'src', 'screens', 'quran', 'MushafSurahScreen.tsx'),
   'utf8',
 );
-const translation = readFileSync(
-  path.join(
-    __dirname,
-    '..',
-    'src',
-    'screens',
-    'quran',
-    'TranslationSurahScreen.tsx',
-  ),
-  'utf8',
-);
+const translation = sourceOf('src/screens/quran/TranslationSurahScreen.tsx');
 const spread = readFileSync(
   path.join(__dirname, '..', 'src', 'quran', 'MushafSpreadReader.tsx'),
   'utf8',
@@ -93,10 +84,7 @@ describe('and the swipe it makes room for still lands on a page', () => {
   it('and so does the phone reader — one pager, two layouts', () => {
     // It carried a hand-rolled copy of the mechanics: a settled ref, two
     // effects, a momentum handler, and none of the guard or the tests.
-    const phone = readFileSync(
-      path.join(__dirname, '..', 'src', 'quran', 'MushafPhoneReader.tsx'),
-      'utf8',
-    );
+    const phone = sourceOf('src/quran/MushafPhoneReader.tsx');
     expect(phone).toMatch(/useMushafPager\(\{/);
     expect(phone).toMatch(/onScroll=\{pagerHandlers\.onScroll\}/);
     expect(phone).not.toMatch(/scrollToIndex\(/);

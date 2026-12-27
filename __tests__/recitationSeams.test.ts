@@ -7,7 +7,7 @@
  * (recitationEdges.ts), and the player keeps the join (natively on
  * Android, seams.ts elsewhere).
  */
-import TrackPlayer, { State, type Track } from 'react-native-track-player';
+import TrackPlayer, { State, type Track } from '../src/quran/audio/engine';
 import {
   LEAD_KEEP,
   TAIL_KEEP,

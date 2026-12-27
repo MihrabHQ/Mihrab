@@ -29,7 +29,7 @@
  */
 import * as React from 'react';
 import { act } from 'react';
-import { create, type ReactTestRenderer } from 'react-test-renderer';
+import { create, type ReactTestRenderer } from '../jest/tree';
 
 const mockFocused = { value: true };
 
@@ -61,10 +61,10 @@ jest.mock('../src/hooks/useAppPalette', () => ({
 
 const mockSettings: { todayTurn?: string } = {};
 jest.mock('../src/context/PrayerSettingsContext', () => ({
-  usePrayerSettings: () => ({
+  ...require('../jest/settingsStandIn').settingsHooks(() => ({
     settings: { prayerAlertModes: {}, notificationSound: 'default', ...mockSettings },
     updateSettings: jest.fn(),
-  }),
+  })),
 }));
 
 /** Whether ʿIshāʾ is in the log — the rest of the quick log is the real one. */

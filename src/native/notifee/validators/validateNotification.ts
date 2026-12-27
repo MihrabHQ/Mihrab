@@ -120,8 +120,7 @@ export default function validateNotification(notification: Notification): Notifi
 
     const entries = Object.entries(notification.data);
 
-    for (let i = 0; i < entries.length; i++) {
-      const [key, value] = entries[i];
+    for (const [key, value] of entries) {
       if (!isString(value) && !isNumber(value) && !isObject(value)) {
         throw new Error(
           `'notification.data' value for key "${key}" is invalid, expected a string value.`,

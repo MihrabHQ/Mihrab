@@ -25,6 +25,7 @@ import {
   type Segment,
 } from './parse';
 import { totalWords, type AyahWordCounts } from './wordCounts';
+import { sure } from '../../utils/sure';
 
 /** The Ḥafṣ muṣḥaf's words, and the corpus's lines. */
 export const WORD_STUDY_WORDS = 77429;
@@ -152,13 +153,13 @@ export async function buildWordStudyIndex(
     const ayahs: AyahIndex[] = [];
     const surahGraphs: Graph[] = [];
     const localGraph = new Map<number, number>();
-    counts[s - 1].forEach((n, ai) => {
+    (counts[s - 1] ?? []).forEach((n, ai) => {
       const a = ai + 1;
       const w: WordRecord[] = [];
       for (let p = 1; p <= n; p++, line++) {
         const where = `${s}:${a}:${p} (line ${line + 1})`;
-        const segs = parseWordLine(morph[line], glosses, `morphology.txt ${where}`);
-        const rec: WordRecord = { m: parseMeaning(meanings[line], `word-by-word.txt ${where}`), s: segs };
+        const segs = parseWordLine(morph[line] ?? '', glosses, `morphology.txt ${where}`);
+        const rec: WordRecord = { m: parseMeaning(meanings[line] ?? '', `word-by-word.txt ${where}`), s: segs };
         const loc = `${s}:${a}:${p}`;
         const tree = nodesOf.get(loc);
         if (tree !== undefined) {
@@ -196,7 +197,7 @@ export async function buildWordStudyIndex(
         if (local === undefined) {
           local = surahGraphs.length;
           localGraph.set(gi, local);
-          surahGraphs.push(graphs[gi]);
+          surahGraphs.push(sure(graphs[gi], `sentence ${gi}`));
         }
         g.push(local);
       }

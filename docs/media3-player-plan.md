@@ -1,10 +1,24 @@
 # A player of our own on Media3 (Android)
 
-Status (2026-12-11): stages 1 to 5 are built and the new player is ON IN
-EVERY ANDROID BUILD, release included (`res/values/player.xml`). The old
-library's Android half is still in the tree, switched off, as the way back.
+Status (2026-12-25): done. The player of our own is the only one on Android, and the library's Android half is out.
+
+Stages 1 to 5 were built by 2026-12-11 and on in every Android build from then;
+the old library's Android half, the way back, left the tree on 2026-12-25.
 Section 7 says what was checked and what was not. Decided: Google's Media3 (Apache-2.0), not another React
 Native library.
+
+**iPhone, iPad and the Mac** (25 December 2026): the same player, on
+AVQueuePlayer — `ios/PrayerApp/MihrabPlayer.swift`, 23 calls and the same
+events, behind the same `mihrabPlayer.ts`. It is in the build and switched off;
+react-native-track-player still plays (`src/quran/audio/enginePlayer.ios.ts`
+has the switch). An ayah's start and end are set on the item, so the timers of
+`seams.ts` rest when it is on. `sh contract-tests/swift-player/run.sh` plays it
+for real on a Mac: the joins, clips of a surah's file, the drill, a skip while
+paused, a queue changed ahead, a missing file, a call, the lock screen's
+fields. Heard on the simulator: al-Fatihah and on, with the app in the
+background, streamed. Not yet: a phone in a pocket for an hour, Bluetooth, a
+real call, CarPlay, the Mac. When it has been, the switch goes, and with it the
+library, SwiftAudioEx, its patch and `seams.ts`'s timers.
 
 ## 1. Why
 
@@ -227,7 +241,7 @@ headphones pulled out, a widget tapped on a home screen with the app
 closed, a drill with rests, a long listen with the screen off, and
 Android Auto itself.
 
-Left: a release after one
-that has gone well, delete `MihrabMediaBrowserService`, the Android half of
-the patch and the library's Android module, and move `CarPlayback` to a
-file of its own. Until then the way back is the two booleans.
+Done on 25 December 2026, a release after the switch: the old library's
+Android half, its patch, `MihrabMediaBrowserService` and the two booleans are
+gone, and the player's words (`playerTypes.ts`) are our own. iPhone and the
+Mac still play through the library.

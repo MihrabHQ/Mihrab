@@ -2,11 +2,9 @@
  * The hero's lines under the status bar: "Isha in" was drawn through the
  * clock when Today scrolled (a small phone in Ramadan, 2026-12-02).
  */
-import fs from 'fs';
-import path from 'path';
 import { BAR_FADE_LENGTH, barFadeRange } from '../src/screens/home/UnderBarFade';
+import { sourceOf } from '../jest/sourceOf';
 
-const read = (p: string) => fs.readFileSync(path.join(__dirname, '..', p), 'utf-8');
 
 describe('barFadeRange', () => {
   it('is gone when the line reaches the bar, and whole a fade-length before', () => {
@@ -28,13 +26,13 @@ describe('barFadeRange', () => {
 
 describe('the wiring', () => {
   it('wraps the top row, the eyebrow, the countdown and the rail', () => {
-    const hero = read('src/screens/home/HeroToday.tsx');
+    const hero = sourceOf('src/screens/home/HeroToday.tsx');
     expect(hero.match(/<UnderBarFade>/g)).toHaveLength(4);
     expect(hero.match(/<\/UnderBarFade>/g)).toHaveLength(4);
   });
 
   it('is on only where the hero runs under the status bar', () => {
-    const home = read('src/screens/HomeScreen.tsx');
+    const home = sourceOf('src/screens/HomeScreen.tsx');
     expect(home).toMatch(/!isDashboard && !desktopLayout && !bannerInFlow && insets\.top > 0\s+\? \{ scrollY, insetTop: insets\.top \}\s+: null/);
     expect(home).toContain('<BarFadeContext.Provider value={barFade}>');
   });

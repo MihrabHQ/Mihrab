@@ -15,7 +15,6 @@
  * each verse is chosen in Settings → Quran and on any āyah.
  */
 import { ReadRecommendations } from './quran/ReadRecommendations';
-import { NO_TEXT_SELECTION } from '../quran/noTextSelection';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigation, useScrollToTop } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -23,13 +22,9 @@ import {
   Animated,
   FlatList,
   Modal,
-  type ColorValue,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
   type ScrollViewInstance,
   Pressable,
   Share,
-  StyleSheet,
   Switch,
   Text,
   TextInput,
@@ -37,14 +32,11 @@ import {
 } from 'react-native';
 import { afterInteractions } from '../utils/afterInteractions';
 import { useTranslation } from 'react-i18next';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Svg, { Path } from 'react-native-svg';
-import { useLayoutRtl } from '../i18n/useLayoutRtl';
+import { GestureDetector } from 'react-native-gesture-handler';
 import { useReduceMotion } from '../hooks/useReduceMotion';
 import { useKeyboardInset } from '../hooks/useKeyboardInset';
 import { useKeyboardAwareScroll } from '../hooks/useKeyboardAwareScroll';
 import { useAppPalette } from '../hooks/useAppPalette';
-import type { AppPalette } from '../theme/appPalette';
 import { SegmentedControl } from '../components/ui';
 import { useBreakpoint } from '../responsive/breakpoints';
 import { useAndroidSubScreenBack } from '../navigation/useAndroidSubScreenBack';
@@ -53,12 +45,12 @@ import { findPageForAyah, pagesForRiwayah, totalPagesForRiwayah } from '../quran
 import { hydrateRiwayahData, useRiwayahAvailability } from '../quran/riwayahData';
 import { warmMushafLayout } from '../quran/mushafLayout';
 import { RIWAYAT, resolveRiwayah } from '../quran/riwayat';
-import { DAILY_CARDS, PICTURE_SHARING } from '../config/features';
+import { DAILY_CARDS } from '../config/features';
 import { dailyAyahCardSubject } from '../daily/entry';
 import { ChoiceSheet } from '../components/ui/ChoiceSheet';
 import { ShareAyahRangeSheet } from '../quran/mushaf/ShareAyahRangeSheet';
 import { ayahShareText, ayahWithTafsirShareText } from '../share/shareText';
-import { findSurah, loadSurah, SURAHS, type SurahIndex } from '../quran/quran';
+import { findSurah, type SurahIndex } from '../quran/quran';
 import { getAyahTranslation } from '../quran/translations';
 import { useActiveEdition } from '../quran/useActiveEdition';
 import {
@@ -67,7 +59,6 @@ import {
   useQuranState,
   BOOKMARK_COLORS,
 } from '../quran/quranState';
-import { activeKhatmah } from '../quran/khatmahProgress';
 import {
   removeBookmark,
   setBookmarkFollows,
@@ -76,23 +67,13 @@ import {
   toggleStar,
 } from '../quran/readerMarks';
 import { loadTafsir, resolveTafsirEdition } from '../quran/tafsir';
-import { useIslamicDay } from '../hijri/useIslamicDay';
-import { selectQuranCardState } from '../quran/quranCardState';
 import { ResumeDoors } from '../quran/ResumeDoors';
-import { searchQuran, type QuranSearchResult } from '../quran/search';
+import { type QuranSearchResult } from '../quran/search';
 import { isolate, spacedRoot } from '../quran/wordStudy/labels';
-import { rootForQuery } from '../quran/wordStudy/rootPage';
-import { wordStudyRoots } from '../quran/wordStudy/wordStudyStore';
-import { useVerseOfTheDay } from '../quran/useVerseOfTheDay';
 import { SyncHint } from './sync/SyncHint';
 import { cardEdgeStyle } from '../theme/chrome';
-import { TYPE, arabicTextStyle } from '../theme/typography';
-import {
-  surahHeaderGlyph,
-  surahHeaderStyle,
-  SURAH_ROW_DIRECTION,
-  surahNameSize,
-} from '../quran/surahHeaderGlyph';
+import { TYPE } from '../theme/typography';
+import { surahHeaderGlyph, surahNameSize } from '../quran/surahHeaderGlyph';
 import { useMinimalUi, useTabBarInset } from '../navigation/tabBarInset';
 import { useTabPageTop } from '../navigation/useTabPageTop';
 import { SyncHeaderButton } from './sync/SyncHeaderButton';
@@ -101,7 +82,7 @@ import { KhatmahEntry } from './quran/KhatmahEntry';
 import { HifzEntry, reviewPortions } from './quran/HifzEntry';
 import { dayOf as hifzDayOf, overdueBy } from '../quran/hifz';
 import { useTabBarScroll } from '../navigation/tabBarVisibility';
-import { RADIUS, SPACING } from '../theme/tokens';
+import { SPACING } from '../theme/tokens';
 import { tajweedColoursShown } from '../quran/tajweed/tajweedSupport';
 import { useSheetSides } from '../responsive/sheetSides';
 import { IS_WEB_APP } from '../config/webApp';
@@ -110,73 +91,31 @@ import { useConst } from '../hooks/useConst';
 import { useKeepLatest } from '../hooks/useLatest';
 import { useRenderClock } from '../hooks/useRenderClock';
 import { withArabicUi } from '../i18n/ArabicUiScope';
+import { ownSideAlign } from '../i18n/foreignText';
+import {
+  type JuzRow,
+  GAP_SHADE,
+  CardCorners,
+  RowLine,
+  LIST_PADDING,
+  LIST_GAP,
+  HEADER_GAP,
+  styles,
+} from './quran/quranScreenParts';
+import { useQuranTabTop, type Tab, TABS } from './quran/useQuranTabTop';
+import { useQuranTabRows } from './quran/useQuranTabRows';
+import { useQuranTabTexts } from './quran/useQuranTabTexts';
 
-type Tab = 'surah' | 'juz' | 'bookmarks';
-const TABS: Tab[] = ['surah', 'juz', 'bookmarks'];
 /** A page that is not the one in front is a card, set back this far. */
 const CARD_SCALE = 0.92;
 const CARD_DIM = 0.55;
-/** How far, in dp, a touch on the shared top travels before it is a drag (#158). */
-const TOP_DRAG_SLOP = 16;
 /** The lists report their offset on the native driver — the shared top follows it there. */
 const AnimatedFlatList = Animated.FlatList;
-
-/**
- * The surahs with a standing appointment — issue #23.
- *
- * Al-Kahf on Friday and Al-Mulk before sleep, both named in well-known
- * ḥadīth, are the two people open on a schedule rather than look up.
- * Deliberately just the two: a shortcut row grows into a second list the
- * moment it tries to be a favourites feature, and this one is meant to
- * cost nothing to skip.
- */
-
-type JuzRow = { juz: number; page: number; startSurah: SurahIndex | undefined };
-
-/** The gap between cards on a light page: the page's colour, a shade deeper. */
-const GAP_SHADE = 'rgba(0,0,0,0.07)';
-
-/**
- * The four rounded corners of a moving card, as masks: each is the square
- * outside a quarter circle, painted the colour of the gap behind the card
- * (the page colour with the light shade over it, or the dark gap), so the
- * square page reads as a rounded card.
- */
-function CardCorners({ bg, gap }: { bg: ColorValue; gap: ColorValue }) {
-  const r = RADIUS.xl;
-  const d = `M0 0 H${r} A${r} ${r} 0 0 0 0 ${r} Z`;
-  const shade = gap === GAP_SHADE;
-  const corner = (
-    <Svg width={r} height={r}>
-      <Path d={d} fill={shade ? bg : gap} />
-      {shade ? <Path d={d} fill={GAP_SHADE} /> : null}
-    </Svg>
-  );
-  return (
-    <>
-      <View style={[styles.corner, { top: 0, left: 0 }]}>{corner}</View>
-      <View style={[styles.corner, { top: 0, right: 0, transform: [{ rotate: '90deg' }] }]}>{corner}</View>
-      <View style={[styles.corner, { bottom: 0, right: 0, transform: [{ rotate: '180deg' }] }]}>{corner}</View>
-      <View style={[styles.corner, { bottom: 0, left: 0, transform: [{ rotate: '270deg' }] }]}>{corner}</View>
-    </>
-  );
-}
-
-/** The inset hairline under a surah or juz row. Nothing under flat chrome. */
-function RowLine({ palette }: { palette: AppPalette }) {
-  if (palette.flatChrome) return null;
-  return (
-    <View
-      pointerEvents="none"
-      style={[styles.rowLine, { backgroundColor: palette.border }]}
-    />
-  );
-}
 
 function QuranScreenPage() {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — resolveRiwayah() (pageCache); totalPagesForRiwayah() (pageCache)
-  // (tools/compiler-impure.js; babel.reactCompiler.js has why that matters).
+  // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
   'use no memo';
   // The time as of this render, as a value the React Compiler sees change
   // (hooks/useRenderClock.ts): the clock read here directly is kept stale.
@@ -265,89 +204,7 @@ function QuranScreenPage() {
   const tabBarScroll = useTabBarScroll();
   const [pageJumpVisible, setPageJumpVisible] = useState(false);
   const [pageJumpText, setPageJumpText] = useState('');
-  const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  // Debounced full-text search (QR-22).
-  useEffect(() => {
-    if (searchTimer.current) clearTimeout(searchTimer.current);
-    const q = query.trim();
-    if (q.length < 2) {
-      setResults(null);
-      return;
-    }
-    searchTimer.current = setTimeout(() => {
-      void searchQuran(q, edition, 50).then(setResults);
-    }, 300);
-    return () => {
-      if (searchTimer.current) clearTimeout(searchTimer.current);
-    };
-  }, [query, edition]);
-
-  // A root typed as three or four Arabic letters (word study, #147): a row
-  // above the text results that opens its page. Only with the set on the
-  // device and the muṣḥaf in Ḥafṣ, whose words the set describes; Latin,
-  // or anything else, changes nothing.
-  const [rootHit, setRootHit] = useState<{ root: string; n: number } | null>(null);
-  useEffect(() => {
-    let live = true;
-    const q = query.trim();
-    if (IS_WEB_APP || listRiwayah !== 'hafs' || !/[\u0621-\u064A]/.test(q)) {
-      setRootHit(null);
-      return;
-    }
-    void wordStudyRoots().then(
-      index => {
-        if (!live) return;
-        const root = index ? rootForQuery(q, index) : null;
-        setRootHit(root && index ? { root, n: index[root].n } : null);
-      },
-      () => {
-        if (live) setRootHit(null);
-      },
-    );
-    return () => {
-      live = false;
-    };
-  }, [query, listRiwayah]);
-
-  // Verse of the day (QR-23). The hook re-reads the date at midnight and on
-  // resume, so the card and the daily notification — which now schedules the
-  // same date-seeded verse — never show different ayahs.
-  const votdRef = useVerseOfTheDay();
-  // A setting now (Settings → Quran), off unless asked for: the card is
-  // one more thing above the surah list, and most readers never opened
-  // it. Off, nothing below is fetched either.
-  const votdOn = quran.prefs.verseOfDay;
-  const [votdArabic, setVotdArabic] = useState('');
-  useEffect(() => {
-    if (!votdOn) return;
-    let cancelled = false;
-    void loadSurah(votdRef.surah).then(loaded => {
-      if (cancelled || !loaded) return;
-      setVotdArabic(loaded.arabic[votdRef.ayah - 1] ?? '');
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [votdRef, votdOn]);
-  // Fetched, not read: the editions live on disk now rather than in the
-  // JS bundle. Empty for the first frame, which the card already handles
-  // — it falls back to the reference alone.
-  const [votdTranslation, setVotdTranslation] = useState('');
-  useEffect(() => {
-    if (!votdOn) return;
-    let cancelled = false;
-    getAyahTranslation(edition, votdRef.surah, votdRef.ayah)
-      .then(text => {
-        if (!cancelled) setVotdTranslation(text);
-      })
-      .catch(() => {
-        if (!cancelled) setVotdTranslation('');
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [edition, votdRef, votdOn]);
+  const { rootHit, votdRef, votdOn, votdArabic, votdTranslation } = useQuranTabTexts({ query, setResults, edition, listRiwayah, quran });
   const votdSurah = findSurah(votdRef.surah);
   // Second row of the card follows the app-wide companion mode (v2.7.40) —
   // the toggle here IS the global switch, and the edition caption below
@@ -447,105 +304,8 @@ function QuranScreenPage() {
     openSurah(surah, undefined, page);
   };
 
-  // ── Surah tab data (name filter applies instantly) ──────────────────
-  const filteredSurahs = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return SURAHS;
-    return SURAHS.filter(
-      s =>
-        s.romanized.toLowerCase().includes(q) ||
-        s.english.toLowerCase().includes(q) ||
-        s.arabic.includes(query.trim()) ||
-        String(s.number) === q,
-    );
-  }, [query]);
-
-  // ── Juz tab data ────────────────────────────────────────────────────
-  const juzRows: JuzRow[] = useMemo(() => {
-    const rows: JuzRow[] = [];
-    for (let j = 1; j <= 30; j++) {
-      const firstPage = pagesForRiwayah(listRiwayah).find(p => p.juz === j);
-      if (!firstPage) continue;
-      rows.push({
-        juz: j,
-        page: firstPage.page,
-        startSurah: findSurah(firstPage.start.surah),
-      });
-    }
-    return rows;
-  }, [listRiwayah]);
-
-  /**
-   * The Juz tab answers the search field too.
-   *
-   * It ignored it: "Kahf" typed on the Juz tab left all thirty parts
-   * standing under "0 ayah matches", which reads as "no part holds
-   * al-Kahf". A part is kept when its number is the query, or when any
-   * of its pages carries a surah the name filter kept.
-   */
-  const shownJuz: JuzRow[] = useMemo(() => {
-    const q = query.trim();
-    if (!q) return juzRows;
-    const wanted = new Set(filteredSurahs.map(s => s.number));
-    return juzRows.filter(row => {
-      if (String(row.juz) === q) return true;
-      return pagesForRiwayah(listRiwayah).some(p => {
-        if (p.juz !== row.juz) return false;
-        const last = p.end == null ? 114 : p.end.ayah === 1 ? p.end.surah - 1 : p.end.surah;
-        for (let s = p.start.surah; s <= last; s++) if (wanted.has(s)) return true;
-        return false;
-      });
-    });
-  }, [query, filteredSurahs, juzRows, listRiwayah]);
-
-  // ── Header (cards + tabs + search) ──────────────────────────────────
-  // The two doors, from the selector Home's card uses (#41). Subscribed
-  // to the boundary because the day's portion turns at maghrib and no
-  // state this screen holds turns with it.
-  useIslamicDay();
-  const doors = selectQuranCardState(quran, clock);
-  const plan = activeKhatmah(quran);
-  // Bar widths. Clamped because a plan synced from another device can
-  // claim more read than the book holds, and a negative width crashes.
-
-  /**
-   * An honest scroll indicator — v2.14.5.
-   *
-   * Without `getItemLayout` a virtualised list can only report the height
-   * of what it has actually measured, and it says so: the tail spacer is
-   * capped at the highest measured frame. So the content starts out
-   * looking about a dozen rows long, the indicator is drawn huge, and it
-   * shrinks all the way down the surah list as the real height arrives —
-   * which means its POSITION was lying too, from the top, where it
-   * matters most.
-   *
-   * Both numbers are measured rather than assumed, because both move
-   * with the user's font-size setting: the header once (it holds the
-   * search box, the tabs and the continue-reading card), and the first
-   * row once. Until both have arrived `getItemLayout` is undefined and
-   * the list behaves exactly as it did before.
-   *
-   * The rows are separated by the content container's `gap`, and it sits
-   * inside its `padding`, so both belong in the offset — hence the two
-   * named constants shared with the stylesheet rather than two numbers
-   * typed twice.
-   */
-  /**
-   * THE PAGER — Surah, Juz and Bookmarks side by side.
-   *
-   * A swipe drags the next page in under the finger, and the pages read
-   * as CARDS while they move: the one leaving sinks back and dims, the one
-   * arriving rises to full size, with a darker gap between them. Release
-   * past half way (or flick) and it settles on the next; otherwise it
-   * springs back. The segmented control drives the same pager, so a tap
-   * slides the cards too, rather than swapping the list out from under.
-   *
-   * The pager itself is pinned left-to-right and, in a mirrored layout,
-   * takes its pages in reverse — Surah stays at the start of the row and
-   * a swipe towards the end of the row is still "next". Each page then
-   * lays itself out in the app's own direction.
-   */
-  const layoutRtl = useLayoutRtl();
+  const { filteredSurahs, shownJuz, doors, plan, layoutRtl } = useQuranTabRows({ query, listRiwayah, quran, clock });
+  const arabicAlign = ownSideAlign(true, layoutRtl);
   const reduceMotion = useReduceMotion();
   const order = useMemo<Tab[]>(() => (layoutRtl ? [...TABS].reverse() : TABS), [layoutRtl]);
   const [pageW, setPageW] = useState(0);
@@ -577,79 +337,7 @@ function QuranScreenPage() {
    */
   const [topH, setTopH] = useState(0);
   const [pagerH, setPagerH] = useState(0);
-  const scrollYs = useRef<Record<Tab, Animated.Value>>({
-    surah: new Animated.Value(0),
-    juz: new Animated.Value(0),
-    bookmarks: new Animated.Value(0),
-  }).current;
-  const lastY = useRef<Record<Tab, number>>({ surah: 0, juz: 0, bookmarks: 0 });
-  const topHRef = useRef(topH);
-  useKeepLatest(topHRef, topH);
-  const alignPages = useCallback(() => {
-    const from = tabRef.current;
-    const y = lastY.current[from];
-    const h = topHRef.current;
-    for (const p of TABS) {
-      if (p === from) continue;
-      const target = y < h ? y : Math.max(lastY.current[p], h);
-      if (Math.abs(target - lastY.current[p]) < 0.5) continue;
-      pageRefs.current[p]?.scrollToOffset({ offset: target, animated: false });
-      lastY.current[p] = target;
-      scrollYs[p].setValue(target);
-    }
-  }, [scrollYs]);
-  const onListScroll = useMemo(() => {
-    const make = (p: Tab) =>
-      Animated.event([{ nativeEvent: { contentOffset: { y: scrollYs[p] } } }], {
-        useNativeDriver: true,
-        listener: (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-          lastY.current[p] = e.nativeEvent.contentOffset.y;
-          tabBarScroll.onScroll?.(e);
-        },
-      });
-    return { surah: make('surah'), juz: make('juz'), bookmarks: make('bookmarks') };
-  }, [scrollYs, tabBarScroll]);
-  const topShift = useMemo(() => {
-    const h = Math.max(1, topH);
-    return scrollYs[tab].interpolate({ inputRange: [0, h], outputRange: [0, -h], extrapolate: 'clamp' });
-  }, [scrollYs, tab, topH]);
-  /**
-   * A drag that starts on the top scrolls the list under it, as it did
-   * when the top was the list's own header — it is only laid over it now.
-   *
-   * It waits for TOP_DRAG_SLOP of travel before it takes the touch (#158).
-   * Everything on the top is a button — the Hifz door, "Revise today" and
-   * its rows — and a pan that wins takes the press with it. The list below
-   * gives a press the system's touch slop, which is 8 dp on most phones but
-   * more on some (EMUI among them), so a tap that wandered 9–12 dp opened a
-   * surah in the list and did nothing on the card above it. Past every
-   * slop a phone ships with, the top is never stricter than the list.
-   */
-  const dragFrom = useRef(0);
-  const topDrag = useMemo(
-    () =>
-      Gesture.Pan()
-        .activeOffsetY([-TOP_DRAG_SLOP, TOP_DRAG_SLOP])
-        .failOffsetX([-TOP_DRAG_SLOP - 8, TOP_DRAG_SLOP + 8])
-        .runOnJS(true)
-        .onStart(() => {
-          dragFrom.current = lastY.current[tabRef.current];
-        })
-        .onUpdate(e => {
-          listRef.current?.scrollToOffset({
-            offset: Math.max(0, dragFrom.current - e.translationY),
-            animated: false,
-          });
-        })
-        .onEnd(e => {
-          if (Math.abs(e.velocityY) < 300) return;
-          listRef.current?.scrollToOffset({
-            offset: Math.max(0, dragFrom.current - e.translationY - e.velocityY * 0.25),
-            animated: true,
-          });
-        }),
-    [],
-  );
+  const { alignPages, onListScroll, topShift, topDrag } = useQuranTabTop({ topH, tabRef, pageRefs, tabBarScroll, tab, listRef });
   const searching = searchOpen || query.trim() !== '' || results != null;
   // Where the pager opens, and only that: worked out again for a new width
   // or order, never for a new tab. Fabric writes a changed `contentOffset`
@@ -700,7 +388,7 @@ function QuranScreenPage() {
       if (pageW <= 0) return;
       const slot = Math.max(0, Math.min(order.length - 1, Math.round(x / pageW)));
       const next = order[slot];
-      if (next !== tabRef.current) setTab(next);
+      if (next !== undefined && next !== tabRef.current) setTab(next);
     },
     [order, pageW],
   );
@@ -834,7 +522,7 @@ function QuranScreenPage() {
           {/* Row 1: the ayah. Row 2: translation or tafsir. */}
           <Text
             numberOfLines={2}
-            style={[styles.votdArabic, { color: palette.text }]}>
+            style={[styles.votdArabic, { color: palette.text, textAlign: arabicAlign }]}>
             {votdArabic}
           </Text>
           {votdMode === 'tafsir' ? (
@@ -906,7 +594,7 @@ function QuranScreenPage() {
                 }),
                 onPress: () => void shareVotdWithTafsir(),
               },
-              ...(DAILY_CARDS && PICTURE_SHARING
+              ...(DAILY_CARDS
                 ? [
                     {
                       id: 'image',
@@ -1074,7 +762,6 @@ function QuranScreenPage() {
 
       {/* Manage downloads (v2.7.28), and beside it the way to a second
           muṣḥaf.
-          
           Both land on the same screen. "Manage downloads" is where you go
           when you already know something is on the device; nobody reads it
           as "and here is how to read Warsh", which is a feature that
@@ -1178,7 +865,7 @@ function QuranScreenPage() {
               </Text>
               <Text
                 numberOfLines={1}
-                style={[styles.resultArabic, { color: palette.text }]}>
+                style={[styles.resultArabic, { color: palette.text, textAlign: arabicAlign }]}>
                 {r.arabic}
               </Text>
               {r.translation ? (
@@ -1213,6 +900,7 @@ function QuranScreenPage() {
             ? e => setSurahRowH(e.nativeEvent.layout.height)
             : undefined
         }
+        testID={`surah-${item.number}`}
         accessibilityRole="button"
         accessibilityLabel={`${item.number}. ${item.romanized} — ${t('quran.pageLabel', { page: startPage })}`}
         onPress={() => openSurah(item.number)}
@@ -1329,7 +1017,7 @@ function QuranScreenPage() {
     () =>
       quran.starred
         .map(k => {
-          const [s, a] = k.split(':').map(Number);
+          const [s = NaN, a = NaN] = k.split(':').map(Number);
           return { surah: s, ayah: a };
         })
         .filter(r => Number.isFinite(r.surah) && Number.isFinite(r.ayah))
@@ -1715,7 +1403,6 @@ function QuranScreenPage() {
       </View>
 
 
-
       {/* Go to page (v2.8.5) — same shape as the reader's own jump sheet,
           reached from the index instead of from inside a surah. */}
       <Modal
@@ -1786,391 +1473,6 @@ function QuranScreenPage() {
     </View>
   );
 }
-
-/**
- * The content container's own padding and the gap between its children.
- *
- * Named because `getItemLayout` has to add both to every offset — the
- * rows sit inside the padding and are separated by the gap — and a
- * stylesheet and an offset formula disagreeing about them is a scroll
- * indicator that lies by exactly one gap per row.
- */
-const LIST_PADDING = 16;
-/**
- * Zero: the surah, juz and bookmark rows are ROWS now, separated by an inset
- * hairline, not 114 cards separated by air (redesign-plan B.3.5). The
- * header keeps its own gap below (`HEADER_GAP`), which `itemLayoutFor`
- * accounts for since `onLayout` heights exclude margins.
- */
-const LIST_GAP = 0;
-const HEADER_GAP = 12;
-
-const styles = StyleSheet.create({
-  root: { flex: 1 },
-  pagerArea: { flex: 1 },
-  pagerGap: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 },
-  // Pinned left-to-right; each page sets the app's own direction.
-  pager: { flex: 1, direction: 'ltr' },
-  page: { flex: 1, overflow: 'hidden' },
-  pageChrome: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 },
-  corner: { position: 'absolute', width: RADIUS.xl, height: RADIUS.xl },
-  // Over the pager, full width so the cards slide out from under it.
-  topOverlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    paddingHorizontal: LIST_PADDING,
-    paddingBottom: SPACING.md,
-  },
-  topWrap: { gap: SPACING.md },
-  pageEdge: {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    left: 0,
-    right: 0,
-    borderRadius: RADIUS.xl,
-    borderWidth: 1,
-  },
-  list: { padding: LIST_PADDING, gap: LIST_GAP },
-  // Center + cap the index column on iPad/Mac so surah rows stay readable.
-  // Cap+center applied to the header and to EVERY row — NOT to the
-  // FlatList contentContainerStyle. `alignSelf`/`maxWidth` on the content
-  // container are ignored/pin to the flow-start edge, which under RTL
-  // shoved the whole 720pt column against the RIGHT edge of a wide
-  // window and left the other half empty (Mac audit, 2026-07-16).
-  listWide: { maxWidth: 720, width: '100%', alignSelf: 'center' as const },
-  headerWrap: { gap: SPACING.md, marginBottom: HEADER_GAP },
-  doorsCard: { borderRadius: RADIUS.md, overflow: 'hidden' },
-  khatmahCard: { padding: SPACING.lg, borderRadius: RADIUS.md, gap: SPACING.sm },
-  khatmahTop: { flexDirection: 'row', justifyContent: 'space-between' },
-  khatmahTitle: { fontSize: TYPE.callout.fontSize, fontWeight: '500' },
-  khatmahMeta: { fontSize: TYPE.label.fontSize, fontVariant: ['tabular-nums'] },
-  // A row, because a track carries TWO fills: the reading itself, and
-  // the gold that is reading done past the day's portion.
-  khatmahTrack: {
-    flexDirection: 'row',
-    height: 6,
-    borderRadius: RADIUS.xs,
-    overflow: 'hidden',
-  },
-  khatmahFill: { height: '100%' },
-  khatmahFillExtra: { opacity: 0.45 },
-  khatmahMore: {
-    width: 40,
-    height: 40,
-    borderRadius: RADIUS.full,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  khatmahMoreGlyph: { fontSize: TYPE.title3.fontSize, fontWeight: '500', lineHeight: 20 },
-  khatmahDayRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: 2,
-  },
-  khatmahDayLabel: { fontSize: TYPE.footnote.fontSize, fontWeight: '500' },
-  // Five chips — three durations, a date, custom — and a phone's card is
-  // not five chips wide: "Custom…" ran off the right edge of the card
-  // (reported 2026-09-25). They wrap onto a second line instead.
-  khatmahChips: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.sm },
-  chip: {
-    paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.sm,
-    borderRadius: RADIUS.lg,
-    borderWidth: 1,
-  },
-  votdCard: { padding: SPACING.md, borderRadius: RADIUS.md, gap: SPACING.sm },
-  votdLabel: {
-    fontSize: TYPE.label.fontSize,
-    fontWeight: '400',
-  },
-  votdArabic: {
-    fontSize: TYPE.title3.fontSize,
-    lineHeight: 40,
-    textAlign: 'right',
-    writingDirection: 'rtl',
-    ...arabicTextStyle('quran'),
-    ...NO_TEXT_SELECTION,
-  },
-  votdTranslation: { fontSize: TYPE.footnote.fontSize, lineHeight: 19 },
-  votdShowMore: { fontSize: TYPE.label.fontSize, fontWeight: '500', marginTop: SPACING.xs },
-  votdRef: { fontSize: TYPE.label.fontSize, fontWeight: '500' },
-  /** The reference and the chevron travel together on the trailing edge. */
-  votdHeaderEnd: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm },
-  votdChevron: { fontSize: TYPE.callout.fontSize, fontWeight: '500' },
-  companionCard: {
-    padding: SPACING.lg,
-    borderRadius: RADIUS.md,
-  },
-  companionCardRow: {
-    marginTop: SPACING.sm,
-  },
-  votdEdition: { fontSize: TYPE.caption.fontSize, fontWeight: '400', flexShrink: 1 },
-  votdCompanionBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    maxWidth: '100%',
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: RADIUS.md,
-    overflow: 'hidden',
-  },
-  votdBarDivider: {
-    width: StyleSheet.hairlineWidth,
-    alignSelf: 'stretch',
-  },
-  votdEditionSeg: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.xs,
-    flexShrink: 1,
-  },
-  votdHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: SPACING.sm,
-  },
-  votdToggle: {
-    flexDirection: 'row',
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: RADIUS.md,
-    overflow: 'hidden',
-  },
-  votdToggleSeg: { paddingHorizontal: SPACING.md, paddingVertical: SPACING.xs },
-  customDaysInput: {
-    borderWidth: 1,
-    borderRadius: RADIUS.md,
-    paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.sm,
-    fontSize: TYPE.title3.fontSize,
-    fontVariant: ['tabular-nums'],
-    marginTop: SPACING.xs,
-  },
-  customFieldLabel: {
-    fontSize: TYPE.label.fontSize,
-    fontWeight: '400',
-    marginTop: SPACING.md,
-  },
-  customDaysRow: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    gap: SPACING.lg,
-    marginTop: SPACING.sm,
-  },
-  search: {
-    borderRadius: RADIUS.md,
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.md,
-    fontSize: TYPE.callout.fontSize,
-  },
-  searchRow: { flexDirection: 'row', alignItems: 'stretch', gap: SPACING.sm },
-  searchGrow: { flex: 1 },
-  pageJumpBtn: {
-    width: 44,
-    borderRadius: RADIUS.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pageJumpGlyph: { fontSize: TYPE.title2.fontSize, fontWeight: '500' },
-  /** The three tabs, then the two glyphs that open a field. */
-  tabsRow: { flexDirection: 'row', alignItems: 'stretch', gap: SPACING.sm },
-  tabsGrow: { flex: 1 },
-  resultsWrap: { gap: SPACING.sm },
-  resultsLabel: { fontSize: TYPE.label.fontSize, fontWeight: '400', marginTop: 2 },
-  resultRow: { padding: SPACING.md, borderRadius: RADIUS.md, gap: SPACING.xs },
-  resultRef: { fontSize: TYPE.label.fontSize, fontWeight: '500' },
-  rootRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  rootRowLabel: { fontSize: TYPE.callout.fontSize, fontWeight: '500', flexShrink: 1 },
-  resultArabic: {
-    fontSize: TYPE.body.fontSize,
-    lineHeight: 36,
-    textAlign: 'right',
-    writingDirection: 'rtl',
-    ...arabicTextStyle('quran'),
-    ...NO_TEXT_SELECTION,
-  },
-  resultTranslation: { fontSize: TYPE.label.fontSize, lineHeight: 17 },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: SPACING.md,
-    borderRadius: RADIUS.md,
-    gap: SPACING.md,
-    position: 'relative',
-  },
-  // The inset hairline under a list row: starts where the text does.
-  rowLine: {
-    position: 'absolute',
-    bottom: 0,
-    start: 12 + 36 + 12,
-    end: 0,
-    height: StyleSheet.hairlineWidth,
-  },
-  numberBadge: {
-    width: 36,
-    height: 36,
-    borderRadius: RADIUS.xl,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  numberText: { fontSize: TYPE.callout.fontSize, fontWeight: '500', fontVariant: ['tabular-nums'] },
-  rowText: { flex: 1 },
-  romanized: { fontSize: TYPE.body.fontSize, fontWeight: '400' },
-  english: { fontSize: TYPE.label.fontSize, marginTop: 2 },
-  pageHint: { fontSize: TYPE.caption.fontSize, marginTop: 2, fontVariant: ['tabular-nums'] },
-  /**
-   * The name as the muṣḥaf writes it — see surahHeaderGlyph.ts. Not text:
-   * one drawn glyph per surah, at one size everywhere, and never shrunk
-   * to fit.
-   *
-   * `adjustsFontSizeToFit` used to sit on both rows that draw this, as a
-   * net for extreme font-scale settings. On iOS it turned two of the 114
-   * names — Maryam and Al-Qāri'ah — into a 4pt speck, the same names on
-   * every launch, while their neighbours drew correctly. Android and Mac
-   * Catalyst were both fine.
-   *
-   * Why 4pt: on the new architecture that prop sends the text through
-   * `NSTextStorage+FontScaling`, which binary-searches a scale and, when
-   * the search ends without one, applies its initial
-   * `lastRatioWhichFits = 0.02` — clamped to a hard-coded 4pt floor.
-   * 34pt × 0.02 is 0.68pt, so 4pt is exactly what a name that "never fit"
-   * comes out at, and `minimumFontScale` cannot raise that floor: iOS
-   * reads `minimumFontSize` out of the paragraph attributes and only
-   * Android forwards the scale prop (see BaseParagraphProps and
-   * HostPlatformParagraphProps). The net had no floor on iOS at all.
-   *
-   * Why those two names and not the other 112 is a matter of the width
-   * Yoga hands the view against what that file measures — a port of the
-   * search run outside the app, over all 114 glyphs at the pixel-rounded
-   * width, does NOT collapse any of them, so the trigger lives in the
-   * real row and not in the glyphs. Which is the argument for not running
-   * the search at all rather than for tuning its inputs.
-   *
-   * The drawing does not need the net. `flexShrink: 0` keeps its measured
-   * width and the flexible left column gives way — which is what made the
-   * multi-word names ("آل عمران") whole again — and `allowFontScaling`
-   * off keeps a 310% text setting from growing a decorative glyph out of
-   * its row while the row's own words, the ones being read, still grow.
-   */
-  /** Surah and juz rows are never mirrored — see SURAH_ROW_DIRECTION. */
-  nameRow: SURAH_ROW_DIRECTION,
-  arabic: {
-    flexShrink: 0,
-    ...surahHeaderStyle(),
-  },
-  bookmarkDot: { width: 14, height: 14, borderRadius: RADIUS.sm },
-  deleteBtn: { paddingHorizontal: SPACING.sm, paddingVertical: SPACING.sm },
-  bookmarkCard: { borderRadius: RADIUS.md },
-  bookmarkHead: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: SPACING.md,
-    gap: SPACING.md,
-  },
-  bookmarkControls: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    gap: SPACING.lg,
-    paddingHorizontal: SPACING.md,
-    paddingBottom: SPACING.md,
-    paddingTop: SPACING.sm,
-    borderTopWidth: StyleSheet.hairlineWidth,
-  },
-  bookmarkControlsSpacer: { flex: 1 },
-  starBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: SPACING.xs,
-    borderWidth: 1,
-    borderRadius: RADIUS.full,
-    paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.xs,
-  },
-  starDisabled: { opacity: 0.4 },
-  starGlyph: { fontSize: TYPE.callout.fontSize, fontWeight: '500' },
-  bookmarksHelp: { fontSize: TYPE.caption.fontSize, lineHeight: 17, paddingHorizontal: SPACING.xs },
-  followSwitch: { marginStart: SPACING.xs },
-  followControl: { alignItems: 'center' },
-  followLabel: {
-    fontSize: TYPE.caption.fontSize,
-    fontWeight: '400',
-    letterSpacing: 0.3,
-    marginBottom: 1,
-  },
-  deleteGlyph: { fontSize: TYPE.callout.fontSize, fontWeight: '500' },
-  khatmahActions: { flexDirection: 'row', gap: SPACING.sm, marginTop: SPACING.xs },
-  khatmahBtn: {
-    flex: 1,
-    minHeight: 40,
-    paddingHorizontal: SPACING.md,
-    borderRadius: RADIUS.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  khatmahBtnLabel: { fontWeight: '500', fontSize: TYPE.footnote.fontSize },
-  menuBackdrop: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
-  menuCard: {
-    position: 'absolute',
-    // rtl-safe: a dialog pinned to both edges — symmetric, direction-agnostic
-    left: 24,
-    right: 24,
-    borderRadius: RADIUS.lg,
-    padding: SPACING.lg,
-    gap: SPACING.md,
-  },
-  // The vertical anchor is a style of its own, and the card takes exactly
-  // one of the two. It cannot live in `menuCard` and be cancelled with
-  // `{top: undefined}` when the keyboard lifts the card: an undefined
-  // value is dropped rather than applied, so `top` survived, the card
-  // was pinned at both edges, and it stretched into a tall pale box with
-  // its buttons floating in the middle of it.
-  menuCardResting: { top: '25%' },
-  // The Khatmah options dialog: centred between the insets rather than
-  // pinned — see its render site.
-  menuCentre: {
-    ...StyleSheet.absoluteFill,
-    justifyContent: 'center',
-    // rtl-safe: symmetric on both edges, the same 24 the pinned cards use
-    paddingHorizontal: 24,
-  },
-  menuCardCentred: {
-    maxHeight: '100%',
-    borderRadius: RADIUS.lg,
-    padding: SPACING.lg,
-    gap: SPACING.md,
-  },
-  // Shrinks to its rows, and scrolls only when they outgrow the screen.
-  menuRows: { flexGrow: 0, flexShrink: 1 },
-  menuRowsContent: { gap: SPACING.md },
-  menuTitle: { fontSize: TYPE.title3.fontSize, fontWeight: '500', marginBottom: SPACING.xs },
-  menuRow: {
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: RADIUS.md,
-    paddingVertical: SPACING.md,
-    paddingHorizontal: SPACING.lg,
-  },
-  menuCancel: { alignItems: 'center', paddingVertical: SPACING.sm },
-  downloadsLink: { paddingVertical: 2 },
-  /** Tilāwah leads as a chip; the two plain links trail behind it. */
-  downloadsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'flex-end',
-    alignItems: 'center',
-    gap: SPACING.md,
-  },
-  starredHeading: {
-    fontSize: TYPE.label.fontSize,
-    fontWeight: '400',
-    marginTop: SPACING.sm,
-  },
-});
 
 /** Inside `ArabicUiScope`: Arabic and mirrored when Settings › Appearance asks for the Qur'an pages in Arabic. */
 export const QuranScreen = withArabicUi(QuranScreenPage, 'QuranScreen', 'quran');

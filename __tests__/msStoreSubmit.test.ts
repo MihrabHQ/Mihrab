@@ -2,7 +2,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 
-const ms = require('../scripts/ms-store-submit.js');
+const ms = require('../scripts/ms-store-submit.ts');
 
 const ROOT = path.resolve(__dirname, '..');
 

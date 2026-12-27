@@ -32,17 +32,18 @@ const notifications = require('./notifications');
 const services = require('./services');
 const background = require('./background');
 const moveHints = require('./moveHints');
+const drawMarkup = require('./drawMarkup');
 
 let bg = null;
 const { readable } = require('./paths');
 
 const RENDERER = path.join(__dirname, '..', 'build', 'renderer');
 
-// A throwaway profile for automated runs (scripts/drive.js), so a test
+// A throwaway profile for automated runs (scripts/drive.ts), so a test
 // never touches the real one.
 if (process.env.MIHRAB_USER_DATA) app.setPath('userData', process.env.MIHRAB_USER_DATA);
 // …and Chromium switches for it, such as a fake microphone playing a file
-// (scripts/steps-recite.js). Automated runs only: never in a person's app.
+// (scripts/steps-recite.ts). Automated runs only: never in a person's app.
 // Not in an installed app at all: a switch can turn the sandbox off or open
 // a debugging port, and an environment variable is not a person asking.
 if (!app.isPackaged && process.env.MIHRAB_USER_DATA && process.env.MIHRAB_CHROMIUM_ARGS) {
@@ -65,6 +66,8 @@ function serveScheme() {
   protocol.handle('mihrab', request => {
     const url = new URL(request.url);
     if (url.host === 'app') {
+      const drawn = /^\/_drawn\/(\d+)$/.exec(url.pathname);
+      if (drawn) return drawMarkup.page(drawn[1]) ?? new Response('not found', { status: 404 });
       const rel = decodeURIComponent(url.pathname).replace(/^\/+/, '') || 'index.html';
       let file = path.join(RENDERER, rel);
       if (path.relative(RENDERER, file).startsWith('..')) {

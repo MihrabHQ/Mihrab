@@ -40,7 +40,7 @@ export type FastBalance = {
 };
 
 function noonOf(ymd: string): Date {
-  const [y, m, d] = ymd.split('-').map(Number);
+  const [y = NaN, m = NaN, d] = ymd.split('-').map(Number);
   return new Date(y, m - 1, d, 12);
 }
 

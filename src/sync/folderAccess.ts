@@ -108,17 +108,6 @@ export async function folderStillReachable(handle: string): Promise<boolean> {
   }
 }
 
-/** Stop using a folder. The files stay where they are. */
-export async function forgetSyncFolder(handle: string): Promise<void> {
-  if (!Native?.forget) return;
-  try {
-    await Native.forget(handle);
-  } catch (quietError) {
-    quiet('sync/folderAccess', quietError);
-    // Already released, or never held. The caller's intent is now true.
-  }
-}
-
 /** The folder as `syncWithFolder` wants it. */
 export function folderAt(handle: string): SyncFolder {
   if (!Native) throw new NoFolderPicker();

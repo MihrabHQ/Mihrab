@@ -16,6 +16,9 @@ T1's download is tested against a local file server.
 
 ---
 
+A smaller engine, with only what our model uses, was tried in December 2026:
+[tools/ort-reduced](../tools/ort-reduced/README.md).
+
 ## 0. Ground rules for this build
 
 1. **The Python in `tools/recite-t0/` is the reference.** `forced.py`

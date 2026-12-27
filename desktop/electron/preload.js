@@ -61,6 +61,7 @@ contextBridge.exposeInMainWorld('mihrabDesktop', {
   },
   capture: {
     rect: (rect, options) => ipcRenderer.invoke('capture:rect', rect, options),
+    markup: (page, options) => ipcRenderer.invoke('capture:markup', page, options),
   },
   power: {
     keepAwake: on => ipcRenderer.invoke('power:keepAwake', on),
@@ -78,7 +79,6 @@ contextBridge.exposeInMainWorld('mihrabDesktop', {
   syncFolder: {
     pick: () => ipcRenderer.invoke('sync:pick'),
     hasAccess: h => ipcRenderer.invoke('sync:hasAccess', h),
-    forget: h => ipcRenderer.invoke('sync:forget', h),
     list: h => ipcRenderer.invoke('sync:list', h),
     read: (h, n) => ipcRenderer.invoke('sync:read', h, n),
     write: (h, n, c) => ipcRenderer.invoke('sync:write', h, n, c),

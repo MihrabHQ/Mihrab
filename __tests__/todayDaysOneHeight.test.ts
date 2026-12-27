@@ -15,9 +15,10 @@
  */
 import fs from 'fs';
 import path from 'path';
+import { sourceOf } from '../jest/sourceOf';
 
 const read = (f: string) => fs.readFileSync(path.join(__dirname, '../src/screens/home', f), 'utf8');
-const card = read('TodayCard.tsx');
+const card = sourceOf('src/screens/home/TodayCard.tsx');
 const row = read('PrayerRow.tsx');
 const strip = read('ExtraTimesStrip.tsx');
 const sheet = read('TodayTimesSheet.tsx');

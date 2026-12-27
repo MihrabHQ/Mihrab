@@ -139,20 +139,20 @@ def stamp_site(day=None):
     """
     day = day or datetime.date.today().isoformat()
     # THE GENERATOR OWNS THE PAGE. `docs/` is written by
-    # `scripts/build-site.js` from `scripts/site/strings.json`, in thirteen
+    # `scripts/build-site.ts` from `scripts/site/strings.json`, in thirteen
     # languages, and a test runs that generator with --check — so stamping
     # the HTML directly (which is what this did) produced a page the
     # generator disowned on the next run, and a red suite. The stamp lives
     # in the generator's own `SHOT_V` instead, and the pages are rebuilt.
-    path = os.path.join(ROOT, 'scripts/build-site.js')
+    path = os.path.join(ROOT, 'scripts/build-site.ts')
     src = open(path, encoding='utf-8').read()
     before = src
     src = re.sub(r"const SHOT_V = '\?v=[^']*';",
                  f"const SHOT_V = '?v={day}';", src, count=1)
     if src != before:
         open(path, 'w', encoding='utf-8').write(src)
-    print(f'   scripts/build-site.js: SHOT_V = ?v={day}')
-    print('   run `node scripts/build-site.js` to rewrite the pages')
+    print(f'   scripts/build-site.ts: SHOT_V = ?v={day}')
+    print('   run `node scripts/build-site.ts` to rewrite the pages')
 
 
 def wide(name, out, width=SPREAD_W):
@@ -168,7 +168,7 @@ def main():
     print('site gallery:')
     for src, dst in GALLERY:
         phone(src, os.path.join(SITE, dst + '.png'))
-    # The hero's phone (scripts/build-site.js, heroShot): the home shot at
+    # The hero's phone (scripts/build-site.ts, heroShot): the home shot at
     # the width the page draws it, twice over for a dense screen.
     hero = Image.open(os.path.join(SITE, 'shot-home.png')).convert('RGB')
     hero = hero.resize((540, round(hero.height * 540 / hero.width)), Image.LANCZOS)

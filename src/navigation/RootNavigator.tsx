@@ -45,7 +45,7 @@ const SCREEN = { flex: 1 } as const;
  * exactly once per app launch and doesn't fight the user if they pop back.
  */
 function useOnboardingAutoRoute() {
-  const { settings, hydrated } = usePrayerSettings();
+  const { settings, hydrated } = usePrayerSettings('onboardingComplete');
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const firedRef = useRef(false);
@@ -398,6 +398,9 @@ export function RootNavigator() {
           headerLargeTitle: false,
           presentation: 'fullScreenModal',
           gestureEnabled: false,
+          // iOS asks a page presented over the whole window for the status
+          // bar's ink, and not the app's <StatusBar> (MihrabRootViewController).
+          ...(Platform.OS === 'ios' ? { statusBarStyle: theme.dark ? ('light' as const) : ('dark' as const) } : null),
         }}
       />
       {/* No Backup on Mihrab Web: see AboutCard. */}

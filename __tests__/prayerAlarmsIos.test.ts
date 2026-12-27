@@ -17,6 +17,7 @@ jest.mock('../src/native/PrayerAlarms', () => ({
   prayerAlarmAccess: jest.fn(),
   schedulePrayerAlarms: jest.fn(() => Promise.resolve(5)),
   clearPrayerAlarms: jest.fn(() => Promise.resolve()),
+  saveAlertPlan: jest.fn(() => Promise.resolve()),
 }));
 import {
   clearPrayerAlarms,

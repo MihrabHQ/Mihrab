@@ -5,7 +5,7 @@
  * times).
  */
 export function formatCivilDay(ymd: string, language: string): string {
-  const [y, m, d] = ymd.split('-').map(Number);
+  const [y = NaN, m = NaN, d] = ymd.split('-').map(Number);
   const date = new Date(y, m - 1, d, 12);
   try {
     return new Intl.DateTimeFormat(`${language}-u-nu-latn`, {

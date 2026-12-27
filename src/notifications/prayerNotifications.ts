@@ -1,10 +1,13 @@
 import notifee, {
   AndroidCategory,
-  AndroidImportance,
   AndroidStyle,
   AndroidVisibility,
   AuthorizationStatus,
   TriggerType,
+  asPosted,
+  type Notification,
+  type TimestampTrigger,
+  type Trigger,
 } from '../native/Alerts';
 import { Platform } from 'react-native';
 import { makeClockFormatter } from '../utils/clockFormat';
@@ -13,33 +16,16 @@ import {
   buildDaruriAlertEvents,
   buildDaruriEndEvents,
   daruriAlertRelevantUntil,
-  DARURI_KEYS,
   DARURI_OF,
   daruriAlertDay,
-  localYmd,
   type DaruriKey,
   type LoggedByDate,
 } from '../prayer/daruriTimes';
 import { buildIqamahAlertEvents, type IqamahMinutes } from '../prayer/iqamah';
 import i18n from '../i18n';
 import { APP_ACCENT_SWATCHES } from '../settings/widgetAccent';
-import {
-  getNotificationSoundOption,
-  NOTIFICATION_SOUND_OPTIONS,
-  registerCustomAdhan,
-  resolveSoundTargets,
-  registerAlarmTwin,
-  isCustomAdhanReady,
-  SYSTEM_DEFAULT_ALARM_SOUND,
-  alarmChannelId,
-  type NotificationSoundId,
-} from './notificationSounds';
-import {
-  ensureCustomAdhanChannel,
-  ensureAlarmAdhanChannel,
-  deleteAdhanChannel,
-  syncCustomAdhan,
-} from '../native/CustomAdhan';
+import { getNotificationSoundOption, resolveSoundTargets, type NotificationSoundId } from './notificationSounds';
+import { syncCustomAdhan } from '../native/CustomAdhan';
 import {
   ADHAN_ACTION_SKIP,
   ADHAN_CONTROLS_CATEGORY_ID,
@@ -58,6 +44,8 @@ import { fullScreenAlarmAndroid, fullScreenAlarmData } from './fullScreenAlarm';
 import {
   clearPrayerAlarms,
   prayerAlarmAccess,
+  keepsAlertPlan,
+  saveAlertPlan,
   schedulePrayerAlarms,
   type PrayerAlarm,
 } from '../native/PrayerAlarms';
@@ -70,7 +58,6 @@ import {
 } from './scheduling';
 import { quiet } from '../utils/quiet';
 import { loadSettings } from '../settings/storage';
-import { SILENT_CHANNEL_IDS, SYSTEM_TONE, retireSilentChannel } from './systemTone';
 
 // Re-exported: this was its home before the Live Activity's button became
 // a second writer of the same alerts and the primitives had to move
@@ -89,77 +76,37 @@ import {
   startOfLocalDay,
 } from '../utils/prayerTimes';
 import { COVERED_UNTIL_KEY, coveredUntilOf } from './alertCoverage';
+import {
+  ALERT_DAYS,
+  ANDROID_ALERT_DAYS,
+  COVERAGE_NOTICE_ID,
+  IOS_ALERT_DAYS,
+  MAX_LINGER_MS,
+  alertBudget,
+  noticeTimeFor,
+  noticeTimes,
+  registeredUntil,
+} from './alertPlan';
+import type { AlertWindow } from './afterUpdate';
+import { daysBeforeRamadanNotice } from './daysBeforeRamadanNotice';
+import { furtherAlerts, type FurtherAlerts } from './furtherAlerts';
+import {
+  daruriDatesFrom,
+  iqamahAlertId,
+  daruriEndId,
+  parseDaruriEndId,
+  parseDaruriStartId,
+  PRAYER_NOTIFICATION_ID_PREFIX,
+} from './prayerNotificationIds';
+import { ensureChannel, DARURI_SILENT_CHANNEL_ID, daruriDelivery } from './prayerChannels';
 
-/** Sunrise + the two night times are not salāh: default sound, no adhan, no
- *  journal action. The predicate lives in types/prayer beside the list, so
- *  every path that has to ask asks the same question — this file used to own
- *  the only copy, and the mute task did not have one. */
+export { DARURI_SILENT_CHANNEL_ID } from './prayerChannels';
 
-/** The days a second-time schedule can reach: today and the cached week. */
-function daruriDatesFrom(base: Date): string[] {
-  const out: string[] = [];
-  for (let i = 0; i < 8; i++) {
-    const d = new Date(base);
-    d.setDate(d.getDate() + i);
-    out.push(localYmd(d));
-  }
-  return out;
-}
+export { iqamahAlertId, daruriEndId, parseDaruriEndId, parseDaruriStartId } from './prayerNotificationIds';
 
-/**
- * The id of an end-of-window notification, carrying the prayers it covers.
- *
- * The keys are IN THE ID on purpose. Ẓuhr and ʿAṣr expire together at
- * Maghrib and are therefore one notification, so when only one of them is
- * logged the right move is not to cancel it but to redraw it naming the
- * other — and the code that does that runs from a journal write, in a
- * background handler that has no prayer times and no schedule in front of
- * it. Everything it needs is the instant and the keys, and both are here.
- */
-/** An iqamah alert's id: under the prayer prefix, so the keep/cancel diff manages it with the rest. */
-export function iqamahAlertId(ms: number, name: string): string {
-  return `${PRAYER_NOTIFICATION_ID_PREFIX}iqamah-${ms}-${name}`;
-}
 /** How long an iqamah alert stays in the shade after the iqamah, minutes. */
 const IQAMAH_ALERT_STAYS_MIN = 10;
 
-export function daruriEndId(ms: number, keys: readonly DaruriKey[]): string {
-  return `${PRAYER_NOTIFICATION_ID_PREFIX}daruri-end-${ms}-${keys.join('+')}`;
-}
-
-/** Read an end-of-window id back. Null for anything else. */
-export function parseDaruriEndId(
-  id: string,
-): { ms: number; keys: DaruriKey[] } | null {
-  const m = new RegExp(
-    `^${PRAYER_NOTIFICATION_ID_PREFIX}daruri-end-(\\d+)-(.+)$`,
-  ).exec(id);
-  if (!m) return null;
-  const keys = m[2]
-    .split('+')
-    .filter((k): k is DaruriKey =>
-      (DARURI_KEYS as readonly string[]).includes(k),
-    );
-  return keys.length ? { ms: Number(m[1]), keys } : null;
-}
-
-/** Read a boundary (start) alert id back. Null for anything else. */
-export function parseDaruriStartId(
-  id: string,
-): { ms: number; key: DaruriKey } | null {
-  const m = new RegExp(
-    `^${PRAYER_NOTIFICATION_ID_PREFIX}daruri-(\\d+)-(\\w+)$`,
-  ).exec(id);
-  if (!m) return null;
-  const key = m[2];
-  return (DARURI_KEYS as readonly string[]).includes(key)
-    ? { ms: Number(m[1]), key: key as DaruriKey }
-    : null;
-}
-
-/** Safety cap for how long a delivered prayer notification lingers before it
- *  auto-dismisses, when the next prayer is unusually far off (e.g. Isha→Fajr). */
-const MAX_LINGER_MS = 12 * 60 * 60 * 1000;
 /** Where the week cannot say when a second time ends: how long past the
  *  boundary a silent first-time alert stays. */
 const DARURI_STAYS_FALLBACK_MS = 2 * 60 * 60 * 1000;
@@ -209,11 +156,6 @@ async function clearStaleDisplayedPrayerNotifications(
   }
 }
 
-/** Prefix used for all prayer-time and pre-prayer trigger notification IDs.
- *  Used to identify "ours" vs other notifications (e.g. the adhan preview)
- *  in the diff-based cancellation pass.
- */
-const PRAYER_NOTIFICATION_ID_PREFIX = 'pt-';
 /** The brand green (APP_ACCENT_SWATCHES.green), for a caller with no palette to hand. */
 const DEFAULT_NOTIFICATION_ACCENT =
   APP_ACCENT_SWATCHES.find(s => s.id === 'green')?.light ??
@@ -221,116 +163,6 @@ const DEFAULT_NOTIFICATION_ACCENT =
 
 const PREVIEW_NOTIFICATION_ID = 'adhan_preview';
 let _previewCancelTimeout: ReturnType<typeof setTimeout> | null = null;
-
-async function ensureChannel(
-  selectedSound: NotificationSoundId,
-  alarmStream = false,
-) {
-  // BEFORE the Android-only part, because iOS needs this too: what it
-  // registers is the converted clip's filename, which is how the notification
-  // addresses the user's recording there.
-  if (selectedSound === 'custom') {
-    const imported = await syncCustomAdhan();
-    if (imported) {
-      const channelId = await ensureCustomAdhanChannel(
-        `Prayer times (${imported.name})`,
-      );
-      registerCustomAdhan({ ...imported, channelId: channelId ?? undefined });
-    }
-  }
-  if (Platform.OS !== 'android') {
-    return;
-  }
-  const selected = getNotificationSoundOption(selectedSound);
-  const defaultOption = getNotificationSoundOption('default');
-  // Only two channels are ever used: the `default` channel (pre-prayer
-  // reminders + Sunrise) and the selected adhan channel (the five daily
-  // prayers). Previously ALL 17 adhan channels were created on every sync,
-  // leaving users with 17 near-identical "Prayer times" entries in Android's
-  // notification settings. We now create only what's needed and delete the
-  // surplus so existing users' settings get cleaned up too. (Channel sound is
-  // immutable after creation, which is why each sound still needs its own
-  // channel rather than mutating one.)
-  //
-  // The user's own recording is handled above and is deliberately absent from
-  // the loop below: its channel is built natively, around a token derived from
-  // the file, because Notifee's channel `sound` only ever resolves a `res/raw`
-  // resource. If its file has gone — a reinstall drops it while the setting
-  // that selects it survives — `resolveSoundTargets` has already fallen back
-  // to the default channel, which is what gets created here.
-  const needed = new Set([
-    defaultOption.androidChannelId,
-    resolveSoundTargets(selectedSound).androidChannelId,
-  ]);
-  for (const option of NOTIFICATION_SOUND_OPTIONS) {
-    // Notifee neither created nor owns the custom channel, and this entry's
-    // ids are placeholders — deleting by them would take out the default
-    // channel. The native module prunes its own stale channels on import.
-    if (option.id === 'custom') continue;
-    if (needed.has(option.androidChannelId)) {
-      await notifee.createChannel({
-        id: option.androidChannelId,
-        name:
-          option.id === selected.id
-            ? `Prayer times (${i18n.t(option.labelKey)})`
-            : 'Prayer times',
-        importance: AndroidImportance.HIGH,
-        vibration: true,
-        // A bundled adhan by its res/raw name, otherwise the phone's own
-        // tone — said outright, because a channel that names no sound is
-        // silent (#134, `systemTone.ts`).
-        sound: option.androidSound ?? SYSTEM_TONE,
-      });
-    } else {
-      // No-op when the channel was never created (e.g. fresh installs).
-      await notifee.deleteChannel(option.androidChannelId).catch(() => {});
-    }
-  }
-
-  // Before #134 the default channel was `prayer-times-default`, created
-  // without a sound and so silent. Everything this sync schedules goes to
-  // its successor; nothing is left pointing at it.
-  await retireSilentChannel(SILENT_CHANNEL_IDS.prayerDefault);
-
-  // ── THE ALARM-STREAM TWIN (issue #9) ────────────────────────────────
-  //
-  // Built natively, because Notifee's `createChannel` cannot express audio
-  // attributes and `USAGE_ALARM` is the entire point: it routes the adhan
-  // to the alarm stream, which the ringer switch does not silence.
-  //
-  // Only ever ONE of these exists — the twin of whatever adhan is
-  // selected. The ordinary channels above are still created either way:
-  // the pre-prayer reminder and Sunrise keep using them, because a
-  // reminder that overrides a silenced phone is not what was asked for.
-  //
-  // Turning the setting off deletes it, so Android's notification settings
-  // do not keep an entry that nothing posts to any more.
-  const selectedTargets = resolveSoundTargets(selectedSound);
-  const alarmId = alarmChannelId(selectedTargets.androidChannelId);
-  if (alarmStream) {
-    const option = getNotificationSoundOption(selectedSound);
-    // The imported recording only while it is there: with its file gone the
-    // channel above has fallen back to the default one, and so does this.
-    const imported = selectedSound === 'custom' && isCustomAdhanReady();
-    const made = await ensureAlarmAdhanChannel(
-      alarmId,
-      `Prayer times (${i18n.t(option.labelKey)}) — alarm`,
-      // null means "the imported recording", which the native side reads
-      // from disk. Bundled adhans name their res/raw resource. The system's
-      // own tone ("Default notification") has neither: it was handed over
-      // as null, the native side found no recording and made no channel,
-      // and every prayer set to Adhan was posted to a channel that did not
-      // exist — no sound, no card (#129).
-      imported ? null : option.androidSound ?? SYSTEM_DEFAULT_ALARM_SOUND,
-    );
-    // Said either way: a twin that could not be made is not addressed
-    // (notificationSounds.ts, `registerAlarmTwin`).
-    registerAlarmTwin(made);
-  } else {
-    await deleteAdhanChannel(alarmId);
-    registerAlarmTwin(undefined);
-  }
-}
 
 function iosNotificationsAllowed(status: AuthorizationStatus): boolean {
   return (
@@ -480,64 +312,6 @@ export type SyncPrayerNotificationsResult =
  */
 export { JOURNAL_LOG_ACTION_ID };
 
-/**
- * A prayer has just been recorded — take its boundaries off the schedule.
- *
- * The counterpart to `syncEndOfDayReminderForDay`, and it exists for the
- * same reason: the schedule was written before the journal knew anything,
- * and by the time a boundary fires the person may have answered the
- * question it is about. An alert saying ʿAṣr's preferred time has closed,
- * or that ʿAṣr is now qaḍāʾ, sent to someone who prayed ʿAṣr at 16:35 and
- * logged it, is the app contradicting its own records.
- *
- * Runs off the PENDING IDS rather than off the times, because this is
- * called from a journal write — including the one inside a notification
- * action handler, where there is no screen, no week of prayer times and
- * no settings in front of us. Everything needed is in the ids.
- *
- * The end-of-window notification is shared: Ẓuhr and ʿAṣr expire together
- * at Maghrib. Logging one of them must not cancel the other's warning, so
- * a partially-answered one is REDRAWN with the remaining prayers rather
- * than dropped — same instant, same trigger, one fewer name.
- */
-/** The second times' silent channel on Android: in the shade, no sound, no vibration. */
-export const DARURI_SILENT_CHANNEL_ID = 'prayer-second-times-silent';
-
-/**
- * HOW A SECOND-TIME NOTIFICATION IS DELIVERED: as the reminders are, or
- * silently (`malikiSecondTimeAlertsSilent`).
- *
- * A boundary is not a prayer, and someone who wants to be told that
- * ʿAṣr's first time is closing may not want five more sounds a day for
- * it. Silent is Android's own notion — a channel of LOW importance, which
- * the shade files under "Silent": no sound, no vibration, no heads-up —
- * and iOS's nearest: a passive notification with no sound, which is
- * added to the list without lighting the screen.
- *
- * The channel is made here, when something is about to be scheduled on
- * it, and named for what it carries so it can be found in Android's
- * settings.
- */
-async function daruriDelivery(
-  silent: boolean,
-  normal: { iosSound: string | undefined; androidChannelId: string },
-): Promise<{ ios: { sound?: string; interruptionLevel?: 'passive' }; androidChannelId: string }> {
-  if (!silent) return { ios: { sound: normal.iosSound }, androidChannelId: normal.androidChannelId };
-  if (Platform.OS === 'android') {
-    await notifee
-      .createChannel({
-        id: DARURI_SILENT_CHANNEL_ID,
-        name: i18n.t('settings.malikiSilentChannel', { defaultValue: 'Second times (silent)' }),
-        importance: AndroidImportance.LOW,
-        vibration: false,
-        // Silent on purpose, and said so (#134, `systemTone.ts`).
-        sound: undefined,
-      })
-      .catch(() => {});
-  }
-  return { ios: { interruptionLevel: 'passive' }, androidChannelId: DARURI_SILENT_CHANNEL_ID };
-}
-
 export async function dropDaruriAlertsForLogged(
   date: string,
   prayers: readonly string[],
@@ -677,6 +451,118 @@ export function syncPrayerNotifications(
   return run;
 }
 
+/** Alerts waiting that are not the prayers' own: the reminders of every other kind. */
+async function otherAlertsWaiting(): Promise<number> {
+  try {
+    const ids = await notifee.getTriggerNotificationIds();
+    return ids.filter(id => !id.startsWith(PRAYER_NOTIFICATION_ID_PREFIX) && id !== COVERAGE_NOTICE_ID).length;
+  } catch (quietError) {
+    quiet('notifications/prayerNotifications', quietError);
+    return 0;
+  }
+}
+
+/**
+ * The days the alerts are written from, as many as `days`. Today holds a
+ * week; the rest are read from the phone, by the reader an update uses
+ * (`afterUpdate.ts`), and taken only where that reader's today is this
+ * one's: another place or another source has nothing to add here. Handed
+ * all of them already (a write from storage: after an update, after a move
+ * found with the app closed), the reader is still asked, for the source the
+ * plan's further days are worked out from.
+ */
+async function daysAhead(
+  params: { today: TimingsMap; tomorrow?: TimingsMap; week?: TimingsMap[]; windowWeek?: TimingsMap[]; baseDate?: Date },
+  now: Date,
+  days: number,
+): Promise<{ week?: TimingsMap[]; windowWeek?: TimingsMap[]; stored?: AlertWindow }> {
+  const held = params.week ?? (params.tomorrow ? [params.today, params.tomorrow] : undefined);
+  // Android's further days are looked through for Ramadan's below: without
+  // that look, four.
+  const most = Platform.OS === 'android' ? ALERT_DAYS : undefined;
+  const as = { week: params.week?.slice(0, most), windowWeek: params.windowWeek?.slice(0, most) };
+  if (!held || days <= ALERT_DAYS) return as;
+  const base = startOfLocalDay(params.baseDate ?? now);
+  if (base.getTime() !== startOfLocalDay(now).getTime()) return as;
+  try {
+    // Asked for here: that module reads this one.
+    const { alertWindowFromStorage } = require('./afterUpdate') as typeof import('./afterUpdate');
+    const stored = await alertWindowFromStorage(now);
+    if (!stored) return as;
+    const agree = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].every(
+      k => stored.alertWeek[0]?.[k] === params.today[k],
+    );
+    if (!agree) return as;
+    // On Android the app writes the days with a Ramadan notice in them itself.
+    const end =
+      Platform.OS === 'android'
+        ? Math.max(ALERT_DAYS, daysBeforeRamadanNotice(stored.settings, stored.windowWeek.slice(0, days), base))
+        : undefined;
+    return {
+      week: [...held, ...stored.alertWeek.slice(held.length)].slice(0, end),
+      windowWeek: params.windowWeek
+        ? [...params.windowWeek, ...stored.windowWeek.slice(params.windowWeek.length)]
+        : undefined,
+      stored,
+    };
+  } catch (quietError) {
+    quiet('notifications/prayerNotifications', quietError);
+    return as;
+  }
+}
+
+/** Alerts off, or not allowed: nothing is to be registered in the background either. */
+async function forgetAlertPlan(): Promise<void> {
+  await saveAlertPlan(null);
+  if (Platform.OS !== 'ios') return;
+  await notifee.cancelTriggerNotification(COVERAGE_NOTICE_ID).catch(() => {});
+}
+
+/**
+ * Leave every alert made with the native side, and set the last one: the
+ * alert that asks for the app before the registered ones end (alertPlan.ts).
+ */
+async function keepAlertPlan(
+  planned: ReadonlyArray<{ at: number; notification: Notification; trigger: Trigger }>,
+  until: number,
+  now: Date,
+  days: number,
+  sound: string | undefined,
+  further: FurtherAlerts | null,
+): Promise<void> {
+  try {
+    const offered = noticeTimes(now, days);
+    const registered = planned.filter(p => p.at <= until);
+    const last = registered.reduce((m, p) => Math.max(m, p.at), 0);
+    const at = last > 0 ? noticeTimeFor(last, offered, now.getTime()) : null;
+    const notice: Notification = {
+      id: COVERAGE_NOTICE_ID,
+      title: i18n.t('alertCopy.coverageEndsTitle', 'Open Mihrab to keep your prayer alerts'),
+      body: i18n.t(
+        'alertCopy.coverageEndsBody',
+        'Your device holds only so many alerts ahead. Open the app once and the next ones are set.',
+      ),
+      ios: { sound },
+    };
+    const noticeTrigger = (timestamp: number): TimestampTrigger => ({ type: TriggerType.TIMESTAMP, timestamp });
+    // One already shown has been answered: the next alerts are written.
+    await notifee.cancelDisplayedNotification(COVERAGE_NOTICE_ID).catch(() => {});
+    if (at != null) await notifee.createTriggerNotification(notice, noticeTrigger(at));
+    else await notifee.cancelTriggerNotification(COVERAGE_NOTICE_ID).catch(() => {});
+    await saveAlertPlan({
+      v: 1,
+      alerts: planned.map(p => ({ at: p.at, ...asPosted(p.notification, p.trigger) })),
+      further,
+      noticeTimes: offered,
+      // The time is the native side's to set, where it moves the alert on.
+      notice: asPosted(notice, noticeTrigger(offered[offered.length - 1] ?? now.getTime() + 60_000)),
+    });
+  } catch (quietError) {
+    quiet('notifications/prayerNotifications', quietError);
+    /* what is registered stands; the next sync tries again */
+  }
+}
+
 async function syncPrayerNotificationsNow(params: {
   enabled: boolean;
   prePrayerReminderMinutes: number;
@@ -801,6 +687,7 @@ async function syncPrayerNotificationsNow(params: {
   if (!params.enabled) {
     await cancelOwnedPrayerNotifications([]);
     await clearPrayerAlarms();
+    await forgetAlertPlan();
     return { status: 'disabled' };
   }
   if (Platform.OS === 'ios') {
@@ -808,6 +695,7 @@ async function syncPrayerNotificationsNow(params: {
     if (!iosNotificationsAllowed(n.authorizationStatus)) {
       await cancelOwnedPrayerNotifications([]);
       await clearPrayerAlarms();
+      await forgetAlertPlan();
       return { status: 'ios-permission-denied' };
     }
   }
@@ -862,6 +750,12 @@ async function syncPrayerNotificationsNow(params: {
       ? (nextAlertOverride as NonNullable<typeof nextAlertOverride>).mode
       : standingModeOf(name);
 
+  // Made further ahead than they are registered, where the native side
+  // keeps the rest (alertPlan.ts); everywhere else, four days.
+  const alertDays =
+    Platform.OS === 'ios' ? IOS_ALERT_DAYS : Platform.OS === 'android' && keepsAlertPlan() ? ANDROID_ALERT_DAYS : ALERT_DAYS;
+  const { week, windowWeek, stored } = await daysAhead(params, now, alertDays);
+
   const salahEvents = buildUpcomingSalahEvents(
     params.today,
     params.tomorrow,
@@ -870,16 +764,16 @@ async function syncPrayerNotificationsNow(params: {
     // Two extra cached days beyond tomorrow (4 days of coverage total).
     // Capped so a sync stays a few dozen AlarmManager registrations, well
     // under the per-app alarm limit and quick enough for an on-focus sync.
-    params.week?.slice(2, 4) ?? [],
+    week?.slice(2, alertDays) ?? [],
     undefined,
     params.yesterday,
   );
   // Where each prayer's window ends, for the snooze menu: the next edge of
   // the day's own order, from the same cached days the events came from.
   const edgeDays =
-    params.windowWeek && params.windowWeek.length > 0
-      ? params.windowWeek.slice(0, 4)
-      : [params.today, params.tomorrow, ...(params.week?.slice(2, 4) ?? [])];
+    windowWeek && windowWeek.length > 0
+      ? windowWeek.slice(0, alertDays)
+      : [params.today, params.tomorrow, ...(week?.slice(2, alertDays) ?? [])];
   const windowEdgeList = windowEdges(
     params.yesterday ? [params.yesterday, ...edgeDays] : edgeDays,
     params.yesterday
@@ -969,7 +863,7 @@ async function syncPrayerNotificationsNow(params: {
     ...(params.yesterday ? [params.yesterday] : []),
     params.today,
     ...(params.tomorrow ? [params.tomorrow] : []),
-    ...(params.week?.slice(2, 4) ?? []),
+    ...(week?.slice(2, alertDays) ?? []),
   ];
   const leadBase = params.yesterday
     ? addDays(startOfLocalDay(params.baseDate ?? now), -1)
@@ -987,7 +881,7 @@ async function syncPrayerNotificationsNow(params: {
   const daruriWeek = [
     params.today,
     ...(params.tomorrow ? [params.tomorrow] : []),
-    ...(params.week?.slice(2, 5) ?? []),
+    ...(week?.slice(2, alertDays + 1) ?? []),
   ];
   const daruriEndEvents = params.daruriEndAlerts
     ? buildDaruriEndEvents(
@@ -1043,26 +937,51 @@ async function syncPrayerNotificationsNow(params: {
   // Compute desired ID set BEFORE cancelling, so we know which existing
   // notifications to keep. createTriggerNotification with the same ID
   // replaces atomically (no cancel/recreate gap).
+  // On an iPhone only as many as it has room for (`alertPlan.ts`): what is
+  // later is made all the same, and kept for the background to register.
+  const times = [audibleEvents, reminderEvents, daruriEvents, daruriEndEvents, iqamahEvents]
+    .flat()
+    .map(e => e.at.getTime());
+  const madeAhead = (week?.length ?? 0) > ALERT_DAYS;
+  const until =
+    Platform.OS === 'ios'
+      ? registeredUntil(times, alertBudget(await otherAlertsWaiting()))
+      : madeAhead && alertDays > ALERT_DAYS
+        ? addDays(startOfLocalDay(params.baseDate ?? now), ALERT_DAYS).getTime() - 1
+        : Infinity;
   const desiredIds = new Set<string>();
-  for (const e of audibleEvents) {
+  const planned: Array<{ at: number; notification: Notification; trigger: Trigger }> = [];
+  const post = async (notification: Notification, trigger: TimestampTrigger): Promise<void> => {
+    if (Platform.OS === 'ios') {
+      // Android's half is not the iPhone's to keep.
+      const { android: _android, ...rest } = notification;
+      planned.push({ at: trigger.timestamp, notification: rest, trigger });
+    } else if (trigger.timestamp > until) {
+      const { ios: _ios, ...rest } = notification;
+      planned.push({ at: trigger.timestamp, notification: rest, trigger });
+    }
+    if (trigger.timestamp <= until) await notifee.createTriggerNotification(notification, trigger);
+  };
+  const registered = (e: { at: Date }) => e.at.getTime() <= until;
+  for (const e of audibleEvents.filter(registered)) {
     desiredIds.add(
       `${PRAYER_NOTIFICATION_ID_PREFIX}${e.at.getTime()}-${e.name}`,
     );
   }
-  for (const e of reminderEvents) {
+  for (const e of reminderEvents.filter(registered)) {
     desiredIds.add(
       `${PRAYER_NOTIFICATION_ID_PREFIX}pre-${e.at.getTime()}-${e.name}`,
     );
   }
-  for (const e of daruriEvents) {
+  for (const e of daruriEvents.filter(registered)) {
     desiredIds.add(
       `${PRAYER_NOTIFICATION_ID_PREFIX}daruri-${e.at.getTime()}-${e.name}`,
     );
   }
-  for (const e of daruriEndEvents) {
+  for (const e of daruriEndEvents.filter(registered)) {
     desiredIds.add(daruriEndId(e.at.getTime(), e.keys));
   }
-  for (const e of iqamahEvents) {
+  for (const e of iqamahEvents.filter(registered)) {
     desiredIds.add(iqamahAlertId(e.at.getTime(), e.name));
   }
   await cancelOwnedPrayerNotifications([...desiredIds]);
@@ -1084,7 +1003,7 @@ async function syncPrayerNotificationsNow(params: {
 
   // Where this schedule ends, carried by each of its alerts: the one shown
   // with little of it left is what has the next days written (alertCoverage.ts).
-  const coveredUntil = coveredUntilOf(audibleEvents);
+  const coveredUntil = coveredUntilOf(audibleEvents.filter(registered));
 
   // An excused prayer's alert offers no "Log prayer" (T16). The alert itself
   // — the adhan, the reminder before it — is unchanged: it marks the time
@@ -1092,6 +1011,7 @@ async function syncPrayerNotificationsNow(params: {
   const excusedAt = await storedExcusedFn();
   for (let i = 0; i < audibleEvents.length; i++) {
     const e = audibleEvents[i];
+    if (e === undefined) continue;
     const notificationId = `${PRAYER_NOTIFICATION_ID_PREFIX}${e.at.getTime()}-${
       e.name
     }`;
@@ -1121,7 +1041,10 @@ async function syncPrayerNotificationsNow(params: {
     // beside it stays (it is where "Log prayer" lives once the alarm is
     // stopped) but says nothing, and a tap on it must not start the adhan a
     // second time in the app.
-    const alarmCovers = iosAlarmsOn && !isNonPrayer;
+    // Four days of them, as before: a later prayer keeps its sound on the
+    // notification until a sync gives it an alarm.
+    const alarmCovers =
+      iosAlarmsOn && !isNonPrayer && e.at.getTime() < addDays(startOfLocalDay(params.baseDate ?? now), ALERT_DAYS).getTime();
     const usesAdhan = eventSound.id !== 'default' && !alarmCovers;
     const keepsAdhan = Platform.OS === 'android' && usesAdhan && params.adhanKeepsPlaying === true;
     const atPrayerTitle = i18n.t(`prayer.${e.name}`, { defaultValue: e.name });
@@ -1197,7 +1120,7 @@ async function syncPrayerNotificationsNow(params: {
       60_000,
       Math.min(nextAt ? nextAt - e.at.getTime() : MAX_LINGER_MS, MAX_LINGER_MS),
     );
-    await notifee.createTriggerNotification(
+    await post(
       {
         id: notificationId,
         // Translate the prayer name through i18n so the notification reads
@@ -1332,7 +1255,7 @@ async function syncPrayerNotificationsNow(params: {
     const prayerAtMs = e.at.getTime() + reminderMinutes * 60_000;
     const offersSkip =
       !isNonPrayerEvent(e.name) && modeAt(e.name, prayerAtMs) === 'adhan';
-    await notifee.createTriggerNotification(
+    await post(
       {
         id: notificationId,
         title: i18n.t(`prayer.${e.name}`, { defaultValue: e.name }),
@@ -1391,7 +1314,7 @@ async function syncPrayerNotificationsNow(params: {
       e.lead > 0
         ? i18n.t('alertCopy.iqamahIn', { count: e.lead })
         : i18n.t('alertCopy.iqamahNow');
-    await notifee.createTriggerNotification(
+    await post(
       {
         id: iqamahAlertId(e.at.getTime(), e.name),
         title: i18n.t('iqamah.rowName', {
@@ -1473,7 +1396,7 @@ async function syncPrayerNotificationsNow(params: {
             defaultValue: 'First time has ended at {{until}}',
             until: closesAt,
           });
-    await notifee.createTriggerNotification(
+    await post(
       {
         id: notificationId,
         title: prayerName,
@@ -1510,7 +1433,7 @@ async function syncPrayerNotificationsNow(params: {
     const body = i18n.t('alertCopy.daruriExpired', {
       defaultValue: 'The time has ended — pray it as qaḍāʾ',
     });
-    await notifee.createTriggerNotification(
+    await post(
       {
         id: daruriEndId(e.at.getTime(), e.keys),
         title: names,
@@ -1529,6 +1452,28 @@ async function syncPrayerNotificationsNow(params: {
         },
       },
       buildTimestampTrigger(e.at.getTime(), exactAlarms),
+    );
+  }
+
+  // What the native side may make itself once these have run out (furtherAlerts.ts).
+  const base = startOfLocalDay(params.baseDate ?? now);
+  const further =
+    stored && week && planned.length > 0
+      ? await furtherAlerts({
+          made: planned, week: stored.windowWeek.slice(0, week.length), base,
+          from: Platform.OS === 'ios' ? 1 : ALERT_DAYS + 1, source: stored.source,
+          hour12: clock.hour12, locale: i18n.language, ramadan: Platform.OS === 'android' ? stored.settings : null,
+        }).catch(quietError => {
+          quiet('notifications/prayerNotifications', quietError);
+          return null;
+        })
+      : null;
+  if (Platform.OS === 'ios') await keepAlertPlan(planned, until, now, alertDays, reminderSound.iosSound, further);
+  else if (alertDays > ALERT_DAYS) {
+    await saveAlertPlan(
+      planned.length > 0
+        ? { v: 1, registeredUntil: until, alerts: planned.map(p => ({ at: p.at, ...asPosted(p.notification, p.trigger) })), further }
+        : null,
     );
   }
 

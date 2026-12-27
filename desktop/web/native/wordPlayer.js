@@ -47,7 +47,7 @@ function finish(result) {
 function ready(a, c) {
   if (a.readyState >= 1) return Promise.resolve();
   return new Promise((resolve, reject) => {
-    const ok = () => resolve();
+    const ok = () => resolve(undefined);
     const bad = () => reject(new Error('load'));
     c.listeners.push(['loadedmetadata', ok], ['error', bad]);
     a.addEventListener('loadedmetadata', ok, { once: true });
@@ -59,7 +59,7 @@ function ready(a, c) {
 function seekTo(a, t, c) {
   if (Math.abs(a.currentTime - t) < 0.005) return Promise.resolve();
   return new Promise(resolve => {
-    const done = () => resolve();
+    const done = () => resolve(undefined);
     c.listeners.push(['seeked', done]);
     a.addEventListener('seeked', done, { once: true });
     a.currentTime = t;
@@ -111,6 +111,6 @@ export const WordPlayer = {
   },
   stop() {
     finish(false);
-    return Promise.resolve(true);
+    return Promise.resolve();
   },
 };

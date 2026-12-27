@@ -9,7 +9,6 @@
  * On a few days IGGÖ's printed minute is not Diyanet's own, so IGGÖ's
  * cities take IGGÖ's correction list (mihrab-methods' `iggo`), not Diyanet's.
  */
-jest.unmock('adhan');
 jest.mock('../src/providers/aladhan', () => ({
   fetchAladhanTimes: jest.fn(async () => {
     throw new Error('AlAdhan must not be asked for IGGÖ');

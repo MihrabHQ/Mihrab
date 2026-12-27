@@ -3,7 +3,7 @@
 // the three are held to the same answers by the contract tests.
 //
 // Contract times are wall clock: minutes after the local midnight that starts
-// a day's `dateKey` (see scripts/contract/widget-contract.js for why not
+// a day's `dateKey` (see scripts/contract/widget-contract.ts for why not
 // instants). Before this there were ten hand-written "HH:mm" parsers in Swift
 // alone, each with its own idea of what a malformed time meant.
 

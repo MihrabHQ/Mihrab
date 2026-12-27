@@ -7,9 +7,10 @@
 import fs from 'fs';
 import path from 'path';
 import { permissionBannersShown } from '../src/screens/home/PermissionBanners';
+import { sourceOf } from '../jest/sourceOf';
 
 const read = (f: string) => fs.readFileSync(path.join(__dirname, '../src', f), 'utf8');
-const home = read('screens/HomeScreen.tsx');
+const home = sourceOf('src/screens/HomeScreen.tsx');
 const banners = read('screens/home/PermissionBanners.tsx');
 
 describe('the question as a notice', () => {

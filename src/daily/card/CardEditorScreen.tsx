@@ -30,8 +30,9 @@
  * reviewed) and export (step 9) come next; the controls for them are not
  * shown until they exist.
  */
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Image, Pressable, ScrollView, Share, StyleSheet, Switch, Text, View } from 'react-native';
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { Image, Platform, Pressable, ScrollView, Share, StyleSheet, Switch, Text, View } from 'react-native';
+import { HeaderHeightContext } from '@react-navigation/elements';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 
@@ -47,7 +48,7 @@ import { useActiveEdition } from '../../quran/useActiveEdition';
 import { QURAN_TRANSLATIONS } from '../../quran/translations';
 import { useResponsive } from '../../responsive/breakpoints';
 import { BLUR_MAX, CARD_FORMATS, DIM_MAX, type CardFormat } from '../constants';
-import { GENERATED_BACKGROUNDS, type GeneratedBackground } from '../generated';
+import { firstBackground, GENERATED_BACKGROUNDS, type GeneratedBackground } from '../generated';
 import { recommendedCategories, BACKGROUND_CATEGORIES, type BackgroundCategory } from '../pairing';
 import { coerceCardChoices, type CardChoices, type CardStyle, type CardSubject } from '../types';
 import { composeCard, loadCardBase, type CardBase } from './cardContent';
@@ -80,11 +81,19 @@ import { PHOTOS, findPhoto, isBundled, OPENING_PICTURES, photoBackground, photoT
 import { backgroundStore } from '../backgroundStoreDevice';
 import { tierFiles } from '../backgroundStore';
 import { startBackgroundTier, useBackgroundRun } from '../BackgroundDownloadsSection';
+import type { TextKey } from '../../i18n/textKey';
+import { sure } from '../../utils/sure';
+
+/** Windows and Linux have nothing that makes a video (§8): the switch stood there and always failed. */
+const VIDEO_CARDS = Platform.OS !== 'web';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'CardEditor'>;
 
 const FORMATS: CardFormat[] = ['9:16', '4:5', '1:1', '16:9'];
-const STYLES: [CardStyle, string][] = [
+/** `dailyCard.catNature`: a kind of background's name. */
+const categoryKey = (c: BackgroundCategory) => `dailyCard.cat${(c.charAt(0).toUpperCase() + c.slice(1)) as Capitalize<BackgroundCategory>}` as const;
+
+const STYLES: [CardStyle, TextKey][] = [
   ['atmospheric', 'dailyCard.styleAtmospheric'],
   ['paper', 'dailyCard.stylePaper'],
   ['glass', 'dailyCard.styleGlass'],
@@ -163,6 +172,12 @@ export function CardEditorScreen({ route }: Props) {
   const rtl = useLayoutRtl();
   const [page0, setPage0] = useState<{ w: number; h: number } | null>(null);
   const screen = useResponsive();
+  // The title bar is see-through on iOS and the Mac and lies over the page.
+  // Narrow, the page is one scroll view, which starts below it by itself;
+  // beside the card the panel does not, and its first row (Still, Video) was
+  // under the bar, where no click reached it.
+  const headerHeight = useContext(HeaderHeightContext);
+  const headerRoom = Platform.OS === 'ios' ? headerHeight ?? 0 : 0;
   const quran = useQuranState();
   const editionId = useActiveEdition();
   const [choices, setChoices] = useChoices();
@@ -236,11 +251,13 @@ export function CardEditorScreen({ route }: Props) {
     if (offeredTafsirEditions(pick, [chosen]).length) return chosen;
     return offeredTafsirEditions(pick, tafsirEditionsForLocale(lang))[0] ?? chosen;
   }, [choices.tafsirEdition, lang, pick, quran.prefs.tafsirEditionId]);
+  // A video has no tafsir (D11), and its preview shows what the video will.
+  const tafsirOn = choices.tafsir && !(VIDEO_CARDS && asked.kind === 'ayah' && choices.mode === 'video');
   // What the card shows: the ayat asked for, or, with the tafsir on, the
   // union with the group its edition explains together, in the reader's numbers.
   const subject: CardSubject = useMemo(
-    () => cardUnitFor(asked, pick, { tafsirOn: choices.tafsir, editionId: tafsirEdition.id, riwayah }),
-    [asked, choices.tafsir, pick, riwayah, tafsirEdition.id],
+    () => cardUnitFor(asked, pick, { tafsirOn, editionId: tafsirEdition.id, riwayah }),
+    [asked, tafsirOn, pick, riwayah, tafsirEdition.id],
   );
   const [base, setBase] = useState<CardBase | null>(null);
   /** The text could not be had: for a hadith, its pack is not on the phone. */
@@ -267,9 +284,9 @@ export function CardEditorScreen({ route }: Props) {
   const content: CardContent | null = useMemo(
     () =>
       base
-        ? composeCard(subject, base, { translation: choices.translation, tafsir: choices.tafsir, translationId: cardEdition, tafsirEdition, language: lang })
+        ? composeCard(subject, base, { translation: choices.translation, tafsir: tafsirOn, translationId: cardEdition, tafsirEdition, language: lang })
         : null,
-    [base, choices.tafsir, choices.translation, cardEdition, lang, subject, tafsirEdition],
+    [base, tafsirOn, choices.translation, cardEdition, lang, subject, tafsirEdition],
   );
 
   // ── The format and the preview's size ───────────────────────────────
@@ -284,7 +301,7 @@ export function CardEditorScreen({ route }: Props) {
   const wide = screen.isWide || screen.isLandscape;
   // The page's own size, as laid out (see LAYOUT above).
   const pageW = page0?.w ?? screen.width;
-  const pageH = page0?.h ?? screen.height;
+  const pageH = (page0?.h ?? screen.height) - (screen.isWide || screen.isLandscape ? headerRoom : 0);
   const panelWidth = wide ? Math.min(380, pageW * 0.4) : pageW;
   const boxW = (wide ? pageW - panelWidth : pageW) - 32;
   const boxH = wide ? pageH - 120 : pageH * 0.55;
@@ -309,7 +326,7 @@ export function CardEditorScreen({ route }: Props) {
 
   // No shape holds it: two cards, split between ayat, in the shape asked
   // for (shapes.ts). Not with the tafsir on, which pages on its own.
-  const splitAt = noShapeFits && subject.kind === 'ayah' && !choices.tafsir && content ? splitPoint(content.arabic) : null;
+  const splitAt = noShapeFits && subject.kind === 'ayah' && !tafsirOn && content ? splitPoint(content.arabic) : null;
   const [partBases, setPartBases] = useState<{ key: string; a: CardBase; b: CardBase } | null>(null);
   const partKey = splitAt != null ? `${textKey}|${splitAt}` : '';
   const partSubjects = useMemo((): [CardSubject, CardSubject] | null => {
@@ -447,7 +464,7 @@ export function CardEditorScreen({ route }: Props) {
   // The picture: the one picked this time, else the remembered one, else
   // the one the editor opens on.
   const [pickedBg, setPickedBg] = useState<string | null>(null);
-  const bgId = pickedBg ?? remembered ?? opening?.id ?? inCategory(category)[0]?.id ?? GENERATED_BACKGROUNDS[0].id;
+  const bgId = pickedBg ?? remembered ?? opening?.id ?? inCategory(category)[0]?.id ?? firstBackground().id;
   // The picture the editor opened on leads its row, so the one on the card is
   // in sight. It stays where it is when another is picked: a row that moved
   // under the finger could not be gone through.
@@ -467,7 +484,7 @@ export function CardEditorScreen({ route }: Props) {
     // The remembered picture is a download that is no longer on the phone
     // (or not read yet): the one the editor would have opened on.
     (opening ? photoBackground(opening, fmt, null) : null) ??
-    GENERATED_BACKGROUNDS[0];
+    firstBackground();
   // A photo not on the phone is offered for download (§12.7 step 4), and
   // chosen once it arrives.
   const [offer, setOffer] = useState<PhotoItem | null>(null);
@@ -543,7 +560,7 @@ export function CardEditorScreen({ route }: Props) {
   // is really in, by a reciter of that riwāyah who recites ayah by ayah.
   const cardRiwayah = base?.riwayah ?? riwayah;
   const reciters = subject.kind === 'ayah' ? videoReciters(cardRiwayah) : [];
-  const videoOn = subject.kind === 'ayah' && choices.mode === 'video';
+  const videoOn = VIDEO_CARDS && subject.kind === 'ayah' && choices.mode === 'video';
   // Known once the text is loaded: nothing to show behind that switch.
   const noTranslation = !!base && !base.translation;
   const noTafsir = !!base && !base.tafsir;
@@ -580,7 +597,7 @@ export function CardEditorScreen({ route }: Props) {
       const video = { reciter: reciter.name, wordTimings: prepared.wordTimings };
       const screens: CardContent[] = [];
       for (const sc of prepared.timeline.screens) {
-        const sub = { kind: 'ayah' as const, surah: subject.surah, from: sc.ayat[0], to: sc.ayat[sc.ayat.length - 1] };
+        const sub = { kind: 'ayah' as const, surah: subject.surah, from: sure(sc.ayat[0], 'a screen’s first ayah'), to: sure(sc.ayat[sc.ayat.length - 1], 'a screen’s last ayah') };
         const b = await loadCardBase(sub, { riwayah: cardRiwayah, translationId: cardEdition, tafsir: tafsirEdition, language: lang });
         if (!b) throw new Error('no text');
         // The unit decides, not each screen: with one āyah's translation
@@ -604,7 +621,7 @@ export function CardEditorScreen({ route }: Props) {
         type: result.type,
         accent,
         highlight: highlightFor(light, choices.style === 'paper' ? undefined : bg.scrim),
-        sharedText: sharedText({ arabic: content.arabic.map(a => a.text).join(' '), translation: content.translation?.text, credits: screens[0].credits }),
+        sharedText: sharedText({ arabic: content.arabic.map(a => a.text).join(' '), translation: content.translation?.text, credits: sure(screens[0], 'a screen of the video').credits }),
         stem: `mihrab-${subject.surah}-${subject.from}${subject.to !== subject.from ? `-${subject.to}` : ''}`,
         action,
       });
@@ -629,7 +646,7 @@ export function CardEditorScreen({ route }: Props) {
     shade: palette.mutedSolid,
     label: palette.mutedSolid,
   };
-  const label = (key: string) => <Text style={[styles.label, { color: palette.text }]}>{t(key)}</Text>;
+  const label = (key: TextKey) => <Text style={[styles.label, { color: palette.text }]}>{t(key)}</Text>;
   const chip = (on: boolean, text: string, onPress: () => void, key?: string) => (
     <Pressable
       key={key ?? text}
@@ -755,8 +772,8 @@ export function CardEditorScreen({ route }: Props) {
   const controls = (
     // A ScrollView grows by default: beside the card it took half of what was
     // left, and lay over the card on an upright tablet.
-    <ScrollView style={wide ? { width: panelWidth, flexGrow: 0, flexShrink: 0 } : null} contentContainerStyle={styles.panel}>
-      {subject.kind === 'ayah' ? (
+    <ScrollView contentInsetAdjustmentBehavior={wide ? 'never' : undefined} style={wide ? { width: panelWidth, flexGrow: 0, flexShrink: 0 } : null} contentContainerStyle={styles.panel}>
+      {VIDEO_CARDS && subject.kind === 'ayah' ? (
         <View style={styles.row}>
           {chip(!videoOn, t('dailyCard.still'), () => setChoices({ mode: 'still' }), 'still')}
           {chip(videoOn, t('dailyCard.video'), () => setChoices({ mode: 'video' }), 'video')}
@@ -835,7 +852,7 @@ export function CardEditorScreen({ route }: Props) {
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
         {chip(category === 'standard', t('app.name'), () => setCategory('standard'), 'standard')}
         {chip(category === 'all', t('dailyCard.catAll'), () => setCategory('all'), 'all')}
-        {BACKGROUND_CATEGORIES.map(cat => chip(category === cat, t(`dailyCard.cat${cat[0].toUpperCase()}${cat.slice(1)}`), () => setCategory(cat), cat))}
+        {BACKGROUND_CATEGORIES.map(cat => chip(category === cat, t(categoryKey(cat)), () => setCategory(cat), cat))}
       </ScrollView>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
         {chosenFirst(inCategory(category), b => b.id === lead).map(b => {
@@ -845,7 +862,7 @@ export function CardEditorScreen({ route }: Props) {
               key={b.id}
               accessibilityRole="button"
               accessibilityState={{ selected: b.id === bgId }}
-              accessibilityLabel={`${t(`dailyCard.cat${b.category[0].toUpperCase()}${b.category.slice(1)}`)} ${b.id}${missing ? ` — ${t('dailyCard.photoNotDownloaded')}` : ''}`}
+              accessibilityLabel={`${t(categoryKey(b.category))} ${b.id}${missing ? ` — ${t('dailyCard.photoNotDownloaded')}` : ''}`}
               onPress={() => (missing && b.photo ? setOffer(b.photo) : setBgId(b.id))}
               style={[styles.thumb, { borderColor: b.id === bgId ? palette.accentSolid : 'transparent' }]}
             >
@@ -1023,7 +1040,7 @@ export function CardEditorScreen({ route }: Props) {
           }
         }}
       />
-      <View style={[styles.root, { backgroundColor: palette.bg }, wide ? styles.wide : null]}>
+      <View style={[styles.root, { backgroundColor: palette.bg }, wide ? styles.wide : null, wide ? { paddingTop: headerRoom } : null]}>
       {wide ? (
         <>
           <View style={styles.previewWide}>{preview}</View>

@@ -10,10 +10,9 @@
  * A raw `uiautomator dump` lists the twin all the same: it includes views
  * marked not important. That is the tool, not the app.
  */
-import fs from 'fs';
-import path from 'path';
+import { sourceOf } from '../jest/sourceOf';
 
-const card = fs.readFileSync(path.join(__dirname, '..', 'src', 'screens', 'home', 'TodayCard.tsx'), 'utf8');
+const card = sourceOf('src/screens/home/TodayCard.tsx');
 
 describe('the posed twin of Today’s hero', () => {
   it('is hidden from screen readers and takes no touches', () => {

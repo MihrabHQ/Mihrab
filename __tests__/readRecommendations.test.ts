@@ -3,6 +3,7 @@ import path from 'path';
 import { MAX_SUGGESTIONS } from '../src/quran/audio/listenSuggestions';
 import { readSuggestions } from '../src/quran/readSuggestions';
 import { addDays, EMPTY_HIFZ, neededHelpLast, practiseAhead, PRACTISE_WITHIN, type HifzPortion, type HifzState } from '../src/quran/hifz';
+import { sourceOf } from '../jest/sourceOf';
 
 const read = (p: string) => readFileSync(path.join(__dirname, '..', p), 'utf8');
 // Local times: the suggestions read the local clock.
@@ -105,13 +106,13 @@ describe('practiseAhead — Practise before it’s due', () => {
 
 describe('wiring', () => {
   it('takes the "Often read" row’s place, and practice records nothing', () => {
-    const screen = read('src/screens/QuranScreen.tsx');
+    const screen = sourceOf('src/screens/QuranScreen.tsx');
     expect(screen).not.toContain('OFTEN_READ');
     expect(screen).toContain('<ReadRecommendations');
     // A run of portions, opened as practice (the third argument).
     expect(screen).toContain('reviewPortions(navigation, run.portions, !run.portions.some(p => overdueBy(p, today) >= 0));');
     expect(read('src/screens/quran/HifzEntry.tsx')).toContain('...(practice ? { hifzPractice: true } : {}),');
-    const reader = read('src/screens/quran/TranslationSurahScreen.tsx');
+    const reader = sourceOf('src/screens/quran/TranslationSurahScreen.tsx');
     // Practice goes on (or back) without the grade sheet: nothing is recorded.
     expect(reader).toMatch(/if \(hifzReview\.practice\) afterSitting\(\);\s*else setReviewGrading\(true\);/);
     expect(read('src/screens/QuranSurahScreen.tsx')).toContain('practice: hifzPractice === true,');

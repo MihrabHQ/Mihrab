@@ -38,10 +38,8 @@ import { HOME_TABLE_RADIUS } from './tokens';
 import { SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
 
-function PracticeCardImpl() {
-  const { t } = useTranslation();
-  const { palette } = useAppPalette();
-  const navigation = useNavigation();
+/** The graph itself, without a card: the Log's card on a wide page has one of its own (LogCard). */
+export function PracticeGraph() {
   const { journal, fasts, sunnah } = usePracticeHistory();
 
   const earliest = useMemo(() => {
@@ -94,6 +92,13 @@ function PracticeCardImpl() {
       ),
     [journal, fasts, sunnah, earliest, extraWeeks, firstPrayerLogged],
   );
+  return <PracticeStrip days={days} onReachOldest={showMore} />;
+}
+
+function PracticeCardImpl() {
+  const { t } = useTranslation();
+  const { palette } = useAppPalette();
+  const navigation = useNavigation();
 
   return (
     <View
@@ -109,7 +114,7 @@ function PracticeCardImpl() {
       <Text style={[styles.title, { color: palette.muted }]}>
         {t('log.practiceTitle')}
       </Text>
-      <PracticeStrip days={days} onReachOldest={showMore} />
+      <PracticeGraph />
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('log.openLogFromHome', 'Open the Log')}

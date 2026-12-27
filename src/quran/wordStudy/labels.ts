@@ -17,8 +17,10 @@ import {
   SPECIAL_GROUPS,
   VERB_FORMS,
 } from './tags';
+import { keyUnder } from '../../i18n/textKey';
+import type { TFunction } from 'i18next';
 
-export type Translate = (key: string, opts?: Record<string, unknown>) => string;
+export type Translate = TFunction;
 
 /** A tag as a key segment: `w:CONJ` → `w_CONJ`, `(IV)` → `IV`. */
 export function tagKey(tag: string): string {
@@ -33,19 +35,19 @@ const SP_KEYS: Record<string, string> = {
 };
 
 export const labelKeys = {
-  pos: (pos: string) => `wordStudy.pos.${tagKey(pos)}`,
-  prefix: (t: string) => `wordStudy.pre.${tagKey(t)}`,
-  feature: (f: string) => `wordStudy.f.${tagKey(f)}`,
-  mood: (m: string) => `wordStudy.mood.${m}`,
-  sp: (arabic: string) => `wordStudy.sp.${SP_KEYS[arabic] ?? arabic}`,
-  part: (p: 'en' | 'voc' | 'subj') => `wordStudy.part.${p}`,
-  deriv: (d: 'actPcpl' | 'passPcpl') => `wordStudy.deriv.${d}`,
+  pos: (pos: string) => keyUnder('wordStudy.pos', tagKey(pos)),
+  prefix: (t: string) => keyUnder('wordStudy.pre', tagKey(t)),
+  feature: (f: string) => keyUnder('wordStudy.f', tagKey(f)),
+  mood: (m: string) => keyUnder('wordStudy.mood', m),
+  sp: (arabic: string) => keyUnder('wordStudy.sp', SP_KEYS[arabic] ?? arabic),
+  part: (p: 'en' | 'voc' | 'subj') => keyUnder('wordStudy.part', p),
+  deriv: (d: 'actPcpl' | 'passPcpl') => keyUnder('wordStudy.deriv', d),
   /** A treebank relation (`EDGE_LABELS`). */
-  rel: (label: string) => `wordStudy.rel.${label}`,
+  rel: (label: string) => keyUnder('wordStudy.rel', label),
   /** A phrase kind (`PHRASE_KINDS`). */
-  phrase: (kind: string) => `wordStudy.phrase.${kind}`,
+  phrase: (kind: string) => keyUnder('wordStudy.phrase', kind),
   /** A hidden node's kind (`HIDDEN_KINDS`, and `PRON` with `{{pronoun}}`). */
-  hidden: (kind: string) => `wordStudy.hidden.${kind}`,
+  hidden: (kind: string) => keyUnder('wordStudy.hidden', kind),
 };
 
 const SEP = ' · ';

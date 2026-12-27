@@ -112,7 +112,7 @@ export function nextUnread(rec: HadithRecord, rowIds: readonly string[], afterId
   const start = afterId ? rowIds.indexOf(afterId) + 1 : 0;
   for (let i = 0; i < rowIds.length; i++) {
     const id = rowIds[(start + i) % rowIds.length];
-    if (!isRead(rec, id)) return id;
+    if (id !== undefined && !isRead(rec, id)) return id;
   }
   return null;
 }

@@ -81,7 +81,7 @@ export function PersonaliseScreen({
 }) {
   const { t } = useTranslation();
   const { palette } = useAppPalette();
-  const { settings, updateSettings } = usePrayerSettings();
+  const { settings, updateSettings } = usePrayerSettings('minimalUi', 'locationMode', 'manualLatitude', 'manualLongitude', 'lastFetchedLatitude', 'lastFetchedLongitude', 'calculationMethod', 'school', 'appearance', 'pureBlackDark', 'useSystemDynamicTheme', 'notificationsEnabled', 'sunriseEnabled', 'islamicMidnightEnabled', 'lastThirdEnabled', 'morningDuaReminderEnabled', 'eveningDuaReminderEnabled', 'quranVerseByVerseEnabled', 'skyVariant', 'tintedSurfaces', 'heroLook');
   // Minimal is offered on the phone and the iPad, not on the Mac nor
   // beside an iPhone's vertical bar (useMinimalOffered) — and not while
   // the system's colours are on: Minimal takes them off, which Settings
@@ -281,8 +281,7 @@ export function PersonaliseScreen({
             </>
           ) : null}
         </SettingsBlock>
-        {/* Minimal wears the classic colours (settings/minimalLook.ts). */}
-        {dynamicColours || skyActive || minimalActive ? null : (
+        {dynamicColours || skyActive ? null : (
           <SettingsBlock>
             <Text
               style={[typeStyle('label'), styles.label, { color: palette.muted }]}>
@@ -312,9 +311,22 @@ export function PersonaliseScreen({
             </Text>
           </SettingsBlock>
         )}
+        {/* Pure black, by Settings' own name. Under every theme that is ever
+            dark, not only while it is dark (as Settings shows it): somebody
+            setting the app up by day still means the night. */}
+        {settings.appearance === 'light' ? null : (
+          <SettingsToggleRow
+            testID="personalise-pure-black"
+            title={t('settings.pureBlack')}
+            help={t('settings.pureBlackHelp')}
+            value={settings.pureBlackDark}
+            onValueChange={v => updateSettings({ pureBlackDark: v })}
+          />
+        )}
         {/* Today's two faces, shown: the full page, chosen until changed,
-            and Minimal (Settings → Appearance → Minimal). */}
-        {minimalOffered && !settings.useSystemDynamicTheme ? (
+            and Minimal (Settings → Appearance → Minimal), which is a page
+            of the Sky theme. */}
+        {skyActive && minimalOffered && !settings.useSystemDynamicTheme ? (
           <SettingsBlock>
             <Text style={[typeStyle('label'), styles.label, { color: palette.muted }]}>
               {t('onboarding.personalise.layout', 'Layout')}
@@ -343,7 +355,8 @@ export function PersonaliseScreen({
             Painted (minimalLook.ts), so a band picked here is the one
             that stays. Under Minimal the Track's
             picture loses its rail and goes on under the horizon, as the
-            hero does. */}
+            hero does. The Sky theme's, as the layout is. */}
+        {skyActive ? (
         <SettingsBlock>
           <Text style={[typeStyle('label'), styles.label, { color: palette.muted }]}>
             {t('settings.heroLook', 'Sky band')}
@@ -364,6 +377,7 @@ export function PersonaliseScreen({
             {t('settings.heroLookHelp')}
           </Text>
         </SettingsBlock>
+        ) : null}
       </SettingsGroup>
 
     </OnboardingFrame>

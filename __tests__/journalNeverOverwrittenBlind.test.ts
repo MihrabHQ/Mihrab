@@ -21,6 +21,7 @@
  *   4. The quick-log check and the notification's "Log" button refuse to
  *      write from a store they could not read.
  */
+jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import EncryptedStorage from '../src/native/SecureStore';
 

@@ -8,7 +8,8 @@
  * window's loudness, never samples, and writes no file.
  *
  * Events (the module's own emitter):
- *   reciteWindow       { logp: base64 float32 T×31, T, speech: number[] }
+ *   reciteWindow       { logp: base64 float32 T×31, T, speech: number[],
+ *                        matched?: { words, startMax, present, last, elsewhere, letters } }
  *   reciteLevel        { level: 0..1 }, ten a second
  *   reciteInterrupted  { reason: 'call' | 'focus-lost' | 'route' | 'other-app' | 'system' }
  *   reciteSilentInput  {} — ten seconds of exact digital silence
@@ -28,6 +29,8 @@ export interface Spec extends TurboModule {
   benchmark(): Promise<number>;
   /** Opens the microphone. Rejects 'busy' | 'no-permission' | 'no-input' | 'not-loaded'. */
   start(hopMs: number, perPause: boolean): Promise<void>;
+  /** The words the next windows are scored against (space between), and how far in a path may start free (follow.ts, `lookOf`). */
+  lookFor(words: string, startMax: number): void;
   stop(): void;
   addListener(eventName: string): void;
   removeListeners(count: number): void;

@@ -127,7 +127,7 @@ export async function readLastSeenVersion(): Promise<string | null> {
       SEEN_KEY,
       LEGACY_TOUR_KEY,
     ]);
-    return lastSeenFrom(stored[1], legacy[1] === '1');
+    return lastSeenFrom(stored?.[1] ?? null, legacy?.[1] === '1');
   } catch {
     // Storage unavailable → err on the side of NOT interrupting.
     return getInstalledAppVersionName();
@@ -397,7 +397,7 @@ function PlatformGroups({
   const { t } = useTranslation();
   const { palette } = useAppPalette();
   const groups = useMemo(() => groupByPlatform(blocks), [blocks]);
-  if (groups.length === 1 && groups[0].platform === 'all') {
+  if (groups.length === 1 && groups[0]?.platform === 'all') {
     return <NoteBody blocks={blocks} language={language} reader={reader} />;
   }
   return (
@@ -521,7 +521,7 @@ export function ChangelogSheet({ visible, onClose, since = null }: Props) {
   const wide = useBreakpoint() !== 'compact';
   // Asked once, as state: the version is the same for the life of the
   // process, and a native answer read while rendering is something the
-  // React Compiler cannot see (tools/compiler-differential.js found it).
+  // React Compiler cannot see (tools/compiler-differential.ts found it).
   const [installed] = useState(getInstalledAppVersionName);
   const language = i18n.language;
   const copyable = usePrayerSettingsOrDefaults().settings.showDataStats === true;

@@ -7,14 +7,6 @@ import { Platform } from 'react-native';
 export * from './id';
 export * from './validate';
 
-export function isError(value: object): boolean {
-  if (Object.prototype.toString.call(value) === '[object Error]') {
-    return true;
-  }
-
-  return value instanceof Error;
-}
-
 export function objectHasProperty<T>(
   target: T,
   property: string | number | symbol,
@@ -25,8 +17,6 @@ export function objectHasProperty<T>(
 export const isIOS = Platform.OS === 'ios';
 
 export const isAndroid = Platform.OS === 'android';
-
-export const isWeb = Platform.OS === 'web';
 
 export function noop(): void {
   // noop-🐈

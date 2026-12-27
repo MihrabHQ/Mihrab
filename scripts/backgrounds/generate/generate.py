@@ -4,10 +4,10 @@ Draw Mihrab's own card backgrounds.
 
   python3 scripts/backgrounds/generate/generate.py                 # every picture, full size
   python3 scripts/backgrounds/generate/generate.py --proof m-x ... # quarter size, into ~/Mihrab-backgrounds/proofs
-  python3 scripts/backgrounds/generate/generate.py --list          # the pictures, as JSON, for build.js --own
+  python3 scripts/backgrounds/generate/generate.py --list          # the pictures, as JSON, for build.ts --own
 
 Full-size masters go to ~/Mihrab-backgrounds/originals/<id>-p.png (2160x3840)
-and <id>-l.png (3840x2160), where scripts/backgrounds/build.js reads them.
+and <id>-l.png (3840x2160), where scripts/backgrounds/build.ts reads them.
 Needs numpy, scipy and Pillow.
 """
 import os

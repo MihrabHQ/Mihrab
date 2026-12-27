@@ -9,6 +9,7 @@
  * `mergeData` (`snapshotStore.applySnapshot`), so it is tested here, and
  * once through `loadSettings` to see what the screens would show.
  */
+jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { mergeData, mergeSettings } from '../src/sync/merge';
 import {

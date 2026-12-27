@@ -7,7 +7,7 @@ unset NODE_ENV
 export METHODS_DIR="${METHODS_DIR:-../mihrab-methods}" OUT="${OUT:-/tmp/avm}"
 rm -rf "$OUT" && mkdir -p "$OUT"
 # AVM_LIVE=1 (the workflow): take the renewed correction lists as a phone would. Writes $OUT/waiting.json either way.
-node tools/app-vs-methods/live-lists.js "$METHODS_DIR" ${AVM_LIVE:+--apply}
+node tools/app-vs-methods/live-lists.ts "$METHODS_DIR" ${AVM_LIVE:+--apply}
 npx tsx tools/app-vs-methods/expected.ts "$@"
 zones=$(node -e '
   const fs = require("fs"), p = require("path"), o = process.env.OUT, z = new Set();
@@ -16,6 +16,6 @@ zones=$(node -e '
   console.log([...z].sort().join("\n"));')
 for z in $zones; do
   echo "── $z"
-  TZ="$z" AVM_TZ="$z" npx jest -c tools/app-vs-methods/jest.config.js --silent 2>&1 | grep -E '✓|✕|Tests:|Error' || true
+  TZ="$z" AVM_TZ="$z" npx jest -c tools/app-vs-methods/jest.config.ts --silent 2>&1 | grep -E '✓|✕|Tests:|Error' || true
 done
 npx tsx tools/app-vs-methods/report.ts

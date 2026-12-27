@@ -40,5 +40,5 @@ Verifying
 
 A fall back to the system face usually means the *family* name is wrong
 rather than the file: open the `.ttf` in Font Book and check the
-"Family" attribute. `node scripts/font-check.js` cross-checks the
+"Family" attribute. `node scripts/font-check.ts` cross-checks the
 filenames here against `UIAppFonts`.

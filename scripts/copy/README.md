@@ -6,9 +6,9 @@ record, `data/methods/certification.json`. Nothing is typed by hand.
 
 | Script | Writes |
 |---|---|
-| `node scripts/copy/sync-certification.js <mihrab-methods checkout or raw URL>` | `data/methods/certification.json` and `scripts/copy/figures.js`, from mihrab-methods |
-| `node scripts/build-site.js` | every page under `docs/`: the figures, the accuracy table, the FAQ's JSON-LD, the country sections |
-| `node scripts/build-copy.js` | `fastlane/metadata/**` from `scripts/copy/store/`, the README's accuracy block, `branding/badges/certification.svg` |
+| `node scripts/copy/sync-certification.ts <mihrab-methods checkout or raw URL>` | `data/methods/certification.json` and `scripts/copy/figures.mjs`, from mihrab-methods |
+| `node scripts/build-site.ts` | every page under `docs/`: the figures, the accuracy table, the FAQ's JSON-LD, the country sections |
+| `node scripts/build-copy.ts` | `fastlane/metadata/**` from `scripts/copy/store/`, the README's accuracy block, `branding/badges/certification.svg` |
 
 Both generators take `--check`; `__tests__/accuracyCopy.test.ts` runs them in
 CI, so a stale page, a field over its limit or a figure the record lacks fails
@@ -21,7 +21,7 @@ the build.
 - In `scripts/site/strings.json` (the generated pages): `{fig:KEY}`.
 - In the store templates (`scripts/copy/store/`): `{{KEY}}`.
 
-The keys are listed by `namedFigures` in `figures.js` (generated from
+The keys are listed by `namedFigures` in `figures.mjs` (generated from
 mihrab-methods' `scripts/figures.mjs` by the sync — never edit it here): `total.times`,
 `total.timesCompact`, `total.off`, `total.checkedAtLong`, and per authority
 `<id>.places`, `.times`, `.off`, `.alonePct`, `.corrections`, `.span`,
@@ -41,7 +41,7 @@ off the visible FAQ, figures included.
 3. **Certification only for computed methods** — Sweden, Diyanet, Morocco,
    Algeria, Indonesia. Singapore (MUIS), Malaysia (JAKIM) and Türkiye Takvimi
    are published tables used as printed, and are described as such.
-4. **No "the only" / "the first".** `build-copy.js` refuses them.
+4. **No "the only" / "the first".** `build-copy.ts` refuses them.
 5. **The site stays static:** no JavaScript, no webfonts, no third-party
    requests. Generated content is written into the HTML at build time.
 6. **The voice and the hero line stay:** "For every prayer, and everything

@@ -25,7 +25,6 @@ import {
   type LinkingOptions,
 } from '@react-navigation/native';
 import { WEB_BASE_PATH } from '../config/webApp';
-import { PICTURE_SHARING } from '../config/features';
 import { cardSubjectFromPath, cardSubjectToPath } from '../daily/cardPath';
 import type { CardSubject } from '../daily/types';
 import notifee, { EventType } from '../native/Alerts';
@@ -128,6 +127,7 @@ export function withSettingsUnder<S extends { routes: Array<{ name: string }> }>
 ): S | undefined {
   if (!state || state.routes.length !== 1) return state;
   const only = state.routes[0];
+  if (!only) return state;
   const tab = tabUnder(only.name);
   if (!tab) return state;
   const home = { name: 'Home', state: { index: 0, routes: [{ name: tab }] } };
@@ -348,17 +348,12 @@ export const linking: LinkingOptions<RootStackParamList> = {
       /**
        * mihrab://card/2-255, /card/2-255-257, /card/h:5351 — the card editor
        * on those ayat or that hadith (`cardSubjectToPath`).
-       * Not in Mihrab Web, which has no picture to share (`PICTURE_SHARING`).
        */
-      ...(PICTURE_SHARING
-        ? {
-            CardEditor: {
-              path: 'card/:subject',
-              parse: { subject: cardSubjectFromPath },
-              stringify: { subject: (v: unknown) => cardSubjectToPath(v as CardSubject) },
-            },
-          }
-        : {}),
+      CardEditor: {
+        path: 'card/:subject',
+        parse: { subject: cardSubjectFromPath },
+        stringify: { subject: (v: unknown) => cardSubjectToPath(v as CardSubject) },
+      },
       /** Dev builds only (src/dev/cardSpike): mihrab://dev/card-spike. */
       ...(__DEV__
         ? {

@@ -11,7 +11,7 @@
 #   release-maps/<versionName>-<versionCode>/<flavor>.mapping.txt.gz
 #
 # which is not in git (some tens of megabytes a release) and is what
-# scripts/symbolicate-crash.js reads. Run by scripts/release.sh after the
+# scripts/symbolicate-crash.ts reads. Run by scripts/release.sh after the
 # Android builds; safe to run again, and by hand after any release build.
 set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd)

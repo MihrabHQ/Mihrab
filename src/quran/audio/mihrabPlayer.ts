@@ -1,12 +1,13 @@
 /**
- * The recitation's player on Android, in the shape the app's listen logic
- * was written against (docs/media3-player-plan.md).
+ * The recitation's own player, in the shape the app's listen logic was
+ * written against (docs/media3-player-plan.md).
  *
- * The native side is ours: ExoPlayer and a media session on Google's
- * Media3 (android/…/player/MihrabPlaybackService.kt). This file gives it
- * the calls and events of react-native-track-player, which `playback.ts`,
+ * The native side is ours: on Android ExoPlayer and a media session on
+ * Google's Media3 (android/…/player/MihrabPlaybackService.kt); on iPhone, iPad
+ * and the Mac AVQueuePlayer (ios/PrayerApp/MihrabPlayer.swift). This file gives
+ * it the calls and events (playerTypes.ts) that `playback.ts`,
  * `seams.ts` and `PlaybackService.ts` speak, so none of them knows which
- * player it is talking to (`engine.ts` chooses).
+ * player it is talking to.
  *
  * Kept exactly, because the listen logic rests on them:
  *
@@ -20,15 +21,14 @@
  * business, and they do not depend on what is asked for here.
  */
 import { useEffect, useState } from 'react';
-import { DeviceEventEmitter, Image } from 'react-native';
+import { DeviceEventEmitter, Image, NativeEventEmitter, Platform } from 'react-native';
 import NativeMihrabPlayer from '../../native/specs/NativeMihrabPlayer';
 import { nativeModule } from '../../native/nativeModule';
+import type { Progress } from './playerTypes';
 
-type Progress = { position: number; duration: number; buffered: number };
 type Track = Record<string, unknown>;
 
 type Native = {
-  enabled(): boolean;
   setup(options: object): Promise<void>;
   add(tracks: object[], insertBeforeIndex: number): Promise<void>;
   remove(indexes: number[]): Promise<void>;
@@ -53,14 +53,12 @@ type Native = {
 
 const native = nativeModule(NativeMihrabPlayer, 'MihrabPlayer') as Native | undefined;
 
-/** Whether this build plays through this player (Android, and only where the native side says so). */
-export function ownPlayerEnabled(): boolean {
-  try {
-    return native?.enabled() === true;
-  } catch {
-    return false;
-  }
-}
+/** This build has a player of our own. */
+export const ownPlayerAvailable = native != null;
+
+/** iOS sends a module's events through the module, and only once it is listened to. */
+type Emitter = { addListener(event: string, listener: (payload: never) => void): { remove(): void } };
+const events = (Platform.OS === 'ios' && native ? new NativeEventEmitter(native as never) : DeviceEventEmitter) as unknown as Emitter;
 
 function player(): Native {
   if (!native) throw new Error('The player is not available.');
@@ -101,7 +99,7 @@ const mihrabPlayer = {
   async updateOptions(_options: object = {}): Promise<void> {},
 
   addEventListener(event: string, listener: (payload: never) => void) {
-    return DeviceEventEmitter.addListener(event, listener as (payload: unknown) => void);
+    return events.addListener(event, listener);
   },
 
   async add(tracks: Track | Track[], insertBeforeIndex = -1): Promise<void> {
@@ -157,7 +155,7 @@ export function useOwnProgress(updateInterval = 1000): Progress {
   const [state, setState] = useState<Progress>(NO_PROGRESS);
 
   useEffect(() => {
-    const sub = DeviceEventEmitter.addListener('playback-active-track-changed', () => {
+    const sub = events.addListener('playback-active-track-changed', () => {
       setState(NO_PROGRESS);
     });
     return () => sub.remove();

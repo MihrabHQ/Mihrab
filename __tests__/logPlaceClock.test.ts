@@ -6,13 +6,12 @@
  * ("Not yet — its time has not come"): Istanbul's Dhuhr at 12:58 against a
  * phone in Stockholm at 11:05. Found on a device, 2026-12-02.
  */
-import * as fs from 'fs';
-import * as path from 'path';
 import { upcomingPrayers } from '../src/journal/upcoming';
 import { onDeviceClock } from '../src/utils/prayerTimes';
 import type { TimingsMap } from '../src/types/prayer';
+import { sourceOf } from '../jest/sourceOf';
 
-const LOG = fs.readFileSync(path.join(__dirname, '..', 'src', 'screens', 'LogScreen.tsx'), 'utf8');
+const LOG = sourceOf('src/screens/LogScreen.tsx');
 const pad = (n: number) => String(n).padStart(2, '0');
 
 /** Wall clock in `zone` at `at`, as minutes of its day. */

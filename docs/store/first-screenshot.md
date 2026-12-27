@@ -33,7 +33,7 @@ So the shot needs one of two things, decided before it is taken:
 | Screen | Today |
 | Place | Istanbul (Fatih) — Automatic picks Diyanet in Türkiye. Alternates: Stockholm (Sweden), Casablanca (Morocco), Jakarta (Indonesia) |
 | Time | Between Asr and Maghrib, so the countdown is to Maghrib — the prayer where a minute matters most |
-| Look | Sky, Realistic colours, light — matches the rest of the gallery (`SHOT_V` in `scripts/build-site.js`) |
+| Look | Sky, Realistic colours, light — matches the rest of the gallery (`SHOT_V` in `scripts/build-site.ts`) |
 | Language | English for the en-US listing; Turkish for tr-TR with Istanbul; Swedish with Stockholm; Indonesian with Jakarta |
 | Devices | iPhone 6.9″ and 6.5″, iPad 13″; Android phone 1080×2400 — the same sizes as the current set |
 | Must be visible | The city and the source line (option 1), the five times, the countdown |
@@ -49,6 +49,6 @@ speaker has reviewed them.
 
 ## Order after it
 
-Keep the rest of the current order (`SHOTS` in `scripts/build-site.js` and the
+Keep the rest of the current order (`SHOTS` in `scripts/build-site.ts` and the
 store sets): the mushaf, the word reader, Tilawah, the month sheet, the
 widgets.

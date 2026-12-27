@@ -3,8 +3,7 @@
  * it here, while stopping costs nothing but the time already spent.
  *
  * The port of release.sh from "Preflight" to "What this ships". Every gate
- * is its own function over a `Ctx`, in the shell's order, with the
- * shell's words: shadow mode compares these lines with the shell's own.
+ * is its own function over a `Ctx`, in order.
  * Ids are the inventory's (P1–P12) in docs/rewrite-plan.md.
  *
  * THE ONE RULE the whole release is built around: everything that can fail
@@ -31,6 +30,7 @@ import {
 import { Asc, AscExit } from './asc.ts';
 import { APP_STORE_NOTE_LIMIT, LOCALES, NOT_ANDROID, NOT_APPLE, OTHER_PLATFORM, forAppStore, iosNote } from './appstoreMetadata.ts';
 import { ReleaseStop } from './report.ts';
+import { neverStarted, type Job } from '../ci/runner-retry.ts';
 import * as xc from './xcodeCloud.ts';
 
 export interface Release {
@@ -50,13 +50,13 @@ export const ATTEMPTS = '.release-attempts.log';
 // these is a release that changed how releasing works, and the next person
 // through deserves to know what it taught you. NOT fastlane/ — those are
 // the release NOTES, which change every time by definition, and a signal
-// that is always on is not a signal. The same list as release.sh's.
+// that is always on is not a signal.
 export const CYCLE_PATHS = [
   'scripts/release.sh',
   'scripts/verify-release.sh',
   'scripts/build-catalyst.sh',
   'scripts/build-ios-appstore.sh',
-  'scripts/sync-version.js',
+  'scripts/sync-version.ts',
   'scripts/xcode-cloud.py',
   'scripts/release',
   '.github/workflows',
@@ -84,10 +84,7 @@ export const VERSION_RE = /^[0-9]+\.[0-9]+\.[0-9]+$/;
 // and not shipped is, from the outside, a fix that was never made.
 export async function showUnreleased(ctx: Ctx): Promise<void> {
   const r = ctx.report;
-  // Not beside the shell: shadow mode writes nothing, remote-tracking refs
-  // included, and the shell fetched origin at P4 seconds ago. (It prints
-  // nothing there either; only the cycle files it returns are used.)
-  if (!ctx.shadow) await git(ctx, ['fetch', '--quiet', '--tags', 'origin']);
+  await git(ctx, ['fetch', '--quiet', '--tags', 'origin']);
   const last = (await git(ctx, ['describe', '--tags', '--abbrev=0', '--match', 'v*'])).stdout.trim();
   if (!last) {
     r.bold('No release tag found — everything on main is unreleased.');
@@ -144,12 +141,10 @@ export const BUILD_NOISE = ['ios/PrayerApp/PrivacyInfo.xcprivacy'];
 export async function onMainAndClean(ctx: Ctx): Promise<void> {
   const branch = (await git(ctx, ['rev-parse', '--abbrev-ref', 'HEAD'])).stdout.trim();
   if (branch !== 'main') ctx.report.stop('P3', 'not on main');
-  if (!ctx.shadow) {
-    const noisy = (await git(ctx, ['diff', '--name-only', 'HEAD', '--', ...BUILD_NOISE])).stdout.split('\n').filter(Boolean);
-    if (noisy.length) {
-      await git(ctx, ['checkout', 'HEAD', '--', ...noisy]);
-      ctx.report.ok('P3', `put back what a build rewrites: ${noisy.join(', ')}`);
-    }
+  const noisy = (await git(ctx, ['diff', '--name-only', 'HEAD', '--', ...BUILD_NOISE])).stdout.split('\n').filter(Boolean);
+  if (noisy.length) {
+    await git(ctx, ['checkout', 'HEAD', '--', ...noisy]);
+    ctx.report.ok('P3', `put back what a build rewrites: ${noisy.join(', ')}`);
   }
   // Untracked files are the author's business; STAGED or MODIFIED tracked
   // files are not, because the release commit would sweep them up.
@@ -162,18 +157,37 @@ export async function onMainAndClean(ctx: Ctx): Promise<void> {
   ctx.report.ok('P3', 'on main, tracked files clean');
 }
 
+// ── P13 ───────────────────────────────────────────────────────────────
+// The app's methods and correction lists are copies of mihrab-methods'
+// (scripts/sync-methods.ts). A release cut from a checkout of it that is
+// behind ships a revision the certification has already moved past, and
+// every phone on it says "update" until the next release — "The app's
+// sources" failing on Bulgaria's revision 2, 8 December 2026. Nothing is
+// pulled or written there.
+export async function methodsAreCurrent(ctx: Ctx): Promise<void> {
+  const tree = `${ctx.root}/../mihrab-methods`;
+  if (!ctx.io.fs.exists(`${tree}/.git`)) {
+    ctx.report.warn('P13', 'no ../mihrab-methods checkout: the methods were not checked against it');
+    return;
+  }
+  if ((await git(ctx, ['fetch', '--quiet', 'origin', 'main'], { cwd: tree })).code !== 0) {
+    ctx.report.stop('P13', "cannot reach mihrab-methods' origin to check the methods are current");
+  }
+  if ((await git(ctx, ['rev-list', 'HEAD..origin/main'], { cwd: tree })).stdout.trim()) {
+    ctx.report.stop('P13', '../mihrab-methods is behind its origin — pull it, then: node scripts/sync-methods.ts (and commit what it changes)');
+  }
+  const same = await ctx.io.exec.run('node', [`${ctx.root}/scripts/sync-methods.ts`, '--check'], { cwd: ctx.root });
+  if (same.code !== 0) {
+    ctx.report.stop('P13', "the app's methods or lists differ from ../mihrab-methods — run node scripts/sync-methods.ts and commit");
+  }
+  ctx.report.ok('P13', "methods and correction lists match mihrab-methods' main");
+}
+
 // ── P4 ────────────────────────────────────────────────────────────────
 // The dataset bot pushes on its own schedule; 2.19.0, 2.21.0, 2.24.0 and
 // 2.27.0 each stopped here once, correctly. Fetch and pull BEFORE starting.
-//
-// Beside the shell, which has just fetched, the TS does not fetch again:
-// shadow mode writes nothing, remote-tracking refs included. It asks
-// whether origin answers with `ls-remote`, which writes nothing, and
-// reads origin/main as the shell's fetch left it.
 export async function notBehindOrigin(ctx: Ctx): Promise<void> {
-  const reached = ctx.shadow
-    ? await git(ctx, ['ls-remote', '--quiet', 'origin', 'refs/heads/main'])
-    : await shown(ctx, git(ctx, ['fetch', '--quiet', 'origin']));
+  const reached = await shown(ctx, git(ctx, ['fetch', '--quiet', 'origin']));
   if (reached.code !== 0) ctx.report.stop('P4', 'cannot reach origin');
   const behind = await git(ctx, ['rev-list', 'main..origin/main']);
   if (behind.code === 0 && behind.stdout.trim()) {
@@ -184,7 +198,7 @@ export async function notBehindOrigin(ctx: Ctx): Promise<void> {
     const ahead = (await git(ctx, ['rev-list', 'origin/main..main'])).stdout.trim();
     const dirty = (await git(ctx, ['status', '--porcelain', '--untracked-files=no'])).stdout.trim();
     const branch = (await git(ctx, ['rev-parse', '--abbrev-ref', 'HEAD'])).stdout.trim();
-    if (ctx.shadow || ahead || dirty || branch !== 'main') {
+    if (ahead || dirty || branch !== 'main') {
       ctx.report.stop('P4', 'origin/main has commits main does not — pull first');
     }
     const n = behind.stdout.trim().split('\n').length;
@@ -428,27 +442,78 @@ export async function ciOnMain(ctx: Ctx): Promise<void> {
   );
 }
 
-// …and the native builds, the F-Droid build among them (native.yml: the
-// F-Droid APK at F-Droid's own SDK, the iOS simulator, Mac Catalyst).
-// F-Droid's bot builds whatever is tagged, and three pushes went out on a
-// red F-Droid job before anyone read it (2026-11-28). The last run that
-// reached a verdict: one cancelled by the push after it reached none.
-export async function nativeBuildsOnMain(ctx: Ctx): Promise<void> {
-  const r = await gh(ctx, [
-    'run', 'list', '--workflow=native.yml', '--branch', 'main', '--status', 'completed', '--limit', '6',
-    '--json', 'conclusion,displayTitle,url',
-    '--jq', '[.[] | select(.conclusion != "cancelled")][0] // empty | "\\(.conclusion)|\\(.displayTitle)|\\(.url)"',
-  ]);
-  const row = r.code === 0 ? r.stdout.trim() : '';
-  const [conclusion, title, url] = row3(row);
-  if (conclusion === '' || conclusion === 'success') {
-    ctx.report.ok('P10', `the native builds on main are ${conclusion || 'not reporting (no completed runs)'}`);
+// …and everything else on THIS commit. A push runs only the small check, so
+// the release asks for the whole of it: release-checks.yml (all of CI,
+// Android as F-Droid builds it, iOS, the Mac, desktop and web). It finds a run
+// of it on this commit or starts one, and waits. F-Droid's bot builds
+// whatever is tagged, and three pushes went out on a red F-Droid job before
+// anyone read it (2026-11-28). Started before jest and asked for after it, so
+// the two share the time.
+const CHECKS = 'release-checks.yml';
+type ChecksRun = { databaseId: number; status: string; conclusion: string; url: string };
+type Checks = { state: 'green' | 'running' | 'none' } | { state: 'red'; url: string };
+
+export async function releaseChecksOf(ctx: Ctx, sha: string): Promise<Checks> {
+  const r = await gh(ctx, ['run', 'list', `--workflow=${CHECKS}`, '--commit', sha, '--limit', '10', '--json', 'databaseId,status,conclusion,url']);
+  const runs = r.code === 0 ? (JSON.parse(r.stdout.trim() || '[]') as ChecksRun[]) : [];
+  if (runs.some(x => x.conclusion === 'success')) return { state: 'green' };
+  if (runs.some(x => x.status !== 'completed')) return { state: 'running' };
+  // Newest first: one that failed is the answer until another is started.
+  const last = runs.find(x => x.conclusion !== 'cancelled');
+  if (!last) return { state: 'none' };
+  // One GitHub had no machine for is no verdict: it is run again by itself
+  // (scripts/ci/runner-retry.ts), and waited for.
+  const v = await gh(ctx, ['run', 'view', String(last.databaseId), '--json', 'jobs']);
+  const jobs = v.code === 0 ? (JSON.parse(v.stdout) as { jobs: Job[] }).jobs : [];
+  return neverStarted(jobs) ? { state: 'running' } : { state: 'red', url: last.url };
+}
+
+const startChecks = (ctx: Ctx) => gh(ctx, ['workflow', 'run', CHECKS, '--ref', 'main']);
+
+export async function releaseChecksStarted(ctx: Ctx): Promise<void> {
+  const sha = (await git(ctx, ['rev-parse', 'HEAD'])).stdout.trim();
+  const now = await releaseChecksOf(ctx, sha);
+  // Said now rather than after jest.
+  if (now.state === 'red') ctx.report.stop('P10', checksFailed(sha, now.url));
+  if (now.state !== 'none') return;
+  if (ctx.dryRun) {
+    ctx.report.warn('P10', `the release checks have not run on ${sha.slice(0, 7)} yet: the release would start them and wait`);
     return;
   }
-  ctx.report.stop(
-    'P10',
-    `the native builds on main (F-Droid, iOS, Mac) last concluded '${conclusion}' on "${title}" — F-Droid builds what is tagged; fix it first: ${url}`,
-  );
+  if ((await startChecks(ctx)).code !== 0) {
+    ctx.report.stop('P10', `could not start the release checks — 'gh workflow run ${CHECKS} --ref main', and release once they are green`);
+  }
+  ctx.report.ok('P10', `the release checks are started on ${sha.slice(0, 7)}`);
+}
+
+const checksFailed = (sha: string, url: string) => `the release checks failed on ${sha.slice(0, 7)} — fix it first: ${url}`;
+
+/** An hour as a rule; three, before a queue that does not move is called one. */
+const CHECKS_WAIT_MINUTES = 180;
+
+export async function releaseChecksGreen(ctx: Ctx): Promise<void> {
+  if (ctx.dryRun) return;
+  const sha = (await git(ctx, ['rev-parse', 'HEAD'])).stdout.trim();
+  const short = sha.slice(0, 7);
+  let restarted = false;
+  let quiet = 0;
+  for (let i = 0; i < CHECKS_WAIT_MINUTES; i++) {
+    const c = await releaseChecksOf(ctx, sha);
+    if (c.state === 'green') {
+      ctx.report.ok('P10', `the release checks are green on ${short}: CI, Android, iOS, the Mac, desktop and web`);
+      return;
+    }
+    if (c.state === 'red') ctx.report.stop('P10', checksFailed(sha, c.url));
+    // One just started takes a moment to be listed; one that was cancelled
+    // meanwhile is started again, once.
+    if (c.state === 'none' && ++quiet >= 3 && !restarted) {
+      restarted = true;
+      await startChecks(ctx);
+    }
+    if (i === 0) ctx.report.say(`  waiting for the release checks of ${short}`);
+    await ctx.io.clock.sleep(60_000);
+  }
+  ctx.report.stop('P10', `the release checks on ${short} have not finished in ${CHECKS_WAIT_MINUTES / 60} hours — read them, then release: gh run list --workflow=${CHECKS} --commit ${sha}`);
 }
 
 // ── P11 ───────────────────────────────────────────────────────────────
@@ -457,17 +522,6 @@ export const TSC_FAILED = "tsc failed — run 'npx tsc --noEmit'";
 
 export async function tests(ctx: Ctx): Promise<void> {
   ctx.report.step('Tests');
-  if (ctx.shadow) {
-    // Minutes of work the shell has just done: its ✓ is trusted — and so
-    // is its ✗. Where the shell stopped on jest or tsc, the TS stops too,
-    // or every gate after it would be called a disagreement.
-    const shellStopped = (text: string) => ctx.shellRecord?.some(l => l.kind === 'stop' && l.text === text);
-    if (shellStopped(JEST_FAILED)) ctx.report.stop('P11', JEST_FAILED);
-    ctx.report.skip('P11', 'jest (not re-run beside the shell)', 'jest');
-    if (shellStopped(TSC_FAILED)) ctx.report.stop('P11', TSC_FAILED);
-    ctx.report.skip('P11', 'tsc (not re-run beside the shell)', 'tsc');
-    return;
-  }
   const jest = await ctx.io.exec.run('npx', ['jest', '--silent'], {
     cwd: ctx.root,
     env: { NODE_ENV: 'test' },
@@ -477,6 +531,18 @@ export async function tests(ctx: Ctx): Promise<void> {
   const tsc = await ctx.io.exec.run('npx', ['tsc', '--noEmit'], { cwd: ctx.root });
   if (tsc.code !== 0) ctx.report.stop('P11', TSC_FAILED);
   ctx.report.ok('P11', 'tsc');
+  // The React Compiler: what it compiles draws what the code as written
+  // draws, and a build with it has been lived with. The second is said and
+  // not held: what is compiled changes with most releases, so as a stop it
+  // would wait a week for each (tools/compiler-soak.ts has why it is asked).
+  const same = await ctx.io.exec.run('node', ['tools/compiler-differential.ts'], { cwd: ctx.root });
+  if (same.code !== 0) ctx.report.stop('P11', "compiled and as written differ — run 'node tools/compiler-differential.ts'");
+  ctx.report.ok('P11', 'compiled draws what the code as written draws');
+  const lived = await ctx.io.exec.run('node', ['tools/compiler-soak.ts', '--check'], { cwd: ctx.root });
+  if (lived.code !== 0) {
+    const why = `${lived.stdout}\n${lived.stderr}`.split('\n').find(l => l.startsWith('✗')) ?? 'node tools/compiler-soak.ts --check';
+    ctx.report.warn('P11', `the React Compiler: ${why.replace(/^✗ */, '')}`);
+  }
 }
 
 // ── P12 ───────────────────────────────────────────────────────────────
@@ -492,6 +558,7 @@ export async function tests(ctx: Ctx): Promise<void> {
 // state field of the line (`#N STATE/STATUS …`) for the same reason.
 export async function xcodeCloudIdle(ctx: Ctx): Promise<void> {
   let live = false;
+  let enabled: boolean | undefined;
   try {
     const x: xc.XcCtx = {
       asc: new Asc(ctx.io, ctx.home),
@@ -503,6 +570,7 @@ export async function xcodeCloudIdle(ctx: Ctx): Promise<void> {
       `/v1/ciProducts/${await xc.product(x)}/buildRuns?limit=1&sort=-number`,
     );
     live = data.data.some(xc.isLive);
+    enabled = await xc.workflowEnabled(x, await xc.defaultWorkflow(x, await xc.product(x)));
   } catch {
     // no answer; see above
   }
@@ -513,6 +581,15 @@ export async function xcodeCloudIdle(ctx: Ctx): Promise<void> {
     );
   }
   ctx.report.ok('P12', 'no Xcode Cloud run in flight');
+  // Asked here rather than found out after the push: a paused workflow
+  // builds nothing, and the release then archives and uploads on this Mac.
+  if (enabled !== undefined) {
+    ctx.report.say(
+      enabled
+        ? '      Xcode Cloud is on: the push to main builds the App Store version'
+        : '      Xcode Cloud is paused: the App Store version is archived and uploaded from this Mac',
+    );
+  }
 }
 
 /** Which of the shipping commits touched the cycle itself, since `base`. */
@@ -576,6 +653,7 @@ export async function preflight(ctx: Ctx, rel: Release): Promise<string> {
   await gathered(ctx, [
     () => onMainAndClean(ctx),
     () => notBehindOrigin(ctx),
+    () => methodsAreCurrent(ctx),
     () => tagFree(ctx, rel),
     () => versionMoves(ctx, rel),
     () => playNotes(ctx, rel),
@@ -584,10 +662,11 @@ export async function preflight(ctx: Ctx, rel: Release): Promise<string> {
     () => caskGate(ctx, rel),
     () => lessonGate(ctx),
     () => ciOnMain(ctx),
-    () => nativeBuildsOnMain(ctx),
     () => xcodeCloudIdle(ctx),
   ]);
+  await releaseChecksStarted(ctx);
   await tests(ctx);
+  await releaseChecksGreen(ctx);
 
   ctx.report.step('What this ships');
   await showUnreleased(ctx);

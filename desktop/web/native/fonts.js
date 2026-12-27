@@ -14,7 +14,11 @@ const faces = [
   ['SurahNames', surahNames],
 ];
 
+/** Every face the page has, by family: a page drawn on its own (view-shot.js) needs them too. */
+globalThis.mihrabFaces ??= new Map();
+
 for (const [family, url] of faces) {
+  globalThis.mihrabFaces.set(family, new URL(url, location.href).href);
   const face = new FontFace(family, `url("${url}")`, { display: 'swap' });
   document.fonts.add(face);
   face.load().catch(e => console.warn(`[mihrab] font ${family} failed`, e));

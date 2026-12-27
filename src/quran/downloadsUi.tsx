@@ -86,6 +86,8 @@ export function ProgressTrack({ progress }: { progress: number }) {
   const pct = Math.max(0, Math.min(1, progress));
   return (
     <View
+      // One element of its own: without it no screen reader stops here.
+      accessible
       accessibilityRole="progressbar"
       accessibilityValue={{ min: 0, max: 100, now: Math.round(pct * 100) }}
       style={[styles.track, { backgroundColor: palette.controlBg }]}>

@@ -2,10 +2,16 @@
 <!--
   Full-backup content rules (Android 11 and below path of Auto Backup).
 
-  WHAT PERSISTS: the AsyncStorage database (RKStorage) carries every user
-  preference and feature state — settings blob, journal, fasting log,
-  tasbih, Quran bookmarks/khatmah/last-read (mihrab.quran.v1) — plus all
-  shared preferences (widget/live-activity native prefs).
+  WHAT PERSISTS: the app's plain store (src/storage/appStorage.ts, MMKV's
+  file and the checksum beside it) carries every user preference and feature
+  state — settings blob, tasbih, Quran bookmarks/khatmah/last-read
+  (mihrab.quran.v1) — plus all shared preferences (widget/live-activity
+  native prefs). It was the AsyncStorage database (RKStorage) until 2.44; from
+  then to 2.47 the new file was missing here, and a phone was restored to the
+  day of the move, or to nothing. The database stays for a phone that has not
+  made the move yet, and goes with the package (docs/library-retirement.md).
+  The tables' store (mmkv/mihrab.tables) can be downloaded again and is not
+  carried.
 
   WHAT'S EXCLUDED: everything else — most importantly the managed Quran
   content store (files/quran/ — mushaf pages + recitation audio, 100+ MB;
@@ -22,6 +28,8 @@
   Without the file, a restored phone starts a fresh encrypted store.
 -->
 <full-backup-content>
+  <include domain="file" path="mmkv/mihrab.app" />
+  <include domain="file" path="mmkv/mihrab.app.crc" />
   <include domain="database" path="RKStorage" />
   <include domain="sharedpref" path="." />
   <exclude domain="sharedpref" path="RN_ENCRYPTED_STORAGE_SHARED_PREF.xml" />

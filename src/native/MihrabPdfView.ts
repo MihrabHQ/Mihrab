@@ -32,11 +32,6 @@ export function nativePdfViewAvailable(): boolean {
   return available;
 }
 
-/** Tests only: pretend the view is (or is not) there. */
-export function setNativePdfViewAvailableForTests(value: boolean | null): void {
-  available = value;
-}
-
 let component: HostComponent<NativeProps> | null = null;
 
 /** The host component — call only after `nativePdfViewAvailable()`. */

@@ -25,6 +25,7 @@ import {
   settleUserStarts,
   type MonthTable,
 } from './calendar';
+import { sure } from '../utils/sure';
 
 const HIJRI_EPOCH_JD = 1948440; // Julian Day for 1 Muharram 1 AH (16 July 622 CE, Friday)
 
@@ -122,10 +123,11 @@ export function fromTableOrBeyond(table: MonthTable, jd: number): HijriDate {
   const inside = fromTable(table, jd);
   if (inside) return inside;
   const s = table.starts;
-  if (jd < s[0]) {
+  const first = sure(s[0], 'the calendar’s first month');
+  if (jd < first) {
     let year = table.year;
     let month = table.month;
-    let start = s[0];
+    let start = first;
     while (jd < start) {
       if (month === 1) {
         year -= 1;
@@ -141,7 +143,7 @@ export function fromTableOrBeyond(table: MonthTable, jd: number): HijriDate {
   const index = table.month - 1 + (s.length - 1);
   let year = table.year + Math.floor(index / 12);
   let month = (index % 12) + 1;
-  let start = s[s.length - 1];
+  let start = sure(s[s.length - 1], 'the calendar’s end');
   while (jd >= start + hijriMonthLength(year, month)) {
     start += hijriMonthLength(year, month);
     if (month === 12) {

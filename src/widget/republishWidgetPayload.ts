@@ -81,6 +81,7 @@ import { collectWidgetExtras } from './collectWidgetExtras';
 import { syncPrayerWidget } from './syncPrayerWidget';
 import { afterRun } from '../boot/launchWarp';
 import { quiet } from '../utils/quiet';
+import { sure } from '../utils/sure';
 
 /** Why a republish was asked for. Kept for the warn line and for tests. */
 export type RepublishReason =
@@ -186,8 +187,9 @@ export async function rawWindowWithYesterday(
   const before = place.length
     ? await cachedPrayerDaysBefore(params, now).catch(() => [])
     : [];
-  if (before.length === 0) return { days: phoneDaysOf(place, now), clock };
-  const all = phoneDaysOf([before[0], ...place], addDays(now, -1));
+  const [dayBefore] = before;
+  if (!dayBefore) return { days: phoneDaysOf(place, now), clock };
+  const all = phoneDaysOf([dayBefore, ...place], addDays(now, -1));
   return { yesterday: all[0], days: all.slice(1), clock };
 }
 
@@ -318,20 +320,15 @@ export async function republishWidgetPayload(
     const week = withIshraq(window, now).map(day => filterOptionalTimes(day, optional));
     // Yesterday, the same way, for an ʿIshāʾ of last night still ahead.
     const yesterday = rawYesterday
-      ? filterOptionalTimes(
-          withIshraq(
-            [
-              injectNightTimes(
-                [rawYesterday, raw[0]].map(day =>
-                  applyImsakRule(applyOffsets(day, settings.prayerOffsets), settings.imsakRule, settings.prayerOffsets),
-                ),
-                addDays(now, -1),
-              )[0],
-            ],
+      ? withIshraq(
+          injectNightTimes(
+            [rawYesterday, ...raw.slice(0, 1)].map(day =>
+              applyImsakRule(applyOffsets(day, settings.prayerOffsets), settings.imsakRule, settings.prayerOffsets),
+            ),
             addDays(now, -1),
-          )[0],
-          optional,
-        )
+          ).slice(0, 1),
+          addDays(now, -1),
+        ).map(day => filterOptionalTimes(day, optional))[0]
       : undefined;
 
     /**
@@ -351,7 +348,7 @@ export async function republishWidgetPayload(
      */
     try {
       setTodaysMaghrib(
-        settings.islamicDayFromMaghrib && window[0].Maghrib
+        settings.islamicDayFromMaghrib && window[0]?.Maghrib
           ? eventAt('Maghrib', window[0], now)
           : null,
       );
@@ -375,7 +372,7 @@ export async function republishWidgetPayload(
     // Maghrib, or a clock that cannot be read, is the civil date.
     setHijriDateFromMaghrib(settings.hijriDateFromMaghrib);
     try {
-      setHijriMaghrib(window[0].Maghrib ? eventAt('Maghrib', window[0], now) : null);
+      setHijriMaghrib(window[0]?.Maghrib ? eventAt('Maghrib', window[0], now) : null);
     } catch (quietError) {
       quiet('widget/republishWidgetPayload', quietError);
       setHijriMaghrib(null);
@@ -389,9 +386,9 @@ export async function republishWidgetPayload(
     setHijriUserMonthStarts(settings.hijriUserMonthStarts ?? []);
     applyAnnouncementSettings(settings);
     setRamadanConfirmEdges(settings.ramadanConfirmEdges);
-    const seasonal = computeSeasonalTreatment(window[0], window[1], now);
+    const seasonal = computeSeasonalTreatment(sure(window[0], 'today’s times'), window[1], now);
     const extras = await collectWidgetExtras({
-      timings: week[0],
+      timings: sure(week[0], 'today’s times'),
       now,
       // Explicit rather than i18n's current value, although that is now
       // set above: a widget quietly stuck in English is the failure that
@@ -400,7 +397,7 @@ export async function republishWidgetPayload(
     });
 
     await syncPrayerWidget(
-      week[0],
+      sure(week[0], 'today’s times'),
       week[1],
       now,
       labelFor(settings),

@@ -10,7 +10,7 @@
  * a setting the palette is not made of, and a render for one it is.
  */
 import { act, memo } from 'react';
-import { create } from 'react-test-renderer';
+import { create } from '../jest/tree';
 import { Appearance, AppState, Text } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { PrayerSettingsProvider, usePrayerSettings } from '../src/context/PrayerSettingsContext';

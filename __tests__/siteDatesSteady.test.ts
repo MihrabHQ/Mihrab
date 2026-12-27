@@ -1,12 +1,12 @@
 /**
  * The site's dates are the same on every Node. Hindi's gained a comma in a
  * later CLDR, and a page built on a Mac was "out of date" on CI all of one
- * day (scripts/copy/figures.js, `steady`).
+ * day (scripts/copy/figures.mjs, `steady`).
  */
 import fs from 'fs';
 import path from 'path';
 
-const figures = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'copy', 'figures.js'), 'utf8');
+const figures = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'copy', 'figures.mjs'), 'utf8');
 const page = fs.readFileSync(path.join(__dirname, '..', 'docs', 'hi', 'index.html'), 'utf8');
 
 describe('the site’s dates', () => {

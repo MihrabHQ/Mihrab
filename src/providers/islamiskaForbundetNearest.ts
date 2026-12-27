@@ -43,10 +43,6 @@ export function getNearestIslamiskaForbundetCityWithDistance(
   return { city: nearestCity, distanceKm: minDistance };
 }
 
-export function getNearestIslamiskaForbundetCity(latitude: number, longitude: number): string {
-  return getNearestIslamiskaForbundetCityWithDistance(latitude, longitude).city;
-}
-
 /**
  * Where Diyanet computes a city whose table is not for the town itself:
  * Islamiska Förbundet's Ystad is Diyanet's, computed 43 km west of the town.

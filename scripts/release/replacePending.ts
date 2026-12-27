@@ -26,7 +26,7 @@
  *     version so that is not missed again.
  *
  * Google Play needs none of this: a new release on the production track
- * replaces the one in review (scripts/play-release.js publish).
+ * replaces the one in review (scripts/play-release.ts publish).
  *
  * Exit status: 0 nothing to replace, or replaced; 1 refused; 3 the build
  * is not VALID yet and the wait ran out — the old version is still in the

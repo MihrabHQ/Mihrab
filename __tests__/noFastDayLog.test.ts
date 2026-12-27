@@ -2,10 +2,9 @@
  * The Log offers no fast on an Eid or a day of Tashriq (it offered "Iftar
  * 18:12 · Mark as fasted" on the morning of Eid al-Fitr).
  */
-import fs from 'fs';
-import path from 'path';
 import { setHijriCalendar, setHijriUserMonthStarts } from '../src/hijri/calendar';
 import { isNoFastDate } from '../src/fasting/fasting';
+import { sourceOf } from '../jest/sourceOf';
 
 afterEach(() => setHijriUserMonthStarts([]));
 
@@ -22,7 +21,7 @@ describe('no fast on the days none is kept', () => {
   });
 
   it('the Log hides the fast row on such a day, unless a fast was recorded to unmark', () => {
-    const log = fs.readFileSync(path.join(__dirname, '../src/screens/LogScreen.tsx'), 'utf8');
+    const log = sourceOf('src/screens/LogScreen.tsx');
     expect(log).toContain('const noFastDay = isNoFastDate(selectedDate);');
     expect(log).toContain("{ramadanDay != null || (noFastDay && dayFastState === 'blank') ? null : (");
   });

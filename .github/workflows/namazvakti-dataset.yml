@@ -38,6 +38,8 @@ jobs:
   build:
     # Never in a copy of this repository: these jobs act under this project's name.
     if: github.repository == 'MihrabHQ/Mihrab'
+    env:
+      HAS_APP: ${{ secrets.MIHRAB_APP_PRIVATE_KEY != '' && vars.MIHRAB_APP_CLIENT_ID != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 330
     steps:
@@ -54,8 +56,19 @@ jobs:
           NV_MAX_WALL_MIN: ${{ github.event.inputs.wall_minutes || '300' }}
         run: npx --yes tsx@4 tools/namazvakti-dataset/build.ts
 
+      # main takes a push only from the maintainer and the automation app
+      # (the "Main branch" ruleset), so the commit below is pushed as the app.
+      - name: The App's token
+        id: apptoken
+        if: env.HAS_APP == 'true'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
+        with:
+          client-id: ${{ vars.MIHRAB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.MIHRAB_APP_PRIVATE_KEY }}
       - name: Commit refreshed index
         if: always() # keep whatever progress the run made, even if it stopped early
+        env:
+          APP_TOKEN: ${{ steps.apptoken.outputs.token }}
         run: |
           git config user.name 'mihrab-dataset-bot'
           git config user.email 'actions@users.noreply.github.com'
@@ -64,7 +77,13 @@ jobs:
             echo 'No index changes to commit.'
             exit 0
           fi
-          git commit -m "data: namazvakti.com city index ($(date -u +%F), ${{ steps.build.outputs.located || '?' }}/${{ steps.build.outputs.cities || '?' }} located)"
+          # As the app where there is one. Nothing a push by the default token
+          # starts was started before, so the commit asks for none to start now.
+          if [ -n "${APP_TOKEN:-}" ]; then
+            git remote set-url origin "https://x-access-token:${APP_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+            git() { command git -c http.https://github.com/.extraheader= "$@"; }
+          fi
+          git commit -m "data: namazvakti.com city index ($(date -u +%F), ${{ steps.build.outputs.located || '?' }}/${{ steps.build.outputs.cities || '?' }} located)" -m "[skip ci]"
           for attempt in 1 2 3; do
             if git push; then
               echo "Pushed on attempt ${attempt}."

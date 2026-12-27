@@ -58,7 +58,9 @@ export function MadhabScreen({
 }) {
   const { t } = useTranslation();
   const { palette } = useAppPalette();
-  const { settings, updateSettings } = usePrayerSettings();
+  const { settings, updateSettings } = usePrayerSettings(
+    'locationMode', 'manualLatitude', 'manualLongitude', 'lastFetchedLatitude', 'lastFetchedLongitude', 'dataProviderAuto', 'dataProvider', 'calculationMethod', 'school', 'prayerOffsets', 'imsakRule', 'madhab', 'malikiSecondTimesEnabled',
+  );
   const clock = useClockFormatter();
   const chosen = selectedMadhab(settings.madhab, settings.school);
   const [unsure, setUnsure] = useState(false);

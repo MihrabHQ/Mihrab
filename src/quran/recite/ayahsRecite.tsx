@@ -27,7 +27,7 @@ import { pageOfWord } from './mushafRecite';
 import { setReciteBarHeight } from './barRoom';
 import { BLANK_INK } from './blankInk';
 import { MicIcon } from '../audio/PlaybackIcons';
-import type { SessionSnapshot } from './session';
+import { reciteWhereOf, type SessionSnapshot } from './session';
 
 export type AyahWordStates = ReadonlyMap<number, ReadonlyMap<number, WordState>>;
 
@@ -42,6 +42,7 @@ export function useAyahsRecite(surah: number) {
     (where?.kind === 'ayahs' && where.surah === surah) ||
     (where?.kind === 'memorise' && ayahAtIndex(where.from).surah === surah);
   const active = mine && ACTIVE.has(snap.phase);
+  const tried = snap.tried?.kind === 'ayahs' && snap.tried.surah === surah;
   const hidden =
     mine && ((where?.kind === 'ayahs' && where.hidden) || (where?.kind === 'memorise' && where.step !== 'read'));
   const [firstSheet, setFirstSheet] = useState(false);
@@ -93,7 +94,8 @@ export function useAyahsRecite(surah: number) {
   useEffect(
     () => () => {
       const s = appReciteSession();
-      const w = s?.getSnapshot().where;
+      const now = s?.getSnapshot();
+      const w = now ? reciteWhereOf(now) : null;
       if (w?.kind === 'ayahs' && w.surah === surah) s?.stopRecite('leave');
     },
     [surah],
@@ -107,7 +109,7 @@ export function useAyahsRecite(surah: number) {
     hidden,
     states,
     cursor: active && snap.cursor?.surah === surah ? snap.cursor : null,
-    snap: mine ? snap : null,
+    snap: mine || tried ? snap : null,
     start,
     stop,
     toggleHidden,
@@ -174,7 +176,7 @@ export function placeMushafReciteAt(surah: number, ayah: number): boolean {
 /** The page a sitting on the muṣḥaf can be continued on: where the voice last was. */
 export function mushafResumePage(r: SessionSnapshot['resumable']): number | null {
   if (r?.where.kind !== 'mushaf') return null;
-  return r.cursor ? pageOfWord(r.cursor, r.where.pages[0]) : r.where.pages[0];
+  return r.cursor ? pageOfWord(r.cursor, r.where.pages[0] ?? 1) : r.where.pages[0] ?? null;
 }
 
 /** The page a session's word is on while it listens, or 0. */
@@ -215,7 +217,7 @@ export function useMushafRecite() {
     // The page the reciter is on stays listened to when the hand goes
     // elsewhere (§4.5.3: the page is not pulled back, and reciting on is
     // still followed); the page now open is listened to as well.
-    const at = reciteCursorPage(session.getSnapshot(), where.pages[0]);
+    const at = reciteCursorPage(session.getSnapshot(), where.pages[0] ?? page);
     const pages = [...new Set([...(at && at !== page ? [at, at + 1] : []), page, page + 1])].sort((a, b) => a - b);
     if (pages.length === where.pages.length && pages.every((p, i) => p === where.pages[i])) return;
     void session.moveSpan({ kind: 'mushaf', pages, hidden: where.hidden });
@@ -236,12 +238,12 @@ export function useMushafRecite() {
   useEffect(
     () => () => {
       const s = appReciteSession();
-      if (s?.getSnapshot().where?.kind === 'mushaf') s.stopRecite('leave');
+      if (s && reciteWhereOf(s.getSnapshot())?.kind === 'mushaf') s.stopRecite('leave');
     },
     [],
   );
 
-  return { available, active, hidden, toggleHidden, snap: mine ? snap : null, start, stop, onPage, resumable, firstSheet, setFirstSheet };
+  return { available, active, hidden, toggleHidden, snap: mine || snap.tried?.kind === 'mushaf' ? snap : null, start, stop, onPage, resumable, firstSheet, setFirstSheet };
 }
 
 /**
@@ -393,7 +395,7 @@ export function ReciteAyahsBar(props: {
         onPress={recite.stop}
         hitSlop={8}
         style={({ pressed }) => [styles.action, { borderColor: palette.accentSolid }, pressed && styles.pressed]}>
-        <Text style={[styles.actionText, { color: palette.accentSolid }]}>{t('recite.stop', 'Stop')}</Text>
+        <Text style={[styles.actionText, { color: palette.accentSolid }]}>{recite.active ? t('recite.stop', 'Stop') : t('common.close', 'Close')}</Text>
       </Pressable>
     </View>
   );

@@ -1,4 +1,4 @@
-// A copy of mihrab-methods' src/hijri.ts, made by scripts/sync-methods.js. Never edit it here.
+// A copy of mihrab-methods' src/hijri.ts, made by scripts/sync-methods.ts. Never edit it here.
 /**
  * Reading hijri.json: the Hijri month starts the authorities print, as an
  * app takes them from the feed (docs/feed.md). This file is the reader

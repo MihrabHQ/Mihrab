@@ -18,7 +18,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import * as React from 'react';
-import { create } from 'react-test-renderer';
+import { create } from '../jest/tree';
 import { act } from 'react';
 import { Path } from 'react-native-svg';
 import { SettingsGearIcon } from '../src/theme/icons';
@@ -26,6 +26,7 @@ import { SETTINGS_GLYPH, SETTINGS_GLYPH_STROKE } from '../src/screens/home/Setti
 import { SKY_CRAMPED_BELOW } from '../src/screens/home/HeroSky';
 import { HERO_SCENE_MIN, HOME_TIERS } from '../src/screens/home/homeBudget';
 import { SPACING } from '../src/theme/tokens';
+import { sourceOf } from '../jest/sourceOf';
 
 /** The opening of Lucide's cog outline — the shared gear's own path. */
 const COG_PATH_PREFIX = 'M12.22 2h-.44';
@@ -113,32 +114,34 @@ describe("Today's way into Settings", () => {
  * chip and on the row's own line. It stood there first; then, because
  * "◎ Qibla 148° ⚙" read as one chip with an icon at each end, it was put
  * under the chip on a line of its own — where, on a phone, it hung by
- * itself below everything else at the page's top. It is back on the
- * line, beside the Qibla, with the row's gap between them.
+ * itself below everything else at the page's top. It is on the
+ * line, and since 2026-12-26 the Qibla and the headphones stand under it.
  * Under Minimal it is at the row's right-hand end, the heart at the
  * left. On the RIGHT on both in every language: the hero's top row does
  * not mirror, so Settings is in one corner.
  */
-describe('the cog on the full page, at the row’s right-hand end beside the Qibla chip', () => {
+describe('the cog on the full page, at the row’s right-hand end, the Qibla and the headphones under it', () => {
   const read = (p: string) => fs.readFileSync(path.join(__dirname, '..', 'src', 'screens', 'home', p), 'utf-8');
-  const hero = read('HeroToday.tsx');
-  const card = read('TodayCard.tsx');
+  const hero = sourceOf('src/screens/home/HeroToday.tsx');
+  const card = sourceOf('src/screens/home/TodayCard.tsx');
   const styles = read('todayCardStyles.ts');
   const chip = read('SettingsChip.tsx');
 
-  it('the place on the left; then the Qibla chip and the cog, in that order, at the right', () => {
+  it('the place on the left and the cog at the right; the Qibla between them on a phone’s sky alone', () => {
     const at = hero.indexOf('<View style={styles.heroTopRow} onLayout={onLayout}>');
     const row = hero.slice(at, hero.indexOf('</View>\n  );', at));
     const place = row.indexOf('{topRow.renderLocation?.(ink)}');
     const placeEnd = row.indexOf('</View>', place);
-    const qibla = row.indexOf('{qibla}\n');
     const cog = row.indexOf('{topRow.renderSettings?.(ink)}');
     expect(place).toBeGreaterThan(-1);
-    // The Qibla chip is not in the place's group: it is the row's own child, as the cog is.
+    // The cog is not in the place's group: it is the row's own child.
+    expect(cog).toBeGreaterThan(placeEnd);
+    const qibla = row.indexOf('{renderQibla?.(ink)}');
     expect(qibla).toBeGreaterThan(placeEnd);
     expect(cog).toBeGreaterThan(qibla);
-    // The place's group takes the row's width, which is what puts the other two at the far end,
-    // and the row's own gap is what stands between the chip and the cog.
+    expect(hero).toContain('const qiblaInRow = !plain && !minimal && rowShown && !!blockSide;');
+    expect(hero).toContain('const qiblaPill = minimal || qiblaInRow ? null : renderQiblaPill');
+    // The place's group takes the row's width, which is what puts the cog at the far end.
     expect(styles).toMatch(/heroTopLeading: \{\s*flexShrink: 1,\s*flexGrow: 1,\s*alignItems: 'flex-start',/);
     expect(styles).toMatch(/heroTopRow: \{[^}]*gap: SPACING\.md,/s);
   });
@@ -148,7 +151,8 @@ describe('the cog on the full page, at the row’s right-hand end beside the Qib
       expect(src).not.toMatch(/cogUnder|settingsUnder|heroCogUnder|SETTINGS_UNDER|GLYPH_UNDER/);
     }
     // The sky's band begins at the row's foot again, with the row's own margin under it.
-    expect(hero).toMatch(/\+ topRowH \+ SPACING\.md\n\s*: 0;/);
+    expect(hero).toMatch(/const aboveScene = [^;]*\+ topRowH;/);
+    expect(hero).toMatch(/const sceneTop = banded && !panel \? aboveScene \+ SPACING\.md : 0;/);
     // And the cog is the size it is under Minimal: one cog, one size on the sky.
     expect(chip).toMatch(/size=\{column \? 20 : GLYPH\} strokeWidth=\{SETTINGS_GLYPH_STROKE\}/);
   });
@@ -158,7 +162,7 @@ describe('the cog on the full page, at the row’s right-hand end beside the Qib
     // The chips too: the pin and the compass lead their words in every language.
     expect(styles).not.toContain('heroOwnRtl');
     expect(hero).not.toContain('heroOwnRtl');
-    expect(hero).toContain('<HeroTopRow topRow={topRow} ink={inkRow} rtl={rtl}');
+    expect(hero).toContain('<HeroTopRow topRow={topRow} ink={inkRow} renderQibla={qiblaInRow ? renderQiblaPill : undefined} rtl={rtl}');
     expect(hero).toContain('const rtl = isRtlLanguage(i18n.language);');
   });
 
@@ -175,7 +179,7 @@ describe('the cog on the full page, at the row’s right-hand end beside the Qib
 
 describe('the cog under Minimal, across the row from the heart', () => {
   const read = (p: string) => fs.readFileSync(path.join(__dirname, '..', 'src', 'screens', 'home', p), 'utf-8');
-  const hero = read('HeroToday.tsx');
+  const hero = sourceOf('src/screens/home/HeroToday.tsx');
   const styles = read('todayCardStyles.ts');
   const heart = read('HelpMihrabChip.tsx');
 
@@ -185,9 +189,9 @@ describe('the cog under Minimal, across the row from the heart', () => {
     const at = hero.indexOf('<View style={styles.heroTopHeart}>');
     expect(at).toBeGreaterThan(-1);
     const row = hero.slice(at, hero.indexOf('</View>\n        ) : null', at));
-    const help = row.indexOf('{topRow.renderHelp?.(inkRow, true)}');
+    const help = row.indexOf('{topRow?.renderHelp?.(inkRow, true)}');
     const gap = row.indexOf('<View style={styles.heroTopSpacer} />');
-    const cog = row.indexOf('{topRow.renderSettings?.(inkRow)}');
+    const cog = row.indexOf('{topRow?.renderSettings?.(inkRow)}');
     expect(help).toBeGreaterThan(-1);
     expect(gap).toBeGreaterThan(help);
     expect(cog).toBeGreaterThan(gap);
@@ -222,7 +226,7 @@ describe('the cog under Minimal, across the row from the heart', () => {
   });
 
   it('the heart holds still on the left and its line opens to the right, in Arabic as in English', () => {
-    expect(read('TodayCard.tsx')).toContain('<HelpMihrabChip ink={ink} onPress={onHelpMihrab} left={left} />');
+    expect(sourceOf('src/screens/home/TodayCard.tsx')).toContain('<HelpMihrabChip ink={ink} onPress={onHelpMihrab} left={left} />');
     // Heart first from the left whatever the language; elsewhere it ends its row and opens back along it.
     expect(heart).toMatch(/pillLeft: \{ flexDirection: 'row', direction: 'ltr' \}/);
     expect(heart).toMatch(/pill: \{[^}]*flexDirection: 'row-reverse'/s);

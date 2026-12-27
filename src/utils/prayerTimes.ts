@@ -6,6 +6,7 @@ import {
   LATE_MAGHRIB_LIMIT_MIN,
 } from '../providers/validateTimings';
 import { civilInZone, deviceZone, instantOnZoneClock, zoneOffsetMinutes } from './zoneClock';
+import { sure } from './sure';
 
 /**
  * WHOSE CLOCK A DAY'S "HH:mm" STRINGS ARE WRITTEN ON.
@@ -81,7 +82,7 @@ export function extractClock(timeStr: string): {
   if (!match) {
     throw new Error(`Unrecognized time format: ${timeStr}`);
   }
-  return { hour: parseInt(match[1], 10), minute: parseInt(match[2], 10) };
+  return { hour: parseInt(match[1] ?? '', 10), minute: parseInt(match[2] ?? '', 10) };
 }
 
 export function formatDisplayTime(timeStr: string): string {
@@ -187,7 +188,7 @@ export function rowDateShift(name: string, raw: string | undefined): number {
   if (before == null && from == null) return 0;
   const m = raw ? /(\d{1,2}):(\d{2})/.exec(raw) : null;
   if (!m) return 0;
-  const minutes = parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+  const minutes = parseInt(m[1] ?? '', 10) * 60 + parseInt(m[2] ?? '', 10);
   if (before != null && minutes < before) return 1;
   if (from != null && minutes >= from && minutes < 1440) return -1;
   return 0;
@@ -207,7 +208,7 @@ export function eventAt(
   base: Date,
   clock?: string | null,
 ): Date {
-  const raw = timings[name];
+  const raw = sure(timings[name], `the time of ${name}`);
   const shift = rowDateShift(name, raw);
   return combineLocalDateAndTime(
     shift === 0 ? base : addDays(base, shift),
@@ -330,10 +331,11 @@ export function phoneDaysOf(days: ClockedTimings[], base: Date): TimingsMap[] {
     if (Number.isNaN(at.getTime())) return;
     const home =
       phoneDayIndex(start, at) - rowDateShift(key, formatLocalTime(at));
-    if (home < 0 || home >= n) return;
-    const list = found[home].get(key);
+    const onDay = found[home];
+    if (!onDay) return;
+    const list = onDay.get(key);
     if (list) list.push(at);
-    else found[home].set(key, [at]);
+    else onDay.set(key, [at]);
   };
   const read = (day: ClockedTimings, key: string, date: Date): Date | null => {
     try {
@@ -346,7 +348,8 @@ export function phoneDaysOf(days: ClockedTimings[], base: Date): TimingsMap[] {
     const date = addDays(start, i);
     for (const [key, value] of Object.entries(day.timings)) {
       if (typeof value !== 'string' || !CLOCK_TEXT.test(value)) {
-        passThrough[i][key] = value;
+        const kept = passThrough[i];
+        if (kept) kept[key] = value;
         continue;
       }
       if (!keys.includes(key)) keys.push(key);
@@ -362,23 +365,25 @@ export function phoneDaysOf(days: ClockedTimings[], base: Date): TimingsMap[] {
       [n - 1, n - 1, n],
     ];
     for (const [row, from, onDay] of edges) {
-      if (found[row].has(key) || days[from].timings[key] == null) continue;
-      const at = read(days[from], key, addDays(start, onDay));
+      const on = found[row];
+      const day = days[from];
+      if (!on || !day || on.has(key) || day.timings[key] == null) continue;
+      const at = read(day, key, addDays(start, onDay));
       if (!at) continue;
       const home =
         phoneDayIndex(start, at) - rowDateShift(key, formatLocalTime(at));
-      if (home === row) found[row].set(key, [at]);
+      if (home === row) on.set(key, [at]);
     }
   }
   return days.map((_, i) => {
     const out: TimingsMap = {};
     for (const key of keys) {
-      const list = found[i].get(key);
+      const list = found[i]?.get(key);
       if (!list) continue;
       const first = list.reduce((a, b) => (b.getTime() < a.getTime() ? b : a));
       out[key] = formatLocalTime(first);
     }
-    for (const [key, value] of Object.entries(passThrough[i])) {
+    for (const [key, value] of Object.entries(passThrough[i] ?? {})) {
       if (!(key in out)) out[key] = value;
     }
     return out;
@@ -397,7 +402,7 @@ export function onDeviceClock(
   clock: string | null | undefined,
 ): TimingsMap {
   if (!readZone(clock)) return timings;
-  return phoneDaysOf([{ timings, clock }], base)[0];
+  return phoneDaysOf([{ timings, clock }], base)[0] ?? timings;
 }
 
 /** Consecutive days from `base` (`days[i]` is `base + i`), regrouped on the phone's days (`phoneDaysOf`). */
@@ -554,9 +559,8 @@ export function getNextPrayerDisplay(
       });
     }
   }
-  if (candidates.length === 0) return null;
   candidates.sort((a, b) => a.at.getTime() - b.at.getTime());
-  return candidates[0];
+  return candidates[0] ?? null;
 }
 
 const NOTIFICATION_BUFFER_MS = 15_000;

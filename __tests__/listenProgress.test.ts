@@ -28,6 +28,7 @@ import {
   listenSuggestions,
   MAX_SUGGESTIONS,
 } from '../src/quran/audio/listenSuggestions';
+import { sourceOf } from '../jest/sourceOf';
 
 const read = (p: string) => readFileSync(path.join(__dirname, '..', p), 'utf8');
 
@@ -71,7 +72,7 @@ describe('the listening place', () => {
 describe('the two places stay apart', () => {
   it('Tilawah starts from the listen, not the reading marker', () => {
     for (const f of [
-      'src/screens/quran/TilawahScreen.tsx',
+      'src/screens/quran/useTilawahPlayer.ts',
       'src/screens/quran/TilawahRow.tsx',
     ]) {
       const src = read(f);
@@ -103,7 +104,7 @@ describe('the two places stay apart', () => {
   });
 
   it('offers carry on, shuffle and the recommendations when idle or stale', () => {
-    const screen = read('src/screens/quran/TilawahScreen.tsx');
+    const screen = sourceOf('src/screens/quran/TilawahScreen.tsx');
     expect(screen).toMatch(
       /const offerAgain =\s*idle \|\| \(!status\.playing && isListening\(\) && isListenStale\(listened, clock\)\);/,
     );

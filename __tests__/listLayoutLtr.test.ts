@@ -19,7 +19,7 @@ import fs from 'fs';
 import path from 'path';
 import React from 'react';
 import { I18nManager, Text, VirtualizedList } from 'react-native';
-import TestRenderer, { act } from 'react-test-renderer';
+import { act, create, type ReactTestRenderer } from '../jest/tree';
 import { LIST_LAID_OUT_LTR } from '../src/utils/listLayout';
 
 const ROOT = path.join(__dirname, '..');
@@ -57,9 +57,9 @@ describe('on a right-to-left phone', () => {
 
   function orientationOf(extra: object): { horizontal: boolean; rtl: boolean } {
     let list: { _orientation(): { horizontal: boolean; rtl: boolean } } | null = null;
-    let tree: TestRenderer.ReactTestRenderer | null = null;
+    let tree: ReactTestRenderer | null = null;
     act(() => {
-      tree = TestRenderer.create(
+      tree = create(
         React.createElement(VirtualizedList as unknown as React.ComponentType<Record<string, unknown>>, {
           ref: (r: unknown) => {
             list = r as typeof list;

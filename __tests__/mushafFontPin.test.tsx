@@ -10,7 +10,7 @@
  * rendered its placeholder until the app was restarted.
  */
 import React, { act } from 'react';
-import { create, type ReactTestRenderer } from 'react-test-renderer';
+import { create, type ReactTestRenderer } from '../jest/tree';
 
 const pins: number[] = [];
 const unpins: number[] = [];

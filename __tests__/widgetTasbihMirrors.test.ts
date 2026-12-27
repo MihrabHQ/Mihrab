@@ -23,7 +23,7 @@ const KOTLIN = read(
   'android/app/src/main/java/com/prayer_times/WidgetTasbihQueue.kt',
 );
 const SWIFT = read('ios/PrayerWidgetExtension/TasbihWidget.swift');
-const CONTRACT = read('scripts/contract/widget-contract.js');
+const CONTRACT = read('scripts/contract/widget-contract.ts');
 
 describe('every mirror records a run instead of a record per bead', () => {
   it('carries a count on the entry', () => {

@@ -19,7 +19,7 @@ if [ "$(uname)" = "Linux" ]; then
   sleep 2
 fi
 
-node scripts/drive.js scripts/steps-notify.js --profile "$profile"
+node scripts/drive.ts scripts/steps-notify.ts --profile "$profile"
 
 if [ "$(uname)" = "Linux" ]; then
   sleep 1

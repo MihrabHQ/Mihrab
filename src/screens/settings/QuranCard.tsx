@@ -57,10 +57,10 @@ import { IS_WEB_APP } from '../../config/webApp';
 function QuranCardImpl() {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — resolveRiwayah() (pageCache); availableRiwayat() (pageCache)
-  // (tools/compiler-impure.js; babel.reactCompiler.js has why that matters).
+  // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
   'use no memo';
   const { t } = useTranslation();
-  const { settings, updateSettings } = usePrayerSettings();
+  const { settings, updateSettings } = usePrayerSettings('quranVerseByVerseEnabled');
   const { mode, editionLabel } = useCompanionChoice();
   const quran = useQuranState();
   const navigation =

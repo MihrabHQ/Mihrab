@@ -40,6 +40,7 @@ import { useScrollBottomInset } from '../navigation/pageBottom';
 import { useHijriCalendarVersion } from '../hijri/useHijriCalendarVersion';
 import { solidColor } from '../theme/appPalette';
 import { ramadanRows } from '../ramadan/ramadanSettings';
+import { sure } from '../utils/sure';
 
 /** How many Ramadans back the grid steps (docs/ramadan-excused-plan.md D12). */
 const YEARS_BACK = 5;
@@ -71,7 +72,7 @@ type CellAnswer = 'fasted' | 'not-fasted' | 'clear';
  * Jāmiʿ at-Tirmidhī 747 as it is usually cited (sunnah.com, Darussalam),
  * which the library's edition (Open-Hadith-Data) numbers 678. Its id is
  * the row's place in that file, 677 — checked against the pack build
- * (`scripts/hadith/book-grades.js` keeps it: Shakir Sahih, al-Albani Sahih,
+ * (`scripts/hadith/book-grades.ts` keeps it: Shakir Sahih, al-Albani Sahih,
  * Bashar ʿAwwad Hasan, Zubair ʿAli Zai Isnaad Hasan).
  */
 const TIRMIDHI_747 = 'b:tirmidhi:677';
@@ -83,7 +84,7 @@ export function FastingScreen() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const { palette } = useAppPalette();
-  const { settings, updateSettings } = usePrayerSettings();
+  const { settings, updateSettings } = usePrayerSettings('ramadanConfirmEdges', 'hijriUserMonthStarts', 'fastingRemindersEnabled', 'fastingReminderHour', 'fastMakeUpReminder');
   const store = usePracticeHistory();
   const hijriVersion = useHijriCalendarVersion();
   const renderClock = useRenderClock();
@@ -140,7 +141,7 @@ export function FastingScreen() {
     ? Math.max(0, daysBetween(today, civilDayKey(nextRamadan)))
     : null;
   const inRamadan = ramadan != null && ramadan.start <= today && cells.length > 0 &&
-    today <= cells[cells.length - 1].date;
+    today <= sure(cells[cells.length - 1], 'a day of Ramadan').date;
   const showRamadanCountdown = !inRamadan && daysToRamadan != null && daysToRamadan <= 90;
   const upcomingEvents = useMemo(() => getUpcomingFastingEvents(now), [now]);
   const allLoggedDates = useMemo(

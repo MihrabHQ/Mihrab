@@ -6,22 +6,14 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import {
-  Animated,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  View,
-  type LayoutChangeEvent,
-  type ScrollViewInstance,
-} from 'react-native';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Animated, Platform, ScrollView, View, type LayoutChangeEvent, type ScrollViewInstance } from 'react-native';
 import { useWindowSize } from '../responsive/windowSize';
 import notifee, {
   AndroidNotificationSetting,
   AuthorizationStatus,
 } from '../native/Alerts';
-import { usePrayerSettings } from '../context/PrayerSettingsContext';
+import { useAllPrayerSettings } from '../context/PrayerSettingsContext';
 import { useAppPalette } from '../hooks/useAppPalette';
 import { useIsActive } from '../hooks/useIsActive';
 import {
@@ -33,18 +25,11 @@ import {
 import { onClockJump } from '../utils/clockJumps';
 import { usePrayerDay } from '../hooks/usePrayerDay';
 import { clearTimezoneShiftNotice } from '../prayer/timezoneShift';
-import { syncBackgroundLocation } from '../location/backgroundLocation';
-import { showsTravelNotice, useLocationFreshness } from '../prayer/locationFreshness';
-import { zoneDataNotice, zoneDataNoticeKey } from '../prayer/zoneDataNotice';
-import { refreshStoredPrayerData } from '../prayer/refreshStoredData';
-import { getEffectiveDataProvider } from '../settings/effectiveProvider';
 import { cityOf } from '../settings/cityName';
 import { getMethodLabel } from '../settings/methods';
 import { getProviderLabel } from '../settings/providersCatalog';
 import { providerHidesCalculationMethod } from '../settings/providerUi';
-import AsyncStorage from '../storage/appStorage';
-import { useMethodCurrency } from '../hooks/useMethodCurrency';
-import { methodCurrencyNote } from '../prayer/methodCurrencyNote';
+import '../storage/appStorage';
 import {
   PullToRefreshFrame,
   usePullToRefresh,
@@ -61,51 +46,39 @@ import { collectWidgetExtras } from '../widget/collectWidgetExtras';
 import { useWidgetDataRevision } from '../widget/useWidgetDataRevision';
 import { syncLiveActivity } from '../liveActivity/syncLiveActivity';
 import {
-  addDays,
-  daysOnDeviceClock,
-  getNextPrayerDisplay,
-  onDeviceClock,
-  readZone,
+  getNextPrayerDisplay
 } from '../utils/prayerTimes';
-import { filterOptionalTimes } from '../utils/nightTimes';
-import { injectIshraq } from '../prayer/ishraqTime';
 import { DISPLAY_ORDER, displayRowsFor, groupDayRows, type TimingsMap } from '../types/prayer';
 import { FOOT_GAP, pickHomeTier, ramadanRowsHeight, type HomeTier } from './home/homeBudget';
-import { ramadanRowsOnToday } from '../ramadan/oddNights';
-import { minimalRamadan } from '../ramadan/minimalRamadan';
 import { usePracticeHistory } from '../practice/practiceStore';
 import { fastStateOf, findFastEntry } from '../fasting/fasting';
 import { fastExcusedFn } from '../excused/excusedRamadan';
-import { onRamadanAskRequest, ramadanAskRequested, takeRamadanAskRequest } from '../ramadan/askRequest';
-import { ramadanToday } from '../ramadan/ramadanYear';
-import { combineLocalDateAndTime as ramadanClockAt, eventAt as ramadanEventAt, startOfLocalDay as ramadanDayStart } from '../utils/prayerTimes';
-import { ramadanRows as ramadanRowsInForce } from '../ramadan/ramadanSettings';
-import { injectDaruriTimes, withoutMatchingDaruri } from '../prayer/daruriTimes';
+import { eventAt as ramadanEventAt } from '../utils/prayerTimes';
 import { useClockFormatter } from '../hooks/useClockFormatter';
-import { qiblaBearingFrom } from '../utils/qibla';
 import type { RootStackParamList } from '../navigation/types';
 import { computeSeasonalTreatment } from '../seasonal/treatments';
 import { TodayCard } from './home/TodayCard';
-import { rememberDayWord, rememberedDayWord } from './home/dayWordsMemory';
 import { LocationChip } from './home/LocationChip';
-import { inCalendar, useHijriCalendarVersion } from '../hijri/useHijriCalendarVersion';
+import { useHijriCalendarVersion } from '../hijri/useHijriCalendarVersion';
 import { hijriAnnouncedStarts } from '../hijri/calendar';
 import { useExcusedPrint } from '../excused/useExcusedPrint';
-import { prayedAt, prayedFnFor, prayedInPrint, prayedPrint } from '../notifications/prayedStore';
+import { prayedInPrint, prayedPrint } from '../notifications/prayedStore';
 import { dropDaruriAlertsForLogged } from '../notifications/prayerNotifications';
 import { clearLeftoversForPrayed } from '../notifications/prayedLeftovers';
-import { formatHijriLabel, formatHijriNow } from '../hijri/formatHijriLabel';
 import { setHijriMaghrib } from '../hijri/hijriDayStart';
 import { quiet } from '../utils/quiet';
 import { QuranCard } from './home/QuranCard';
 import { PermissionBanners, bringBackNotice, permissionBannersShown } from './home/PermissionBanners';
 import { PracticeCard } from './home/PracticeCard';
+import { MonthOnToday } from './month/MonthOnToday';
+import { AyahOfDayCard } from './home/AyahOfDayCard';
+import { LogCard } from './home/LogCard';
+import { WIDE_TABLE_GUESS, dealCards, widePage, type WideCard } from './home/widePage';
 import { HadithOfDayCard } from './home/HadithOfDayCard';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { TodaySummary } from './home/TodaySummary';
 import { CenteredColumn } from '../responsive/CenteredColumn';
 import {
-  isDesktop,
   desktopLayout,
   isMacCatalyst,
   BREAKPOINT_REGULAR,
@@ -119,11 +92,8 @@ import { MihrabHeaderTitle } from '../navigation/MihrabHeaderTitle';
 import { RamadanCountdownCard } from './home/RamadanCountdownCard';
 import type { HeroNight } from './home/HeroNightChip';
 import { isRtlLanguage } from '../i18n/layoutDirection';
-import { useIqamahWait } from '../prayer/useIqamahWait';
 import { OddNightRows } from './home/OddNightRows';
 import { RamadanChoiceSheet } from './ramadan/RamadanChoiceSheet';
-import { edgeQuestionTitle, useRamadanQuestion } from './ramadan/useRamadanQuestion';
-import { announcedSentence } from '../ramadan/announcedSentence';
 import { EidScreenHost } from './ramadan/EidScreen';
 import { useNonReadyPhaseElement } from './home/usePhaseRouting';
 import { HOME_SCREEN_PADDING } from './home/tokens';
@@ -131,8 +101,11 @@ import { useMinimalUi, useTabBarInset } from '../navigation/tabBarInset';
 import { useTabBarScroll } from '../navigation/tabBarVisibility';
 import { HomeStatusBand } from './home/HomeStatusBand';
 import { BarFadeContext } from './home/UnderBarFade';
-import { setVerticalBarActions, useVerticalBar, useVerticalBarInsets } from '../native/VerticalBar';
+import { setVerticalBarActions, useVerticalBarInsets } from '../native/VerticalBar';
 import { QiblaChip } from './home/QiblaChip';
+import { TodayFlip } from './home/tilawah/TodayFlip';
+import type { ToggleSpot } from './home/tilawah/TilawahToggle';
+import { setTilawahView } from './home/tilawah/tilawahView';
 import { SettingsChip } from './home/SettingsChip';
 import { rescheduleEndOfDayLogReminders } from '../notifications/endOfDayLog';
 import { windowEdges } from '../notifications/snoozeWindow';
@@ -158,15 +131,17 @@ import { useFoldPosture } from '../native/FoldPosture';
 import type { HostInstance } from 'react-native';
 import { solidColor } from '../theme/appPalette';
 import { useConst } from '../hooks/useConst';
-import { useKeepLatest } from '../hooks/useLatest';
 import { useRenderClock } from '../hooks/useRenderClock';
 import { useFontScale } from '../hooks/useFontScale';
+import { styles } from './home/homeScreenStyles';
+import { ramadanLead } from './home/ramadanLead';
+import { useHomeDoors } from './home/useHomeDoors';
+import { useDayWords } from './home/useDayWords';
+import { useHeroNotes } from './home/useHeroNotes';
+import { useTodayView } from './home/useTodayView';
+import { useHomeNotes } from './home/useHomeNotes';
+import { useHomeRefresh } from './home/useHomeRefresh';
 
-
-/** The calculation note last dismissed on Today (`state:to`). */
-const METHOD_NOTE_DISMISSED_KEY = 'home.methodNote.dismissed.v1';
-/** The stale-zone-data note dismissed on Today (#82) — the zone and its lag. */
-const ZONE_NOTE_DISMISSED_KEY = 'home.zoneNote.dismissed.v1';
 /**
  * HomeScreen orchestrator — task #8 split.
  *
@@ -203,7 +178,7 @@ const noFullScreenChange = () => {};
 export function HomeScreen() {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — bootMark() (reported)
-  // (tools/compiler-impure.js; babel.reactCompiler.js has why that matters).
+  // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
   'use no memo';
   // The system's text size, from a subscription (hooks/useFontScale.ts).
   const fontScale = useFontScale();
@@ -220,7 +195,7 @@ export function HomeScreen() {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { t, i18n } = useTranslation();
-  const { settings, hydrated, updateSettings } = usePrayerSettings();
+  const { settings, hydrated, updateSettings } = useAllPrayerSettings();
   // The Hijri calendar picked in Settings: the heading's Hijri date, the
   // widget's and the Live Activity's all have to follow it.
   const hijriVersion = useHijriCalendarVersion();
@@ -419,28 +394,22 @@ export function HomeScreen() {
     screenWidth > MAX_CONTENT_WIDTH
       ? Math.round((screenWidth - MAX_CONTENT_WIDTH) / 2)
       : 0;
-  // Adapt to the window instead of a fixed cap: up to 1360pt of content
-  // on big Mac windows, with the main column taking a proportional share
-  // (clamped so the day table keeps a comfortable measure).
-  const dashCap = Math.min(1360, screenWidth - 48);
-  const HOME_MAIN_COL = isDashboard
-    ? Math.max(620, Math.min(740, Math.round(dashCap * 0.54)))
-    : 620;
-  // Desktop zoom (Mac feedback 2026-07-16, "still a lot of empty
-  // space"): past the width cap, ADAPT BY SCALING — the whole dashboard
-  // zooms uniformly to the window, bounded by both axes and capped at
-  // 1.45× so type never turns cartoonish. A pure width cap left the
-  // dashboard floating tiny in a 2560×1440 fullscreen window.
-  const DASH_BASE_HEIGHT = 940; // hero + day table + shortcut + padding
-  const dashScale = isDashboard
-    ? Math.min(
-        1.45,
-        Math.max(
-          1,
-          Math.min((screenWidth - 64) / dashCap, screenHeight / DASH_BASE_HEIGHT),
-        ),
-      )
-    : 1;
+  /**
+   * THE WIDE PAGE: a desktop window at every size, and a tablet on its
+   * side (`home/widePage.ts`). Planned from the window and from the height
+   * the page itself has — under the top bar, over the tabs — so the sky
+   * takes what the day's times leave and the times stay in the window.
+   */
+  const [scrollH, setScrollH] = useState(0);
+  const onScrollLayout = useCallback((e: LayoutChangeEvent) => {
+    const h = Math.round(e.nativeEvent.layout.height);
+    setScrollH(prev => (prev === h ? prev : h));
+  }, []);
+  const isWidePage = desktopLayout || isDashboard;
+  const page = widePage(screenWidth, scrollH > 0 ? scrollH : screenHeight - 120);
+  // Past the page's own width a larger window is filled by zooming the
+  // page, bounded by both axes ("still a lot of empty space", 2026-07-16).
+  const dashScale = isWidePage ? page.scale : 1;
   /**
    * How far the Mac top bar has to start below the window's own top.
    *
@@ -495,66 +464,7 @@ export function HomeScreen() {
     noFullScreenChange,
   );
   const fullScreenBlocked = settings.notificationsEnabled && settings.prayerAlertFullScreen && fullScreenRefused;
-  /**
-   * Whether anything is drawn above the hero — the three banner
-   * conditions `PermissionBanners` knows (a provider that fell back,
-   * exact alarms revoked, notifications denied).
-   *
-   * It decides who is under the status bar: the sky, or a notice. Both
-   * cannot be, and the notice wins because it is on top.
-   */
-  /**
-   * The clocks changed where this reader is, and the times below moved
-   * with them (issue #56). Dismissal is keyed by WHEN it was noticed, so
-   * reading one notice does not silence the next change — a reader who
-   * dismisses Morocco's September shift still hears about the next one.
-   */
-  const [tzNoticeDismissedAt, setTzNoticeDismissedAt] = useState<number | null>(
-    null,
-  );
-
-  /**
-   * PULL THE PAGE DOWN TO REFRESH THE TIMES.
-   *
-   * The same action as the month table's button and the row in Settings
-   * (`refreshStoredPrayerData`): re-download the published table, drop
-   * this month's stored rows and fetch them again. Not a re-render — a
-   * repair, for the case where what is stored is wrong rather than
-   * missing, which is what issue #56 turned out to be.
-   *
-   * Then `retry()`, because the cache being right is not the same as the
-   * screen showing it: the page is holding times it read before the
-   * refresh, and nothing else would go back for them.
-   *
-   * Never on Catalyst — a pull is a thumb (`PullToRefresh`).
-   */
-  const pullEnabled = !isDesktop && state.phase === 'ready';
-  const refreshParams =
-    state.phase === 'ready'
-      ? {
-          provider: getEffectiveDataProvider(
-            settings.dataProviderAuto,
-            settings.dataProvider,
-            { latitude: state.latitude, longitude: state.longitude },
-            settings.calculationMethod,
-          ),
-          latitude: state.latitude,
-          longitude: state.longitude,
-          calculationMethod: settings.calculationMethod,
-          school: settings.school,
-        }
-      : null;
-  const refreshParamsRef = useRef(refreshParams);
-  useKeepLatest(refreshParamsRef, refreshParams);
-  const onPullRefresh = useCallback(
-    async (report: (current: number, total: number) => void) => {
-      const params = refreshParamsRef.current;
-      if (!params) return;
-      await refreshStoredPrayerData(params, { onProgress: report });
-      retry(true);
-    },
-    [retry],
-  );
+  const { tzNoticeDismissedAt, setTzNoticeDismissedAt, pullEnabled, refreshParams, onPullRefresh } = useHomeRefresh({ state, settings, retry });
   // A store, not state: it is the same object on every render, and nothing
   // a pull does to it re-renders this screen (`PullToRefresh`).
   // Where the page runs to the top edge, under the status bar, the pull
@@ -568,71 +478,7 @@ export function HomeScreen() {
     state.timezoneShift.at !== tzNoticeDismissedAt
       ? state.timezoneShift
       : null;
-  // A computed authority's calculation that is not current (`methodCurrency.ts`):
-  // said once on Today, until dismissed; a change of state says it again.
-  const currency = useMethodCurrency(
-    refreshParams?.provider ?? 'aladhan',
-    refreshParams ? { latitude: refreshParams.latitude, longitude: refreshParams.longitude } : null,
-    settings.calculationMethod,
-  );
-  const currencyKey =
-    currency && currency.state !== 'current'
-      ? `${currency.state}:${currency.state === 'beyond' ? currency.to : ''}`
-      : null;
-  const [currencyDismissed, setCurrencyDismissed] = useState<string | null | undefined>(undefined);
-  useEffect(() => {
-    AsyncStorage.getItem(METHOD_NOTE_DISMISSED_KEY)
-      .then(v => setCurrencyDismissed(v))
-      .catch(() => setCurrencyDismissed(null));
-  }, []);
-  const methodNote =
-    currency && currencyKey && currencyDismissed !== undefined && currencyKey !== currencyDismissed
-      ? methodCurrencyNote(t, currency, i18n.language)
-      : null;
-  const dismissMethodNote = useCallback(() => {
-    if (!currencyKey) return;
-    setCurrencyDismissed(currencyKey);
-    AsyncStorage.setItem(METHOD_NOTE_DISMISSED_KEY, currencyKey).catch(() => undefined);
-  }, [currencyKey]);
-  /**
-   * A phone in Morocco whose zone data still runs it at GMT+1, on network
-   * time (#82) — or in a zone that keeps one offset all year now, on data
-   * that still moves the clock (#117): its clock, and the times here written on it, read an hour
-   * ahead of the ministry's. The settings card says so too, but that is
-   * not where a reader who sees 06:09 for the mosque's 05:09 looks. Said
-   * once, with the one thing that puts it right on a phone that will get
-   * no zone-data update — the reporter's own finding.
-   */
-  const zoneKey = zoneDataNoticeKey(clock);
-  const [zoneDismissed, setZoneDismissed] = useState<string | null | undefined>(undefined);
-  useEffect(() => {
-    AsyncStorage.getItem(ZONE_NOTE_DISMISSED_KEY)
-      .then(v => setZoneDismissed(v))
-      .catch(() => setZoneDismissed(null));
-  }, []);
-  const zoneNote =
-    zoneKey && zoneDismissed !== undefined && zoneKey !== zoneDismissed
-      ? zoneDataNotice(t, 'home', clock)
-      : null;
-  const dismissZoneNote = useCallback(() => {
-    if (!zoneKey) return;
-    setZoneDismissed(zoneKey);
-    AsyncStorage.setItem(ZONE_NOTE_DISMISSED_KEY, zoneKey).catch(() => undefined);
-  }, [zoneKey]);
-  // "My location" has not found the phone since it travelled: the times
-  // are still the last place's, and the page says so (locationFreshness.ts).
-  const freshness = useLocationFreshness();
-  const travelNotice =
-    settings.locationMode !== 'manual' &&
-    state.phase === 'ready' &&
-    showsTravelNotice(freshness);
-  const locationNote = travelNotice
-    ? t('home.locationMovedNotice', {
-        defaultValue:
-          'You seem to have travelled. These times are still for {{city}}; your new location has not been found yet.',
-        city: (state.phase === 'ready' ? state.cityName : undefined) || settings.autoLocationLabel || '',
-      })
-    : null;
+  const { methodNote, dismissMethodNote, zoneNote, dismissZoneNote, freshness, locationNote } = useHomeNotes({ refreshParams, settings, t, i18n, clock, state });
   useEffect(() => {
     // Found (or a place chosen): a later journey's notice is news again.
     if (freshness.status === 'ok') bringBackNotice('location');
@@ -649,6 +495,12 @@ export function HomeScreen() {
   // Minimal, as the navigator reads it (one answer: tabBarInset.ts).
   const minimalUi = useMinimalUi();
   const vbarPad = useVerticalBarInsets();
+  // The other side of the page (home/tilawah), and where it was turned from.
+  const [tilawahSpot, setTilawahSpot] = useState<ToggleSpot | null>(null);
+  const openTilawah = useCallback((spot: ToggleSpot | null) => {
+    setTilawahSpot(spot);
+    setTilawahView(true);
+  }, []);
   // The bar gets out of the way while reading — see tabBarVisibility.ts.
   const tabBarScroll = useTabBarScroll();
   /**
@@ -733,370 +585,10 @@ export function HomeScreen() {
     }, [settings.onboardingComplete]),
   );
 
-  // Reactive gating of the optional non-prayer entries, so flipping a toggle
-  // updates the surfaces immediately without a re-fetch. usePrayerDay always
-  // derives Sunrise + the three night times into the raw `week`; here we strip
-  // by the user's toggles, the same four for every surface — table,
-  // notifications, Live Activity and widget alike.
-  //
-  // The widget used to keep Sunrise whatever the toggle said, and to carry the
-  // night times as rows its headline was not allowed to name. Both are gone: a
-  // toggle that means "remind me about the Last Third" means the widget counts
-  // down to it too, and one turned off means the row is not there to explain
-  // away. The only surface-level difference left is the window — the widget
-  // gets the long one, because it has to stay true while the app is closed.
-  const view = useMemo(() => {
-    if (state.phase !== 'ready') return null;
-    // Ishrāq (issue #157), derived here for the reason the Mālikī second
-    // times below are: the toggle and the rule must change the card at
-    // once, and the device can work it out from the day's own Sunrise.
-    // Before the optional rows are filtered — it follows Sunrise whether
-    // or not that row is shown — and its presence in the map is its
-    // toggle, so the card, the alerts, the widget and the Live Activity
-    // all carry it or none does.
-    const ishraq = (day: TimingsMap, offset: number) =>
-      settings.ishraqEnabled
-        ? injectIshraq(
-            [day],
-            addDays(state.baseDate, offset),
-            settings.ishraqRule,
-            { latitude: state.latitude, longitude: state.longitude },
-            state.clock,
-          )[0]
-        : day;
-    const today = ishraq(state.today, 0);
-    const tomorrow = state.tomorrow ? ishraq(state.tomorrow, 1) : undefined;
-    const week = state.week.map(ishraq);
-    // Nearest first: the day before today, then the one before that.
-    const past = (state.past ?? []).map((day, i) => ishraq(day, -(i + 1)));
-    const mk = (tg: {
-      Sunrise: boolean;
-      Midnight: boolean;
-      Lastthird: boolean;
-      Firstthird: boolean;
-    }) => ({
-      today: filterOptionalTimes(today, tg),
-      tomorrow: tomorrow ? filterOptionalTimes(tomorrow, tg) : undefined,
-      week: week.map(d => filterOptionalTimes(d, tg)),
-      past: past.map(d => filterOptionalTimes(d, tg)),
-    });
-    const table = mk({
-      Sunrise: settings.sunriseEnabled,
-      Midnight: settings.islamicMidnightEnabled,
-      Lastthird: settings.lastThirdEnabled,
-      Firstthird: settings.firstThirdEnabled,
-    });
-    // Mālikī second times (issue #19), derived HERE rather than in
-    // `usePrayerDay` for the same reason the toggles above are: flipping
-    // the setting must change the card at once, and making the fetch
-    // depend on it would cost a round trip to learn something the device
-    // can work out from coordinates and a date. The table only — the
-    // widget and the alert schedule do not carry these yet, and a payload
-    // grown by fields nothing reads is size for nothing.
-    // Computed whenever the FEATURE is on, not whenever the rows are.
-    // The alert schedule reads the boundaries out of this same week, so
-    // gating the injection on the rows meant the only way to be told
-    // about a boundary was to also draw it — which is what #19's reporter
-    // asked not to have. `malikiSecondTimeRows` decides the drawing; the
-    // week below always carries them so the schedule can find them.
-    // Injected over the whole span the table can turn to — the past
-    // days first, in date order, then the week — since each day's Ishāʾ
-    // boundary reads the next day's Fajr; then split back apart.
-    const span = settings.malikiSecondTimesEnabled
-      ? injectDaruriTimes(
-          table.past.slice().reverse().concat(table.week),
-          addDays(state.baseDate, -table.past.length),
-          state.latitude,
-          state.longitude,
-          // `school` is 1 for Ḥanafī ʿAṣr (the 2:1 shadow), 0 otherwise.
-          settings.school === 1 ? 2 : 1,
-          // on the days' own clock, as their rows are written
-          state.clock,
-        )
-      : null;
-    const tableWithDaruri = span ? span.slice(table.past.length) : null;
-    const pastWithDaruri = span
-      ? span.slice(0, table.past.length).reverse()
-      : null;
-    const drawDaruri =
-      tableWithDaruri != null && settings.malikiSecondTimeRows;
-    // What is DRAWN may leave out a second time that is the next prayer's
-    // own time (`withoutMatchingDaruri`); the alert week below never does.
-    const drawn = (days: TimingsMap[]) =>
-      settings.malikiSecondTimeHideMatching ? days.map(withoutMatchingDaruri) : days;
-    const drawnWeek = tableWithDaruri ? drawn(tableWithDaruri) : null;
-    return {
-      table: drawDaruri && drawnWeek
-        ? {
-            today: drawnWeek[0],
-            tomorrow: drawnWeek[1],
-            week: drawnWeek,
-            past: pastWithDaruri ? drawn(pastWithDaruri) : table.past,
-          }
-        : table,
-      /**
-       * The week the ALERT schedule reads, which is not always the one
-       * the card draws: with the rows off these two differ by exactly the
-       * five boundaries, and that difference is the whole feature.
-       */
-      alertWeek: tableWithDaruri ?? table.week,
-      /** The day before `alertWeek`, for an ʿIshāʾ of last night still ahead. */
-      alertYesterday: (pastWithDaruri ?? table.past)[0] as
-        | TimingsMap
-        | undefined,
-      la: mk({
-        Sunrise: settings.sunriseEnabled,
-        Midnight: settings.islamicMidnightEnabled,
-        Lastthird: settings.lastThirdEnabled,
-        Firstthird: settings.firstThirdEnabled,
-      }),
-      // The widget gets the LONG window, not the carousel's week — its copy
-      // has to stay true across however long the app goes unopened.
-      widget: {
-        ...mk({
-          Sunrise: settings.sunriseEnabled,
-          Midnight: settings.islamicMidnightEnabled,
-          Lastthird: settings.lastThirdEnabled,
-          Firstthird: settings.firstThirdEnabled,
-        }),
-        // (`ishraq` again over a `week` that has it is the same answer.)
-        week: (state.widgetWeek ?? week).map((d, i) =>
-          filterOptionalTimes(ishraq(d, i), {
-            Sunrise: settings.sunriseEnabled,
-            Midnight: settings.islamicMidnightEnabled,
-            Lastthird: settings.lastThirdEnabled,
-            Firstthird: settings.firstThirdEnabled,
-          }),
-        ),
-      },
-    };
-  }, [
-    state,
-    settings.sunriseEnabled,
-    settings.islamicMidnightEnabled,
-    settings.lastThirdEnabled,
-    settings.firstThirdEnabled,
-    settings.ishraqEnabled,
-    settings.ishraqRule,
-    settings.malikiSecondTimesEnabled,
-    settings.malikiSecondTimeRows,
-    settings.malikiSecondTimeHideMatching,
-    settings.school,
-  ]);
-
-  /**
-   * The next prayer for the first render that has the times, worked out
-   * in the render itself. The watchdog below used to be its only source,
-   * and an effect runs after the commit: the launch's first frame had the
-   * table and no hero (`target` null in TodayCard), the hero came on the
-   * frame after and pushed the table down — the page settling into place
-   * in front of the reader (2.35; a Pixel 10 Pro, two frames of it on an
-   * emulator). Here it is on the first frame; from then on the watchdog's
-   * answer, which keeps this very object while it is the same prayer.
-   */
-  const firstNext = useMemo(
-    () =>
-      state.phase === 'ready' && view
-        ? getNextPrayerDisplay(view.table.today, view.table.tomorrow, new Date(), state.clock, view.table.past[0])
-        : null,
-    [state, view],
-  );
-  const firstNextRef = useRef(firstNext);
-  useKeepLatest(firstNextRef, firstNext);
-  const nextInfo = nextInfoState ?? firstNext;
-
-  /**
-   * The same days on the PHONE's clock, for everything that writes them out
-   * of the app or reads them as instants without being told a clock — the
-   * alert schedule and its reminders, the quiet windows, the widget, the
-   * Live Activity, the late-log windows, the Ramadan countdown. A saved
-   * place in another zone is drawn on its own clock (`state.clock`); its
-   * alarms and the widgets' countdowns must still land on the right
-   * instants, and native code reads every time on the phone's clock. The
-   * very same objects when the days are on the phone's clock already.
-   */
-  // The settings the alerts are written from, as one value: Today's two
-  // writers (the effect and the focus callback) hand it on unchanged.
-  const alertSettings = useMemo(
-    () => ({
-      notificationsEnabled: settings.notificationsEnabled,
-      prePrayerReminderMinutes: settings.prePrayerReminderMinutes,
-      prePrayerReminderSoundToken: settings.prePrayerReminderSoundToken,
-      notificationSound: settings.notificationSound,
-      adhanUsesAlarmStream: settings.adhanUsesAlarmStream,
-      adhanKeepsPlaying: settings.adhanKeepsPlaying,
-      prayerAlertFullScreen: settings.prayerAlertFullScreen,
-      malikiSecondTimesEnabled: settings.malikiSecondTimesEnabled,
-      malikiSecondTimeAlerts: settings.malikiSecondTimeAlerts,
-      malikiSecondTimeAlertMinutes: settings.malikiSecondTimeAlertMinutes,
-      malikiSecondTimeEndAlerts: settings.malikiSecondTimeEndAlerts,
-      malikiSecondTimeAlertsSilent: settings.malikiSecondTimeAlertsSilent,
-      iqamahEnabled: settings.iqamahEnabled,
-      iqamahMinutes: settings.iqamahMinutes,
-      iqamahAlertsEnabled: settings.iqamahAlertsEnabled,
-      iqamahAlertLeadMinutes: settings.iqamahAlertLeadMinutes,
-      prayerAlertModes: settings.prayerAlertModes,
-      journalNotificationActionsEnabled: settings.journalNotificationActionsEnabled,
-      tintedSurfaces: settings.tintedSurfaces,
-    }),
-    [
-      settings.notificationsEnabled,
-      settings.prePrayerReminderMinutes,
-      settings.prePrayerReminderSoundToken,
-      settings.notificationSound,
-      settings.adhanUsesAlarmStream,
-      settings.adhanKeepsPlaying,
-      settings.prayerAlertFullScreen,
-      settings.malikiSecondTimesEnabled,
-      settings.malikiSecondTimeAlerts,
-      settings.malikiSecondTimeAlertMinutes,
-      settings.malikiSecondTimeEndAlerts,
-      settings.malikiSecondTimeAlertsSilent,
-      settings.iqamahEnabled,
-      settings.iqamahMinutes,
-      settings.iqamahAlertsEnabled,
-      settings.iqamahAlertLeadMinutes,
-      settings.prayerAlertModes,
-      settings.journalNotificationActionsEnabled,
-      settings.tintedSurfaces,
-    ],
-  );
-  const phoneView = useMemo(() => {
-    if (state.phase !== 'ready' || !view) return null;
-    const clock = state.clock;
-    const base = state.baseDate;
-    if (!readZone(clock)) {
-      const withYesterday = <T extends { past: TimingsMap[] }>(v: T) => ({
-        ...v,
-        yesterday: v.past[0] as TimingsMap | undefined,
-      });
-      return {
-        ...view,
-        table: withYesterday(view.table),
-        la: withYesterday(view.la),
-        widget: withYesterday(view.widget),
-        windowWeek: state.week,
-        today: state.today,
-        tomorrow: state.tomorrow,
-      };
-    }
-    const tomorrowBase = addDays(base, 1);
-    /**
-     * A week regrouped on the phone's days (`phoneDaysOf`), with the day
-     * before it where there is one — its times that fall on the phone's
-     * today come from it rather than from an estimate, and its own ʿIshāʾ
-     * past midnight is still ahead in the small hours.
-     */
-    const regroup = (week: TimingsMap[], before?: TimingsMap) => {
-      if (!before) {
-        return {
-          yesterday: undefined,
-          week: daysOnDeviceClock(week, base, clock),
-        };
-      }
-      const all = daysOnDeviceClock(
-        [before, ...week],
-        addDays(base, -1),
-        clock,
-      );
-      return { yesterday: all[0], week: all.slice(1) };
-    };
-    // Today and tomorrow are the regrouped week's first two phone days:
-    // a time of the place's that falls on the phone's evening before is
-    // the phone's, not the place's date's.
-    const set = (v: {
-      today: TimingsMap;
-      tomorrow?: TimingsMap;
-      week: TimingsMap[];
-      past: TimingsMap[];
-    }) => {
-      const { yesterday, week } = regroup(v.week, v.past[0]);
-      return {
-        ...v,
-        yesterday,
-        today: week[0] ?? onDeviceClock(v.today, base, clock),
-        tomorrow: v.tomorrow
-          ? week[1] ?? onDeviceClock(v.tomorrow, tomorrowBase, clock)
-          : undefined,
-        week,
-      };
-    };
-    const windowWeek = regroup(state.week, state.past?.[0]).week;
-    const alerts = regroup(view.alertWeek, view.alertYesterday);
-    return {
-      table: set(view.table),
-      alertWeek: alerts.week,
-      alertYesterday: alerts.yesterday,
-      la: set(view.la),
-      widget: set(view.widget),
-      windowWeek,
-      today: windowWeek[0] ?? onDeviceClock(state.today, base, clock),
-      tomorrow: state.tomorrow
-        ? windowWeek[1] ?? onDeviceClock(state.tomorrow, tomorrowBase, clock)
-        : undefined,
-    };
-  }, [state, view]);
-  // The wait for the iqamah, for the hero (`prayer/useIqamahWait.ts`).
-  const iqamahNow = useIqamahWait(
-    phoneView?.alertYesterday,
-    phoneView?.table.today ?? (state.phase === 'ready' ? state.today : undefined),
-    phoneView ? phoneView.table.tomorrow : state.phase === 'ready' ? state.tomorrow : undefined,
-    state.phase === 'ready' ? state.baseDate : undefined,
-  );
-  // Not for a prayer already logged as prayed (`prayedStore`): the hero goes
-  // back to what comes next, as the iqamah's alert is taken away.
-  const iqamahPrayed = useMemo(() => {
-    if (!iqamahNow || !settings.clearAlertsWhenPrayed) return false;
-    const adhanAt = iqamahNow.at - (settings.iqamahMinutes[iqamahNow.key] ?? 0) * 60_000;
-    return prayedAt(prayedFnFor(practiceForHero.journal), iqamahNow.key, adhanAt);
-  }, [iqamahNow, settings.clearAlertsWhenPrayed, settings.iqamahMinutes, practiceForHero.journal]);
-  const iqamahWait = useMemo(
-    () =>
-      iqamahNow && !iqamahPrayed
-        ? { at: iqamahNow.at, label: t('iqamah.rowName', { prayer: t(`prayer.${iqamahNow.key}`) }) }
-        : null,
-    [iqamahNow, iqamahPrayed, t],
-  );
-  /**
-   * RAMADAN'S QUESTION, AS A NOTICE (PermissionBanners, `ramadanNote`):
-   * asked once for the page, its sheet drawn here, and opened by the
-   * notice's button or by a tapped question notification (`askRequest`).
-   */
-  const ramadanQ = useRamadanQuestion(phoneView?.today ?? (state.phase === 'ready' ? state.today : undefined));
-  const { askable: ramadanAskable, open: openRamadanQuestion } = ramadanQ;
-  useEffect(() => {
-    if (!ramadanAskable) return undefined;
-    const take = () => {
-      if (ramadanAskRequested() && takeRamadanAskRequest()) openRamadanQuestion();
-    };
-    take();
-    return onRamadanAskRequest(take);
-  }, [ramadanAskable, openRamadanQuestion]);
-  // The offer of the odd-nights reminder, the same way (OddNightRows, `notice`).
-  const [openOddAsk, setOpenOddAsk] = useState<(() => void) | null>(null);
-  const onOddAsk = useCallback((open: (() => void) | null) => setOpenOddAsk(() => open), []);
-  const oddNightNote = openOddAsk
-    ? {
-        text: t('ramadan.oddAskTitle', 'The last ten nights are near'),
-        action: t('ramadan.rowAnswer', 'Answer'),
-        onAction: openOddAsk,
-      }
-    : null;
-  const ramadanNote = ramadanQ.question
-    ? {
-        text: edgeQuestionTitle(ramadanQ.question, t),
-        action: t('ramadan.rowAnswer', 'Answer'),
-        onAction: openRamadanQuestion,
-        question: true,
-      }
-    : ramadanQ.announced
-      ? {
-          text: announcedSentence(ramadanQ.announced, t, i18n.language),
-          action: t('ramadan.announcedChange', 'Change'),
-          onAction: openRamadanQuestion,
-          question: false,
-        }
-      : null;
+  const { view, firstNextRef, nextInfo, alertSettings, phoneView } = useTodayView({ state, settings, nextInfoState });
+  // What the alerts are written in: the language, and the madhab (it names dawn).
+  const alertWording = `${i18n.language}:${settings.madhab ?? ''}`;
+  const { iqamahWait, ramadanQ, onOddAsk, oddNightNote, ramadanNote } = useHeroNotes({ phoneView, state, settings, practiceForHero, t, i18n });
   const hasBanner =
     locationNote != null ||
     (state.phase === 'ready' && state.usingLocalFallback === true) ||
@@ -1216,7 +708,7 @@ export function HomeScreen() {
       off();
       if (flip) clearTimeout(flip);
     };
-  }, [state, retry, view, homeActive]);
+  }, [state, retry, view, homeActive, firstNextRef]);
 
   /**
    * Today's Maghrib, for the Hijri date that changes at it
@@ -1268,6 +760,7 @@ export function HomeScreen() {
         alertOverridePrint,
         excusedPrint: excusedSchedulePrint,
         prayedPrint: prayedSchedulePrint,
+        wording: alertWording,
       }),
       'effect',
     );
@@ -1281,6 +774,7 @@ export function HomeScreen() {
     // same, the seven reminders it would write are the seven already there.
     const eodPrint = dayTzFingerprint(
       new Date(),
+      alertWording,
       String(settings.endOfDayLogReminderEnabled),
       // A day all excused gets no prompt (§4.6): the periods are an input.
       excusedSchedulePrint,
@@ -1309,6 +803,7 @@ export function HomeScreen() {
     // when Fajr is.
     const duaPrint = dayTzFingerprint(
       new Date(),
+      alertWording,
       `${settings.morningDuaReminderEnabled}:${settings.eveningDuaReminderEnabled}`,
       state.baseDate.getTime(),
       weekTimesKey(phoneView.table.week),
@@ -1340,6 +835,7 @@ export function HomeScreen() {
     };
     const ramadanPrint = dayTzFingerprint(
       new Date(),
+      alertWording,
       // An announcement that arrives (§4.10) takes the questions away.
       JSON.stringify([ramadanAlertSettings, hijriAnnouncedStarts(), excusedSchedulePrint]),
       state.baseDate.getTime(),
@@ -1361,6 +857,7 @@ export function HomeScreen() {
     // week rather than the drawn one, for the reason the alerts use it.
     const silencePrint = dayTzFingerprint(
       new Date(),
+      alertWording,
       JSON.stringify(settings.prayerSilence),
       // A prayer prayed has no quiet left to keep.
       prayedSchedulePrint,
@@ -1391,6 +888,7 @@ export function HomeScreen() {
     settings.adhanKeepsPlaying,
     settings.prayerAlertFullScreen,
     clockHour12,
+    alertWording,
     palette.accentSolid,
     // Tinted surfaces recolours the shade, so re-schedule when it flips.
     settings.tintedSurfaces,
@@ -1516,6 +1014,7 @@ export function HomeScreen() {
           alertOverridePrint,
           excusedPrint: excusedSchedulePrint,
           prayedPrint: prayedSchedulePrint,
+          wording: alertWording,
         }),
         'focus',
       );
@@ -1618,6 +1117,7 @@ export function HomeScreen() {
       settings.ramadanOddNightAlert,
       settings.ramadanFastLogAlert,
       clockHour12,
+      alertWording,
       // Pressing reset on a row changes nothing this screen owns, so
       // without this the effect keeps its identity, the focus pass never
       // re-runs, and the alarm keeps whatever the card gave it.
@@ -1795,203 +1295,14 @@ export function HomeScreen() {
   // them, plus the reverse-geocoded city name so the location chip can name the
   // automatic location (and keep naming it across restarts).
   const readyLat = state.phase === 'ready' ? state.latitude : undefined;
-  const readyLng = state.phase === 'ready' ? state.longitude : undefined;
-  const readyCity = state.phase === 'ready' ? state.cityName : undefined;
-  // The load's OWN source, not the live mode. On a manual->automatic switch
-  // the mode flips a render before this state catches up; trusting the mode
-  // there wrote the manual city into the last-GPS-fix slot for one frame.
-  const readyFromAuto = state.phase === 'ready' ? state.fromAuto === true : false;
-  useEffect(() => {
-    // Only a GPS-resolved load. `lastFetched*` is the last place the phone
-    // was, kept across a stint on a saved location so that coming back to
-    // "My location" can show it at once while a fresh fix lands. Gated on
-    // the LOAD's source (`readyFromAuto`), not the live mode: the mode
-    // flips a render before the ready state catches up, and gating on it
-    // wrote the manual city into this slot for that one frame. Writing the
-    // MANUAL coordinates here — as this used to — is what forced the mode
-    // switch to wipe them, and that wipe is what left "My location" on a
-    // blank screen until GPS, geocoding and a fetch had all finished.
-    if (!readyFromAuto) return;
-    if (readyLat == null || readyLng == null) return;
-    const coordsSame =
-      settings.lastFetchedLatitude === readyLat &&
-      settings.lastFetchedLongitude === readyLng;
-    const citySame = settings.autoLocationLabel === readyCity;
-    if (coordsSame && citySame) return;
-    const patch: {
-      lastFetchedLatitude: number;
-      lastFetchedLongitude: number;
-      autoLocationLabel?: string;
-    } = {
-      lastFetchedLatitude: readyLat,
-      lastFetchedLongitude: readyLng,
-    };
-    if (!citySame) patch.autoLocationLabel = readyCity;
-    updateSettings(patch);
-  }, [
-    readyLat,
-    readyLng,
-    readyCity,
-    readyFromAuto,
-    settings.lastFetchedLatitude,
-    settings.lastFetchedLongitude,
-    settings.autoLocationLabel,
-    updateSettings,
-  ]);
-
-
-  // "My location" kept up while the app is closed (Android, optional): the
-  // native side listens only while the reader wishes it and the app is on
-  // "My location", and is told the place a later position is measured from.
-  useEffect(() => {
-    void syncBackgroundLocation({
-      locationMode: settings.locationMode,
-      lastFetchedLatitude: settings.lastFetchedLatitude,
-      lastFetchedLongitude: settings.lastFetchedLongitude,
-    });
-  }, [
-    settings.locationMode,
-    settings.lastFetchedLatitude,
-    settings.lastFetchedLongitude,
-  ]);
-
-  // The day bar's words, formatted once a day and a language: every
-  // `toLocaleDateString` builds a formatter (Hermes, 1–2 ms each), and the
-  // card asked five times a render — a tenth of the JS thread's time
-  // between the ready commit and the first frame (docs/first-frame-plan.md).
-  // And kept across launches (dayWordsMemory.ts): the first formatter of
-  // the process is 8 ms more, and a launch on a day already seen builds
-  // none before the first frame.
-  const dayWord = useCallback(
-    (dayOffset: number, kind: 'weekday' | 'date'): string => {
-      const date = addDays(new Date(), dayOffset);
-      const key = `${kind}|${i18n.language}|${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
-      const kept = rememberedDayWord(key);
-      if (kept !== undefined) return kept;
-      const word = date.toLocaleDateString(
-        i18n.language,
-        kind === 'weekday' ? { weekday: 'long' } : { day: 'numeric', month: 'short' },
-      );
-      rememberDayWord(key, word);
-      return word;
-    },
-    [i18n.language],
-  );
-  const getDayLabel = useCallback(
-    (dayOffset: number): string => {
-      if (dayOffset === 0) return t('home.today');
-      if (dayOffset === 1) return t('home.tomorrow');
-      if (dayOffset === -1) return t('home.yesterday');
-      return dayWord(dayOffset, 'weekday');
-    },
-    [t, dayWord],
-  );
-  /** The weekday's name for any day, today included — the table's day line. */
-  const getWeekday = useCallback(
-    (dayOffset: number): string => dayWord(dayOffset, 'weekday'),
-    [dayWord],
-  );
-  const getDayDate = useCallback(
-    (dayOffset: number): string => dayWord(dayOffset, 'date'),
-    [dayWord],
-  );
-  const getHijriDate = useCallback(
-    /**
-     * THE CARD'S DAY, NOT THE ISLAMIC DAY — and deliberately.
-     *
-     * The Islamic day begins at maghrib (`hijri/islamicDay`), so between
-     * maghrib and the end of the card this label is one behind what a
-     * reader would answer if asked the date. It stays anyway, because this
-     * line is the TABLE's heading: the table turns to tomorrow after the
-     * last time of the day (`dayRollover`, Isha or the First Third), and
-     * the same `dayOffset` drives all three parts of the heading. Shifting
-     * this one at maghrib made it disagree with the weekday beside it for
-     * the evening, and then double-count once the table turned — the
-     * heading read two days ahead of the times underneath it.
-     *
-     * The Islamic day governs what is COUNTED in a day (the khatmah's
-     * portion) and which day an event falls on. What the table is showing
-     * is a different question, and this label answers that one.
-     *
-     * UNLESS THE READER ASKED FOR THE DATE TO TURN AT MAGHRIB
-     * (`settings.hijriDateFromMaghrib`, `hijri/hijriDayStart`). Then
-     * today's page states the date NOW: tomorrow's from maghrib on. It
-     * cannot double-count the way the first attempt did, because only
-     * offset 0 is moved and it is moved by the clock, not by the table:
-     * once the table turns (offset 1) the label is tomorrow's own date,
-     * which is the same one. Every other page keeps its civil day's date.
-     */
-    (dayOffset: number): string =>
-      dayOffset === 0
-        ? formatHijriNow(new Date())
-        : formatHijriLabel(addDays(new Date(), dayOffset)),
-    // i18n.language drives the localised Hijri month name inside the
-    // formatter; the calendar version, which calendar it reads.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [i18n.language, hijriVersion],
-  );
+  const { readyLng, getDayLabel, getWeekday, getDayDate, getHijriDate } = useDayWords({ state, readyLat, settings, updateSettings, i18n, t, hijriVersion });
 
 
   const handleOpenMonth = useCallback(
     () => navigation.navigate('MonthTimes'),
     [navigation],
   );
-  /**
-   * Undefined on a Mac, where the compass screen is not registered at all
-   * — see `RootNavigator`. The chip still renders; it just stops being a
-   * button rather than pushing a route that does not exist.
-   */
-  const handleOpenQibla = useMemo(
-    () =>
-      isDesktop
-        ? undefined
-        : () => {
-            navigation.navigate('Compass');
-          },
-    [navigation],
-  );
-  // The heart above the countdown: Settings → About → Help Mihrab.
-  const handleOpenHelpMihrab = useCallback(
-    () => navigation.navigate('SettingsHelpMihrab'),
-    [navigation],
-  );
-  // The cog at the end of the hero's top row: Settings is not a tab.
-  const handleOpenSettings = useCallback(() => navigation.navigate('Settings'), [navigation]);
-
-  /**
-   * The Qibla bearing for wherever we are, for the hero chip.
-   *
-   * Null until there is a fix, so the chip shows nothing rather than a
-   * confident bearing computed from a placeholder coordinate — 0,0 is in
-   * the Atlantic and its Qibla is a real number that would be wrong
-   * everywhere.
-   */
-  const qiblaBearing = useMemo(() => {
-    const lat =
-      settings.locationMode === 'automatic'
-        ? settings.lastFetchedLatitude
-        : settings.manualLatitude;
-    const lng =
-      settings.locationMode === 'automatic'
-        ? settings.lastFetchedLongitude
-        : settings.manualLongitude;
-    if (lat == null || lng == null) return null;
-    return qiblaBearingFrom(lat, lng);
-  }, [
-    settings.locationMode,
-    settings.lastFetchedLatitude,
-    settings.lastFetchedLongitude,
-    settings.manualLatitude,
-    settings.manualLongitude,
-  ]);
-
-  /**
-   * iPhone Duo: the location and the Qibla stand in the vertical bar's
-   * column, under the clock, while Today is the page on show — handed to
-   * the tab bar, which owns the column (VerticalTabBar). The hero shows no
-   * top row then (TodayCard).
-   */
-  const vbar = useVerticalBar();
+  const { handleOpenQibla, handleOpenHelpMihrab, handleOpenSettings, qiblaBearing, vbar } = useHomeDoors({ navigation, settings });
   const columnInk = useMemo(
     () => ({ text: String(palette.mutedSolid), muted: String(palette.mutedSolid) }),
     [palette.mutedSolid],
@@ -2075,7 +1386,7 @@ export function HomeScreen() {
   const carouselResetKey = `${state.latitude}-${state.longitude}`;
   /**
    * The page's size: roomy, comfortable or compact, for every segment at
-   * once — docs/home-layout-plan.md §4. Only the phone's full-bleed page
+   * once — docs/archive/home-layout-plan.md §4. Only the phone's full-bleed page
    * is budgeted; the dashboard, the book and a roomy tablet have room by
    * definition. Until the root has been measured the page is comfortable,
    * which is what it was before there was a budget.
@@ -2113,66 +1424,7 @@ export function HomeScreen() {
     minimalFooter = [cityOf(locationLabel), getHijriDate(0)].filter(Boolean).join(' · ');
   }
   const budgeted = !isDashboard && !desktopLayout && !isRoomy && !book && !tabletop && viewport > 0;
-  // Which of Ramadan's rows are on the page now: asked of the calendar
-  // through `inCalendar`, so an answer re-sizes the page at once.
-  const ramadanShown = inCalendar(hijriVersion, () => {
-    const at = new Date(clock);
-    const dayStart = ramadanDayStart(at);
-    const t0 = phoneView?.today ?? state.today;
-    return ramadanRowsOnToday(
-      ramadanToday(
-        at,
-        {
-          maghrib: t0?.Maghrib ? ramadanEventAt('Maghrib', t0, dayStart) : null,
-          fajr: t0?.Fajr ? ramadanClockAt(dayStart, t0.Fajr) : null,
-        },
-        { confirmEdges: settings.ramadanConfirmEdges, rows: ramadanRowsInForce(settings.hijriUserMonthStarts) },
-      ),
-      settings.ramadanOddNightAlert,
-    );
-  });
-  // Minimal has no Ramadan rows: the month changes the words already on
-  // the page (`ramadan/minimalRamadan.ts`). Through `inCalendar`, as above.
-  const ramadanOnMinimal = inCalendar(hijriVersion, () => {
-        const at = new Date(clock);
-        const dayStart = ramadanDayStart(at);
-        const t0 = phoneView?.today ?? state.today;
-        return minimalRamadan(
-          ramadanToday(
-            at,
-            {
-              maghrib: t0?.Maghrib ? ramadanEventAt('Maghrib', t0, dayStart) : null,
-              fajr: t0?.Fajr ? ramadanClockAt(dayStart, t0.Fajr) : null,
-            },
-            { confirmEdges: settings.ramadanConfirmEdges, rows: ramadanRowsInForce(settings.hijriUserMonthStarts) },
-          ),
-          t0,
-          phoneView ? phoneView.tomorrow : state.tomorrow,
-          at,
-          skipFastInHero,
-        );
-      });
-  // THE HERO'S WORDS FOR THE FAST, on the full page as on Minimal
-  // (`ramadan/minimalRamadan.ts` has the cases). The prayer's line takes
-  // "Iftar" or "Imsak" when that is what is next; where Suhoor ends
-  // before Fajr the hero counts to that moment instead (`suhoorEndsAt`),
-  // and Fajr's line takes no lead.
-  let heroLead: Record<string, string | undefined> | undefined;
-  let suhoorEndsAt: number | undefined;
-  {
-    const { lead } = ramadanOnMinimal;
-    if (lead?.prayer === 'Maghrib') heroLead = { Maghrib: t('ramadan.iftar', 'Iftar') };
-    else if (lead?.prayer === 'Fajr') {
-      if (lead.imsakAt) suhoorEndsAt = lead.imsakAt.getTime();
-      else heroLead = { Fajr: t('ramadan.imsak', 'Imsak') };
-    }
-  }
-  const oddNight = ramadanOnMinimal.night;
-  const openNightDua = () =>
-    (navigation as unknown as { navigate: (name: string, params: object) => void }).navigate('DhikrTab', {
-      view: 'duas',
-      category: 'forgiveness',
-    });
+  const { ramadanShown, heroLead, suhoorEndsAt, oddNight, openNightDua } = ramadanLead({ hijriVersion, clock, phoneView, state, settings, skipFastInHero, t, navigation });
   let minimalCaptionLead: Record<string, string | undefined> | undefined;
   if (minimal) {
     minimalCaptionLead = heroLead;
@@ -2257,7 +1509,7 @@ export function HomeScreen() {
           held clear of the window's own title bar by `macTopBarInset`. */}
       {desktopLayout ? (
         <>
-          <View style={[styles.macTopBar, { paddingTop: macTopBarInset }]}>
+          <View style={[styles.macTopBar, { paddingTop: macTopBarInset, paddingHorizontal: page.gutter }]}>
             <MihrabHeaderTitle />
             <HomeHeaderControls />
           </View>
@@ -2271,6 +1523,7 @@ export function HomeScreen() {
           </View>
         </>
       ) : null}
+    <TodayFlip enabled={settings.showTilawahOnToday} width={screenWidth} bottom={tabBarInset} spot={tilawahSpot}>
     <BarFadeContext.Provider value={barFade}>
     <PullToRefreshFrame
       store={pull}
@@ -2294,6 +1547,7 @@ export function HomeScreen() {
       // (TodayCard's pan) — a scroll view that still took the drag would
       // have it. The pull to refresh is its own handler, and keeps working.
       scrollEnabled={!minimal}
+      onLayout={onScrollLayout}
       style={[styles.scroll, { backgroundColor: palette.bg }]}
       contentContainerStyle={[
         styles.scrollContent,
@@ -2302,6 +1556,10 @@ export function HomeScreen() {
         // Roomy: the content is a block in the middle of the page rather
         // than a page-height column.
         isRoomy && styles.scrollContentRoomy,
+        // The month under it makes the page longer than the screen, so it
+        // starts at the top rather than standing in the middle: clear of
+        // the status bar by itself.
+        isRoomy && { paddingTop: insets.top + SPACING.md },
         // Tabletop: from the top, so the hero's foot can be placed on the hinge.
         tabletop && styles.scrollContentTop,
         // Breathing room under the last card — and NOTHING for the tab
@@ -2320,10 +1578,10 @@ export function HomeScreen() {
         // runs under it. Anything more was a band of nothing under the
         // last card — the hero grows into that room instead.
         vbarPad && { paddingBottom: Math.max(insets.bottom, SPACING.md) },
-        // Fill the viewport on the dashboard: when the two columns are
-        // shorter than the window, center them vertically instead of
-        // leaving the bottom half of a Mac/iPad window empty (§B1).
-        isDashboard && styles.scrollContentDash,
+        // The wide page keeps its own edge, and a zoomed one that is
+        // shorter than the window stands in its middle.
+        isWidePage && { paddingHorizontal: page.gutter, paddingTop: page.gap, paddingBottom: page.gap + tabBarInset },
+        isWidePage && dashScale > 1 && styles.scrollContentDash,
       ]}
       // On the phone the hero clears the status bar itself; letting iOS add
       // the inset too would push the sky down by a status bar.
@@ -2333,7 +1591,7 @@ export function HomeScreen() {
           own gap: SPACING.md stopped separating them (2.7.36 regression — the
           carousel dots overlapped the day table and the Quran button). */}
       <CenteredColumn
-        maxWidth={isDashboard ? dashCap : book || wideInset > 0 ? screenWidth : undefined}
+        maxWidth={isWidePage ? page.width : book || wideInset > 0 ? screenWidth : undefined}
         style={[
           styles.homeColumn,
           !isDashboard && !desktopLayout && !isRoomy && styles.fillColumn,
@@ -2413,69 +1671,6 @@ export function HomeScreen() {
         // bar and carries the location chip; the tab's header is hidden.
         // The dashboard (iPad/Mac) keeps its card and its header.
         const fullBleed = !isDashboard && !desktopLayout;
-        const dayTable = (
-          <TodayCard
-            week={view.table.week}
-            past={view.table.past}
-            // The raw day, Sunrise included whatever the rows say: the sky
-            // needs it to know where dawn ends.
-            skyTimings={state.phase === 'ready' ? state.today : undefined}
-            dayClock={state.phase === 'ready' ? state.clock : undefined}
-            latitude={readyLat}
-            longitude={readyLng}
-            nextInfo={nextInfo}
-            resetKey={carouselResetKey}
-            getDayLabel={getDayLabel}
-            getDayDate={getDayDate}
-            getHijriDate={getHijriDate}
-            getWeekday={getWeekday}
-            onOpenMonth={handleOpenMonth}
-            qiblaBearing={qiblaBearing}
-            onOpenQibla={handleOpenQibla}
-            onHelpMihrab={settings.showHelpMihrabOnHome ? handleOpenHelpMihrab : undefined}
-            onOpenSettings={handleOpenSettings}
-            minimal={minimal}
-            footer={minimalFooter}
-            captionLead={minimal ? minimalCaptionLead : heroLead}
-            heroNight={heroNight}
-            onFooterPress={minimal && oddNight != null ? openNightDua : undefined}
-            suhoorEndsAt={suhoorEndsAt}
-            iqamahWait={iqamahWait}
-            footInset={tabBarInset}
-            placeLabel={minimal && locationLabel ? cityOf(locationLabel) : undefined}
-            timesSource={minimalSource}
-            onOpenPlace={() => navigation.navigate('SettingsLocation', { highlight: 'savedLocations' })}
-            expanded={isDashboard}
-            fullBleed={fullBleed}
-            roomy={isRoomy}
-            tier={tier}
-            daruriBelow={daruriBelow}
-            onDaruriWrap={onDaruriWrap}
-            heroHeight={tabletopHeroHeight}
-            sideInset={wideInset}
-            // The hero is under the status bar only when nothing is above
-            // it. A permission banner takes that place, and takes the
-            // inset and the bar's ink with it.
-            bannerAbove={bannerInFlow}
-            renderLocation={
-              fullBleed
-                ? (ink, column) => (
-                    <LocationChip
-                      compactHeader
-                      column={column}
-                      ink={ink}
-                      onAddLocation={() =>
-                        navigation.navigate('SettingsLocation', {
-                          highlight: 'savedLocations',
-                          activateOnAdd: true,
-                        })
-                      }
-                    />
-                  )
-                : undefined
-            }
-          />
-        );
         const ramadanRows = (bare: boolean) => (
           // Its countdown and its time are read on the phone's clock. The
           // question row above it ("Has Ramadan been announced?") draws
@@ -2522,43 +1717,150 @@ export function HomeScreen() {
           </ErrorBoundary>
         ) : null;
 
-        if (isDashboard) {
+        // The wide page's cards, in reading order: what to open, the day's
+        // two readings, the record of the day, and Ramadan's in its season.
+        const today = new Date().toDateString();
+        // The whole month, further down the page: a computer's, a browser's
+        // and a tablet's Today. A phone's ends where its screen does.
+        const month = isWidePage || isRoomy || (Platform.OS === 'ios' && Platform.isPad && !minimal && !book && screenWidth >= BREAKPOINT_REGULAR) ? (
+          <ErrorBoundary label="MonthOnToday">
+            <MonthOnToday day={today} stamp={JSON.stringify(view.table.week)} />
+          </ErrorBoundary>
+        ) : null;
+        const wideCards: (WideCard<ReactNode> | null)[] = isWidePage
+          ? [
+              ramadanShown.countdown || ramadanShown.night || ramadanShown.question > 0
+                ? { weight: 90, card: <View key="ramadan" style={styles.wideStack}>{ramadanCard}</View> }
+                : null,
+              { weight: 70, card: <View key="quran">{quranShortcut}</View> },
+              {
+                weight: 240,
+                card: (
+                  <ErrorBoundary key="ayah" label="AyahOfDayCard">
+                    <AyahOfDayCard day={today} />
+                  </ErrorBoundary>
+                ),
+              },
+              {
+                weight: 130,
+                card: (
+                  <ErrorBoundary key="hadith" label="HadithOfDayCard">
+                    <HadithOfDayCard day={today} offer />
+                  </ErrorBoundary>
+                ),
+              },
+              {
+                weight: 180,
+                card: (
+                  <ErrorBoundary key="log" label="LogCard">
+                    <LogCard onOpenLog={handleOpenLog} />
+                  </ErrorBoundary>
+                ),
+              },
+            ]
+          : [];
+        // Beside the times, the first of the columns being the times' own.
+        const besideTimes = page.sides > 0 ? dealCards(wideCards, page.sides + 1, WIDE_TABLE_GUESS) : [];
+        const dayTable = (
+          <TodayCard
+            week={view.table.week}
+            past={view.table.past}
+            // The raw day, Sunrise included whatever the rows say: the sky
+            // needs it to know where dawn ends.
+            skyTimings={state.phase === 'ready' ? state.today : undefined}
+            dayClock={state.phase === 'ready' ? state.clock : undefined}
+            latitude={readyLat}
+            longitude={readyLng}
+            nextInfo={nextInfo}
+            resetKey={carouselResetKey}
+            getDayLabel={getDayLabel}
+            getDayDate={getDayDate}
+            getHijriDate={getHijriDate}
+            getWeekday={getWeekday}
+            onOpenMonth={handleOpenMonth}
+            qiblaBearing={qiblaBearing}
+            onOpenQibla={handleOpenQibla}
+            onHelpMihrab={settings.showHelpMihrabOnHome ? handleOpenHelpMihrab : undefined}
+            onTilawah={settings.showTilawahOnToday ? openTilawah : undefined}
+            onOpenSettings={handleOpenSettings}
+            minimal={minimal}
+            footer={minimalFooter}
+            captionLead={minimal ? minimalCaptionLead : heroLead}
+            heroNight={heroNight}
+            onFooterPress={minimal && oddNight != null ? openNightDua : undefined}
+            suhoorEndsAt={suhoorEndsAt}
+            iqamahWait={iqamahWait}
+            footInset={tabBarInset}
+            placeLabel={minimal && locationLabel ? cityOf(locationLabel) : undefined}
+            timesSource={minimalSource}
+            onOpenPlace={() => navigation.navigate('SettingsLocation', { highlight: 'savedLocations' })}
+            wide={
+              isWidePage
+                ? {
+                    page,
+                    under: besideTimes[0]?.length ? besideTimes[0] : null,
+                    sides: besideTimes.slice(1).map((column, i) => (
+                      <View key={i} style={[styles.wideColumn, { gap: page.gap }]}>{column}</View>
+                    )),
+                  }
+                : undefined
+            }
+            fullBleed={fullBleed}
+            roomy={isRoomy}
+            tier={tier}
+            daruriBelow={daruriBelow}
+            onDaruriWrap={onDaruriWrap}
+            heroHeight={tabletopHeroHeight}
+            sideInset={wideInset}
+            // The hero is under the status bar only when nothing is above
+            // it. A permission banner takes that place, and takes the
+            // inset and the bar's ink with it.
+            bannerAbove={bannerInFlow}
+            renderLocation={
+              fullBleed
+                ? (ink, column) => (
+                    <LocationChip
+                      compactHeader
+                      column={column}
+                      ink={ink}
+                      besideQibla={settings.appearance === 'sky' && qiblaBearing != null}
+                      onAddLocation={() =>
+                        navigation.navigate('SettingsLocation', {
+                          highlight: 'savedLocations',
+                          activateOnAdd: true,
+                        })
+                      }
+                    />
+                  )
+                : undefined
+            }
+          />
+        );
+
+        if (isWidePage) {
           return (
-            // transform-scale zoom: layout stays at the capped size (so
+            // transform-scale zoom: layout stays at the page's own size (so
             // the carousel paging math is untouched); the rendered
             // result grows around the centered box to fill the window.
             <View
               onLayout={onDashRowLayout}
               style={[
-                styles.dashRow,
+                { gap: page.gap },
                 dashScale > 1 && {
                   transform: [{ scale: dashScale }],
                   // What the scale paints outside the box — see dashOverflow.
                   marginVertical: dashOverflow,
                 },
               ]}>
-              {/* The main column carries the day table AND NOTHING ELSE.
-                  It is the tallest thing on the screen by a wide margin —
-                  hero, day strip, six rows and the month link — and on an
-                  11" iPad in landscape it uses essentially the whole
-                  window on its own. Anything stacked under it therefore
-                  falls off the bottom, which is exactly what happened to
-                  the Quran card: the one card on Home you are meant to
-                  ACT on was the one card you had to scroll to find
-                  (reported 2026-08-02).
-
-                  So the Quran card moves across to the side column, and
-                  goes FIRST in it — the side column was half empty, and
-                  a shortcut outranks a read-only summary. Home now fits
-                  the window on iPad with nothing to scroll to. */}
-              <View style={{ width: HOME_MAIN_COL, gap: SPACING.md }}>{dayTable}</View>
-              <View style={styles.dashSide}>
-                {quranShortcut}
-                {hadithOfDay}
-                {toolsGrid}
-                {practiceCard}
-                {ramadanCard}
-              </View>
+              {dayTable}
+              {page.sides === 0 ? (
+                <View style={[styles.wideBelow, { gap: page.gap }]}>
+                  {dealCards(wideCards, page.below).map((column, i) => (
+                    <View key={i} style={[styles.wideColumn, { gap: page.gap }]}>{column}</View>
+                  ))}
+                </View>
+              ) : null}
+              {month}
             </View>
           );
         }
@@ -2619,6 +1921,7 @@ export function HomeScreen() {
               {minimal ? null : quranShortcut}
               {minimal ? null : ramadanRows(fullBleed)}
             </View>
+            {month ? <View style={styles.monthBelow}>{month}</View> : null}
           </>
         );
       })()}
@@ -2715,6 +2018,7 @@ export function HomeScreen() {
         />
       </View>
     ) : null}
+    </TodayFlip>
     {/* Ramadan's question, opened from its notice (`ramadanNote`). */}
     <RamadanChoiceSheet {...ramadanQ.sheet} />
     {/* The odd-nights offer on the phone: a notice, and its sheet from here. */}
@@ -2727,92 +2031,3 @@ export function HomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  // The notices over the page (the phone): under the status bar, clear of the edges, above everything on the page.
-  floatingNotices: {
-    position: 'absolute',
-    left: HOME_SCREEN_PADDING,
-    right: HOME_SCREEN_PADDING,
-    gap: SPACING.sm,
-    zIndex: 30,
-    elevation: 30,
-  },
-  // Expanded-width dashboard: fixed "today" main column + flexible tools
-  // sidebar, so Home fills a wide window and fits without scrolling.
-  dashRow: {
-    flexDirection: 'row',
-    // Stretch (not flex-start): the sidebar's last card can breathe to
-    // the main column's height, so the two columns read as one piece.
-    alignItems: 'stretch',
-    gap: SPACING.xl,
-  },
-  // A foldable held as a book — see `book` above.
-  bookRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-  },
-  scrollContentTop: { justifyContent: 'flex-start' },
-  dashSide: {
-    flex: 1,
-    gap: SPACING.md,
-  },
-  homeRoot: { flex: 1 },
-  // Mac Catalyst top bar (see the render site). `row` + `space-between`
-  // rather than fixed corners, so Arabic and the other right-to-left
-  // languages get the mirror of this and not the same arrangement: the
-  // wordmark takes the leading edge either way.
-  //
-  // It spans the WINDOW, not the card column: this is the navigation bar's
-  // job, and a bar that stops where the cards stop is a row, not chrome.
-  // Padded to the screen's own gutter so the wordmark lines up with the
-  // left edge of the cards underneath it at the widths where they meet it.
-  activityAnchor: { height: 0, zIndex: 3 },
-  macTopBar: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: HOME_SCREEN_PADDING,
-    // paddingTop is `macTopBarInset`, applied at the render site: it depends
-    // on the window's title-bar band, which is not a constant.
-    paddingBottom: SPACING.sm,
-    minHeight: 34,
-  },
-  scroll: { flex: 1 },
-  // Inter-card rhythm for BOTH CenteredColumn variants (compact uses the
-  // outer `style`, wide uses the capped inner column).
-  homeColumn: { gap: SPACING.md },
-  scrollContent: {
-    padding: HOME_SCREEN_PADDING,
-    paddingBottom: SPACING.xxl,
-    gap: SPACING.md,
-  },
-  // The phone: the page is the viewport. The column grows to fill it and
-  // the hero takes whatever the table and the shortcut leave, so the sky
-  // ends where the tab bar begins rather than above a band of nothing.
-  scrollContentBleed: { paddingTop: 0, paddingHorizontal: 0, flexGrow: 1 },
-  // Ramadan's rows in Minimal's times sheet: their own edge-to-edge margin
-  // was cut for the page's padding, and the sheet's is wider.
-  // Grow, never shrink under the content — see TodayCard's `cardBleed`.
-  fillColumn: { flexGrow: 1, flexShrink: 0, flexBasis: 'auto' },
-  belowHero: { paddingHorizontal: HOME_SCREEN_PADDING, gap: SPACING.md },
-  belowHeroCompact: { marginTop: -SPACING.xs, gap: SPACING.sm },
-  // The phone's page: the door's hairline closes the table the way a row's
-  // does, directly under the last row's own padding. The scroll content's
-  // gap between its children put a second, empty 12 under Isha.
-  // …and no gap between the door and the Ramadan rows under it: each is a
-  // row with its own hairline, and a gap would float them apart.
-  belowHeroFlush: { marginTop: -SPACING.md, gap: 0 },
-  // Dashboard: let the content grow to the viewport and center it
-  // vertically when shorter (§B1 — kills the dead bottom half).
-  scrollContentDash: {
-    flexGrow: 1,
-    justifyContent: 'center',
-  },
-  // Same idea as the dashboard's, for a tablet held upright: the day is a
-  // block centred in the page, with air above and below it.
-  scrollContentRoomy: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    paddingVertical: SPACING.xl,
-  },
-});

@@ -9,7 +9,7 @@
  */
 import * as React from 'react';
 import { act } from 'react';
-import { create, type ReactTestInstance } from 'react-test-renderer';
+import { create, type ReactTestInstance } from '../jest/tree';
 
 jest.mock('react-i18next', () => ({
   ...jest.requireActual('react-i18next'),

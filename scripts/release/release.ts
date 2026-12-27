@@ -1,13 +1,12 @@
 /**
- * Cut a release, in an order that cannot strand one — the whole of
- * release.sh, for `RELEASE_TS=1 ./scripts/release.sh X.Y.Z` (the prepared
- * switch-over; see docs/rewrite-plan.md, Phase 3).
+ * Cut a release, in an order that cannot strand one: what
+ * `./scripts/release.sh X.Y.Z` runs.
  *
  *   release X.Y.Z             the whole thing
  *   release X.Y.Z --dry-run   everything up to the first irreversible step
  *   release --unreleased      what is on main and has never shipped
  *
- * Same environment as the shell: SKIP_CATALYST, SKIP_APP_STORE, IOS_LOCAL,
+ * Reads from the environment: SKIP_CATALYST, SKIP_APP_STORE, IOS_LOCAL,
  * NO_IOS_LOCAL, RELEASE_NOTES — and, for the two stores it submits to
  * itself (stores.ts), SKIP_PLAY, NO_STORE_SUBMIT and APP_STORE_WAIT_MIN. Same files: every stop is appended to
  * .release-attempts.log, the journal entry to docs/release-log.md. Same
@@ -47,7 +46,7 @@ import { verify } from './verify.ts';
  * as build-catalyst.sh does in a shell dry run.)
  */
 export function makeCtx(io: Io, root: string, home: string): Ctx {
-  return { io, root, home, report: new Reporter(io, 'release'), dryRun: false, shadow: false, wouldDo: [] };
+  return { io, root, home, report: new Reporter(io, 'release'), dryRun: false, wouldDo: [] };
 }
 
 /** `date -u +%FT%TZ`. */

@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import React from 'react';
 import { StyleSheet } from 'react-native';
-import TestRenderer, { act } from 'react-test-renderer';
+import { act, create, type ReactTestRenderer } from '../jest/tree';
 import {
   archPoints,
   insideArch,
@@ -25,6 +25,7 @@ import {
   FULLSCREEN_HEADER,
   phonePageGeometry,
 } from '../src/quran/phonePageGeometry';
+import { sourceOf } from '../jest/sourceOf';
 
 /** Page boxes as the readers hand them over, dp. */
 const BOXES: Array<[string, number, number]> = [
@@ -78,9 +79,9 @@ describe('the plate stands where a whole page does', () => {
   });
 
   it('asked for by the readers only where nothing scrolls', () => {
-    const phone = readFileSync('src/quran/MushafPhoneReader.tsx', 'utf-8');
+    const phone = sourceOf('src/quran/MushafPhoneReader.tsx');
     const spread = readFileSync('src/quran/MushafSpreadReader.tsx', 'utf-8');
-    const tilawah = readFileSync('src/screens/quran/TilawahScreen.tsx', 'utf-8');
+    const tilawah = sourceOf('src/screens/quran/TilawahScreen.tsx');
     expect(phone).toContain('openingPlate={!scrolls}');
     expect(spread).toMatch(/\n\s+openingPlate\n/);
     expect(tilawah).not.toContain('openingPlate');
@@ -123,10 +124,10 @@ describe('the drawing', () => {
   });
 
   it('names the surah, vocalised, and holds the page', () => {
-    let tree!: TestRenderer.ReactTestRenderer;
+    let tree!: ReactTestRenderer;
     const geometry = openingPlateGeometry(403, 725)!;
     act(() => {
-      tree = TestRenderer.create(
+      tree = create(
         <OpeningPlate geometry={geometry} surah={2} colors={colors} night>
           {null}
         </OpeningPlate>,
@@ -145,9 +146,9 @@ describe('the page under it', () => {
 
   it('leaves its own surah header out, and nothing else', () => {
     const lines = (headless: boolean) => {
-      let tree!: TestRenderer.ReactTestRenderer;
+      let tree!: ReactTestRenderer;
       act(() => {
-        tree = TestRenderer.create(
+        tree = create(
           <MushafTextPage
             page={1}
             width={340}

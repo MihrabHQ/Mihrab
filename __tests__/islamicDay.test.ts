@@ -26,6 +26,7 @@ import {
   todaysMaghrib,
 } from '../src/hijri/islamicDay';
 import { todayCardSource } from './fixtures/todayCardSource';
+import { sourceOf } from '../jest/sourceOf';
 
 /** The Qur'an store, and the parts of it that were split out of it. */
 const STORE_FILES = [
@@ -215,10 +216,7 @@ describe('what the boundary deliberately does NOT move', () => {
      * table turned — the same `dayOffset` feeds all three, so a shifted
      * base plus an offset of one read two days ahead of the times below.
      */
-    const home = readFileSync(
-      join(__dirname, '..', 'src', 'screens', 'HomeScreen.tsx'),
-      'utf8',
-    );
+    const home = sourceOf('src/screens/HomeScreen.tsx');
     expect(home).toMatch(/formatHijriLabel\(addDays\(new Date\(\), dayOffset\)\)/);
     expect(home).not.toMatch(/islamicCivilDate/);
   });
@@ -251,16 +249,6 @@ describe('what the boundary deliberately does NOT move', () => {
         /islamicDay/,
       );
     }
-  });
-
-  it('but an Islamic EVENT is about now, and Laylat al-Qadr is a night', () => {
-    // An odd night of the last ten that only became "today" at midnight
-    // would light up five hours after it began.
-    const hook = readFileSync(
-      join(__dirname, '..', 'src', 'hijri', 'useTodaysIslamicEvent.ts'),
-      'utf8',
-    );
-    expect(hook).toMatch(/gregorianToHijri\(islamicCivilDate\(now\)\)/);
   });
 });
 
@@ -362,14 +350,13 @@ describe('opt-in, and off by default', () => {
       join(__dirname, '..', 'src', 'widget', 'republishWidgetPayload.ts'),
       'utf8',
     );
-    expect(root).toMatch(/settings\.islamicDayFromMaghrib && window\[0\]\.Maghrib/);
+    expect(root).toMatch(/settings\.islamicDayFromMaghrib && window\[0\]\?\.Maghrib/);
     // And nothing else in the app reads the setting, or there would be two
     // answers to one question.
     const readers = [
       ...STORE_FILES.map(f => `src/quran/${f}`),
       'src/quran/quranCardState.ts',
       'src/hijri/islamicDay.ts',
-      'src/hijri/useTodaysIslamicEvent.ts',
     ];
     for (const f of readers) {
       expect(readFileSync(join(__dirname, '..', f), 'utf8')).not.toMatch(

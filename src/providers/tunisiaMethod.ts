@@ -22,7 +22,7 @@
  *     MEAN-TIME CLOCK read as if it were UT, so four minutes later per
  *     degree of longitude east (36 minutes at Tunis); it is what its times
  *     say (with the ripple above it takes the method alone from one time
- *     in 44 a minute off to one in 97, never further) — and, through 2026, the horizon lowered by the place's
+ *     in 44 a minute off to one in 97, never further) — and the horizon lowered by the place's
  *     allowance: its height's dip, 0.06° on the coast to 0.88° at Le Kef;
  *   • Maghrib two minutes after sunset, sunset with the sun's centre
  *     0.8333° below the horizon lowered by the place's allowance;
@@ -32,17 +32,16 @@
  * sunset — the same horizon, the same allowance, no margin — and is not
  * checked against anything.
  *
- * THE ALLOWANCE AT FAJR AND ISHA ENDS. Two places (Kairouan, Sidi Bouzid)
- * lost theirs in 2026: a plain 18°, the allowance kept at sunset only
- * (revision 2). From 1 January 2027 that is every place: the first days
- * the Institute gave for 2027 put Fajr up to five minutes later and Isha
- * as much earlier at the high places than the allowance would, and are a
- * plain 18° everywhere, sunset unchanged (seen 23 November 2026, 1–7
- * January at all twenty-six places: 263 of 364 Fajr and Isha times off
- * with the allowance, by up to five minutes; without it all on the minute
- * or a minute from it). So every place carries its earlier allowance and
- * the last year it applies to (`tunisiaTwilightDip`), and a year after it
- * is computed at 18° (revision 3).
+ * THE ALLOWANCE AT FAJR AND ISHA (revision 6). Every place keeps it, in
+ * every year, but twenty in one: Kairouan, Sidi Bouzid and eighteen
+ * delegations around them were given a plain 18° through 2026, the
+ * allowance kept at sunset (`dipDegEarlier` 0, from and to 2026; the two
+ * towns had it in 2025, the only ones of the twenty read then). The Institute's first answers for 2027, read in November
+ * and December 2026, were a plain 18° at every place, up to eight minutes
+ * from the allowance at the high ones in June, and revisions 3 to 5
+ * followed them. By 24 December 2026 it had changed them: its 2027 has the
+ * allowance at every place, those twenty as well, sunset unchanged. The days
+ * read before were asked for again, and this is what it gives now.
  *
  * THE SUN CHANGES IN 2027 (revision 4). The Institute's 2027 times stand
  * up to four seconds later than the sun above gives, every prayer of a day
@@ -57,19 +56,19 @@
  * equation of time and reading it from a table every 1–20 days were tried
  * first and come nowhere near.
  *
- * From MihrabHQ/mihrab-methods, revision 5.
+ * From MihrabHQ/mihrab-methods, revision 6.
  */
 import { meeusApparentSun } from './moroccoMethod';
 
 const RAD = Math.PI / 180;
 const DAY_MS = 86_400_000;
 
-/** The allowance at Fajr and Isha for a place in a year: the earlier one up to its last year, then the current one. */
+/** The allowance at Fajr and Isha for a place in a year: the earlier one from its first year to its last, else the current one. */
 export function tunisiaTwilightDip(
-  place: { dipDeg?: number; dipDegEarlier?: number; dipDegUntil?: number },
+  place: { dipDeg?: number; dipDegEarlier?: number; dipDegFrom?: number; dipDegUntil?: number },
   year: number,
 ): number {
-  if (place.dipDegEarlier !== undefined && place.dipDegUntil !== undefined && year <= place.dipDegUntil) {
+  if (place.dipDegEarlier !== undefined && place.dipDegUntil !== undefined && year <= place.dipDegUntil && year >= (place.dipDegFrom ?? year)) {
     return place.dipDegEarlier;
   }
   return place.dipDeg ?? 0;

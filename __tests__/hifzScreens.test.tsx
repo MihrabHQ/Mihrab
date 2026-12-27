@@ -8,7 +8,7 @@
  */
 import * as React from 'react';
 import { act } from 'react';
-import { create, type ReactTestInstance } from 'react-test-renderer';
+import { create, type ReactTestInstance } from '../jest/tree';
 import { StyleSheet } from 'react-native';
 
 const mockNavigate = jest.fn();

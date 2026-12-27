@@ -12,7 +12,6 @@ export interface Spec extends TurboModule {
   pickFile(): Promise<Object | null>;
   saveFile?: (fileName: string, contents: string, mime: string) => Promise<boolean>;
   hasAccess(handle: string): Promise<boolean>;
-  forget(handle: string): Promise<void>;
   list(handle: string): Promise<Array<Object>>;
   read(handle: string, name: string): Promise<string | null>;
   write(handle: string, name: string, contents: string): Promise<void>;

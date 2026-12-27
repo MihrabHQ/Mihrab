@@ -26,7 +26,7 @@ data/
 2. Run the importer from the repo root:
 
    ```sh
-   node scripts/quran-import.js
+   node scripts/quran-import.ts
    ```
 
 3. The script writes 114 per-surah files into `surahs/` and patches the

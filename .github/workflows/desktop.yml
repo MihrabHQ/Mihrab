@@ -4,11 +4,9 @@ name: Desktop
 # Mac, rendered with react-native-web in Electron. This workflow is the whole
 # of its build and release, so a release costs the Mac nothing:
 #
-#   push to main  Linux only: build, launch the packaged app, fail if it
-#                 draws nothing or throws while starting. NOT a required
-#                 check — a core change that breaks the desktop still merges,
-#                 and the red run is the desktop maintainer's to fix
-#                 (desktop/MAINTAINING.md).
+#   a release     called by release-checks.yml before the tag, and by it every
+#                 night (Linux only): build, launch the packaged app, fail if
+#                 it draws nothing or throws while starting. Not on a push.
 #   tag v*        Windows and Linux, x64 and arm64, both launched; and, when
 #                 the repository variable DESKTOP_RELEASE is 'true', the
 #                 installers (exe, AppImage, deb, rpm) attached to the release
@@ -27,9 +25,8 @@ name: Desktop
 
 on:
   push:
-    branches: [main]
     tags: ['v*']
-    paths-ignore: ['docs/**', '**/*.md', 'fastlane/**', 'release-notes/**']
+  workflow_call:
   workflow_dispatch:
     inputs:
       preview:
@@ -41,11 +38,50 @@ permissions:
   contents: write
 
 concurrency:
-  # By hand and by push apart: a push must not cancel a preview being built.
   group: desktop-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
+  # A run that has begun is finished; only one still waiting is replaced.
+  cancel-in-progress: false
 
 jobs:
+  # Mihrab Web (the same page for a browser): what a first visit weighs, every
+  # tab, and all of it again with no network, in the three engines.
+  web:
+    name: Mihrab Web in the browsers
+    if: github.ref_type != 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            desktop/package-lock.json
+      - run: npm ci --no-audit
+      - working-directory: desktop
+        run: npm ci --no-audit --include=dev
+      - run: node scripts/ci/desktop-types.mts
+        working-directory: .
+      - working-directory: desktop
+        run: npx rspack build --mode production --env web
+      - run: node scripts/ci/budgets.ts web
+      - working-directory: desktop
+        run: npx playwright-core install --with-deps chromium firefox webkit
+      - working-directory: desktop
+        run: node scripts/web-check.ts chromium firefox webkit --shots ${{ runner.temp }}/shots
+      # A card and the month's sheet, made in each: the browser draws them anew.
+      - working-directory: desktop
+        run: npm run bundle && node scripts/web-card.ts chromium firefox webkit --shots ${{ runner.temp }}/shots
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: failure()
+        with:
+          name: web-shots
+          path: ${{ runner.temp }}/shots
+
   build:
     strategy:
       fail-fast: false
@@ -82,7 +118,7 @@ jobs:
         working-directory: desktop
         run: npm ci --no-audit --include=dev && node node_modules/electron/install.js
 
-      # On a push the installer is not the point, the launch is: x64 only.
+      # At night the installer is not the point, the launch is: x64 only.
       - name: Build
         working-directory: desktop
         run: |
@@ -149,9 +185,9 @@ jobs:
             # has none: give it one (scripts/ci-keyring.sh).
             sudo apt-get install -yq gnome-keyring libsecret-tools dbus-x11 >/dev/null
             timeout 300 xvfb-run -a -s "-screen 0 1280x900x24" \
-              dbus-run-session -- bash scripts/ci-keyring.sh node scripts/sync-pair.js
+              dbus-run-session -- bash scripts/ci-keyring.sh node scripts/sync-pair.ts
           else
-            timeout 300 node scripts/sync-pair.js
+            timeout 300 node scripts/sync-pair.ts
           fi
 
       - name: Keep the sync check's screens
@@ -170,9 +206,9 @@ jobs:
           BACKUP_DIR: ${{ runner.temp }}/backup
         run: |
           if [ "$RUNNER_OS" = "Linux" ]; then
-            timeout 300 xvfb-run -a -s "-screen 0 1280x900x24" node scripts/backup-roundtrip.js
+            timeout 300 xvfb-run -a -s "-screen 0 1280x900x24" node scripts/backup-roundtrip.ts
           else
-            timeout 300 node scripts/backup-roundtrip.js
+            timeout 300 node scripts/backup-roundtrip.ts
           fi
 
       - name: Keep the backup check's screens

@@ -7,28 +7,52 @@ name: Native builds
 # first compiled on a release machine (docs/rewrite-plan.md, "Open items").
 #
 # Builds only: nothing is signed, bundled for release or uploaded.
+#
+# A push to main builds nothing here: GitHub is short of Macs for hours at a
+# time, and three builds a push cost 250 hours of machines in three weeks. A
+# commit that changes native code is built on the maintainer's Mac before it is
+# pushed (AGENTS.md); everything is built for a release and every night
+# (release-checks.yml), and a pull request builds what it changes
+# (scripts/ci/native-changes.ts).
 
 on:
   pull_request:
     branches: [main]
     paths-ignore: ['docs/**', '**/*.md']
-  push:
-    branches: [main]
-    paths-ignore: ['docs/**', '**/*.md']
+  workflow_call:
   workflow_dispatch:
 
 concurrency:
-  group: native-${{ github.ref }}
-  cancel-in-progress: true
+  # Only a pull request's newer push replaces the build before it.
+  group: native-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # The run's token reads the repository and nothing else: these jobs build
 # and test, and none of them writes.
 permissions:
   contents: read
+  pull-requests: read # the files of a pull request
 
 jobs:
+  changes:
+    if: github.repository == 'MihrabHQ/Mihrab'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      android: ${{ steps.which.outputs.android }}
+      apple: ${{ steps.which.outputs.apple }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - id: which
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PULL: ${{ github.event.pull_request.number }}
+        run: node scripts/ci/native-changes.ts >> "$GITHUB_OUTPUT"
+
   android:
     name: Android
+    needs: changes
+    if: github.repository == 'MihrabHQ/Mihrab' && needs.changes.outputs.android == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:
@@ -69,28 +93,50 @@ jobs:
       - name: Assemble the F-Droid release APK
         working-directory: android
         run: >-
-          ./gradlew assembleFdroidRelease
+          ../scripts/ci/again.sh ./gradlew assembleFdroidRelease
           -PreactNativeArchitectures=arm64-v8a
           --no-daemon --stacktrace
 
+      # Robolectric fetches the Androids it imitates as the tests run (300 MB),
+      # from a Maven that turns busy runners away: kept from one run to the next.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('android/app/build.gradle') }}
+          restore-keys: robolectric-
+
+      # The alarms, the silence, the full-screen adhan and the rest, run
+      # against Android's own classes (android/*/src/test).
+      - name: Android's own tests
+        working-directory: android
+        run: |
+          t='./gradlew :app:testFdroidDebugUnitTest -PreactNativeArchitectures=arm64-v8a --no-daemon'
+          $t || { grep -rqs MavenArtifactFetcher */build/test-results && sleep 60 && $t; }
+
+      - name: Its weight
+        run: node scripts/ci/budgets.ts apk android/app/build/outputs/apk/fdroid/release/*.apk
+
   apple:
     name: ${{ matrix.name }}
-    runs-on: macos-latest
+    needs: changes
+    if: github.repository == 'MihrabHQ/Mihrab' && needs.changes.outputs.apple == 'true'
+    # The machine by name: `macos-latest` moves to another when GitHub decides.
+    # (Not `xcode-27`: its macOS has Morocco's old clock, which the Swift's
+    # tests notice.) No name is a way round the shortage: tried side by side on
+    # 25 December 2026, each was given in seconds one minute and not the next.
+    runs-on: macos-26
     timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - name: iOS simulator
-            catalyst: '0'
-            destination: generic/platform=iOS Simulator
-          # React is built from source for the Mac (the Podfile, under
-          # MIHRAB_CATALYST), so this is the slow one.
-          - name: Mac Catalyst
-            catalyst: '1'
-            destination: generic/platform=macOS,variant=Mac Catalyst
+        # React is built from source for the Mac (the Podfile, under
+        # MIHRAB_CATALYST), so that is the slow one.
+        name: [iOS simulator, Mac Catalyst]
     env:
-      MIHRAB_CATALYST: ${{ matrix.catalyst }}
+      MIHRAB_CATALYST: ${{ matrix.name == 'Mac Catalyst' && '1' || '0' }}
+      USE_CCACHE: '1'
+      CCACHE_DIR: /Users/runner/.ccache-mihrab
+      CCACHE_MAXSIZE: 1500M
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -99,11 +145,33 @@ jobs:
           node-version: 22
           cache: npm
 
+      # The Swift's own tests, all of them, with Apple's Foundation: ci.yml
+      # runs on Linux what can be run there. Before the build, which takes longer.
+      - name: Swift readers against the fixtures
+        if: matrix.name == 'iOS simulator'
+        run: scripts/contract-test-native.sh swift && ios/CompassTests/run.sh
+
       - name: Install dependencies
         run: npm ci --no-audit
 
       - name: Xcode
         run: xcodebuild -version
+
+      # React Native's C++ is most of these builds and seldom changes, so what
+      # was compiled is kept (ccache, which the Podfile's React Native helper
+      # uses when USE_CCACHE is 1). Here only: nothing a release ships is
+      # built from it.
+      - name: Compiled before
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.ccache-mihrab
+          key: ccache-${{ matrix.name }}-${{ github.sha }}
+          restore-keys: ccache-${{ matrix.name }}-
+
+      - name: ccache
+        run: |
+          command -v ccache || brew install ccache
+          ccache --zero-stats
 
       - name: Pods
         working-directory: ios
@@ -121,7 +189,7 @@ jobs:
       # shows the errors, the warnings in our code and the verdict.
       - name: Build
         env:
-          DESTINATION: ${{ matrix.destination }}
+          DESTINATION: ${{ matrix.name == 'Mac Catalyst' && 'generic/platform=macOS,variant=Mac Catalyst' || 'generic/platform=iOS Simulator' }}
         run: |
           mkdir -p build
           set +e
@@ -141,11 +209,12 @@ jobs:
           grep -E '^/[^:]*/ios/[^:]+:[0-9]+:[0-9]+: warning:' build/xcodebuild.log \
             | grep -v -e /node_modules/ -e /Pods/ | sort -u
           grep -E 'BUILD (SUCCEEDED|FAILED)' build/xcodebuild.log || true
+          ccache --show-stats
           exit "$status"
 
       - name: Keep the build log
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: xcodebuild-${{ matrix.catalyst == '1' && 'catalyst' || 'ios' }}
+          name: xcodebuild-${{ matrix.name == 'Mac Catalyst' && 'catalyst' || 'ios' }}
           path: build/xcodebuild.log

@@ -16,7 +16,6 @@ export const SyncFolder = {
   defaultFolder: async () => null,
   pick: async () => need().pick(),
   hasAccess: async handle => need().hasAccess(handle),
-  forget: async handle => need().forget(handle),
   list: async handle => need().list(handle),
   read: async (handle, name) => need().read(handle, name),
   write: async (handle, name, contents) => need().write(handle, name, contents),
@@ -26,9 +25,7 @@ export const SyncFolder = {
   pickFile: async () => {
     const picked = await need().pickFile();
     if (picked && picked.tooLarge) {
-      const e = new Error(`that file is ${picked.size} bytes`);
-      e.code = 'too_large';
-      throw e;
+      throw Object.assign(new Error(`that file is ${picked.size} bytes`), { code: 'too_large' });
     }
     return picked;
   },

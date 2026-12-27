@@ -38,7 +38,7 @@ import * as React from 'react';
 import { act } from 'react';
 import { I18nManager } from 'react-native';
 import Svg from 'react-native-svg';
-import { create } from 'react-test-renderer';
+import { create } from '../jest/tree';
 import { TabBackButton } from '../src/navigation/TabBackButton';
 
 /**

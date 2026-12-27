@@ -45,6 +45,7 @@ import {
   subscribeQuranDownload,
   type QuranDownloadState,
 } from '../quranDownloadManager';
+import type { TFunction } from 'i18next';
 
 /**
  * Why a surah cannot be played in this voice: the recording the app
@@ -52,7 +53,7 @@ import {
  * the source's file never held the whole surah.
  */
 function blockedSurahText(
-  t: (key: string, opts: Record<string, unknown>) => string,
+  t: TFunction,
   reciterId: string,
   surah: number,
   name: string,
@@ -86,7 +87,7 @@ export function WholeSurahNotice({
 }) {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — findReciter() (decoded); isJobRunning() (state); estimatedReciterBytes() (decoded); blockedSurahText() (decoded); and 2 more
-  // (tools/compiler-impure.js; babel.reactCompiler.js has why that matters).
+  // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
   'use no memo';
   const { t } = useTranslation();
   const { palette } = useAppPalette();
@@ -239,7 +240,7 @@ export function WholeSurahSurahRow({
 }) {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — isJobRunning() (state); expectedSurahBytes() (decoded); ayahBoundaryReportUrl() (decoded); blockedSurahText() (decoded); and 3 more
-  // (tools/compiler-impure.js; babel.reactCompiler.js has why that matters).
+  // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
   'use no memo';
   const { t } = useTranslation();
   const { palette } = useAppPalette();

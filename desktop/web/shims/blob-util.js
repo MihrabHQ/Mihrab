@@ -71,6 +71,7 @@ function config(options = {}) {
       let onProgress = null;
       let handle = null;
       let cancelled = false;
+      /** @type {any} */
       const task = (async () => {
         if (String(method).toUpperCase() !== 'GET') {
           throw new Error('desktop blob-util: only GET downloads are supported');

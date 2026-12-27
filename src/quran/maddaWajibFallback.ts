@@ -65,9 +65,9 @@ export function breaksJoin(word: string): boolean {
   for (let i = 0; i < chars.length; i++) {
     if (chars[i] !== MADDA_WAJIB) continue;
     let j = i - 1;
-    while (j >= 0 && isMark(chars[j])) j--;
+    while (isMark(chars[j] ?? '')) j--;
     let k = i + 1;
-    while (k < chars.length && isMark(chars[k])) k++;
+    while (isMark(chars[k] ?? '')) k++;
     const before = j >= 0 ? chars[j] : undefined;
     const after = k < chars.length ? chars[k] : undefined;
     if (
@@ -103,7 +103,7 @@ export function engineKnowsMaddaWajib(
 ): boolean {
   if (os === 'android') return Number(version) >= 33;
   if (os === 'ios' || os === 'macos') {
-    const [major, minor] = String(version).split('.').map(n => Number(n) || 0);
+    const [major = 0, minor = 0] = String(version).split('.').map(n => Number(n) || 0);
     return major > 15 || (major === 15 && minor >= 4);
   }
   return true;

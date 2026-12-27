@@ -48,7 +48,7 @@ export function todayTurnHelp(turn: TodayTurn, t: TFunction, maliki: boolean): s
 
 function TodayTurnCardImpl() {
   const { t } = useTranslation();
-  const { settings, updateSettings } = usePrayerSettings();
+  const { settings, updateSettings } = usePrayerSettings('todayTurn', 'malikiSecondTimesEnabled');
   const [open, setOpen] = useState(false);
   const turn = coerceTodayTurn(settings.todayTurn);
   const maliki = settings.malikiSecondTimesEnabled === true;

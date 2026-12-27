@@ -246,3 +246,25 @@ export function paletteForTheme(
   if (theme === 'dark') return PALETTE_DARK;
   return PALETTE_LIGHT;
 }
+
+// ─── The Tilawah player on Today (screens/home/tilawah) ─────────────────────
+
+/** Ink and control grounds over the player's artwork: on the theme's own colour, and on a dark sky. */
+export const ON_ART = {
+  text: '#FFFFFF',
+  muted: 'rgba(255,255,255,0.74)',
+  track: 'rgba(255,255,255,0.26)',
+  chip: 'rgba(255,255,255,0.15)',
+  chipOn: 'rgba(255,255,255,0.94)',
+  chipOnInk: '#10161C',
+} as const;
+
+/** The same on a light sky, by day. */
+export const ON_LIGHT_ART = {
+  text: '#0B0F14',
+  muted: 'rgba(11,15,20,0.78)',
+  track: 'rgba(11,15,20,0.2)',
+  chip: 'rgba(255,255,255,0.42)',
+  chipOn: 'rgba(11,15,20,0.88)',
+  chipOnInk: '#FFFFFF',
+} as const;

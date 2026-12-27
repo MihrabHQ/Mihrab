@@ -1,12 +1,12 @@
 ---
 description: Flag performance issues — components >500 lines, missing React.memo, inline object props, setInterval without cleanup, expensive recomputes per render.
-allowed-tools: Bash(node scripts/perf-scan.js)
+allowed-tools: Bash(node scripts/perf-scan.ts)
 ---
 
 Run the performance audit:
 
 ```bash
-node scripts/perf-scan.js
+node scripts/perf-scan.ts
 ```
 
 Reports:

@@ -14,7 +14,7 @@
  */
 import * as React from 'react';
 import { act } from 'react';
-import { create, type ReactTestRenderer } from 'react-test-renderer';
+import { create, type ReactTestRenderer } from '../jest/tree';
 
 // The sheets keep clear of the system navigation; no window here to have any.
 jest.mock('../src/navigation/tabBarInset', () => ({
@@ -46,6 +46,7 @@ jest.mock('react-i18next', () => ({
     // Keys, not prose: this test is about which rows exist, and the edition
     // labels it checks come from the edition tables rather than from i18n.
     t: (key: string) => key,
+    i18n: { language: 'en' },
   }),
 }));
 
@@ -55,10 +56,10 @@ const mockSettings = {
 };
 
 jest.mock('../src/context/PrayerSettingsContext', () => ({
-  usePrayerSettings: () => ({
+  ...require('../jest/settingsStandIn').settingsHooks(() => ({
     settings: mockSettings,
     updateSettings: jest.fn(),
-  }),
+  })),
 }));
 
 const mockPrefs = {

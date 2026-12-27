@@ -22,6 +22,7 @@ import { getTimings } from '../../quran/audio/useWordTiming';
 import { filesOf } from '../../quran/riwayahAudio';
 import type { RiwayahId } from '../../quran/riwayat';
 import { buildTimeline, type Timeline } from './timeline';
+import { sure } from '../../utils/sure';
 
 /** The reciters a card in `riwayah` can be recited by in a video. */
 export function videoReciters(riwayah: RiwayahId): Reciter[] {
@@ -75,7 +76,8 @@ export async function prepareVideo(opts: {
   const lengths = (await video.durations(JSON.stringify(paths))) as number[];
   const byFile = new Map<number, number>();
   files.forEach((h, i) => {
-    if (lengths[i] > 0) byFile.set(h, lengths[i]);
+    const ms = lengths[i] ?? 0;
+    if (ms > 0) byFile.set(h, ms);
   });
   // Word timings: quran-align, Ḥafṣ only, for reciters that have them.
   const timed = opts.riwayah === 'hafs' && reciter.hasTimings;
@@ -83,5 +85,5 @@ export async function prepareVideo(opts: {
   const timeline = buildTimeline({ riwayah: opts.riwayah, surah: opts.surah, from: opts.from, to: opts.to, durationOf: h => byFile.get(h), timings });
   if (!timeline) throw new VideoPrepareError('durations', 'a recording could not be measured');
   // The timeline's audio is the files in the order played, which is `files`.
-  return { timeline, audio: timeline.audio.map(a => paths[files.indexOf(a.hafsAyah)]), reciter, wordTimings: timeline.words.length > 0 };
+  return { timeline, audio: timeline.audio.map(a => sure(paths[files.indexOf(a.hafsAyah)], `the recording of ayah ${a.hafsAyah}`)), reciter, wordTimings: timeline.words.length > 0 };
 }

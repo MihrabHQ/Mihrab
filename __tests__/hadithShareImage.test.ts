@@ -65,7 +65,7 @@ describe('a hadith as a picture', () => {
     // The old picture only where it fits; with the card editor on, the editor
     // makes it, and it never cuts either: it pages the explanation or says
     // the text is too long (`decide`, `__tests__/dailyFit.test.ts`).
-    expect(reader).toContain("Platform.OS !== 'web' && (DAILY_CARDS || fitsACard(item))");
+    expect(reader).toContain('!!item && (DAILY_CARDS || fitsACard(item))');
     expect(reader).toMatch(/if \(DAILY_CARDS\) navigation\.push\('CardEditor'/);
     // One Share in the bar: it asks text or picture where a picture can be
     // made, and shares the text straight away where it cannot.

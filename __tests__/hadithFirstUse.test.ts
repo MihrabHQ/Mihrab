@@ -51,6 +51,7 @@ import { resumeWhere } from '../src/hadith/progress';
 import { NAWAWI_REF, parseReference } from '../src/hadith/reference';
 import { hadithReport, hadithReportIssueUrl, hadithReportMailUrl } from '../src/hadith/report';
 import { BOOKS } from '../src/hadith/catalog';
+import { withoutTypes } from '../jest/withoutTypes';
 
 const read = (p: string) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
 const locale = (lang: string) => JSON.parse(read(`src/i18n/locales/${lang}.json`)).hadith;
@@ -294,13 +295,9 @@ describe('the grade filter', () => {
       const src = read(file);
       const body = src.slice(src.indexOf('// grade-rule:start'), src.indexOf('// grade-rule:end'));
       expect(body.length).toBeGreaterThan(300);
-      // The same lines, but for the types and `export` a TypeScript file writes.
-      return body
-        .replace(/export /g, '')
-        .replace(/: string \| null \| undefined\): 0 \| 1 \| 2/, ')')
-        .replace(/\s+/g, ' ');
+      return withoutTypes(body);
     };
-    expect(rule('src/hadith/grade.ts')).toBe(rule('scripts/hadith/build-packs.js'));
+    expect(rule('src/hadith/grade.ts')).toBe(rule('scripts/hadith/build-packs.ts'));
   });
 
   it("is a translation's only where its Arabic grade and the Arabic entry's grade today agree", () => {
@@ -325,16 +322,9 @@ describe('the grade filter', () => {
   });
 
   it('is built into the packs by the same agreement', () => {
-    const script = read('scripts/hadith/build-packs.js');
+    const script = read('scripts/hadith/build-packs.ts');
     expect(script).toContain("lang === 'ar' ? gradeClass(d.grade) : agreedGradeClass(d.grade_ar, currentGradeAr)");
-    const body = (src: string) =>
-      src
-        .slice(src.indexOf('function agreedGradeClass('))
-        .split('\n}')[0]
-        .replace(/export /g, '')
-        .replace(/: string \| null \| undefined/g, '')
-        .replace(/\): 0 \| 1 \| 2/, ')')
-        .replace(/\s+/g, ' ');
+    const body = (src: string) => withoutTypes(`${src.slice(src.indexOf('function agreedGradeClass(')).split('\n}')[0]}\n}`);
     expect(body(read('src/hadith/grade.ts'))).toBe(body(script));
   });
 

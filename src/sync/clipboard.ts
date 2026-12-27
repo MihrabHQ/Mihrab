@@ -53,8 +53,3 @@ export async function readClipboard(): Promise<string> {
     return '';
   }
 }
-
-/** Whether the native side is linked at all. */
-export function hasClipboard(): boolean {
-  return Boolean(Native?.setString);
-}

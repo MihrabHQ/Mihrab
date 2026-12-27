@@ -8,6 +8,8 @@
  * update broadcast's headless task) now writes them again, and the widget
  * payload, before any screen; the same build again does nothing.
  */
+jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
+
 const mockVersion: { versionName?: string; buildNumber?: string } = {};
 jest.mock('../src/native/AppVersion', () => ({
   get AppVersionModule() {

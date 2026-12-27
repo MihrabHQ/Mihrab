@@ -4,7 +4,6 @@
  * Tunisia: every listed place lands on its own authority and is computed
  * on the phone, and the borders between them and their neighbours hold.
  */
-jest.unmock('adhan');
 
 import banuri from '../src/providers/data/banuriCities.json';
 import tehran from '../src/providers/data/tehranCities.json';

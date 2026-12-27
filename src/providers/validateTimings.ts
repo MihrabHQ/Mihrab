@@ -17,7 +17,7 @@ export const LATE_MAGHRIB_LIMIT_MIN = 3 * 60; // 03:00
 const LATE_MAGHRIB_AFTER_ASR_MAX_MIN = 9 * 60;
 
 function timeToMinutes(t: string): number {
-  const [h, m] = t.split(':').map(Number);
+  const [h = NaN, m = NaN] = t.split(':').map(Number);
   return h * 60 + m;
 }
 

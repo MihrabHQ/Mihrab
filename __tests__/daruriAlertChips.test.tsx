@@ -17,7 +17,7 @@
  */
 import * as React from 'react';
 import { act } from 'react';
-import { create, type ReactTestRenderer } from 'react-test-renderer';
+import { create, type ReactTestRenderer } from '../jest/tree';
 
 jest.mock('../src/hooks/useAppPalette', () => ({
   useAppPalette: () => ({
@@ -50,10 +50,10 @@ const mockUpdateSettings = jest.fn();
 let mockSettings: Record<string, unknown>;
 
 jest.mock('../src/context/PrayerSettingsContext', () => ({
-  usePrayerSettings: () => ({
+  ...require('../jest/settingsStandIn').settingsHooks(() => ({
     settings: mockSettings,
     updateSettings: mockUpdateSettings,
-  }),
+  })),
 }));
 
 import { Text } from 'react-native';

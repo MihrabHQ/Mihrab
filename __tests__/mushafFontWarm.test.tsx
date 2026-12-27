@@ -9,7 +9,7 @@
  * spinner for that long — a flicker on every page of a fast flick.
  */
 import React, { act } from 'react';
-import { create, type ReactTestRenderer } from 'react-test-renderer';
+import { create, type ReactTestRenderer } from '../jest/tree';
 
 const mockResident = new Set<number>([50]);
 const mockAcquired: number[] = [];

@@ -25,7 +25,8 @@ import { SURAHS } from '../src/quran/quran';
 
 const read = (p: string) => readFileSync(path.join(__dirname, '..', p), 'utf8');
 const kotlin = read('android/app/src/main/java/com/prayer_times/CarCatalogue.kt');
-const service = read('android/app/src/main/java/com/prayer_times/MihrabMediaBrowserService.kt');
+const service = read('android/app/src/main/java/com/prayer_times/player/MihrabPlaybackService.kt');
+const session = read('android/app/src/main/java/com/prayer_times/player/MihrabSession.kt');
 const NOW = new Date(2026, 11, 11, 10, 0, 0);
 
 describe('the tree', () => {
@@ -175,9 +176,9 @@ describe('the Kotlin side', () => {
   });
 
   it('answers the search box, and the system’s own player with the one thing to resume', () => {
-    expect(service).toContain('BROWSER_SERVICE_EXTRAS_KEY_SEARCH_SUPPORTED, true');
-    expect(service).toMatch(/override fun onSearch\([\s\S]{0,160}CarCatalogue\.search\(this, query\)/);
-    expect(service).toMatch(/clientPackageName == SYSTEM_UI && owns\([\s\S]{0,260}CarCatalogue\.RECENT_ROOT else CarCatalogue\.EMPTY_ROOT/);
+    expect(session).toContain('BROWSER_SERVICE_EXTRAS_KEY_SEARCH_SUPPORTED, true');
+    expect(session).toMatch(/override fun onSearch\([\s\S]{0,600}CarCatalogue\.search\(/);
+    expect(session).toContain('params?.isRecent == true -> CarCatalogue.RECENT_ROOT');
   });
 });
 

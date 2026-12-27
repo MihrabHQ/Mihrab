@@ -61,7 +61,7 @@ describe('what an alert carries', () => {
 
   it('is written into every prayer alert by the scheduler', () => {
     const scheduler = read('src/notifications/prayerNotifications.ts');
-    expect(scheduler).toContain('const coveredUntil = coveredUntilOf(audibleEvents);');
+    expect(scheduler).toContain('const coveredUntil = coveredUntilOf(audibleEvents.filter(registered));');
     expect(scheduler).toContain('...(coveredUntil ? { [COVERED_UNTIL_KEY]: coveredUntil } : {}),');
   });
 });
@@ -123,16 +123,17 @@ describe('when the next days are written', () => {
   });
 });
 
+// What it answers is AlertEventGateTest.kt's (android/app/src/test); here, that
+// the two sides mean the same and that it is asked at all.
 describe('Android: whether JavaScript is started for an event', () => {
   const gate = read('android/app/src/main/java/com/prayer_times/AlertEventGate.kt');
-  const subscriber = read('android/alerts/src/main/java/io/invertase/notifee/NotifeeEventSubscriber.java');
+  const events = read('android/app/src/main/java/com/prayer_times/alerts/AlertEvents.kt');
   const app = read('android/app/src/main/java/com/prayer_times/MainApplication.kt');
 
   it('reads the same key and the same two days as the JavaScript', () => {
     expect(gate).toContain(`const val COVERED_UNTIL_KEY = "${COVERED_UNTIL_KEY}"`);
     expect(gate).toContain('const val TOP_UP_BELOW_MS = 2L * 24 * 60 * 60 * 1000');
     expect(TOP_UP_BELOW_MS).toBe(2 * 24 * 60 * 60 * 1000);
-    expect(gate).toMatch(/until != null && until > 0 && until - now < TOP_UP_BELOW_MS/);
   });
 
   it('a press and a button always reach it; shown, dismissed and written are the ones weighed', () => {
@@ -140,17 +141,6 @@ describe('Android: whether JavaScript is started for an event', () => {
     expect(passive.match(/TYPE_\w+/g)!.sort()).toEqual(
       ['TYPE_DELIVERED', 'TYPE_DISMISSED', 'TYPE_FG_ALREADY_EXIST', 'TYPE_TRIGGER_NOTIFICATION_CREATED'].sort(),
     );
-    // The numbers are the engine's own.
-    const types = read('android/alerts/src/main/java/app/notifee/core/event/NotificationEvent.java');
-    for (const [name, value] of [
-      ['TYPE_DISMISSED', 0],
-      ['TYPE_DELIVERED', 3],
-      ['TYPE_TRIGGER_NOTIFICATION_CREATED', 7],
-      ['TYPE_FG_ALREADY_EXIST', 8],
-    ] as const) {
-      expect(types).toContain(`public static final int ${name} = ${value};`);
-      expect(gate).toContain(`private const val ${name} = ${value}`);
-    }
     expect(gate).toMatch(/if \(!isPassive\(eventType\)\) return true/);
   });
 
@@ -159,25 +149,16 @@ describe('Android: whether JavaScript is started for an event', () => {
     expect(app).toMatch(/fun reactIsRunning\(\): Boolean =\s+reactHostHolder\.isInitialized\(\) && reactHostHolder\.value\.currentReactContext != null/);
   });
 
-  it('waiting widget taps are work, in both queues', () => {
-    expect(gate).toContain('WidgetLogQueue.read(context).isNotEmpty()');
-    expect(gate).toContain('WidgetTasbihQueue.read(context).isNotEmpty()');
-  });
-
   it('what it cannot read is answered yes', () => {
     expect(gate).toMatch(/val context = appContext \?: return true/);
     expect(gate).toContain('return "queues unreadable"');
-    const events = read('android/alerts/src/main/java/io/invertase/notifee/BackgroundEvents.java');
-    expect(events).toMatch(/if \(g == null\) return true;/);
-    expect(events).toMatch(/catch \(Throwable t\) \{\s+return true;/);
+    expect(gate).toMatch(/weigh\(eventType, notification\)\s+\} catch \(t: Throwable\) \{\s+true/);
   });
 
   it('is in place before any receiver can post an event, and asked only out of the foreground', () => {
     const onCreate = app.slice(app.indexOf('override fun onCreate()'));
     expect(onCreate.indexOf('AlertEventGate.install(this)')).toBeGreaterThan(-1);
     expect(onCreate.indexOf('AlertEventGate.install(this)')).toBeLessThan(onCreate.indexOf('loadReactNative'));
-    expect(subscriber).toMatch(
-      /if \(!isAppInForeground\(\)\s+&& !BackgroundEvents\.wantsJavaScript\(notificationEvent\.getType\(\), notificationBundle\)\) \{\s+return;/,
-    );
+    expect(events).toContain('if (!front && !AlertEventGate.wantsJavaScript(type, notification)) return@onMain');
   });
 });

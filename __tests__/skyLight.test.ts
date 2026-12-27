@@ -186,7 +186,7 @@ describe('the sun against the moon', () => {
 });
 
 describe('the sky is the reader’s own', () => {
-  const noonUtc = (lat: number, lon: number, month: number, day: number) => {
+  const noonUtc = (_lat: number, lon: number, month: number, day: number) => {
     // Local noon at that longitude, near enough for an altitude check.
     const hour = 12 - lon / 15;
     return new Date(Date.UTC(2026, month, day, Math.floor(hour), 0));

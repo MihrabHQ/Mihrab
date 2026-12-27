@@ -5,7 +5,7 @@
  * is under way the warm-up waits and looks again.
  */
 import React from 'react';
-import { act, create } from 'react-test-renderer';
+import { act, create } from '../jest/tree';
 import {
   _resetPagerWarmthForTests,
   setPagerEngaged,

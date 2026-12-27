@@ -4,6 +4,7 @@
  * The decisions: which position counts as fresh, what counts as a journey,
  * and when Today says so.
  */
+jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   ANCHOR_KEY,

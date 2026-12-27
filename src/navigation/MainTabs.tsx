@@ -119,7 +119,7 @@ export function MainTabs() {
    * At a large text size the labels go and the glyphs grow. Six labels
    * in a bar six slots wide stop fitting around 1.5×: "Setti…" and
    * "Tod…" said less than no label, and a glyph a quarter larger says
-   * what the word did (docs/home-layout-plan.md §4.4). Read from the
+   * what the word did (docs/archive/home-layout-plan.md §4.4). Read from the
    * window, which re-renders the bar when the size is changed.
    */
   const bigText = useWindowDimensions().fontScale >= TAB_LABELS_UNTIL_FONT_SCALE;
@@ -494,6 +494,7 @@ export function MainTabs() {
         options={{
           title: t('nav.today', 'Today'),
           tabBarIcon: TabHomeIcon,
+          tabBarButtonTestID: 'tab-today',
           /**
            * NO HEADER ON THE PHONE (and on any window narrower than the
            * dashboard). Today's hero runs to the top of the screen, under
@@ -546,6 +547,7 @@ export function MainTabs() {
         options={{
           title: t('nav.quran'),
           tabBarIcon: TabBookIcon,
+          tabBarButtonTestID: 'tab-quran',
           /**
            * NO TITLE BAR ON ANY TAB. The page begins at the status bar
            * (`useTabPageTop`), and what the bar used to hold moved into
@@ -555,6 +557,15 @@ export function MainTabs() {
            * hardware button still goes home (`decideAndroidBack`).
            */
           headerShown: false,
+          /**
+           * Draws nothing while another tab is in front: what changed
+           * meanwhile is drawn once, on the way back. Quran, Hadith and
+           * Dhikr only. Today and the Log are never frozen: their
+           * effects write the alerts and the day's reminders, which have
+           * to follow a change made anywhere. (Under Minimal the pages lie
+           * side by side and none is a screen of its own: nothing freezes.)
+           */
+          freezeOnBlur: true,
         }}
       />
       <Tab.Screen
@@ -563,7 +574,9 @@ export function MainTabs() {
         options={{
           title: t('nav.hadith'),
           tabBarIcon: TabHadithIcon,
+          tabBarButtonTestID: 'tab-hadith',
           headerShown: false,
+          freezeOnBlur: true,
         }}
       />
       <Tab.Screen
@@ -572,7 +585,9 @@ export function MainTabs() {
         options={{
           title: t('nav.dhikr'),
           tabBarIcon: TabDhikrIcon,
+          tabBarButtonTestID: 'tab-dhikr',
           headerShown: false,
+          freezeOnBlur: true,
         }}
       />
       <Tab.Screen
@@ -581,6 +596,7 @@ export function MainTabs() {
         options={{
           title: t('log.title', 'Log'),
           tabBarIcon: TabLogIcon,
+          tabBarButtonTestID: 'tab-log',
           headerShown: false,
         }}
       />

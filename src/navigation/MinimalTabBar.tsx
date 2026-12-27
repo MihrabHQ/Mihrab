@@ -1,3 +1,4 @@
+import { useTilawahView } from '../screens/home/tilawah/tilawahView';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Animated, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useLayoutRtl } from '../i18n/useLayoutRtl';
@@ -9,6 +10,7 @@ import { useAppearanceSliceOrNull } from '../context/PrayerSettingsContext';
 import { MINIMAL_TAB_BAR_HEIGHT, useTabBarBottom } from './tabBarInset';
 import { useTabBarHidden } from './tabBarVisibility';
 import { scrimColor } from './TabBarScrim';
+import { BREAKPOINT_REGULAR, HOME_DASHBOARD_MIN_WIDTH, HOME_ROOMY_MIN_HEIGHT } from '../responsive/breakpoints';
 import { hapticScrubStart, hapticScrubTick } from '../polish/haptics';
 import {
   PAGER_TRANSITION_MS,
@@ -24,6 +26,7 @@ import {
 } from './minimalPager';
 import { useKeepLatest } from '../hooks/useLatest';
 import { useConst } from '../hooks/useConst';
+import { sure } from '../utils/sure';
 
 /**
  * The tab bar under Minimal (settings.minimalUi): a row of dots, one a
@@ -46,7 +49,7 @@ import { useConst } from '../hooks/useConst';
  * the finger lifts, not before.
  *
  * Or, with Settings → Appearance → "Icons instead of dots"
- * (`minimalTabIcons`), the small icons stay up all the time and the dots
+ * (`minimalTabIcons`), the icons stay up all the time and the dots
  * are never drawn: the same row, the current one lit and a little larger,
  * lighting the next as a page turns.
  *
@@ -56,11 +59,14 @@ import { useConst } from '../hooks/useConst';
  * with the tab's name.
  */
 const DOT = 6;
-const ICON = 16;
-const HIT = 44;
+const ICON = 22;
+/** A tab's width. The row is MINIMAL_TAB_BAR_HEIGHT high, a thumb's own size (issue #178). */
+const HIT = 60;
 const FADE_REACH = 20;
 /** The icon under a held finger: the current tab's size. */
-const HOVER_SCALE = 1.25;
+const HOVER_SCALE = 1.2;
+/** HIT, or an equal share of a window too narrow for that (split screen). */
+const hitWidth = (width: number, count: number) => Math.min(HIT, width / Math.max(1, count));
 
 /**
  * A tab's icon, drawn as a component of its own.
@@ -87,7 +93,7 @@ export function MinimalTabBar({ state, descriptors, navigation }: BottomTabBarPr
   const { palette } = useAppPalette();
   const bottom = useTabBarBottom();
   const hidden = useTabBarHidden();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   /**
    * Where the page is, as a fraction of a tab: the tab the navigator is
    * on, slid to on a change over the navigator's own time, plus how far
@@ -142,8 +148,9 @@ export function MinimalTabBar({ state, descriptors, navigation }: BottomTabBarPr
   const holding = useRef(false);
   const slotAt = (x: number) => {
     const { count, width: w } = live.current;
-    const start = (w - count * HIT) / 2;
-    let fromLeft = (x - start) / HIT - 0.5;
+    const hit = hitWidth(w, count);
+    const start = (w - count * hit) / 2;
+    let fromLeft = (x - start) / hit - 0.5;
     if (live.current.rtl) fromLeft = count - 1 - fromLeft;
     return Math.max(0, Math.min(count - 1, fromLeft));
   };
@@ -219,34 +226,54 @@ export function MinimalTabBar({ state, descriptors, navigation }: BottomTabBarPr
         });
         return {
           dotOpacity: Animated.multiply(dotsOpacity, near.interpolate({ inputRange: [0, 1], outputRange: [0.28, 0.9] })),
-          iconOpacity: Animated.multiply(shown, near.interpolate({ inputRange: [0, 1], outputRange: [0.45, 1] })),
-          iconScale: near.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1.25] }),
+          iconOpacity: Animated.multiply(shown, near.interpolate({ inputRange: [0, 1], outputRange: [0.65, 1] })),
+          iconScale: near.interpolate({ inputRange: [0, 1], outputRange: [1, HOVER_SCALE] }),
         };
       }),
     [position, routeCount, dotsOpacity, shown],
   );
 
-  if (hidden) return null;
+  // Turned to its Tilawah side, Today is a list as well (home/tilawah).
+  const tilawah = useTilawahView();
+
   // Under every page but Today a fade of the page's colour, so a list
   // scrolling under the dots does not run through them. Today's sky is
-  // the ground the dots were drawn for.
-  const onSky = state.routes[state.index]?.name === 'TodayTab';
-  const fade = onSky ? null : scrimColor(palette.bg);
+  // the ground the dots were drawn for — but a tablet's Today is the full
+  // page (HomeScreen, `isRoomy` and `isDashboard`), with a list at its foot.
+  const fullPage = width >= HOME_DASHBOARD_MIN_WIDTH || (width >= BREAKPOINT_REGULAR && height >= HOME_ROOMY_MIN_HEIGHT);
+  const onSky = !tilawah && !fullPage;
+  // The fade is the other pages' foot, so it comes in and goes with them:
+  // from Today it is a page aside, and moves as the next page does. Drawn by
+  // the tab on show it came once the slide had landed, which is when the
+  // navigator hears of a turn (minimalPager.ts).
+  const today = state.routes.findIndex(r => r.name === 'TodayTab');
+  const fadeAside = useMemo(
+    () => position.interpolate({ inputRange: [today, today + 1], outputRange: [rtl ? -width : width, 0], extrapolate: 'clamp' }),
+    [position, today, rtl, width],
+  );
+  if (hidden) return null;
+  const fade = scrimColor(palette.bg);
   return (
     <View
       pointerEvents="box-none"
       style={[styles.bar, { height: MINIMAL_TAB_BAR_HEIGHT + bottom, paddingBottom: bottom }]}
       accessibilityRole="tablist">
       {fade ? (
-        <View
+        <Animated.View
+          // One that moves and one that does not are two views: a native
+          // value does not let go of a view it has moved.
+          key={onSky ? 'aside' : 'still'}
+          testID="minimal-tab-fade"
           pointerEvents="none"
           style={[
             styles.fade,
+            onSky ? { transform: [{ translateX: fadeAside }] } : null,
             {
               height: MINIMAL_TAB_BAR_HEIGHT + bottom + FADE_REACH,
               backgroundImage: linearDown([
                 [withAlpha(fade, 0), 0],
-                [withAlpha(fade, 0.92), 0.6],
+                // Full by the icons' top edge: no line of a list runs through them.
+                [withAlpha(fade, 0.92), (FADE_REACH + (MINIMAL_TAB_BAR_HEIGHT - ICON) / 2) / (MINIMAL_TAB_BAR_HEIGHT + bottom + FADE_REACH)],
                 [fade, 1],
               ]),
             },
@@ -257,12 +284,12 @@ export function MinimalTabBar({ state, descriptors, navigation }: BottomTabBarPr
       <View style={styles.row} collapsable={false}>
       {state.routes.map((route, index) => {
         const focused = state.index === index;
-        const { options } = descriptors[route.key];
+        const { options } = sure(descriptors[route.key], `the options of ${route.name}`);
         const label =
           typeof options.tabBarLabel === 'string'
             ? options.tabBarLabel
             : options.title ?? route.name;
-        const nodes = dotNodes[index];
+        const nodes = sure(dotNodes[index], 'a dot for each tab');
         const Icon = options.tabBarIcon;
         return (
           <Pressable
@@ -284,7 +311,7 @@ export function MinimalTabBar({ state, descriptors, navigation }: BottomTabBarPr
               // (minimalPager.ts, `turnPagerTo`).
               turnPagerTo(index, at, () => navigation.navigate(route.name, route.params));
             }}
-            style={styles.hit}>
+            style={[styles.hit, { width: hitWidth(width, routeCount) }]}>
             <Animated.View
               style={[
                 styles.dot,
@@ -338,8 +365,8 @@ const styles = StyleSheet.create({
   // The dots' row, the width of the window, so a held finger's place in it
   // is its place along the window (`slotAt`).
   row: { flex: 1, flexDirection: 'row', justifyContent: 'center', alignItems: 'center' },
-  // A dot is six points; the thing under the thumb is forty-four.
-  hit: { width: HIT, height: MINIMAL_TAB_BAR_HEIGHT, alignItems: 'center', justifyContent: 'center' },
+  // A dot is six points; the thing under the thumb is forty-four high.
+  hit: { height: MINIMAL_TAB_BAR_HEIGHT, alignItems: 'center', justifyContent: 'center' },
   dot: { width: DOT, height: DOT, borderRadius: DOT / 2 },
   // Over the dot, in the same spot: one or the other shows.
   icon: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },

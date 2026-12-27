@@ -194,18 +194,17 @@ export function fullScreenAlarmData(
   /** False for a prayer inside an excused period (T16): no Log button. */
   logOffered = true,
 ): Record<string, string> {
-  const lang = (i18n.language || 'en').split('-')[0];
+  const lang = (i18n.language || 'en').split('-')[0] ?? 'en';
   // The big button is ten minutes while ten minutes fit; then five; then,
   // with nothing left to snooze, "Last chance to pray" — and inside the final
   // minutes no button at all (the native screen draws none without a label).
   const main: number | null =
     menu == null || menu.minutes.includes(FULL_SCREEN_SNOOZE_MIN)
       ? FULL_SCREEN_SNOOZE_MIN
-      : menu.minutes.length > 0
-        ? menu.minutes[0]
-        : menu.lastChanceAt != null
+      : menu.minutes[0] ??
+        (menu.lastChanceAt != null
           ? LAST_CHANCE_MINUTES
-          : null;
+          : null);
   const mainLabel =
     main === LAST_CHANCE_MINUTES
       ? i18n.t('alertCopy.snoozeChoice', {

@@ -17,6 +17,7 @@ import {
   markResynced,
   shouldResync,
 } from '../src/utils/resyncGate';
+import { sourceOf } from '../jest/sourceOf';
 
 const KEY = 'test.key';
 const T0 = 1_700_000_000_000;
@@ -136,7 +137,7 @@ describe('the call sites are gated', () => {
   });
 
   test('the prayer-alarm rewrite and the end-of-day rewrite', () => {
-    const src = read('src/screens/HomeScreen.tsx');
+    const src = sourceOf('src/screens/HomeScreen.tsx');
     // The alarms' gate is Today's two writers' own (`writeTodayAlerts.ts`).
     const alerts = read('src/screens/home/writeTodayAlerts.ts');
     expect(alerts).toMatch(/shouldResync\(NOTIF_RESYNC_KEY/);
@@ -157,7 +158,7 @@ describe('the opportunistic year-ahead fill can be stopped', () => {
   ) as string;
 
   test('it asks between batches, and keeps what it fetched', () => {
-    expect(src).toMatch(/shouldContinue\?\: \(\) => boolean/);
+    expect(src).toMatch(/shouldContinue\?: \(\) => boolean/);
     // `break`, not `return`: the single write after the loop is what makes a
     // stop resumable. A `return` here would throw away the whole run.
     expect(src).toMatch(

@@ -19,7 +19,7 @@ import type { FitResult } from '../../daily/card/fit';
 import { chooseTone, textBlock, type Box, type Layer, type ToneChoice } from '../../daily/card/readability';
 import { pagesOf, useCardFit } from '../../daily/card/useCardFit';
 import { paperGround } from '../../daily/card/paper';
-import { GENERATED_BACKGROUNDS } from '../../daily/generated';
+import { firstBackground, GENERATED_BACKGROUNDS } from '../../daily/generated';
 import { loadSurah } from '../../quran/quran';
 import { downloadRiwayah } from '../../quran/riwayahDownload';
 import { hydrateRiwayahData, riwayahAyahText } from '../../quran/riwayahData';
@@ -77,7 +77,7 @@ function Page({ c, page, n, content, result, onReady }: { c: Case; page: number;
   const [blocks, setBlocks] = useState<CardBlocks | null>(null);
   const ref = useRef<ViewEl>(null);
   const fmt = CARD_FORMATS[c.format];
-  const bg = GENERATED_BACKGROUNDS[c.bg];
+  const bg = GENERATED_BACKGROUNDS[c.bg] ?? firstBackground();
   const type = result.kind === 'tooLong' ? undefined : result.type;
 
   const layers: Layer[] = [];
@@ -142,7 +142,7 @@ function OneCase({ c, onReady }: { c: Case; onReady: (name: string, view: ViewEl
         arabic,
         arabicFont: c.riwayah === 'hafs' ? null : riwayahTextFontFamily(c.riwayah),
         faceMark: riwayahById(c.riwayah).render === 'unicode-lines',
-        translation: { text: TRANSLATION[String(c.surah)], rtl: false },
+        translation: { text: TRANSLATION[String(c.surah)] ?? '', rtl: false },
         tafsir: c.tafsir ? { text: c.tafsir, rtl: false } : null,
         credits: [`${c.surah}:${c.from}–${c.to} · ${c.riwayah}`, 'Sahih International · Tanzil Project'],
       });

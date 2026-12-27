@@ -5,6 +5,7 @@
  * compute, a truthy string for "automatic", or offsets of any shape.
  * Garbage loads as the default; a valid value is kept as it was.
  */
+jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { loadSettings } from '../src/settings/storage';
 import { coerceCustomAngle } from '../src/prayer/calculationPreferences';

@@ -127,14 +127,3 @@ export async function hapticArrive(): Promise<void> {
     TapticEngine?.impact?.('medium');
   }
 }
-
-/** Adhan-impending — subtle pulse 1 minute before prayer (used by the
- *  HomeScreen hero card pulse, in concert with the visual scale animation). */
-export async function hapticPulse(): Promise<void> {
-  if (await isReduceMotionEnabled()) return;
-  if (Platform.OS === 'android') {
-    Vibration.vibrate(40);
-  }
-  // iOS: skip — the visual cue is enough on iOS where short-tick haptics
-  // require the UIKit Selection / Notification feedback generators.
-}

@@ -45,8 +45,9 @@ export function textWords(surah: number, ayah: number, text: string, count: numb
   const joins = TEXT_WORD_JOINS[`${surah}:${ayah}`] ?? [];
   // Right to left through the table, so an earlier join's index still holds.
   for (const at of [...joins].sort((a, b) => b - a)) {
-    if (at + 1 >= words.length) return null;
-    words.splice(at, 2, { text: `${words[at].text} ${words[at + 1].text}` });
+    const one = words[at], two = words[at + 1];
+    if (!one || !two) return null;
+    words.splice(at, 2, { text: `${one.text} ${two.text}` });
   }
   return words.length === count ? words : null;
 }
@@ -55,5 +56,6 @@ export function textWords(surah: number, ayah: number, text: string, count: numb
 export function basmalahOf(surah: number, ayah: number, text: string): string | null {
   const tokens = text.split(' ').filter(t => t !== '');
   const counted = countedWordIndices(surah, ayah, tokens);
-  return counted.length > 0 && counted[0] > 0 ? tokens.slice(0, counted[0]).join(' ') : null;
+  const [first = 0] = counted;
+  return first > 0 ? tokens.slice(0, first).join(' ') : null;
 }

@@ -42,9 +42,10 @@ from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_qcf_assets import PAGES, _get  # noqa: E402
+from layout_file import write_pages  # noqa: E402
 
 LAYOUT_V2 = "src/quran/data/mushafLayoutV2.json"
-ADVANCES_V4 = "src/quran/data/mushafLayoutV4Advances.json"
+ADVANCES_V4 = "scripts/mushaf/mushafLayoutV4Advances.json"
 LAYOUT_V4 = "src/quran/data/mushafLayoutV4.json"
 QUL = "https://qul.tarteel.ai/mushaf_layouts/19?page_number={page}"
 
@@ -239,9 +240,7 @@ def main() -> int:
         if v2_lines != v4_lines:
             changed += 1
         existing[page - 1] = built
-    with open(args.out, "w", encoding="utf-8") as fh:
-        json.dump(existing, fh, separators=(",", ":"), ensure_ascii=False)
-        fh.write("\n")
+    write_pages(args.out, existing)
     print(f"wrote {args.out}: {len(pages)} pages, {changed} laid out differently from V2", file=sys.stderr)
     return 0
 

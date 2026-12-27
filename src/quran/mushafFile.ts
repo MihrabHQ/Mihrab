@@ -93,9 +93,9 @@ function inflateBounded(data: Uint8Array, max: number): Uint8Array | null {
 }
 
 /** Little-endian reads — the only byte order a zip uses. */
-const u16 = (b: Uint8Array, at: number) => b[at] | (b[at + 1] << 8);
+const u16 = (b: Uint8Array, at: number) => (b[at] ?? 0) | ((b[at + 1] ?? 0) << 8);
 const u32 = (b: Uint8Array, at: number) =>
-  (b[at] | (b[at + 1] << 8) | (b[at + 2] << 16) | (b[at + 3] << 24)) >>> 0;
+  (u16(b, at) | (u16(b, at + 2) << 16)) >>> 0;
 
 /** Does this look like a zip, whatever it happens to be called? */
 export function looksLikeZip(bytes: Uint8Array): boolean {

@@ -66,6 +66,7 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.VIBRATE" />
     <!-- The full-screen prayer alert (issue #63), opt-in from Notifications
          settings. Granted at install below Android 14; from 14 the person can
          revoke it, and without it Android shows the ordinary heads-up. -->
@@ -122,7 +123,6 @@
          `-PmemtagMode=off` builds without it, should a release need to. -->
     <application
       android:name=".MainApplication"
-      android:appComponentFactory=".MihrabComponentFactory"
       tools:targetApi="28"
       android:label="@string/app_name"
       android:icon="@mipmap/ic_launcher"
@@ -136,7 +136,7 @@
       android:memtagMode="${memtagMode}"
       android:supportsRtl="true"
       android:enableOnBackInvokedCallback="false"
-      tools:replace="android:enableOnBackInvokedCallback,android:appComponentFactory">
+      tools:replace="android:enableOnBackInvokedCallback">
       <!-- WorkManager starts on demand, from MainApplication's configuration,
            not from androidx.startup at every process start — see
            MainApplication (Configuration.Provider). -->
@@ -372,17 +372,38 @@
            that needs to keep ticking when the app isn't in foreground.
            The `property` element explains the use so Play Store / Play
            Protect doesn't flag the manifest. -->
-      <!-- Notifee's own foreground service, which the Quran download runs
-           in. It is declared in notifee's manifest without a type; Android
-           14+ refuses to start an untyped one, so the type is merged in
-           here rather than forked into a service of our own. What runs
-           is DownloadForegroundService, a subclass that stops on Android
-           15's time limit; MihrabComponentFactory hands it over under this
-           name. -->
+      <!-- The alerts (alerts/OwnAlerts.kt): the service a download runs in,
+           the two that hear a tap on an alert, and what sets the alarms
+           again after a restart. -->
       <service
-        android:name="app.notifee.core.ForegroundService"
-        android:foregroundServiceType="dataSync"
-        tools:replace="android:foregroundServiceType" />
+        android:name=".alerts.AlertService"
+        android:exported="false"
+        android:foregroundServiceType="dataSync" />
+      <service
+        android:name=".alerts.AlertTapService"
+        android:exported="false" />
+      <activity
+        android:name=".alerts.AlertTapActivity"
+        android:excludeFromRecents="true"
+        android:exported="false"
+        android:noHistory="true"
+        android:taskAffinity=""
+        android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+      <receiver
+        android:name=".alerts.AlertClockReceiver"
+        android:exported="false">
+        <intent-filter>
+          <action android:name="android.intent.action.BOOT_COMPLETED" />
+          <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+          <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
+          <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+        </intent-filter>
+      </receiver>
+      <!-- Every alert's alarm. Those an updated app has set name it:
+           never rename or drop it. -->
+      <receiver
+        android:name="app.notifee.core.NotificationAlarmReceiver"
+        android:exported="false" />
 
       <service
         android:name=".MihrabLiveActivityService"
@@ -832,31 +853,19 @@
         android:exported="false"
         android:foregroundServiceType="mediaPlayback" />
 
-      <!-- Android Auto (docs/android-auto-plan.md). The car lists Mihrab
-           among its media apps because of the meta-data below, and reads
-           what to show from this service: a tree of rows, and the player's
-           own media session. Exported because the car is another app;
-           MihrabMediaBrowserService.onGetRoot answers only the car, the
-           Assistant and the system with anything. The meta-data's name is a
-           string Android Auto looks for, not a Google library: the F-Droid
-           build carries it too. -->
-      <service
-        android:name=".MihrabMediaBrowserService"
-        android:enabled="@bool/mihrab_library_player"
-        android:exported="true">
-        <intent-filter>
-          <action android:name="android.media.browse.MediaBrowserService" />
-        </intent-filter>
-      </service>
       <!-- The recitation's player on Media3 (docs/media3-player-plan.md):
            ExoPlayer, and the one media session the notification, the lock
-           screen and the car use. It is also the car's media browser, so
-           where it is on (res/values/player.xml: one switch, read by the
-           two services and by the player's module) the service above is
-           off. Exported for the car; SessionCallback says who gets what. -->
+           screen and the car use.
+
+           It is also Android Auto's media browser (docs/android-auto-plan.md).
+           The car lists Mihrab among its media apps because of the meta-data
+           below, and reads what to show from this service: a tree of rows,
+           and the session. Exported because the car is another app;
+           SessionCallback answers only the car, the Assistant and the system
+           with anything. The meta-data's name is a string Android Auto looks
+           for, not a Google library: the F-Droid build carries it too. -->
       <service
         android:name=".player.MihrabPlaybackService"
-        android:enabled="@bool/mihrab_own_player"
         android:exported="true"
         android:foregroundServiceType="mediaPlayback">
         <intent-filter>
@@ -864,6 +873,16 @@
           <action android:name="android.media.browse.MediaBrowserService" />
         </intent-filter>
       </service>
+      <!-- A headset's play button with the app closed: the last listen, taken
+           up again (player/MediaButtonReceiver). Exported, as the system
+           is what sends it. -->
+      <receiver
+        android:name=".player.MediaButtonReceiver"
+        android:exported="true">
+        <intent-filter>
+          <action android:name="android.intent.action.MEDIA_BUTTON" />
+        </intent-filter>
+      </receiver>
       <meta-data
         android:name="com.google.android.gms.car.application"
         android:resource="@xml/automotive_app_desc" />

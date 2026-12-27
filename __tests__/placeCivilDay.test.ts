@@ -8,7 +8,6 @@
  * than twelve hours apart (every pair but across the date line) nothing
  * changes.
  */
-jest.unmock('adhan');
 
 import {
   ALGERIA_CLOCK,

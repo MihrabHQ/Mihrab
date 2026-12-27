@@ -44,7 +44,7 @@ export const WIDGET_SKY_STEP_MINUTES = 5;
  * starts at or before its minute.
  */
 export function widgetSkySchedule(day: SkyThemeDay, variant?: SkyVariant, appsOwn = false): WidgetSkySegment[] {
-  const [y, m, d] = day.day.split('-').map(Number);
+  const [y = NaN, m = NaN, d] = day.day.split('-').map(Number);
   if (!Number.isFinite(y) || !Number.isFinite(m) || !Number.isFinite(d)) return [];
   const out: WidgetSkySegment[] = [];
   let last = '';
@@ -69,8 +69,7 @@ export function widgetSkySchedule(day: SkyThemeDay, variant?: SkyVariant, appsOw
 
 /** The segment in force at `minuteOfDay`; the last of the day before minute 0's own. */
 export function widgetSkyAt(schedule: WidgetSkySegment[], minuteOfDay: number): WidgetSkySegment | null {
-  if (schedule.length === 0) return null;
-  let hit = schedule[schedule.length - 1];
+  let hit = schedule[schedule.length - 1] ?? null;
   for (const seg of schedule) {
     if (seg[0] <= minuteOfDay) hit = seg;
     else break;

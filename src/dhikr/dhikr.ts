@@ -37,6 +37,7 @@ import {
   findPreset,
   type TasbihPresetId,
 } from '../tasbih/tasbih';
+import type { TextKey } from '../i18n/textKey';
 
 export type DhikrId =
   | 'subhanallah'
@@ -62,7 +63,7 @@ export type DhikrEntry = {
   /** Hyphenated Latin guide, in the Tasbih screen's style. */
   pronunciation: string;
   /** i18n key for what the words MEAN — a transliteration is not one. */
-  meaningKey: string;
+  meaningKey: TextKey;
   /** The report this stands on. Never omitted, and shown in the app. */
   source: string;
   /**

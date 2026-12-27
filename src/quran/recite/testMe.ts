@@ -57,6 +57,7 @@ export function pickPlaces(portions: readonly HifzPortion[], rand: () => number 
       const free = places.filter(i => !used.has(i) && !used.has(i - 1) && !used.has(i + 1));
       if (free.length === 0) continue;
       const i = free[Math.floor(rand() * free.length)];
+      if (i === undefined) continue;
       used.add(i);
       out.push({ portionId: p.id, prompt: i - 1, from: i, to: i + TEST_AYAHS - 1 });
     }

@@ -5,7 +5,7 @@
  */
 import * as React from 'react';
 import { act } from 'react';
-import { create, type ReactTestRenderer } from 'react-test-renderer';
+import { create, type ReactTestRenderer } from '../jest/tree';
 import { Text } from 'react-native';
 
 const mockPush = jest.fn();

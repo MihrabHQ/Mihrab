@@ -58,6 +58,6 @@ describe('the geolocation module', () => {
     const pkg = JSON.parse(read('package.json'));
     expect(Object.keys({ ...pkg.dependencies, ...pkg.devDependencies })).not.toContain('@react-native-community/geolocation');
     expect(existsSync(path.join(ROOT, 'patches/@react-native-community+geolocation+3.4.0.patch'))).toBe(false);
-    expect(read('desktop/webpack.config.js')).toMatch(/NormalModuleReplacementPlugin\(\/\\\/native\\\/Geolocation\(\\\.ts\)\?\$\/, shim\('geolocation\.js'\)\)/);
+    expect(read('desktop/rspack.config.js')).toMatch(/NormalModuleReplacementPlugin\(\/\\\/native\\\/Geolocation\(\\\.ts\)\?\$\/, shim\('geolocation\.js'\)\)/);
   });
 });

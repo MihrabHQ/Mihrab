@@ -16,6 +16,7 @@ const KEYS = [
   'heroLook',
   'minimalUi',
   'launchAnimation',
+  'showTilawahOnToday',
   'clockFormat',
   'locationMode',
   'dataProvider',

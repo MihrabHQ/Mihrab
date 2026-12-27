@@ -264,12 +264,3 @@ function plainObject(v: unknown): Record<string, unknown> {
     ? (v as Record<string, unknown>)
     : {};
 }
-
-/** A cheap "is this even ours" for a paste box that wants to hint early. */
-export function isSnapshot(raw: unknown): boolean {
-  return (
-    !!raw &&
-    typeof raw === 'object' &&
-    (raw as Record<string, unknown>).format === SNAPSHOT_FORMAT
-  );
-}

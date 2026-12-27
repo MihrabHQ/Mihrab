@@ -110,7 +110,7 @@ export async function buildRangeText(args: {
 export function ShareAyahRangeSheet({ visible, onClose, surah, ayah, riwayah, edition }: Props) {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — ayahCountForRiwayah() (pageCache)
-  // (tools/compiler-impure.js; babel.reactCompiler.js has why that matters).
+  // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
   'use no memo';
   const { t } = useTranslation();
   const { palette } = useAppPalette();

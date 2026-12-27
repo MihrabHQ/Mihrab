@@ -1,5 +1,7 @@
 # Recite, with our own model: what it is for, and how it goes into the app
 
+Status (2026-12-10): done. Built as docs/quran-recite-build.md has it.
+
 Asked for by the maintainer on 2026-12-07: "use the latest model we have
 and add it to the app; plan how this can be utilized inside the app in
 the best ways possible."

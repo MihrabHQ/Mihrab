@@ -119,7 +119,7 @@ export function fingerprintOf(publicKey: Uint8Array): string {
   if (publicKey.length !== KEY_BYTES) return '------';
   const digest = nacl.hash(publicKey);
   let value = 0;
-  for (let i = 0; i < 4; i++) value = (value * 256 + digest[i]) % 1000000;
+  for (const byte of digest.subarray(0, 4)) value = (value * 256 + byte) % 1000000;
   return String(value).padStart(6, '0');
 }
 

@@ -22,7 +22,7 @@ export type QuietEntry = { where: string; message: string; at: number };
 const KEEP = 50;
 const recent: QuietEntry[] = [];
 
-const underTest = typeof process !== 'undefined' && !!process.env?.JEST_WORKER_ID;
+const underTest = !!(globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.JEST_WORKER_ID;
 
 function messageOf(error: unknown): string {
   try {

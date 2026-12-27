@@ -1,7 +1,7 @@
 """Scenes built on a lit height map: peaks, dunes, cloud from above."""
 import numpy as np
 from scipy import ndimage
-from core import add, blur, disc, field, lin, over, ramp, smooth, stars, step, vgrad, vignette
+from core import add, disc, field, lin, over, ramp, smooth, stars, step, vgrad, vignette
 from nature import milky_way
 from terrain import light, tile, view
 

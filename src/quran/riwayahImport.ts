@@ -145,7 +145,7 @@ export type RiwayahVerifyResult =
 
 /** Ayahs in surah `s` (1-based), from the app's own table. */
 function ayahsIn(surah: number): number {
-  return SURAHS[surah - 1].ayahCount;
+  return SURAHS[surah - 1]?.ayahCount ?? 0;
 }
 
 /**
@@ -187,14 +187,14 @@ function ayahsIn(surah: number): number {
  */
 export function mergeQunbulJinn(jinn: readonly SourceVerse[]): SourceVerse[] | null {
   if (jinn.length !== 29) return null;
-  const tag = (i: number) => jinn[i].number_in_hafs?.join(',');
+  const tag = (i: number) => jinn[i]?.number_in_hafs?.join(',');
   const shape =
     tag(21) === '22' &&
     tag(22) === '22,23' &&
     [23, 24, 25, 26, 27].every(i => tag(i) === String(i + 1)) &&
     tag(28) === '2';
-  const first = jinn[22].text;
-  const second = jinn[23].text;
+  const first = jinn[22]?.text;
+  const second = jinn[23]?.text;
   if (!shape || !first || !second) return null;
   const out = jinn.slice(0, 22).map(v => ({ ...v }));
   out.push({ ...jinn[22], text: `${first.trim()} ${second.trim()}`, number_in_hafs: [22, 23] });
@@ -369,7 +369,7 @@ export function verifyRiwayahDataset(
   let checked: Extract<RiwayahVerifyResult, { ok: true }>['checked'] | null = null;
   const aligned: AlignedVerse[] = [];
   for (let s = 1; s <= 114; s++) {
-    for (let a = 1; a <= counts[s - 1]; a++) {
+    for (let a = 1; a <= (counts[s - 1] ?? 0); a++) {
       const v = at(s, a);
       const hafs = v.number_in_hafs;
       if (!hafs || hafs.length === 0) continue;
@@ -416,7 +416,7 @@ export function verifyRiwayahDataset(
 
   let lastPage = 0;
   for (let s = 1; s <= 114; s++) {
-    for (let a = 1; a <= counts[s - 1]; a++) {
+    for (let a = 1; a <= (counts[s - 1] ?? 0); a++) {
       const page = pageOf(s, a);
       if (page < lastPage) {
         return fail(
@@ -431,7 +431,7 @@ export function verifyRiwayahDataset(
 
   const seen = new Set<number>();
   for (let s = 1; s <= 114; s++) {
-    for (let a = 1; a <= counts[s - 1]; a++) seen.add(pageOf(s, a));
+    for (let a = 1; a <= (counts[s - 1] ?? 0); a++) seen.add(pageOf(s, a));
   }
   for (let p = 1; p <= totalPages; p++) {
     if (!seen.has(p)) return fail(`page ${p} has no ayahs on it`);
@@ -452,7 +452,7 @@ export function verifyRiwayahDataset(
   const juzOfAyah = new Map<string, number>();
   let running = 0;
   for (let s = 1; s <= 114; s++) {
-    for (let a = 1; a <= counts[s - 1]; a++) {
+    for (let a = 1; a <= (counts[s - 1] ?? 0); a++) {
       const stated = at(s, a).juz_number;
       if (typeof stated === 'number' && stated > 0) {
         if (stated < running) {
@@ -468,7 +468,7 @@ export function verifyRiwayahDataset(
   // ── Build what the reader reads ─────────────────────────────────────
   const firstOf = new Map<number, { surah: number; ayah: number }>();
   for (let s = 1; s <= 114; s++) {
-    for (let a = 1; a <= counts[s - 1]; a++) {
+    for (let a = 1; a <= (counts[s - 1] ?? 0); a++) {
       const p = pageOf(s, a);
       if (!firstOf.has(p)) firstOf.set(p, { surah: s, ayah: a });
     }
@@ -484,7 +484,7 @@ export function verifyRiwayahDataset(
 
   const text: Record<string, string> = {};
   for (let s = 1; s <= 114; s++) {
-    for (let a = 1; a <= counts[s - 1]; a++) {
+    for (let a = 1; a <= (counts[s - 1] ?? 0); a++) {
       text[`${s}:${a}`] = at(s, a).text!.trim();
     }
   }

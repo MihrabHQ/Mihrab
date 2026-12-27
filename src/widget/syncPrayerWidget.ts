@@ -8,6 +8,7 @@ import {
 } from './buildWidgetPayload';
 import { getPrayerWidgetModule } from '../native/PrayerWidget';
 import type { WidgetExtras } from './widgetBlocks';
+import { widgetFurther } from './widgetFurther';
 import { widgetPayloadV2FromV1 } from './widgetPayloadV2';
 import { contractClock } from './wallClock';
 import { activeClock } from '../utils/activeClock';
@@ -80,7 +81,8 @@ export async function syncPrayerWidget(
       // v1 key, so nothing is left for a renderer to parse a time out of.
       // The natives still read a v1 left by the app before this update,
       // until the first write here replaces it.
-      await mod.setDataV2('', JSON.stringify(v2));
+      const further = coords ? await widgetFurther(coords, now) : null;
+      await mod.setDataV2('', JSON.stringify(further ? { ...v2, further } : v2));
       return;
     } catch (quietError) {
       quiet('widget/syncPrayerWidget', quietError);

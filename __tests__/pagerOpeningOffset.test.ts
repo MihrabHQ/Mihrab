@@ -10,14 +10,12 @@
  * Isha, with the card on Tomorrow, today could not be reached at all; Juz
  * tapped from Surah settled on Bookmarks.
  */
-import { readFileSync } from 'fs';
-import { join } from 'path';
+import { sourceOf } from '../jest/sourceOf';
 
-const read = (p: string) =>
-  readFileSync(join(__dirname, '..', p), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
+const bare = (code: string) => code.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
 
 describe("Today's day pager", () => {
-  const card = read('src/screens/home/TodayCard.tsx');
+  const card = bare(sourceOf('src/screens/home/TodayCard.tsx'));
 
   it('opens at an offset worked out from the width and layout, not from the day', () => {
     expect(card).toMatch(/contentOffset=\{openingOffset\}/);
@@ -43,7 +41,7 @@ describe("Today's day pager", () => {
 });
 
 describe("The Quran tab's pager", () => {
-  const quran = read('src/screens/QuranScreen.tsx');
+  const quran = bare(sourceOf('src/screens/QuranScreen.tsx'));
 
   it('opens at an offset worked out from the width and order, not from the tab', () => {
     expect(quran).toMatch(/contentOffset=\{\{ x: openingX, y: 0 \}\}/);

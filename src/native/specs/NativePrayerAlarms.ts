@@ -12,6 +12,8 @@ export interface Spec extends TurboModule {
   requestAccess(): Promise<boolean>;
   schedule(alarms: Array<Object>): Promise<number>;
   clear(): Promise<void>;
+  /** The alerts made ahead, as JSON (`AlertPlan.swift`); '' forgets them. */
+  saveAlertPlan(json: string): Promise<void>;
 }
 
 export default TurboModuleRegistry.get<Spec>('PrayerAlarms');

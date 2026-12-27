@@ -116,7 +116,7 @@ export function edgeQuestionText(
 export function useRamadanQuestion(today: TimingsMap | undefined) {
   const { t, i18n } = useTranslation();
   const { palette } = useAppPalette();
-  const { settings, updateSettings } = usePrayerSettings();
+  const { settings, updateSettings } = usePrayerSettings('hijriUserMonthStarts', 'ramadanConfirmEdges', 'imsakRule');
   const active = useIsActive();
   const hijriVersion = useHijriCalendarVersion();
   const [now, setNow] = useState(() => new Date());

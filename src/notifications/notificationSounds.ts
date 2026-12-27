@@ -1,3 +1,4 @@
+import type { TextKey } from '../i18n/textKey';
 export type NotificationSoundId =
   | 'default'
   | 'custom'
@@ -29,14 +30,14 @@ export const DEFAULT_PRAYER_CHANNEL_ID = 'prayer-times-tone';
 
 export type NotificationSoundOption = {
   id: NotificationSoundId;
-  labelKey: string;
-  helpKey: string;
+  labelKey: TextKey;
+  helpKey: TextKey;
   androidChannelId: string;
   androidSound?: string;
   iosSound: string;
 };
 
-export const NOTIFICATION_SOUND_OPTIONS: NotificationSoundOption[] = [
+export const NOTIFICATION_SOUND_OPTIONS: [NotificationSoundOption, ...NotificationSoundOption[]] = [
   {
     id: 'default',
     labelKey: 'settings.notificationSoundDefault',
@@ -256,10 +257,6 @@ let registeredReminder: CustomAdhanSound | null = null;
 
 export function registerCustomReminder(sound: CustomAdhanSound | null): void {
   registeredReminder = sound;
-}
-
-export function getRegisteredCustomReminder(): CustomAdhanSound | null {
-  return registeredReminder;
 }
 
 /**

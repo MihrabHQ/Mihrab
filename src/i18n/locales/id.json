@@ -59,6 +59,10 @@
     "save": "Simpan"
   },
   "home": {
+    "tilawahOpen": "Tilawah di halaman ini",
+    "tilawahBack": "Kembali ke waktu salat",
+    "tilawahShuffleNew": "Mulai acak baru",
+    "tilawahQueue": "Antrean",
     "loadingPrayer": "Memuat waktu sholat…",
     "nextPrayer": "Doa selanjutnya",
     "nextIn": "di {{time}}",
@@ -148,8 +152,12 @@
     "locationNotFound": "Lokasi Anda tidak dapat ditemukan. Pastikan Lokasi menyala lalu coba lagi, atau masukkan tempat Anda di bawah."
   },
   "month": {
+    "earlierTimes": "Waktu sebelumnya",
+    "laterTimes": "Waktu berikutnya",
     "locationNotReadyTitle": "Lokasi belum siap",
     "locationNotReadyBody": "Buka Beranda dan muat waktu hari ini satu kali agar layar ini dapat menggunakan posisi GPS Anda.",
+    "previousMonth": "Bulan sebelumnya",
+    "nextMonth": "Bulan berikutnya",
     "thisMonth": "Bulan ini",
     "standardView": "Standar",
     "shareView": "Dapat dibagikan",
@@ -218,6 +226,8 @@
     "pureBlackHelp": "Latar belakang hitam sesungguhnya dalam mode gelap untuk tampilan OLED.",
     "launchAnimation": "Animasi saat membuka",
     "launchAnimationHelp": "Saat aplikasi dibuka, hitung mundur dan bilah kemajuan berjalan dari awal waktu salat saat ini hingga sekarang. Jika dimatikan, aplikasi langsung terbuka pada waktu saat ini, secepat mungkin.",
+    "tilawahOnToday": "Tilawah di Hari Ini",
+    "tilawahOnTodayHelp": "Ikon headphone di halaman Hari Ini yang mengubahnya menjadi pemutar Tilawah: qari, tombol kendali, dan yang diputar berikutnya. Ketuk lagi, atau buka tab lain, untuk waktu salat.",
     "dataSource": "Sumber data",
     "provider": "Penyedia waktu sholat",
     "providerAutoLine": "Otomatis · {{label}}",
@@ -582,7 +592,7 @@
     "minimalUiHelp": "Satu hal per layar. Hari Ini menyimpan hitung mundur; geser ke atas untuk melihat waktu hari ini. Tab lain menyimpan fungsi masing-masing.",
     "minimalTabIcons": "Ikon, bukan titik",
     "minimalTabIconsHelp": "Tampilkan ikon kecil tab di bawah halaman, bukan titik yang hanya menampilkannya saat berpindah halaman.",
-    "minimalClassicOnly": "Minimal tetap memakai warna klasik. Matikan untuk memilih tema warna atau warna sistem.",
+    "minimalLeaveBody": "Minimal adalah bagian dari tema Langit, jadi Hari Ini kembali ke halaman penuh. Aplikasi perlu dimulai ulang agar setiap layar menerapkan perubahan. Mulai ulang sekarang?",
     "minimalRestartBody": "Minimal aktif dengan tema Langit, jadi warna sistem akan dimatikan. Aplikasi perlu dimulai ulang agar setiap layar menerapkan perubahan. Mulai ulang sekarang?",
     "layoutRestartBody": "Mengganti tata letak memerlukan aplikasi dimulai ulang agar setiap layar dibangun untuknya. Mulai ulang sekarang?",
     "widgetSinceAdhanTitle": "Waktu sejak azan",
@@ -981,6 +991,8 @@
     "searching": "Mencari…"
   },
   "alertCopy": {
+    "coverageEndsTitle": "Buka Mihrab agar pengingat salat tetap berjalan",
+    "coverageEndsBody": "Perangkat Anda hanya menyimpan sejumlah terbatas pengingat ke depan. Buka aplikasi sekali dan pengingat berikutnya akan diatur.",
     "atPrayer": "Waktunya sholat",
     "prePrayer": "Dimulai dalam {{count}} menit",
     "iqamahIn": "Iqamah dalam {{count}} menit",
@@ -2015,6 +2027,7 @@
     "loadFailedBody": "Data Anda aman di perangkat tetapi tidak dapat dibaca sekarang. Coba buka catatan lagi.",
     "saveFailedTitle": "Tidak dapat menyimpan",
     "saveFailedBody": "Silakan coba lagi.",
+    "notKeptBody": "Perubahan terakhir tidak dapat disimpan di perangkat ini. Penyimpanannya mungkin penuh.",
     "noteLabel": "Catatan pribadi (privat, terenkripsi)",
     "notYet": "Belum — waktunya belum tiba",
     "jam": "Jamak",

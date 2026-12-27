@@ -23,13 +23,14 @@ import {
 } from '../native/SystemTheme';
 import { desktopSize } from '../responsive/desktop';
 import { useAppearanceSettings } from '../context/PrayerSettingsContext';
+import { minimalOn } from '../settings/minimalLook';
 import { useMinimalOffered } from '../settings/useMinimalOffered';
 
 /** The pill's own height. */
 export const TAB_BAR_HEIGHT = desktopSize(60);
 
-/** Minimal's row of dots (MinimalTabBar), above the system's bottom inset. */
-export const MINIMAL_TAB_BAR_HEIGHT = 28;
+/** Minimal's row of icons or dots (MinimalTabBar), above the system's bottom inset: a tap target's own height. */
+export const MINIMAL_TAB_BAR_HEIGHT = 44;
 
 /** Side inset, and therefore the width the pill is short of the window. */
 export const TAB_BAR_SIDE_INSET = 14;
@@ -294,7 +295,7 @@ export function useTabBarInset(): number {
 
 /**
  * Minimal (settings.minimalUi), as the bar and the pages read it: asked
- * for, AND offered on this screen of this device (useMinimalOffered —
+ * for under the Sky theme (minimalOn), AND offered on this screen of this device (useMinimalOffered —
  * not on the Mac, not beside an iPhone's vertical bar, where the tabs
  * are the bar's column and the dots are not drawn). Here rather than in
  * the navigator so a page's inset and the bar it clears cannot disagree
@@ -308,8 +309,8 @@ export function useTabBarInset(): number {
  */
 export function useMinimalUi(): boolean {
   const offered = useMinimalOffered();
-  const asked = useAppearanceSettings().slice.minimalUi;
-  return offered && asked;
+  const { slice } = useAppearanceSettings();
+  return offered && minimalOn(slice);
 }
 
 /**

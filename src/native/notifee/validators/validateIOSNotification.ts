@@ -50,9 +50,9 @@ export default function validateIOSNotification(ios?: NotificationIOS): Notifica
 
     const attachments: IOSNotificationAttachment[] = [];
 
-    for (let i = 0; i < ios.attachments.length; i++) {
+    for (const attachment of ios.attachments) {
       try {
-        attachments.push(validateIOSAttachment(ios.attachments[i]));
+        attachments.push(validateIOSAttachment(attachment));
       } catch (e: any) {
         throw new Error(
           `'notification.ios.attachments' invalid IOSNotificationAttachment. ${e.message}.`,

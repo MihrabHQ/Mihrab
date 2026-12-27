@@ -16,6 +16,7 @@
  * as chosen. That is the difference between fixing an Arabic phone stuck
  * in English and throwing away the French someone picked on purpose.
  */
+jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
 import AsyncStorage from '@react-native-async-storage/async-storage';
 const EncryptedStorageMock = require('../src/native/SecureStore');
 import { loadSettings } from '../src/settings/storage';

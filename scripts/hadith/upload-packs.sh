@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Publish the Hadith packs as assets of the `data-hadith-v1` release.
 #
-#   node scripts/hadith/build-packs.js        # → build/hadith/v1/
+#   node scripts/hadith/build-packs.ts        # → build/hadith/v1/
 #   scripts/hadith/upload-packs.sh            # → github.com/MihrabHQ/Mihrab/releases/tag/data-hadith-v1
 #   scripts/hadith/upload-packs.sh --dry-run  # what would be uploaded
 #
@@ -27,12 +27,12 @@ REPO="MihrabHQ/Mihrab"
 DRY=0
 [ "${1:-}" = "--dry-run" ] && DRY=1
 # Packs that are no longer built, and so are taken off the release: the two
-# books no open dataset grades (scripts/hadith/build-packs.js, "what is served").
+# books no open dataset grades (scripts/hadith/build-packs.ts, "what is served").
 GONE="books.ahmad.json books.darimi.json"
 
-[ -f "$DIR/manifest.json" ] || { echo "no $DIR/manifest.json — run node scripts/hadith/build-packs.js first" >&2; exit 1; }
+[ -f "$DIR/manifest.json" ] || { echo "no $DIR/manifest.json — run node scripts/hadith/build-packs.ts first" >&2; exit 1; }
 
-NOTES="Mihrab's copy of the Hadith packs the app downloads on request (Hadith tab, Settings → Downloads). Built by scripts/hadith/build-packs.js; the app falls back to the original sources when this release cannot be reached.
+NOTES="Mihrab's copy of the Hadith packs the app downloads on request (Hadith tab, Settings → Downloads). Built by scripts/hadith/build-packs.ts; the app falls back to the original sources when this release cannot be reached.
 
 Sources and terms:
 • HadeethEnc.com — Encyclopedia of Translated Prophetic Hadiths (https://hadeethenc.com): texts, translations, explanations, benefits, grades and topics, republished unmodified with credit. Packs henc.*.json and categories.*.json.
@@ -56,8 +56,8 @@ trap 'rm -rf "$STAGE" "$EXISTING"' EXIT
 done
 cp "$DIR/manifest.json" "$STAGE/manifest.json"
 # Signed with the key in this machine's Keychain: the app takes a pack from
-# this release only as the file a signed manifest names (sign-manifest.js).
-node "$ROOT/scripts/hadith/sign-manifest.js" "$STAGE/manifest.json" || { echo "the manifest could not be signed: nothing uploaded" >&2; exit 1; }
+# this release only as the file a signed manifest names (sign-manifest.ts).
+node "$ROOT/scripts/hadith/sign-manifest.ts" "$STAGE/manifest.json" || { echo "the manifest could not be signed: nothing uploaded" >&2; exit 1; }
 printf '%s\n' "$NOTES" > "$STAGE/NOTICE.txt"
 
 count=$(ls "$STAGE" | wc -l | tr -d ' ')

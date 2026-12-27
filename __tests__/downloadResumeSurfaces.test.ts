@@ -108,7 +108,7 @@ describe('the automatic half', () => {
     // The same reasoning as the download itself: a watcher owned by a
     // screen stops watching when the screen goes away, and the screen is
     // the first thing to go when a phone goes in a pocket.
-    expect(root).toContain('startDownloadResumeWatch()');
+    expect(root).toContain('startAfterFirstPaint(startDownloadResumeWatch)');
   });
 
   it('and waits for wifi, because a reciter is a gigabyte', () => {

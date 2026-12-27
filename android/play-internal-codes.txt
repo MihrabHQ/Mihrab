@@ -2,7 +2,7 @@
 # code, the day, the commit it was built from. Play never takes a code twice,
 # so the next release takes the first code after build.gradle's AND after
 # every one here (scripts/release.sh, scripts/release/common.ts), and the next
-# internal build the one after that. scripts/play-release.js adds the lines.
+# internal build the one after that. scripts/play-release.ts adds the lines.
 307 2026-12-11 742a9168
 308 2026-12-11 7ab82ea9
 309 2026-12-12 4ff6fd93
@@ -48,3 +48,11 @@
 354 2026-12-23 7eced461
 355 2026-12-23 ee0592d3
 356 2026-12-23 d961822f
+357 2026-12-26 d4ec16309
+358 2026-12-26 4f075d367
+359 2026-12-26 4100b785b
+360 2026-12-26 4b3f9ca42
+361 2026-12-26 c8fd208a2
+362 2026-12-26 801079b5b
+363 2026-12-26 46887f1d4
+364 2026-12-26 a9fc69ee4

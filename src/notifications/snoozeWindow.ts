@@ -107,10 +107,11 @@ export function resolveSnooze(
   // The request no longer fits (or was already "last chance"): give it what
   // the clock still allows, rather than ignoring a button that was pressed.
   const menu = snoozeMenu(nowMs, deadlineMs, presets);
-  if (menu.minutes.length > 0) {
+  const shortest = menu.minutes[0];
+  if (shortest !== undefined) {
     const largest = Math.max(
       ...menu.minutes.filter(m => m <= requestedMinutes),
-      menu.minutes[0],
+      shortest,
     );
     return { at: nowMs + largest * MIN, lastChance: false };
   }

@@ -19,7 +19,7 @@ function foldedKeys(index: RootsIndex): Map<string, string> {
   for (const key of Object.keys(index)) {
     const f = normalizeArabic(key);
     const held = keys.get(f);
-    if (held === undefined || index[key].n > index[held].n) keys.set(f, key);
+    if (held === undefined || (index[key]?.n ?? 0) > (index[held]?.n ?? 0)) keys.set(f, key);
   }
   folded = { index, keys };
   return keys;
@@ -89,7 +89,7 @@ export function excerptAround(words: readonly string[], index: number, span = 6)
   const after = words.slice(index + 1, to).join(' ');
   return {
     before: `${from > 0 ? '… ' : ''}${before}${before ? ' ' : ''}`,
-    word: words[index],
+    word: words[index] ?? '',
     after: `${after ? ' ' : ''}${after}${to < words.length ? ' …' : ''}`,
   };
 }

@@ -38,7 +38,7 @@ export type CardBase = Omit<CardContent, 'credits'> & {
 };
 
 
-/** Picks whose explanation is too long for a card (scripts/hadith/daily-list.js, D42). */
+/** Picks whose explanation is too long for a card (scripts/hadith/daily-list.ts, D42). */
 const NO_EXPLANATION: ReadonlySet<string> = new Set(HADITH_DAILY.noExplanation ?? []);
 
 export async function loadCardBase(
@@ -56,6 +56,9 @@ export async function loadCardBase(
       r = 'hafs';
       text = await read(r);
     }
+    // Not even Ḥafṣ's (Mihrab Web before its texts are fetched, with no
+    // network): the editor says so. Never a card with its ayah left out.
+    if (text.missing) return null;
     const tr = findTranslationEdition(opts.translationId);
     return {
       surah: subject.surah,

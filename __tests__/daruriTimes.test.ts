@@ -21,7 +21,6 @@
  * `adhan/lib/cjs/SolarTime` directly, which the mock does not cover. The
  * unmock is here for the cross-check against adhan's own ʿAṣr below.
  */
-jest.unmock('adhan');
 
 import {
   DARURI_CONFIDENCE,

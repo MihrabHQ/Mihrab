@@ -16,11 +16,9 @@
  * plain pass-through on a phone and only grows its inner capped column
  * on a wider window, so a gap on one of the two is right half the time.
  */
-import fs from 'fs';
-import path from 'path';
+import { sourceOf } from '../jest/sourceOf';
 
-const REPO = path.resolve(__dirname, '..');
-const read = (p: string) => fs.readFileSync(path.join(REPO, p), 'utf-8');
+const read = sourceOf;
 
 /** Every screen whose scroll content is a CenteredColumn of cards. */
 const SCREENS = [

@@ -18,8 +18,7 @@ import okhttp3.OkHttpClient
 
 /**
  * `Configuration.Provider`: WorkManager starts when first asked for, not
- * at process start. Notifee (its scheduled alerts) and Glance (its widget
- * updates) bring WorkManager, whose androidx.startup initializer ran in
+ * at process start. Glance (its widget updates) brings WorkManager, whose androidx.startup initializer ran in
  * every process of this app before `Application.onCreate` — a widget
  * refresh's, an alarm's, a launch's — some tens of milliseconds of
  * database and scheduler setup ahead of anything the person was waiting
@@ -41,8 +40,6 @@ class MainApplication : Application(), ReactApplication, androidx.work.Configura
           add(MihrabPackage())
           add(MushafLinePackage())
           add(com.prayer_times.geolocation.GeolocationPackage())
-          // The alerts' engine, in our tree (android/alerts): not autolinked.
-          add(io.invertase.notifee.NotifeePackage())
         },
     )
   }
@@ -75,8 +72,14 @@ class MainApplication : Application(), ReactApplication, androidx.work.Configura
     CrashRecorder.install(this)
     // Before any receiver of this process can post a notification's event.
     AlertEventGate.install(this)
+    // The waiting alerts; after an update from 2.47 or before, those it left are taken over (alerts/OwnAlerts.kt).
+    try {
+      com.prayer_times.alerts.OwnAlerts.of(this).begin()
+    } catch (t: Throwable) {
+      Log.e("MihrabAlerts", "not begun: the next start tries again", t)
+    }
     // A blank group summary left over nothing by 2.45.0–2.45.1 goes (#164).
-    runCatching { app.notifee.core.MihrabGroup.tidy(this) }
+    runCatching { com.prayer_times.alerts.MihrabGroup.tidy(this) }
     // The widgets follow the phone into and out of dark mode (WidgetNightWatch).
     WidgetNightWatch.install(this)
     // ── NO WEBVIEW IN THIS PROCESS ─────────────────────────────────────
@@ -112,7 +115,9 @@ class MainApplication : Application(), ReactApplication, androidx.work.Configura
     // Arabic always has. Before React Native starts, so it holds from this
     // launch on; the same line is in AppDelegate.swift.
     com.facebook.react.modules.i18nmanager.I18nUtil.instance.swapLeftAndRightInRTL(this, false)
-    registerBundledFonts()
+    // Beside React Native's own libraries, which take longer and need none of
+    // them; joined below, before anything can lay out a text.
+    val faces = Thread({ registerBundledFonts() }, "mihrab-fonts").apply { start() }
     loadReactNative(this)
     // The JavaScript runtime and the bundle, started here rather than when
     // the activity asks for them: the two run on their own thread while the
@@ -132,6 +137,7 @@ class MainApplication : Application(), ReactApplication, androidx.work.Configura
       }
     }
     warmIntl()
+    faces.join()
     BootTimes.app(appStart, SystemClock.uptimeMillis())
   }
 
@@ -177,8 +183,8 @@ class MainApplication : Application(), ReactApplication, androidx.work.Configura
    *
    * Registered here, a family answers every weight from its own file, and
    * a bold request becomes a synthesised bold of the same letters rather
-   * than someone else's. Before `loadReactNative`, so no text is laid out
-   * before the registry is filled.
+   * than someone else's. Done by the end of `onCreate`, so no text is laid
+   * out before the registry is filled.
    */
   private fun registerBundledFonts() {
     val manager = ReactFontManager.getInstance()

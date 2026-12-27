@@ -14,6 +14,7 @@
  * the sync identity and peer list never land in plaintext at all.
  * (Reported privately against 91cabca0.)
  */
+jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import EncryptedStorage from '../src/native/SecureStore';
 import ReactNativeBlobUtil from 'react-native-blob-util';

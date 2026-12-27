@@ -24,6 +24,7 @@ import {
   SPECIAL_GROUPS,
   type Mood,
 } from './tags';
+import { sure } from '../../utils/sure';
 
 export class WordStudyParseError extends Error {
   constructor(message: string) {
@@ -162,7 +163,7 @@ export function parseWordLine(
 /** The stem a card leads with: the first with a root, else the first. */
 export function mainStem(segs: readonly Segment[]): StemSegment {
   const stems = segs.filter((s): s is StemSegment => s.k === 'stem');
-  return stems.find(s => s.root !== undefined) ?? stems[0];
+  return sure(stems.find(s => s.root !== undefined) ?? stems[0], 'the word’s stem');
 }
 
 // ---- the treebank's segments (§2.4) ------------------------------------
@@ -232,9 +233,10 @@ export function parseLemmas(text: string): Map<string, string> {
     if (cols.length < 2 || cols.length > 3 || cols.some(c => c.trim() === '' || c.trim() !== c)) {
       fail(where, `malformed line "${line}"`);
     }
-    lemmaToArabic(cols[0]); // every character must map
-    const prev = out.get(cols[0]);
-    out.set(cols[0], prev === undefined ? cols[1] : `${prev}; ${cols[1]}`);
+    const [lemma = '', gloss = ''] = cols;
+    lemmaToArabic(lemma); // every character must map
+    const prev = out.get(lemma);
+    out.set(lemma, prev === undefined ? gloss : `${prev}; ${gloss}`);
   });
   return out;
 }
@@ -293,11 +295,11 @@ function parseGraph(block: string, where: string): Graph {
     }
     if (section === '-- words') {
       const m = /^(n\d+(?:, n\d+)*) = (word|reference|[A-Z]+)\((.+)\)$/.exec(line);
-      if (!m) fail(at, 'malformed word line');
-      const names = m![1].split(', ');
-      const kind = m![2];
+      if (!m) return fail(at, 'malformed word line');
+      const [, listed = '', kind = '', what = ''] = m;
+      const names = listed.split(', ');
       if (kind === 'word' || kind === 'reference') {
-        const loc = LOC.exec(m![3]);
+        const loc = LOC.exec(what);
         if (!loc) fail(at, 'malformed location');
         names.forEach((n, nodeIndex) => {
           expectName(n, at);
@@ -305,28 +307,30 @@ function parseGraph(block: string, where: string): Graph {
         });
       } else {
         if (names.length !== 1) fail(at, 'a hidden node with several names');
-        expectName(names[0], at);
+        expectName(names[0] ?? '', at);
         if (kind === 'PRON') {
-          if (!has(HIDDEN_PRONOUNS, m![3])) fail(at, 'unknown hidden pronoun');
-          nodes.push({ hidden: 'PRON', pronoun: m![3] });
+          if (!has(HIDDEN_PRONOUNS, what)) return fail(at, 'unknown hidden pronoun');
+          nodes.push({ hidden: 'PRON', pronoun: what });
         } else {
-          if (!has(HIDDEN_KINDS, kind) || m![3] !== '*') fail(at, 'unknown hidden node');
+          if (!has(HIDDEN_KINDS, kind) || what !== '*') return fail(at, 'unknown hidden node');
           nodes.push({ hidden: kind });
         }
       }
     } else if (section === '-- phrases') {
       const m = /^(n\d+) = ([A-Z]+)\((n\d+) - (n\d+)\)$/.exec(line);
-      if (!m) fail(at, 'malformed phrase');
-      if (!has(PHRASE_KINDS, m![2])) fail(at, 'unknown phrase kind');
-      expectName(m![1], at);
+      if (!m) return fail(at, 'malformed phrase');
+      const [, name = '', kind = '', from = '', to = ''] = m;
+      if (!has(PHRASE_KINDS, kind)) return fail(at, 'unknown phrase kind');
+      expectName(name, at);
       const limit = nodes.length + phrases.length;
-      phrases.push({ kind: m![2], from: ref(m![3], at, limit), to: ref(m![4], at, limit) });
+      phrases.push({ kind, from: ref(from, at, limit), to: ref(to, at, limit) });
     } else if (section === '-- edges') {
       const m = /^([a-z]+)\((n\d+) - (n\d+)\)$/.exec(line);
-      if (!m) fail(at, 'malformed edge');
-      if (!has(EDGE_LABELS, m![1])) fail(at, 'unknown relation label');
+      if (!m) return fail(at, 'malformed edge');
+      const [, label = '', dep = '', head = ''] = m;
+      if (!has(EDGE_LABELS, label)) return fail(at, 'unknown relation label');
       const limit = nodes.length + phrases.length;
-      edges.push({ label: m![1], dep: ref(m![2], at, limit), head: ref(m![3], at, limit) });
+      edges.push({ label, dep: ref(dep, at, limit), head: ref(head, at, limit) });
     } else {
       fail(at, 'line outside a section');
     }

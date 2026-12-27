@@ -28,11 +28,13 @@ import { applyOffsets } from '../settings/prayerOffsets';
 import { applyImsakRule } from '../providers/imsak';
 import { rescheduleRamadanAlerts } from './ramadanAlerts';
 import { loadSettings } from '../settings/storage';
+import type { PrayerAppSettings } from '../settings/types';
 import { resolveAppPalette } from '../theme/appPalette';
 import { activeClock } from '../utils/activeClock';
 import { filterOptionalTimes, injectNightTimes } from '../utils/nightTimes';
 import { injectIshraq } from '../prayer/ishraqTime';
 import type { TimingsMap } from '../types/prayer';
+import type { DayWindowParams } from '../prayer/widgetDayWindow';
 import { addDays } from '../utils/prayerTimes';
 import {
   rawWindowWithYesterday,
@@ -43,6 +45,7 @@ import {
   syncPrayerNotifications,
 } from './prayerNotifications';
 import { quiet } from '../utils/quiet';
+import { sure } from '../utils/sure';
 
 /** The installed version the alerts were last written for. */
 export const ALERTS_VERSION_KEY = 'mihrab.alertsWrittenForVersion';
@@ -59,24 +62,25 @@ export function installedBuildStamp(): string | null {
   return `${name ?? '?'}+${build ?? '?'}`;
 }
 
+/** The days the alerts are written from, as this phone holds them, and the settings they were read under. */
+export type AlertWindow = {
+  settings: PrayerAppSettings;
+  /** From today on, as the alerts take them: the rows that are on, the second times where they alert. */
+  alertWeek: TimingsMap[];
+  /** The same days with every row, for where a prayer ends. */
+  windowWeek: TimingsMap[];
+  yesterday?: TimingsMap;
+  /** What the days were read by: the source in use, the place, the method. */
+  source: DayWindowParams;
+};
+
 /**
- * Write the prayer alerts from what the phone holds, as Today would: the
- * cached window (or the provider's answer computed on the phone), the
- * user's offsets, the night times, the rows they have on, and the Mālikī
- * second times when those alert. False when there is nothing to write
- * from — no location yet.
+ * The cached window (or the provider's answer computed on the phone) with
+ * the user's offsets, the night times, the rows they have on, and the
+ * Mālikī second times when those alert. Null when there is nothing to read
+ * from: no location yet.
  */
-export async function resyncPrayerAlertsFromStorage(
-  now: Date = new Date(),
-  /**
-   * `prayerSyncsAsked()` when the work began. Today may write the schedule
-   * while this one is built from storage; its write is from the live
-   * location and the fetched days, and this one, later in the chain, would
-   * replace it. Then this build's code has already written the alerts, and
-   * this one stands down.
-   */
-  asked: number = prayerSyncsAsked(),
-): Promise<boolean> {
+export async function alertWindowFromStorage(now: Date): Promise<AlertWindow | null> {
   const settings = await loadSettings();
   const coords = resolveCoordsFromSettings(settings);
   if (
@@ -85,24 +89,22 @@ export async function resyncPrayerAlertsFromStorage(
     !Number.isFinite(coords.longitude) ||
     (coords.latitude === 0 && coords.longitude === 0)
   ) {
-    return false;
+    return null;
   }
-  const { yesterday: rawYesterday, days: raw } = await rawWindowWithYesterday(
-    {
-      provider: getEffectiveDataProvider(
-        settings.dataProviderAuto,
-        settings.dataProvider,
-        coords,
-        settings.calculationMethod,
-      ),
-      latitude: coords.latitude,
-      longitude: coords.longitude,
-      calculationMethod: settings.calculationMethod,
-      school: settings.school,
-    },
-    now,
-  );
-  if (raw.length === 0) return false;
+  const source: DayWindowParams = {
+    provider: getEffectiveDataProvider(
+      settings.dataProviderAuto,
+      settings.dataProvider,
+      coords,
+      settings.calculationMethod,
+    ),
+    latitude: coords.latitude,
+    longitude: coords.longitude,
+    calculationMethod: settings.calculationMethod,
+    school: settings.school,
+  };
+  const { yesterday: rawYesterday, days: raw } = await rawWindowWithYesterday(source, now);
+  if (raw.length === 0) return null;
   // Unfiltered: Fajr ends at sunrise whether or not its row is shown.
   // Ishrāq, where it is on — before the filter, as it follows Sunrise
   // whether or not Sunrise is shown (`prayer/ishraqTime.ts`).
@@ -143,21 +145,23 @@ export async function resyncPrayerAlertsFromStorage(
   // ahead in the small hours (`rowDateShift`).
   let yesterday: TimingsMap | undefined;
   if (rawYesterday) {
-    const [y] = injectNightTimes(
-      [rawYesterday, raw[0]].map(day =>
+    const nights = injectNightTimes(
+      [rawYesterday, ...raw.slice(0, 1)].map(day =>
         applyImsakRule(applyOffsets(day, settings.prayerOffsets), settings.imsakRule, settings.prayerOffsets),
       ),
       addDays(now, -1),
     );
-    const shown = filterOptionalTimes(withIshraq([y], addDays(now, -1))[0], {
-      Sunrise: settings.sunriseEnabled,
-      Midnight: settings.islamicMidnightEnabled,
-      Lastthird: settings.lastThirdEnabled,
-      Firstthird: settings.firstThirdEnabled,
-    });
-    yesterday = settings.malikiSecondTimesEnabled
+    const [shown] = withIshraq(nights.slice(0, 1), addDays(now, -1)).map(day =>
+      filterOptionalTimes(day, {
+        Sunrise: settings.sunriseEnabled,
+        Midnight: settings.islamicMidnightEnabled,
+        Lastthird: settings.lastThirdEnabled,
+        Firstthird: settings.firstThirdEnabled,
+      }),
+    );
+    yesterday = settings.malikiSecondTimesEnabled && shown
       ? injectDaruriTimes(
-          [shown, week[0]],
+          [shown, ...week.slice(0, 1)],
           addDays(now, -1),
           coords.latitude,
           coords.longitude,
@@ -165,6 +169,30 @@ export async function resyncPrayerAlertsFromStorage(
         )[0]
       : shown;
   }
+  return { settings, alertWeek, windowWeek, yesterday, source };
+}
+
+/**
+ * Write the prayer alerts from what the phone holds, as Today would: the
+ * cached window (or the provider's answer computed on the phone), the
+ * user's offsets, the night times, the rows they have on, and the Mālikī
+ * second times when those alert. False when there is nothing to write
+ * from — no location yet.
+ */
+export async function resyncPrayerAlertsFromStorage(
+  now: Date = new Date(),
+  /**
+   * `prayerSyncsAsked()` when the work began. Today may write the schedule
+   * while this one is built from storage; its write is from the live
+   * location and the fetched days, and this one, later in the chain, would
+   * replace it. Then this build's code has already written the alerts, and
+   * this one stands down.
+   */
+  asked: number = prayerSyncsAsked(),
+): Promise<boolean> {
+  const stored = await alertWindowFromStorage(now);
+  if (!stored) return false;
+  const { settings, alertWeek, windowWeek, yesterday } = stored;
   let accentColor: string | undefined;
   try {
     const palette = resolveAppPalette({
@@ -191,7 +219,7 @@ export async function resyncPrayerAlertsFromStorage(
     adhanUsesAlarmStream: settings.adhanUsesAlarmStream,
     adhanKeepsPlaying: settings.adhanKeepsPlaying,
     prayerAlertFullScreen: settings.prayerAlertFullScreen,
-    today: alertWeek[0],
+    today: sure(alertWeek[0], 'today’s times'),
     tomorrow: alertWeek[1],
     yesterday,
     baseDate: new Date(now.getFullYear(), now.getMonth(), now.getDate()),

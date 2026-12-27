@@ -14,7 +14,7 @@ export type PdfTone = (typeof PDF_TONES)[number];
 const TONE_KEY = 'mihrab.library.pdfTone.v1';
 const ZOOM_KEY = 'mihrab.library.pdfZoom.v1';
 
-export const nextPdfTone = (t: PdfTone): PdfTone => PDF_TONES[(PDF_TONES.indexOf(t) + 1) % PDF_TONES.length];
+export const nextPdfTone = (t: PdfTone): PdfTone => PDF_TONES[(PDF_TONES.indexOf(t) + 1) % PDF_TONES.length] ?? t;
 
 export async function pdfTone(): Promise<PdfTone> {
   try {

@@ -8,7 +8,7 @@
  * run with the mirror healthy, missing a file, failing, and unreachable,
  * and must always end up with the right content.
  *
- * Set MIRROR_DIR to a build of scripts/mirror/build-mirror.js to also
+ * Set MIRROR_DIR to a build of scripts/mirror/build-mirror.ts to also
  * install the REAL mirrored Warsh/Qālūn/Shuʿbah files through the
  * verifier (skipped otherwise).
  */

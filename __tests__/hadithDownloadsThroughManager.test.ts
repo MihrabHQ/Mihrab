@@ -100,7 +100,7 @@ describe('our copy first, the source second', () => {
 
 describe("the publishers' addresses, in the app", () => {
   const BOOKS = require('../scripts/library/pdf-books.json') as Array<{ id: string; url: string }>;
-  const { pdfPack } = require('../scripts/library/build-pdf-books.js');
+  const { pdfPack } = require('../scripts/library/build-pdf-books.ts');
   const origins = ORIGINS as Record<string, { url: string; pack: { pdf?: unknown } }>;
 
   it('has every book that is a file, at the address it was read from, over HTTPS', () => {

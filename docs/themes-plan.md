@@ -1,5 +1,7 @@
 # Themes — a background layer for the whole app
 
+Status (2026-10-13): waiting. The photographic and video themes are not decided on.
+
 Written 2026-09-08, at Hassan's request, against v2.18.0 (264).
 
 The ask, in his words: *"proper themes connected to islamic sites,
@@ -850,5 +852,5 @@ nothing to give them.
 - `docs/design/principles.md` — the guidance this feature amends (§1).
 - `docs/design/background-power.md` — the measured cost of continuous work,
   which is why §4 says no to video.
-- `docs/mushaf-font-rendering-plan.md` — the download pipeline this reuses.
+- `docs/archive/mushaf-font-rendering-plan.md` — the download pipeline this reuses.
 - `docs/data-sources.md` — where every scene's provenance is recorded.

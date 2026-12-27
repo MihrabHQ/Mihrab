@@ -17,8 +17,10 @@ import {
   stamp,
   stampGradle,
   stampPbxproj,
+  watchApps,
 } from '../scripts/release/build.ts';
 import {
+  BUNDLED_DATA,
   attemptsFor,
   bumpCask,
   ciOnRelease,
@@ -27,6 +29,7 @@ import {
   inReleaseCommit,
   journalEntry,
   publish,
+  pushMain,
   summary,
 } from '../scripts/release/publish.ts';
 import { GOOD_CASK, GRADLE, HOME, ROOT, TAP, World, lines, sha, stopOf } from './fixtures/releaseWorld';
@@ -54,20 +57,11 @@ describe('B1 stamping', () => {
     const ctx = w.ctx();
     await stamp(ctx, rel);
     expect(w.calls.map(c => c.args[0].replace(`${ROOT}/scripts/`, '') + (c.args[1] ? ` ${c.args[1]}` : ''))).toEqual([
-      'sync-version.js',
-      'build-site.js',
-      'build-site.js --check',
+      'sync-version.ts',
+      'build-site.ts',
+      'build-site.ts --check',
     ]);
     expect(lines(ctx)).toEqual(['ok B1 build.gradle, pbxproj, site and F-Droid recipe all say 2.28.0 (283)']);
-  });
-
-  it('beside the shell writes nothing, and still checks what the shell wrote', async () => {
-    const w = new World()
-      .file(`${ROOT}/android/app/build.gradle`, stampGradle(GRADLE, rel))
-      .file(`${ROOT}/ios/PrayerApp.xcodeproj/project.pbxproj`, stampPbxproj(PBX, rel))
-      .on('node', {});
-    await stamp(w.ctx({ shadow: true }), rel);
-    expect(w.calls.map(c => c.args.join(' '))).toEqual([`${ROOT}/scripts/build-site.js --check`]);
   });
 
   it('stops when the site is still stale after rebuilding', async () => {
@@ -81,7 +75,7 @@ describe('B1 stamping', () => {
 
 describe('B2 the in-app changelog carries the version being cut', () => {
   it('stops when the table does not name it', async () => {
-    const w = new World().file(`${ROOT}/src/polish/releaseNotes.generated.ts`, "version: '2.27.1',").on('node', {});
+    const w = new World().file(`${ROOT}/src/polish/releaseNotes.generated.json`, '"version": "2.27.1",').on('node', {});
     expect(await stopOf(() => releaseNotesTable(w.ctx(), rel))).toBe(
       'the in-app changelog does not carry 2.28.0 — is 283.txt in place?',
     );
@@ -98,7 +92,8 @@ describe('B4 the APK is asked what it is', () => {
     })
       .on('unzip -Z1', { stdout: 'lib/arm64-v8a/x.so\nlib/armeabi-v7a/x.so\n' })
       .on(/^unzip -Z1 \S+ classes\*\.dex$/, { stdout: 'classes.dex\nclasses2.dex\n' })
-      .on('unzip -q -o', c => dex(c.args[c.args.length - 1], 'Lcom/prayer_times/MainActivity;'));
+      .on('unzip -q -o', c => dex(c.args[c.args.length - 1], 'Lcom/prayer_times/MainActivity;'))
+      .on('python3', {});
     const dex = (dir: string, body: string) => {
       w.file(`${dir}/classes.dex`, 'Landroidx/core/app/Notification;');
       w.file(`${dir}/classes2.dex`, body);
@@ -117,7 +112,13 @@ describe('B4 the APK is asked what it is', () => {
       'ok B4 APK badging confirms 2.28.0 (283)',
       'ok B4 github APK is ARM only',
       'ok B4 github APK carries no Google Play Services',
+      'ok B4 github APK loads no code at run time, is W^X, 16 KB-aligned, and asks for memory tagging',
     ]);
+  });
+
+  it('stops on an APK a hardened Android would hold to account', async () => {
+    const w = apkWorld().on('python3', { code: 1 });
+    expect(await stopOf(() => apkChecks(w.ctx(), rel))).toMatch(/breaks a hardening promise/);
   });
 
   it('stops on Google classes in any dex, the second included', async () => {
@@ -199,22 +200,6 @@ describe('B6 the zip about to be published (2.11.0)', () => {
     expect(await stopOf(() => inspectZip(w.ctx(), '/z.zip'))).toBe(
       'the app runs on Intel (x86_64 arm64) but the cask says depends_on arch: :arm64 — drop it',
     );
-  });
-
-  it('beside the shell it unpacks nothing and registers nothing: the plist and executable alone, then the cask', async () => {
-    const w = zipWorld('TeamIdentifier=GAW23HT439', 'group.com.prayerapp').on('unzip -j', {});
-    const ctx = w.ctx({ shadow: true, quiet: true });
-    await inspectZip(ctx, '/z.zip');
-    expect(w.ran('ditto')).toEqual([]);
-    expect(w.ran(/lsregister|pluginkit|codesign|stapler/)).toEqual([]);
-    expect(w.ran('unzip -j').map(c => c.args[4])).toEqual(['Mihrab.app/Contents/Info.plist', 'Mihrab.app/Contents/MacOS/PrayerApp']);
-    expect(lines(ctx)).toEqual([
-      'skip B6 signed by team GAW23HT439 (not re-unpacked beside the shell)',
-      'skip B6 App Group sealed in (not re-unpacked beside the shell)',
-      'skip B6 notarized, ticket stapled into the bundle (not re-unpacked beside the shell)',
-      'ok B6 cask requires macOS 12 (:monterey), as the app does (12.1)',
-      'ok B6 cask requires Apple silicon, as the app (arm64) does',
-    ]);
   });
 
   it('stops an ad-hoc app, and still unregisters the temp copy (the shell left it behind)', async () => {
@@ -352,7 +337,7 @@ describe('publishing, for real', () => {
     await publish(w.ctx(), rel, built, '');
     expect(w.files.get(`${ROOT}/docs/release-log.md`)).toContain('## 2.28.0 (283)');
     expect(w.ran('git add')[0].args).toContain('docs/release-log.md');
-    expect(w.ran('git add')[0].args).toContain('src/polish/releaseNotes.generated.ts');
+    expect(w.ran('git add')[0].args).toContain('src/polish/releaseNotes.generated.json');
   });
 
   it('a failed push to main stops with the mixed-reset recovery, and tags nothing (2.25.1)', async () => {
@@ -476,18 +461,9 @@ describe('a command that decides a stop says why it failed', () => {
       .file(`${ROOT}/android/app/build.gradle`, GRADLE)
       .file(`${ROOT}/ios/PrayerApp.xcodeproj/project.pbxproj`, PBX)
       .on('node', { stderr: 'a warning nobody asked about\n' })
-      .on(/build-site\.js$/, { code: 1, stderr: 'TypeError: cannot read the locale table\n' });
+      .on(/build-site\.ts$/, { code: 1, stderr: 'TypeError: cannot read the locale table\n' });
     expect(await stopOf(() => stamp(w.ctx(), rel))).toBe('build-site failed');
     expect(w.err).toEqual(['    TypeError: cannot read the locale table', '\n  ✗ build-site failed\n']);
-  });
-
-  it('is quiet in shadow mode', async () => {
-    const w = new World()
-      .file(`${ROOT}/android/app/build.gradle`, stampGradle(GRADLE, rel))
-      .file(`${ROOT}/ios/PrayerApp.xcodeproj/project.pbxproj`, stampPbxproj(PBX, rel))
-      .on('node', { code: 1, stderr: 'stale\n' });
-    await stopOf(() => stamp(w.ctx({ shadow: true, quiet: true }), rel));
-    expect(w.err).toEqual([]);
   });
 });
 
@@ -554,5 +530,83 @@ describe('the release commit', () => {
     expect(inReleaseCommit('docs/sv/index.html')).toBe(true);
     expect(inReleaseCommit('fastlane/metadata/android/en-US/changelogs/283.txt')).toBe(true);
     expect(inReleaseCommit('src/App.tsx')).toBe(false);
+  });
+});
+
+describe('U4 main moved while the apps were built', () => {
+  const moved = (files: string, pushes: number[]) => {
+    let i = 0;
+    return publishWorld()
+      .on('git push -q origin main', () => ({ code: pushes[Math.min(i++, pushes.length - 1)] }))
+      .on('git fetch -q origin main', {})
+      .on('git diff --name-only HEAD...origin/main', { stdout: files })
+      .on('git rebase', {});
+  };
+
+  it('goes on top of a scheduled job’s data, and pushes again', async () => {
+    const w = moved('data/prayer-times/singapore/v1/index.json\ndata/namazvakti/v1/a.json\n', [1, 0]);
+    expect(await pushMain(w.ctx())).toBe(true);
+    expect(w.ran('git rebase')).toHaveLength(1);
+    expect(w.ran('git push')).toHaveLength(2);
+  });
+
+  it.each(['src/App.tsx', 'data/hijri/v1/overrides.json', 'docs/index.html'])('stops when %s moved', async f => {
+    const w = moved(`data/namazvakti/v1/a.json\n${f}\n`, [1]);
+    expect(await pushMain(w.ctx())).toBe(false);
+    expect(w.ran('git rebase')).toHaveLength(0);
+    expect(w.ran('git push')).toHaveLength(1);
+  });
+
+  it('stops when the push was refused for another reason', async () => {
+    const w = moved('', [1]);
+    expect(await pushMain(w.ctx())).toBe(false);
+  });
+
+  it('leaves no half-done rebase behind', async () => {
+    const w = moved('data/a.json\n', [1]).on('git rebase -q origin/main', { code: 1 });
+    expect(await pushMain(w.ctx())).toBe(false);
+    expect(w.ran('git rebase --abort')).toHaveLength(1);
+  });
+
+  it('knows every file of data/ the app is built with', () => {
+    const fs = require('fs') as typeof import('fs');
+    const nodePath = require('path') as typeof import('path');
+    const root = nodePath.join(__dirname, '..');
+    const found = new Set<string>();
+    const walk = (dir: string) => {
+      for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+        const p = nodePath.join(dir, e.name);
+        if (e.isDirectory()) walk(p);
+        else if (/\.(tsx?|js)$/.test(e.name)) {
+          for (const m of fs.readFileSync(p, 'utf8').matchAll(/(?:from|require\(|import\()\s*'(\.[^']+)'/g)) {
+            const to = nodePath.relative(root, nodePath.resolve(dir, m[1]));
+            if (to.startsWith('data/')) found.add(to);
+          }
+        }
+      }
+    };
+    walk(nodePath.join(root, 'src'));
+    expect([...found].sort()).toEqual(BUNDLED_DATA);
+  });
+});
+
+describe('B3 the watch apps in the APK are this tree’s', () => {
+  const sdk = `${HOME}/garmin-sdk/sdk/bin/monkeyc`;
+  it('are built where the SDK is', async () => {
+    const w = new World().file(sdk, '').on('bash /repo/garmin/build.sh build', {});
+    const ctx = w.ctx();
+    await watchApps(ctx);
+    expect(lines(ctx)).toEqual(['ok B3 the watch apps: face, field and widget']);
+  });
+  it('stop the release when they do not build, with the compiler’s own words', async () => {
+    const w = new World().file(sdk, '').on('bash /repo/garmin/build.sh build', { code: 1, stderr: 'WARNING: x\nERROR: enduro3: Mihrab.mc:4: Undefined symbol.\n' });
+    expect(await stopOf(() => watchApps(w.ctx()))).toBe('the watch apps do not build: ERROR: enduro3: Mihrab.mc:4: Undefined symbol.');
+  });
+  it('say so where there is no SDK, and go on', async () => {
+    const w = new World();
+    const ctx = w.ctx();
+    await watchApps(ctx);
+    expect(w.calls).toHaveLength(0);
+    expect(lines(ctx)[0]).toContain('are whichever were built last');
   });
 });

@@ -88,6 +88,12 @@ export type TodayAlertsInput = {
    * iqamah alert, so a log, a log taken back, or the switch rewrites them.
    */
   prayedPrint?: string;
+  /**
+   * What the alerts are written in: the language, and the madhab, which
+   * names dawn. Another one rewrites them all; they said the old language
+   * until some other thing changed.
+   */
+  wording?: string;
 };
 
 export type TodayAlertsJob = { print: string; params: SyncParams };
@@ -174,6 +180,7 @@ export function todayAlertsJob(
     String(s.journalNotificationActionsEnabled),
     i.excusedPrint ?? '',
     i.prayedPrint ?? '',
+    i.wording ?? '',
     // Not a setting, and not from this process: the card's button writes
     // it. It changes which channel ONE prayer is scheduled against.
     i.alertOverridePrint,

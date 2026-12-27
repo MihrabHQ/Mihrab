@@ -10,7 +10,6 @@ the model learned to drop letters at clip edges.
   python diagnose.py --config config/mihrab.yaml [run_dir]
 """
 import os
-import sys
 
 import torch
 from torch.utils.data import DataLoader

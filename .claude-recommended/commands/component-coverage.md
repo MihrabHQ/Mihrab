@@ -1,12 +1,12 @@
 ---
 description: List screens still using raw RN primitives (Pressable, Modal, View as a card, etc.) where library components from src/components/ui/ should be used instead.
-allowed-tools: Bash(node scripts/component-coverage.js)
+allowed-tools: Bash(node scripts/component-coverage.ts)
 ---
 
 Run the component library coverage audit:
 
 ```bash
-node scripts/component-coverage.js
+node scripts/component-coverage.ts
 ```
 
 Reports per screen:

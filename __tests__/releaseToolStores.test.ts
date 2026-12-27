@@ -10,7 +10,7 @@ import { playValidates, stores, storesDone } from '../scripts/release/stores.ts'
 import { ROOT, World, lines, stopOf } from './fixtures/releaseWorld';
 
 const rel = { version: '2.28.0', tag: 'v2.28.0', oldVersion: '2.27.1', oldCode: 282, code: 283 };
-const PLAY = `node ${ROOT}/scripts/play-release.js publish`;
+const PLAY = `node ${ROOT}/scripts/play-release.ts publish`;
 const SUBMIT = `${ROOT}/scripts/appstore-submit.py 2.28.0`;
 const META = /main\.ts appstore-metadata --create 2\.28\.0$/;
 const REPLACE = /main\.ts appstore-replace-pending 2\.28\.0 --wait-min \d+$/;
@@ -107,7 +107,7 @@ describe('G2 and G3, after the release is out', () => {
     const sold = await stores(ctx, rel, 'local');
     expect(sold).toEqual({ play: 'failed', appStore: 'submitted' });
     expect(storesDone(sold)).toBe(false);
-    expect(w.err.join('\n')).toContain('node scripts/play-release.js publish');
+    expect(w.err.join('\n')).toContain('node scripts/play-release.ts publish');
   });
 
   it.each(['skipped', 'none'] as const)('with no iOS build (%s) there is nothing to submit, and nothing is asked of Apple', async ios => {
@@ -179,5 +179,35 @@ describe('G3 when the last release is still waiting for App Review', () => {
     w.env.KEEP_PENDING = '1';
     await stores(w.ctx(), rel, 'local');
     expect(w.ran(REPLACE)).toEqual([]);
+  });
+});
+
+describe('G3 Apple in a bad moment', () => {
+  it('keeps asking while App Store Connect answers 503', async () => {
+    let asked = 0;
+    const w = world().on(`${SUBMIT} --dry-run`, () => (asked++ < 2 ? { code: 1, stderr: 'HTTP 503: Service Unavailable\n' } : {}));
+    expect((await stores(w.ctx(), rel, 'local')).appStore).toBe('submitted');
+    expect(w.slept).toBe(120_000);
+  });
+
+  it('submits again after a 500, and takes a version already in review as the answer it lost', async () => {
+    let sent = 0;
+    const w = world().on(new RegExp(`${SUBMIT.replace(/[.]/g, '\\.')}$`), () =>
+      sent++
+        ? { code: 1, stderr: 'not editable/submittable in state WAITING_FOR_REVIEW\n' }
+        : { code: 1, stderr: 'PATCH /v1/reviewSubmissions/s -> HTTP 500: oops\n' },
+    );
+    expect((await stores(w.ctx(), rel, 'local')).appStore).toBe('submitted');
+    expect(sent).toBe(2);
+  });
+
+  it('does not submit twice what Apple refused', async () => {
+    let sent = 0;
+    const w = world().on(new RegExp(`${SUBMIT.replace(/[.]/g, '\\.')}$`), () => {
+      sent++;
+      return { code: 1, stderr: 'POST /v1/reviewSubmissionItems -> HTTP 409: not ready\n' };
+    });
+    expect((await stores(w.ctx(), rel, 'local')).appStore).toBe('failed');
+    expect(sent).toBe(1);
   });
 });

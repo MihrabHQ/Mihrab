@@ -1,0 +1,37 @@
+# The whole way again in Arabic, right to left, from the first screen.
+appId: com.prayer_times
+name: In Arabic
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: onboarding-language
+    waitToSettleTimeoutMs: 800
+- tapOn: "العربية"
+- runFlow: ../parts/welcome.yaml
+- assertVisible: "الفجر"
+- assertVisible: "المغرب"
+- tapOn:
+    id: today-month
+    waitToSettleTimeoutMs: 800
+- extendedWaitUntil:
+    visible:
+      id: month-day-.*
+    timeout: 20000
+- assertVisible: "(سبت|أحد|اثنين|ثلاثاء|أربعاء|خميس|جمعة) [0-9]+"
+- assertVisible: "الشهر التالي"
+- back
+- tapOn:
+    id: tab-quran
+    waitToSettleTimeoutMs: 800
+- tapOn:
+    id: surah-1
+- tapOn:
+    id: reader-to-verses
+- tapOn:
+    id: ayah-1
+- extendedWaitUntil:
+    visible:
+      id: ayah-sheet
+    timeout: 10000
+- back

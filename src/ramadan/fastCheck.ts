@@ -42,7 +42,7 @@ export function fastCheckMode(
   const day = ramadanDayOfDate(date, opts, today);
   if (day == null) return null;
   if (day === 30) {
-    const [y, m, d] = date.split('-').map(Number);
+    const [y = NaN, m = NaN, d] = date.split('-').map(Number);
     const year = ramadanYearFor(gregorianToHijri(new Date(y, m - 1, d, 12)).year, today, opts);
     // The 30th day while nobody has said whether it is the 30th or Eid.
     if (!year || year.end === null || daysBetween(year.start, year.end) !== 30) return null;

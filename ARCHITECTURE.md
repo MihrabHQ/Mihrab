@@ -56,14 +56,14 @@ src/
 ├── liveActivity/             Cross-platform Live Activity orchestrator (syncLiveActivity.ts)
 ├── native/                   Typed wrappers for Android+iOS native modules (§5)
 │                             Alerts.ts is the one door to notifications; behind it,
-│                             native/notifee/ (notifee, in-tree — also android/alerts/, ios/Alerts/)
+│                             native/notifee/ (the alerts' types and checks, from notifee)
 ├── navigation/               Tabs, stacks, deep links
 ├── notifications/            notifee schedulers: prayer alerts, the full-screen alarm,
 │                             Do Not Disturb, fasting and dua reminders, Live Activity
 ├── onboarding/               The first-run walkthrough
 ├── polish/                   What's new sheet + generated release notes, haptics, rate
 ├── practice/                 Sunnah prayers (rawātib)
-├── prayer/                   prayerStorage.ts — AsyncStorage cache with write-mutex;
+├── prayer/                   prayerStorage.ts — reads a day, or fetches and keeps it, under a write-mutex; prayerCacheSlots.ts — the stored slots; preparedTimetables.ts — the tables on the phone;
 │                             daruriTimes.ts — the Mālikī second times
 ├── providers/                Prayer-time sources: aladhan, prayertimes_dev, localAdhan
 │                             (on device), Sweden's own calculation (congressMethod.ts
@@ -89,8 +89,8 @@ data/                         Bundled datasets (regional timetables, Hijri overr
 docs/                         The website (index.html + 12 generated languages) and the
                               design docs (data-sources.md, design/, release/, release-log.md)
 release-notes/                The in-app "What's new", one file per versionCode and language
-scripts/                      release.sh + scripts/release/ (the cut), build-site.js,
-                              build-release-notes.js, the audits (.claude/commands wrap them)
+scripts/                      release.sh + scripts/release/ (the cut), build-site.ts,
+                              build-release-notes.ts, the audits (.claude/commands wrap them)
 tools/                        Dataset builders (habous, MARW, hijri-calendars, qiraat)
 .claude/                      Slash commands + subagents (designer, reviewer, …)
 fastlane/metadata/            Play / App Store listing copy and the Play changelogs
@@ -147,7 +147,7 @@ cd ios && pod install && cd ..
 ### Run on Android emulator/device
 
 ```sh
-npm run android                       # iPhone-paired Pixel by default (scripts/run-android-phone.js)
+npm run android                       # iPhone-paired Pixel by default (scripts/run-android-phone.ts)
 ./android/gradlew -p android installFdroidDebug
 ./android/gradlew -p android installPlayDebug
 ```
@@ -170,9 +170,9 @@ Or just open `ios/PrayerApp.xcworkspace` in Xcode and Run.
 
 All Android Kotlin modules live in `android/app/src/main/java/com/prayer_times/`. All iOS Swift / Obj-C live in `ios/PrayerApp/` (main app target) or `ios/PrayerWidgetExtension/` (widget extension target).
 
-**A shown alert does not start the app (Android).** The alerts' engine starts JavaScript for every notification event out of the foreground; `AlertEventGate.kt` (through `BackgroundEvents` in `android/alerts`) lets a press or a button through and weighs the rest — shown, dismissed, written — against whether there is work: React Native already running, a widget's taps waiting, or a schedule with under two days left (`coveredUntil` in each alert's data, `src/notifications/alertCoverage.ts`), which the background handler then extends. `__tests__/alertsShownWithoutTheApp.test.ts` holds both halves. The five headless tasks in `index.js` stay in JavaScript on purpose: each answers a press or a rare event (an update, a move of 20 km), and each needs the one implementation of the prayer times, the journal or the alert copy.
+**A shown alert does not start the app (Android).** The alerts' engine starts JavaScript for every notification event out of the foreground; `AlertEventGate.kt` lets a press or a button through and weighs the rest — shown, dismissed, written — against whether there is work: React Native already running, a widget's taps waiting, or a schedule with under two days left (`coveredUntil` in each alert's data, `src/notifications/alertCoverage.ts`), which the background handler then extends. `__tests__/alertsShownWithoutTheApp.test.ts` holds both halves. The five headless tasks in `index.js` stay in JavaScript on purpose: each answers a press or a rare event (an update, a move of 20 km), and each needs the one implementation of the prayer times, the journal or the alert copy.
 
-**Every module is a typed TurboModule.** `src/native/specs/Native<Name>.ts` is its contract; codegen builds an abstract class from it on Android (the Kotlin module extends it) and a protocol on iOS (an Objective-C module adopts it; a Swift one has a `.mm` category beside it that does — `ios/PrayerApp/MihrabTurbo.h`). The wrappers below reach a module through `src/native/nativeModule.ts`, never `NativeModules.X`. To add or change a method: `src/native/specs/README.md`. `__tests__/turboModulesAreTyped.test.ts` holds the three sides together. On Android they are registered in one place, `MihrabPackage.kt`, and each is built when JavaScript first asks for it — a plain `ReactPackage` is built whole while the app starts (`__tests__/androidModulesOnDemand.test.ts`); the location module and the alerts' engine are not typed yet and keep packages of the old kind.
+**Every module is a typed TurboModule.** `src/native/specs/Native<Name>.ts` is its contract; codegen builds an abstract class from it on Android (the Kotlin module extends it) and a protocol on iOS (an Objective-C module adopts it; a Swift one has a `.mm` category beside it that does — `ios/PrayerApp/MihrabTurbo.h`). The wrappers below reach a module through `src/native/nativeModule.ts`, never `NativeModules.X`. To add or change a method: `src/native/specs/README.md`. `__tests__/turboModulesAreTyped.test.ts` holds the three sides together. On Android they are registered in one place, `MihrabPackage.kt`, and each is built when JavaScript first asks for it — a plain `ReactPackage` is built whole while the app starts (`__tests__/androidModulesOnDemand.test.ts`); the location module is not typed yet and keeps a package of the old kind.
 
 | Module | Android | iOS | JS wrapper | What it does |
 |---|---|---|---|---|
@@ -184,13 +184,14 @@ All Android Kotlin modules live in `android/app/src/main/java/com/prayer_times/`
 | `AppVersion` | `AppVersionModule.kt` | `AppVersion.mm` | inline | Exposes versionName + versionCode |
 | `SystemTheme` | `SystemThemeModule.kt` | — | inline | Material You dynamic-color current accent |
 | `SystemClock` | `SystemClockModule.kt` | `SystemClock.mm` | `src/native/SystemClock.ts` | Is the device clock set to 24-hour time? (issue #18 — neither platform exposes this to JS). Constant `is24Hour` + method `readIs24Hour()` — **different names on purpose**: a method and a constant sharing a name leaves one unreachable in every bridge mode. |
+| `MihrabTables` | `MihrabTablesModule.kt` | `MihrabTables.mm` | `src/native/Tables.ts` | A large table kept as a file in the app and not inside its code. Which ones: `src/native/tables.txt`, read by Gradle's `copyTables`, Xcode's *Tables* phase (`scripts/native-tables.sh`, which compresses them) and Metro (`metro.tables.js`: a listed JSON file is required as any other, and read from the app when it is). The list says what does not belong in it. |
 | `LaunchSnapshot` | `LaunchSnapshot.kt` + `LaunchSnapshotModule.kt` | `MihrabLaunchSnapshot.swift` + `.mm` | `src/native/LaunchSnapshot.ts` | The last Today screen kept as a picture and shown as a launch's first frame — see §6 |
 | `FullScreenAlarm` | `FullScreenAlarmModule.kt` + `PrayerAlarmActivity.kt` | — | `src/native/FullScreenAlarm.ts` | The full-screen prayer alert over the lock screen (#63), painted in the Sky theme's hour when the app wears it |
 | `PrayerAlarms` | — | `PrayerAlarms.swift` + `.mm` | `src/native/PrayerAlarms.ts` | iOS 26 AlarmKit: ring like the Clock app, with Stop and Snooze (#63) |
 | `PrayerSilence` | `PrayerSilenceModule.kt` | — | `src/native/PrayerSilence.ts` | Do Not Disturb around the prayers you pick, scheduled natively so it runs with the app closed (#60) |
 | `AdhanPlayer` | `AdhanPlayerModule.kt` | `AdhanPlayer.swift` + `.mm` | `src/native/AdhanPlayer.ts` | iOS: plays the full adhan in the foreground (notification sounds are capped at 30 s). Android: the sound picker's preview only, as media, so it is heard on a phone on vibrate |
 | `CustomAdhan` | `CustomAdhanModule.kt` | `CustomAdhan.swift` + `.mm` | `src/native/CustomAdhan.ts` | Import the user's own adhan recording through the system picker |
-| `MihrabPlayer` | `MihrabPlayerModule.kt`, `player/MihrabPlaybackService.kt`, `player/MihrabSession*.kt` | — (iOS plays through react-native-track-player) | `src/quran/audio/mihrabPlayer.ts`, behind `engine.ts` | The recitation's player on Media3: queue, joins, media session, the car's browser. On in every build (`res/values/player.xml` is the switch back to the library while its Android half is still here); `docs/media3-player-plan.md` |
+| `MihrabPlayer` | `MihrabPlayerModule.kt`, `player/MihrabPlaybackService.kt`, `player/MihrabSession*.kt` | `MihrabPlayer.swift` + `.mm` (AVQueuePlayer) | `src/quran/audio/mihrabPlayer.ts`, behind `engine.ts` | The recitation's player, on Media3 and on Apple's: queue, joins, media session, the car's browser. The browser, Windows and Linux have `desktop/web/shims/player.js`; `docs/media3-player-plan.md` |
 | `WordPlayer` | `WordPlayerModule.kt` | `WordPlayer.swift` + `.mm` | `src/native/WordPlayer.ts` | One slice of an āyah recording — the word reader's player, beside the recitation's queue |
 | `AudioRoute` / `NowPlayingState` | — | `AudioRouteWatcher.swift`, `NowPlayingState.swift` | `src/native/AudioRoute.ts`, `NowPlayingState.ts` | Headphones-out pauses playback; the Mac's required now-playing state |
 | `VolumeKeys` | `VolumeKeysModule.kt` | — | `src/native/volumeKeys.ts` | The volume buttons as page-turn keys while the muṣḥaf captures them (#68) |
@@ -202,7 +203,14 @@ All Android Kotlin modules live in `android/app/src/main/java/com/prayer_times/`
 | `MihrabRecite` | `MihrabReciteModule.kt`, `recite/ReciteFbank.kt` | `MihrabRecite.swift` + `.mm` (`ReciteOrt`), `ReciteFbank.swift` | `src/native/mihrabRecite.ts` (only `src/quran/recite/nativeEngine.ts` uses it) | Recitation listening: the microphone into a six-second ring, the model's features, ONNX Runtime **1.28.0** (the last version without Microsoft's telemetry — `__tests__/reciteNoTelemetry.test.ts`), log-probabilities per hop to `src/quran/recite/session.ts`. No audio is written or sent |
 | `MihrabAppIcon` | `AppIconModule.kt` (+ `AppActivity.kt`, the `<activity-alias>` entries in the manifest) | — | `src/native/MihrabAppIcon.ts` | The app's icon as a choice: one launcher alias per icon, one enabled. `.MainActivity` is the default ALIAS; the real activity is `.AppActivity`. Icons and aliases are generated by `branding/tools/build_app_icons.py` |
 | `WidgetQueueWatcher` | `WidgetQueueEvents.kt` | `WidgetQueueWatcher` (Darwin notification, Mac/iPad) | `src/native/WidgetQueueWatcher.ts` | The third drain trigger: a widget's log queue changed while the app was in front |
-| `MihrabKeepAwake` / `Haptics` / `KeyCommands` / `RateApp` | — | `.swift` + `.mm` | inline | Screen awake while reading; haptics; Mac keyboard shortcuts; the App Store review prompt |
+| `MihrabKeepAwake` | `KeepAwakeModule.kt` | `MihrabKeepAwake.swift` + `.mm` | `src/quran/keepAwakeLock.ts` | The screen kept on while reading or listening |
+| `Haptics` / `KeyCommands` / `RateApp` | — | `.swift` + `.mm` | inline | Haptics; Mac keyboard shortcuts; the App Store review prompt |
+
+**The alerts.** One contract for both platforms, `src/native/specs/NativeMihrabAlerts.ts`, with what the app asks and no more; `src/native/ownAlerts.ts` gives it the names `src/native/notifee/` asks by, whose types and checks (from notifee 9.1.8) are what is left of the library that did all this until 2.48. *Android* (`android/…/alerts/`): `OwnAlerts.kt` keeps the waiting alerts in one file, sets their alarms and shows them; beside it the channels (`AlertChannels`), the taps and the events' way to JavaScript (`AlertTaps`, `AlertEvents`), the download's service (`AlertService`), the group's summary (`MihrabGroup`) and the module. *iPhone, iPad and Mac*: the waiting is the system's; `OwnAlerts.swift` makes the notification and its moment, `OwnAlertsCenter.swift` asks the notification centre and hears the taps, `MihrabAlerts.swift` is the module. **An app updated from 2.47 or before** has alerts waiting in notifee's table and alarms that name its receiver: `LibraryAlerts.kt` reads the table at the first start (the update's own broadcast is one) and deletes it, and the receiver's name, `app.notifee.core.NotificationAlarmReceiver`, stays for good. The `__notifee_…` names in an iPhone's alerts stay for the same reason. `OwnAlertsTest.kt` holds the app's own notifications (`contract-tests/alerts/posted.json`) to what the library made of the same ones, kept in `library-android.json`; `contract-tests/swift-alerts` looks over the iPhone's.
+
+**Alerts for days the app has not made.** When the alerts made ahead run out with the app closed, the days after them can be made on the native side: the times by the authority's own method (`mihrab.methods`, `ios/Methods`), the words by a pattern of a day's alerts that JavaScript leaves with the plan (`notifications/alertPattern.ts`, `furtherAlerts.ts`). Both are proved before they are used: the pattern has to give back every day the app made, to the letter, and the native method the last ten of those days, to the minute; one that does not, or a day past the correction list, a Ramadan notice (Android) or a change of the snooze menu, ends it, and the app is started or opened as before. `NATIVE_DAYS` (the same list in three languages, `__tests__/nativeDays.test.ts`) has every authority whose method the app computes, each compared at every listed place and day (`contract-tests/native-methods/README.md`); the published tables and the general conventions are not on it. `__tests__/furtherAlerts.test.ts` compares with what the app makes when it is opened then, and `contract-tests/alerts/further.json` holds Kotlin and Swift to the same alerts, for a place of each kind in its own time zone.
+
+**The widgets' days, gone on with.** The payload the widgets share carries thirty days; for someone who never opens the app they run out. Where the authority's method is on the native side, the days after them are made there: `FurtherDays` (`FurtherDays.kt`, `ios/Methods/WidgetDays/FurtherDays.swift`), by the place JavaScript leaves in the payload (`widget/widgetFurther.ts`, the payload's `further`), after the same proof as the alerts — the last ten days the app wrote, to the minute, and on the clock the phone has now. It reaches four days at a time and nothing of it is stored, so every answer starts from the app's own days; it ends with the correction list. The prayer card on both systems, and on Android the watch and the ongoing notification (a week of its own, then the widgets' days), draw from it. The other cards (the log, the streak, the Hijri date) say what the app knew and ask for it as before. An iPhone's Live Activity is not on it: iOS ends one after some hours and only the open app may start another. **A move to another town stays JavaScript's** (`location/backgroundLocation.ts`): which authority, which of its places and with which corrections is the app's routing, and with no day made there yet there is nothing to prove a method by. That task writes the widgets and the alerts; the ongoing notification is Today's to write, so where the widgets' payload is the later of the two and says other times for the same days, the notification is drawn from it (`MihrabLiveActivityModule.followWidgets`). `__tests__/furtherDays.test.ts` compares with what the app writes when it is opened then, and `contract-tests/alerts/further-days.json` holds Kotlin and Swift to it.
 
 All modules are registered in:
 - Android — `MainApplication.kt` `packageList`.
@@ -215,7 +223,7 @@ All modules are registered in:
 ## 6. Patterns & rules
 
 ### State management
-`PrayerSettingsContext` is sliced into domain contexts (`useAppearanceSettings`, `useLocationSettings`, `useNotificationsSettings`, `useDataSourceSettings`, `useWidgetSettings`, `useLiveActivitySettings`). Consumers subscribe to the narrowest slice they need. The legacy `usePrayerSettings()` facade still exists for cross-cutting consumers.
+`PrayerSettingsContext` is sliced into domain contexts (`useAppearanceSettings`, `useLocationSettings`, `useNotificationsSettings`, `useDataSourceSettings`, `useWidgetSettings`, `useLiveActivitySettings`). Consumers subscribe to the narrowest slice they need. Across domains, `usePrayerSettings('language', 'school')` names the settings it reads and draws for those alone; `useAllPrayerSettings()` is for the few that need the whole (`__tests__/settingsReadNarrowly.test.ts` lists them).
 
 Single storage blob under `prayerapp.settings.v1` in AsyncStorage. **Schema migrations are additive only** — adding fields is safe, removing or repurposing them breaks upgraders.
 
@@ -271,7 +279,7 @@ Every network provider response must pass through `validateTimings()` (asserts a
 After Isha, `buildWidgetPayload()` switches to tomorrow's data. iOS WidgetKit's `Provider.getTimeline()` mirrors this — when every `HH:MM` is in the past, it uses tomorrow's calendar date as the timeline base.
 
 ### Widget contract (payload v2)
-`scripts/contract/widget-contract.js` describes what the app hands its widgets and what they hand back; `npm run gen-widget-contract` generates the TypeScript types and reference readers (`src/widget/contract.generated.ts`), Swift (`ios/Contract/`) and Kotlin (`android/…/contract/`). Never edit the generated files. The readers are lenient by construction: a missing or mistyped required field makes its object unreadable, anything else falls back to its default, and a list drops the elements it cannot read. Times travel as wall clock — minutes after local midnight of the day's `dateKey`, with the UTC offset they were built under — and only `WallClock` (one per platform) turns them into text or instants.
+`scripts/contract/widget-contract.ts` describes what the app hands its widgets and what they hand back; `npm run gen-widget-contract` generates the TypeScript types and reference readers (`src/widget/contract.generated.ts`), Swift (`ios/Contract/`) and Kotlin (`android/…/contract/`). Never edit the generated files. The readers are lenient by construction: a missing or mistyped required field makes its object unreadable, anything else falls back to its default, and a list drops the elements it cannot read. Times travel as wall clock — minutes after local midnight of the day's `dateKey`, with the UTC offset they were built under — and only `WallClock` (one per platform) turns them into text or instants.
 
 The app writes v2 beside v1 in one native call (`setDataV2`; plain `setData` removes v2). The widgets read v2 when it is there and reads, through an adapter (`WidgetPayloadV1` in Swift and Kotlin) that produces the v1 JSON their renderers already draw — so the renderers are unchanged, and v1 is still the fallback. `contract-tests/` holds the cases every platform is held to: `npm run contract-fixtures` records the app's answers, `scripts/contract-test-native.sh` runs them through Swift and Kotlin, and CI runs both.
 
@@ -334,7 +342,7 @@ Play shows a JavaScript crash without its message, so the app keeps its own note
 - **`CrashRecorder.kt`** (Android) — early in `Application.onCreate`: the default uncaught-exception handler writes any thread's exception to `files/crash/last.json` and hands on to the previous handler; at the next start it appends what `ApplicationExitInfo` says of native crashes and ANRs (Android 11+) to `files/crash/exits.json`. Plain files, read from JavaScript with blob-util: no native module, no contract.
 - **`src/crash/crashReport.ts`** — reads all three, lays them out as an email to `MIHRAB_CONTACT` (`mailto:`, or the share sheet), most useful first. `CrashReportOffer.tsx` asks once, three seconds into the next launch; `CrashAtLaunchScreen.tsx` asks *before* the app is drawn when the last run died within 15 s of starting (`takeLaunchCrash`), so a crash at every launch can still be reported; Settings › About keeps a row while a report exists (14 days).
 
-iOS has the JavaScript half only: a native crash there reaches Apple's own reports with its stack. To read a report: `node scripts/symbolicate-crash.js report.txt`, with the maps `scripts/keep-release-maps.sh` keeps at each release under `release-maps/` (not in git).
+iOS has the JavaScript half only: a native crash there reaches Apple's own reports with its stack. To read a report: `node scripts/symbolicate-crash.ts report.txt`, with the maps `scripts/keep-release-maps.sh` keeps at each release under `release-maps/` (not in git).
 
 ### Ramadan (docs/ramadan-excused-plan.md)
 

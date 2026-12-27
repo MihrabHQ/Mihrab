@@ -10,9 +10,11 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { todayCardSource } from './fixtures/todayCardSource';
+import { sourceOf } from '../jest/sourceOf';
 
+const bare = (code: string) => code.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
 const read = (p: string) =>
-  readFileSync(join(__dirname, '..', p), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
+  bare(readFileSync(join(__dirname, '..', p), 'utf8'));
 
 describe('useQuickLog', () => {
   const src = read('src/journal/quickLog.ts');
@@ -52,7 +54,7 @@ describe('the check on Today', () => {
 });
 
 describe('the Log screen', () => {
-  const src = read('src/screens/LogScreen.tsx');
+  const src = bare(sourceOf('src/screens/LogScreen.tsx'));
 
   it('reads its three stores strictly', () => {
     for (const key of ['JOURNAL_KEY', 'FASTING_KEY', 'SUNNAH_KEY']) {

@@ -2,7 +2,7 @@
  * THE CAR ASKED FOR SOMETHING — HeadlessJS task 'CarPlayback'.
  *
  * Android Auto's requests reach the player's media session; the ones the
- * player cannot answer by itself are handed here (MihrabMediaBrowserService
+ * player cannot answer by itself are handed here (MihrabPlaybackService
  * → TilawahWidgetHeadlessService), with the app in front, behind the home
  * screen or not running at all:
  *
@@ -107,7 +107,7 @@ export async function playCarMediaId(mediaId: string | null | undefined): Promis
 export function splitReciter(query: string | null | undefined): { rest: string; artist: string | null } {
   const text = String(query ?? '');
   const m = /^(.*?)(?:\s+by\s+|\s+بصوت\s+|\s+للقارئ\s+)(.+)$/i.exec(text);
-  return m ? { rest: m[1].trim(), artist: m[2].replace(/\bon mihrab\b/i, '').trim() } : { rest: text, artist: null };
+  return m ? { rest: (m[1] ?? '').trim(), artist: (m[2] ?? '').replace(/\bon mihrab\b/i, '').trim() } : { rest: text, artist: null };
 }
 
 /**

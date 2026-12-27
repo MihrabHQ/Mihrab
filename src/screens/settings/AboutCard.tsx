@@ -61,7 +61,7 @@ function AboutCardImpl() {
   const versionLabel = useMemo(() => getInstalledAppVersionLabel(), []);
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const { settings, updateSettings } = usePrayerSettings();
+  const { settings, updateSettings } = usePrayerSettings('dataStatsUnlocked', 'showDataStats');
   const [changelogOpen, setChangelogOpen] = useState(false);
 
   // Hidden "developer mode" unlock: tap the version 5× (resets after a 1.5 s

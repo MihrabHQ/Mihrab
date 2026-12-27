@@ -96,7 +96,7 @@ Center as a new submission. The version is the release's (`2.36.0` →
 `2.36.0.0`), so each one is higher than the last, as the Store requires.
 
 `.github/workflows/ms-store.yml` can submit a tag through the Partner Center
-API instead (`scripts/ms-store-submit.js`), run by hand. It needs an
+API instead (`scripts/ms-store-submit.ts`), run by hand. It needs an
 Entra tenant and app with the Manager role in Partner Center, and three
 secrets: `STORE_TENANT_ID`, `STORE_CLIENT_ID`, `STORE_CLIENT_SECRET`.
 
@@ -121,8 +121,8 @@ F-Droid's `npm ci` of it — never downloads an Electron binary.
 
 | Where | What |
 |---|---|
-| `webpack.config.js` | Builds `../index.js` + `../src` for the browser. `react-native` → `web/shims/react-native.js` (react-native-web plus what it lacks). |
-| `web/shims/` | Stand-ins for native libraries with no web build: notifee, track-player, blob-util, encrypted-storage, share, view-shot, geolocation, keep-awake. |
+| `rspack.config.js` | Builds `../index.js` + `../src` for the browser. `react-native` → `web/shims/react-native.js` (react-native-web plus what it lacks). |
+| `web/shims/` | Stand-ins for native libraries with no web build: notifee, blob-util, encrypted-storage, share, view-shot, geolocation. |
 | `web/native/` | Desktop implementations of the app's own native modules, installed onto `NativeModules` before the app loads. Absent modules (widgets, Live Activities, compass, QR) stay absent — every wrapper already handles "this device cannot". |
 | `electron/main.js` | The window, the `mihrab://` scheme (the page and its files), CORS for the app's own requests, IPC. |
 | `electron/notifications.js` | notifee's trigger notifications, kept on disk and checked by a clock tick (timers stop while a laptop sleeps). |
@@ -146,11 +146,11 @@ Things worth knowing before changing anything:
 ## Check it without looking
 
 ```sh
-node scripts/drive.js scripts/steps-onboard.js --profile /tmp/p   # onboarding → Stockholm → Home
-node scripts/drive.js scripts/steps-mushaf.js  --profile /tmp/p   # download the mushaf, shoot a page
-node scripts/drive.js scripts/steps-keys.js    --profile /tmp/p   # page with ← A H / → D L
-node scripts/drive.js scripts/steps-back.js    --profile /tmp/p   # Esc / mouse back / reload
-node scripts/drive.js scripts/steps-adhan.js   --profile /tmp/p   # a trigger fires with its sound
+node scripts/drive.ts scripts/steps-onboard.ts --profile /tmp/p   # onboarding → Stockholm → Home
+node scripts/drive.ts scripts/steps-mushaf.ts  --profile /tmp/p   # download the mushaf, shoot a page
+node scripts/drive.ts scripts/steps-keys.ts    --profile /tmp/p   # page with ← A H / → D L
+node scripts/drive.ts scripts/steps-back.ts    --profile /tmp/p   # Esc / mouse back / reload
+node scripts/drive.ts scripts/steps-adhan.ts   --profile /tmp/p   # a trigger fires with its sound
 ```
 
 Screenshots land in `build/shots/`. `MIHRAB_USER_DATA` gives a run its own

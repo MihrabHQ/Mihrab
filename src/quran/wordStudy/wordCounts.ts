@@ -13,6 +13,7 @@
  */
 import { getPageLayoutIn, type MushafGlyphSet } from '../mushafLayout';
 import { MUSHAF_TOTAL_PAGES } from '../mushafImages';
+import { sure } from '../../utils/sure';
 
 /** `counts[surah - 1][ayah - 1]` — the āyah's words, its medallion not among them. */
 export type AyahWordCounts = number[][];
@@ -32,9 +33,9 @@ export function ayahWordCounts(set: MushafGlyphSet = 'v2'): AyahWordCounts {
       if (line.kind !== 'ayah') continue;
       for (const w of line.words) {
         if (w.isEnd) continue;
-        const ayahs = counts[w.surah - 1];
+        const ayahs = sure(counts[w.surah - 1], `surah ${w.surah}`);
         while (ayahs.length < w.ayah) ayahs.push(0);
-        if (w.position !== ayahs[w.ayah - 1] + 1) {
+        if (w.position !== (ayahs[w.ayah - 1] ?? 0) + 1) {
           throw new Error(
             `word counts: ${w.surah}:${w.ayah} word ${w.position} follows word ${ayahs[w.ayah - 1]}`,
           );
@@ -65,9 +66,9 @@ export function lineOfWord(
 ): number {
   const ayahs = counts[surah - 1];
   if (!ayahs || ayah < 1 || ayah > ayahs.length) return -1;
-  if (position < 1 || position > ayahs[ayah - 1]) return -1;
+  if (position < 1 || position > (ayahs[ayah - 1] ?? 0)) return -1;
   let line = 0;
-  for (let s = 0; s < surah - 1; s++) for (const c of counts[s]) line += c;
-  for (let a = 0; a < ayah - 1; a++) line += ayahs[a];
+  for (const before of counts.slice(0, surah - 1)) for (const c of before) line += c;
+  for (const c of ayahs.slice(0, ayah - 1)) line += c;
   return line + position - 1;
 }

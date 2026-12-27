@@ -17,17 +17,11 @@ let mockFast: Map<string, string>;
 function withMmkv(): void {
   mockFast = new Map();
   jest.doMock('react-native-mmkv', () => ({
-    MMKV: class {
-      getString(k: string) {
-        return mockFast.get(k);
-      }
-      set(k: string, v: string) {
-        mockFast.set(k, v);
-      }
-      delete(k: string) {
-        mockFast.delete(k);
-      }
-    },
+    createMMKV: () => ({
+      getString: (k: string) => mockFast.get(k),
+      set: (k: string, v: string) => mockFast.set(k, v),
+      remove: (k: string) => mockFast.delete(k),
+    }),
   }));
 }
 
@@ -49,10 +43,8 @@ beforeEach(() => {
   jest.resetModules();
   // As under Jest everywhere else: no MMKV, until a test brings one (`withMmkv`).
   jest.doMock('react-native-mmkv', () => ({
-    MMKV: class {
-      constructor() {
-        throw new Error('react-native-mmkv is not available under Jest');
-      }
+    createMMKV: () => {
+      throw new Error('react-native-mmkv is not available under Jest');
     },
   }));
   jest.spyOn(console, 'warn').mockImplementation(() => undefined);
@@ -138,15 +130,13 @@ describe('a fatal error is written down, and the crash goes on', () => {
 
   it('a store that throws does not stop the crash being passed on', () => {
     jest.doMock('react-native-mmkv', () => ({
-      MMKV: class {
+      createMMKV: () => ({
         set() {
           throw new Error('disk full');
-        }
-        getString() {
-          return undefined;
-        }
-        delete() {}
-      },
+        },
+        getString: () => undefined,
+        remove: () => false,
+      }),
     }));
     const { manager, passedOn } = fresh();
     expect(() => manager.handleException(new Error('boom'), true)).not.toThrow();

@@ -49,6 +49,7 @@
 import { bundledSurahArabic } from './quran';
 import { ayahCount } from './ayahIndex';
 import type { MushafPageRange } from './pages';
+import { sure } from '../utils/sure';
 
 export const JUZ_COUNT = 30;
 
@@ -90,7 +91,7 @@ export function juzAnchors(
     first,
     last:
       i + 1 < JUZ_COUNT
-        ? (previousAyah(starts[i + 1]) ?? first)
+        ? (previousAyah(sure(starts[i + 1], 'the next juz')) ?? first)
         : { surah: 114, ayah: ayahCount(114) },
   }));
 }
@@ -247,15 +248,15 @@ export function letterOverlap(reference: string, candidate: string): number {
     for (let j = 1; j <= b.length; j++) {
       cur[j] =
         a[i - 1] === b[j - 1]
-          ? prev[j - 1] + 1
-          : Math.max(prev[j], cur[j - 1]);
+          ? (prev[j - 1] ?? 0) + 1
+          : Math.max(prev[j] ?? 0, cur[j - 1] ?? 0);
     }
     const swap = prev;
     prev = cur;
     cur = swap;
     cur.fill(0);
   }
-  return prev[b.length] / a.length;
+  return (prev[b.length] ?? 0) / a.length;
 }
 
 /**

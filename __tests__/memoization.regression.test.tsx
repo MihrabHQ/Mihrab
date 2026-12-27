@@ -14,7 +14,7 @@
  *     render to a memo'd child.
  */
 
-import { create } from 'react-test-renderer';
+import { create } from '../jest/tree';
 import { act, useState } from 'react';
 import { Text, View } from 'react-native';
 import {

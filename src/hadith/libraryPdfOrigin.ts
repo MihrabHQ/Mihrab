@@ -6,7 +6,7 @@
  * for when it cannot be reached: the pack is the one written here, and
  * the file is fetched from the publisher and kept only when it is the
  * same file byte for byte — the SHA-256 in that pack, which is the one
- * our copy was published with. Written by `scripts/library/pdf-origins.js`.
+ * our copy was published with. Written by `scripts/library/pdf-origins.ts`.
  */
 import ORIGINS from './libraryPdfOrigins.json';
 import type { LibraryFile, ManifestEntry } from './packTypes';
@@ -15,7 +15,7 @@ type Origin = { url: string; pack: LibraryFile };
 const BY_ID = ORIGINS as unknown as Record<string, Origin>;
 
 export function libraryPdfOrigin(id: string): Origin | null {
-  return Object.prototype.hasOwnProperty.call(BY_ID, id) ? BY_ID[id] : null;
+  return Object.prototype.hasOwnProperty.call(BY_ID, id) ? BY_ID[id] ?? null : null;
 }
 
 /** What a manifest would say of the book, where no manifest could be had. */

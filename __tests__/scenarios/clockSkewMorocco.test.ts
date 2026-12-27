@@ -17,7 +17,6 @@
  * ministry's instant as the phone measures time — which is what an alert
  * scheduled on it does.
  */
-jest.unmock('adhan');
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as prayerStorage from '../../src/prayer/prayerStorage';
@@ -68,7 +67,6 @@ async function freshLaunch(at: Date) {
 }
 
 beforeEach(async () => {
-  emulateStaleMoroccoPhone();
   jest.useFakeTimers({
     now: PHONE_NOW,
     doNotFake: [
@@ -82,6 +80,8 @@ beforeEach(async () => {
       'queueMicrotask',
     ],
   });
+  // After the timers: they put an Intl of their own in place (Jest 30).
+  emulateStaleMoroccoPhone();
   await AsyncStorage.clear();
   await freshLaunch(PHONE_NOW);
   jest.spyOn(console, 'warn').mockImplementation(() => {});

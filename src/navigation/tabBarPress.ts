@@ -58,10 +58,6 @@ export function setHoverTint(color: string | null): void {
   hoverTint = color;
 }
 
-export function tabFrame(name: string): TabFrame | undefined {
-  return frames.get(name);
-}
-
 /** What pressing a tab does — the navigator's own `onPress` for it. */
 export function registerTabActivation(name: string, activate: (() => void) | null): void {
   if (activate) activations.set(name, activate);
@@ -172,7 +168,7 @@ export function useTabBarPress(): TabBarPress {
 export function useTabHoverTint(name: string, color: string, focused: boolean): string {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — hoverTint (reassigned, src/navigation/tabBarPress.ts)
-  // (tools/compiler-impure.js; babel.reactCompiler.js has why that matters).
+  // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
   'use no memo';
   const press = useTabBarPress();
   if (focused || !press.held || press.hovered !== name || hoverTint == null) return color;

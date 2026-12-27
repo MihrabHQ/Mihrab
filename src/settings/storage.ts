@@ -555,10 +555,8 @@ async function loadSettingsUncached(): Promise<PrayerAppSettings> {
   ) {
     merged.appAccentCustomHex = DEFAULT_SETTINGS.appAccentCustomHex;
   }
-  // Colour theme: new installs get DEFAULT_SETTINGS (true → green theme).
-  // A blob that never wrote the key must stay Classic — checking `parsed`,
-  // not `merged`, because the spread already filled DEFAULT's `true`.
-  // Non-boolean garbage also collapses to Classic.
+  // Colour theme: a blob that never wrote the key is Classic, whatever the
+  // default; non-boolean garbage also collapses to Classic.
   if (typeof parsed.tintedSurfaces !== 'boolean') {
     merged.tintedSurfaces = false;
   }

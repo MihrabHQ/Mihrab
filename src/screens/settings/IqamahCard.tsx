@@ -36,7 +36,7 @@ import { sharedSettingsStyles as s } from './sharedStyles';
  */
 function IqamahCardImpl() {
   const { t } = useTranslation();
-  const { settings, updateSettings } = usePrayerSettings();
+  const { settings, updateSettings } = usePrayerSettings('iqamahMinutes', 'iqamahEnabled', 'iqamahAlertsEnabled', 'iqamahAlertLeadMinutes');
   const { palette } = useAppPalette();
   const minutes = settings.iqamahMinutes;
 

@@ -226,9 +226,10 @@ export async function buildCatalyst(ctx: Ctx, args: string[]): Promise<number> {
   };
   const stopListening = ctx.io.onInterrupt(restoreLock);
   try {
+    await must('C3', 'the small speech engine', abs('tools/ort-reduced/build.sh'), ['--apple', '--if-older'], { stream: true });
     await must('C3', 'pod install', 'pod', ['install', '--silent'], {
       cwd: abs('ios'),
-      env: { MIHRAB_CATALYST: '1' },
+      env: { MIHRAB_CATALYST: '1', MIHRAB_SMALL_ENGINE: '1' },
       stream: true,
     });
     return await afterPods();
@@ -475,6 +476,7 @@ export async function buildCatalyst(ctx: Ctx, args: string[]): Promise<number> {
         try {
           await handBackTheMachine(false);
         } catch (e) {
+          // eslint-disable-next-line no-unsafe-finally -- anything but a stop is the news
           if (!(e instanceof ReleaseStop)) throw e;
         }
       }

@@ -35,6 +35,7 @@ import {
   transliterationForLocale,
 } from '../src/quran/transliteration';
 import { fetchWithRetry } from '../src/utils/fetchWithRetry';
+import { sourceOf } from '../jest/sourceOf';
 
 // A whole-edition download asks the mirror and then the host inside
 // `fetchMirrored`; here it is the host's answer that is under test.
@@ -194,7 +195,7 @@ describe('it is shown with the reading it spells', () => {
   });
 
   it('the verse-by-verse reader leaves it off a row in another riwayah, and hides it with the Arabic', () => {
-    const reader = src('screens/quran/TranslationSurahScreen.tsx');
+    const reader = sourceOf('src/screens/quran/TranslationSurahScreen.tsx');
     expect(reader).toMatch(/!maskArabic && !ownText && joinedInto == null \? \(\s*<TransliterationLine/);
     expect(reader).toMatch(/useSurahTransliteration\(\s*quran\.prefs\.transliteration === true/);
   });

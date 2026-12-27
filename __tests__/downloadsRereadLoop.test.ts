@@ -3,7 +3,7 @@
  * the page on every render, the page re-read the disk, which re-rendered
  * it — a loop, the storage bar flickering with "Loading…" for as long as
  * the page was open. Checked on the desktop build
- * (desktop/scripts/steps-downloads-watch.js with MIHRAB_RIWAYAH=1).
+ * (desktop/scripts/steps-downloads-watch.ts with MIHRAB_RIWAYAH=1).
  */
 import * as fs from 'fs';
 import * as path from 'path';

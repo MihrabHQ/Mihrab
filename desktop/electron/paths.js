@@ -11,7 +11,7 @@ const { app } = require('electron');
 /**
  * The read-only files shipped with the app — the Qur'an text and
  * translations and the adhan recordings. Packaged, they sit in
- * resources/bundle; from a checkout, in build/bundle (scripts/bundle-assets.js).
+ * resources/bundle; from a checkout, in build/bundle (scripts/bundle-assets.ts).
  */
 function bundleDir() {
   return app.isPackaged

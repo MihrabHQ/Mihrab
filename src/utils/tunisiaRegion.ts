@@ -14,8 +14,9 @@ export type TunisiaPlace = {
   lon: number;
   dip: number;
   dipSunset: number;
-  /** The allowance at Fajr and Isha the Institute used up to and including `dipEarlierUntil`, where it later changed. */
+  /** The allowance at Fajr and Isha the Institute used from `dipEarlierFrom` up to and including `dipEarlierUntil`, where it was another. */
   dipEarlier?: number;
+  dipEarlierFrom?: number;
   dipEarlierUntil?: number;
 };
 export const TUNISIA_PLACES: readonly TunisiaPlace[] = places as TunisiaPlace[];

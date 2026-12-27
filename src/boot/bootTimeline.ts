@@ -49,11 +49,6 @@ export function bootMark(label: string): void {
   marks.push({ label, ms });
 }
 
-/** Milliseconds since the bundle started running. */
-export function sinceBoot(): number {
-  return Math.round(now() - start);
-}
-
 /** Print the timeline once. Later calls do nothing. */
 export function reportBoot(): void {
   if (reported) return;
@@ -80,9 +75,4 @@ export function logHeap(label: string): void {
   console.log(
     `[heap] ${label} live=${mb(stats.js_allocatedBytes)}MB heap=${mb(stats.js_heapSize)}MB external=${mb(stats.js_externalBytes)}MB malloc=${mb(stats.js_mallocSizeEstimate)}MB va=${mb(stats.js_vaSize)}MB gcs=${stats.js_numGCs ?? '?'}`,
   );
-}
-
-/** Test seam. */
-export function _bootMarksForTests(): readonly Mark[] {
-  return marks;
 }

@@ -2,7 +2,7 @@
  * The tour: every screen the app has, rendered once.
  *
  * It asserts little — that a screen renders, and that the list of screens
- * that do does not shrink. What it is FOR is `tools/compiler-differential.js`:
+ * that do does not shrink. What it is FOR is `tools/compiler-differential.ts`:
  * under its recorder each of these trees is drawn compiled and as written,
  * then shaken (the clock a day on, the language, the text size, a render
  * from the top) and drawn again, and the two must agree
@@ -15,7 +15,7 @@
  */
 import * as React from 'react';
 import { act } from 'react';
-import { create, type ReactTestRenderer } from 'react-test-renderer';
+import { create, type ReactTestRenderer } from '../jest/tree';
 import { readFileSync } from 'fs';
 import path from 'path';
 
@@ -88,7 +88,7 @@ jest.mock('../src/context/PrayerSettingsContext', () => {
   };
   return {
     ...actual,
-    usePrayerSettings: () => ({ settings, hydrated: true, updateSettings: jest.fn() }),
+    ...require('../jest/settingsStandIn').settingsHooks(() => ({ settings, hydrated: true, updateSettings: jest.fn() })),
     usePrayerSettingsOrDefaults: () => ({ settings, hydrated: true, updateSettings: jest.fn() }),
   };
 });
@@ -155,14 +155,14 @@ const NOT_TOURED: Record<string, string> = {
 };
 
 class Catch extends React.Component<{ children: React.ReactNode; onError: (e: unknown) => void }, { failed: boolean }> {
-  state = { failed: false };
+  override state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
   }
-  componentDidCatch(error: unknown) {
+  override componentDidCatch(error: unknown) {
     this.props.onError(error);
   }
-  render() {
+  override render() {
     return this.state.failed ? null : this.props.children;
   }
 }

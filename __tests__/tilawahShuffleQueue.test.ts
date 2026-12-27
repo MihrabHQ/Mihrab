@@ -8,17 +8,20 @@
  * arrow walked to N+1 regardless. Both are exercised here against the
  * TrackPlayer mock.
  */
-import TrackPlayer from 'react-native-track-player';
+import TrackPlayer from '../src/quran/audio/engine';
 import {
   _resetShuffleForTests,
   isShuffling,
   listenFrom,
   listenNextSurah,
+  listenShuffled,
   parseTrackId,
   setShuffleSurahs,
+  upcomingSurahs,
   stopPlayback,
 } from '../src/quran/audio/playback';
 import { setQuranPrefs } from '../src/quran/quranState';
+import { recordListened } from '../src/quran/audio/listenProgress';
 
 jest.mock('../src/quran/audio/audioStore', () => ({
   localAudioPathIfAny: jest.fn(async () => null),
@@ -113,12 +116,10 @@ describe('the next-surah arrow', () => {
     setShuffleSurahs(true);
     await listenFrom(1, 1);
     await listenNextSurah();
-    // Not N+1. (Not 114 either: the first window already drew it and its
-    // neighbours into the bag — a surah queued counts as heard.)
+    // Not N+1: the surah the queue said was next.
     const first = ids(lastAdded())[0];
     expect(first.ayah).toBe(1);
-    expect(first.surah).not.toBe(2);
-    expect(first.surah).not.toBe(1);
+    expect(first.surah).toBe(114);
   });
 
   it('still walks to N+1 when not', async () => {
@@ -134,5 +135,50 @@ describe('a listen started without the screen', () => {
     await listenFrom(1, 1);
     expect(isShuffling()).toBe(true);
     expect(ids(lastAdded())[7]).toEqual({ surah: 114, ayah: 1 });
+  });
+});
+
+describe('the queue that is shown', () => {
+  it('is the rest of the book, in order, when not shuffling', () => {
+    expect(upcomingSurahs(112)).toEqual([113, 114]);
+    expect(upcomingSurahs(114)).toEqual([]);
+  });
+
+  it('is what will be played when shuffling, every other surah once', async () => {
+    setQuranPrefs({ shuffleSurahs: true });
+    setShuffleSurahs(true);
+    const shown = upcomingSurahs(1);
+    expect(shown).toHaveLength(113);
+    expect(new Set([1, ...shown]).size).toBe(114);
+    await listenFrom(1, 1);
+    // Queueing a window of it changes nothing that is shown.
+    expect(upcomingSurahs(1)).toEqual(shown);
+    expect(ids(lastAdded())[7].surah).toBe(shown[0]);
+  });
+
+  it('keeps the rest when a surah is picked from the middle of it', async () => {
+    setQuranPrefs({ shuffleSurahs: true });
+    setShuffleSurahs(true);
+    const shown = upcomingSurahs(1);
+    await listenFrom(1, 1);
+    await listenFrom(shown[5], 1);
+    expect(upcomingSurahs(shown[5])).toEqual(shown.filter((_, i) => i !== 5));
+  });
+
+  it('goes on from the place kept when nothing is playing', async () => {
+    recordListened({ surah: 3, ayah: 5 }, 'x');
+    await listenNextSurah();
+    expect(ids(lastAdded())[0].surah).toBe(4);
+  });
+
+  it('a new shuffle begins at its own first surah, over the place kept', async () => {
+    recordListened({ surah: 3, ayah: 5 }, 'x');
+    await listenShuffled();
+    // The draw is the last candidate (above): surah 114.
+    expect(ids(lastAdded())[0]).toEqual({ surah: 114, ayah: 1 });
+    expect(isShuffling()).toBe(true);
+    const next = upcomingSurahs(114);
+    expect(next).toHaveLength(113);
+    expect(ids(lastAdded())[6].surah).toBe(next[0]);
   });
 });

@@ -27,7 +27,7 @@ describe('the list as written', () => {
   it('is what the script writes from the picks', () => {
     // The generator's own --check, run here so a hand edit fails the suite.
     const { execFileSync } = require('child_process') as typeof import('child_process');
-    expect(() => execFileSync('node', [path.join(__dirname, '..', 'scripts', 'quran', 'daily-list.js'), '--check'], { stdio: 'pipe' })).not.toThrow();
+    expect(() => execFileSync('node', [path.join(__dirname, '..', 'scripts', 'quran', 'daily-list.ts'), '--check'], { stdio: 'pipe' })).not.toThrow();
   });
 
   it('names real ayat, each once, each with a known area', () => {

@@ -19,7 +19,7 @@
  */
 import { readFileSync } from 'fs';
 import path from 'path';
-import { act, create } from 'react-test-renderer';
+import { act, create } from '../jest/tree';
 
 // The picker is rendered for real here — the point of the test is whether
 // it puts a <Modal> in the tree — so its two context reads are stubbed
@@ -41,12 +41,13 @@ jest.mock('../src/hooks/useAppPalette', () => ({
 }));
 
 import { RiwayahPicker } from '../src/quran/RiwayahPicker';
+import { sourceOf } from '../jest/sourceOf';
 
 const ROOT = path.join(__dirname, '..');
 const read = (...p: string[]) => readFileSync(path.join(ROOT, ...p), 'utf8');
 
 const mushaf = read('src', 'screens', 'quran', 'MushafSurahScreen.tsx');
-const translation = read('src', 'screens', 'quran', 'TranslationSurahScreen.tsx');
+const translation = sourceOf('src/screens/quran/TranslationSurahScreen.tsx');
 const core = read('src', 'quran', 'mushafReaderCore.tsx');
 
 describe('the header row is rebuilt when the window changes size', () => {

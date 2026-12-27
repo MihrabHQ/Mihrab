@@ -28,7 +28,7 @@ describe('the rule, as the page states it', () => {
   });
 
   it('names the code that enforces each part', () => {
-    for (const file of ['src/hadith/grade.ts', 'src/hadith/bookGrades.ts', 'scripts/hadith/book-grades.js', 'src/hadith/withheld.json']) {
+    for (const file of ['src/hadith/grade.ts', 'src/hadith/bookGrades.ts', 'scripts/hadith/book-grades.ts', 'src/hadith/withheld.json']) {
       expect(POLICY).toContain(file);
       expect(fs.existsSync(path.join(REPO, file))).toBe(true);
     }

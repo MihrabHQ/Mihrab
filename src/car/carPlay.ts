@@ -84,10 +84,3 @@ export function startCarPlay(): void {
   subscribeQuranState(tellShuffle);
   tellShuffle();
 }
-
-/** For tests. */
-export function _resetCarPlayForTests(): void {
-  started = false;
-  shuffleTold = null;
-  line = Promise.resolve();
-}

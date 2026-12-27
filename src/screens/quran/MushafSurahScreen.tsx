@@ -13,6 +13,7 @@
  * share; `QuranSurahScreen` is the route now, and this is the muṣḥaf.
  */
 // tokens-ok: mushaf page tones for the reader chrome; not app palette
+import { findPageForAyah } from '../../quran/pages';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -114,7 +115,7 @@ export function MushafSurahScreen({
 }: Props) {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — resolveRiwayah() (pageCache); surahName() (i18n.language  [src/i18n/index.ts)
-  // (tools/compiler-impure.js; babel.reactCompiler.js has why that matters).
+  // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
   'use no memo';
   const { t, i18n } = useTranslation();
   const isArabic = i18n.language === 'ar';
@@ -216,7 +217,9 @@ export function MushafSurahScreen({
    * header draws the khatmah's done-mark beside the surah name and has
    * no other way to know which page that name belongs to.
    */
-  const [markPage, setMarkPage] = useState(initialPage ?? 1);
+  // The surah's first page until a page is drawn: with the muṣḥaf not yet
+  // downloaded none is, and the way to the verses led to al-Fātiḥah.
+  const [markPage, setMarkPage] = useState(() => initialPage ?? findPageForAyah(surahNumber, 1, riwayah));
   /** Listening on the page (recite/ayahsRecite.tsx): Ḥafṣ only. */
   const recite = useMushafRecite();
   const resumePage = mushafResumePage(recite.resumable);
@@ -268,10 +271,14 @@ export function MushafSurahScreen({
     isFullscreen,
     setIsFullscreen,
   );
-  // A different surah means the reader's page title no longer applies.
-  useEffect(() => {
+  // A different surah means the reader's page title no longer applies. Taken back while
+  // rendering, not in an effect: the reader's own effects run first, and one that opened
+  // where the reciter is had said its title by then and never said it again.
+  const [titledSurah, setTitledSurah] = useState(surahNumber);
+  if (titledSurah !== surahNumber) {
+    setTitledSurah(surahNumber);
     setReaderTitle(null);
-  }, [surahNumber]);
+  }
 
   useEffect(() => {
     if (!surah) return;
@@ -560,6 +567,7 @@ export function MushafSurahScreen({
     // that is not there would be a button that does nothing.
     const viewChip = onToggleMode ? (
       <Pressable
+        testID="reader-to-verses"
         accessibilityRole="button"
         accessibilityLabel={t('quran.switchToTranslation', 'Switch to translation view')}
         onPress={onToggleMode}
@@ -913,6 +921,7 @@ export function MushafSurahScreen({
               </Pressable>
               {onToggleMode ? (
                 <Pressable
+                  testID="reader-to-verses"
                   accessibilityRole="button"
                   accessibilityLabel={t(
                     'quran.switchToTranslation',

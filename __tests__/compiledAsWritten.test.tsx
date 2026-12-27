@@ -1,5 +1,5 @@
 /**
- * The canary of `tools/compiler-differential.js`.
+ * The canary of `tools/compiler-differential.ts`.
  *
  * That tool holds every render test to the same output compiled and as
  * written, and what gives it its reach is THE SHAKE its recorder gives each
@@ -13,7 +13,7 @@
  * changed what it draws. Here, in an ordinary run, it only renders.
  */
 import React, { act } from 'react';
-import { create, type ReactTestRenderer } from 'react-test-renderer';
+import { create, type ReactTestRenderer } from '../jest/tree';
 import { PixelRatio, Text } from 'react-native';
 
 function Canary() {

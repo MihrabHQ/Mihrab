@@ -122,8 +122,3 @@ export function tajweedRuns(
   if (at < word.text.length) runs.push({ text: word.text.slice(at), rule: null });
   return runs;
 }
-
-export function _resetTajweedDataForTests(): void {
-  cache.clear();
-  inFlight.clear();
-}

@@ -12,7 +12,7 @@ import java.util.TimeZone
  * the contract tests.
  *
  * Contract times are wall clock: minutes after the local midnight that
- * starts a day's `dateKey` (see scripts/contract/widget-contract.js for why
+ * starts a day's `dateKey` (see scripts/contract/widget-contract.ts for why
  * not instants). Before this there were six hand-written "HH:mm" parsers in
  * Kotlin, two of them copies of each other, each with its own idea of what a
  * malformed time meant.

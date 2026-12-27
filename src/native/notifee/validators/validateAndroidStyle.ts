@@ -274,9 +274,9 @@ export function validateAndroidMessagingStyle(style: AndroidMessagingStyle): And
     );
   }
 
-  for (let i = 0; i < style.messages.length; i++) {
+  for (const [i, message] of style.messages.entries()) {
     try {
-      messages.push(validateAndroidMessagingStyleMessage(style.messages[i]));
+      messages.push(validateAndroidMessagingStyleMessage(message));
     } catch (e: any) {
       throw new Error(
         `'notification.android.style' MessagingStyle: invalid message at index ${i}. ${e.message}`,

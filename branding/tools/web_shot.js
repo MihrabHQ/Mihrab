@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * The website's pictures of Mihrab Web (docs/assets/img/web-app*.jpg, in the
- * section scripts/build-site.js writes with webSection()): one in a
+ * section scripts/build-site.ts writes with webSection()): one in a
  * computer's browser, and one in a phone's for a visitor on a phone.
  *
  *   NODE_PATH=desktop/node_modules node branding/tools/web_shot.js out.png [phone] [City] [Zone]
@@ -12,7 +12,7 @@
  * Maghrib is about 11:15 UTC in November, Delhi's about 12:00.
  * Then resize: the computer's to 1600 and 800 wide as web-app.jpg and
  * web-app-800.jpg, the phone's to 780 wide as web-app-phone.jpg, and bump
- * SHOT_V in scripts/build-site.js.
+ * SHOT_V in scripts/build-site.ts.
  */
 const { chromium } = require('playwright-core');
 

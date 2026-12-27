@@ -6,7 +6,7 @@ export function methodCurrencyNote(t: TFunction, c: MethodCurrency, language: st
   const suffix = short ? 'Short' : '';
   switch (c.state) {
     case 'beyond': {
-      const [y, m, d] = c.to.split('-').map(Number);
+      const [y = NaN, m = NaN, d] = c.to.split('-').map(Number);
       const date = new Date(y, m - 1, d).toLocaleDateString(language, { day: 'numeric', month: 'long', year: 'numeric' });
       return t(`methodCurrency.beyond${suffix}`, { date });
     }

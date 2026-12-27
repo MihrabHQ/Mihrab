@@ -32,6 +32,7 @@ import {
 import { ayahEndInk, ayahTint } from '../src/quran/ayahMarks';
 import { lineMarks } from '../src/quran/MushafTextPage';
 import type { MushafLine, MushafWord } from '../src/quran/mushafLayout';
+import { sourceOf } from '../jest/sourceOf';
 
 const src = (p: string) => readFileSync(path.join(__dirname, '..', p), 'utf8');
 const marker = () => getQuranState().lastRead;
@@ -210,7 +211,7 @@ describe('the readers', () => {
   });
 
   it('land on the ayah asked for, and record only what the reader scrolls to — translation', () => {
-    const t = src('src/screens/quran/TranslationSurahScreen.tsx');
+    const t = sourceOf('src/screens/quran/TranslationSurahScreen.tsx');
     // The landing is not a scroll. The list is handed a WINDOW of the
     // surah that begins at the ayah, so it opens there with nothing
     // measured, scrolled or retried (#41, and the walk that fix left).
@@ -225,11 +226,11 @@ describe('the readers', () => {
     // and have no height, so the reader lands on the ayah and then cannot
     // scroll back to the one before it. Measured, not guessed.
     expect(t).not.toContain('initialScrollIndex=');
-    // And no retry loop: a failed scroll goes as far as the list measured
-    // and stops. The loop that used to live here is what made opening a
-    // surah deep in cost three seconds of walking.
+    // And no retry loop: a scroll past the rows measured opens the list
+    // there, as a landing. The loop that used to live here is what made
+    // opening a surah deep in cost three seconds of walking.
     expect(t).not.toContain('setTimeout(tryLand');
-    expect(t).toMatch(/onScrollToIndexFailed=\{info => \{[\s\S]*?highestMeasuredFrameIndex[\s\S]*?\n\s*\}\}/);
+    expect(t).toContain('onScrollToIndexFailed={info => setJump(windowStart + info.index + 1)}');
 
     // What a window costs is that everything above it has to be reachable
     // and has to arrive without shoving the page down.
@@ -248,7 +249,8 @@ describe('the readers', () => {
     expect(t).toContain('ListHeaderComponent={windowStart === 0 ? header : undefined}');
     // Recitation scrolls by the list's index, which is not the ayah's when
     // the list holds a window — off by `windowStart` is off by 249.
-    expect(t).toMatch(/const row = idx - windowStart;[\s\S]*?scrollToIndex\(\{\s*index: row,/);
+    const follow = src('src/screens/quran/useFollowPlayback.ts');
+    expect(follow).toMatch(/const row = idx - windowStart;[\s\S]*?scrollToIndex\(\{\s*index: row,/);
 
     // Nothing is written until the READER scrolls: the mount, the landing
     // and the settling all move rows into view, and none of them is reading.
@@ -261,7 +263,7 @@ describe('the readers', () => {
   });
 
   it('do not mount the list until it knows where it opens — translation', () => {
-    const t = src('src/screens/quran/TranslationSurahScreen.tsx');
+    const t = sourceOf('src/screens/quran/TranslationSurahScreen.tsx');
     // A list mounted against an empty array has already decided it opens
     // at the top. The rows arrive asynchronously, so the list waits for
     // them and the loading card stands in — which is what the empty state

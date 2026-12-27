@@ -13,6 +13,8 @@
  * run that never ends is not one stuck download: it is every download
  * button in the app, disabled until the app is killed.
  */
+jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
+
 type Outcome = { complete: boolean; interrupted: boolean };
 type Progress = { done: number; total: number; failed: number };
 

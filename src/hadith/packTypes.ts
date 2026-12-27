@@ -1,5 +1,5 @@
 /**
- * The files the Hadith tab reads, as `scripts/hadith/build-packs.js`
+ * The files the Hadith tab reads, as `scripts/hadith/build-packs.ts`
  * writes them and as `origin.ts` rebuilds them when our copy cannot be
  * reached. One shape, whichever of the two a file came from.
  */
@@ -64,7 +64,7 @@ export type BookFile = {
 };
 
 /**
- * A book of the Library (`scripts/library/build-library.js`): its author's
+ * A book of the Library (`scripts/library/build-library.ts`): its author's
  * text, whole and in his order. A block is a paragraph (a string), a
  * heading inside a chapter (`h`) or lines of verse (`v`). It is not hadith
  * served by the app's rule, and nothing of it is read outside the book

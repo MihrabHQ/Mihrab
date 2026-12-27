@@ -1,0 +1,1536 @@
+[
+ {
+  "notification": {
+   "id": "0-pt-1791177000000-Fajr",
+   "data": {
+    "kind": "prayer_time",
+    "usesAdhan": "0",
+    "targetDate": "2026-10-05",
+    "prayer": "Fajr",
+    "deadline": "1791183000000",
+    "adhanSound": "default",
+    "coveredUntil": "1791228600000"
+   },
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "default",
+    "categoryId": "adhan_controls"
+   },
+   "title": "Fajr",
+   "body": "It is time for Fajr",
+   "subtitle": "05:10"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791177000000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "0-pt-1791183000000-Sunrise",
+   "data": {
+    "kind": "prayer_time",
+    "usesAdhan": "0",
+    "targetDate": "2026-10-05",
+    "prayer": "Sunrise",
+    "adhanSound": "default",
+    "coveredUntil": "1791228600000"
+   },
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "default"
+   },
+   "title": "Sunrise",
+   "body": "Next: Dhuhr at 12:10",
+   "subtitle": "06:50"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791183000000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "0-pt-1791202200000-Dhuhr",
+   "data": {
+    "kind": "prayer_time",
+    "usesAdhan": "0",
+    "targetDate": "2026-10-05",
+    "prayer": "Dhuhr",
+    "deadline": "1791212400000",
+    "adhanSound": "default",
+    "coveredUntil": "1791228600000"
+   },
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "default",
+    "categoryId": "adhan_controls"
+   },
+   "title": "Dhuhr",
+   "body": "It is time for Dhuhr",
+   "subtitle": "12:10"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791202200000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "0-pt-1791212400000-Asr",
+   "data": {
+    "kind": "prayer_time",
+    "usesAdhan": "0",
+    "targetDate": "2026-10-05",
+    "prayer": "Asr",
+    "deadline": "1791223200000",
+    "adhanSound": "default",
+    "coveredUntil": "1791228600000"
+   },
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "default",
+    "categoryId": "adhan_controls"
+   },
+   "title": "Asr",
+   "body": "It is time for Asr",
+   "subtitle": "15:00"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791212400000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "0-pt-1791223200000-Maghrib",
+   "data": {
+    "kind": "prayer_time",
+    "usesAdhan": "0",
+    "targetDate": "2026-10-05",
+    "prayer": "Maghrib",
+    "deadline": "1791228600000",
+    "adhanSound": "default",
+    "coveredUntil": "1791228600000"
+   },
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "default",
+    "categoryId": "adhan_controls"
+   },
+   "title": "Maghrib",
+   "body": "It is time for Maghrib",
+   "subtitle": "18:00"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791223200000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "0-pt-1791228600000-Isha",
+   "data": {
+    "kind": "prayer_time",
+    "usesAdhan": "0",
+    "targetDate": "2026-10-05",
+    "prayer": "Isha",
+    "adhanSound": "default",
+    "coveredUntil": "1791228600000"
+   },
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "default",
+    "categoryId": "adhan_controls"
+   },
+   "title": "Isha",
+   "body": "It is time for Isha",
+   "subtitle": "19:30"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791228600000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "0-pt-pre-1791176400000-Fajr",
+   "data": {},
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "default"
+   },
+   "title": "Fajr",
+   "body": "Starts in 10 min",
+   "subtitle": "05:10"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791176400000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "0-pt-pre-1791182400000-Sunrise",
+   "data": {},
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "default"
+   },
+   "title": "Sunrise",
+   "body": "06:50 · Starts in 10 min",
+   "subtitle": "06:50"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791182400000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "0-pt-pre-1791201600000-Dhuhr",
+   "data": {},
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "default"
+   },
+   "title": "Dhuhr",
+   "body": "Starts in 10 min",
+   "subtitle": "12:10"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791201600000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "0-pt-pre-1791211800000-Asr",
+   "data": {},
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "default"
+   },
+   "title": "Asr",
+   "body": "Starts in 10 min",
+   "subtitle": "15:00"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791211800000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "0-pt-pre-1791222600000-Maghrib",
+   "data": {},
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "default"
+   },
+   "title": "Maghrib",
+   "body": "Starts in 10 min",
+   "subtitle": "18:00"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791222600000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "0-pt-pre-1791228000000-Isha",
+   "data": {},
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "default"
+   },
+   "title": "Isha",
+   "body": "Starts in 10 min",
+   "subtitle": "19:30"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791228000000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "0-pt-iqamah-1791178200000-Fajr",
+   "data": {},
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "default"
+   },
+   "title": "Fajr iqamah",
+   "body": "Iqamah now",
+   "subtitle": "05:30"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791178200000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "0-pt-iqamah-1791202800000-Dhuhr",
+   "data": {},
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "default"
+   },
+   "title": "Dhuhr iqamah",
+   "body": "Iqamah now",
+   "subtitle": "12:20"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791202800000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "0-pt-iqamah-1791213000000-Asr",
+   "data": {},
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "default"
+   },
+   "title": "Asr iqamah",
+   "body": "Iqamah now",
+   "subtitle": "15:10"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791213000000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "0-pt-iqamah-1791223500000-Maghrib",
+   "data": {},
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "default"
+   },
+   "title": "Maghrib iqamah",
+   "body": "Iqamah now",
+   "subtitle": "18:05"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791223500000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "0-pt-iqamah-1791229200000-Isha",
+   "data": {},
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "default"
+   },
+   "title": "Isha iqamah",
+   "body": "Iqamah now",
+   "subtitle": "19:40"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791229200000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "1-pt-1791177000000-Fajr",
+   "data": {
+    "kind": "prayer_time",
+    "usesAdhan": "1",
+    "targetDate": "2026-10-05",
+    "prayer": "Fajr",
+    "deadline": "1791183000000",
+    "adhanSound": "adhan_makkah",
+    "coveredUntil": "1791228600000",
+    "fullScreen": "1",
+    "fsStop": "Stop",
+    "fsSnooze": "Snooze 10 min",
+    "fsSnoozeMinutes": "10",
+    "fsSnoozeAlt": "[{\"m\":5,\"l\":\"5 min\"},{\"m\":15,\"l\":\"15 min\"},{\"m\":30,\"l\":\"30 min\"},{\"m\":60,\"l\":\"1 hour\"}]",
+    "fsDeadline": "1791183000000",
+    "fsMainOpts": "[{\"m\":10,\"l\":\"Snooze 10 min\"},{\"m\":5,\"l\":\"Snooze 5 min\"}]",
+    "fsChipOpts": "[{\"m\":5,\"l\":\"5 min\"},{\"m\":15,\"l\":\"15 min\"},{\"m\":30,\"l\":\"30 min\"},{\"m\":60,\"l\":\"1 hour\"}]",
+    "fsLastChance": "Snooze {minutes} min",
+    "fsRtl": "0",
+    "fsSkyTop": "#204b8d",
+    "fsSkyMid": "#df6864",
+    "fsSkyBottom": "#09182f",
+    "fsInk": "light",
+    "fsText": "#e6ecf3",
+    "fsAccent": "#e28b62",
+    "fsOnAccent": "#21120a",
+    "fsNext": "Next: Sunrise at 06:50",
+    "fsLog": "Log prayer"
+   },
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "adhan_makkah.caf",
+    "categoryId": "adhan_controls"
+   },
+   "title": "Fajr",
+   "body": "It is time for Fajr",
+   "subtitle": "05:10"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791177000000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "1-pt-1791183000000-Sunrise",
+   "data": {
+    "kind": "prayer_time",
+    "usesAdhan": "0",
+    "targetDate": "2026-10-05",
+    "prayer": "Sunrise",
+    "adhanSound": "default",
+    "coveredUntil": "1791228600000"
+   },
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "default"
+   },
+   "title": "Sunrise",
+   "body": "Next: Dhuhr at 12:10",
+   "subtitle": "06:50"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791183000000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "1-pt-1791202200000-Dhuhr",
+   "data": {
+    "kind": "prayer_time",
+    "usesAdhan": "1",
+    "targetDate": "2026-10-05",
+    "prayer": "Dhuhr",
+    "deadline": "1791212400000",
+    "adhanSound": "adhan_makkah",
+    "coveredUntil": "1791228600000",
+    "fullScreen": "1",
+    "fsStop": "Stop",
+    "fsSnooze": "Snooze 10 min",
+    "fsSnoozeMinutes": "10",
+    "fsSnoozeAlt": "[{\"m\":5,\"l\":\"5 min\"},{\"m\":15,\"l\":\"15 min\"},{\"m\":30,\"l\":\"30 min\"},{\"m\":60,\"l\":\"1 hour\"}]",
+    "fsDeadline": "1791212400000",
+    "fsMainOpts": "[{\"m\":10,\"l\":\"Snooze 10 min\"},{\"m\":5,\"l\":\"Snooze 5 min\"}]",
+    "fsChipOpts": "[{\"m\":5,\"l\":\"5 min\"},{\"m\":15,\"l\":\"15 min\"},{\"m\":30,\"l\":\"30 min\"},{\"m\":60,\"l\":\"1 hour\"}]",
+    "fsLastChance": "Snooze {minutes} min",
+    "fsRtl": "0",
+    "fsSkyTop": "#277ae0",
+    "fsSkyMid": "#aad3ff",
+    "fsSkyBottom": "#eef6ff",
+    "fsInk": "dark",
+    "fsText": "#1b222b",
+    "fsAccent": "#2e66ae",
+    "fsOnAccent": "#ffffff",
+    "fsNext": "Next: Asr at 15:00",
+    "fsLog": "Log prayer"
+   },
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "adhan_makkah.caf",
+    "categoryId": "adhan_controls"
+   },
+   "title": "Dhuhr",
+   "body": "It is time for Dhuhr",
+   "subtitle": "12:10"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791202200000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "1-pt-1791212400000-Asr",
+   "data": {
+    "kind": "prayer_time",
+    "usesAdhan": "1",
+    "targetDate": "2026-10-05",
+    "prayer": "Asr",
+    "deadline": "1791223200000",
+    "adhanSound": "adhan_makkah",
+    "coveredUntil": "1791228600000",
+    "fullScreen": "1",
+    "fsStop": "Stop",
+    "fsSnooze": "Snooze 10 min",
+    "fsSnoozeMinutes": "10",
+    "fsSnoozeAlt": "[{\"m\":5,\"l\":\"5 min\"},{\"m\":15,\"l\":\"15 min\"},{\"m\":30,\"l\":\"30 min\"},{\"m\":60,\"l\":\"1 hour\"}]",
+    "fsDeadline": "1791223200000",
+    "fsMainOpts": "[{\"m\":10,\"l\":\"Snooze 10 min\"},{\"m\":5,\"l\":\"Snooze 5 min\"}]",
+    "fsChipOpts": "[{\"m\":5,\"l\":\"5 min\"},{\"m\":15,\"l\":\"15 min\"},{\"m\":30,\"l\":\"30 min\"},{\"m\":60,\"l\":\"1 hour\"}]",
+    "fsLastChance": "Snooze {minutes} min",
+    "fsRtl": "0",
+    "fsSkyTop": "#519de0",
+    "fsSkyMid": "#e1ddcd",
+    "fsSkyBottom": "#f5f6f2",
+    "fsInk": "dark",
+    "fsText": "#1a232b",
+    "fsAccent": "#8d4b8a",
+    "fsOnAccent": "#ffffff",
+    "fsNext": "Next: Maghrib at 18:00",
+    "fsLog": "Log prayer"
+   },
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "adhan_makkah.caf",
+    "categoryId": "adhan_controls"
+   },
+   "title": "Asr",
+   "body": "It is time for Asr",
+   "subtitle": "15:00"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791212400000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "1-pt-1791223200000-Maghrib",
+   "data": {
+    "kind": "prayer_time",
+    "usesAdhan": "1",
+    "targetDate": "2026-10-05",
+    "prayer": "Maghrib",
+    "deadline": "1791228600000",
+    "adhanSound": "adhan_makkah",
+    "coveredUntil": "1791228600000",
+    "fullScreen": "1",
+    "fsStop": "Stop",
+    "fsSnooze": "Snooze 10 min",
+    "fsSnoozeMinutes": "10",
+    "fsSnoozeAlt": "[{\"m\":5,\"l\":\"5 min\"},{\"m\":15,\"l\":\"15 min\"},{\"m\":30,\"l\":\"30 min\"},{\"m\":60,\"l\":\"1 hour\"}]",
+    "fsDeadline": "1791228600000",
+    "fsMainOpts": "[{\"m\":10,\"l\":\"Snooze 10 min\"},{\"m\":5,\"l\":\"Snooze 5 min\"}]",
+    "fsChipOpts": "[{\"m\":5,\"l\":\"5 min\"},{\"m\":15,\"l\":\"15 min\"},{\"m\":30,\"l\":\"30 min\"},{\"m\":60,\"l\":\"1 hour\"}]",
+    "fsLastChance": "Snooze {minutes} min",
+    "fsRtl": "0",
+    "fsSkyTop": "#264a8e",
+    "fsSkyMid": "#e26847",
+    "fsSkyBottom": "#0b172f",
+    "fsInk": "light",
+    "fsText": "#e7ebf3",
+    "fsAccent": "#e38b64",
+    "fsOnAccent": "#21110b",
+    "fsNext": "Next: Isha at 19:30",
+    "fsLog": "Log prayer"
+   },
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "adhan_makkah.caf",
+    "categoryId": "adhan_controls"
+   },
+   "title": "Maghrib",
+   "body": "It is time for Maghrib",
+   "subtitle": "18:00"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791223200000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "1-pt-1791228600000-Isha",
+   "data": {
+    "kind": "prayer_time",
+    "usesAdhan": "1",
+    "targetDate": "2026-10-05",
+    "prayer": "Isha",
+    "adhanSound": "adhan_makkah",
+    "coveredUntil": "1791228600000",
+    "fullScreen": "1",
+    "fsStop": "Stop",
+    "fsSnooze": "Snooze 10 min",
+    "fsSnoozeMinutes": "10",
+    "fsSnoozeAlt": "[{\"m\":5,\"l\":\"5 min\"},{\"m\":15,\"l\":\"15 min\"},{\"m\":30,\"l\":\"30 min\"},{\"m\":60,\"l\":\"1 hour\"}]",
+    "fsRtl": "0",
+    "fsSkyTop": "#0a1235",
+    "fsSkyMid": "#283380",
+    "fsSkyBottom": "#0f162f",
+    "fsInk": "light",
+    "fsText": "#e8ebf4",
+    "fsAccent": "#88a5da",
+    "fsOnAccent": "#0e1624",
+    "fsLog": "Log prayer"
+   },
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "adhan_makkah.caf",
+    "categoryId": "adhan_controls"
+   },
+   "title": "Isha",
+   "body": "It is time for Isha",
+   "subtitle": "19:30"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791228600000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "1-pt-pre-1791176400000-Fajr",
+   "data": {
+    "kind": "pre_reminder",
+    "prayer": "Fajr",
+    "prayerAt": "1791177000000"
+   },
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "default",
+    "categoryId": "pre_reminder_skip"
+   },
+   "title": "Fajr",
+   "body": "Starts in 10 min",
+   "subtitle": "05:10"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791176400000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "1-pt-pre-1791182400000-Sunrise",
+   "data": {},
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "default"
+   },
+   "title": "Sunrise",
+   "body": "06:50 · Starts in 10 min",
+   "subtitle": "06:50"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791182400000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "1-pt-pre-1791201600000-Dhuhr",
+   "data": {
+    "kind": "pre_reminder",
+    "prayer": "Dhuhr",
+    "prayerAt": "1791202200000"
+   },
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "default",
+    "categoryId": "pre_reminder_skip"
+   },
+   "title": "Dhuhr",
+   "body": "Starts in 10 min",
+   "subtitle": "12:10"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791201600000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "1-pt-pre-1791211800000-Asr",
+   "data": {
+    "kind": "pre_reminder",
+    "prayer": "Asr",
+    "prayerAt": "1791212400000"
+   },
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "default",
+    "categoryId": "pre_reminder_skip"
+   },
+   "title": "Asr",
+   "body": "Starts in 10 min",
+   "subtitle": "15:00"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791211800000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "1-pt-pre-1791222600000-Maghrib",
+   "data": {
+    "kind": "pre_reminder",
+    "prayer": "Maghrib",
+    "prayerAt": "1791223200000"
+   },
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "default",
+    "categoryId": "pre_reminder_skip"
+   },
+   "title": "Maghrib",
+   "body": "Starts in 10 min",
+   "subtitle": "18:00"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791222600000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "1-pt-pre-1791228000000-Isha",
+   "data": {
+    "kind": "pre_reminder",
+    "prayer": "Isha",
+    "prayerAt": "1791228600000"
+   },
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "default",
+    "categoryId": "pre_reminder_skip"
+   },
+   "title": "Isha",
+   "body": "Starts in 10 min",
+   "subtitle": "19:30"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791228000000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "1-pt-iqamah-1791178200000-Fajr",
+   "data": {},
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "default"
+   },
+   "title": "Fajr iqamah",
+   "body": "Iqamah now",
+   "subtitle": "05:30"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791178200000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "1-pt-iqamah-1791202800000-Dhuhr",
+   "data": {},
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "default"
+   },
+   "title": "Dhuhr iqamah",
+   "body": "Iqamah now",
+   "subtitle": "12:20"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791202800000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "1-pt-iqamah-1791213000000-Asr",
+   "data": {},
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "default"
+   },
+   "title": "Asr iqamah",
+   "body": "Iqamah now",
+   "subtitle": "15:10"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791213000000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "1-pt-iqamah-1791223500000-Maghrib",
+   "data": {},
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "default"
+   },
+   "title": "Maghrib iqamah",
+   "body": "Iqamah now",
+   "subtitle": "18:05"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791223500000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "1-pt-iqamah-1791229200000-Isha",
+   "data": {},
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "default"
+   },
+   "title": "Isha iqamah",
+   "body": "Iqamah now",
+   "subtitle": "19:40"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791229200000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "2-pt-1791177000000-Fajr",
+   "data": {
+    "kind": "prayer_time",
+    "usesAdhan": "1",
+    "targetDate": "2026-10-05",
+    "prayer": "Fajr",
+    "deadline": "1791183000000",
+    "adhanSound": "adhan_makkah",
+    "coveredUntil": "1791228600000"
+   },
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "adhan_makkah.caf",
+    "categoryId": "adhan_controls"
+   },
+   "title": "Fajr",
+   "body": "It is time for Fajr",
+   "subtitle": "5:10 AM"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791177000000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "2-pt-1791183000000-Sunrise",
+   "data": {
+    "kind": "prayer_time",
+    "usesAdhan": "0",
+    "targetDate": "2026-10-05",
+    "prayer": "Sunrise",
+    "adhanSound": "default",
+    "coveredUntil": "1791228600000"
+   },
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "default"
+   },
+   "title": "Sunrise",
+   "body": "Next: Dhuhr at 12:10 PM",
+   "subtitle": "6:50 AM"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791183000000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "2-pt-1791202200000-Dhuhr",
+   "data": {
+    "kind": "prayer_time",
+    "usesAdhan": "1",
+    "targetDate": "2026-10-05",
+    "prayer": "Dhuhr",
+    "deadline": "1791212400000",
+    "adhanSound": "adhan_makkah",
+    "coveredUntil": "1791228600000"
+   },
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "adhan_makkah.caf",
+    "categoryId": "adhan_controls"
+   },
+   "title": "Dhuhr",
+   "body": "It is time for Dhuhr",
+   "subtitle": "12:10 PM"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791202200000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "2-pt-1791212400000-Asr",
+   "data": {
+    "kind": "prayer_time",
+    "usesAdhan": "1",
+    "targetDate": "2026-10-05",
+    "prayer": "Asr",
+    "deadline": "1791223200000",
+    "adhanSound": "adhan_makkah",
+    "coveredUntil": "1791228600000"
+   },
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "adhan_makkah.caf",
+    "categoryId": "adhan_controls"
+   },
+   "title": "Asr",
+   "body": "It is time for Asr",
+   "subtitle": "3:00 PM"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791212400000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "2-pt-1791223200000-Maghrib",
+   "data": {
+    "kind": "prayer_time",
+    "usesAdhan": "1",
+    "targetDate": "2026-10-05",
+    "prayer": "Maghrib",
+    "deadline": "1791228600000",
+    "adhanSound": "adhan_makkah",
+    "coveredUntil": "1791228600000"
+   },
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "adhan_makkah.caf",
+    "categoryId": "adhan_controls"
+   },
+   "title": "Maghrib",
+   "body": "It is time for Maghrib",
+   "subtitle": "6:00 PM"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791223200000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "2-pt-1791228600000-Isha",
+   "data": {
+    "kind": "prayer_time",
+    "usesAdhan": "1",
+    "targetDate": "2026-10-05",
+    "prayer": "Isha",
+    "adhanSound": "adhan_makkah",
+    "coveredUntil": "1791228600000"
+   },
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "adhan_makkah.caf",
+    "categoryId": "adhan_controls"
+   },
+   "title": "Isha",
+   "body": "It is time for Isha",
+   "subtitle": "7:30 PM"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791228600000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "2-pt-pre-1791176400000-Fajr",
+   "data": {
+    "kind": "pre_reminder",
+    "prayer": "Fajr",
+    "prayerAt": "1791177000000"
+   },
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "default",
+    "categoryId": "pre_reminder_skip"
+   },
+   "title": "Fajr",
+   "body": "Starts in 10 min",
+   "subtitle": "5:10 AM"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791176400000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "2-pt-pre-1791182400000-Sunrise",
+   "data": {},
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "default"
+   },
+   "title": "Sunrise",
+   "body": "6:50 AM · Starts in 10 min",
+   "subtitle": "6:50 AM"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791182400000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "2-pt-pre-1791201600000-Dhuhr",
+   "data": {
+    "kind": "pre_reminder",
+    "prayer": "Dhuhr",
+    "prayerAt": "1791202200000"
+   },
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "default",
+    "categoryId": "pre_reminder_skip"
+   },
+   "title": "Dhuhr",
+   "body": "Starts in 10 min",
+   "subtitle": "12:10 PM"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791201600000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "2-pt-pre-1791211800000-Asr",
+   "data": {
+    "kind": "pre_reminder",
+    "prayer": "Asr",
+    "prayerAt": "1791212400000"
+   },
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "default",
+    "categoryId": "pre_reminder_skip"
+   },
+   "title": "Asr",
+   "body": "Starts in 10 min",
+   "subtitle": "3:00 PM"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791211800000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "2-pt-pre-1791222600000-Maghrib",
+   "data": {
+    "kind": "pre_reminder",
+    "prayer": "Maghrib",
+    "prayerAt": "1791223200000"
+   },
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "default",
+    "categoryId": "pre_reminder_skip"
+   },
+   "title": "Maghrib",
+   "body": "Starts in 10 min",
+   "subtitle": "6:00 PM"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791222600000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "2-pt-pre-1791228000000-Isha",
+   "data": {
+    "kind": "pre_reminder",
+    "prayer": "Isha",
+    "prayerAt": "1791228600000"
+   },
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "default",
+    "categoryId": "pre_reminder_skip"
+   },
+   "title": "Isha",
+   "body": "Starts in 10 min",
+   "subtitle": "7:30 PM"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791228000000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "2-pt-iqamah-1791178200000-Fajr",
+   "data": {},
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "default"
+   },
+   "title": "Fajr iqamah",
+   "body": "Iqamah now",
+   "subtitle": "5:30 AM"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791178200000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "2-pt-iqamah-1791202800000-Dhuhr",
+   "data": {},
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "default"
+   },
+   "title": "Dhuhr iqamah",
+   "body": "Iqamah now",
+   "subtitle": "12:20 PM"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791202800000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "2-pt-iqamah-1791213000000-Asr",
+   "data": {},
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "default"
+   },
+   "title": "Asr iqamah",
+   "body": "Iqamah now",
+   "subtitle": "3:10 PM"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791213000000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "2-pt-iqamah-1791223500000-Maghrib",
+   "data": {},
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "default"
+   },
+   "title": "Maghrib iqamah",
+   "body": "Iqamah now",
+   "subtitle": "6:05 PM"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791223500000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "2-pt-iqamah-1791229200000-Isha",
+   "data": {},
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    },
+    "sound": "default"
+   },
+   "title": "Isha iqamah",
+   "body": "Iqamah now",
+   "subtitle": "7:40 PM"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791229200000,
+   "repeatFrequency": -1
+  }
+ },
+ {
+  "notification": {
+   "id": "download",
+   "data": {},
+   "ios": {
+    "foregroundPresentationOptions": {
+     "alert": true,
+     "badge": true,
+     "sound": true,
+     "banner": true,
+     "list": true
+    }
+   },
+   "title": "Quran",
+   "body": "12 of 604"
+  }
+ }
+]

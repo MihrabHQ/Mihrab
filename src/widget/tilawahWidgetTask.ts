@@ -133,7 +133,7 @@ export async function runTilawahWidgetAction(action: TilawahWidgetAction): Promi
       // in the car where the page has a chip.
       const now = getQuranState().prefs.playbackRate;
       const i = SPEEDS.findIndex(r => Math.abs(now - r) < 0.01);
-      const rate = SPEEDS[(i + 1) % SPEEDS.length];
+      const rate = SPEEDS[(i + 1) % SPEEDS.length] ?? 1;
       setQuranPrefs({ playbackRate: rate });
       if (status.active != null) await setPlaybackRate(rate);
       return;

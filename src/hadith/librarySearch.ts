@@ -17,6 +17,7 @@
  */
 import { foldForSearch } from './library';
 import type { LibraryBlock, LibraryChapter } from './packTypes';
+import { sure } from '../utils/sure';
 
 export type LibraryHit = { c: number; b: number; snippet: string };
 /** The fewest letters worth looking for. */
@@ -66,7 +67,7 @@ export function librarySnippet(original: string, folded: string, before = 5, aft
   let at = 0;
   let joined = '';
   for (let i = 0; i < words.length; i++) {
-    const f = foldForSearch(words[i]);
+    const f = foldForSearch(words[i] ?? '');
     if (!f) continue;
     joined = joined ? `${joined} ${f}` : f;
     if (joined.includes(folded)) {
@@ -85,11 +86,11 @@ export function searchLibrary(chapters: readonly LibraryChapter[], index: Librar
   const q = foldForSearch(query);
   const hits: LibraryHit[] = [];
   if (q.length < LIBRARY_QUERY_MIN) return { hits, more: false };
-  for (let c = 0; c < index.length; c++) {
-    for (let b = 0; b < index[c].length; b++) {
-      if (!index[c][b].includes(q)) continue;
+  for (const [c, blocks] of index.entries()) {
+    for (const [b, folded] of blocks.entries()) {
+      if (!folded.includes(q)) continue;
       if (hits.length === max) return { hits, more: true };
-      hits.push({ c, b, snippet: librarySnippet(text(chapters[c].b[b]), q) });
+      hits.push({ c, b, snippet: librarySnippet(text(sure(chapters[c]?.b[b], `block ${b} of chapter ${c}`)), q) });
     }
   }
   return { hits, more: false };

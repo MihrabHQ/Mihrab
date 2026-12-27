@@ -27,7 +27,7 @@ let foregroundService = null;
 if (d) {
   d.notifications.onEvent(event => {
     if (event.type === 3 /* DELIVERED */ && event.sound && event.sound !== 'default') {
-      void playNotificationSound(event.sound, event.detail?.notification);
+      void playNotificationSound(event.sound);
     }
     const payload = { type: event.type, detail: event.detail };
     if (foreground.size > 0) {
@@ -157,5 +157,8 @@ const notifee = {
   async decrementBadgeCount() {},
   async hideNotificationDrawer() {},
 };
+
+/** An alert as it would be handed over (src/native/Alerts.ts): there is no engine here to make it ready for. */
+export const asPosted = (notification, trigger) => ({ notification, trigger });
 
 export default notifee;

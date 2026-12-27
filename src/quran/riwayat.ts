@@ -34,6 +34,7 @@ import type { RiwayahPageTable } from './riwayahData';
 import { loadRiwayahPages, loadedRiwayahFontFamily } from './riwayahData';
 import { INDOPAK_TEXT, indopakUrls } from './indopakSource';
 import { RIWAYAH_FONTS, type RiwayahFontFile } from './riwayahFonts';
+import type { TextKey } from '../i18n/textKey';
 
 /**
  * Where a riwayah's muṣḥaf can be obtained, and by whom it is published.
@@ -128,7 +129,7 @@ export type RiwayahDefinition = {
   /** Which reading's text this is — `hafs` for IndoPak. */
   reading: Reading;
   /** i18n key for the display name. */
-  nameKey: string;
+  nameKey: TextKey;
   /** Arabic name — what the toggle actually shows. */
   arabic: string;
   /**
@@ -196,7 +197,7 @@ export type RiwayahDefinition = {
  * Order is display order. Hafs first because it is the default and the one
  * most of the world reads.
  */
-export const RIWAYAT: readonly RiwayahDefinition[] = [
+export const RIWAYAT: readonly [RiwayahDefinition, ...RiwayahDefinition[]] = [
   {
     id: 'hafs',
     reading: 'hafs',
@@ -419,11 +420,6 @@ export function riwayahFontFamily(def: RiwayahDefinition): string | null {
   if (def.fontDownloaded) return loadedRiwayahFontFamily(def.id);
   if (def.font) return loadedRiwayahFontFamily(def.id) ?? FONTS.arabicQuran;
   return FONTS.arabicQuran;
-}
-
-/** Is the page set in the print's own face right now, or in the fallback? */
-export function riwayahOwnFaceLoaded(def: RiwayahDefinition): boolean {
-  return (def.fontDownloaded || def.font != null) && loadedRiwayahFontFamily(def.id) !== null;
 }
 
 /**

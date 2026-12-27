@@ -42,7 +42,7 @@ export function CompassScreen() {
   // the new breakpoint without a forced remount. iPad/Mac (#33) baseline.
   useBreakpoint();
   const { t } = useTranslation();
-  const { settings, hydrated } = usePrayerSettings();
+  const { settings, hydrated } = usePrayerSettings('locationMode', 'lastFetchedLatitude', 'lastFetchedLongitude', 'manualLatitude', 'manualLongitude');
   const { palette } = useAppPalette();
   const headerHeight = useHeaderHeight();
 

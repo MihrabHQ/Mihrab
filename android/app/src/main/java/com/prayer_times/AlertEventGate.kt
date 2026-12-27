@@ -3,7 +3,6 @@ package com.prayer_times
 import android.content.Context
 import android.os.Bundle
 import android.util.Log
-import io.invertase.notifee.BackgroundEvents
 
 /**
  * A prayer alert is shown without starting the app.
@@ -34,17 +33,20 @@ import io.invertase.notifee.BackgroundEvents
  *  - The alerts are about to run out. They are written four days ahead,
  *    and each carries where that schedule ends (`coveredUntil`,
  *    src/notifications/alertCoverage.ts). With under two days left,
- *    JavaScript is started to write the next days — which nothing did
- *    before: a phone whose app was not opened for four days stopped
- *    alerting.
+ *    the next four are registered from the ones made ahead (AlertPlan.kt),
+ *    without JavaScript; when those have run out too, and no more can be
+ *    made without it (FurtherAlerts.kt), it is started to make more.
  *
  * Anything this cannot read is answered "yes": an event too many is the
  * old cost, an event too few is a lost tap or a missed prayer.
  */
-object AlertEventGate : BackgroundEvents.Gate {
+object AlertEventGate {
   private const val TAG = "MihrabAlertGate"
 
-  // app.notifee.core.event.NotificationEvent
+  /** `kind` of a prayer's own alert. A Ramadan notice near its end is JavaScript's: those are not made ahead. */
+  private const val PRAYER_ALERT = "prayer_time"
+
+  // EventType in src/native/notifee.
   private const val TYPE_DISMISSED = 0
   private const val TYPE_DELIVERED = 3
   private const val TYPE_TRIGGER_NOTIFICATION_CREATED = 7
@@ -60,12 +62,18 @@ object AlertEventGate : BackgroundEvents.Gate {
 
   fun install(context: Context) {
     appContext = context.applicationContext
-    BackgroundEvents.setGate(this)
   }
 
-  override fun wantsJavaScript(eventType: Int, notification: Bundle?): Boolean {
+  fun wantsJavaScript(eventType: Int, notification: Bundle?): Boolean = try {
+    weigh(eventType, notification)
+  } catch (t: Throwable) {
+    true
+  }
+
+  private fun weigh(eventType: Int, notification: Bundle?): Boolean {
     if (!isPassive(eventType)) return true
     val context = appContext ?: return true
+    if (eventType == TYPE_DELIVERED) GarminWatch.onPrayer(context)
     if ((context as? MainApplication)?.reactIsRunning() != false) return true
     val reason = workWaiting(context, eventType, notification, System.currentTimeMillis())
     if (reason == null) {
@@ -91,7 +99,10 @@ object AlertEventGate : BackgroundEvents.Gate {
       return "queues unreadable"
     }
     if (eventType == TYPE_DELIVERED && coverageRunsLow(coveredUntil(notification), now)) {
-      return "alerts end soon"
+      if (notification?.getBundle("data")?.getString("kind") != PRAYER_ALERT || !AlertPlan.canGoOn(context, now)) {
+        return "alerts end soon"
+      }
+      AlertPlan.topUpLater(context, now)
     }
     return null
   }

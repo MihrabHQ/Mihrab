@@ -1024,7 +1024,7 @@ function finishRun(run: Run, outcome: DownloadOutcome): void {
       ? i18n.t('quran.downloadNoSpaceTitle')
       : text.incompleteTitle,
     incompleteBody: noSpace
-      ? i18n.t('quran.downloadNoSpaceBody', error?.params)
+      ? i18n.t('quran.downloadNoSpaceBody', error?.params ?? {})
       : // A reciter's run that can say WHICH files failed says so (a
         // whole-surah recitation names its surahs).
         job.kind === 'audio' && error

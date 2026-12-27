@@ -23,6 +23,7 @@ import {
   recordKhatmahPageTurn,
   startKhatmah,
 } from '../src/quran/khatmahActions';
+import { sourceOf } from '../jest/sourceOf';
 
 const ROOT = path.join(__dirname, '..');
 const read = (p: string) => readFileSync(path.join(ROOT, p), 'utf8');
@@ -73,7 +74,7 @@ describe('the numbers the reader shows', () => {
  */
 describe('the reader hands it to the rail', () => {
   const core = read('src/quran/mushafReaderCore.tsx');
-  const reader = read('src/quran/MushafPhoneReader.tsx');
+  const reader = sourceOf('src/quran/MushafPhoneReader.tsx');
   const rail = read('src/quran/MushafPageScrubber.tsx');
 
   it('takes the day from the same place the card does', () => {

@@ -10,6 +10,7 @@
  *     against corrupted plaintext blobs).
  */
 
+jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
 import AsyncStorage from '@react-native-async-storage/async-storage';
 const EncryptedStorageMock = require('../src/native/SecureStore');
 import { loadSettings, saveSettings } from '../src/settings/storage';

@@ -3,7 +3,6 @@
  * regency's point and class (`kemenagMethodPoints.json`), held against the
  * ministry's published tables (`fixtures/referenceTables.ts`).
  */
-jest.unmock('adhan');
 
 import fs from 'fs';
 import path from 'path';

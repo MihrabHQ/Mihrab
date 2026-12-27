@@ -222,7 +222,7 @@ const TIFINAGH = /[\u2D30-\u2D7F]/;
  * script the app has no interface language for.
  */
 export function cleanLocalityName(raw: string): string {
-  let name = raw.split(/\s*[/|–—]\s*/)[0].trim();
+  let name = (raw.split(/\s*[/|–—]\s*/)[0] ?? raw).trim();
   if (TIFINAGH.test(name)) {
     name = name
       .split(/\s+/)

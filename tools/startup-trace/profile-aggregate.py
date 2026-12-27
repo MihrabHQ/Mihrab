@@ -3,7 +3,7 @@
     python3 tools/startup-trace/profile-aggregate.py <dir> [from] [to] [depth]
 
 <dir> holds runN.txt and runN.named.json pairs from profile.sh and
-profile-annotate.js. Samples are placed on the boot timeline by the
+profile-annotate.ts. Samples are placed on the boot timeline by the
 profiler's start time (uptime and epoch, from the .txt) against js0.
 """
 import json, re, glob, collections, sys

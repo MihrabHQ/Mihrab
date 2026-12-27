@@ -23,7 +23,6 @@ import { getProviderLabel } from '../../settings/providersCatalog';
 import type { PrayerDataProviderId } from '../../settings/types';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { typeStyle } from '../../theme/typography';
-import { PICTURE_SHARING } from '../../config/features';
 
 /**
  * Header controls for MonthTimesScreen — task #64 split.
@@ -38,6 +37,8 @@ import { PICTURE_SHARING } from '../../config/features';
 type Props = {
   palette: AppPalette;
   monthTitle: string;
+  /** The Hijri months it runs through. */
+  hijriSpan?: string;
   isCurrentMonth: boolean;
   isShareView: boolean;
   effectiveProvider: PrayerDataProviderId;
@@ -56,12 +57,16 @@ type Props = {
   onNext: () => void;
   onThisMonth: () => void;
   onRefreshCache: () => void;
-  onToggleShareView: () => void;
+  /** Absent: no Share here (the month under Today). */
+  onToggleShareView?: () => void;
+  /** On a card of its own (the month under Today): no ground, no page's padding. */
+  bare?: boolean;
 };
 
 function MonthControlsImpl({
   palette,
   monthTitle,
+  hijriSpan,
   isCurrentMonth,
   isShareView,
   effectiveProvider,
@@ -79,6 +84,7 @@ function MonthControlsImpl({
   onThisMonth,
   onRefreshCache,
   onToggleShareView,
+  bare = false,
 }: Props) {
   const { t } = useTranslation();
 
@@ -87,6 +93,7 @@ function MonthControlsImpl({
       style={[
         styles.controls,
         { backgroundColor: palette.bg, borderBottomColor: palette.border },
+        bare && styles.controlsBare,
       ]}>
       {/* The same stepper the Log's day view uses (redesign-plan §2.6). The
           provenance line — provider, method, months stored — is its
@@ -94,6 +101,7 @@ function MonthControlsImpl({
       <Stepper
         title={monthTitle}
         subtitle={
+          (hijriSpan ? `${hijriSpan}\n` : '') +
           getProviderLabel(effectiveProvider) +
           (!providerHidesCalculationMethod(effectiveProvider)
             ? ` · ${getMethodLabel(calculationMethod)}`
@@ -116,8 +124,10 @@ function MonthControlsImpl({
           // month: past its correction list, or awaiting an update.
           (methodNote ? ` · ${methodNote}` : '')
         }
-        prevLabel={t('common.back')}
-        nextLabel={t('common.continue')}
+        subtitleLines={hijriSpan ? 3 : 2}
+        testID="month-step"
+        prevLabel={t('month.previousMonth')}
+        nextLabel={t('month.nextMonth')}
         onPrev={onPrev}
         onNext={onNext}
       />
@@ -149,7 +159,7 @@ function MonthControlsImpl({
               : t('month.refreshData')}
           </Text>
         </Pressable>
-        {PICTURE_SHARING ? (
+        {onToggleShareView ? (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t('month.shareView', 'Share')}
@@ -185,6 +195,7 @@ const styles = StyleSheet.create({
     paddingBottom: 10, // tokens-ok-line: 10px sits between sm (8) and md (12) — lifted from iOS HIG header padding
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
+  controlsBare: { backgroundColor: 'transparent', paddingTop: SPACING.md, paddingBottom: SPACING.xs, borderBottomWidth: 0 },
   actionsRow: {
     flexDirection: 'row',
     justifyContent: 'center',

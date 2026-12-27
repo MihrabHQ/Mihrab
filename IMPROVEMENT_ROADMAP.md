@@ -44,7 +44,7 @@ clamping, widget rollover with no tomorrow, and the `(0,0)` coordinate guard
 all have tests.
 
 **Accessibility and i18n.** Locale parity and RTL are enforced by tests;
-`scripts/a11y-scan.js` exists; CLDR plurals are in the locale files; Hijri
+`scripts/a11y-scan.ts` exists; CLDR plurals are in the locale files; Hijri
 month names are localised.
 
 **Privacy.** Coordinates are in `src/settings/secureStorage.ts` on encrypted
@@ -120,7 +120,7 @@ change.
 
 ### 1.3 Build and release
 
-- ~~**`package.json` says 1.5.50**~~ — stamped by `scripts/sync-version.js`
+- ~~**`package.json` says 1.5.50**~~ — stamped by `scripts/sync-version.ts`
   since 2026-10-13 (with the lockfile's two copies); gradle stays the one
   source of truth.
 - **CI does not run eslint** (still true 2026-10-13). `ci.yml` runs

@@ -2,18 +2,18 @@
  * The drill's silent rests reach the player on both platforms.
  *
  * `rest.ts` `require`s each `assets/audio/silence-<ms>ms.mp3`. Metro hands
- * react-native-track-player the asset's source, and the two platforms
+ * the player the asset's source, and the two platforms
  * resolve it differently:
  *
  *   • Android release: Metro copies the file into `res/raw/` under a name it
  *     derives from the path (`@react-native/asset-utils`
  *     `getAndroidResourceIdentifier`: lower case, `/` to `_`, anything else
  *     dropped — the dash is REMOVED, not turned into `_`), and the source's
- *     `uri` is that name. RNTP's `BundleUtils.getRawResourceId` lower-cases
+ *     `uri` is that name. The player lower-cases
  *     the uri, turns `-` into `_`, and asks `getIdentifier(name, "raw")`.
  *     The two must name the same resource, or every rest is a load error.
  *   • iOS / Mac: Metro copies the file into the app bundle's `assets/` and
- *     the uri is a file URL, which RNTP plays as any local file.
+ *     the uri is a file URL, which plays as any local file.
  *
  * And a rest is as long as its name says, or a drill's pause is not the
  * one asked for.

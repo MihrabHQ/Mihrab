@@ -7,7 +7,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-jest.unmock('adhan');
 
 import { horizonDipDegrees, horizonDipMinutes, solarDeclinationDegrees } from '../src/prayer/horizonDip';
 import { computeLocalAdhanInstants, HORIZON_DIP_DEGREES_PER_SQRT_M } from '../src/providers/localAdhan';

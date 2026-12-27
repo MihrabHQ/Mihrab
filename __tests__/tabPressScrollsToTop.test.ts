@@ -16,6 +16,7 @@
  */
 import { readFileSync } from 'fs';
 import { join } from 'path';
+import { sourceOf } from '../jest/sourceOf';
 
 const read = (p: string) =>
   readFileSync(join(__dirname, '..', 'src', 'screens', p), 'utf8');
@@ -48,7 +49,7 @@ describe('every scrolling tab returns to the top on a second tab press', () => {
 });
 
 describe('the Quran tab, which has three lists and one ref', () => {
-  const SRC = read('QuranScreen.tsx');
+  const SRC = sourceOf('src/screens/QuranScreen.tsx');
 
   it('points the ref at the list in front', () => {
     // Surah / Juz / Bookmarks are all mounted — the pager's cards. Each

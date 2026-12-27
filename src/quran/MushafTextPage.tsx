@@ -107,13 +107,6 @@ export const MUSHAF_LINE_HEIGHT_EM = 1.7183;
  * the same as the space's, so it costs nothing to use.
  */
 const GAP = '\u00A0';
-
-/** Ratio of page height to text width, used to size the page container. */
-export function mushafPageAspect(page: number, lineCount: number): number {
-  // Framed plates (1–2) hold fewer, larger lines but the same proportions.
-  return isFramedPage(page) ? lineCount * 0.145 : lineCount * 0.109;
-}
-
 export type AyahRef = { surah: number; ayah: number };
 
 export type MushafTextPageProps = {

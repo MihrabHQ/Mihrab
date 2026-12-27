@@ -1,55 +1,26 @@
 /**
- * One counted lock over a library that only knows on and off.
+ * One counted lock over a native switch that only knows on and off.
  *
- * `@sayem314/react-native-keep-awake` exposes `activateKeepAwake()` and
- * `deactivateKeepAwake()` — a global flag, not a counter. That was fine
- * while the reader was the only screen that wanted the screen kept on.
- * Tilāwah wants it too now (the coffee toggle), and the two are mounted
- * together whenever Tilāwah opens the reader: Tilāwah underneath, still
- * on screen when the reader pops. The reader's unmount then called
- * `deactivate`, and the screen went dark under a page whose toggle was
- * still lit — a lock held by a screen that is gone is one bug, and a lock
- * dropped by a screen that is gone is the other one.
+ * More than one screen can want the screen kept on, and they are mounted
+ * together: Tilāwah stays under the reader it opens. The reader's unmount
+ * once switched it off under a page whose toggle was still lit. So every
+ * holder goes through here, and the switch follows the COUNT: on when the
+ * first holder arrives, off when the last one leaves.
  *
- * So every holder goes through here. The native flag follows the COUNT:
- * on when the first holder arrives, off when the last one leaves.
+ * The switch is `MihrabKeepAwake`, the app's own: the window's flag on
+ * Android (KeepAwakeModule.kt), the idle timer on an iPhone, and on the Mac a
+ * `ProcessInfo` activity as well, macOS taking no notice of the timer
+ * (MihrabKeepAwake.swift). Windows and Linux: Electron's power save blocker
+ * (desktop/web/native/basics.js); a browser has none.
  */
-import {
-  activateKeepAwake,
-  deactivateKeepAwake,
-} from '@sayem314/react-native-keep-awake';
 import { useEffect } from 'react';
 import NativeMihrabKeepAwake from '../native/specs/NativeMihrabKeepAwake';
 import { nativeModule } from '../native/nativeModule';
 
-/**
- * WHAT THE LOCK ACTUALLY PULLS, which is not the same on every platform.
- *
- * The library's iOS half sets `UIApplication.isIdleTimerDisabled`, which
- * is exactly right on an iPhone and is ignored outright by macOS — a Mac
- * Catalyst build kept the toggle lit and the display slept on the Energy
- * Saver schedule anyway. Checked rather than assumed: with the coffee
- * cup on, `pmset -g assertions` listed nothing owned by Mihrab.
- *
- * `MihrabKeepAwake` is the app's own module and speaks both: the idle
- * timer on iOS, and on Catalyst a real `ProcessInfo` activity assertion,
- * which is the thing macOS listens to. When it is present it wins; the
- * library stays as the Android path (a `FLAG_KEEP_SCREEN_ON` on the
- * window, which is correct there) and as the fallback for any build
- * without the module.
- */
-type NativeKeepAwake = { activate(): void; deactivate(): void };
-
-const native = (nativeModule(NativeMihrabKeepAwake, 'MihrabKeepAwake') as NativeKeepAwake | undefined);
-
 function setAwake(on: boolean): void {
-  if (native) {
-    if (on) native.activate();
-    else native.deactivate();
-    return;
-  }
-  if (on) activateKeepAwake();
-  else deactivateKeepAwake();
+  const native: { activate(): void; deactivate(): void } | undefined = nativeModule(NativeMihrabKeepAwake, 'MihrabKeepAwake');
+  if (on) native?.activate();
+  else native?.deactivate();
 }
 
 let holders = 0;

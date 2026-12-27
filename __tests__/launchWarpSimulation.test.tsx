@@ -12,7 +12,7 @@
  */
 import * as React from 'react';
 import { act } from 'react';
-import { create, type ReactTestRenderer } from 'react-test-renderer';
+import { create, type ReactTestRenderer } from '../jest/tree';
 
 const mockShown: { value: { at: number; targetAt: number; fromAt: number; posed?: boolean } | null } = { value: null };
 const mockReduce = { value: false };
@@ -47,10 +47,10 @@ jest.mock('../src/hooks/useAppPalette', () => ({
   }),
 }));
 jest.mock('../src/context/PrayerSettingsContext', () => ({
-  usePrayerSettings: () => ({
+  ...require('../jest/settingsStandIn').settingsHooks(() => ({
     settings: { prayerAlertModes: {}, notificationSound: 'default' },
     updateSettings: jest.fn(),
-  }),
+  })),
 }));
 jest.mock('../src/hooks/useClockFormatter', () => {
   const { makeClockFormatter } = require('../src/utils/clockFormat');

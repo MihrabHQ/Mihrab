@@ -7,6 +7,7 @@
  */
 import fs from 'fs';
 import path from 'path';
+import { sourceOf } from '../jest/sourceOf';
 
 const card = fs.readFileSync(
   path.join(__dirname, '..', 'src', 'screens', 'settings', 'AppearanceCard.tsx'),
@@ -33,6 +34,12 @@ describe('the layout switch on Android', () => {
     expect(body).toMatch(/onCancel=\{\(\) => setPendingLayout\(null\)\}/);
   });
 
+  it('asks too when a theme takes Minimal off with it', () => {
+    expect(card).toContain("if (minimalActive && appearance !== 'sky' && Platform.OS === 'android') setPendingTheme(appearance);");
+    expect(card).toContain("message={t('settings.minimalLeaveBody')}");
+    expect(card).toContain('if (appearance !== null) applyAndRestart({ appearance });');
+  });
+
   it('has its question in every language', () => {
     for (const file of fs.readdirSync(locales).filter(f => f.endsWith('.json'))) {
       const strings = JSON.parse(fs.readFileSync(path.join(locales, file), 'utf8'));
@@ -43,7 +50,7 @@ describe('the layout switch on Android', () => {
 });
 
 describe('the layout shortcut on Today (shown with the data stats)', () => {
-  const today = fs.readFileSync(path.join(__dirname, '..', 'src', 'screens', 'home', 'TodayCard.tsx'), 'utf8');
+  const today = sourceOf('src/screens/home/TodayCard.tsx');
   const shared = fs.readFileSync(path.join(__dirname, '..', 'src', 'settings', 'applyAndRestart.ts'), 'utf8');
 
   it('never changes the layout in place on Android: both doors ask, as Settings does', () => {
@@ -57,8 +64,8 @@ describe('the layout shortcut on Today (shown with the data stats)', () => {
 
   it('restarts through the one function Settings uses, saved before the process goes', () => {
     expect(today).toContain("message={t('settings.layoutRestartBody')}");
-    expect(today).toContain('applySettingsAndRestart(settings, { minimalUi: on }, updateSettings, t);');
-    expect(card).toContain('applySettingsAndRestart(fullSettings, patch, updateSettings, t);');
+    expect(today).toContain('applySettingsAndRestart(settingsNow(), { minimalUi: on }, updateSettings, t);');
+    expect(card).toContain('applySettingsAndRestart(settingsNow(), patch, updateSettings, t);');
     expect(shared.indexOf('await saveSettings(next);')).toBeGreaterThan(-1);
     expect(shared.indexOf('await saveSettings(next);')).toBeLessThan(shared.indexOf('nativeRestartApp()'));
   });

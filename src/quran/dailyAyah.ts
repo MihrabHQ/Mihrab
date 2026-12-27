@@ -8,7 +8,7 @@
  * `daily-list.json`: ayat a person chose because each reads correctly on
  * its own, with the ayat that complete its meaning (its UNIT), and reads
  * well to someone who is not Muslim. The list is written by
- * `scripts/quran/daily-list.js` from `scripts/quran/daily-picks.json`, and
+ * `scripts/quran/daily-list.ts` from `scripts/quran/daily-picks.json`, and
  * only that file decides.
  *
  * ── THE SAME DAY FOR EVERYONE ─────────────────────────────────────────
@@ -50,9 +50,6 @@ export const MAX_UNIT = 5;
 
 const PICKS = LIST.picks as unknown as readonly DailyAyahPick[];
 const PICK_AREAS: readonly string[] = PICKS.map(p => p.area);
-
-/** Whether a person has signed the list off (docs/daily-cards-plan.md D7). */
-export const DAILY_AYAH_REVIEWED: boolean = LIST.reviewed === true;
 
 /** The pick for a calendar day, or null while the list is empty. */
 export function dailyAyahPick(date: Date = new Date(), picks: readonly DailyAyahPick[] = PICKS): DailyAyahPick | null {

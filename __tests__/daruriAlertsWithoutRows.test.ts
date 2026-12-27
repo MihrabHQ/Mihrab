@@ -17,11 +17,12 @@
  */
 import fs from 'fs';
 import path from 'path';
+import { sourceOf } from '../jest/sourceOf';
 
 const REPO = path.resolve(__dirname, '..');
 const read = (p: string) => fs.readFileSync(path.join(REPO, p), 'utf-8');
 
-const HOME = read('src/screens/HomeScreen.tsx');
+const HOME = sourceOf('src/screens/HomeScreen.tsx');
 const WRITER = read('src/screens/home/writeTodayAlerts.ts');
 const CARD = read('src/screens/settings/CalculationCard.tsx');
 // The alerts moved to the Notifications page in #23: what fires is not

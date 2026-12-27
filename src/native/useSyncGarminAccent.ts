@@ -9,7 +9,7 @@ import { setGarminAccent, setGarminOptions } from './GarminWatch';
  * to the native side whenever it changes, which sends it to the watch.
  */
 export function useSyncGarminAccent(): void {
-  const { hydrated, settings } = usePrayerSettings();
+  const { hydrated, settings } = usePrayerSettings('appAccentId', 'appAccentCustomHex', 'garminWatch');
   const hex = garminAccentHex(settings.appAccentId, settings.appAccentCustomHex);
   useEffect(() => {
     if (!hydrated || Platform.OS !== 'android') return;

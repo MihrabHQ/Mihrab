@@ -9,7 +9,6 @@ import { referenceCities } from './fixtures/referenceTables';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-jest.unmock('adhan');
 
 import { computeLocalAdhanInstants, computeLocalAdhanTimes } from '../src/providers/localAdhan';
 import { SWEDEN_METHOD_ID } from '../src/providers/swedenMethodId';

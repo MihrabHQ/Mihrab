@@ -42,6 +42,7 @@ jest.mock('react-native-gesture-handler', () => {
     State: { UNDETERMINED: 0, FAILED: 1, BEGAN: 2, CANCELLED: 3, ACTIVE: 4, END: 5 },
     Directions: { RIGHT: 1, LEFT: 2, UP: 4, DOWN: 8 },
     gestureHandlerRootHOC: c => c,
+    LegacyFlatList: FlatList,
     PanGestureHandler: View, TapGestureHandler: View,
     PinchGestureHandler: View, RotationGestureHandler: View,
     FlingGestureHandler: View, LongPressGestureHandler: View,
@@ -70,18 +71,29 @@ jest.mock('./src/native/Geolocation', () => ({
   locationAvailability: jest.fn(async () => 'ok'),
 }));
 
-// react-native-mmkv is a native module (boot/launchReads.ts keeps the launch's
-// first reads in it). Under Jest it is absent, so the store refuses to open
-// and every launch read falls through to AsyncStorage's mock below — the
-// behaviour the storage tests were written against. launchReads.test.ts
-// mocks an in-memory store of its own to exercise the fast path.
-jest.mock('react-native-mmkv', () => ({
-  MMKV: class {
-    constructor() {
-      throw new Error('react-native-mmkv is not available under Jest');
-    }
-  },
-}));
+// react-native-mmkv, in memory: the launch's first reads (boot/launchReads.ts)
+// go through it as they do on a phone, and fall through to AsyncStorage's mock
+// for what it does not hold. Each test file has its own. A file that seeds or
+// reads AsyncStorage by hand runs without the fast store, as a phone whose
+// native store will not open does: jest/noFastStore.js.
+jest.mock('react-native-mmkv', () => {
+  const stores = new Map();
+  return {
+    MMKV: class {
+      constructor(options) {
+        const id = options?.id ?? 'mmkv.default';
+        if (!stores.has(id)) stores.set(id, new Map());
+        this.store = stores.get(id);
+      }
+      getString(k) { return this.store.get(k); }
+      set(k, v) { this.store.set(k, v); }
+      delete(k) { this.store.delete(k); }
+      contains(k) { return this.store.has(k); }
+      getAllKeys() { return [...this.store.keys()]; }
+      clearAll() { this.store.clear(); }
+    },
+  };
+});
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
@@ -105,63 +117,6 @@ jest.mock('./src/native/SecureStore', () => {
   };
 });
 
-jest.mock('adhan', () => {
-  // Realistic in-order prayer times so validateTimings ordering checks pass
-  // through the local-adhan code path. Times are deliberately well-separated.
-  const Y = 2026, M = 3, D = 9; // April 9, 2026 (local time)
-  const at = (h, m) => new Date(Y, M, D, h, m, 0);
-  const mk = () => ({ madhab: 'shafi' });
-  const names = [
-    'Tehran',
-    'Karachi',
-    'NorthAmerica',
-    'MuslimWorldLeague',
-    'UmmAlQura',
-    'Egyptian',
-    'Dubai',
-    'Kuwait',
-    'Qatar',
-    'Singapore',
-    'Turkey',
-    'MoonsightingCommittee',
-  ];
-  const CM = {};
-  names.forEach(n => {
-    CM[n] = mk;
-  });
-  // Methods adhan.js has no preset for are built from `Other()` and their
-  // published angles (localAdhan.ts). This stub ignores the parameters like
-  // every other one here — a test that cares about the ARITHMETIC has to
-  // unmock, which __tests__/calculationMethods.test.ts does.
-  CM.Other = () => ({
-    madhab: 'shafi',
-    fajrAngle: 0,
-    ishaAngle: 0,
-    ishaInterval: 0,
-    methodAdjustments: { fajr: 0, sunrise: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
-  });
-  return {
-    Coordinates: function Coordinates() {},
-    Madhab: { Hanafi: 'hanafi', Shafi: 'shafi' },
-    HighLatitudeRule: {
-      MiddleOfTheNight: 'middleofthenight',
-      SeventhOfTheNight: 'seventhofthenight',
-      TwilightAngle: 'twilightangle',
-    },
-    CalculationMethod: CM,
-    PrayerTimes: function PrayerTimes(_coords, _date, calc) {
-      this.fajr = at(4, 30);
-      this.sunrise = at(6, 10);
-      this.dhuhr = at(12, 0);
-      // Hanafi madhab pushes Asr later — reflect that so tests that exercise
-      // the school param see different times.
-      this.asr = calc && calc.madhab === 'hanafi' ? at(16, 30) : at(15, 30);
-      this.maghrib = at(18, 0);
-      this.isha = at(20, 0);
-    },
-  };
-});
-
 jest.mock('react-native-share', () => ({
   __esModule: true,
   default: {
@@ -179,17 +134,9 @@ jest.mock('react-native-view-shot', () => ({
   captureScreen: jest.fn(() => Promise.resolve('file://mock.png')),
 }));
 
-// Quran Reader v2 native deps (docs/quran-reader-plan.md). All three are
+// Quran Reader v2 native deps (docs/quran-reader-plan.md). Both are
 // mocked wholesale: the JS-level logic they back (queue building, repeat
 // expansion, store paths) is unit-tested against these fakes.
-jest.mock('@sayem314/react-native-keep-awake', () => ({
-  __esModule: true,
-  default: () => null,
-  activateKeepAwake: jest.fn(),
-  deactivateKeepAwake: jest.fn(),
-  useKeepAwake: jest.fn(),
-}));
-
 jest.mock('react-native-blob-util', () => {
   const files = new Map();
   /*
@@ -311,9 +258,11 @@ jest.mock('react-native-blob-util', () => {
   };
 });
 
-jest.mock('react-native-track-player', () => ({
+// The player itself (enginePlayer.ts and its two): the listen logic over it is the real one.
+jest.mock('./src/quran/audio/enginePlayer', () => ({
   __esModule: true,
-  default: {
+  joinsInPlayer: false,
+  player: {
     setupPlayer: jest.fn(async () => {}),
     updateOptions: jest.fn(async () => {}),
     registerPlaybackService: jest.fn(),
@@ -342,47 +291,7 @@ jest.mock('react-native-track-player', () => ({
     setRepeatMode: jest.fn(async () => {}),
     getRepeatMode: jest.fn(async () => 0),
   },
-  RepeatMode: { Off: 0, Track: 1, Queue: 2 },
   useProgress: jest.fn(() => ({ position: 0, duration: 0, buffered: 0 })),
-  usePlaybackState: jest.fn(() => ({ state: 'none' })),
-  State: {
-    None: 'none',
-    Stopped: 'stopped',
-    Paused: 'paused',
-    Playing: 'playing',
-    Loading: 'loading',
-    Buffering: 'buffering',
-    Ready: 'ready',
-  },
-  Event: {
-    PlaybackState: 'playback-state',
-    // #30: the event that says a track could not be loaded, which is how
-    // a gap in a download tells itself apart from a network problem.
-    PlaybackError: 'playback-error',
-    PlaybackActiveTrackChanged: 'playback-active-track-changed',
-    PlaybackQueueEnded: 'playback-queue-ended',
-    RemotePlay: 'remote-play',
-    RemotePause: 'remote-pause',
-    RemoteNext: 'remote-next',
-    RemotePrevious: 'remote-previous',
-    RemoteStop: 'remote-stop',
-    RemoteSeek: 'remote-seek',
-    RemoteDuck: 'remote-duck',
-  },
-  Capability: {
-    Play: 0,
-    Pause: 1,
-    Stop: 2,
-    SeekTo: 3,
-    SkipToNext: 4,
-    SkipToPrevious: 5,
-  },
-  AppKilledPlaybackBehavior: {
-    StopPlaybackAndRemoveNotification: 'stop-playback-and-remove-notification',
-    ContinuePlayback: 'continue-playback',
-  },
-  IOSCategory: { Playback: 'playback' },
-  IOSCategoryMode: { SpokenAudio: 'spokenAudio' },
 }));
 
 jest.mock('./src/native/Alerts', () => ({
@@ -477,7 +386,7 @@ if (typeof global.window === 'object' && global.window !== null) {
 /**
  * EVERY TREE A TEST MOUNTS IS UNMOUNTED WHEN THAT TEST ENDS.
  *
- * `react-test-renderer` keeps a mounted tree alive until someone unmounts
+ * The renderer (`jest/tree.tsx`) keeps a mounted tree alive until someone unmounts
  * it, and most suites here never do — which is harmless while Jest gives
  * each suite its own worker, and is not harmless under `--runInBand`,
  * which is what CI runs. There the suites share one environment: a tree
@@ -495,7 +404,7 @@ if (typeof global.window === 'object' && global.window !== null) {
  * no-op.
  */
 try {
-  const testRenderer = require('react-test-renderer');
+  const testRenderer = require('./jest/tree');
   const mountedTrees = [];
   const createTree = testRenderer.create.bind(testRenderer);
   testRenderer.create = (...args) => {
@@ -518,7 +427,7 @@ try {
     });
   });
 } catch (e) {
-  // react-test-renderer is not installed in every environment this file
+  // The renderer is not installed in every environment this file
   // is loaded in; the suites that do not render do not need this.
 }
 
@@ -601,3 +510,12 @@ beforeEach(() => {
     pendingIntervals.clear();
   });
 }
+
+// A table that is a file in the app (src/native/Tables.ts) is read from
+// where it is kept.
+jest.mock('./src/native/Tables', () => ({
+  readTable: name => {
+    const file = require('path').join(__dirname, 'src/quran/data', `${name}.json`);
+    return require('fs').existsSync(file) ? require('fs').readFileSync(file, 'utf8') : null;
+  },
+}));

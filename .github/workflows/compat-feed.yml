@@ -30,6 +30,8 @@ jobs:
   build:
     # Never in a copy of this repository: these jobs act under this project's name.
     if: github.repository == 'MihrabHQ/Mihrab'
+    env:
+      HAS_APP: ${{ secrets.MIHRAB_APP_PRIVATE_KEY != '' && vars.MIHRAB_APP_CLIENT_ID != '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -46,13 +48,30 @@ jobs:
         run: TZ=Etc/GMT npx --yes tsx@4 tools/compat-feed/build.ts morocco
       - name: Algeria
         run: TZ=Africa/Algiers npx --yes tsx@4 tools/compat-feed/build.ts algeria
+      # main takes a push only from the maintainer and the automation app
+      # (the "Main branch" ruleset), so the commit below is pushed as the app.
+      - name: The App's token
+        id: apptoken
+        if: env.HAS_APP == 'true'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
+        with:
+          client-id: ${{ vars.MIHRAB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.MIHRAB_APP_PRIVATE_KEY }}
       - name: Commit
+        env:
+          APP_TOKEN: ${{ steps.apptoken.outputs.token }}
         run: |
           git add -A -- data/prayer-times/v1 data/prayer-times/morocco data/prayer-times/algeria
           git diff --cached --quiet && { echo 'unchanged'; exit 0; }
           git config user.name 'mihrab-dataset-bot'
           git config user.email 'actions@users.noreply.github.com'
-          git commit -m "data: feed for earlier versions ($(date -u +%F))"
+          # As the app where there is one. Nothing a push by the default token
+          # starts was started before, so the commit asks for none to start now.
+          if [ -n "${APP_TOKEN:-}" ]; then
+            git remote set-url origin "https://x-access-token:${APP_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+            git() { command git -c http.https://github.com/.extraheader= "$@"; }
+          fi
+          git commit -m "data: feed for earlier versions ($(date -u +%F))" -m "[skip ci]"
           for i in 1 2 3; do
             git push && exit 0
             git pull --rebase -X theirs origin main || git rebase --abort || true

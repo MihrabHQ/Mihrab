@@ -1,7 +1,7 @@
 # Making it look 2026 — without Material, without Liquid Glass
 
 Question asked 2026-09-08 (Hassan), after ruling out Material 3 Expressive
-(`docs/material-direction.md`): *"the UI definitively needs to become more
+(`docs/archive/material-direction.md`): *"the UI definitively needs to become more
 modern, is there potential to upgrade the look for both android and ios?"*
 Then: *"expand it and look through every detail that can be improved."*
 
@@ -187,7 +187,7 @@ behind that impression:
   values** plus 53 expression-valued.
 - `typeStyle()` used **102×**; raw `fontSize:` **505×** across **30 distinct
   values**, some fractional (9.5, 10.5, 11.5, 12.5, 13.5, 14.5, 15.5).
-- `scripts/tokens-audit.js` reports **1,483 findings**; `design-qa.js` fails.
+- `scripts/tokens-audit.ts` reports **1,483 findings**; `design-qa.ts` fails.
 
 **This is the real reason the app reads as dated, and it is worth stating
 plainly: the datedness is mostly inconsistency, not style.** Thirty font sizes
@@ -536,10 +536,10 @@ of it.
 
 # Related
 
-- `docs/material-direction.md` — why not Material, and the tonal-colour
+- `docs/archive/material-direction.md` — why not Material, and the tonal-colour
   engine that would sit underneath P5/P6.
 - `docs/themes-plan.md` — the scene layer, which lands on top of this and
   gets easier once P3 has reduced the number of surfaces.
-- `scripts/tokens-audit.js`, `scripts/design-qa.js` — the definition of done
+- `scripts/tokens-audit.ts`, `scripts/design-qa.ts` — the definition of done
   for P5.
 - `scripts/theme-scenarios.sh` — the regression harness for P2 and P3.

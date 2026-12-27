@@ -1,13 +1,13 @@
 ---
 description: Fetch today's prayer times from each provider for fixed reference coords. Diff against the last snapshot to flag breaking API/HTML changes early.
 argument-hint: [--ramadan]
-allowed-tools: Bash(node scripts/provider-snapshot.js:*)
+allowed-tools: Bash(node scripts/provider-snapshot.ts:*)
 ---
 
 Snapshot every provider's response and diff against the last good snapshot:
 
 ```bash
-node scripts/provider-snapshot.js $ARGUMENTS
+node scripts/provider-snapshot.ts $ARGUMENTS
 ```
 
 Without arguments: uses today's date and Stockholm coords.

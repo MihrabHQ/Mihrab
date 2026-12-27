@@ -120,7 +120,7 @@
  * lands outside it — 15:48 under a 13:12 Maghrib at 68°N in January.
  * Two different skies cannot be spliced one row at a time.
  *
- * docs/latitude-45-substitute.md has the measurement and what would
+ * docs/archive/latitude-45-substitute.md has the measurement and what would
  * change the answer; the code is on `issue-20-lat45-substitute`.
  */
 import { firstThirdOn } from '../utils/nightTimes';
@@ -417,7 +417,7 @@ function minutesOf(clock: string | undefined): number | null {
   if (!clock) return null;
   const m = /^(\d{1,2}):(\d{2})$/.exec(clock);
   if (!m) return null;
-  return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+  return parseInt(m[1] ?? '', 10) * 60 + parseInt(m[2] ?? '', 10);
 }
 
 /**
@@ -594,7 +594,7 @@ export function injectDaruriTimes(
       latitude,
       longitude,
       day,
-      i < week.length - 1 ? week[i + 1].Fajr : undefined,
+      week[i + 1]?.Fajr,
       asrShadow,
       clock,
     );
@@ -975,7 +975,7 @@ export function daruriRowState(
     const dayStart = startOfLocalDay(baseDay);
     // Ishāʾ's boundary can fall after midnight and then belongs to the
     // next date — `eventAt`'s rule, as `buildDaruriAlertEvents` reads it.
-    firstEndAt = eventAt(key, week[0], dayStart, clock);
+    firstEndAt = eventAt(key, week[0] ?? {}, dayStart, clock);
   } catch {
     return first;
   }

@@ -6,7 +6,7 @@
  * there on "Warsh ayah n" was played from "file n" — the end of the ayah
  * before the one on the page, all the way to the end of the surah.
  */
-import TrackPlayer from 'react-native-track-player';
+import TrackPlayer from '../src/quran/audio/engine';
 import { filesOf, hafsSpan, riwayahAyahOf } from '../src/quran/riwayahAudio';
 import { ayahCount } from '../src/quran/ayahIndex';
 import {

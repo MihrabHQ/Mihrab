@@ -29,11 +29,6 @@ RCT_EXPORT_MODULE(SyncFolder)
   [self hasAccess:handle resolver:resolve rejecter:reject];
 }
 
-- (void)forget:(NSString *)handle resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject
-{
-  [self forget:handle resolver:resolve rejecter:reject];
-}
-
 - (void)list:(NSString *)handle resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject
 {
   [self list:handle resolver:resolve rejecter:reject];

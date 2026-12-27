@@ -2,11 +2,13 @@
  * The home screen's one-time offer of the Sky theme to people who were
  * here before it: who is asked, who is not, and in what order.
  */
+jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
 import fs from 'fs';
 import path from 'path';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SKY_ASKED_KEY, markWalkthroughFinished } from '../src/home/HomeFeaturesOffer';
 import { SKY_OFFER_KEY, skyOfferDue } from '../src/home/SkyThemeOffer';
+import { sourceOf } from '../jest/sourceOf';
 
 const ASK = {
   answered: false,
@@ -52,7 +54,7 @@ describe('wiring', () => {
   const read = (p: string) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
 
   it('is mounted on the home screen behind the same gate as the alerts offer', () => {
-    const src = read('src/screens/HomeScreen.tsx');
+    const src = sourceOf('src/screens/HomeScreen.tsx');
     expect(src).toMatch(/<SkyThemeOffer\s+ready=\{\s*hydrated &&\s*settings\.onboardingComplete &&\s*changelogSince === null &&\s*!changelogShown\s*\}/);
   });
 

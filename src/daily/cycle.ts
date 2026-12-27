@@ -37,13 +37,21 @@ export function seeded(seed: number): () => number {
 /** A cycle's seed: its number, mixed, so neighbouring cycles start far apart (negative cycles too). */
 const cycleSeed = (cycle: number) => Math.imul(cycle ^ 0x5bd1e995, 0x9e3779b1) ^ 0x2c1b3c6d;
 
+/** Two places of a list, changed about. */
+function trade(order: number[], i: number, j: number) {
+  const a = order[i], b = order[j];
+  if (a === undefined || b === undefined) return;
+  order[i] = b;
+  order[j] = a;
+}
+
 /** Positions 0…length−1 in the cycle's own shuffled order (Fisher–Yates), before any spacing. */
 function shuffled(cycle: number, length: number): number[] {
   const rnd = seeded(cycleSeed(cycle));
   const order = Array.from({ length }, (_, i) => i);
   for (let i = length - 1; i > 0; i--) {
     const j = Math.floor(rnd() * (i + 1));
-    [order[i], order[j]] = [order[j], order[i]];
+    trade(order, i, j);
   }
   return order;
 }
@@ -63,9 +71,9 @@ export function cycleOrder(cycle: number, length: number, areas?: readonly strin
   const key = `${cycle}:${length}`;
   if (memo.key === key && memo.areas === areas) return memo.order;
   const order = shuffled(cycle, length);
-  const same = (x: number, y: number) => x === y || (!!areas && areas[x] === areas[y]);
+  const same = (x: number | undefined, y: number | undefined) => x === y || (!!areas && x !== undefined && y !== undefined && areas[x] === areas[y]);
   const swap = (i: number, j: number) => {
-    [order[i], order[j]] = [order[j], order[i]];
+    trade(order, i, j);
   };
   if (length > 2) {
     // The join: the day before this cycle's first is the last of the previous shuffle, which nothing moves.
@@ -126,5 +134,5 @@ export function dayNumber(year: number, month: number, day: number): number {
 export function dailyIndex(day: number, length: number, areas?: readonly string[]): number {
   if (length <= 0) return -1;
   const cycle = Math.floor(day / length);
-  return cycleOrder(cycle, length, areas)[day - cycle * length];
+  return cycleOrder(cycle, length, areas)[day - cycle * length] ?? -1;
 }

@@ -30,7 +30,6 @@ import fs from 'fs';
 import path from 'path';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-jest.unmock('adhan');
 jest.mock('../src/utils/fetchWithRetry', () => ({
   fetchWithRetry: jest.fn((url: string) =>
     require('./fixtures/providerMatrixHarness').fakeFetch(url),

@@ -69,7 +69,7 @@ function PrayerSilenceCardImpl({
   onOpenJumuahTimePicker,
 }: Props) {
   const { t } = useTranslation();
-  const { settings, updateSettings } = usePrayerSettings();
+  const { settings, updateSettings } = usePrayerSettings('prayerSilence');
   const { palette } = useAppPalette();
   const clock = useClockFormatter();
   const silence = settings.prayerSilence;

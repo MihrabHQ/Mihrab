@@ -14,7 +14,7 @@
  * **Bundling state:** Surah al-Fatihah (1) ships fully bundled in this
  * file as the inline reference and as `data/surahs/001.json`. The
  * remaining 113 surahs are loaded from JSON files that get populated by
- * `scripts/quran-import.js` once the Tanzil corpus is dropped into
+ * `scripts/quran-import.ts` once the Tanzil corpus is dropped into
  * `data/source/quran-uthmani.json` + `data/source/en.sahih.json`. Until
  * then, `loadSurah(n)` returns the index entry with `arabic: []` and
  * `translation: []` so consumers can render a "translation pending"
@@ -57,7 +57,7 @@ export type LoadedSurah = {
  * standard Madinah mushaf (King Fahd Glorious Quran Printing Complex
  * edition). These are public-domain factual data — no licensing concern.
  */
-export const SURAHS: ReadonlyArray<SurahIndex> = [
+export const SURAHS: readonly [SurahIndex, ...SurahIndex[]] = [
   { number: 1, romanized: 'Al-Fatihah', arabic: 'الفاتحة', english: 'The Opening', ayahCount: 7, type: 'meccan', juz: 1 },
   { number: 2, romanized: 'Al-Baqarah', arabic: 'البقرة', english: 'The Cow', ayahCount: 286, type: 'medinan', juz: 1 },
   { number: 3, romanized: 'Aal-i-Imran', arabic: 'آل عمران', english: 'Family of Imran', ayahCount: 200, type: 'medinan', juz: 3 },
@@ -298,13 +298,6 @@ export function releaseSurahCache(): void {
   if (warmHolds === 0) warmed.clear();
 }
 
-/** Test seam. */
-export function _clearSurahCache(): void {
-  surahCache.clear();
-  warmed.clear();
-  warmHolds = 0;
-}
-
 export async function loadSurah(n: number): Promise<LoadedSurah | null> {
   const index = findSurah(n);
   if (!index) return null;
@@ -318,7 +311,7 @@ export async function loadSurah(n: number): Promise<LoadedSurah | null> {
     };
   }
 
-  // Per-surah data files (populated by scripts/quran-import.js).
+  // Per-surah data files (populated by scripts/quran-import.ts).
   // Wrapped in try/catch so a missing file degrades gracefully to the
   // "translation pending" placeholder rather than crashing the screen.
   try {

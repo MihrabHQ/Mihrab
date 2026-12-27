@@ -8,7 +8,6 @@ import fs from 'fs';
 import path from 'path';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-jest.unmock('adhan');
 
 const mockSun = jest.fn();
 jest.mock('../src/providers/preciseSun', () => {

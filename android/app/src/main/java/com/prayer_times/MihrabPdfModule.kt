@@ -165,13 +165,6 @@ class MihrabPdfModule(reactContext: ReactApplicationContext) :
     } catch (_: Exception) {}
   }
 
-  override fun clearCache(promise: Promise) {
-    worker.execute {
-      closeOpen()
-      promise.resolve(cacheRoot().deleteRecursively())
-    }
-  }
-
   override fun invalidate() {
     worker.execute { closeOpen() }
     super.invalidate()

@@ -8,7 +8,8 @@
  * for a real move, "My location" is the new town, its week is stored, and
  * the widgets and alerts are written from it.
  */
-jest.unmock('adhan');
+
+jest.mock('react-native-mmkv', () => require('../../jest/noFastStore'));
 
 const mockRepublish = jest.fn(async () => undefined);
 jest.mock('../../src/widget/republishWidgetPayload', () => ({

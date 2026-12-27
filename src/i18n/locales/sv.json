@@ -59,6 +59,10 @@
     "save": "Spara"
   },
   "home": {
+    "tilawahOpen": "Tilawah på den här sidan",
+    "tilawahBack": "Tillbaka till bönetiderna",
+    "tilawahShuffleNew": "Starta en ny blandning",
+    "tilawahQueue": "Kö",
     "loadingPrayer": "Laddar bönetider…",
     "nextPrayer": "Nästa bön",
     "nextIn": "om {{time}}",
@@ -148,8 +152,12 @@
     "locationNotFound": "Din plats kunde inte hittas. Kontrollera att platstjänster är på och försök igen, eller ange din plats nedan."
   },
   "month": {
+    "earlierTimes": "Tidigare tider",
+    "laterTimes": "Senare tider",
     "locationNotReadyTitle": "Platsen är inte klar",
     "locationNotReadyBody": "Öppna Hem och ladda dagens tider en gång så att den här skärmen kan använda din GPS-position.",
+    "previousMonth": "Föregående månad",
+    "nextMonth": "Nästa månad",
     "thisMonth": "Den här månaden",
     "standardView": "Standard",
     "shareView": "Delbar",
@@ -218,6 +226,8 @@
     "pureBlackHelp": "Helt svart bakgrund i mörkt läge för OLED-skärmar.",
     "launchAnimation": "Startanimation",
     "launchAnimationHelp": "När appen öppnas löper nedräkningen och förloppsindikatorn från den aktuella bönetidens början fram till nu. Avstängd öppnas appen direkt på den aktuella tiden, så snabbt som möjligt.",
+    "tilawahOnToday": "Tilawah på Idag",
+    "tilawahOnTodayHelp": "Hörlurar på sidan Idag som vänder den till Tilawah-spelaren: recitatören, knapparna och vad som spelas härnäst. Tryck på dem igen, eller på en annan flik, för bönetiderna.",
     "dataSource": "Datakälla",
     "provider": "Leverantör av bönetider",
     "providerAutoLine": "Automatiskt · {{label}}",
@@ -582,7 +592,7 @@
     "minimalUiHelp": "En sak per skärm. Idag behåller nedräkningen; svep uppåt för dagens tider. De andra flikarna behåller det var och en är till för.",
     "minimalTabIcons": "Ikoner i stället för prickar",
     "minimalTabIconsHelp": "Behåll flikarnas små ikoner längst ned på sidan, i stället för prickar som bara visar dem när sidan byts.",
-    "minimalClassicOnly": "Minimal behåller de klassiska färgerna. Stäng av det för att välja ett färgtema eller systemfärger.",
+    "minimalLeaveBody": "Minimal hör till Himmel-temat, så Idag går tillbaka till hela sidan. Appen behöver startas om så att varje skärm får ändringen. Starta om nu?",
     "minimalRestartBody": "Minimal startar i Himmel-temat, så systemfärgerna stängs av. Appen behöver startas om så att varje skärm får ändringen. Starta om nu?",
     "layoutRestartBody": "För att byta layout behöver appen startas om så att varje skärm byggs för den. Starta om nu?",
     "widgetSinceAdhanTitle": "Tid sedan adhan",
@@ -981,6 +991,8 @@
     "searching": "Söker…"
   },
   "alertCopy": {
+    "coverageEndsTitle": "Öppna Mihrab för att behålla dina böneaviseringar",
+    "coverageEndsBody": "Enheten rymmer bara ett visst antal aviseringar i förväg. Öppna appen en gång så läggs de nästa in.",
     "atPrayer": "Bönetid",
     "prePrayer": "Börjar om {{count}} min",
     "iqamahIn": "Iqamah om {{count}} min",
@@ -2015,6 +2027,7 @@
     "loadFailedBody": "Dina data finns kvar på enheten men kunde inte läsas just nu. Försök öppna loggen igen.",
     "saveFailedTitle": "Kunde inte spara",
     "saveFailedBody": "Försök igen.",
+    "notKeptBody": "Den senaste ändringen kunde inte sparas på den här enheten. Lagringsutrymmet kan vara fullt.",
     "noteLabel": "Personlig anteckning (privat, krypterad)",
     "notYet": "Inte än – tiden har inte kommit",
     "jam": "Jamʿ",

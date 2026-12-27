@@ -20,9 +20,10 @@
  * update. That is the migration, and its condition is narrower than it
  * looks — see the storage tests at the bottom.
  */
+jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
 import * as React from 'react';
 import { act } from 'react';
-import { create } from 'react-test-renderer';
+import { create } from '../jest/tree';
 import fs from 'fs';
 import path from 'path';
 
@@ -54,10 +55,10 @@ jest.mock('../src/hooks/useAppPalette', () => ({
 }));
 
 jest.mock('../src/context/PrayerSettingsContext', () => ({
-  usePrayerSettings: () => ({
+  ...require('../jest/settingsStandIn').settingsHooks(() => ({
     settings: mockSettings,
     updateSettings: mockUpdateSettings,
-  }),
+  })),
 }));
 
 // Neither reader is under test, and each drags in the page renderer, the

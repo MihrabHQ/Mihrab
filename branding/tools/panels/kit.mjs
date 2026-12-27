@@ -355,10 +355,10 @@ export function strings(lang) {
   };
   const en = read('en');
   const mine = lang === 'en' ? en : read(lang);
-  const figures = requireCjs(path.join(ROOT, 'scripts/copy/figures.js'));
+  const figures = requireCjs(path.join(ROOT, 'scripts/copy/figures.mjs'));
   const cert = requireCjs(path.join(ROOT, 'data/methods/certification.json'));
   const F = { ...figures.namedFigures(cert, lang) };
-  // figures.js words "million" in six languages; the rest, here, from the
+  // figures.mjs words "million" in six languages; the rest, here, from the
   // same number and rounded down the same way (a claim never larger
   // than the record).
   const total = figures.figures(cert).total.times;

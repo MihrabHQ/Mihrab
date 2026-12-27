@@ -14,7 +14,7 @@
  * and a row never paints one of its own.
  */
 import { StyleSheet, Switch, Text, View } from 'react-native';
-import TestRenderer, { act } from 'react-test-renderer';
+import { act, create, type ReactTestInstance, type ReactTestRenderer } from '../jest/tree';
 import {
   SettingsGroup,
   SettingsLinkRow,
@@ -38,15 +38,15 @@ jest.mock('../src/hooks/useAppPalette', () => ({
 }));
 
 function render(node: React.ReactElement) {
-  let tree!: TestRenderer.ReactTestRenderer;
+  let tree!: ReactTestRenderer;
   act(() => {
-    tree = TestRenderer.create(node);
+    tree = create(node);
   });
   return tree.root;
 }
 
 /** Every style object applied to a node, flattened. */
-function stylesOf(node: TestRenderer.ReactTestInstance): object[] {
+function stylesOf(node: ReactTestInstance): object[] {
   const raw = node.props.style;
   const list = Array.isArray(raw) ? raw.flat(Infinity) : [raw];
   return list.filter(Boolean) as object[];

@@ -99,7 +99,7 @@ export function parseIndopakFile(source: string): string[][] {
       // what the real file has.
     } else {
       if (!page) throw new IndopakFileError(`string outside a page at offset ${head[0].length + pos}`);
-      page.push(m[2].replace(/\\(['\\])/g, '$1'));
+      page.push((m[2] ?? '').replace(/\\(['\\])/g, '$1'));
     }
   }
   if (page) throw new IndopakFileError('a page is not closed');
@@ -249,7 +249,7 @@ export function convertIndopak(
         const m = MARK.exec(token);
         if (m) {
           const n = Number(
-            [...(m[1] ?? m[2])].map(d => d.charCodeAt(0) - 0x0660).join(''),
+            [...(m[1] ?? m[2] ?? '')].map(d => d.charCodeAt(0) - 0x0660).join(''),
           );
           printed += 1;
           if (n !== printed) {
@@ -295,7 +295,7 @@ export function convertIndopak(
 
   const verses: SourceVerse[] = [];
   for (const [key, list] of words) {
-    const [s, a] = key.split(':').map(Number);
+    const [s = NaN, a = NaN] = key.split(':').map(Number);
     const text = list.join(' ');
     verses.push({
       verse_key: key,
@@ -326,6 +326,7 @@ function juzOf(
   while (lo <= hi) {
     const mid = (lo + hi) >> 1;
     const p = hafsPages[mid];
+    if (!p) break;
     if (after(p.start) && (!p.end || !after(p.end))) return p.juz;
     if (after(p.start)) lo = mid + 1;
     else hi = mid - 1;

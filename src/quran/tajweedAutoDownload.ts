@@ -37,7 +37,7 @@
  * preference rather than the switches.
  */
 import { Appearance } from 'react-native';
-import NetInfo from '@react-native-community/netinfo';
+import { netInfo } from '../utils/netInfo';
 import { getQuranState, subscribeQuranState } from './quranState';
 import { fontStoreKnownComplete, fontStoreStats, tajweedFontSet } from './mushafFontStore';
 import type { MushafFontSet } from './mushafFontStore';
@@ -100,7 +100,7 @@ async function onSwitchedOn(): Promise<void> {
   // The same courtesy as the resume watcher: a download this size is not
   // started on someone's data plan by a switch that says nothing about
   // megabytes. Wi-Fi, or a connection the phone does not call expensive.
-  const net = await NetInfo.fetch().catch(() => null);
+  const net = await netInfo().fetch().catch(() => null);
   if (!isFreeConnection(net)) return;
   // The switch may have gone off again while the disk was being asked.
   if (!getQuranState().prefs.tajweedColours) return;

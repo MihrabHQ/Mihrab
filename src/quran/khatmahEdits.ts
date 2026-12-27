@@ -269,7 +269,7 @@ export function withMark(
 function sameMarks(a: readonly AyahMark[], b: readonly AyahMark[]): boolean {
   return (
     a.length === b.length &&
-    a.every((m, i) => m[0] === b[i][0] && m[1] === b[i][1] && m[2] === b[i][2] && m[3] === b[i][3])
+    a.every((m, i) => m[0] === b[i]?.[0] && m[1] === b[i]?.[1] && m[2] === b[i]?.[2] && m[3] === b[i]?.[3])
   );
 }
 

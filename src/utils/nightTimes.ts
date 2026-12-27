@@ -8,6 +8,7 @@ import {
   startOfLocalDay,
   wallClockDate,
 } from './prayerTimes';
+import { sure } from './sure';
 
 /**
  * Derived "night" times — the end of the First Third, Islamic Midnight and
@@ -104,9 +105,9 @@ export function injectNightTimes(
   clock?: string | null,
 ): TimingsMap[] {
   return week.map((day, i) => {
-    const prevMaghrib = i > 0 ? week[i - 1].Maghrib : day.Maghrib;
-    const nextFajr = i < week.length - 1 ? week[i + 1].Fajr : day.Fajr;
-    const fajr = day.Fajr;
+    const prevMaghrib = (i > 0 ? week[i - 1]?.Maghrib : day.Maghrib) ?? '';
+    const nextFajr = (week[i + 1] ?? day).Fajr ?? '';
+    const fajr = day.Fajr ?? '';
     if (!prevMaghrib || !fajr) return day;
     try {
       if (base) {
@@ -147,13 +148,14 @@ export function firstThirdOn(
   clock?: string | null,
 ): string {
   const day = startOfLocalDay(date);
-  return instantNightTimes(
+  const night = instantNightTimes(
     day,
     maghrib,
     { Fajr: nextFajr, Maghrib: maghrib },
     nextFajr,
     clock,
-  ).Firstthird;
+  );
+  return sure(night.Firstthird, 'the first third of the night');
 }
 
 /**
@@ -202,7 +204,7 @@ function instantNightTimes(
   };
   const write = (at: Date) => formatLocalTime(wallClockDate(at, clock));
   const dayStart = combineLocalDateAndTime(date, '00:00', clock).getTime();
-  const ending = nightOf(addDays(date, -1), prevMaghrib, day.Fajr);
+  const ending = nightOf(addDays(date, -1), prevMaghrib, day.Fajr ?? '');
   const beginning =
     day.Maghrib && nextFajr ? nightOf(date, day.Maghrib, nextFajr) : null;
   const onThisDate = (fraction: number) => {

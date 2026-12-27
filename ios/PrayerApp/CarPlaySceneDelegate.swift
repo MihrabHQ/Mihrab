@@ -4,6 +4,7 @@
 // of this is built for Mac Catalyst.
 #if canImport(CarPlay) && !targetEnvironment(macCatalyst)
 import CarPlay
+import MediaPlayer
 import UIKit
 
 /**
@@ -242,6 +243,14 @@ class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
       buttons.append(CPNowPlayingImageButton(image: forward) { [weak self] _ in self?.control("nextAyah") })
     }
     playing.updateNowPlayingButtons(buttons)
+    // The speed button takes what it shows from this command, and reads "0×"
+    // while it is off. The press itself is the button's own, above; a speed
+    // asked for by voice is not something the app takes yet.
+    let speeds = MPRemoteCommandCenter.shared().changePlaybackRateCommand
+    speeds.supportedPlaybackRates = [0.75, 1, 1.25, 1.5, 2]
+    speeds.isEnabled = true
+    speeds.removeTarget(nil)
+    speeds.addTarget { _ in .commandFailed }
     playing.isUpNextButtonEnabled = false
     playing.isAlbumArtistButtonEnabled = false
   }

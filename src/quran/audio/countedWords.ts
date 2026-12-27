@@ -41,8 +41,8 @@ const BASMALAH_2 = '\u0627\u0644\u0644\u0647';
 export function startsWithBasmalah(words: readonly string[]): boolean {
   return (
     words.length >= 5 &&
-    strip(words[0]) === BASMALAH_1 &&
-    strip(words[1]) === BASMALAH_2
+    strip(words[0] ?? '') === BASMALAH_1 &&
+    strip(words[1] ?? '') === BASMALAH_2
   );
 }
 
@@ -61,7 +61,7 @@ export function countedWordIndices(
       ? 4
       : 0;
   for (let i = start; i < words.length; i++) {
-    if (!PAUSE_MARK.test(words[i])) out.push(i);
+    if (!PAUSE_MARK.test(words[i] ?? '')) out.push(i);
   }
   return out;
 }

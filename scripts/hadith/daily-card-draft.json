@@ -1,5 +1,5 @@
 {
- "note": "Candidates for the hadith of the day on cards (docs/daily-cards-plan.md §6). Written by scripts/hadith/daily-card-candidates.js; Hassan picks from them into scripts/hadith/daily-picks.json. Not read by the app.",
+ "note": "Candidates for the hadith of the day on cards (docs/daily-cards-plan.md §6). Written by scripts/hadith/daily-card-candidates.ts; Hassan picks from them into scripts/hadith/daily-picks.json. Not read by the app.",
  "rule": {
   "pool": "HadeethEnc, graded صحيح, reported by al-Bukhārī or Muslim",
   "include": [

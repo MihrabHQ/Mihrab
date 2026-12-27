@@ -18,7 +18,7 @@ export type Checked = {
   appShift?: { prayer: 'Fajr' | 'Sunrise' | 'Dhuhr' | 'Asr' | 'Maghrib' | 'Isha'; minutes: number; why: string };
   /** Days the app answers differently on purpose, with why: not compared. */
   daysAside?: { from: string; to: string; why: string }[];
-  /** Places of mihrab-methods the app does not serve at all, or that no reader can be given (scripts/sync-methods.js LEFT_OUT), with why. */
+  /** Places of mihrab-methods the app does not serve at all, or that no reader can be given (scripts/sync-methods.ts LEFT_OUT), with why. */
   leftOut?: Record<string, string>;
   /**
    * Places whose computation point the app's own source declines — it would ask the network there —

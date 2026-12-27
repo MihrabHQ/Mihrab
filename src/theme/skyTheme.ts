@@ -111,7 +111,7 @@ const STALE_DAY_LIMIT = 60;
 /** Whole days between two yyyy-mm-dd keys; a large number for one that does not parse. */
 function daysApart(a: string, b: string): number {
   const ms = (k: string) => {
-    const [y, m, d] = k.split('-').map(Number);
+    const [y = NaN, m = NaN, d] = k.split('-').map(Number);
     return Number.isFinite(y) && Number.isFinite(m) && Number.isFinite(d) ? Date.UTC(y, m - 1, d) : NaN;
   };
   const diff = Math.abs(ms(a) - ms(b)) / 86_400_000;

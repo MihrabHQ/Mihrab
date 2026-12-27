@@ -71,7 +71,7 @@ import { TYPE } from '../theme/typography';
 
 function hostOf(from: string): string {
   const m = /^https?:\/\/([^/]+)/i.exec(from);
-  return m ? m[1] : from;
+  return m ? (m[1] ?? '') : from;
 }
 
 
@@ -141,7 +141,7 @@ function RiwayahCard({
 }) {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — riwayahProvenance() (provenanceCache)
-  // (tools/compiler-impure.js; babel.reactCompiler.js has why that matters).
+  // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
   'use no memo';
   const { t } = useTranslation();
   const { palette } = useAppPalette();
@@ -193,7 +193,7 @@ function RiwayahCard({
     last && !last.complete && !last.cancelled && last.error ? last.error : null;
   const shownError =
     error ??
-    (lastError ? t(lastError.key, lastError.fallback, lastError.params) : null);
+    (lastError ? t(lastError.key, lastError.fallback, lastError.params ?? {}) : null);
   const shownDetail = error ? detail : lastError?.detail ?? null;
   /** Whether the reader has asked for the by-hand way in. */
   const [manual, setManual] = useState(false);
@@ -261,7 +261,7 @@ function RiwayahCard({
         onChanged?.();
         return;
       }
-      setError(t(result.error.key, result.error.fallback, result.error.params));
+      setError(t(result.error.key, result.error.fallback, result.error.params ?? {}));
       setDetail(result.error.detail ?? null);
     } catch (e) {
       setError(t('downloads.riwayahUnreadable', 'That file could not be read.'));

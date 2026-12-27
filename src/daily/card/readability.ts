@@ -45,7 +45,7 @@
  * ink first. Where no tone reads at all, the better end is used and the
  * card draws a soft shadow: nothing is ever blocked.
  */
-import { CONTRAST, DIM_MAX, SCRIM_EDGE } from '../constants';
+import { DIM_MAX, SCRIM_EDGE } from '../constants';
 
 export type Grid = readonly (readonly number[])[];
 
@@ -64,8 +64,6 @@ export type Background = {
 /** One piece of text on the card: where it is, its ink, and what it must reach. */
 export type Layer = { box: Box; ink: number; min: number };
 
-/** `busy` above this, under text that reads at no tone, calls for the stronger shadow. */
-export const BUSY_SHADOW = 0.08;
 const STEPS = 50;
 
 const toLinear = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
@@ -160,10 +158,12 @@ export function behind(scene: Scene, box: Box): Behind {
   let busiest = 0;
   for (const [r, c] of cellsUnder(withBlur(box, scene.blurPx, scene.card.w, scene.card.h))) {
     const strength = scrimAt(scene.dim, r, c, scene.block);
-    const L = over(sl, strength, scene.bg.lum[r][c]);
+    const lum = scene.bg.lum[r]?.[c], busy = scene.bg.busy[r]?.[c];
+    if (lum === undefined || busy === undefined) continue;
+    const L = over(sl, strength, lum);
     darkest = Math.min(darkest, L);
     brightest = Math.max(brightest, L);
-    busiest = Math.max(busiest, scene.bg.busy[r][c] * (1 - strength));
+    busiest = Math.max(busiest, busy * (1 - strength));
   }
   return { darkest, brightest, busiest };
 }
@@ -233,13 +233,10 @@ export function chooseTone(chosen: number | 'auto', scene: Scene, layers: readon
     };
   }
   if (chosen === 'auto') {
-    return { tone: tones.includes(1) ? 1 : tones[0], moved: false, shadow: false, suggestDim: false, inks };
+    return { tone: tones.includes(1) ? 1 : tones[0] ?? 1, moved: false, shadow: false, suggestDim: false, inks };
   }
   const t = clamp01(chosen);
   if (readsAt(t, ms)) return { tone: t, moved: false, shadow: false, suggestDim: false, inks };
   const nearest = tones.reduce((a, b) => (Math.abs(b - t) < Math.abs(a - t) ? b : a));
   return { tone: nearest, moved: true, shadow: false, suggestDim: false, inks };
 }
-
-/** The `min` for a kind of text. */
-export const minFor = (kind: 'arabic' | 'body') => (kind === 'arabic' ? CONTRAST.arabic : CONTRAST.body);

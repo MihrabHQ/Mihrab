@@ -47,7 +47,7 @@ function weekdayLabels(locale: string): string[] {
     try {
       out.push(new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(day));
     } catch {
-      out.push(['S', 'M', 'T', 'W', 'T', 'F', 'S'][i]);
+      out.push(['S', 'M', 'T', 'W', 'T', 'F', 'S'][i] ?? '');
     }
   }
   return out;
@@ -89,7 +89,7 @@ export function DhikrReminderEditor({
 }) {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — i18n.language
-  // (tools/compiler-impure.js; babel.reactCompiler.js has why that matters).
+  // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
   'use no memo';
   const { t } = useTranslation();
   const sheetPad = useSheetPadding();

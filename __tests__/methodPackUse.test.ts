@@ -628,7 +628,7 @@ describe('what a pack may stand in for', () => {
     expect(got.asr.getTime()).toBe(alone.asr - 60_000); // Tatarstan prints one Asr, whatever the school
     expect(got.isha.getTime()).toBe(alone.isha);
     // an authority whose table prints the first Asr: a Hanafi reader's is the method's own, unmoved
-    _usePackForTests('saudi', { ...real, authority: 'saudi', instants: (p, y, m, d, asr) => ({ times: alone, printedAsr: asr !== 'hanafi' }) }, { from: '2027-01-01', to: '2027-12-31', points: { [k]: ['2027-05-09 asr -1'] } });
+    _usePackForTests('saudi', { ...real, authority: 'saudi', instants: (_p, _y, _m, _d, asr) => ({ times: alone, printedAsr: asr !== 'hanafi' }) }, { from: '2027-01-01', to: '2027-12-31', points: { [k]: ['2027-05-09 asr -1'] } });
     expect(packInstants('saudi', place.lat, place.lon, 2027, 4, 9, 0)!.asr.getTime()).toBe(alone.asr - 60_000);
     expect(packInstants('saudi', place.lat, place.lon, 2027, 4, 9, 1)!.asr.getTime()).toBe(alone.asr);
   });

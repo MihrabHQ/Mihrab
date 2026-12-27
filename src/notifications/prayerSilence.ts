@@ -67,7 +67,7 @@ function silencePrayerOf(
 
 /** `HH:MM` on the same local day as `day`, as a Date. */
 function atClockTime(day: Date, hhmm: string): Date {
-  const [h, m] = hhmm.split(':').map(Number);
+  const [h = NaN, m = NaN] = hhmm.split(':').map(Number);
   const d = new Date(day);
   d.setHours(h, m, 0, 0);
   return d;

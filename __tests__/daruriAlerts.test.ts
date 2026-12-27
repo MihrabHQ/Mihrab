@@ -11,7 +11,6 @@
  * The other half is that a boundary is not a prayer. It never carries the
  * adhan, whatever adhan the user has chosen for the five.
  */
-jest.unmock('adhan');
 
 import notifee from '../src/native/Alerts';
 import { Platform } from 'react-native';

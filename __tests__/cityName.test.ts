@@ -1,4 +1,5 @@
 import { cityOf } from '../src/settings/cityName';
+import { sourceOf } from '../jest/sourceOf';
 
 describe('the city alone, out of a place’s full name', () => {
   it('keeps the first part of a search name', () => {
@@ -13,7 +14,7 @@ describe('the city alone, out of a place’s full name', () => {
     expect(cityOf('')).toBe('');
   });
   it('is what the minimal Today says', () => {
-    const home = require('fs').readFileSync(require('path').join(__dirname, '..', 'src', 'screens', 'HomeScreen.tsx'), 'utf8');
+    const home = sourceOf('src/screens/HomeScreen.tsx');
     expect(home).toContain("[cityOf(locationLabel), getHijriDate(0)]");
     expect(home).toContain('placeLabel={minimal && locationLabel ? cityOf(locationLabel) : undefined}');
   });

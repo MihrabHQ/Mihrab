@@ -1,6 +1,6 @@
 # Learn sets: a shortlist to choose from
 
-> **For review.** Written by `node scripts/hadith/draft-sets.js` from the packs in
+> **For review.** Written by `node scripts/hadith/draft-sets.ts` from the packs in
 > `build/hadith/v1`; edit the script, not the file. **The app shows these lists**
 > (`ids` in `src/hadith/sets.json`, `"chosenBy": "rules"`) until a person has settled
 > each set.

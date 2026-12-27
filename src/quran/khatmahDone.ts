@@ -133,7 +133,7 @@ export function rangesEqual(
   if (a === b) return true;
   if (a.length !== b.length) return false;
   for (let i = 0; i < a.length; i += 1) {
-    if (a[i][0] !== b[i][0] || a[i][1] !== b[i][1]) return false;
+    if (a[i]?.[0] !== b[i]?.[0] || a[i]?.[1] !== b[i]?.[1]) return false;
   }
   return true;
 }
@@ -379,7 +379,7 @@ export function lastReadAt(
  * question, and a plan needs both: one is progress, this is reach.
  */
 export function highestCovered(ranges: readonly AyahRange[]): number {
-  return ranges.length > 0 ? ranges[ranges.length - 1][1] : 0;
+  return ranges[ranges.length - 1]?.[1] ?? 0;
 }
 
 /**

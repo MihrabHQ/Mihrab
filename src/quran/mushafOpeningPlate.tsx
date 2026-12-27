@@ -138,8 +138,8 @@ export function archPoints(g: OpeningPlateGeometry, wall: number, steps = 28): P
       const t = i / steps;
       const w = [(1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t ** 3];
       out.push([
-        c.reduce((sum, p, n) => sum + w[n] * p[0], 0),
-        c.reduce((sum, p, n) => sum + w[n] * p[1], 0),
+        c.reduce((sum, p, n) => sum + (w[n] ?? 0) * p[0], 0),
+        c.reduce((sum, p, n) => sum + (w[n] ?? 0) * p[1], 0),
       ]);
     }
   });
@@ -149,14 +149,14 @@ export function archPoints(g: OpeningPlateGeometry, wall: number, steps = 28): P
 /** The same half `by` inside it everywhere, cut where the two halves meet. */
 export function insideArch(points: Point[], by: number, middle: number): Point[] {
   const out: Point[] = [];
-  for (let i = 0; i < points.length; i++) {
-    const a = points[Math.max(0, i - 1)];
-    const b = points[Math.min(points.length - 1, i + 1)];
+  for (const [i, here] of points.entries()) {
+    const a = points[i - 1] ?? here;
+    const b = points[i + 1] ?? here;
     const dx = b[0] - a[0];
     const dy = b[1] - a[1];
     const length = Math.hypot(dx, dy) || 1;
-    const x = points[i][0] - (dy / length) * by;
-    const y = points[i][1] + (dx / length) * by;
+    const x = here[0] - (dy / length) * by;
+    const y = here[1] + (dx / length) * by;
     const last = out[out.length - 1];
     if (x >= middle && last) {
       const t = (middle - last[0]) / (x - last[0]);
@@ -239,10 +239,11 @@ function PlateDrawing({
   // Under the name, as long as a name is wide.
   const under = g.spring - 5.5 * u;
   const reach = 83 * u;
-  const rules = [
+  const lines: [from: number, to: number, y: number][] = [
     [from, to, footY],
     [middle - reach, middle - 9 * u, under],
-  ]
+  ];
+  const rules = lines
     .map(([a, b, y]) => `M${a},${y}H${b}M${width - b},${y}H${width - a}`)
     .join('');
   const bright =

@@ -13,6 +13,7 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import { cachedDaysBefore, PAST_DAYS } from '../src/prayer/widgetDayWindow';
 import { todayCardSource } from './fixtures/todayCardSource';
+import { sourceOf } from '../jest/sourceOf';
 
 const mockDataset = jest.fn();
 const mockMany = jest.fn();
@@ -32,8 +33,9 @@ jest.mock('../src/prayer/prayerStorage', () => ({
     ),
 }));
 
+const bare = (code: string) => code.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
 const read = (p: string) =>
-  readFileSync(join(__dirname, '..', p), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
+  bare(readFileSync(join(__dirname, '..', p), 'utf8'));
 
 /** A cache that holds the days for which `has(date)` is true. */
 const cacheWith = (has: (d: Date) => boolean) =>
@@ -106,10 +108,12 @@ describe('the days behind today', () => {
     // written to it — a cache-only reader saw nothing for them.
     const src = readFileSync(join(__dirname, '..', 'src/prayer/widgetDayWindow.ts'), 'utf8');
     expect(src).toMatch(/getDatasetPrayerDayOrNull\(\{ \.\.\.params, date \}\)/);
+    const tables = readFileSync(join(__dirname, '..', 'src/prayer/preparedTimetables.ts'), 'utf8');
+    expect(tables).toMatch(/getIslamiskaForbundetDatasetTimes/);
+    expect(tables).toMatch(/getHabousDatasetTimes/);
     const storage = readFileSync(join(__dirname, '..', 'src/prayer/prayerStorage.ts'), 'utf8');
     const fn = storage.slice(storage.indexOf('export async function getStoredPrayerTimes'), storage.indexOf('export async function getOrFetchPrayerTimes'));
-    expect(fn).toMatch(/getIslamiskaForbundetDatasetTimes/);
-    expect(fn).toMatch(/getHabousDatasetTimes/);
+    expect(fn).toMatch(/await getDatasetPrayerTimesOrNull\(params\)/);
     expect(fn).toMatch(/return getCachedPrayerTimes\(params\);/);
     expect(fn).not.toMatch(/fetchWithLocalLastResort/);
   });
@@ -147,7 +151,7 @@ describe('the pages', () => {
 
 describe('the day bar', () => {
   const card = todayCardSource();
-  const home = read('src/screens/HomeScreen.tsx');
+  const home = bare(sourceOf('src/screens/HomeScreen.tsx'));
   const bar = card.slice(
     card.indexOf('<View style={[styles.dayBar'),
     card.indexOf('onLayout={onTableLayout}'),

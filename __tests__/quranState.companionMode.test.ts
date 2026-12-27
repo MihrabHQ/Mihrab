@@ -3,6 +3,7 @@
  * preference seeds from the legacy votd-only toggle so an existing "tafsir"
  * choice on the verse-of-the-day card carries over.
  */
+jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   __resetQuranStateForTests,

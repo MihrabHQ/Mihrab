@@ -967,7 +967,7 @@ like the Ramadan notices), T14 (the two seams, and both schedulers).
 `npm run build` both compile, with the four warnings `main` has (the
 Geolocation shim, the PDF view). The desktop dependencies were linked
 from the main checkout for the run and the link removed. Driven with
-`desktop/scripts/drive.js` and a steps file kept outside the repo
+`desktop/scripts/drive.ts` and a steps file kept outside the repo
 (`desktop/` is not committed), the **page's clock set by Playwright's
 `page.clock`** to 26 Feb 2027 18:00, a fresh profile, Stockholm: Today
 shows "20 Ramadan 1448", the fast check beside Maghrib (one tap →
@@ -1656,7 +1656,7 @@ for "to make up".
   store as it is (`backup_rules.xml` includes the shared prefs), but the
   key never leaves the Keystore. The help line "not included in backups"
   is true of anything readable; the paragraph says it precisely.
-- `build-site.js --check` and `build-copy.js --check` are both current, so
+- `build-site.ts --check` and `build-copy.ts --check` are both current, so
   the site and store copy needed no change. The announcements download
   (T10a) was already covered by the policy's existing line on
   `raw.githubusercontent.com/MihrabHQ/Mihrab`.

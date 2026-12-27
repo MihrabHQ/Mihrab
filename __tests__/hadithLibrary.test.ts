@@ -35,6 +35,7 @@ import {
   warmSearch,
 } from '../src/hadith/library';
 import { listTitle } from '../src/screens/hadith/HadithListScreen';
+import type { TFunction } from 'i18next';
 
 const BUKHARI_1 = "حَدَّثَنَا الْحُمَيْدِيُّ عَبْدُ اللَّهِ بْنُ الزُّبَيْرِ قَالَ حَدَّثَنَا سُفْيَانُ قَالَ حَدَّثَنَا يَحْيَى بْنُ سَعِيدٍ الْأَنْصَارِيُّ قَالَ أَخْبَرَنِي مُحَمَّدُ بْنُ إِبْرَاهِيمَ التَّيْمِيُّ أَنَّهُ سَمِعَ عَلْقَمَةَ بْنَ وَقَّاصٍ اللَّيْثِيَّ يَقُولُ سَمِعْتُ عُمَرَ بْنَ الْخَطَّابِ رَضِيَ اللَّهُ عَنْهُ عَلَى الْمِنْبَرِ قَالَ سَمِعْتُ رَسُولَ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ يَقُولُ إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى فَمَنْ كَانَتْ هِجْرَتُهُ إِلَى دُنْيَا يُصِيبُهَا أَوْ إِلَى امْرَأَةٍ يَنْكِحُهَا فَهِجْرَتُهُ إِلَى مَا هَاجَرَ إِلَيْهِ";
 const BUKHARI_8 = "حَدَّثَنَا عَبْدُ اللَّهِ بْنُ مُحَمَّدٍ الْجُعْفِيُّ قَالَ حَدَّثَنَا أَبُو عَامِرٍ الْعَقَدِيُّ قَالَ حَدَّثَنَا سُلَيْمَانُ بْنُ بِلَالٍ عَنْ عَبْدِ اللَّهِ بْنِ دِينَارٍ عَنْ أَبِي صَالِحٍ عَنْ أَبِي هُرَيْرَةَ رَضِيَ اللَّهُ عَنْهُ عَنْ النَّبِيِّ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ قَالَ الْإِيمَانُ بِضْعٌ وَسِتُّونَ شُعْبَةً وَالْحَيَاءُ شُعْبَةٌ مِنْ الْإِيمَانِ";
@@ -274,15 +275,15 @@ describe("a list's field and title", () => {
   });
 
   it('never shows a translation key as a title', () => {
-    const t = (k: string, o?: { defaultValue: string }) =>
-      ({ 'nav.hadith': 'Hadith', 'hadith.topic.5': 'Virtues and manners' } as Record<string, string>)[k] ?? o?.defaultValue ?? k;
+    const t = ((k: string, o?: { defaultValue: string }) =>
+      ({ 'nav.hadith': 'Hadith', 'hadith.topic.5': 'Virtues and manners' } as Record<string, string>)[k] ?? o?.defaultValue ?? k) as unknown as TFunction;
     expect(listTitle('cat:5', t, null)).toBe('Virtues and manners');
     // A topic under a root has no name of the app's own: the tree names it, or the tab does.
     expect(listTitle('cat:267', t, null)).toBe('Hadith');
   });
 
   it("names one of Look up's tiles in the app's words, not HadeethEnc's", () => {
-    const t = (k: string) => ({ 'hadith.hub.prayer': 'Prayer and purification' } as Record<string, string>)[k] ?? k;
+    const t = ((k: string) => ({ 'hadith.hub.prayer': 'Prayer and purification' } as Record<string, string>)[k] ?? k) as unknown as TFunction;
     expect(listTitle('hub:prayer', t, null)).toBe('Prayer and purification');
   });
 });

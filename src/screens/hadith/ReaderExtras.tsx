@@ -43,6 +43,7 @@ import { refreshHadithPlanReminder } from '../../notifications/hadithReminders';
 import { inputChromeStyle } from '../../theme/chrome';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
+import type { TFunction } from 'i18next';
 
 const now = () => Date.now();
 /** A folder's id: made once, never shown. */
@@ -194,7 +195,7 @@ export function PlanSheet({ visible, onClose, list }: { visible: boolean; onClos
 }
 
 /** A plan's day, in one line: "Day 4 of 90 · 3 of 17 today", or that it is finished. */
-export function planLine(p: PlanProgress, t: (k: string, o?: Record<string, unknown>) => string): string {
+export function planLine(p: PlanProgress, t: TFunction): string {
   if (p.finished) return t('hadith.plan.finished');
   return t('hadith.plan.line', { day: Math.min(p.day, p.days), days: p.days, done: Math.min(p.doneToday, p.target), target: p.target });
 }

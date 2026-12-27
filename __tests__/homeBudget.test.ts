@@ -113,7 +113,7 @@ describe('the constants are the styles’', () => {
     expect(card).toMatch(/\{ fontSize: secondsSize \}/);
     // The tier's foot — and under Minimal the tab bar's inset on top of it,
     // so the sky runs on under the dots.
-    expect(card).toMatch(/const footPad = HERO_FOOT_PAD\[fullBleed \? tier : 'comfortable'\] \+ \(minimal \? footInset : 0\)/);
+    expect(card).toMatch(/const footPad = HERO_FOOT_PAD\[heroTier\] \+ \(minimal \? footInset : 0\)/);
     expect(card).toMatch(/\{ paddingBottom: footPad \}/);
     expect(HERO_FOOT_PAD.comfortable).toBe(SPACING.lg);
     // The styles carry no size of their own any more.

@@ -26,6 +26,8 @@ import { TYPE } from '../../../theme/typography';
 import { quiet } from '../../../utils/quiet';
 import { SettingsGroup } from '../SettingsGroup';
 import { SettingsPage } from '../SettingsPage';
+import { keyUnder } from '../../../i18n/textKey';
+import { sure } from '../../../utils/sure';
 
 const DEFAULT_IMAGE = require('../../../../assets/app-icons/default.png') as number;
 
@@ -82,7 +84,7 @@ export function AppIconSettingsScreen() {
   const ordered = mine ? [...system.filter(d => d.id === mine), ...system.filter(d => d.id !== mine)] : system;
   const more = APP_ICON_DESIGNS.filter(d => d.group === 'more');
 
-  const nameOf = (d: AppIconDesign) => MAKER_NAMES[d.id] ?? t(`appIcon.design.${d.id}`);
+  const nameOf = (d: AppIconDesign) => MAKER_NAMES[d.id] ?? t(keyUnder('appIcon.design', d.id));
 
   const tile = (id: string, image: number, label: string) => {
     const on = current === id;
@@ -119,7 +121,7 @@ export function AppIconSettingsScreen() {
           {ids.map((id, i) =>
             tile(
               id,
-              APP_ICON_IMAGES[id],
+              sure(APP_ICON_IMAGES[id], `the picture of ${id}`),
               t('appIcon.optionA11y', {
                 defaultValue: '{{name}}, colour {{n}} of {{count}}',
                 name: nameOf(d),

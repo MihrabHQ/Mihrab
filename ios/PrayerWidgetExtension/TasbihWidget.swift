@@ -36,7 +36,7 @@ enum WidgetTasbihQueue {
   /// not thrown away while it is still being counted. Mirrors
   /// `widgetTasbihQueue.ts`, which is where the rules are decided.
   ///
-  /// The widget contract's TasbihQueueEntry (scripts/contract/widget-contract.js):
+  /// The widget contract's TasbihQueueEntry (scripts/contract/widget-contract.ts):
   /// `a` is the action, `t` epoch ms, and `n` absent means one tap — every
   /// entry written before runs existed.
   typealias Entry = WidgetContract.TasbihQueueEntry

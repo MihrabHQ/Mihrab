@@ -7,6 +7,7 @@ import {
   onClockJump,
 } from '../src/utils/clockJumps';
 import { todayCardSource } from './fixtures/todayCardSource';
+import { sourceOf } from '../jest/sourceOf';
 
 beforeEach(_resetClockJumpsForTests);
 
@@ -37,10 +38,8 @@ it('does not take the first tick after a pause for a jump', () => {
 });
 
 it('is wired: the hero ticks it, the watchdog hears it', () => {
-  const fs = require('fs');
-  const path = require('path');
   const card = todayCardSource();
-  const home = fs.readFileSync(path.join(__dirname, '..', 'src/screens/HomeScreen.tsx'), 'utf-8');
+  const home = sourceOf('src/screens/HomeScreen.tsx');
   expect(card).toMatch(/noteClockTick\(t, gap\);/);
   expect(card).toMatch(/forgetClockTicks\(\);/);
   expect(home).toMatch(/const off = onClockJump\(tick\);/);

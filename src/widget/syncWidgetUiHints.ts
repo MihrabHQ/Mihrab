@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Platform, AppState } from 'react-native';
 import { afterFirstPaint } from '../boot/firstPaint';
-import { usePrayerSettings } from '../context/PrayerSettingsContext';
+import { useAllPrayerSettings } from '../context/PrayerSettingsContext';
 import type { PrayerAppSettings, WidgetBackgroundMode, WidgetHighlightId } from '../settings/types';
 import { WIDGET_BACKGROUND_MODES, WIDGET_SINCE_ADHAN_CHOICES } from '../settings/types';
 import { getPrayerWidgetModule } from '../native/PrayerWidget';
@@ -182,7 +182,7 @@ const WIDGET_TAKES_APPS_OWN_SKY = Platform.OS === 'android';
 
 /** Syncs widget highlight / Android opacity with app settings (and Theme → System colors for dynamic accent). */
 export function useSyncWidgetUiHints(): void {
-  const { hydrated, settings, updateSettings } = usePrayerSettings();
+  const { hydrated, settings, updateSettings } = useAllPrayerSettings();
   const dynamicHl = useDynamicHighlightForWidget(settings);
   const [nativeSynced, setNativeSynced] = useState(Platform.OS !== 'android');
 

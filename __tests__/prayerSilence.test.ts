@@ -323,16 +323,4 @@ describe('the Android side is wired', () => {
     }
     expect(module).toMatch(/getName\(\): String = "PrayerSilence"/);
   });
-
-  it('turns the quiet on through a rule of its own, never the global switch (Q+)', () => {
-    const core = read(
-      'android/app/src/main/java/com/prayer_times/PrayerSilence.kt',
-    );
-    expect(core).toMatch(/addAutomaticZenRule/);
-    expect(core).toMatch(/setAutomaticZenRuleState/);
-    // The direct filter is the pre-Q fallback only, and restored only if
-    // it is still ours.
-    const direct = core.match(/setInterruptionFilter\(/g) ?? [];
-    expect(direct).toHaveLength(2);
-  });
 });

@@ -29,7 +29,7 @@ export class ProviderError extends Error {
   readonly provider: string;
   readonly status?: number;
   readonly attempts?: number;
-  readonly cause?: unknown;
+  override readonly cause?: unknown;
 
   constructor(
     provider: string,

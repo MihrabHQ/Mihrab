@@ -37,6 +37,7 @@ import { appReciteSession } from './nativeEngine';
 import { hasReciteModel } from './reciteStore';
 import type { MemoriseStep } from './session';
 import { useReciteSnapshot } from './sessionStore';
+import { useReciteLine } from './useReviewRecite';
 
 export const MEMORISE_KEY = 'mihrab.recite.memorise.v1';
 /** Āyahs joined at most, before a new group begins. */
@@ -148,7 +149,7 @@ export function useMemorise(surah: number) {
 
   // The reciter finished the āyah: the microphone opens on the next step.
   useEffect(() => {
-    if (!running || place?.step !== 'listen') return;
+    if (!running || place?.step !== 'listen') return undefined;
     if (playback.playing) played.current = true;
     else if (played.current && !playback.loading) {
       played.current = false;
@@ -156,6 +157,7 @@ export function useMemorise(surah: number) {
       const h = setTimeout(() => go(nextStep(place)), 300);
       return () => clearTimeout(h);
     }
+    return undefined;
   }, [running, place, playback.playing, playback.loading, go]);
 
   // A step heard to its end: clean moves on; a miss repeats once, then waits.
@@ -222,7 +224,10 @@ export function useMemorise(surah: number) {
   }, []);
 
   return {
-    place, running, waiting, held, firstSheet, setFirstSheet,
+    place, running, waiting, held, firstSheet,
+    /** Why this step is not being listened to, when it could not be. */
+    failed: running && snap.tried?.kind === 'memorise' ? snap : null,
+    setFirstSheet,
     start, resume, stop, again, moveOn, toggleListen, dismiss, markIt,
   };
 }
@@ -233,6 +238,7 @@ export function MemoriseBar(props: { m: ReturnType<typeof useMemorise>; bottom: 
   const { palette } = useAppPalette();
   const { m } = props;
   const p = m.place;
+  const why = useReciteLine(m.failed);
   if (!p) return null;
   const button = (id: string, label: string, onPress: () => void, filled = false) => (
     <Pressable
@@ -276,7 +282,7 @@ export function MemoriseBar(props: { m: ReturnType<typeof useMemorise>; bottom: 
           : p.step === 'join'
             ? t('recite.stepJoin', { defaultValue: 'Join {{from}}–{{to}} from memory', from: p.groupStart, to: p.ayah })
             : t('recite.stepCover', { defaultValue: 'Ayah {{ayah}} from memory', ayah: p.ayah });
-    line = m.waiting ? t('recite.stepMissed', { defaultValue: '{{step}} — once more, or move on?', step: which }) : which;
+    line = m.waiting ? t('recite.stepMissed', { defaultValue: '{{step}} — once more, or move on?', step: which }) : (why ?? which);
     actions = m.waiting
       ? [button('again', t('recite.again', 'Again'), m.again, true), button('move-on', t('recite.moveOn', 'Move on'), m.moveOn)]
       : [

@@ -10,7 +10,7 @@
  * win: the new location is saved and switched to, and the rescue is skipped
  * when there is no room for both.
  */
-import { act, create, type ReactTestRenderer } from 'react-test-renderer';
+import { act, create, type ReactTestRenderer } from '../jest/tree';
 import { MAX_LOCATION_PRESETS } from '../src/settings/locationPresets';
 
 const mockUpdate = jest.fn();

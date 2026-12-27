@@ -8,13 +8,12 @@
  *    so on the evening of the 25th the Log said "an odd night" and Today,
  *    rightly, did not.
  */
-import * as fs from 'fs';
-import * as path from 'path';
 import { followToday } from '../src/journal/followToday';
 import { setHijriCalendar, setHijriUserMonthStarts } from '../src/hijri/calendar';
 import { ODD_NIGHT_EVES, addDaysKey, civilFirstDayOf, ramadanDayOfDate, ramadanToday } from '../src/ramadan/ramadanYear';
+import { sourceOf } from '../jest/sourceOf';
 
-const LOG = fs.readFileSync(path.join(__dirname, '..', 'src', 'screens', 'LogScreen.tsx'), 'utf8');
+const LOG = sourceOf('src/screens/LogScreen.tsx');
 
 describe('followToday', () => {
   it('a screen on today follows today', () => {

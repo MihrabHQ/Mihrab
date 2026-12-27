@@ -19,7 +19,6 @@
  * is then nudged to use the /locale-add command, which handles all 13 atomically.
  */
 
-const fs = require('fs');
 const path = require('path');
 
 const LOCALES_DIR = 'src/i18n/locales/';

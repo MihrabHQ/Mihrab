@@ -287,6 +287,7 @@ export function LocationSetup({ palette, hideIntro, unavailable }: Props) {
         ) : null}
         <Pressable
           accessibilityRole="button"
+          testID="location-search"
           accessibilityLabel={t('locationSetup.searchCoords')}
           onPress={() => setStep('manual')}
           style={[
@@ -343,6 +344,7 @@ export function LocationSetup({ palette, hideIntro, unavailable }: Props) {
           setPlaceLabel(undefined);
         }}
         keyboardType="numbers-and-punctuation"
+        testID="location-latitude"
         placeholder={t('settings.latPlaceholder')}
         placeholderTextColor={palette.muted}
         style={[
@@ -361,6 +363,7 @@ export function LocationSetup({ palette, hideIntro, unavailable }: Props) {
           setPlaceLabel(undefined);
         }}
         keyboardType="numbers-and-punctuation"
+        testID="location-longitude"
         placeholder={t('settings.lngPlaceholder')}
         placeholderTextColor={palette.muted}
         style={[
@@ -376,6 +379,7 @@ export function LocationSetup({ palette, hideIntro, unavailable }: Props) {
         <Text style={[styles.err, { color: palette.danger }]}>{coordError}</Text>
       )}
       <Pressable
+        testID="location-apply"
         accessibilityRole="button"
         accessibilityLabel={t('common.continue')}
         onPress={completeManual}

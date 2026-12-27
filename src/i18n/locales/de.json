@@ -59,6 +59,10 @@
     "save": "Speichern"
   },
   "home": {
+    "tilawahOpen": "Tilawa auf dieser Seite",
+    "tilawahBack": "Zurück zu den Gebetszeiten",
+    "tilawahShuffleNew": "Neu gemischt starten",
+    "tilawahQueue": "Warteschlange",
     "loadingPrayer": "Gebetszeiten werden geladen…",
     "nextPrayer": "Nächstes Gebet",
     "nextIn": "im {{time}}",
@@ -148,8 +152,12 @@
     "locationNotFound": "Dein Standort konnte nicht ermittelt werden. Prüfe, ob der Standort eingeschaltet ist, und versuche es erneut, oder gib deinen Ort unten ein."
   },
   "month": {
+    "earlierTimes": "Frühere Zeiten",
+    "laterTimes": "Spätere Zeiten",
     "locationNotReadyTitle": "Standort nicht bereit",
     "locationNotReadyBody": "Öffnen Sie Home und laden Sie einmal die heutigen Zeiten, damit dieser Bildschirm Ihre GPS-Position verwenden kann.",
+    "previousMonth": "Vorheriger Monat",
+    "nextMonth": "Nächster Monat",
     "thisMonth": "Diesen Monat",
     "standardView": "Standard",
     "shareView": "Teilbar",
@@ -218,6 +226,8 @@
     "pureBlackHelp": "Echtschwarzer Hintergrund im Dunkelmodus für OLED-Displays.",
     "launchAnimation": "Startanimation",
     "launchAnimationHelp": "Beim Öffnen der App laufen der Countdown und der Fortschrittsbalken vom Beginn der aktuellen Gebetszeit bis jetzt. Ausgeschaltet öffnet sich die App so schnell wie möglich direkt auf der aktuellen Zeit.",
+    "tilawahOnToday": "Tilawa auf Heute",
+    "tilawahOnTodayHelp": "Kopfhörer auf der Seite Heute, die sie zum Tilawa-Player umdrehen: der Rezitator, die Tasten und was als Nächstes kommt. Erneut antippen oder einen anderen Tab öffnen, um die Gebetszeiten zu sehen.",
     "dataSource": "Datenquelle",
     "provider": "Anbieter von Gebetszeiten",
     "providerAutoLine": "Automatisch · {{label}}",
@@ -582,7 +592,7 @@
     "minimalUiHelp": "Eine Sache pro Bildschirm. Heute behält den Countdown; nach oben wischen zeigt die Zeiten des Tages. Die anderen Tabs behalten, wofür sie da sind.",
     "minimalTabIcons": "Symbole statt Punkte",
     "minimalTabIconsHelp": "Die kleinen Symbole der Tabs unten auf der Seite stehen lassen, statt Punkten, die sie nur beim Blättern zeigen.",
-    "minimalClassicOnly": "Minimal behält die klassischen Farben. Schalte es aus, um ein Farbthema oder Systemfarben zu wählen.",
+    "minimalLeaveBody": "Minimal gehört zum Himmel-Design, daher kehrt Heute zur vollen Seite zurück. Die App muss neu starten, damit jeder Bildschirm die Änderung übernimmt. Jetzt neu starten?",
     "minimalRestartBody": "Minimal startet im Himmel-Design, daher werden die Systemfarben ausgeschaltet. Die App muss neu starten, damit jeder Bildschirm die Änderung übernimmt. Jetzt neu starten?",
     "layoutRestartBody": "Für den Wechsel des Layouts muss die App neu starten, damit jeder Bildschirm dafür aufgebaut wird. Jetzt neu starten?",
     "widgetSinceAdhanTitle": "Zeit seit dem Adhan",
@@ -981,6 +991,8 @@
     "searching": "Suche..."
   },
   "alertCopy": {
+    "coverageEndsTitle": "Mihrab öffnen, damit die Gebetshinweise weiterlaufen",
+    "coverageEndsBody": "Dein Gerät merkt sich nur eine begrenzte Zahl von Hinweisen im Voraus. Öffne die App einmal, dann werden die nächsten gesetzt.",
     "atPrayer": "Gebetszeit",
     "prePrayer": "Beginnt in {{count}} Min",
     "iqamahIn": "Iqama in {{count}} Min",
@@ -2015,6 +2027,7 @@
     "loadFailedBody": "Deine Daten sind auf dem Gerät sicher, konnten aber gerade nicht gelesen werden. Öffne das Protokoll erneut.",
     "saveFailedTitle": "Konnte nicht gespeichert werden",
     "saveFailedBody": "Bitte erneut versuchen.",
+    "notKeptBody": "Die letzte Änderung konnte auf diesem Gerät nicht gespeichert werden. Der Speicher ist möglicherweise voll.",
     "noteLabel": "Persönliche Notiz (privat, verschlüsselt)",
     "notYet": "Noch nicht – die Zeit ist noch nicht gekommen",
     "jam": "Jamʿ",

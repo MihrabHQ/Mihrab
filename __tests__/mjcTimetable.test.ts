@@ -6,7 +6,6 @@
  * The expected minutes are the ones the MJC's salaah-times page printed
  * (Fajr, sunrise, Dhuhr, Asr, Maghrib, Isha).
  */
-jest.unmock('adhan');
 
 import { fetchPrayerTimesUnified } from '../src/providers/fetchPrayerTimes';
 import { getMjcTimes } from '../src/providers/mjcTimetable';

@@ -20,7 +20,6 @@ Checks, in order, and says which fails:
      sixty anchors — all of them.
 """
 import json
-import re
 import sys
 import os
 

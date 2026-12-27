@@ -16,11 +16,12 @@ import type { AppAccentId, WidgetHighlightId } from './types';
  * actually gets applied in the current mode (the green default is a
  * refined deep/lifted emerald, not neon).
  */
-export const APP_ACCENT_SWATCHES: {
+type AccentSwatch = {
   id: Exclude<AppAccentId, 'custom'>;
   light: string;
   dark: string;
-}[] = [
+};
+export const APP_ACCENT_SWATCHES: readonly [AccentSwatch, ...AccentSwatch[]] = [
   { id: 'green', light: '#1F5F4A', dark: '#46A081' },
   { id: 'teal', light: '#0d9488', dark: '#5eead4' },
   { id: 'blue', light: '#2563eb', dark: '#7dd3fc' },

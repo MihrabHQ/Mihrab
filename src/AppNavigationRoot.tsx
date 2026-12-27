@@ -8,7 +8,7 @@ import {
   StatusBar,
   View,
 } from 'react-native';
-import { usePrayerSettings } from './context/PrayerSettingsContext';
+import { useAllPrayerSettings } from './context/PrayerSettingsContext';
 import { useSystemColorScheme } from './hooks/useSystemColorScheme';
 import { MIHRAB_SCHEME, linking } from './navigation/linking';
 import type { RootStackParamList } from './navigation/types';
@@ -41,10 +41,9 @@ import {
   republishWidgetPayload,
   startWidgetPayloadSync,
 } from './widget/republishWidgetPayload';
-import { afterFirstPaint } from './boot/firstPaint';
+import { afterFirstPaint, startAfterFirstPaint } from './boot/firstPaint';
 import { hideLaunchSnapshot, lookKeyOf, setLaunchSnapshotLook } from './native/LaunchSnapshot';
 import { getPrayerLiveActivityModule } from './native/PrayerLiveActivity';
-import { isMacCatalyst } from './responsive/breakpoints';
 import { rescheduleAyahOfDay } from './notifications/ayahOfDay';
 import { rescheduleHadithOfDay, rescheduleHadithPlanReminder } from './notifications/hadithReminders';
 import { hadithLanguageFor } from './hadith/hadithLang';
@@ -84,6 +83,7 @@ import { loadCachedHijriOverrides, refreshHijriOverrides } from './hijri/overrid
 import { loadCachedHijriFeed, refreshHijriFeed } from './hijri/feed';
 import { loadCachedAnnouncements, refreshAnnouncements } from './hijri/announcements';
 import { resyncAfterUpdate } from './notifications/afterUpdate';
+import { useSettingsShortcut, type SettingsShortcutTarget } from './navigation/useSettingsShortcut';
 import { refreshMethodCurrency } from './providers/methodCurrency';
 
 /** Gate key for the daily notification reschedules — see utils/resyncGate. */
@@ -149,7 +149,7 @@ function onNavigationState(state: unknown): void {
 }
 
 export function AppNavigationRoot() {
-  const { settings, hydrated } = usePrayerSettings();
+  const { settings, hydrated } = useAllPrayerSettings();
   const systemScheme = useSystemColorScheme();
 
   useSyncWidgetUiHints();
@@ -524,8 +524,9 @@ export function AppNavigationRoot() {
    * bar above cannot — the process that died while the phone was out of
    * range, which is most of them.
    */
-  useEffect(() => startDownloadResumeWatch(), []);
-  useEffect(() => startTajweedAutoDownload(), []);
+  // After the first paint: each asks NetInfo, which builds its native module.
+  useEffect(() => startAfterFirstPaint(startDownloadResumeWatch), []);
+  useEffect(() => startAfterFirstPaint(startTajweedAutoDownload), []);
 
   // Write anything tapped on the Log Today widget into the journal.
   //
@@ -651,19 +652,18 @@ export function AppNavigationRoot() {
 
   useEffect(() => {
     if (Platform.OS !== 'ios') return;
-    if (settings.appearance === 'system' && !isMacCatalyst) {
+    // Under System the window is never pinned, the Mac's included. The app
+    // hears of the system's change FROM the window (its traits), and a
+    // window pinned to the theme it opened in has no change to tell: the
+    // Mac stayed in that theme for good. Unpinned, the window and the app
+    // follow the one system, so the header's material and the app agree.
+    if (settings.appearance === 'system') {
       Appearance.setColorScheme('unspecified');
       return;
     }
-    // Explicit light/dark — and ALWAYS on Mac (Catalyst / iPad-on-Mac):
-    // pin the native chrome to the app's RESOLVED theme. On Mac the
-    // window trait (which the header's glass chip material follows) and
-    // RN's detected scheme can disagree, leaving a dark chip on a light
-    // app (reported 2026-07-16). Freezing the override to the resolved
-    // value keeps every native surface in step with the app theme.
-    // The Sky theme is one look, built on the night: dark chrome.
+    // The Sky theme is light or dark by its hour.
     Appearance.setColorScheme(
-      settings.appearance === 'system' || settings.appearance === 'sky'
+      settings.appearance === 'sky'
         ? isDark
           ? 'dark'
           : 'light'
@@ -708,6 +708,8 @@ export function AppNavigationRoot() {
   // getting an LTR layout with RTL text in it. One rule, one place:
   // see `layoutDirection.ts` for why that matters.
   const layoutDir = layoutDirectionFor(settings.language);
+
+  useSettingsShortcut(navigationRef as unknown as SettingsShortcutTarget);
 
   // On the web (the browser and the Windows/Linux app) a Modal is drawn in
   // an element of its own on <body> (react-native-web's portal), outside

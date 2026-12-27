@@ -59,6 +59,10 @@
     "save": "Guardar"
   },
   "home": {
+    "tilawahOpen": "Tilawah en esta página",
+    "tilawahBack": "Volver a los horarios de oración",
+    "tilawahShuffleNew": "Empezar una nueva mezcla",
+    "tilawahQueue": "Cola",
     "loadingPrayer": "Cargando tiempos de oración…",
     "nextPrayer": "Próxima oración",
     "nextIn": "en {{time}}",
@@ -148,8 +152,12 @@
     "locationNotFound": "No se pudo encontrar tu ubicación. Comprueba que la ubicación esté activada e inténtalo de nuevo, o introduce tu lugar abajo."
   },
   "month": {
+    "earlierTimes": "Horas anteriores",
+    "laterTimes": "Horas posteriores",
     "locationNotReadyTitle": "Ubicación no lista",
     "locationNotReadyBody": "Abra Inicio y cargue los tiempos de hoy una vez para que esta pantalla pueda usar su posición GPS.",
+    "previousMonth": "Mes anterior",
+    "nextMonth": "Mes siguiente",
     "thisMonth": "este mes",
     "standardView": "Estándar",
     "shareView": "Compartible",
@@ -218,6 +226,8 @@
     "pureBlackHelp": "Fondo negro verdadero en modo oscuro para pantallas OLED.",
     "launchAnimation": "Animación de inicio",
     "launchAnimationHelp": "Al abrir la app, la cuenta atrás y la barra de progreso avanzan desde el comienzo de la hora de oración actual hasta ahora. Desactivada, la app se abre directamente en la hora actual, lo más rápido posible.",
+    "tilawahOnToday": "Tilawah en Hoy",
+    "tilawahOnTodayHelp": "Unos auriculares en la página Hoy que la giran hacia el reproductor de Tilawah: el recitador, los controles y lo que sigue. Púlsalos de nuevo, u otra pestaña, para ver los horarios de oración.",
     "dataSource": "fuente de datos",
     "provider": "Proveedor de tiempos de oración",
     "providerAutoLine": "Automático · {{label}}",
@@ -583,7 +593,7 @@
     "minimalUiHelp": "Una cosa por pantalla. Hoy conserva la cuenta atrás; desliza hacia arriba para ver los horarios del día. Las demás pestañas conservan lo suyo.",
     "minimalTabIcons": "Iconos en lugar de puntos",
     "minimalTabIconsHelp": "Mantener los iconos pequeños de las pestañas al pie de la página, en lugar de puntos que solo los muestran al pasar de página.",
-    "minimalClassicOnly": "Minimal mantiene los colores clásicos. Desactívalo para elegir un tema de color o los colores del sistema.",
+    "minimalLeaveBody": "Minimal forma parte del tema Cielo, así que Hoy vuelve a la página completa. La app necesita reiniciarse para que cada pantalla aplique el cambio. ¿Reiniciar ahora?",
     "minimalRestartBody": "Minimal se activa con el tema Cielo, así que los colores del sistema se desactivarán. La app necesita reiniciarse para que cada pantalla aplique el cambio. ¿Reiniciar ahora?",
     "layoutRestartBody": "Para cambiar el diseño, la app debe reiniciarse para que cada pantalla se construya para él. ¿Reiniciar ahora?",
     "widgetSinceAdhanTitle": "Tiempo desde el adhan",
@@ -982,6 +992,8 @@
     "searching": "Búsqueda…"
   },
   "alertCopy": {
+    "coverageEndsTitle": "Abre Mihrab para mantener tus avisos de oración",
+    "coverageEndsBody": "Tu dispositivo solo guarda un número limitado de avisos por adelantado. Abre la app una vez y se programan los siguientes.",
     "atPrayer": "tiempo de oración",
     "prePrayer": "Comienza en {{count}} minutos",
     "iqamahIn": "Iqama en {{count}} min",
@@ -2016,6 +2028,7 @@
     "loadFailedBody": "Tus datos están a salvo en el dispositivo pero no se pudieron leer ahora. Abre el registro de nuevo.",
     "saveFailedTitle": "No se pudo guardar",
     "saveFailedBody": "Inténtalo de nuevo.",
+    "notKeptBody": "El último cambio no se pudo guardar en este dispositivo. Puede que su almacenamiento esté lleno.",
     "noteLabel": "Nota personal (privada, cifrada)",
     "notYet": "Aún no: todavía no es su hora",
     "jam": "Jamʿ",

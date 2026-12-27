@@ -356,6 +356,13 @@ describe('the personalisation shelf', () => {
     expect(read(APPEARANCE)).toContain("tintedSurfaces: id !== 'custom'");
   });
 
+  it('offers Pure black under every theme that is ever dark', () => {
+    expect(src).toContain("settings.appearance === 'light' ? null : (");
+    expect(src).toContain('testID="personalise-pure-black"');
+    expect(src).toContain('updateSettings({ pureBlackDark: v })');
+    expect(src).toContain("t('settings.pureBlack')");
+  });
+
   it('does not keep a private copy of the swatch row', () => {
     // Two copies is how the walkthrough fell behind in the first place.
     expect(src).not.toContain('APP_ACCENT_SWATCHES');
@@ -364,7 +371,7 @@ describe('the personalisation shelf', () => {
   it('still hides the whole control under dynamic colours', () => {
     // The OS drives the app and the widget together in that mode, and a
     // colour control that cannot change anything is worse than none.
-    expect(src).toMatch(/dynamicColours \|\| skyActive \|\| minimalActive \? null : \(/);
+    expect(src).toMatch(/dynamicColours \|\| skyActive \? null : \(/);
     expect(src).toMatch(/settings\.useSystemDynamicTheme/);
   });
 });

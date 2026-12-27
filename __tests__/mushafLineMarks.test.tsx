@@ -12,7 +12,7 @@
  * update is the number of pieces the lines rebuilt.
  */
 import React, { act } from 'react';
-import { create, type ReactTestRenderer } from 'react-test-renderer';
+import { create, type ReactTestRenderer } from '../jest/tree';
 
 const mockCounts = { text: 0 };
 jest.mock('react/jsx-runtime', () => {

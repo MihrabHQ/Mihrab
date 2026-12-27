@@ -1,12 +1,12 @@
 ---
 description: List every icon used in the codebase grouped by source library. Catches accidental mixing of icon libraries (e.g., Phosphor + Lucide).
-allowed-tools: Bash(node scripts/icon-audit.js)
+allowed-tools: Bash(node scripts/icon-audit.ts)
 ---
 
 Run the icon library consistency audit:
 
 ```bash
-node scripts/icon-audit.js
+node scripts/icon-audit.ts
 ```
 
 Reports:

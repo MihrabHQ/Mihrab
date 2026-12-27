@@ -1,5 +1,5 @@
 {
- "note": "The FIRST PASS: a draft for Hassan, never a decision. Written by scripts/quran/daily-draft.js from daily-draft.src.js. Move what passes into daily-picks.json.",
+ "note": "The FIRST PASS: a draft for Hassan, never a decision. Written by scripts/quran/daily-draft.ts from daily-draft.src.ts. Move what passes into daily-picks.json.",
  "count": 173,
  "tooLong": 0,
  "picks": [

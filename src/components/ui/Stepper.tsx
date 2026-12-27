@@ -19,6 +19,8 @@ import { typeStyle } from '../../theme/typography';
 type Props = {
   title: string;
   subtitle?: string;
+  /** How many lines the subtitle may run to. */
+  subtitleLines?: number;
   onPrev?: () => void;
   onNext?: () => void;
   prevLabel: string;
@@ -34,6 +36,7 @@ type Props = {
 function StepperImpl({
   title,
   subtitle,
+  subtitleLines = 2,
   onPrev,
   onNext,
   prevLabel,
@@ -84,7 +87,7 @@ function StepperImpl({
             style={[typeStyle('footnote'), styles.subtitle, { color: palette.muted }]}
             // Two: the Log's "Thursday, November 26 · 16 Jumada II 1448" lost
             // its month and year to an ellipsis between the arrows.
-            numberOfLines={2}>
+            numberOfLines={subtitleLines}>
             {subtitle}
           </Text>
         ) : null}

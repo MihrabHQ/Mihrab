@@ -10,7 +10,7 @@
  * And the ayah buttons step by ayah: a Warsh ayah heard in two files is
  * one step, not two.
  */
-import TrackPlayer, { type Track } from 'react-native-track-player';
+import TrackPlayer, { type Track } from '../src/quran/audio/engine';
 import {
   parseTrackId,
   playFromAyah,

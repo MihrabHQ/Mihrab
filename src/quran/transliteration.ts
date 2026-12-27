@@ -55,6 +55,7 @@ import {
   translationEditionStats,
   type QuranTranslationEdition,
 } from './translations';
+import { sure } from '../utils/sure';
 
 /** A word or two in each spelling: what its choice shows, in any language. */
 export const TRANSLITERATION_SAMPLES: Readonly<Record<string, string>> = {
@@ -80,7 +81,7 @@ const NEUTRAL = 'translit.en';
 const byId = (id: string) => QURAN_TRANSLITERATIONS.find(e => e.id === id);
 
 export function transliterationForLocale(locale: string): QuranTranslationEdition {
-  return byId(BY_LOCALE[locale.slice(0, 2)] ?? NEUTRAL) ?? QURAN_TRANSLITERATIONS[0];
+  return byId(BY_LOCALE[locale.slice(0, 2)] ?? NEUTRAL) ?? sure(QURAN_TRANSLITERATIONS[0], 'a transliteration');
 }
 
 /** The reader's spelling: their choice if it is still offered, else their language's. */

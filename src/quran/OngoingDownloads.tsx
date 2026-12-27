@@ -39,11 +39,6 @@ function jobKey(job: QuranDownloadJob): string {
   );
 }
 
-/** Is there anything for the section to show? */
-export function hasOngoingDownloads(download: QuranDownloadState): boolean {
-  return download.running != null || queuedQuranDownloads().length > 0 || resumableJob() != null;
-}
-
 export function OngoingDownloads({ download }: { download: QuranDownloadState }) {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — queuedQuranDownloads(), resumableJob() (the

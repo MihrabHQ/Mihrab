@@ -37,7 +37,7 @@ function positionsOfTokens(surah: number, ayah: number, tokens: readonly string[
   const out: (number | null)[] = tokens.map(() => null);
   let ci = -1;
   for (let i = 0; i < tokens.length; i++) {
-    while (ci + 1 < counted.length && counted[ci + 1] <= i) ci++;
+    while ((counted[ci + 1] ?? Infinity) <= i) ci++;
     if (ci < 0) continue; // the basmalah of a first āyah
     // A join folds counted word at+1 into at: every word after it moves back one.
     const shift = joins.filter(at => ci > at).length;
@@ -70,10 +70,10 @@ export function expectedWordsOfAyah(surah: number, ayah: number, text: string): 
     surah !== 1 &&
     surah !== 9 &&
     words.length >= 4 &&
-    words[0].letters === 'بسم' &&
-    words[1].letters === 'الله' &&
-    words[2].letters === 'الرحمن' &&
-    words[3].letters === 'الرحيم'
+    words[0]?.letters === 'بسم' &&
+    words[1]?.letters === 'الله' &&
+    words[2]?.letters === 'الرحمن' &&
+    words[3]?.letters === 'الرحيم'
   ) {
     return words.slice(4);
   }

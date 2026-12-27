@@ -92,7 +92,7 @@ describe('the Android font assets', () => {
   test('include the face FONTS.arabicBody asks for by filename', () => {
     // Jest reports Platform.OS === 'ios', where the family name happens
     // to equal the Android filename for this one face. That coincidence
-    // is what makes the assertion cheap; `scripts/font-check.js` holds
+    // is what makes the assertion cheap; `scripts/font-check.ts` holds
     // the general per-platform mapping.
     expect(files).toContain(`${FONTS.arabicBody}.ttf`);
   });

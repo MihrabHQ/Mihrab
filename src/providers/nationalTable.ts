@@ -19,7 +19,7 @@
  * A miss (outside the country, past the published window) throws, and the
  * caller falls through to the on-device method for that country.
  */
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import AsyncStorage from '../storage/appStorage';
 import { httpUserAgent } from '../config/httpIdentity';
 import { recordServerIndex, type ServerDatasetId, type ServerStatus } from '../prayer/dataStatus';
 import { distanceKm } from '../utils/coords';
@@ -160,7 +160,8 @@ export function seedTuple(
     return undefined;
   }
   const m = flat.slice(i * 7, i * 7 + 7);
-  return [clock(m[0]), clock(m[1]), clock(m[2]), clock(m[3]), clock(m[4]), clock(m[5]), clock(m[6])];
+  const at = (k: number) => clock(m[k] ?? NaN);
+  return [at(0), at(1), at(2), at(3), at(4), at(5), at(6)];
 }
 
 function jitter(ms: number): number {
@@ -188,7 +189,11 @@ export type NationalTable = {
 const NO_SEED: NationalTableSeed = { version: 0, builtAt: '', start: '', days: 0, cities: {} };
 
 export function createNationalTable(config: NationalTableConfig): NationalTable {
-  const seed = config.seed ?? NO_SEED;
+  // Read when a time is wanted from it, not when the table is made: the
+  // tables are all made at the first times of a launch, and a reader is
+  // served by one of them at most.
+  let seedRead: NationalTableSeed | null = null;
+  const seed = (): NationalTableSeed => (seedRead ??= config.seed ?? NO_SEED);
   const cachePrefix = `${config.id}.dataset.v1.city.`;
   const memCity = new Map<number, CityFile | null>();
   const refreshInFlight = new Set<number>();
@@ -328,7 +333,7 @@ export function createNationalTable(config: NationalTableConfig): NationalTable 
     const index = await pollServerIndex();
     const serverBuilt = index?.builtAt;
     if (!cached) {
-      if (serverBuilt && serverBuilt !== seed.builtAt) await downloadCity(id);
+      if (serverBuilt && serverBuilt !== seed().builtAt) await downloadCity(id);
       return;
     }
     if (serverBuilt && serverBuilt !== cached.builtAt) {
@@ -376,12 +381,12 @@ export function createNationalTable(config: NationalTableConfig): NationalTable 
       const cached = await loadCachedCity(near.id);
       void maybeRefresh(near.id, cached);
       const fromCache = cached?.days[dateKey];
-      const tuple = fromCache ?? seedTuple(seed, near.id, dateKey);
+      const tuple = fromCache ?? seedTuple(seed(), near.id, dateKey);
       if (!tuple) {
         // Not in the repo's copy: the source's own API, as a backup.
         const live = await liveTuple(near, dateKey);
         if (live) {
-          const timezone = cached?.timezone ?? seed.timezone ?? config.timezone;
+          const timezone = cached?.timezone ?? seed().timezone ?? config.timezone;
           // the authority's table, on the place's clock
           return { timings: tupleToTimings(live), timezone, source: 'live', clock: timezone };
         }
@@ -394,7 +399,7 @@ export function createNationalTable(config: NationalTableConfig): NationalTable 
         );
       }
       const source: DataSource = fromCache ? 'cdn' : 'seed';
-      const timezone = cached?.timezone ?? seed.timezone ?? config.timezone;
+      const timezone = cached?.timezone ?? seed().timezone ?? config.timezone;
       return {
         timings: tupleToTimings(tuple),
         timezone,

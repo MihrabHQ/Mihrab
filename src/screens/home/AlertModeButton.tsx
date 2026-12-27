@@ -103,6 +103,7 @@ type Props = {
   onPress: () => void;
   /** The localised prayer name, for the accessibility label. */
   prayerLabel: string;
+  testID?: string;
   /** Muted styling for Sunrise and the night marks. */
   secondary?: boolean;
   /** This prayer differs from the standing setting — the one case that
@@ -117,6 +118,7 @@ function AlertModeButtonImpl({
   palette,
   onPress,
   prayerLabel,
+  testID,
   secondary = false,
   emphasised = false,
   compact = false,
@@ -141,6 +143,7 @@ function AlertModeButtonImpl({
 
   return (
     <Pressable
+      testID={testID}
       accessibilityRole="button"
       accessibilityLabel={`${prayerLabel} — ${label}`}
       accessibilityHint={t(

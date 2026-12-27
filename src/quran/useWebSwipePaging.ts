@@ -46,8 +46,7 @@ import { useKeepLatest } from '../hooks/useLatest';
 export const WEB_TOUCH_PAGING: boolean =
   IS_WEB_APP &&
   Platform.OS === 'web' &&
-  typeof navigator !== 'undefined' &&
-  ((navigator as { maxTouchPoints?: number }).maxTouchPoints ?? 0) > 0;
+  ((globalThis as { navigator?: { maxTouchPoints?: number } }).navigator?.maxTouchPoints ?? 0) > 0;
 
 /** How far a finger moves before the drag is taken as a page turn, dp. */
 const CLAIM_DX = 12;

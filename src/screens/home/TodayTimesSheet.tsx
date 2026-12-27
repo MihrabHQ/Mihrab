@@ -5,7 +5,9 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode
 // between two days and did not snap. This one is a native handler of its
 // own that the drag, failing on a sideways move, hands the finger to.
 import { useWebScrollSettle } from '../../hooks/useWebScrollSettle';
-import { FlatList } from 'react-native-gesture-handler';
+// The 2.x one: version 3's list has a detector of its own, which the sheet's
+// 2.x handler does not know of.
+import { LegacyFlatList as FlatList } from 'react-native-gesture-handler';
 import {
   Pressable,
   StyleSheet,

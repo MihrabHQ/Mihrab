@@ -2,9 +2,9 @@
  * The hero's clock: the `now` its countdown is reckoned from.
  *
  * Runs only while the hero is in front of someone (`running`: the screen
- * focused, the app in the foreground, not the posed twin). It ticks on the
- * clock's own seconds — or, under Minimal outside the last minutes, when
- * the minute shown changes (heroTick.ts) — tells the clock-jump watch of
+ * focused, the app in the foreground, not the posed twin). It ticks when the
+ * minute shown changes (heroTick.ts) — the seconds, where they show, are the
+ * figures' own (HeroFigures.tsx) — tells the clock-jump watch of
  * each tick (utils/clockJumps), and on a return after time away starts the
  * run from what the hero last showed (launchWarp.ts, `startResumeRun`).
  *
@@ -20,7 +20,6 @@ import { useKeepLatest } from '../../hooks/useLatest';
 export function useHeroClock({
   running,
   targetMs,
-  secondsUnder,
   shown,
   resumeWanted,
 }: {
@@ -28,18 +27,15 @@ export function useHeroClock({
   running: boolean;
   /** What the countdown counts to. */
   targetMs: number;
-  /** Minimal: the time left (s) under which the seconds show; null on the full page. */
-  secondsUnder: number | null;
   /** What the hero last showed, written by the hero on every render. */
   shown: MutableRefObject<WarpStart | null>;
   /** Whether a return after time away should run (the setting, reduced motion). */
   resumeWanted: MutableRefObject<boolean>;
 }): Date {
   const [liveNow, setNow] = useState(() => new Date());
-  // Read by the ticks, which set themselves by the figures on show: Minimal
-  // ticks when its minute changes, not every second (heroTick.ts).
-  const tickBy = useRef({ targetMs, secondsUnder });
-  useKeepLatest(tickBy, { targetMs, secondsUnder });
+  // Read by the ticks, which set themselves by what is counted to.
+  const tickBy = useRef(targetMs);
+  useKeepLatest(tickBy, targetMs);
   const retick = useRef<(() => void) | null>(null);
   /** When the clock below last stopped — the hero left the screen. */
   const leftAt = useRef(0);
@@ -58,17 +54,13 @@ export function useHeroClock({
     };
     resumeFrom(Date.now());
     setNow(new Date());
-    // Then on the clock's own seconds, so the countdown turns when the
-    // status bar's clock does — and a picture of it taken at any instant
-    // shows exactly the second that instant reads (launchWarp). Under
-    // Minimal, outside the last five minutes, on its minute instead: the
-    // figures show no seconds there (heroTick.ts).
+    // Then when the minute shown changes, which is when the status bar's
+    // clock does (heroTick.ts).
     let id: ReturnType<typeof setTimeout> | null = null;
     let due = 0;
     let gap = 1000;
     const schedule = (from: number) => {
-      const by = tickBy.current;
-      gap = heroTickDelay(from, by.targetMs, by.secondsUnder);
+      gap = heroTickDelay(from, tickBy.current);
       due = from + gap;
       id = setTimeout(tick, gap);
     };
@@ -80,15 +72,14 @@ export function useHeroClock({
       noteClockTick(t, gap);
       // A tick that lands long after it was due — the JS thread held for a
       // while with the screen in front — is a return like any other. (Not
-      // the time since the last: under Minimal that is a minute anyway.)
+      // the time since the last: that is a minute anyway.)
       if (t - due >= RESUME_RUN_MIN_MS) resumeFrom(t);
       setNow(new Date(t));
       schedule(t);
     };
     schedule(Date.now());
-    // The target or the face changed between ticks — the next prayer
-    // chosen, Minimal turned on or off: the figures are read now and the
-    // next tick is set by them.
+    // The target changed between ticks — the next prayer, or one chosen:
+    // the figures are read now and the next tick is set by them.
     retick.current = () => {
       if (id) clearTimeout(id);
       const t = Date.now();
@@ -100,7 +91,7 @@ export function useHeroClock({
       if (id) clearTimeout(id);
       retick.current = null;
       forgetClockTicks();
-      // What was on show stayed true up to now — under Minimal the last
+      // What was on show stayed true up to now — the last
       // tick can be most of a minute ago — so a return reckons its time
       // away from here, not from that tick: a few seconds in another app
       // must not count as a minute and start a run.
@@ -116,6 +107,6 @@ export function useHeroClock({
       return;
     }
     retick.current?.();
-  }, [targetMs, secondsUnder]);
+  }, [targetMs]);
   return liveNow;
 }

@@ -55,7 +55,7 @@ const NO_HAND: ReadonlySet<number> = new Set();
 export function useMushafReview(review: PageReview | undefined, surah: number) {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — runSittings() (hifzSittings.ts), for the suggested grade,
-  // as the cards' review does (tools/compiler-impure.js).
+  // as the cards' review does (tools/compiler-impure.ts).
   'use no memo';
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const hifz = useQuranHifz();
@@ -122,7 +122,7 @@ export function useMushafReview(review: PageReview | undefined, surah: number) {
       if (!review || review.practice) return;
       const all = new Map<number, 'knew' | 'missed'>();
       for (const [key, m] of heard) {
-        const [s, a] = key.split(':').map(Number);
+        const [s, a = NaN] = key.split(':').map(Number);
         if (s === surah && a >= review.from && a <= review.to && m !== 'unchecked') all.set(a, m);
       }
       if ((review.rest ?? []).length > 0) {

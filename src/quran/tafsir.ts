@@ -14,15 +14,12 @@
  */
 import {
   deleteEdition,
-  deleteStore,
   downloadEdition,
   editionStats,
   hasSurah,
   loadAyah,
   loadSurah,
   resetStoreMemory,
-  storeDir,
-  storeDiskUsage,
   STORE_SURAHS,
   type StoredEdition,
 } from './surahStore';
@@ -31,6 +28,7 @@ import type {
   MushafDownloadHandle,
   MushafDownloadProgress,
 } from './mushafDownload';
+import { sure } from '../utils/sure';
 
 export type TafsirEdition = {
   id: string;
@@ -56,7 +54,7 @@ export type TafsirEdition = {
    *
    * Measured 2026-11-05 off a complete mirror build — every surah of every
    * edition fetched, then summed in the compact form this app writes
-   * (`scripts/mirror/build-mirror.js`, then the sizes read back from its
+   * (`scripts/mirror/build-mirror.ts`, then the sizes read back from its
    * output). The figures before that were taken ayah by ayah over a flaky
    * run, and a surah that failed to answer was quietly counted as nothing:
    * the Bengali Ibn Kathir was recorded as 53 MB and is 90, the Urdu as 35
@@ -67,7 +65,7 @@ export type TafsirEdition = {
 
 /**
  * Every edition here has been fetched whole into the app's own mirror
- * (`scripts/mirror/build-mirror.js`): 114 surahs each, no empty files.
+ * (`scripts/mirror/build-mirror.ts`): 114 surahs each, no empty files.
  * Locales without a native edition fall back to Ibn Kathir (English).
  */
 export const TAFSIR_EDITIONS: ReadonlyArray<TafsirEdition> = [
@@ -373,7 +371,7 @@ export function resolveTafsirEdition(
 ): TafsirEdition {
   return (
     TAFSIR_EDITIONS.find(e => e.id === storedId) ??
-    tafsirEditionsForLocale(locale)[0]
+    sure(tafsirEditionsForLocale(locale)[0], 'a tafsir for this language')
   );
 }
 
@@ -399,10 +397,6 @@ function stored(edition: string): StoredEdition {
 }
 
 export const TAFSIR_SURAHS = STORE_SURAHS;
-
-export function tafsirCacheDir(): string {
-  return storeDir('tafsir');
-}
 
 export function resetTafsirMemory(): void {
   resetStoreMemory('tafsir');
@@ -492,16 +486,6 @@ export function downloadTafsirEdition(
   opts: { onProgress?: (p: MushafDownloadProgress) => void },
 ): MushafDownloadHandle {
   return downloadEdition('tafsir', stored(edition), opts);
-}
-
-/** Bytes on disk in the tafsir cache (Manage-downloads screen). */
-export function tafsirDiskUsage(): Promise<number> {
-  return storeDiskUsage('tafsir');
-}
-
-/** Delete the whole tafsir cache. */
-export function deleteTafsirCache(): Promise<void> {
-  return deleteStore('tafsir');
 }
 
 export const TAFSIR_ATTRIBUTION =

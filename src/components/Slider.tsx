@@ -256,7 +256,7 @@ function GradientTrack({ from, to, rtl }: { from: string; to: string; rtl: boole
   const B = parse(to);
   const cells = Array.from({ length: n }, (_, i) => {
     const t = (rtl ? n - 1 - i : i) / (n - 1);
-    const c = A.map((a, k) => Math.round(a + (B[k] - a) * t));
+    const c = A.map((a, k) => Math.round(a + ((B[k] ?? a) - a) * t));
     return <View key={i} style={{ flex: 1, backgroundColor: `rgb(${c.join(',')})` }} />;
   });
   // `direction: 'ltr'`: the cells are laid out physically; `rtl` already ordered them. rtl-safe

@@ -1,6 +1,6 @@
 /**
  * Spread mushaf reader — large screens only: iPad, Mac Catalyst, large
- * foldables (docs/mushaf-reader-split-plan.md, step 3).
+ * foldables (docs/archive/mushaf-reader-split-plan.md, step 3).
  *
  * Each FlatList ITEM is a whole spread — pages paired RTL, odd page on the
  * right, even on the left, (1,2) forming the decorative opening spread
@@ -283,7 +283,7 @@ export const MushafSpreadReader = React.memo(function MushafSpreadReader(
 ) {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — volumeKeysAvailable() (Dimensions.get)
-  // (tools/compiler-impure.js; babel.reactCompiler.js has why that matters).
+  // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
   'use no memo';
   const { isFullscreen, onToggleFullscreen, veil } = props;
   const { t } = useTranslation();

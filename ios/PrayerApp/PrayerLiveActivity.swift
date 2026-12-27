@@ -408,6 +408,9 @@ final class PrayerLiveActivity: NSObject {
 
 // MARK: - LiveActivityRefresher (BGTaskScheduler — local, no server)
 //
+// The app's one background refresh: the Live Activity's, described below,
+// and since December 2026 the prayer alerts' too (AlertPlan.swift).
+//
 // Advances the Live Activity's highlighted prayer while the app is
 // backgrounded, with no push / no server. A BGAppRefreshTask re-adapts the
 // stored shared payload (step 1.5) for the minute it runs in — falling back
@@ -439,42 +442,55 @@ enum LiveActivityRefresher {
     }
   }
 
-  /// Queue the next background refresh (no-op when no activity is running).
-  /// earliestBeginDate is the next prayer instant when known, else +15 min.
+  /// Queue the next background refresh: for the Live Activity at the next
+  /// prayer (+15 min when it is not known), and for the prayer alerts made
+  /// ahead (AlertPlan.swift) a few hours on. iOS keeps one refresh task
+  /// waiting for an app, so the two share it and the sooner one is asked
+  /// for. Nothing is queued with neither.
   static func scheduleRefresh() {
+    var earliest = AlertPlan.exists ? Date().addingTimeInterval(alertsEvery) : nil
     #if canImport(ActivityKit) && !targetEnvironment(macCatalyst)
-    if #available(iOS 16.2, *) {
-      guard !Activity<PrayerLiveActivityAttributes>.activities.isEmpty else { return }
-      let earliest = soonestNextPrayerDate() ?? Date().addingTimeInterval(15 * 60)
-      let request = BGAppRefreshTaskRequest(identifier: taskIdentifier)
-      request.earliestBeginDate = earliest
-      do {
-        try BGTaskScheduler.shared.submit(request)
-      } catch {
-        NSLog("[LiveActivityRefresher] submit failed: \(error.localizedDescription)")
-      }
+    if #available(iOS 16.2, *), !Activity<PrayerLiveActivityAttributes>.activities.isEmpty {
+      let card = soonestNextPrayerDate() ?? Date().addingTimeInterval(15 * 60)
+      earliest = min(card, earliest ?? card)
     }
     #endif
+    guard let earliest else { return }
+    let request = BGAppRefreshTaskRequest(identifier: taskIdentifier)
+    request.earliestBeginDate = earliest
+    do {
+      try BGTaskScheduler.shared.submit(request)
+    } catch {
+      NSLog("[LiveActivityRefresher] submit failed: \(error.localizedDescription)")
+    }
   }
 
+  /// How long after the last look the alerts ask for another. They are
+  /// written days ahead, so this is only how often iOS is offered the chance.
+  private static let alertsEvery: TimeInterval = 6 * 60 * 60
+
+  /// The Live Activity has ended: its refresh goes, the alerts' stays.
   static func cancelScheduledRefresh() {
     BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: taskIdentifier)
+    if AlertPlan.exists { scheduleRefresh() }
   }
 
   private static func handle(_ task: BGAppRefreshTask) {
     // Reschedule first so the chain continues even if the work below is cut off.
     scheduleRefresh()
-    #if canImport(ActivityKit) && !targetEnvironment(macCatalyst)
-    if #available(iOS 16.2, *) {
-      let work = Task {
-        await refreshRunningActivities()
-        task.setTaskCompleted(success: true)
+    AlertPlan.topUp { _ in
+      #if canImport(ActivityKit) && !targetEnvironment(macCatalyst)
+      if #available(iOS 16.2, *) {
+        let work = Task {
+          await refreshRunningActivities()
+          task.setTaskCompleted(success: true)
+        }
+        task.expirationHandler = { work.cancel() }
+        return
       }
-      task.expirationHandler = { work.cancel() }
-      return
+      #endif
+      task.setTaskCompleted(success: true)
     }
-    #endif
-    task.setTaskCompleted(success: true)
   }
 
   #if canImport(ActivityKit) && !targetEnvironment(macCatalyst)

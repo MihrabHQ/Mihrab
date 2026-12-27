@@ -26,9 +26,17 @@ unsure whether a change touches 1 or 2, assume it does.
   there is a reason to hold the change back (it waits on the maintainer's
   decision, a release is being cut, it comes from outside) — then a branch and
   a PR. Before pushing, the checks pass locally (`tsc`, the full `jest`, and a
-  native build where native code changed); after it, watch CI on `main`
-  (test, Android, iOS simulator, Mac Catalyst) and fix or revert a red job at
-  once.
+  native build where native code changed); after it, watch CI on `main` and
+  fix or revert a red job at once.
+- **Two kinds of check.** A commit gets the small one: CI on `main`, the
+  types, the lint and the whole jest suite. A release gets everything:
+  `release-checks.yml` (all of CI, Android as F-Droid builds it, iOS, the Mac,
+  desktop and web), which `scripts/release.sh` starts and waits for, and which
+  runs once a night. So a commit that changes native code, the packages, or
+  what the desktop or web build reads is built here before the push: nothing on
+  GitHub does until the night. When in doubt, start it by hand:
+  `gh workflow run release-checks.yml --ref main`. The
+  morning's status board is read too.
 - **Commits are authored by the maintainer alone.** No `Co-Authored-By`, no
   session links, no "Generated with …" lines — in commits or in PR bodies.
 - **The same for everything posted in the maintainer's name**: comments,
@@ -104,7 +112,7 @@ unsure whether a change touches 1 or 2, assume it does.
   load.
 - **The authorities' Hijri calendars** are mihrab-methods' too: `hijri.json`
   on its `main`, bundled as `src/providers/data/hijriCalendars.json` by
-  `scripts/sync-methods.js` (never edited by hand) and fetched like the
+  `scripts/sync-methods.ts` (never edited by hand) and fetched like the
   rest of the feed (`src/hijri/feedCalendars.ts`, `feed.ts`). Its reader,
   `src/hijri/feedReader.ts`, is a copy of mihrab-methods' reader of that file
   made by the same script: never edit it, and never parse the feed anywhere
@@ -128,13 +136,12 @@ unsure whether a change touches 1 or 2, assume it does.
 
 - **Accuracy figures** come only from `data/methods/certification.json`
   (synced from mihrab-methods) through the generators — never typed by hand:
-  `node scripts/copy/sync-certification.js ../mihrab-methods`, then
-  `node scripts/build-site.js` and `node scripts/build-copy.js`. This also
-  happens by itself: every release syncs from mihrab-methods' `main`
-  (`scripts/release.sh`), and `.github/workflows/accuracy-figures.yml` checks
-  daily and opens an "Accuracy figures" pull request when a figure changed.
+  `node scripts/copy/sync-certification.ts ../mihrab-methods`, then
+  `node scripts/build-site.ts` and `node scripts/build-copy.ts`. This also
+  happens by itself: `.github/workflows/accuracy-figures.yml` checks daily
+  and opens an "Accuracy figures" pull request when a figure changed.
   It merges by itself once CI is green when nothing the figures claim got
-  worse (`scripts/copy/figures-guard.js`: every authority still certified,
+  worse (`scripts/copy/figures-guard.ts`: every authority still certified,
   no time off, no authority, place, check or dated span lost, only generated
   files touched); otherwise it waits, with the reasons at its top — review
   the numbers, then merge. Wording:
@@ -152,7 +159,7 @@ unsure whether a change touches 1 or 2, assume it does.
 - **The calculation methods are copies, and a script makes them.**
   `src/providers/<x>Method.ts`, the correction lists and the place lists
   under `src/providers/data/` come from mihrab-methods through
-  `node scripts/sync-methods.js ../mihrab-methods` — never edit one by hand:
+  `node scripts/sync-methods.ts ../mihrab-methods` — never edit one by hand:
   change the method there (its revision, its ports), then run the script
   here. `npm run preflight` runs it with `--check` and fails when a copy
   is not what mihrab-methods has.
@@ -164,14 +171,14 @@ unsure whether a change touches 1 or 2, assume it does.
   words it. No new set, book, language or source of hadith outside that
   rule, and no change to the rule without the maintainer's decision —
   made on that page first (`src/hadith/grade.ts`,
-  `src/hadith/bookGrades.ts`, `scripts/hadith/book-grades.js`).
+  `src/hadith/bookGrades.ts`, `scripts/hadith/book-grades.ts`).
 
 ## 5. Before you say you are done
 
 Run, and report what you ran:
 
 ```sh
-npm run preflight        # tsc, lint (errors), the site and copy checks, the whole jest suite,
+npm run preflight        # the type checks (npm run typecheck), lint (errors), the site and copy checks, the whole jest suite,
                          # and the render tests compiled against as written (CONTRIBUTING.md)
 ```
 
@@ -197,8 +204,8 @@ weaken the test.
 | Method currency and the live feed | `src/providers/methodCurrency.ts`, `src/config/datasets.ts` |
 | Quran reader | `src/quran/` |
 | Hadith: the texts, the grades, what is served | `src/hadith/`, `scripts/hadith/`, [docs/hadith-policy.md](docs/hadith-policy.md) |
-| Website (static) | `docs/`, generated by `scripts/build-site.js` from `scripts/site/strings.json` |
-| Store listings | `fastlane/metadata/`, generated by `scripts/build-copy.js` from `scripts/copy/store/` |
+| Website (static) | `docs/`, generated by `scripts/build-site.ts` from `scripts/site/strings.json` |
+| Store listings | `fastlane/metadata/`, generated by `scripts/build-copy.ts` from `scripts/copy/store/` |
 | Store pictures | `fastlane/metadata/android/*/images/`, written by `branding/tools/panels/publish.py`. F-Droid never deletes a screenshot and shows a folder sorted by file name: the names are fixed slots, so never rename or drop one, and reorder the panels instead ([docs/DISTRIBUTION.md](docs/DISTRIBUTION.md) §3, "Listing copy") |
 | Release | `scripts/release.sh`, `docs/DISTRIBUTION.md` |
 
@@ -216,10 +223,15 @@ weaken the test.
 - A pull request a workflow opens and merges by itself (`methods-sync`,
   `accuracy-figures`, Dependabot's actions; `bot-merge.yml`) is watched by
   that board too. A job on one that never got a runner is run again
-  (`runner-retry.yml`, three times; then the board, every few hours); a
+  (`runner-retry.yml`, for some eight hours; then the board, every few hours); a
   check that really fails, or a pull request green and unmerged for a day,
   opens an issue there. A new branch of that kind is added to
   `pullRequests` in the board's `ops/watch.json`: say so, for the maintainer.
+- **GitHub is short of Macs, for hours at a time.** A red run whose only
+  failed jobs "were not acquired by Runner" is not a red build:
+  `scripts/ci/runner-retry.ts` runs it again, newest first. So nothing runs on
+  a Mac that Linux can run, and nothing on a push does.
+  A command that fetches from a registry goes through `scripts/ci/again.sh`.
 - A new scheduled workflow here must be added to that board: say so in the
   PR, for the maintainer to do.
 - Every job of a scheduled workflow begins `if: github.repository ==
@@ -299,8 +311,8 @@ added it are the worked example); a step missed is a type error, a red
 test, or a reader left on the old times.
 
 1. **The copies.** Add the method to `METHODS` and its place list to
-   `PLACES` in `scripts/sync-methods.js`, and the authority to
-   `scripts/build-corrections-summaries.js`. The sync only writes lists that
+   `PLACES` in `scripts/sync-methods.ts`, and the authority to
+   `scripts/build-corrections-summaries.ts`. The sync only writes lists that
    already exist here: create the place and correction files under
    `src/providers/data/` empty first, then run both scripts. Never edit a
    copy.
@@ -315,7 +327,7 @@ test, or a reader left on the old times.
 4. **The routing.** `src/settings/types.ts`,
    `src/settings/regionalProviders.ts`, `src/settings/providersCatalog.ts`,
    `src/settings/providerUi.ts` (the method list is hidden; the Hanafi Asr
-   switch too where the authority has one Asr), `src/prayer/prayerStorage.ts`
+   switch too where the authority has one Asr), `src/prayer/prayerStorage.ts`, `src/prayer/preparedTimetables.ts`
    (two places), `src/providers/fetchPrayerTimes.ts`,
    `src/screens/home/DataStatsPanel.tsx`. And whether a method pack may
    stand in for it: `PACK_ASR` in `src/providers/methodPackUse.ts` and
@@ -323,7 +335,7 @@ test, or a reader left on the old times.
    `__tests__/methodPackEquivalence.test.ts` — or leave it out, and say
    why at the head of `methodPackUse.ts`.
 5. **What is said.** The name and description in all 13 files under
-   `src/i18n/locales/`; `scripts/copy/site.js` (English and Swedish); then
+   `src/i18n/locales/`; `scripts/copy/site.ts` (English and Swedish); then
    the figures (§4: sync-certification, build-site, build-copy);
    `PRIVACY_POLICY.md`'s list of on-device sources;
    `docs/prayer-times-sources.md`; a `CHANGELOG.md` line that says who is
@@ -353,7 +365,7 @@ test, or a reader left on the old times.
   round it. The emulator's GPS often ignores `geo fix`; set the place in
   the app, Location › Manual, by coordinates.
 - **The maintainer's phone** takes its builds from Play's internal testing
-  track: `node scripts/play-release.js internal` builds the tree, uploads it
+  track: `node scripts/play-release.ts internal` builds the tree, uploads it
   with the next free build number and records the number in
   `android/play-internal-codes.txt` — commit that file. Only when asked; a
   503 from Play before the build is Play's, try again.

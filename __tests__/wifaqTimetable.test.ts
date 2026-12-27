@@ -3,7 +3,6 @@
  * printed minute inside it, nothing outside its towns, and Automatic's
  * choice in them outside London.
  */
-jest.unmock('adhan');
 
 import { fetchPrayerTimesUnified } from '../src/providers/fetchPrayerTimes';
 import { getWifaqTimes } from '../src/providers/wifaqTimetable';

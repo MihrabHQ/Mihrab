@@ -1,7 +1,7 @@
 /**
  * The two Ṣaḥīḥs by their compilers' books ("كتاب") — ninety-seven of
  * al-Bukhārī's, an introduction and fifty-six of Muslim's
- * (`scripts/hadith/book-chapters.js`, `src/hadith/chapters.json`).
+ * (`scripts/hadith/book-chapters.ts`, `src/hadith/chapters.json`).
  *
  *   • Every book is there, in order, each beginning after the one before.
  *   • Every book has a name, in Arabic and in English.
@@ -35,7 +35,7 @@ const read = (p: string) => fs.readFileSync(path.join(REPO, p), 'utf8');
 
 describe('the divisions', () => {
   it('are every book of the two Ṣaḥīḥs, each beginning after the one before', () => {
-    expect(CHAPTERS.note).toContain('scripts/hadith/book-chapters.js');
+    expect(CHAPTERS.note).toContain('scripts/hadith/book-chapters.ts');
     expect(CHAPTERS.books.bukhari.first).toBe(1);
     expect(CHAPTERS.books.bukhari.starts).toHaveLength(97);
     expect(CHAPTERS.books.muslim.first).toBe(0);
@@ -63,11 +63,11 @@ describe('the divisions', () => {
     const knowledge = malik.find(c => c.no === 59)!;
     expect(knowledge.from).toBe(knowledge.to);
     expect(chapterCounts('malik', [{ id: `b:malik:${knowledge.from}`, title: '', number: 1 }]).get(59)).toBeUndefined();
-    expect(read('scripts/hadith/book-chapters.js')).toContain('if (found < 0 && !graded) throw new Error');
+    expect(read('scripts/hadith/book-chapters.ts')).toContain('if (found < 0 && !graded) throw new Error');
   });
 
   it('read the edition by where each book begins, where its last numbers overlap', () => {
-    const { divide } = require('../scripts/hadith/book-chapters.js');
+    const { divide } = require('../scripts/hadith/book-chapters.ts');
     // Twelve reports with no word in common, so each pairs with itself alone.
     const letters = 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي';
     const word = (n: number) => [n, Math.floor(n / 28), n * 3 + 1, n * 5 + 2].map(k => letters[k % letters.length]).join('');
@@ -182,11 +182,11 @@ describe('on the page', () => {
 });
 
 describe('the builder', () => {
-  const script = read('scripts/hadith/book-chapters.js');
+  const script = read('scripts/hadith/book-chapters.ts');
 
   it('takes the divisions and nothing else from hadith-api: its text is read to pair rows, its names not at all', () => {
-    expect(script).toContain("const { pairRows } = require('./book-grades.js');");
-    expect(script).toContain('hadiths: d.hadiths.map(h => [h.hadithnumber, h.reference?.book ?? null, h.text]),');
+    expect(script).toContain("import { pairRows } from './book-grades.ts';");
+    expect(script).toMatch(/hadiths: d\.hadiths\.map\(.*=> \[h\.hadithnumber, h\.reference\?\.book \?\? null, h\.text\]\),/);
     expect(script).not.toMatch(/sections\[|\.sections\./);
   });
 

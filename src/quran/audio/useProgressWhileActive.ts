@@ -1,7 +1,7 @@
 /**
  * The player's position, polled only while someone can see it.
  *
- * `useProgress` from react-native-track-player is a timeout loop that
+ * The player's `useProgress` is a timeout loop that
  * asks the native player for its position every `ms` for as long as the
  * hook is mounted. It does not know whether the screen is on. The app's
  * own promise is that recitation keeps playing with the screen off — and

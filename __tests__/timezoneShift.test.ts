@@ -15,6 +15,7 @@
  * Every prayer time this app stores is a wall-clock string, and a string is
  * a moment only under a rule. These pin the rule changing.
  */
+jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   deviceUtcOffsetMinutes,

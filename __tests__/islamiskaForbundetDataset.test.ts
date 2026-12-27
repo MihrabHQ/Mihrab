@@ -2,7 +2,6 @@
  * Sweden (islamiskaForbundetDataset.ts): Islamiska Förbundet's cities,
  * calculated on the phone with Diyanet's method — nothing fetched.
  */
-jest.unmock('adhan');
 
 jest.mock('../src/utils/fetchWithRetry', () => ({
   fetchWithRetry: jest.fn().mockRejectedValue(new Error('no network in test')),

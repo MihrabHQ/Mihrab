@@ -45,7 +45,7 @@ export function deviceLanguageTags(): string[] {
 
 /** Primary subtag, lower-cased: "sv_SE" / "ar-Arab-EG" → "sv" / "ar". */
 function primarySubtag(tag: string): string {
-  return tag.replace('_', '-').split('-')[0].toLowerCase();
+  return (tag.replace('_', '-').split('-')[0] ?? tag).toLowerCase();
 }
 
 /**

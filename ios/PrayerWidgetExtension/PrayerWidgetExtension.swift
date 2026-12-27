@@ -42,11 +42,15 @@ let kKeyV2 = "prayer_widget_payload_v2"
 /// decided now rather than when the app last ran. Otherwise — an older app,
 /// or the app's fallback when v2 could not be built, which also removes it —
 /// v1 is read exactly as written, as it always was.
-func loadStoredWidgetPayload(now: Date = Date()) -> WidgetPayload? {
+///
+/// `goneOn`: for the prayer card, with the days after the app's own once those
+/// run low (FurtherDays.swift). The other cards say what the app knew, and ask
+/// for it once its days have run out (`payloadHasExpired`).
+func loadStoredWidgetPayload(now: Date = Date(), goneOn: Bool = false) -> WidgetPayload? {
   let defaults = UserDefaults(suiteName: kSuite)
   if let v2 = defaults?.string(forKey: kKeyV2), !v2.isEmpty,
      let p = adaptedPayloads.payload(
-       v2: v2, todayKey: WallClock.dateKey(now), nowMinutes: WallClock.minutes(of: now)) {
+       v2: v2, todayKey: WallClock.dateKey(now), nowMinutes: WallClock.minutes(of: now), goneOn: goneOn) {
     return p
   }
   guard let json = defaults?.string(forKey: kKey),
@@ -68,18 +72,18 @@ private let widgetPayloadLog = Logger(subsystem: "com.hassan.prayerapp.widget", 
 /// until this, a v2 that never adapted fell back to v1 in silence.
 private final class AdaptedPayloadCache: @unchecked Sendable {
   private let lock = NSLock()
-  private var key: (v2: String, todayKey: String, nowMinutes: Int)?
+  private var key: (v2: String, todayKey: String, nowMinutes: Int, goneOn: Bool)?
   private var value: WidgetPayload?
   private var reportedV2: String?
 
-  func payload(v2: String, todayKey: String, nowMinutes: Int) -> WidgetPayload? {
+  func payload(v2: String, todayKey: String, nowMinutes: Int, goneOn: Bool) -> WidgetPayload? {
     lock.lock()
     defer { lock.unlock() }
-    if let k = key, k.nowMinutes == nowMinutes, k.todayKey == todayKey, k.v2 == v2 {
+    if let k = key, k.nowMinutes == nowMinutes, k.todayKey == todayKey, k.goneOn == goneOn, k.v2 == v2 {
       return value
     }
-    let adapted = Self.adapt(v2, todayKey: todayKey, nowMinutes: nowMinutes)
-    key = (v2, todayKey, nowMinutes)
+    let adapted = Self.adapt(v2, todayKey: todayKey, nowMinutes: nowMinutes, goneOn: goneOn)
+    key = (v2, todayKey, nowMinutes, goneOn)
     value = adapted
     if adapted == nil, reportedV2 != v2 {
       reportedV2 = v2
@@ -88,9 +92,10 @@ private final class AdaptedPayloadCache: @unchecked Sendable {
     return adapted
   }
 
-  private static func adapt(_ v2: String, todayKey: String, nowMinutes: Int) -> WidgetPayload? {
+  private static func adapt(_ v2: String, todayKey: String, nowMinutes: Int, goneOn: Bool) -> WidgetPayload? {
     guard let raw = v2.data(using: .utf8),
-          let contract = try? JSONDecoder().decode(WidgetContract.Payload.self, from: raw),
+          let stored = try? JSONDecoder().decode(WidgetContract.Payload.self, from: raw),
+          case let contract = goneOn ? FurtherDays.payload(stored, FurtherDays.of(v2), today: todayKey) : stored,
           let data = WidgetPayloadV1.data(from: contract, todayKey: todayKey, nowMinutes: nowMinutes)
     else { return nil }
     return try? JSONDecoder().decode(WidgetPayload.self, from: data)
@@ -889,15 +894,22 @@ struct Provider: TimelineProvider {
   }
 
   func getTimeline(in context: Context, completion: @escaping (Timeline<Entry>) -> Void) {
-    guard let payload = loadPayload() else {
-      let e = Entry(date: Date(), payload: nil, dynamicNextKey: nil, dynamicNextName: nil, dynamicNextTime: nil)
-      let refresh = Calendar.current.date(byAdding: .minute, value: 15, to: Date()) ?? Date().addingTimeInterval(900)
-      completion(Timeline(entries: [e], policy: .after(refresh)))
-      return
-    }
+    let made = Self.timeline(payload: loadPayload(), now: Date())
+    completion(Timeline(entries: made.entries, policy: .after(made.refresh)))
+  }
 
-    // Gregorian: `days[]` is keyed by Gregorian dates (`WallClock.localCalendar`).
-    let now = Date(); let cal = WallClock.localCalendar
+  /// The card's entries, and when to ask again: worked out from the payload and
+  /// the moment alone, so that a test can ask for any (contract-tests/swift-widgets).
+  static func timeline(
+    payload stored: WidgetPayload?,
+    now: Date,
+    // Gregorian: `days[]` is keyed by Gregorian dates.
+    calendar cal: Calendar = WallClock.localCalendar
+  ) -> (entries: [Entry], refresh: Date) {
+    guard let payload = stored else {
+      let e = Entry(date: now, payload: nil, dynamicNextKey: nil, dynamicNextName: nil, dynamicNextTime: nil)
+      return ([e], cal.date(byAdding: .minute, value: 15, to: now) ?? now.addingTimeInterval(900))
+    }
 
     // ── Multi-day path ───────────────────────────────────────────────
     // When the app pushes a `days[]` schedule, build a timeline spanning
@@ -905,8 +917,7 @@ struct Provider: TimelineProvider {
     // itself. This is the fix for the widget going stale ~24h after the app
     // was last opened (it previously only ever held a single day's snapshot).
     if let days = payload.days, !days.isEmpty {
-      buildMultiDayTimeline(payload: payload, days: days, now: now, cal: cal, completion: completion)
-      return
+      return multiDayTimeline(payload: payload, days: days, now: now, cal: cal)
     }
 
     // ── Legacy single-day path (no `days[]` in payload) ──────────────
@@ -961,7 +972,7 @@ struct Provider: TimelineProvider {
     // If we are in the overnight window (all-times-in-past), the app will push
     // fresh data on next launch; the 15-min policy is a safety net.
     let refresh = cal.date(byAdding: .minute, value: 15, to: lastDate) ?? lastDate.addingTimeInterval(900)
-    completion(Timeline(entries: entries, policy: .after(refresh)))
+    return (entries, refresh)
   }
 
   /// Build a timeline spanning every day in `days[]`. Produces one entry at
@@ -970,13 +981,12 @@ struct Provider: TimelineProvider {
   /// and "next prayer" highlight always match the wall clock. The next-prayer
   /// computation rolls across day boundaries (e.g. after Isha → tomorrow's
   /// Fajr) because it scans the flattened, absolutely-dated prayer list.
-  private func buildMultiDayTimeline(
+  private static func multiDayTimeline(
     payload: WidgetPayload,
     days: [WidgetPayload.Day],
     now: Date,
-    cal: Calendar,
-    completion: @escaping (Timeline<Entry>) -> Void
-  ) {
+    cal: Calendar
+  ) -> (entries: [Entry], refresh: Date) {
     let fmt = DateFormatter()
     fmt.calendar = cal
     fmt.locale = Locale(identifier: "en_US_POSIX")
@@ -996,8 +1006,7 @@ struct Provider: TimelineProvider {
       let next = computeDynamicNext(after: now, rows: payload.rows, calendar: cal)
       let e = Entry(date: now, payload: payload, dynamicNextKey: next?.key, dynamicNextName: next?.name, dynamicNextTime: next?.time)
       let refresh = cal.date(byAdding: .minute, value: 30, to: now) ?? now.addingTimeInterval(1800)
-      completion(Timeline(entries: [e], policy: .after(refresh)))
-      return
+      return ([e], refresh)
     }
     dayInfos.sort { $0.date < $1.date }
 
@@ -1035,8 +1044,7 @@ struct Provider: TimelineProvider {
       )
       let refresh = cal.date(byAdding: .hour, value: 1, to: now)
         ?? now.addingTimeInterval(3600)
-      completion(Timeline(entries: [e], policy: .after(refresh)))
-      return
+      return ([e], refresh)
     }
 
     // Flatten every day's events into one chronological, absolutely-dated
@@ -1197,13 +1205,10 @@ struct Provider: TimelineProvider {
     // day in the window elapses).
     let last = boundaries.last ?? now
     let refresh = cal.date(byAdding: .hour, value: 2, to: last) ?? last.addingTimeInterval(7200)
-    completion(Timeline(entries: entries, policy: .after(refresh)))
+    return (entries, refresh)
   }
 
-  private func loadPayload() -> WidgetPayload? {
-    guard let p = loadStoredWidgetPayload() else { return nil }
-    return p
-  }
+  private func loadPayload() -> WidgetPayload? { loadStoredWidgetPayload(goneOn: true) }
 
   private static let sample = WidgetPayload(
     dayLabel: "Wed, Apr 9",

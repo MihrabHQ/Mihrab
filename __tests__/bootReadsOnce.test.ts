@@ -13,6 +13,7 @@
  * that is the line between "read once" and "served stale", and every
  * test in the second half is about staying on the right side of it.
  */
+jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { loadSettings, saveSettings } from '../src/settings/storage';
 import { DEFAULT_SETTINGS } from '../src/settings/types';

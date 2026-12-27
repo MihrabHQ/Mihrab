@@ -46,6 +46,9 @@ describe("react-native-svg's stylesheet parser", () => {
 
   it('is why css-select is overridden, and only under react-native-svg', () => {
     const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-    expect(pkg.overrides).toEqual({ 'react-native-svg': { 'css-select': '^7.0.0' } });
+    expect(pkg.overrides['react-native-svg']).toEqual({ 'css-select': '^7.0.0' });
+    // No other package is given it: an override at the top would move it for everyone.
+    expect(pkg.overrides['css-select']).toBeUndefined();
+    expect(JSON.stringify(pkg.overrides).match(/css-select/g)).toHaveLength(1);
   });
 });

@@ -58,7 +58,7 @@ export function coercePrayerOffsets(input: unknown): PrayerOffsetMinutes {
 function addMinutesToHhmm(hhmm: string, minutes: number): string {
   const m = hhmm.match(/^(\d{2}):(\d{2})$/);
   if (!m) return hhmm;
-  const total = parseInt(m[1], 10) * 60 + parseInt(m[2], 10) + minutes;
+  const total = parseInt(m[1] ?? '', 10) * 60 + parseInt(m[2] ?? '', 10) + minutes;
   let mod = total % (24 * 60);
   if (mod < 0) mod += 24 * 60;
   const h = Math.floor(mod / 60);

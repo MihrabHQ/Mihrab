@@ -4,7 +4,6 @@
  * timetable), the Hanafi Asr from the same method, which zone answers for a
  * reader, and where Automatic picks it.
  */
-jest.unmock('adhan');
 jest.mock('../src/providers/aladhan', () => ({
   fetchAladhanTimes: jest.fn(async () => {
     throw new Error('AlAdhan must not be asked inside the Emirates');

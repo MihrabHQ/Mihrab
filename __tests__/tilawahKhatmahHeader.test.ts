@@ -6,6 +6,7 @@
  */
 import * as fs from 'fs';
 import * as path from 'path';
+import { sourceOf } from '../jest/sourceOf';
 
 const read = (p: string) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
 
@@ -43,13 +44,13 @@ it('those pages pad their own end', () => {
   }
   expect(read('src/screens/CompassScreen.tsx')).toMatch(/paddingBottom: SPACING\.xl \+ bottomInset/);
   expect(read('src/screens/ShareMonthScreen.tsx')).toMatch(/footerBottom = 16 \+ bottomInset/);
-  expect(read('src/screens/MonthTimesScreen.tsx')).toMatch(/paddingBottom: insets\.bottom \+ 24/);
+  expect(read('src/screens/MonthTimesScreen.tsx')).toMatch(/bottom=\{insets\.bottom \+ 24\}/);
   // Sync now starts below the transparent iOS header.
   expect(read('src/screens/SyncScreen.tsx').match(/contentInsetAdjustmentBehavior="automatic"/g)).toHaveLength(2);
 });
 
 it('Tilawah pads its own list end on Android and lifts the to-top button', () => {
-  const src = read('src/screens/quran/TilawahScreen.tsx');
+  const src = sourceOf('src/screens/quran/TilawahScreen.tsx');
   expect(src).toMatch(/listBottom = Platform\.OS === 'android' \? insets\.bottom : 0/);
   expect(src).toMatch(/bottom: 24 \+ insets\.bottom/);
 });

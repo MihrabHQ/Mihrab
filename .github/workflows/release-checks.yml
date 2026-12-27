@@ -1,0 +1,60 @@
+name: Release checks
+
+# There are two kinds of check here.
+#
+#   A COMMIT gets the small one: CI (ci.yml), which is the types, the lint and
+#   the whole jest suite. Linux, a few minutes.
+#
+#   A RELEASE gets everything, and that is this file: all of CI (the second
+#   time zone, the compiled components, the bundle's weight, the Swift and
+#   Kotlin readers), Android as F-Droid builds it, iOS, the Mac, and the
+#   desktop and web apps.
+#
+# scripts/release.sh starts it on the commit it is about to release, unless it
+# has passed there already, and does not go on until it is green (P10,
+# scripts/release/preflight.ts). It also runs once a night, so that what a
+# commit's check leaves out is found the next morning and not on the day of a
+# release. By hand, for a commit that wants it:
+#
+#   gh workflow run release-checks.yml --ref main
+#
+# A pull request gets all of CI and the native builds it can have changed
+# (native.yml): some are merged by a workflow, with nobody reading them.
+
+on:
+  schedule:
+    - cron: '23 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One at a time, and one that has begun is finished.
+concurrency:
+  group: release-checks-${{ github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    name: CI
+    if: github.repository == 'MihrabHQ/Mihrab'
+    uses: ./.github/workflows/ci.yml
+
+  native:
+    name: Native
+    if: github.repository == 'MihrabHQ/Mihrab'
+    uses: ./.github/workflows/native.yml
+    permissions:
+      contents: read
+      pull-requests: read
+
+  # Windows too when it is started by hand or by a release; at night Linux and
+  # the browsers. Nothing is published: that is a tag's, or desktop.yml's own.
+  desktop:
+    name: Desktop
+    if: github.repository == 'MihrabHQ/Mihrab'
+    uses: ./.github/workflows/desktop.yml
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write

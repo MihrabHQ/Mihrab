@@ -10,6 +10,7 @@
  * builder is told to expect 65 words instead of 77,429 — the one change
  * from the app. The filesystem is the in-memory one from jest.setup.js.
  */
+jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
 import * as BlobUtil from 'react-native-blob-util';
 import { createHash } from 'crypto';
 

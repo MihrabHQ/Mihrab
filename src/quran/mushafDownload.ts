@@ -5,7 +5,7 @@
  * This module was the managed file store for the 604 page PNGs — manifest,
  * integrity sweep, the eight-worker downloader with its RN-fetch fallback
  * transport. The font-rendered reader replaced the images in 2.8.0 and the
- * image reader itself is gone now (docs/mushaf-reader-split-plan.md, step
+ * image reader itself is gone now (docs/archive/mushaf-reader-split-plan.md, step
  * 4), so what is left is:
  *
  *   • `mkdirDeep`, which every on-device store in the Quran module uses,

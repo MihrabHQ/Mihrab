@@ -7,7 +7,7 @@
 import React from 'react';
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { act, create, type ReactTestRenderer } from 'react-test-renderer';
+import { act, create, type ReactTestRenderer } from '../jest/tree';
 
 jest.mock('../src/hooks/useAppPalette', () => ({
   useAppPalette: () => ({

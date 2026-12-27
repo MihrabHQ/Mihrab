@@ -22,7 +22,7 @@ import { WidgetSinceAdhanCard } from '../WidgetSinceAdhanCard';
 
 export function WidgetsSettingsScreen() {
   const { t } = useTranslation();
-  const { settings, updateSettings } = usePrayerSettings();
+  const { settings, updateSettings } = usePrayerSettings('liveActivityShowBeforeMinutes');
   const { palette } = useAppPalette();
   const [showFromModal, setShowFromModal] = useState(false);
   const deferBack = useRef(showFromModal);

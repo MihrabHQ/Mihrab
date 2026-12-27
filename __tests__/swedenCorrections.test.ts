@@ -3,7 +3,6 @@
  * MihrabHQ/mihrab-methods): a minute either way, at Diyanet's points, on the
  * dates the timetables cover — and the app's Sweden times apply it.
  */
-jest.unmock('adhan');
 
 import list from '../src/providers/data/swedenCorrections.json';
 import { computeLocalAdhanInstants } from '../src/providers/localAdhan';
@@ -50,7 +49,7 @@ describe('Sweden correction list', () => {
 });
 
 describe('the bundled summaries', () => {
-  // scripts/build-corrections-summaries.js writes them; a list changed
+  // scripts/build-corrections-summaries.ts writes them; a list changed
   // without them is caught here. `npm run build-corrections-summaries`.
   it('match the bundled lists', () => {
     const summaries = require('../src/providers/data/correctionsSummaries.json');

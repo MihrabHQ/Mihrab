@@ -20,7 +20,7 @@
  *
  * READING THE STACK. A release build's stack is positions in the bundle
  * (`index.android.bundle:1:1482910`) and, for native frames outside our
- * own package, names R8 has shortened. `scripts/symbolicate-crash.js`
+ * own package, names R8 has shortened. `scripts/symbolicate-crash.ts`
  * turns both back into files and lines from the maps kept at each release
  * (docs/DISTRIBUTION.md, "Crash reports").
  */
@@ -195,7 +195,7 @@ const stamp = (at: number) => new Date(at).toISOString();
 
 /** The first line of what went wrong, for the subject and the About row. */
 export function crashHeadline(crash: PendingCrash): string {
-  if (crash.js && jsIsNewest(crash)) return `${crash.js.name}: ${crash.js.message}`.split('\n')[0];
+  if (crash.js && jsIsNewest(crash)) return `${crash.js.name}: ${crash.js.message}`.split('\n')[0] ?? '';
   if (crash.native && crash.native.at >= crash.at - SAME_CRASH_MS) {
     return scrub((crash.native.trace.split('\n')[0] || crash.native.type).trim());
   }

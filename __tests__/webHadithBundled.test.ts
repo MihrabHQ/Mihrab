@@ -1,6 +1,6 @@
 /**
  * Mihrab Web carries the Hadith packs instead of offering a download
- * (`desktop/scripts/build-web.js`, `src/hadith/packs.ts`'s header).
+ * (`desktop/scripts/build-web.ts`, `src/hadith/packs.ts`'s header).
  *
  * - What the site carries covers everything the Hadith tab asks for, in
  *   each of the thirteen languages a browser is offered: the first
@@ -16,7 +16,7 @@ import path from 'path';
 
 jest.mock('../src/config/webApp', () => ({ IS_WEB_APP: true }));
 
-const { hadithPacks, APP_LANGS } = require('../desktop/scripts/build-web.js') as {
+const { hadithPacks, APP_LANGS } = require('../desktop/scripts/build-web.ts') as {
   hadithPacks: (m: unknown, langs?: readonly string[]) => Array<[string, { bytes: number; sha256: string }]>;
   APP_LANGS: string[];
 };
@@ -82,7 +82,7 @@ describe('what Mihrab Web carries', () => {
   });
 
   it('puts them where the app keeps them, under the names the app downloads them by', () => {
-    const script = fs.readFileSync(path.join(__dirname, '../desktop/scripts/build-web.js'), 'utf8');
+    const script = fs.readFileSync(path.join(__dirname, '../desktop/scripts/build-web.ts'), 'utf8');
     expect(script).toContain("path.join('hadith', 'v1', `${key}.json`)");
     expect(script).toContain("`${HADITH_MIRROR}/${key.split('/').join('.')}.json`");
     expect(script).toContain("if (sha256(body) !== entry.sha256) throw new Error(`hadith ${key}: not the file the manifest names`);");

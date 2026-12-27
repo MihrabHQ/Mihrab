@@ -94,7 +94,7 @@ export class World {
   }
 
   io(): Io {
-    // eslint-disable-next-line consistent-this -- the fakes below close over the world
+    // The fakes below close over the world
     const world = this;
     return {
       env: this.env,
@@ -211,7 +211,7 @@ export class World {
     for (const restore of [...this.interrupts]) restore();
   }
 
-  ctx(opts: { style?: Style; shadow?: boolean; dryRun?: boolean; quiet?: boolean } = {}): Ctx {
+  ctx(opts: { style?: Style; dryRun?: boolean; quiet?: boolean } = {}): Ctx {
     const io = this.io();
     return {
       io,
@@ -219,7 +219,6 @@ export class World {
       home: HOME,
       report: new Reporter(io, opts.style ?? 'release', opts.quiet ?? false),
       dryRun: opts.dryRun ?? false,
-      shadow: opts.shadow ?? false,
       wouldDo: [],
     };
   }

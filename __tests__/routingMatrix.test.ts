@@ -35,7 +35,7 @@ import { ROUTING_PLACES } from './fixtures/routingPlaces';
 import { getEffectiveDataProvider } from '../src/settings/effectiveProvider';
 import {
   countryAt,
-  NATIONAL_METHOD_COUNTRIES,
+  nationalMethodCountries,
   nationalMethodCountryAt,
 } from '../src/utils/countryAt';
 import { nearestDiyanetPlace } from '../src/providers/diyanetMethod';
@@ -261,9 +261,9 @@ describe('the routing matrix', () => {
 
   it('covers every country with a method of its own, and each one in the table', () => {
     const seen = new Set(ROUTING_PLACES.map(p => p[3]));
-    for (const c of NATIONAL_METHOD_COUNTRIES) expect(seen.has(c)).toBe(true);
+    for (const c of nationalMethodCountries()) expect(seen.has(c)).toBe(true);
     expect(Object.keys(NATIONAL_METHOD).sort()).toEqual([
-      ...NATIONAL_METHOD_COUNTRIES,
+      ...nationalMethodCountries(),
     ]);
   });
 

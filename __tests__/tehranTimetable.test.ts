@@ -3,7 +3,6 @@
  * capital's printed minute inside it, the reader's own spot elsewhere in
  * the country, and Automatic's choice inside Iran's outline only.
  */
-jest.unmock('adhan');
 
 import { fetchPrayerTimesUnified } from '../src/providers/fetchPrayerTimes';
 import { getTehranTimes, nearestTehranCity, TEHRAN_CITIES, TEHRAN_CITY_KM } from '../src/providers/tehranTimetable';

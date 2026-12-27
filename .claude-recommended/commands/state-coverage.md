@@ -1,12 +1,12 @@
 ---
 description: Scan for raw "Loading..." / "Error" strings and unhandled empty/error/loading states in async boundaries. Reports cases that need illustration-led EmptyState components.
-allowed-tools: Bash(node scripts/state-coverage.js)
+allowed-tools: Bash(node scripts/state-coverage.ts)
 ---
 
 Run the empty/error/loading state coverage audit:
 
 ```bash
-node scripts/state-coverage.js
+node scripts/state-coverage.ts
 ```
 
 Reports:

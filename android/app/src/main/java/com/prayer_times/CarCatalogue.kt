@@ -61,9 +61,8 @@ object CarCatalogue {
    * Keep what JavaScript wrote — `{"tree":{…}}` or `{"live":{…}}`, or null
    * to forget both — and tell a connected car which folders to read again.
    */
-  /** A connected car reads [folders] again, or with null every folder: from whichever service is the browser. */
+  /** A connected car reads [folders] again, or with null every folder: from the player's service, which is the browser. */
   private fun changed(folders: List<String>?) {
-    MihrabMediaBrowserService.catalogueChanged(folders)
     com.prayer_times.player.MihrabPlaybackService.catalogueChanged(folders)
   }
 

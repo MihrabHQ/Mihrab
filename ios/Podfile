@@ -62,13 +62,17 @@ target 'PrayerApp' do
     :app_path => "#{Pod::Config.instance.installation_root}/.."
   )
 
-  # The alerts' engine (notifee, in our tree): ios/Alerts/MihrabAlerts.podspec.
-  pod 'MihrabAlerts', :path => './Alerts'
+  # Built from source, a pod in Swift needs a module map of each pod it reads
+  # (NitroModules and NitroMmkv read this one). React Native 0.89 gives all
+  # but this one theirs; the prebuilt core has them inside.
+  pod 'React-FabricImage', :path => "#{config[:reactNativePath]}/ReactCommon", :modular_headers => true if ENV['MIHRAB_CATALYST'] == '1'
 
   # Recitation listening (docs/quran-recite-build.md §3.5): Microsoft's ONNX
   # Runtime, MIT, from its NuGet package — ios/MihrabOnnxRuntime.podspec says
   # why not the onnxruntime-objc pod. MIHRAB_NO_ORT=1 builds without it
   # (MihrabRecite.mm then reports no runtime and the app offers no listening).
+  # A release puts the engine with only our model's operations in its place
+  # (MIHRAB_SMALL_ENGINE, below).
   pod 'MihrabOnnxRuntime', :podspec => './MihrabOnnxRuntime.podspec' unless ENV['MIHRAB_NO_ORT'] == '1'
 
   post_install do |installer|
@@ -84,8 +88,41 @@ target 'PrayerApp' do
       installer,
       config[:reactNativePath],
       :mac_catalyst_enabled => mihrab_catalyst,
-      # :ccache_enabled => true
+      # ccache: USE_CCACHE=1 turns it on (native.yml does); no release uses it.
     )
+
+    # The small speech engine (tools/ort-reduced/README.md), in the pod's
+    # place: the same version and headers, only our model's operations. What
+    # the App Store's and the Mac's releases ship; without the switch, on the
+    # simulator and for an Intel Mac, NuGet's stands. Asked for and not there, or of another
+    # list of operations, the install stops: a release never goes out on the
+    # other one.
+    if ENV['MIHRAB_SMALL_ENGINE'] == '1'
+      tools = File.join(__dir__, '..', 'tools', 'ort-reduced')
+      version = File.read(File.join(__dir__, 'MihrabOnnxRuntime.podspec'))[/s\.version = '([^']+)'/, 1]
+      parts = "#{version}\n" + File.read(File.join(tools, 'apple.json')) + File.read(File.join(tools, 'ops.config'))
+      wanted = Digest::SHA256.hexdigest(parts)[0, 16]
+      small = File.join(ENV['MIHRAB_ORT_DIR'] || File.join(Dir.home, '.cache', 'mihrab-ort'), 'out-apple')
+      made = File.join(small, 'made-from')
+      unless File.exist?(made) && File.read(made).strip == wanted
+        raise Pod::Informative, "The small speech engine (#{wanted}) is not at #{small}: run tools/ort-reduced/build.sh --apple"
+      end
+      framework = File.join(__dir__, 'Pods', 'MihrabOnnxRuntime', 'onnxruntime.xcframework')
+      FileUtils.cp(File.join(small, 'iphone'), File.join(framework, 'ios-arm64', 'onnxruntime.framework', 'onnxruntime'))
+      mac = File.join(framework, 'ios-arm64_x86_64-maccatalyst', 'onnxruntime.framework', 'Versions', 'A', 'onnxruntime')
+      Pod::Executable.execute_command('lipo', [mac, '-replace', 'arm64', File.join(small, 'mac'), '-output', "#{mac}.new"])
+      FileUtils.mv("#{mac}.new", mac)
+    end
+
+    # The pods only. The helper puts ccache on our own project too, whose
+    # targets do not all know where React Native is: the widget extension then
+    # looks for its compiler at /node_modules/… and the build stops there.
+    installer.aggregate_targets.map(&:user_project).uniq(&:path).each do |project|
+      project.build_configurations.each do |config|
+        %w[CC LD CXX LDPLUSPLUS CCACHE_BINARY].each { |k| config.build_settings.delete(k) }
+      end
+      project.save
+    end
 
     if mihrab_catalyst
       # Every third-party pod must also opt into Catalyst — the RN helper
@@ -175,6 +212,17 @@ end
 # Ensure Pods-PrayerApp is built before PrayerApp (fixes Swift __preview.dylib / Previews builds
 # that otherwise compile the app before pod products and module maps exist).
 post_integrate do |installer|
+  # React Native writes the app's privacy manifest again at every install,
+  # its entries in whatever order the pods came: the same content, and a
+  # changed file in git after each one. Sorted, it is the same file.
+  privacy = File.join(__dir__, 'PrayerApp', 'PrivacyInfo.xcprivacy')
+  if File.exist?(privacy)
+    manifest = Xcodeproj::Plist.read_from_path(privacy)
+    (manifest['NSPrivacyAccessedAPITypes'] || []).each { |e| e['NSPrivacyAccessedAPITypeReasons']&.sort! }
+    manifest['NSPrivacyAccessedAPITypes']&.sort_by! { |e| e['NSPrivacyAccessedAPIType'] }
+    Xcodeproj::Plist.write_to_path(manifest, privacy)
+  end
+
   scheme_path = File.expand_path('PrayerApp.xcodeproj/xcshareddata/xcschemes/PrayerApp.xcscheme', __dir__)
   pods_target = installer.pods_project.targets.find { |t| t.name == 'Pods-PrayerApp' }
   next unless pods_target && File.exist?(scheme_path)

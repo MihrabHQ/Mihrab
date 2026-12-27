@@ -159,8 +159,3 @@ export function paceCut(input: PaceCutInput): { from: number; to: number } {
   const lastPage = Math.min(totalPages, Math.max(0, reachPage) + share);
   return { from, to: Math.max(from, Math.min(total, input.ayahsThroughPage(lastPage))) };
 }
-
-/** Is this cut the one for `day`, or is it yesterday's? */
-export function paceIsFor(pace: KhatmahPace | undefined, day: string): boolean {
-  return pace?.day === day;
-}

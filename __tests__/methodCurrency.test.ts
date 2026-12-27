@@ -2,6 +2,8 @@
  * The app says when a computed authority's calculation is not current, and
  * takes a newer correction list for the method it computes by itself.
  */
+jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
+
 const mockFetch = jest.fn();
 jest.mock('../src/utils/fetchWithRetry', () => ({ fetchWithRetry: (...a: unknown[]) => mockFetch(...a) }));
 

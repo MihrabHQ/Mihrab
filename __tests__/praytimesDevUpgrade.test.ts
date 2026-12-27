@@ -7,6 +7,7 @@
  * Förbundet's method and set their Hanafi Asr aside. They move to the
  * on-device source, with their method and school, instead.
  */
+jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { loadSettings } from '../src/settings/storage';
 import {

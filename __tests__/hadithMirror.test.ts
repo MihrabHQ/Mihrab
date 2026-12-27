@@ -71,7 +71,7 @@ describe('Hadith packs as release assets', () => {
   });
 
   it('keeps the packs out of the repository', () => {
-    const build = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'hadith', 'build-packs.js'), 'utf8');
+    const build = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'hadith', 'build-packs.ts'), 'utf8');
     expect(build).toContain("path.join(ROOT, 'build', 'hadith', 'v1')");
     expect(fs.existsSync(path.join(__dirname, '..', 'data', 'hadith'))).toBe(false);
   });

@@ -1,32 +1,29 @@
-# E2E smoke tests (Maestro)
+# Six flows on a phone
 
-First end-to-end coverage for Mihrab (v2.7.28). [Maestro](https://maestro.mobile.dev)
-drives the real app on a running emulator/simulator — no build-time
-instrumentation, flows are plain YAML.
-
-## Install
+[Maestro](https://maestro.mobile.dev) taps through the built app the way a
+person does. Every night on an Android emulator (`.github/workflows/nightly.yml`),
+and by hand:
 
 ```sh
-curl -Ls https://get.maestro.mobile.dev | bash   # installs to ~/.maestro/bin
+npm run e2e                                      # all six, on the one device there is
+maestro test .maestro/flows/5-an-alert.yaml      # one
 ```
 
-## Run
+| Flow | What has to work |
+|---|---|
+| 1 First run | the welcome, a place by its coordinates, Today with its times, and no welcome the second time |
+| 2 Today to the month | the month's table, a month ahead, and back to this one |
+| 3 Open the Quran | the list, al-Fatihah verse by verse to its end, with nothing downloaded |
+| 4 An ayah's sheet | it opens on the ayah that was tapped, and closes |
+| 5 An alert | Dhuhr made silent from its row, and still silent after the app was closed |
+| 6 In Arabic | the way through 1, 2 and 4 again, right to left |
 
-Start the Android emulator (or iOS simulator) with a debug build of the
-app installed, then:
+**They clear the app's data.** Every flow starts as a fresh install
+(`parts/fresh.yaml`), so that one does not lean on another: never run them on a
+phone somebody uses.
 
-```sh
-npm run e2e            # all flows
-maestro test .maestro/flows/quran_reader.yaml   # one flow
-```
-
-## Flows
-
-- `home_smoke.yaml` — app launches, prayer table renders, month link visible.
-- `quran_reader.yaml` — Quran index renders (khatmah card, verse of the day,
-  tabs), surah opens in the mushaf view.
-- `settings_smoke.yaml` — settings open; appearance + notifications sections
-  render; Manage downloads screen opens.
-
-Flows assert on English UI strings — run with the app language set to
-English (the default on fresh installs).
+Things are found by a fixed name (`testID`: `tab-quran`, `today-month`,
+`alert-Dhuhr`, `surah-1`, `ayah-2`, …), which is the same in every language.
+Such a name is not changed without its flow. Words are looked at only where the
+words are what is being checked. Today's sky never stands still, so a tap there
+says how long to wait for it (`waitToSettleTimeoutMs`).

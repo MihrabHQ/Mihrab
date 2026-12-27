@@ -8,7 +8,7 @@
  */
 import React from 'react';
 import { Platform } from 'react-native';
-import { act, create, type ReactTestRenderer } from 'react-test-renderer';
+import { act, create, type ReactTestRenderer } from '../jest/tree';
 
 const mockNavigate = jest.fn();
 let mockSyncReady = false;

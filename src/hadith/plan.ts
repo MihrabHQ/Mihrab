@@ -28,7 +28,7 @@ export const localDayStart = (d: Date): number => new Date(d.getFullYear(), d.ge
 /** Whole calendar days from one YYYY-MM-DD to another (0 for the same day; never negative). */
 export function daysBetween(from: string, to: string): number {
   const at = (s: string) => {
-    const [y, m, d] = s.split('-').map(Number);
+    const [y = NaN, m = NaN, d] = s.split('-').map(Number);
     return Date.UTC(y, m - 1, d);
   };
   return Math.max(0, Math.round((at(to) - at(from)) / 86_400_000));

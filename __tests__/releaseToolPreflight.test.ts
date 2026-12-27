@@ -5,14 +5,13 @@
  * that should stop it, and the answer that should not, and says what the
  * shell said.
  */
-import { readFileSync } from 'fs';
-import path from 'path';
 import {
-  CYCLE_PATHS,
   caskGate,
   catalystToolchain,
   ciOnMain,
-  nativeBuildsOnMain,
+  methodsAreCurrent,
+  releaseChecksGreen,
+  releaseChecksStarted,
   cycleTouched,
   lessonGate,
   notBehindOrigin,
@@ -29,6 +28,7 @@ import {
   versionMoves,
   xcodeCloudIdle,
 } from '../scripts/release/preflight.ts';
+import { Asc } from '../scripts/release/asc.ts';
 import { GOOD_CASK, GRADLE, ROOT, TAP, World, lines, stopOf } from './fixtures/releaseWorld';
 
 const rel = { version: '2.28.0', tag: 'v2.28.0', oldVersion: '2.27.1', oldCode: 282, code: 283 };
@@ -55,12 +55,6 @@ describe('the release being cut', () => {
     const w = world();
     w.file(`${ROOT}/android/play-internal-codes.txt`, '279 2026-11-01 abc1234\n');
     expect(readRelease(w.ctx(), '2.28.0')).toEqual(rel);
-  });
-
-  it('release.sh reads the same file the same way', () => {
-    const sh = jest.requireActual<typeof import('node:fs')>('node:fs').readFileSync(`${__dirname}/../scripts/release.sh`, 'utf8');
-    expect(sh).toContain(`grep -Eo '^[0-9]+' "$ROOT/android/play-internal-codes.txt"`);
-    expect(sh).toContain('--old-code "$OLD_CODE" --code "$CODE"');
   });
 });
 
@@ -422,50 +416,87 @@ describe('P10 CI on main is not already red', () => {
   });
 });
 
-describe('P10 the native builds on main are not red: F-Droid builds what is tagged', () => {
-  const gh = (w: World, row: string) => w.on('gh run list', { stdout: `${row}\n` });
+describe('P10 the release checks are green on the very commit', () => {
+  const jobs = (steps: object[]) => ({ stdout: JSON.stringify({ jobs: [{ name: 'CI / jest 1/4', conclusion: 'success', steps: [{}] }, { name: 'Native / Mac Catalyst', conclusion: 'failure', steps }] }) });
+  const run = (o: object) => ({ databaseId: 5, status: 'completed', conclusion: 'success', url: 'https://x/5', ...o });
+  const at = (...lists: object[][]) => {
+    let i = 0;
+    return world()
+      .on('git rev-parse HEAD', { stdout: 'c0ffee1234\n' })
+      .on('gh workflow run', {})
+      .on('gh run view', jobs([{ name: 'Build', conclusion: 'failure' }]))
+      .on('gh run list', () => ({ stdout: JSON.stringify(lists[Math.min(i++, lists.length - 1)]) }));
+  };
+  const green = 'ok P10 the release checks are green on c0ffee1: CI, Android, iOS, the Mac, desktop and web';
 
-  it('asks the workflow that builds the F-Droid APK, for the last run that reached a verdict', async () => {
-    const w = gh(world(), 'success|Library: a PDF|https://x/1');
+  it('green there already: nothing is started', async () => {
+    const w = at([run({})]);
     const ctx = w.ctx();
-    await nativeBuildsOnMain(ctx);
-    const args = w.ran('gh run list')[0].args;
-    expect(args).toEqual(expect.arrayContaining(['--workflow=native.yml', '--branch', 'main', '--status', 'completed']));
-    // A run cancelled by the push after it is not a verdict.
-    expect(args.join(' ')).toContain('select(.conclusion != "cancelled")');
-    expect(lines(ctx)).toEqual(['ok P10 the native builds on main are success']);
+    await releaseChecksStarted(ctx);
+    await releaseChecksGreen(ctx);
+    expect(w.ran('gh workflow run')).toHaveLength(0);
+    expect(w.ran('gh run list')[0].args).toEqual(expect.arrayContaining(['--workflow=release-checks.yml', '--commit', 'c0ffee1234']));
+    expect(lines(ctx)).toEqual([green]);
   });
 
-  it('treats no completed runs as a fresh clone', async () => {
-    const w = gh(world(), '');
+  it('not run there: started, and waited for', async () => {
+    const w = at([], [run({ status: 'in_progress', conclusion: '' })], [run({})]);
     const ctx = w.ctx();
-    await nativeBuildsOnMain(ctx);
-    expect(lines(ctx)).toEqual(['ok P10 the native builds on main are not reporting (no completed runs)']);
+    await releaseChecksStarted(ctx);
+    await releaseChecksGreen(ctx);
+    expect(w.ran('gh workflow run').map(r => r.args)).toEqual([['workflow', 'run', 'release-checks.yml', '--ref', 'main']]);
+    expect(w.slept).toBe(60_000);
+    expect(lines(ctx)).toEqual(['ok P10 the release checks are started on c0ffee1', green]);
   });
 
-  it.each(['failure', 'timed_out'])('stops on %s, and says why it matters', async c => {
-    const w = gh(world(), `${c}|Library: a PDF|https://x/2`);
-    expect(await stopOf(() => nativeBuildsOnMain(w.ctx()))).toBe(
-      `the native builds on main (F-Droid, iOS, Mac) last concluded '${c}' on "Library: a PDF" — F-Droid builds what is tagged; fix it first: https://x/2`,
-    );
+  it('stops on a red one, before jest and after it', async () => {
+    const w = at([run({ conclusion: 'cancelled' }), run({ conclusion: 'failure' })]);
+    const says = 'the release checks failed on c0ffee1 — fix it first: https://x/5';
+    expect(await stopOf(() => releaseChecksStarted(w.ctx()))).toBe(says);
+    expect(await stopOf(() => releaseChecksGreen(w.ctx()))).toBe(says);
   });
 
-  it('is the same gate in the shell', () => {
-    const fs = require('fs') as typeof import('fs');
-    const path = require('path') as typeof import('path');
-    const sh = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'release.sh'), 'utf8');
-    expect(sh).toContain('gh run list --workflow=native.yml --branch main --status completed --limit 6');
-    expect(sh).toContain('ok "the native builds on main are ${NB_CONCLUSION:-not reporting (no completed runs)}"');
+  it('one GitHub had no Mac for is waited for, not called broken: it is run again by itself', async () => {
+    const w = at([run({ conclusion: 'failure' })], [run({ conclusion: 'failure' })], [run({})]).on('gh run view', jobs([]));
+    const ctx = w.ctx();
+    await releaseChecksGreen(ctx);
+    expect(w.ran('gh workflow run')).toHaveLength(0);
+    expect(lines(ctx)).toEqual([green]);
+  });
+
+  it('one that was cancelled is started again, once, and a queue that does not move is given up on', async () => {
+    const w = at([run({ conclusion: 'cancelled' })]);
+    expect(await stopOf(() => releaseChecksGreen(w.ctx()))).toContain('have not finished in 3 hours');
+    expect(w.ran('gh workflow run')).toHaveLength(1);
+  });
+
+  it('starts nothing in a dry run, and says so', async () => {
+    const w = at([]);
+    const ctx = w.ctx({ dryRun: true });
+    await releaseChecksStarted(ctx);
+    await releaseChecksGreen(ctx);
+    expect(w.ran('gh workflow run')).toHaveLength(0);
+    expect(lines(ctx)[0]).toContain('the release checks have not run on c0ffee1 yet');
   });
 });
 
 describe('P11 tests', () => {
-  it('runs jest with NODE_ENV=test, then tsc', async () => {
-    const w = world().on('npx jest', {}).on('npx tsc', {});
+  it('runs jest with NODE_ENV=test, then tsc, then what the compiler draws', async () => {
+    const w = world().on('npx jest', {}).on('npx tsc', {}).on('node tools/compiler', {});
     const ctx = w.ctx();
     await tests(ctx);
     expect(w.ran('npx jest')[0].opts.env).toEqual({ NODE_ENV: 'test' });
-    expect(lines(ctx)).toEqual(['ok P11 jest', 'ok P11 tsc']);
+    expect(lines(ctx)).toEqual(['ok P11 jest', 'ok P11 tsc', 'ok P11 compiled draws what the code as written draws']);
+  });
+
+  it('stops where compiled and as written differ; a compiler not yet lived with is said, not held', async () => {
+    const differs = world().on('npx jest', {}).on('npx tsc', {}).on('node tools/compiler-differential.ts', { code: 1 });
+    expect(await stopOf(() => tests(differs.ctx()))).toBe("compiled and as written differ — run 'node tools/compiler-differential.ts'");
+    const w = world().on('npx jest', {}).on('npx tsc', {}).on('node tools/compiler-differential.ts', {})
+      .on('node tools/compiler-soak.ts --check', { code: 1, stderr: '✗ what is compiled has changed since 2026-11-25\n' });
+    const ctx = w.ctx();
+    await tests(ctx);
+    expect(lines(ctx).at(-1)).toBe('warn P11 the React Compiler: what is compiled has changed since 2026-11-25');
   });
 
   it('stops on jest before running tsc', async () => {
@@ -473,16 +504,27 @@ describe('P11 tests', () => {
     expect(await stopOf(() => tests(w.ctx()))).toBe("jest failed — run 'NODE_ENV=test npx jest'");
     expect(w.ran('npx tsc')).toHaveLength(0);
   });
+});
 
-  it('beside the shell, trusts its ✓ rather than running jest twice', async () => {
-    const w = world();
-    const ctx = w.ctx({ shadow: true });
-    await tests(ctx);
-    expect(w.calls).toEqual([]);
-    expect(ctx.report.outcomes.map(o => [o.kind, o.trusts])).toEqual([
-      ['skip', 'jest'],
-      ['skip', 'tsc'],
-    ]);
+describe("P13 the methods are mihrab-methods' of today", () => {
+  const beside = () => world().file(`${ROOT}/../mihrab-methods/.git`, '');
+  it('passes on a checkout that is current and copies that match', async () => {
+    const ctx = beside().on('git fetch', {}).on('git rev-list', { stdout: '' }).on('node', {}).ctx();
+    await methodsAreCurrent(ctx);
+    expect(lines(ctx)).toEqual(["ok P13 methods and correction lists match mihrab-methods' main"]);
+  });
+  it('stops on a checkout that is behind (Bulgaria r2, 8 December 2026)', async () => {
+    const w = beside().on('git fetch', {}).on('git rev-list', { stdout: 'abc\n' });
+    expect(await stopOf(() => methodsAreCurrent(w.ctx()))).toMatch(/^\.\.\/mihrab-methods is behind its origin/);
+  });
+  it('stops on copies that differ', async () => {
+    const w = beside().on('git fetch', {}).on('git rev-list', { stdout: '' }).on('node', { code: 1 });
+    expect(await stopOf(() => methodsAreCurrent(w.ctx()))).toMatch(/differ from \.\.\/mihrab-methods/);
+  });
+  it('says so where there is no checkout, and goes on', async () => {
+    const ctx = world().ctx();
+    await methodsAreCurrent(ctx);
+    expect(lines(ctx)[0]).toMatch(/^warn P13 no \.\.\/mihrab-methods checkout/);
   });
 });
 
@@ -528,6 +570,37 @@ describe('P12 no Xcode Cloud run in flight (2.12.0)', () => {
   });
 });
 
+describe('App Store Connect in a bad moment (scripts/release/asc.ts)', () => {
+  const at = (w: World, statuses: number[]) => {
+    w.file('/home/mac/.config/mihrab/asc.json', JSON.stringify({ keyPath: '/k.p8', keyId: 'K', issuerId: 'I' }));
+    w.file('/k.p8', require('crypto').generateKeyPairSync('ec', { namedCurve: 'P-256' }).privateKey.export({ type: 'pkcs8', format: 'pem' }));
+    let i = 0;
+    w.url('https://api.appstoreconnect.apple.com/v1/x', () => ({ status: statuses[Math.min(i++, statuses.length - 1)], text: '{"data":1}' }));
+    return new Asc(w.io(), '/home/mac');
+  };
+
+  it('asks again on 503, twice, and has its answer', async () => {
+    const w = world();
+    expect(await at(w, [503, 503, 200]).call('/v1/x')).toEqual({ data: 1 });
+    expect(w.slept).toBe(25_000);
+  });
+
+  it('gives up after four, and not before', async () => {
+    const w = world();
+    await expect(at(w, [502]).patch('/v1/x', {})).rejects.toThrow('HTTP 502');
+    expect(w.requests).toHaveLength(4);
+  });
+
+  it('never POSTs again what may have arrived, only what was turned away', async () => {
+    const w = world();
+    await expect(at(w, [500]).call('/v1/x', { a: 1 })).rejects.toThrow('HTTP 500');
+    expect(w.requests).toHaveLength(1);
+    const v = world();
+    await at(v, [429, 201]).call('/v1/x', { a: 1 });
+    expect(v.requests).toHaveLength(2);
+  });
+});
+
 describe('which files count as the release cycle', () => {
   it('diffs the cycle paths from the last tag', async () => {
     const w = world()
@@ -537,13 +610,6 @@ describe('which files count as the release cycle', () => {
     const args = w.ran('git diff')[0].args;
     expect(args).toContain('docs/DISTRIBUTION.md');
     expect(args).not.toContain('fastlane');
-  });
-});
-
-describe('the two sides agree on what the cycle is', () => {
-  it('the TypeScript’s cycle paths are release.sh’s', () => {
-    const sh = readFileSync(path.join(__dirname, '..', 'scripts', 'release.sh'), 'utf8');
-    expect(/^CYCLE_PATHS="([^"]*)"/m.exec(sh)?.[1].split(' ')).toEqual(CYCLE_PATHS);
   });
 });
 

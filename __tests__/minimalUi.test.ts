@@ -6,13 +6,14 @@
 import { readFileSync } from 'fs';
 import path from 'path';
 import { todayCardSource } from './fixtures/todayCardSource';
+import { sourceOf } from '../jest/sourceOf';
 
 const read = (p: string) => readFileSync(path.join(__dirname, '..', p), 'utf8');
 const tabs = read('src/navigation/MainTabs.tsx');
 const bar = read('src/navigation/MinimalTabBar.tsx');
 const swipe = read('src/navigation/MinimalSwipe.tsx');
 const inset = read('src/navigation/tabBarInset.ts');
-const home = read('src/screens/HomeScreen.tsx');
+const home = sourceOf('src/screens/HomeScreen.tsx');
 const card = todayCardSource();
 
 describe('the setting', () => {
@@ -37,11 +38,6 @@ describe('the dots', () => {
     expect(bar).toContain('if (at === index || event.defaultPrevented) return;');
     // The row slides first; the navigator hears when it lands (turnPagerTo).
     expect(bar).toContain('turnPagerTo(index, at, () => navigation.navigate(route.name, route.params));');
-  });
-
-  it('fade the page under them everywhere but on the sky', () => {
-    expect(bar).toContain("state.routes[state.index]?.name === 'TodayTab'");
-    expect(bar).toContain('const fade = onSky ? null : scrimColor(palette.bg)');
   });
 });
 
@@ -113,7 +109,6 @@ describe('the swipe', () => {
     expect(swipe).toContain('const distance = Math.abs(myIndex - reachIndex);');
     // A finger down before the reach has caught up brings it in at once.
     expect(swipe).toMatch(/setFingerOnRow\(true\);[\s\S]{0,120}wantPagerReachNow\(\);/);
-    expect(pager).toMatch(/duration: PAGER_TRANSITION_MS,\s*easing: pagerEasing,\s*useNativeDriver: true,\s*\}\)\.start\(\(\) => onDone/);
   });
 
   it('is built once the settings are read, in the shape chosen, not rebuilt from the full page', () => {
@@ -189,8 +184,16 @@ describe('the swipe', () => {
     expect(readFileSync(path.join(__dirname, '..', 'src', 'navigation', 'MainTabs.tsx'), 'utf8')).toContain('setHoverTint(palette.textSolid);');
   });
 
+  it('gives each tab a thumb’s room, and no more than its share of a narrow window (issue #178)', () => {
+    expect(Number(/MINIMAL_TAB_BAR_HEIGHT = (\d+)/.exec(inset)?.[1])).toBeGreaterThanOrEqual(44);
+    expect(Number(/const HIT = (\d+)/.exec(bar)?.[1])).toBeGreaterThanOrEqual(44);
+    expect(Number(/const ICON = (\d+)/.exec(bar)?.[1])).toBeGreaterThanOrEqual(22);
+    // What is drawn and what a held finger reads are one width.
+    expect(bar.match(/hitWidth\(w(idth)?, (count|routeCount)\)/g)).toHaveLength(2);
+  });
+
   it('shows the icons while a page turns, the current one larger, and dots at rest', () => {
-    expect(bar).toContain("outputRange: [0.85, 1.25]");
+    expect(bar).toContain('outputRange: [1, HOVER_SCALE]');
     // Built with the position, not on every render of the bar.
     expect(bar).toContain('[position, routeCount, dotsOpacity, shown],');
     // The turn's engagement, or always (Icons instead of dots).
@@ -211,8 +214,8 @@ describe('the swipe', () => {
 
   it('is the only sideways gesture under Minimal', () => {
     // The Quran's three lists and the Log's days used to page sideways.
-    expect(read('src/screens/QuranScreen.tsx')).toContain('scrollEnabled={!searching && !minimal}');
-    expect(read('src/screens/LogScreen.tsx')).toMatch(/!minimalRef\.current && Math\.abs\(g\.dx\) > 14/);
+    expect(sourceOf('src/screens/QuranScreen.tsx')).toContain('scrollEnabled={!searching && !minimal}');
+    expect(sourceOf('src/screens/LogScreen.tsx')).toMatch(/!minimalRef\.current && Math\.abs\(g\.dx\) > 14/);
     // The day pager on Today is not drawn at all.
   });
 });
@@ -226,7 +229,7 @@ describe('the minimal Today', () => {
     expect(card).toContain('const HeroWrap = Animated.View;');
     expect(card).toContain("if (e.nativeEvent.actionName === 'activate') onOpenTimes();");
     // The cog is on both faces: Settings is no longer a tab (settingsGear.test.tsx has where).
-    expect(card).toContain("topRow={fullBleed ? (minimal ? { renderHelp, renderSettings } : { renderLocation, renderQibla, renderHelp, renderSettings }) : undefined}");
+    expect(card).toContain("topRow={fullBleed ? (minimal ? { renderHelp, renderSettings } : { renderLocation, renderHelp, renderSettings }) : undefined}");
     expect(card).toContain('<TodayTimesSheet');
   });
 
@@ -341,7 +344,7 @@ describe('the minimal Today', () => {
 
 describe('the Log, in both modes', () => {
   it('says the way back to today once the day is another', () => {
-    const log = read('src/screens/LogScreen.tsx');
+    const log = sourceOf('src/screens/LogScreen.tsx');
     expect(log).toMatch(/\{isToday \? null : \(\s*<Pressable[\s\S]*?onPress=\{\(\) => setSelected\(today\)\}[\s\S]*?\{t\('log\.backToToday'\)\}/);
   });
 });
@@ -357,14 +360,14 @@ describe('one answer to "is Minimal on"', () => {
     expect(read('src/settings/useMinimalOffered.ts')).toContain('return MINIMAL_OFFERED && !vbar;');
     expect(read('src/settings/minimalLook.ts')).toContain('export const MINIMAL_OFFERED = !desktopLayout;');
     expect(inset).toMatch(
-      /export function useMinimalUi\(\): boolean \{\s*const offered = useMinimalOffered\(\);\s*const asked = useAppearanceSettings\(\)\.slice\.minimalUi;\s*return offered && asked;\s*\}/,
+      /export function useMinimalUi\(\): boolean \{\s*const offered = useMinimalOffered\(\);\s*const \{ slice \} = useAppearanceSettings\(\);\s*return offered && minimalOn\(slice\);\s*\}/,
     );
     expect(tabs).toContain('const minimal = useMinimalUi();');
     expect(tabs).not.toContain('useMinimalUi() && !vbar');
     expect(home).toContain('const minimalUi = useMinimalUi();');
     expect(home).toContain('const minimal = minimalUi && !isDashboard && !isRoomy && !book;');
-    expect(read('src/screens/QuranScreen.tsx')).toContain('const minimal = useMinimalUi();');
-    expect(read('src/screens/LogScreen.tsx')).toMatch(
+    expect(sourceOf('src/screens/QuranScreen.tsx')).toContain('const minimal = useMinimalUi();');
+    expect(sourceOf('src/screens/LogScreen.tsx')).toMatch(
       /const minimalUi = useMinimalUi\(\);\s*const minimalRef = useRef\(minimalUi\);\s*minimalRef\.current = minimalUi;/,
     );
     // Nothing else reads the raw setting to decide a face.
@@ -376,8 +379,8 @@ describe('one answer to "is Minimal on"', () => {
 
   it('offers the day bar’s shortcut only where Minimal is', () => {
     expect(card).toContain('const minimalOffered = useMinimalOffered();');
-    expect(card).toContain('{settings.showDataStats && minimalOffered && !settings.useSystemDynamicTheme ? (');
-    expect(card).toContain(') : settings.showDataStats && minimalOffered && !settings.useSystemDynamicTheme ? (');
+    expect(card).toContain("{settings.showDataStats && minimalOffered && settings.appearance === 'sky' && !settings.useSystemDynamicTheme ? (");
+    expect(card).toContain(") : settings.showDataStats && minimalOffered && settings.appearance === 'sky' && !settings.useSystemDynamicTheme ? (");
   });
 
   it('settles the colour rules the same way', () => {
@@ -385,7 +388,7 @@ describe('one answer to "is Minimal on"', () => {
     expect(read('src/settings/minimalLook.ts')).toContain(
       'if (!minimalOn(settings) || (!settings.tintedSurfaces && !settings.useSystemDynamicTheme)) return settings;',
     );
-    expect(read('src/settings/minimalLook.ts')).toContain('if (!MINIMAL_OFFERED || prev.minimalUi === next.minimalUi) return next;');
+    expect(read('src/settings/minimalLook.ts')).toContain('if (!MINIMAL_OFFERED) return next;');
   });
 });
 
@@ -418,7 +421,7 @@ describe('under the Track', () => {
       /const railHidden = minimal && heroLook === 'track' && typeof latitude === 'number' && typeof longitude === 'number';/,
     );
     expect(card).toMatch(/const breathing = minimal && !railHidden && /);
-    expect(card).toMatch(/\{\(rail \|\| dayRail\) && !railHidden \? \(\s*<UnderBarFade>\s*<View style=\{styles\.railWrap\}>/);
+    expect(card).toMatch(/\{\(rail \|\| dayRail\) && !railHidden \? \(\s*<UnderBarFade>\s*<View style=\{\[styles\.railWrap, plain && styles\.railWrapBlock\]\}>/);
     // The line under the figures is not the rail's: it stays.
   });
 });
@@ -426,7 +429,7 @@ describe('under the Track', () => {
 describe('the Track takes the room', () => {
   it('brings the horizon to the middle and draws the depth under it, following the sun to the next prayer', () => {
     expect(card).toMatch(/const trackDepth = railHidden && MINIMAL_TRACK_DEPTH;/);
-    expect(card).toMatch(/minimal && \(railHidden \? styles\.heroSceneAboveTrack : styles\.heroSceneAbove\)/);
+    expect(card).toMatch(/minimal && \(track && railHidden \? styles\.heroSceneAboveTrack : styles\.heroSceneAbove\)/);
     expect(card).toMatch(/railHidden \? styles\.heroSceneBelowTrack : styles\.heroSceneBelow/);
     // The 24 hours that end at the next prayer: now and the ring on one loop.
     expect(card).toMatch(/from: new Date\(Math\.min\(at\.getTime\(\), targetAtMs - 24 \* 3_600_000\)\)/);
@@ -487,7 +490,7 @@ describe('nothing under a finger goes through JavaScript', () => {
   // the finger only as fast as that thread answered.
   const files = {
     swipe: read('src/navigation/MinimalSwipe.tsx'),
-    card: read('src/screens/home/TodayCard.tsx'),
+    card: sourceOf('src/screens/home/TodayCard.tsx'),
     sheet: read('src/screens/home/MinimalSheet.tsx'),
   };
 

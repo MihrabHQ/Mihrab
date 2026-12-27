@@ -46,7 +46,6 @@ class MihrabPlayerModule(private val reactContext: ReactApplicationContext) :
 
   override fun getName(): String = "MihrabPlayer"
 
-  override fun enabled(): Boolean = MihrabPlaybackService.enabled(reactContext)
 
   private fun <T> on(promise: Promise, block: (MihrabPlaybackService) -> T) {
     main.post {

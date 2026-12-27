@@ -18,6 +18,7 @@
  *   - and the alarm is actually rewritten, which means the resync has to
  *     be able to see the override move.
  */
+jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
 import { readFileSync, readdirSync } from 'fs';
 import path from 'path';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -36,6 +37,7 @@ import {
 } from '../src/utils/prayerTimes';
 import { ymdLocal } from '../src/notifications/scheduling';
 import { todayCardSource } from './fixtures/todayCardSource';
+import { sourceOf } from '../jest/sourceOf';
 
 const ROOT = path.join(__dirname, '..');
 const read = (p: string) => readFileSync(path.join(ROOT, p), 'utf-8');
@@ -217,7 +219,7 @@ describe('reset reaches both copies, and the schedule', () => {
     // override does: it is written by a broadcast, and cleared by a row.
     // Left out, pressing reset would look like "nothing changed" and the
     // alarm would keep whatever the card gave it.
-    const home = read('src/screens/HomeScreen.tsx');
+    const home = sourceOf('src/screens/HomeScreen.tsx');
     // The fingerprint is Today's two writers' own (`writeTodayAlerts.ts`).
     const alerts = read('src/screens/home/writeTodayAlerts.ts');
     expect(alerts).toMatch(/i\.alertOverridePrint,\s*\n\s*i\.baseDate\.getTime\(\),/);

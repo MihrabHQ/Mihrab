@@ -14,11 +14,12 @@
  */
 import fs from 'fs';
 import path from 'path';
+import { sourceOf } from '../jest/sourceOf';
 
 const REPO = path.resolve(__dirname, '..');
 const read = (p: string) => fs.readFileSync(path.join(REPO, p), 'utf-8');
 
-const TILAWAH = read('src/screens/quran/TilawahScreen.tsx');
+const TILAWAH = sourceOf('src/screens/quran/TilawahScreen.tsx');
 
 describe('the word being recited', () => {
   it('is published while the preview is up, in front, and playing', () => {
@@ -56,7 +57,7 @@ describe('the word being recited', () => {
   });
 
   it('is the same probe the reader mounts, not a second copy', () => {
-    const reader = read('src/quran/MushafPhoneReader.tsx');
+    const reader = sourceOf('src/quran/MushafPhoneReader.tsx');
     expect(reader).toContain('<ActiveWordProbe />');
     // One implementation, one store.
     const store = read('src/quran/audio/activeWordStore.ts');

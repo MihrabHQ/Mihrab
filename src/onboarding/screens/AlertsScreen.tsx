@@ -107,7 +107,7 @@ export function AlertsScreen({
 }) {
   const { t } = useTranslation();
   const { palette } = useAppPalette();
-  const { settings, updateSettings } = usePrayerSettings();
+  const { settings, updateSettings } = usePrayerSettings('prayerAlertFullScreen', 'notificationsEnabled', 'prePrayerReminderMinutes', 'notificationSound');
   const active = useIsActive();
   const [osGranted, setOsGranted] = useState(false);
   const [refused, setRefused] = useState(false);

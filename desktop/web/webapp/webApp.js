@@ -1,6 +1,6 @@
 /**
  * src/config/webApp.ts as Mihrab Web has it — swapped in by
- * desktop/webpack.config.js when built with `--env web`.
+ * desktop/rspack.config.js when built with `--env web`.
  */
 /* global __MIHRAB_WEB_BASE__ */
 export const IS_WEB_APP = true;

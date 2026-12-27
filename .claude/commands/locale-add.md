@@ -1,13 +1,13 @@
 ---
 description: Add a translation key to all 13 locale files at once with TODO_TRANSLATE markers in non-English files.
 argument-hint: <key.path> <english-value>
-allowed-tools: Bash(node scripts/add-locale-key.js:*)
+allowed-tools: Bash(node scripts/add-locale-key.ts:*)
 ---
 
 Add a new translation key to all 13 locale files:
 
 ```bash
-node scripts/add-locale-key.js "$ARGUMENTS"
+node scripts/add-locale-key.ts "$ARGUMENTS"
 ```
 
 The script:

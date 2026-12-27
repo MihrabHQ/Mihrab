@@ -460,7 +460,7 @@ describe('the card the button rebuilds is the card that is on screen', () => {
     // which is only safe because of the above.
     expect(code(RECEIVER)).toContain('MihrabLiveActivityModule.currentPayload(ctx)');
     expect(code(MODULE)).toMatch(
-      /fun currentPayload\(context: android\.content\.Context\): String\? \{[\s\S]*?adaptNow\(la\)[\s\S]*?return loadPayload\(context\)/,
+      /fun currentPayload\(context: android\.content\.Context\): String\? \{[\s\S]*?adaptNow\(goneOn\(context, la\)\)[\s\S]*?return loadPayload\(context\)/,
     );
   });
 });

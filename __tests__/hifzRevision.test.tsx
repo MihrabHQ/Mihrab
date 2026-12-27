@@ -4,7 +4,7 @@
  * "recite the missed again", and the Arabic alone when asked for.
  */
 import * as React from 'react';
-import { act, create } from 'react-test-renderer';
+import { act, create } from '../jest/tree';
 import { getQuranState, setQuranPrefs, updateHifz, __resetQuranStateForTests } from '../src/quran/quranState';
 import { addDays, dayOf, markRange } from '../src/quran/hifz';
 
@@ -61,10 +61,10 @@ jest.mock('react-native-safe-area-context', () => ({
 }));
 
 jest.mock('../src/context/PrayerSettingsContext', () => ({
-  usePrayerSettings: () => ({
+  ...require('../jest/settingsStandIn').settingsHooks(() => ({
     settings: { language: 'en', readingTextScale: 1, quranVerseByVerseEnabled: true },
     updateSettings: jest.fn(),
-  }),
+  })),
   usePrayerSettingsOrDefaults: () => ({
     settings: { language: 'en', readingTextScale: 1, quranVerseByVerseEnabled: true },
     updateSettings: jest.fn(),
@@ -120,6 +120,7 @@ jest.mock('../src/quran/riwayat', () => ({
 }));
 
 import { TranslationSurahScreen } from '../src/screens/quran/TranslationSurahScreen';
+import { RecitedWords } from '../src/quran/audio/RecitedWords';
 
 const FATIHA = { id: 1, arabic: 'الفاتحة', english: 'The Opening', romanized: 'Al-Fatiha', ayahCount: 7, revelation: 'Meccan' };
 
@@ -137,7 +138,9 @@ async function open(review = { id: 'p1', from: 1, to: 7 }, prepare = false) {
   return root;
 }
 const texts = (root: any): string[] =>
-  root.root.findAll((n: any) => typeof n.props.children === 'string').map((n: any) => n.props.children);
+  root.root
+    .findAll((n: any) => typeof n.props.children === 'string' || n.type === RecitedWords)
+    .map((n: any) => (n.type === RecitedWords ? n.props.arabic : n.props.children));
 const card = (root: any, ayah: number) =>
   root.root.findAll((n: any) => n.props.accessibilityRole === 'button' && n.props.accessibilityLabel === `Ayah ${ayah} — tap for actions`)[0];
 async function check(root: any, ayah: number) {

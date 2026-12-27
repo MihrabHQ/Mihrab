@@ -211,7 +211,9 @@ async function pastedBody(
       if (!response.ok) {
         return no(fail('quran.riwayahServerSaidNo', 'The server answered {{status}}.', { params: { status: response.status } }));
       }
-      const reader = response.body?.getReader();
+      // React Native’s types leave the body out: a phone has none to stream, a browser has.
+      const body = (response as { body?: { getReader(): { read(): Promise<{ done: true; value?: undefined } | { done: false; value: Uint8Array }>; cancel(): Promise<void> } } | null }).body;
+      const reader = body?.getReader();
       if (!reader) return no(UNREACHABLE);
       const pieces: Uint8Array[] = [];
       let bytes = 0;

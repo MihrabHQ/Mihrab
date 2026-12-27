@@ -4,7 +4,7 @@
  * By HadeethEnc's own Arabic attribution, which is written one way where
  * the translations write it a dozen ("Narrated by Bukhari", "Al-Bukhāri",
  * "Agreed upon"…). The packs carry the answer as `s: 1`
- * (`scripts/hadith/build-packs.js`, the same rule); this copy is for a
+ * (`scripts/hadith/build-packs.ts`, the same rule); this copy is for a
  * pack rebuilt from HadeethEnc itself (`origin.ts`).
  *
  * Read strictly. The attribution OPENS with it ("متفق عليه", "رواه

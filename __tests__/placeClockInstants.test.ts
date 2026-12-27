@@ -9,7 +9,6 @@
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-jest.unmock('adhan');
 
 import { getHabousDatasetTimes } from '../src/providers/habousDataset';
 import { getIslamiskaForbundetDatasetTimes } from '../src/providers/islamiskaForbundetDataset';

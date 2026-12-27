@@ -123,11 +123,8 @@ describe('the timeline archive stays under WidgetKit\'s size cap', () => {
     );
   });
 
-  it('still re-runs, so a shorter timeline covers the same days', () => {
-    // Cutting entries would be a regression if the provider never ran
-    // again — the window the app wrote has to still be honoured in full.
-    expect(main).toMatch(/policy: \.after\(refresh\)/);
-  });
+  // That it runs again, two hours after the last entry, is asked of the Swift
+  // (contract-tests/swift-widgets): fewer entries still cover the same days.
 });
 
 describe('no refresh button on iOS or the Mac', () => {

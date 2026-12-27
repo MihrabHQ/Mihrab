@@ -110,7 +110,7 @@ const JUZ_CHIPS = Array.from({ length: 30 }, (_, i) => 30 - i);
 function HifzScreenPage() {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — resolveRiwayah() (pageCache); hifzSurahName() (i18n.language  [src/i18n/index.ts)
-  // (tools/compiler-impure.js; babel.reactCompiler.js has why that matters).
+  // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
   'use no memo';
   // The time as of this render, as a value the React Compiler sees change
   // (hooks/useRenderClock.ts): the clock read here directly is kept stale.
@@ -394,7 +394,7 @@ function HifzScreenPage() {
             shown.map(run => {
               const name = hifzRunName(run, t, i18n.language);
               return (
-                <View key={run.portions[0].id} style={styles.portion}>
+                <View key={run.portions[0]?.id} style={styles.portion}>
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={`${name} — ${t('hifz.reciteFromMemory', 'Recite from memory')}`}
@@ -565,7 +565,7 @@ function HifzScreenPage() {
             const soonest = hifzRunSoonest(run);
             const every = Math.min(...run.portions.map(p => p.interval));
             return (
-              <View key={run.portions[0].id} style={styles.portion}>
+              <View key={run.portions[0]?.id} style={styles.portion}>
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={`${name} — ${
@@ -686,7 +686,7 @@ function HifzScreenPage() {
         </View>
         <View style={styles.grid}>
           {SURAH_ROWS.map(row => (
-            <View key={row[0].number} style={styles.gridRow}>
+            <View key={row[0]?.number} style={styles.gridRow}>
           {row.map(s => {
             const on = known.has(s.number);
             const partly = !on && partlyKnown.has(s.number);

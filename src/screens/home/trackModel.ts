@@ -54,6 +54,7 @@
  * returns. See docs/design (the "Hero: Track" plan) for the sketch.
  */
 import { moonPosition, sunPosition, type SkyPosition } from './moon';
+import { sure } from '../../utils/sure';
 
 /** The chart's top is at least this high, degrees, so winter arcs stay low. */
 export const TRACK_MIN_TOP = 45;
@@ -186,6 +187,7 @@ export function trackSpan(
   for (let i = 1; i < samples.length; i++) {
     const prev = samples[i - 1];
     const cur = samples[i];
+    if (cur === undefined || prev === undefined) continue;
     if (prev.altitude < TRACK_FLOOR && cur.altitude >= TRACK_FLOOR) rise = cur.azimuth;
     if (prev.altitude >= TRACK_FLOOR && cur.altitude < TRACK_FLOOR) set = prev.azimuth;
   }
@@ -285,9 +287,8 @@ function sampleTrack(kind: TrackKind, t0: number, t1: number, latitude: number, 
   // put its transit on the seam behind the reader — the sun ran off one
   // edge at noon and came back on the other. Away from the tropics this is
   // the hemisphere's own answer (chartAzimuth).
-  let crest = 0;
-  for (let i = 1; i < raw.length; i++) if (raw[i].altitude > raw[crest].altitude) crest = i;
-  const crestAz = raw.length ? raw[crest].azimuth : 180;
+  const crest = highest(raw);
+  const crestAz = raw[crest]?.azimuth ?? 180;
   const facingNorth = raw.length ? crestAz < 90 || crestAz > 270 : latitude < 0;
   const face = (az: number) => (facingNorth ? (az + 180) % 360 : az);
   for (const p of raw) p.azimuth = face(p.azimuth);
@@ -304,14 +305,15 @@ function sampleTrack(kind: TrackKind, t0: number, t1: number, latitude: number, 
     // 24 hours to the next prayer, under Minimal) holds the end of one
     // pass and the start of the next, and they must land where the day's
     // one pass would, as an azimuth does.
-    let k = 0;
-    for (let i = 1; i < raw.length; i++) if (raw[i].altitude > raw[k].altitude) k = i;
+    const k = highest(raw);
+    const up = (i: number) => (raw[i]?.altitude ?? -90) >= TRACK_FLOOR;
+    const timeAt = (i: number) => sure(raw[i], 'a sample of the pass').at;
     let i0 = k;
-    while (i0 > 0 && raw[i0 - 1].altitude >= TRACK_FLOOR) i0--;
+    while (i0 > 0 && up(i0 - 1)) i0--;
     let i1 = k;
-    while (i1 < raw.length - 1 && raw[i1 + 1].altitude >= TRACK_FLOOR) i1++;
-    const noon = raw[k].at;
-    const half = Math.max(noon - raw[i0].at, raw[i1].at - noon, step);
+    while (i1 < raw.length - 1 && up(i1 + 1)) i1++;
+    const noon = timeAt(k);
+    const half = Math.max(noon - timeAt(i0), timeAt(i1) - noon, step);
     const DAY = 24 * 3_600_000;
     const ofDay = (at: number) => ((((at - noon) % DAY) + DAY + DAY / 2) % DAY) - DAY / 2;
     across = p => clamp01(0.5 + ofDay(p.at) / (2 * half));
@@ -416,8 +418,10 @@ export function trackFrame(input: TrackInput): TrackFrame {
         break;
       }
     }
-    if (!before) before = { x: base[base.length - 1].x, at: base[base.length - 1].at - DAY };
-    if (!after) after = { x: base[0].x, at: base[0].at + DAY };
+    const [first] = base, last = base[base.length - 1];
+    if (!first || !last) return null;
+    if (!before) before = { x: last.x, at: last.at - DAY };
+    if (!after) after = { x: first.x, at: first.at + DAY };
     if (!(after.at > before.at) || t < before.at || t > after.at) return null;
     return { x1: before.x, at1: before.at, x2: after.x, at2: after.at };
   };
@@ -472,4 +476,14 @@ export function trackWindow(now: Date): { kind: TrackKind; from: Date; to: Date 
   const to = new Date(from);
   to.setDate(to.getDate() + 1);
   return { kind: 'sun', from, to };
+}
+
+/** Where in the samples the body stands highest (the first of equals). */
+function highest(samples: ReadonlyArray<{ altitude: number }>): number {
+  let k = 0;
+  let top = -Infinity;
+  samples.forEach((p, i) => {
+    if (p.altitude > top) [k, top] = [i, p.altitude];
+  });
+  return k;
 }

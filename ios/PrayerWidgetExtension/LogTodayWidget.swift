@@ -163,15 +163,20 @@ struct LogTodayProvider: TimelineProvider {
   /// moment the payload was written — so without a boundary entry a prayer
   /// whose time arrives while the phone is in a pocket stays un-offered.
   func getTimeline(in context: Context, completion: @escaping (Timeline<LogTodayEntry>) -> Void) {
-    let now = Date()
-    let cal = Calendar.current
+    let made = timeline(payload: loadPayload(), now: Date())
+    completion(Timeline(entries: made.entries, policy: .after(made.refresh)))
+  }
+
+  /// From the payload and the moment alone (contract-tests/swift-widgets).
+  func timeline(
+    payload: WidgetPayload?, now: Date, calendar cal: Calendar = .current
+  ) -> (entries: [LogTodayEntry], refresh: Date) {
     let nextMidnight =
       cal.nextDate(after: now, matching: DateComponents(hour: 0, minute: 1), matchingPolicy: .nextTime)
       ?? now.addingTimeInterval(3600)
 
     var boundaries: [Date] = [now]
     // Read once: every entry below draws from the same payload.
-    let payload = loadPayload()
     if let p = payload {
       // The chips advance on the five salāh; the countdown in the footer
       // advances on every event the user has turned on, so both sets are
@@ -194,10 +199,7 @@ struct LogTodayProvider: TimelineProvider {
       }
     }
     boundaries = Array(Set(boundaries)).sorted()
-    completion(Timeline(
-      entries: boundaries.map { entry(at: $0, payload: payload, fallback: false) },
-      policy: .after(nextMidnight)
-    ))
+    return (boundaries.map { entry(at: $0, payload: payload, fallback: false) }, nextMidnight)
   }
 
   private func entry(at when: Date, payload p: WidgetPayload?, fallback: Bool) -> LogTodayEntry {

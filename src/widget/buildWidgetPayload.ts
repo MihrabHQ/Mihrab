@@ -23,6 +23,7 @@ import {
   startOfLocalDay,
 } from '../utils/prayerTimes';
 import { quiet } from '../utils/quiet';
+import { keyUnder } from '../i18n/textKey';
 
 export type WidgetPrayerRow = {
   key: string;
@@ -271,9 +272,9 @@ function buildRow(key: string, timings: TimingsMap): WidgetPrayerRow {
     time,
     ...(display === time ? {} : { display }),
     abbr: i18n.t(`prayer.${key}_abbr`, {
-      defaultValue: i18n.t(`prayer.${key}`),
+      defaultValue: i18n.t(keyUnder('prayer', key)),
     }),
-    name: i18n.t(`prayer.${key}`),
+    name: i18n.t(keyUnder('prayer', key)),
   };
 }
 
@@ -418,10 +419,10 @@ export function buildWidgetPayload(
   // today alone gains tomorrow when it is known: built before ʿIshāʾ, a
   // payload with one day left every reader nothing ahead after it until the
   // app ran again — and since step 1.7 v2 is the only payload there is.
-  const weekSource =
+  const weekSource: TimingsMap[] =
     week && week.length > 0
       ? week.length === 1 && haveTomorrow
-        ? [week[0], tomorrow as TimingsMap]
+        ? [...week, tomorrow as TimingsMap]
         : week
       : tomorrow
         ? [today, tomorrow]
@@ -451,7 +452,7 @@ export function buildWidgetPayload(
     ...(sunriseRow ? { sunriseRow } : {}),
     ...(extraRows.length > 0 ? { extraRows } : {}),
     nextKey,
-    nextPrayerName: next ? i18n.t(`prayer.${next.name}`) : undefined,
+    nextPrayerName: next ? i18n.t(keyUnder('prayer', next.name)) : undefined,
     nextPrayerTime: next ? formatLocalTime(next.at) : undefined,
     // Same instant as `nextPrayerTime`, written for a human. The
     // canonical one stays: Android's widget provider re-derives its own
@@ -493,7 +494,7 @@ const HIJRI_DAYS = 7;
 
 /** Local noon on a `YYYY-MM-DD` day: clear of any clock change. */
 function noonOfDateKey(key: string): Date {
-  const [y, m, d] = key.split('-').map(Number);
+  const [y = NaN, m = NaN, d] = key.split('-').map(Number);
   return new Date(y, m - 1, d, 12);
 }
 
