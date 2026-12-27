@@ -4,9 +4,9 @@
  */
 import { Pressable, Text } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import type { TurnButtonPlacement } from './landscapeTurnButtons';
+import type { RailPlaces, TurnButtonPlacement } from './landscapeTurnButtons';
 import { styles } from './PhonePageItem';
-import { useRail } from './recite/pageBar';
+import { useUpright } from './recite/pageBar';
 
 export function PageTurnButtons({
   at,
@@ -21,8 +21,8 @@ export function PageTurnButtons({
   at: TurnButtonPlacement;
   /** On a side camera's line; null: the pager's middle. */
   top: { top: number; marginTop: number } | null;
-  /** Under the player's bar, while it stands in the margin; null where it cannot. */
-  lowered: number | null;
+  /** Under the upright bar, while one stands in the margin; null where none can. */
+  lowered: RailPlaces | null;
   next: boolean;
   previous: boolean;
   turnPage: (by: 1 | -1) => void;
@@ -30,8 +30,8 @@ export function PageTurnButtons({
   ink: string;
 }) {
   const { t } = useTranslation();
-  const up = useRail() != null;
-  const line = up && lowered != null ? { top: lowered, marginTop: 0 } : top;
+  const up = useUpright();
+  const line = up && lowered ? { top: lowered[up.tall ? 'tall' : 'four'].button, marginTop: 0 } : top;
   const button = (side: 'left' | 'right', offset: number, label: string, glyph: string, by: 1 | -1) => (
     <Pressable
       testID={`turn-${side}`}

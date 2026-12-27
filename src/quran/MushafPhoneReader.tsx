@@ -88,7 +88,7 @@ import {
   phonePageWidth,
   useSettledGeometry,
 } from './phonePageGeometry';
-import { landscapeTurnButtons, RAIL_W, railStack, TURN_BUTTON_H } from './landscapeTurnButtons';
+import { landscapeTurnButtons, RAIL_W, railPlaces, TURN_BUTTON_H } from './landscapeTurnButtons';
 import {
   classifySideCutout
 } from '../native/DisplayCutout';
@@ -386,11 +386,11 @@ export const MushafPhoneReader = React.memo(function MushafPhoneReader(
         }
       : null;
   const turnButtons = margins ? landscapeTurnButtons(margins) : null;
-  // Where the player's bar stands while a recitation plays; null where the
+  // Where the player's bar, or the listening one, stands while it is up; null where the
   // margin or the window has no room for it, and it is the pill there.
   const railRight = margins ? landscapeTurnButtons({ ...margins, buttonWidth: RAIL_W }).right : null;
-  const stack = railStack({ pagerH: listH, header: navPad + FULLSCREEN_HEADER });
-  const railAt = railRight != null && stack ? { ...stack, right: railRight } : null; // rtl-safe: the right margin in every language
+  const places = railPlaces({ pagerH: listH, header: navPad + FULLSCREEN_HEADER });
+  const railAt = railRight != null && places ? { places, right: railRight } : null; // rtl-safe: the right margin in every language
   const railFits = railAt != null;
   // A punch-hole camera on the edge: both buttons on its line, so lens and
   // buttons read as one row. Otherwise the pager's middle (the stylesheet).
@@ -660,7 +660,7 @@ export const MushafPhoneReader = React.memo(function MushafPhoneReader(
           <PageTurnButtons
             at={turnButtons}
             top={turnTop}
-            lowered={railAt ? railAt.button : null}
+            lowered={railAt ? railAt.places : null}
             next={currentPage < totalPages}
             previous={currentPage > 1}
             turnPage={turnPage}
@@ -668,7 +668,7 @@ export const MushafPhoneReader = React.memo(function MushafPhoneReader(
             ink={ornament}
           />
         ) : null}
-        {railAt ? <PageBarRail chrome={railChrome} dark={toneIsDark(tone)} top={railAt.rail} right={railAt.right} /> : null}
+        {railAt ? <PageBarRail chrome={railChrome} dark={toneIsDark(tone)} places={railAt.places} right={railAt.right} /> : null}
         {strip ? null : <PageBarPill chrome={railChrome} dark={toneIsDark(tone)} railFits={railFits} />}
         <PagePlayerNotice raised={!strip} railFits={railFits} />
       </View>

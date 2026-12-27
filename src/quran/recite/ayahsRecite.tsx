@@ -312,8 +312,53 @@ export function MushafReciteBar(props: { recite: PageRecite; resume?: string | n
   const { recite, resume } = props;
   usePageBar(
     recite.active || recite.snap?.reason ? <ListeningOnPage recite={recite} /> : resume ? <ContinueOnPage label={resume} /> : null,
+    'listening',
+    // What is left of it when it is not listening is words: why not, or an offer.
+    recite.active ? { rail: <ListeningUpright recite={recite} />, say: followed(recite) ? null : <ListeningSays recite={recite} /> } : null,
   );
   return null;
+}
+
+/** Followed, and nothing to say. */
+const followed = ({ snap }: PageRecite) =>
+  snap?.phase === 'listening' && !snap.stuck && !snap.stillReciting && !snap.silentInput && !snap.stepAside && !snap.reason;
+
+/** Its words, over the foot of the page while the buttons are in the margin. */
+function ListeningSays({ recite }: { recite: PageRecite }) {
+  const { t } = useTranslation();
+  const line = useReciteLine(recite.snap, { fromMemory: recite.hidden, canPlace: true }) ?? t('recite.following', 'Following your recitation');
+  return (
+    <>
+      <BarWords testID="recite-bar" message={line} />
+      {recite.snap?.stillReciting ? (
+        <BarButton testID="recite-still-yes" label={t('recite.stillYes', 'Yes')} word={t('recite.stillYes', 'Yes')} on onPress={() => appReciteSession()?.touch()} />
+      ) : null}
+    </>
+  );
+}
+
+/** The player's bar upright, for listening: stop, the eye, and the microphone with how loud it hears. */
+function ListeningUpright({ recite }: { recite: PageRecite }) {
+  const { t } = useTranslation();
+  const { chrome } = useBarLook();
+  return (
+    <>
+      <BarButton testID="recite-stop" label={t('recite.stop', 'Stop')} icon={p => <CloseIcon {...p} />} tint={chrome.muted} onPress={recite.stop} />
+      <BarButton
+        testID="recite-eye"
+        label={recite.hidden ? t('recite.eyeShow', 'Show the text') : t('recite.eyeHide', 'Hide what is still to come')}
+        icon={p => <EyeIcon {...p} off={!recite.hidden} />}
+        on={recite.hidden}
+        toggles
+        onPress={recite.toggleHidden}
+      />
+      {/* A sign, not a button: it has no ground of its own. */}
+      <View testID="recite-level" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.hears}>
+        <MicIcon color={chrome.accent} size={18} filled />
+        <View style={[styles.hearsLevel, { backgroundColor: chrome.accent, transform: [{ scaleX: 0.3 + 0.7 * Math.min(1, recite.snap?.level ?? 0) }] }]} />
+      </View>
+    </>
+  );
 }
 
 function ListeningOnPage({ recite }: { recite: PageRecite }) {
@@ -504,6 +549,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.md,
     borderTopWidth: StyleSheet.hairlineWidth,
   },
+  hears: { width: 34, height: 28, alignItems: 'center', justifyContent: 'center' },
+  hearsLevel: { position: 'absolute', bottom: 0, width: 16, height: 2, borderRadius: 1 },
   dot: { width: 8, height: 8, borderRadius: RADIUS.full },
   line: { flex: 1, fontSize: TYPE.callout.fontSize },
   grow: { flex: 1, minHeight: 40, justifyContent: 'center' },

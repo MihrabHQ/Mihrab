@@ -145,10 +145,11 @@ it('in full screen it is the pill, and why it stopped lies above it', () => {
 });
 
 describe('on its side, in full screen', () => {
+  const places = { four: { rail: 90, button: 290 }, tall: { rail: 70, button: 300 } };
   const Side = ({ listening = false }) => (
     <>
-      <PageTurnButtons at={{ left: 40, right: 40 }} top={null} lowered={290} next previous turnPage={jest.fn()} ground="g" ink="i" />
-      <PageBarRail chrome={chrome} dark={false} top={90} right={39} />
+      <PageTurnButtons at={{ left: 40, right: 40 }} top={null} lowered={places} next previous turnPage={jest.fn()} ground="g" ink="i" />
+      <PageBarRail chrome={chrome} dark={false} places={places} right={39} />
       <PageBarPill chrome={chrome} dark={false} railFits />
       <PagePlayer page={582} onPressPage={jump} />
       {listening ? <Listening /> : null}
@@ -177,7 +178,7 @@ describe('on its side, in full screen', () => {
     expect(topOf('turn-left')).not.toBe(290);
   });
 
-  it('a listening bar, which has words to show, is still the pill', () => {
+  it('a listening bar that is only words is still the pill', () => {
     play();
     show(<Side listening />);
     expect(has('page-bar-rail')).toBe(false);

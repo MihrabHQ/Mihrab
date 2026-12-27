@@ -43,7 +43,7 @@ export function PagePlayer({ page, onPressPage }: { page: number; onPressPage: (
   const { t, i18n } = useTranslation();
   const { active, reciterId } = usePlaybackStatus();
   const [open, setOpen] = useState<'menu' | 'reciter' | null>(null);
-  usePageBar(active ? <Playing page={page} onPressWords={() => setOpen('menu')} /> : null, 'playing', active ? <PlayingUpright /> : null);
+  usePageBar(active ? <Playing page={page} onPressWords={() => setOpen('menu')} /> : null, 'playing', active ? { rail: <PlayingUpright /> } : null);
 
   // Both sheets are windows of their own: hidden first when the recitation
   // stops, and dropped on the next commit, or one dismissed but never taken

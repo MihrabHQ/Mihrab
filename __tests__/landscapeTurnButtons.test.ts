@@ -7,7 +7,9 @@ import {
   landscapeTurnButtons,
   RAIL_H,
   RAIL_W,
+  railPlaces,
   railStack,
+  TALL_RAIL_H,
   TURN_BUTTON_H,
   TURN_BUTTON_W,
 } from '../src/quran/landscapeTurnButtons';
@@ -124,5 +126,14 @@ describe("the player's bar in the right margin", () => {
       expect(s.button + TURN_BUTTON_H).toBeLessThan(pagerH);
     }
     expect(railStack({ pagerH: 280, header: 50 })).toBeNull();
+  });
+
+  it('a review, with more buttons, has room in the same windows', () => {
+    for (const pagerH of [336, 360, 390]) {
+      const { tall } = railPlaces({ pagerH, header: 50 })!;
+      expect(tall.rail).toBeGreaterThanOrEqual(50);
+      expect(tall.button).toBeGreaterThan(tall.rail + TALL_RAIL_H);
+      expect(tall.button + TURN_BUTTON_H).toBeLessThan(pagerH);
+    }
   });
 });

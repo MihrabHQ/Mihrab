@@ -23,7 +23,7 @@
  * differ by the gesture bar under the pager), so the lens and the buttons
  * read as one row — see the reader's `turnTop`.
  *
- * WHILE A RECITATION PLAYS its controls stand in the right margin, on the
+ * WHILE A RECITATION PLAYS, OR ONE IS LISTENED TO, its controls stand in the right margin, on the
  * right in every language as the page's own order is, and both buttons go
  * down under them, the left one too so that the two stay a pair. They were a
  * pill over the foot of the page, which covered its last lines to say the
@@ -36,12 +36,17 @@
 /** The button, as the spread reader draws it. */
 export const TURN_BUTTON_W = 40;
 export const TURN_BUTTON_H = 48;
-/** The player's upright bar: four buttons in a column (recite/pageBar.tsx). */
+/** The upright bar: four buttons in a column (recite/pageBar.tsx). */
 export const RAIL_W = 42;
 export const RAIL_BUTTON_H = 36;
 export const RAIL_GAP = 8;
 export const RAIL_PAD = 6;
 export const RAIL_H = 4 * RAIL_BUTTON_H + 3 * RAIL_GAP + 2 * RAIL_PAD;
+/** The tall one, a Hifz review's: up to five and how far it is, closer together. */
+export const TALL_BUTTON_H = 34;
+export const TALL_GAP = 3;
+export const TALL_LINE_H = 14;
+export const TALL_RAIL_H = 5 * TALL_BUTTON_H + TALL_LINE_H + 5 * TALL_GAP + 2 * RAIL_PAD;
 /** Between the bar and the page button under it. */
 const RAIL_TO_BUTTON = 14;
 /** Air kept between the button and the text, and the button and a cutout. */
@@ -102,10 +107,19 @@ export function landscapeTurnButtons({
  * two of them in the middle of what is left under the row at the top, whose
  * ✕ is in the same corner. Null where the window is too short for both.
  */
-export function railStack({ pagerH, header }: { pagerH: number; header: number }): { rail: number; button: number } | null {
-  const both = RAIL_H + RAIL_TO_BUTTON + TURN_BUTTON_H;
+export function railStack({ pagerH, header, height = RAIL_H }: { pagerH: number; header: number; height?: number }): { rail: number; button: number } | null {
+  const both = height + RAIL_TO_BUTTON + TURN_BUTTON_H;
   const free = pagerH - header - both - AIR;
   if (free < 0) return null;
   const rail = Math.round(header + free / 2);
-  return { rail, button: rail + RAIL_H + RAIL_TO_BUTTON };
+  return { rail, button: rail + height + RAIL_TO_BUTTON };
+}
+
+/** Where a bar of either height stands, and the page buttons under it. */
+export type RailPlaces = Record<'four' | 'tall', { rail: number; button: number }>;
+
+export function railPlaces(room: { pagerH: number; header: number }): RailPlaces | null {
+  const four = railStack(room);
+  const tall = railStack({ ...room, height: TALL_RAIL_H });
+  return four && tall ? { four, tall } : null;
 }

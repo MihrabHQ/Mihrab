@@ -17,7 +17,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLayoutRtl } from '../../i18n/useLayoutRtl';
 import { useKeepLatest } from '../../hooks/useLatest';
 import { useActiveWordSelect } from '../audio/activeWordStore';
-import { RAIL_BUTTON_H, RAIL_GAP, RAIL_H, RAIL_W } from '../landscapeTurnButtons';
+import { RAIL_BUTTON_H, RAIL_GAP, RAIL_H, RAIL_PAD, RAIL_W, TALL_BUTTON_H, TALL_GAP, TALL_LINE_H, TALL_RAIL_H, type RailPlaces } from '../landscapeTurnButtons';
 import { getPageLayout } from '../mushafLayout';
 import type { ToneChrome } from '../mushafTone';
 import { useReciteSnapshot } from './sessionStore';
@@ -26,26 +26,33 @@ import { TYPE } from '../../theme/typography';
 
 /** Two may be up: the reader reciting is shown before the recitation played. */
 type Slot = 'listening' | 'playing';
-/** `rail`: the same bar upright, for the margin of a phone on its side. */
-const slots: Record<Slot, { bar: ReactNode; rail: ReactNode; owner: object | null }> = {
-  listening: { bar: null, rail: null, owner: null },
-  playing: { bar: null, rail: null, owner: null },
+/**
+ * The same bar for the margin of a phone on its side: its buttons upright
+ * (`rail`, `tall` for more than four), and what it has to say, if anything
+ * (`say`), which is all that is then over the foot of the page.
+ */
+export type Upright = { rail: ReactNode; say?: ReactNode; tall?: boolean };
+type Filled = { bar: ReactNode; upright: Upright | null; owner: object | null };
+const NOTHING: Filled = { bar: null, upright: null, owner: null };
+const slots: Record<Slot, Filled> = {
+  listening: NOTHING,
+  playing: NOTHING,
 };
 const listeners = new Set<() => void>();
 
-function put(slot: Slot, by: object | null, next: ReactNode, rail: ReactNode = null): void {
+function put(slot: Slot, by: object | null, next: ReactNode, upright: Upright | null = null): void {
   if (next == null && slots[slot].bar == null) return;
-  slots[slot] = { bar: next, rail, owner: by };
+  slots[slot] = { bar: next, upright, owner: by };
   listeners.forEach(l => l());
 }
 
 /** The bar this screen has up, or null. Taken back when the screen goes. */
-export function usePageBar(node: ReactNode, slot: Slot = 'listening', rail: ReactNode = null): void {
+export function usePageBar(node: ReactNode, slot: Slot = 'listening', upright: Upright | null = null): void {
   // One review replaces another: the new screen's bar is up before the old
   // screen is gone, and what the old one takes back is only its own.
   const [me] = useState(() => ({}));
   useEffect(() => {
-    if (node != null) put(slot, me, node, rail);
+    if (node != null) put(slot, me, node, upright);
     else if (slots[slot].owner === me) put(slot, null, null);
   });
   useEffect(
@@ -58,13 +65,12 @@ export function usePageBar(node: ReactNode, slot: Slot = 'listening', rail: Reac
 
 const shown = (): ReactNode => slots.listening.bar ?? slots.playing.bar;
 
-const shownRail = (): ReactNode => (slots.listening.bar == null ? slots.playing.rail : slots.listening.rail);
+const shownUpright = (): Upright | null => (slots.listening.bar == null ? slots.playing.upright : slots.listening.upright);
 
 /** What the pill covers at the foot of the page, for what scrolls it: 0 with no pill. */
 export function usePillRoom(noStrip: boolean, railFits = false): number {
-  const up = useBar() != null;
-  const upright = useRail() != null && railFits;
-  return up && noStrip && !upright ? PILL_ROOM : 0;
+  const up = usePillWords(railFits) != null;
+  return up && noStrip ? PILL_ROOM : 0;
 }
 
 const subscribe = (l: () => void) => {
@@ -80,13 +86,20 @@ function useBar(): ReactNode {
 }
 
 /** The bar that is up, upright; null for one that has only the one shape. */
-export function useRail(): ReactNode {
-  return useSyncExternalStore(subscribe, shownRail, shownRail);
+export function useUpright(): Upright | null {
+  return useSyncExternalStore(subscribe, shownUpright, shownUpright);
+}
+
+/** What lies over the foot of the page: the whole bar, or its words alone while its buttons are upright. */
+function usePillWords(railFits: boolean): ReactNode {
+  const bar = useBar();
+  const upright = useUpright();
+  return upright && railFits ? upright.say : bar;
 }
 
 type Look = { chrome: ToneChrome; dark: boolean };
 /** On the pill the words are left out while they only say that all is well. */
-type Drawn = Look & { small: boolean; rail?: boolean };
+type Drawn = Look & { small: boolean; rail?: 'four' | 'tall' };
 const LookContext = createContext<Drawn | null>(null);
 
 /** The page's own colours, for what is drawn in a bar. */
@@ -129,9 +142,8 @@ export function PageBarStrip({ children, trailing, ...look }: Look & { children:
 
 /** Where there is no strip: over the foot of the page, which does not move for it. */
 export function PageBarPill({ railFits = false, ...look }: Look & { railFits?: boolean }) {
-  const up = useBar();
-  const upright = useRail() != null && railFits;
-  if (!up || upright) return null;
+  const up = usePillWords(railFits);
+  if (!up) return null;
   return (
     <LookContext.Provider value={{ ...look, small: true }}>
       <View pointerEvents="box-none" style={styles.pillWrap}>
@@ -143,19 +155,24 @@ export function PageBarPill({ railFits = false, ...look }: Look & { railFits?: b
   );
 }
 
-/** Upright in the page's right margin, at `top` and `right` (landscapeTurnButtons.ts). */
-export function PageBarRail({ top, right, ...look }: Look & { top: number; right: number }) {
-  const up = useRail();
+/**
+ * Upright in the page's right margin (landscapeTurnButtons.ts). One of fewer
+ * buttons keeps the same place for the page button under it, and stands on it.
+ */
+export function PageBarRail({ places, right, ...look }: Look & { places: RailPlaces; right: number }) {
+  const up = useUpright();
   if (!up) return null;
+  const size = up.tall ? 'tall' : 'four';
   return (
-    <LookContext.Provider value={{ ...look, small: true, rail: true }}>
+    <LookContext.Provider value={{ ...look, small: true, rail: size }}>
       <View
+        pointerEvents="box-none"
         testID="page-bar-rail"
         style={[
-          styles.rail,
-          { top, right, backgroundColor: look.chrome.card, borderColor: look.chrome.muted }, // rtl-safe: the right margin in every language, as asked
+          styles.railWrap,
+          { top: places[size].rail, height: up.tall ? TALL_RAIL_H : RAIL_H, right }, // rtl-safe: the right margin in every language, as asked
         ]}>
-        {up}
+        <View style={[styles.rail, up.tall && styles.tallRail, { backgroundColor: look.chrome.card, borderColor: look.chrome.muted }]}>{up.rail}</View>
       </View>
     </LookContext.Provider>
   );
@@ -217,6 +234,16 @@ export function BarWords({ title, sub, message, testID }: { title?: string; sub?
   );
 }
 
+/** A few figures in the upright bar: how far a review is. */
+export function RailLine({ text, testID }: { text: string; testID?: string }) {
+  const { chrome } = useBarLook();
+  return (
+    <Text testID={testID} style={[styles.railLine, { color: chrome.muted }]} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1}>
+      {text}
+    </Text>
+  );
+}
+
 /** A bar's button: a mark in the strip's own box, its name for a screen reader; or a short word where a mark would not say it. */
 export function BarButton(props: {
   testID: string;
@@ -244,7 +271,7 @@ export function BarButton(props: {
       accessibilityRole="button"
       accessibilityLabel={props.label}
       accessibilityState={props.toggles ? { selected: props.on === true } : undefined}
-      hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }} // rtl-safe: the same on both sides
+      hitSlop={rail ? RAIL_SLOP : BAR_SLOP}
       onPress={props.onPress}
       onPressIn={props.onPressIn}
       onPressOut={props.onPressOut}
@@ -252,6 +279,7 @@ export function BarButton(props: {
         styles.button,
         props.word != null ? styles.wordButton : styles.markButton,
         rail && styles.railButton,
+        rail === 'tall' && styles.tallButton,
         { backgroundColor: props.on ? tint : chrome.control },
         pressed && styles.pressed,
       ]}>
@@ -265,6 +293,10 @@ export function BarButton(props: {
     </Pressable>
   );
 }
+
+// Upright, each button ends where the next begins: they are pressed unseen.
+const BAR_SLOP = { top: 8, bottom: 8, left: 4, right: 4 }; // rtl-safe: the same on both sides
+const RAIL_SLOP = { top: 1, bottom: 1, left: 8, right: 8 }; // rtl-safe: the same on both sides
 
 const styles = StyleSheet.create({
   // As the slider's own wrap: the pager above is the one with room to give.
@@ -286,17 +318,18 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.full,
     borderWidth: StyleSheet.hairlineWidth,
   },
+  railWrap: { position: 'absolute', width: RAIL_W, justifyContent: 'flex-end' },
   rail: {
-    position: 'absolute',
-    width: RAIL_W,
-    height: RAIL_H,
     alignItems: 'center',
-    justifyContent: 'center',
+    paddingVertical: RAIL_PAD,
     gap: RAIL_GAP,
     borderRadius: RADIUS.full,
     borderWidth: StyleSheet.hairlineWidth,
   },
+  tallRail: { gap: TALL_GAP },
   railButton: { height: RAIL_BUTTON_H, borderRadius: RADIUS.full },
+  tallButton: { height: TALL_BUTTON_H },
+  railLine: { fontSize: TYPE.caption.fontSize, lineHeight: TALL_LINE_H, fontVariant: ['tabular-nums'] },
   pillRoom: { height: PILL_ROOM },
   words: { flexShrink: 1, minWidth: 0 },
   fill: { flexGrow: 1 },

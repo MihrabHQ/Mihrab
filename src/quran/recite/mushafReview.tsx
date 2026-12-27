@@ -35,7 +35,7 @@ import { getQuranState, useQuranHifz } from '../quranState';
 import { addRunSitting, joinSittings, keepUnconfirmed, runSittings, takeRunSittings } from './hifzSittings';
 import { appReciteSession } from './nativeEngine';
 import { setPageReviewHold } from './pageReviewHold';
-import { BarButton, BarWords, useBarLook, usePageBar } from './pageBar';
+import { BarButton, BarWords, RailLine, useBarLook, usePageBar } from './pageBar';
 import { ReciteFirstSheet, useReciteLine, useReviewRecite } from './useReviewRecite';
 
 export type PageReview = {
@@ -189,7 +189,14 @@ export function MushafReviewBar(props: { sitting: Sitting; surah: number }) {
   const { sitting, surah } = props;
   const { review, listen } = sitting;
   const name = review ? hifzAyahsName(surah, review.from, review.to, t, i18n.language) : '';
-  usePageBar(!review ? null : sitting.reciting ? <Reciting sitting={sitting} review={review} name={name} /> : <ReadingOver sitting={sitting} name={name} />);
+  usePageBar(
+    !review ? null : sitting.reciting ? <Reciting sitting={sitting} review={review} name={name} /> : <ReadingOver sitting={sitting} name={name} />,
+    'listening',
+    // Reading over is an instruction and one word to press: it stays as it is.
+    review && sitting.reciting
+      ? { rail: <ReviewButtons sitting={sitting} review={review} />, say: saysMore(listen) ? <ReviewSays sitting={sitting} /> : null, tall: true }
+      : null,
+  );
   if (!review) return null;
   return (
     <>
@@ -227,12 +234,59 @@ function ReadingOver({ sitting, name }: { sitting: Sitting; name: string }) {
   );
 }
 
+/** It is asked whether the reader is still reciting. */
+const asksStill = (listen: Sitting['listen']) => listen.active && listen.snap?.stillReciting === true;
+/** Something other than how far it is: while it goes well there is nothing. */
+const saysMore = (listen: Sitting['listen']) => {
+  const { snap } = listen;
+  if (!snap) return false;
+  if (snap.reason || snap.silentInput) return true;
+  if (snap.phase === 'preparing' || snap.phase === 'paused' || snap.phase === 'finding') return true;
+  return snap.phase === 'listening' && (Boolean(snap.stuck) || Boolean(snap.stepAside) || asksStill(listen));
+};
+
 function Reciting({ sitting, review, name }: { sitting: Sitting; review: PageReview; name: string }) {
+  const { small } = useBarLook();
+  const { listen } = sitting;
+  const line = useReciteLine(listen.snap);
+  return (
+    <>
+      <BarWords
+        testID="hifz-page-review-bar"
+        title={small ? undefined : name}
+        sub={`${sitting.marks.size} / ${review.to - review.from + 1}`}
+        message={saysMore(listen) ? line : null}
+      />
+      {asksStill(listen) ? <StillYes /> : null}
+      <ReviewButtons sitting={sitting} review={review} />
+    </>
+  );
+}
+
+function StillYes() {
+  const { t } = useTranslation();
+  const yes = t('recite.stillYes', 'Yes');
+  return <BarButton testID="recite-still-yes" label={yes} word={yes} on tint={HIFZ_COLOR} onTint={ON_HIFZ} onPress={() => appReciteSession()?.touch()} />;
+}
+
+/** The review's words, over the foot of the page while its buttons are in the margin. */
+function ReviewSays({ sitting }: { sitting: Sitting }) {
+  const line = useReciteLine(sitting.listen.snap);
+  if (!line) return null;
+  return (
+    <>
+      <BarWords testID="hifz-page-review-bar" message={line} />
+      {asksStill(sitting.listen) ? <StillYes /> : null}
+    </>
+  );
+}
+
+/** The review's buttons: in the bar, or one under another in the margin, with how far it is over them. */
+function ReviewButtons({ sitting, review }: { sitting: Sitting; review: PageReview }) {
   const { t, i18n } = useTranslation();
-  const { dark, small } = useBarLook();
+  const { dark, rail } = useBarLook();
   const { listen } = sitting;
   const snap = listen.snap;
-  const line = useReciteLine(snap);
   const hifz = useQuranHifz();
   const next = review.rest?.length ? hifz?.portions.find(x => x.id === review.rest![0]) : undefined;
   const nextName = next ? hifzSurahName(portionSpan(next).surah, i18n.language) : null;
@@ -242,30 +296,11 @@ function Reciting({ sitting, review, name }: { sitting: Sitting; review: PageRev
       ? t('hifz.skipTo', { defaultValue: 'On to {{name}} ›', name: nextName })
       : t('hifz.doneThen', { defaultValue: 'Done, then {{name}} ›', name: nextName });
   const tint = hifzInk(dark);
-  const asks = listen.active && snap?.stillReciting === true;
-  // While it goes well the bar says how far it is; what it has to say otherwise takes both lines.
-  const well = snap?.phase === 'listening' && !snap.reason && !snap.silentInput && !snap.stuck && !snap.stepAside && !asks;
   return (
     <>
-      <BarWords
-        testID="hifz-page-review-bar"
-        title={small ? undefined : name}
-        sub={`${sitting.marks.size} / ${review.to - review.from + 1}`}
-        message={well ? null : line}
-      />
-      {asks ? (
-        <BarButton
-          testID="recite-still-yes"
-          label={t('recite.stillYes', 'Yes')}
-          word={t('recite.stillYes', 'Yes')}
-          on
-          tint={HIFZ_COLOR}
-          onTint={ON_HIFZ}
-          onPress={() => appReciteSession()?.touch()}
-        />
-      ) : null}
+      {rail ? <RailLine testID="hifz-page-count" text={`${sitting.marks.size}/${review.to - review.from + 1}`} /> : null}
       <BarButton testID="hifz-show-again" label={t('hifz.showAgain', 'Show the text')} icon={p => <ReaderIcon {...p} />} tint={tint} onPress={() => sitting.setReciting(false)} />
-      {listen.active && !asks ? (
+      {listen.active && !asksStill(listen) ? (
         <BarButton
           testID="hifz-page-hold"
           label={t('recite.holdToSeeA11y', 'Hold to see the page. The ayah you are on counts as missed.')}
