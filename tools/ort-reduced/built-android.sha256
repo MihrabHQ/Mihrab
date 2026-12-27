@@ -1,0 +1,5 @@
+# The small engine's libraries as build.sh made them (eb592b07d9b7aafa). Written by it; the build refuses any other.
+a95cabd559d73940433b91e0cff3a754f436cb84404e6b1cec0e572f3744eb76  arm64-v8a/libonnxruntime.so
+da009734f009493f7f42e2e9e09c66d1a7c9cdc04233b8bea18fc2ad8b9aae91  arm64-v8a/libonnxruntime4j_jni.so
+cce4374e43781c7f47d1981d496c76f30ebe59b655603ef51677226a03d5fc09  armeabi-v7a/libonnxruntime.so
+4201e3caf11f74114651c22bd6a770c82690486204e6fbb3f8928cc47ce8a25a  armeabi-v7a/libonnxruntime4j_jni.so
