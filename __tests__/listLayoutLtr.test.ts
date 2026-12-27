@@ -88,6 +88,18 @@ describe('on a right-to-left phone', () => {
   });
 });
 
+/**
+ * React Native 0.89 asks a second time, for the offset of each scroll event,
+ * and the patch answered only the first: 3.0.0 opened a blank muṣḥaf on every
+ * phone set to Arabic. So the phone's direction is asked for in one place.
+ */
+it('the list asks the phone for its direction in one place, the patched one', () => {
+  const source = fs.readFileSync(path.join(ROOT, 'node_modules/@react-native/virtualized-lists/Lists/VirtualizedList.js'), 'utf8');
+  const code = source.split('\n').filter(l => !l.trim().startsWith('//')).join('\n');
+  expect(code.split('I18nManager.isRTL').length - 1).toBe(1);
+  expect(code).toMatch(/this\.props\.layoutRtl\s*:\s*I18nManager\.isRTL/);
+});
+
 describe('every pager that is pinned left-to-right says so to its list', () => {
   /**
    * The lists whose wrapper, or own style, carries `direction: 'ltr'`.
