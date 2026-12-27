@@ -27,9 +27,25 @@ enum FurtherDays {
   /// The minutes after sunrise an Ishrāq by count can be; by the sun's height it is never these on every day (ishraqTime.ts).
   private static let ishraqs: Set<Int> = [15, 20]
 
+  /// The place the later days are worked out at, and until when. It is NOT in
+  /// the payload the app stores: a position is not for the group's defaults,
+  /// which the phone's backup carries, so the app keeps it in a file of the
+  /// group's container that no backup takes (PrayerWidget.mm, security
+  /// review, Dec 2026). A payload that still has it inside (one an older
+  /// app stored, or a test's) is read as it is.
   static func of(_ json: String) -> [String: Any]? {
-    ((try? JSONSerialization.jsonObject(with: Data(json.utf8))) as? [String: Any])?["further"] as? [String: Any]
+    if let inside = ((try? JSONSerialization.jsonObject(with: Data(json.utf8))) as? [String: Any])?["further"] as? [String: Any] { return inside }
+    guard let file = keptFile, let data = try? Data(contentsOf: file) else { return nil }
+    return (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
   }
+
+  #if targetEnvironment(macCatalyst)
+  private static let group = "GAW23HT439.group.com.prayerapp"
+  #else
+  private static let group = "group.com.prayerapp"
+  #endif
+  /// Where the app keeps it: `widget-further.json` in the group's container.
+  static var keptFile: URL? = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)?.appendingPathComponent("widget-further.json")
 
   /// The payload to draw a prayer card from on `today`: as it is while its days
   /// reach far enough, else with those after them. Once none of the app's own

@@ -51,6 +51,8 @@ Mihrab is free and open source. It has no accounts, no ads, no analytics, no cra
 
 **The place kept for background updates.** Only while "Update my location in the background" is on, the app keeps the last place it saw in a small file of its own on the device, outside the encrypted storage, so that it can be read when a new position arrives while the phone is locked. That file is left out of device backups and of transfers to a new device, and is removed when you turn the setting off.
 
+**The place the widgets carry on from.** So that the prayer times widget can show the right times on days the app has not been opened, it is given the place the times are worked out for, with its latitude and longitude. That is kept in a small file of its own on the device, outside the encrypted storage, so that the widget can read it while the phone is locked. The file is left out of device backups and of transfers to a new device, and is not sent anywhere; on a restored phone it is written again the next time the app is opened.
+
 **Widgets and Live Activity.** Home-screen widgets and the iOS Live Activity show the prayer times the app already has. They use no server and no push service.
 
 **Clipboard.** The app only places text on the clipboard when you tap a copy action (for example a pairing code).
@@ -148,6 +150,8 @@ Mihrab är gratis och öppen källkod. Appen har inga konton, ingen reklam, inge
 **Om säker lagring slutar fungera.** Dina poster och din plats sparas i enhetens krypterade lagring (Keychain på iOS, Keystore-baserad lagring på Android). Om den lagringen vägrar fungera sparar appen poster och plats i en okrypterad fil i sin egen privata mapp hellre än att förlora dem, undantar filen från systemets säkerhetskopior, säger till under Inställningar → Synk, och flyttar tillbaka dem så snart den krypterade lagringen fungerar igen. Synknyckeln och listan över parkopplade enheter sparas aldrig okrypterat: utan krypterad lagring är synk otillgänglig på den enheten.
 
 **Platsen som sparas för uppdateringar i bakgrunden.** Bara medan ”Uppdatera min plats i bakgrunden” är på sparar appen den senaste platsen den såg i en egen liten fil på enheten, utanför den krypterade lagringen, så att den kan läsas när en ny position kommer medan telefonen är låst. Filen ingår inte i säkerhetskopior eller i överföring till en ny enhet, och tas bort när du stänger av inställningen.
+
+**Platsen som widgetarna räknar vidare från.** För att bönetidswidgeten ska kunna visa rätt tider även de dagar appen inte har öppnats får den platsen som tiderna beräknas för, med latitud och longitud. Den sparas i en egen liten fil på enheten, utanför den krypterade lagringen, så att widgeten kan läsa den medan telefonen är låst. Filen ingår inte i säkerhetskopior eller i överföring till en ny enhet, och skickas ingenstans; på en återställd telefon skrivs den på nytt nästa gång appen öppnas.
 
 **Widgetar och Live Activity.** Widgetar och iOS Live Activity visar de bönetider appen redan har. De använder ingen server och ingen pushtjänst.
 

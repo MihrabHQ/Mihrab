@@ -258,9 +258,7 @@ internal object GlancePayload {
 
   @Synchronized
   fun read(context: Context): WidgetContract.Payload? {
-    val raw = context
-      .getSharedPreferences(PrayerWidgetProvider.PREFS_NAME, Context.MODE_PRIVATE)
-      .getString(WidgetPayloadSource.PREFS_KEY_V2, null)
+    val raw = WidgetPayloadSource.v2(context)
     if (raw.isNullOrEmpty()) return null
     if (raw == cachedRaw) return cached
     val parsed = try {

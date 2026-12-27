@@ -43,11 +43,93 @@ object WidgetPayloadSource {
   /** A v2 that did not adapt, so it is not re-parsed (and re-logged) on every read. */
   private var failedV2: String? = null
 
+  /*
+   * ── THE PLACE IS KEPT APART (security review, Dec 2026) ───────────
+   *
+   * So that the cards can go on by themselves, the app writes `further` at
+   * the end of the payload: the place the later days are worked out at, with
+   * its latitude and longitude. The payload is in a preferences file, and a
+   * backup and a move to a new phone carry every preferences file. A position
+   * is not for either (it is stored encrypted everywhere else), so `further`
+   * is cut off the payload as it is stored and kept in a file no backup
+   * takes, as the alerts' own copy of the same place is (AlertPlan.kt).
+   * Every reader asks [v2], which puts the two together again, byte for byte
+   * as the app wrote them. A phone restored from a backup has the payload
+   * without it until the app is next opened: its own days, and no later ones.
+   */
+  private const val FURTHER_FILE = "widget-further.json"
+  private const val FURTHER_KEY = ",\"further\":"
+  private var furtherRead: Triple<Long, Long, String?>? = null
+
+  private fun furtherFile(context: Context) = java.io.File(context.noBackupFilesDir, FURTHER_FILE)
+
+  /** What the app wrote, in two: the payload for the preferences, and `further` as text, or null where it carries none. */
+  fun apart(v2: String): Pair<String, String?> {
+    val at = v2.lastIndexOf(FURTHER_KEY)
+    if (at <= 0 || !v2.endsWith("}")) return v2 to null
+    val rest = v2.substring(0, at) + "}"
+    val further = v2.substring(at + FURTHER_KEY.length, v2.length - 1)
+    // Only where each half is what it should be: a payload with no `further`, and an object with a place.
+    val cut = try {
+      !org.json.JSONObject(rest).has("further") && org.json.JSONObject(further).has("place")
+    } catch (e: Exception) {
+      false
+    }
+    return if (cut) rest to further else v2 to null
+  }
+
+  /** The two halves as the app wrote them. */
+  fun together(payload: String?, further: String?): String? =
+    if (payload.isNullOrEmpty() || further == null || !payload.endsWith("}")) payload
+    else payload.dropLast(1) + FURTHER_KEY + further + "}"
+
+  /** Keep `further` in its file, or take the file away when the payload has none. */
+  @Synchronized
+  fun keepFurther(context: Context, further: String?) {
+    val file = furtherFile(context)
+    furtherRead = null
+    if (further == null) {
+      file.delete()
+      return
+    }
+    val atomic = android.util.AtomicFile(file)
+    val out = atomic.startWrite()
+    try {
+      out.write(further.toByteArray(Charsets.UTF_8))
+      atomic.finishWrite(out)
+    } catch (e: Exception) {
+      atomic.failWrite(out)
+      throw e
+    }
+  }
+
+  @Synchronized
+  private fun keptFurther(context: Context): String? {
+    val file = furtherFile(context)
+    val stamp = file.lastModified()
+    val length = file.length()
+    furtherRead?.let { if (it.first == stamp && it.second == length) return it.third }
+    val text = try {
+      if (length > 0) String(android.util.AtomicFile(file).readFully(), Charsets.UTF_8) else null
+    } catch (e: Exception) {
+      null
+    }
+    furtherRead = Triple(stamp, length, text)
+    return text
+  }
+
+  /** The payload v2 as the app wrote it, `further` and all: what every reader reads. */
+  fun v2(context: Context): String? =
+    together(
+      context.getSharedPreferences(PrayerWidgetProvider.PREFS_NAME, Context.MODE_PRIVATE).getString(PREFS_KEY_V2, null),
+      keptFurther(context),
+    )
+
   /** The v1-shaped payload JSON for now, or null when there is none: what the alarms at each prayer are set by. */
   @Synchronized
   fun json(context: Context): String? {
     val prefs = context.getSharedPreferences(PrayerWidgetProvider.PREFS_NAME, Context.MODE_PRIVATE)
-    val v2 = prefs.getString(PREFS_KEY_V2, null)
+    val v2 = v2(context)
     if (v2 != null && v2 != failedV2) {
       val now = System.currentTimeMillis()
       val todayKey = WallClock.dateKey(now)

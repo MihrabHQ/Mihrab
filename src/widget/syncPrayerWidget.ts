@@ -82,7 +82,11 @@ export async function syncPrayerWidget(
       // The natives still read a v1 left by the app before this update,
       // until the first write here replaces it.
       const further = coords ? await widgetFurther(coords, now) : null;
-      await mod.setDataV2('', JSON.stringify(further ? { ...v2, further } : v2));
+      // `further` has a position in it, and LAST is where each side looks for
+      // it: both cut it off the end and keep it out of what a backup carries
+      // (WidgetPayloadSource.kt, PrayerWidget.mm). So it is put on as text.
+      const json = JSON.stringify(v2);
+      await mod.setDataV2('', further ? `${json.slice(0, -1)},"further":${JSON.stringify(further)}}` : json);
       return;
     } catch (quietError) {
       quiet('widget/syncPrayerWidget', quietError);

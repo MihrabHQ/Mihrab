@@ -303,12 +303,17 @@ class PrayerWidgetModule(private val reactContext: ReactApplicationContext) :
       val now = System.currentTimeMillis()
       // An empty v1 is a removed key (step 1.7), which reads back as null.
       val unchanged = json.ifEmpty { null } == prefs.getString(PrayerWidgetProvider.PREFS_KEY, null) &&
-        v2 == prefs.getString(WidgetPayloadSource.PREFS_KEY_V2, null)
+        v2 == WidgetPayloadSource.v2(reactContext)
       val drawnRecently = now - prefs.getLong(PREFS_LAST_FANOUT_MS, 0L) in 0..FANOUT_COALESCE_MS
       if (unchanged && drawnRecently) {
         promise.resolve(null)
         return
       }
+      // The place the later days are worked out at is not for the
+      // preferences, which a backup carries: it goes to a file of its own,
+      // first, and the payload is stored without it (WidgetPayloadSource).
+      val (payload, further) = if (v2 != null) WidgetPayloadSource.apart(v2) else null to null
+      WidgetPayloadSource.keepFurther(reactContext, further)
       prefs
         .edit()
         .also { e ->
@@ -318,7 +323,7 @@ class PrayerWidgetModule(private val reactContext: ReactApplicationContext) :
           else e.remove(PrayerWidgetProvider.PREFS_KEY)
         }
         .also { e ->
-          if (v2 != null) e.putString(WidgetPayloadSource.PREFS_KEY_V2, v2)
+          if (payload != null) e.putString(WidgetPayloadSource.PREFS_KEY_V2, payload)
           else e.remove(WidgetPayloadSource.PREFS_KEY_V2)
         }
         .putString(PrayerWidgetProvider.PREFS_LANGUAGE, language)
