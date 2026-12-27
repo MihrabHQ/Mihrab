@@ -874,11 +874,15 @@
         </intent-filter>
       </service>
       <!-- A headset's play button with the app closed: the last listen, taken
-           up again (player/MediaButtonReceiver). Exported, as the system
-           is what sends it. -->
+           up again (player/MediaButtonReceiver). NOT exported: the system is
+           what sends the press, and the system reaches a receiver that is not
+           exported; Media3 finds it by this filter in the app's own package.
+           Exported, any app on the phone could send a "play" here and start
+           the recitation, round the session's own check of who is asking
+           (SessionCallback.known) (security review, Dec 2026). -->
       <receiver
         android:name=".player.MediaButtonReceiver"
-        android:exported="true">
+        android:exported="false">
         <intent-filter>
           <action android:name="android.intent.action.MEDIA_BUTTON" />
         </intent-filter>
