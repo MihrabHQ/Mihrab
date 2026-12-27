@@ -37,6 +37,24 @@ export function PauseIcon({
   );
 }
 
+export function NextIcon({ color, size = 18 }: { color: string; size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M6 5.5v13l9-6.5z" fill={color} />
+      <Rect x="16.5" y="5.5" width="2.5" height="13" rx="1" fill={color} />
+    </Svg>
+  );
+}
+
+export function PreviousIcon({ color, size = 18 }: { color: string; size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M18 5.5v13l-9-6.5z" fill={color} />
+      <Rect x="5" y="5.5" width="2.5" height="13" rx="1" fill={color} />
+    </Svg>
+  );
+}
+
 /** Stop the recitation and put the bar away. */
 export function CloseIcon({
   color,

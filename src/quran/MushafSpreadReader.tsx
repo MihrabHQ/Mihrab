@@ -67,7 +67,7 @@ import {
 } from './MushafIndexSidebar';
 import { MushafPageScrubber } from './MushafPageScrubber';
 import { PageBarPill, PageBarStrip } from './recite/pageBar';
-import { MiniPlayer } from './audio/MiniPlayer';
+import { PagePlayer, PagePlayerNotice } from './audio/PagePlayer';
 import { ActiveWordProbe } from './audio/ActiveWordProbe';
 import { useRegisterKeyPaging } from './useKeyPaging';
 import { useMushafPager } from './useMushafPager';
@@ -534,7 +534,7 @@ export const MushafSpreadReader = React.memo(function MushafSpreadReader(
    * for fifteen lines to consider, in a pocket. Handing the page nothing
    * while the app is away costs one re-render on the way out and one on
    * the way back, where the effects catch up to wherever the reciter has
-   * got to. The MiniPlayer keeps `playback.active` itself: it names the
+   * got to. The player's bar keeps `playback.active` itself: it names the
    * ayah, and naming it is cheap.
    */
   const uiActive = useIsActive();
@@ -802,6 +802,7 @@ export const MushafSpreadReader = React.memo(function MushafSpreadReader(
             { backgroundColor: pageBg, opacity: rotationFade },
           ]}
         />
+        <PagePlayerNotice raised={!showSidebar} />
       </View>
 
       {showChevrons ? (
@@ -916,7 +917,8 @@ export const MushafSpreadReader = React.memo(function MushafSpreadReader(
         />
       ) : null}
 
-      <MiniPlayer />
+      {/* The recitation's controls, drawn in the strip or the pill above. */}
+      <PagePlayer page={currentPage} onPressPage={openJump} />
       {/* Publishes the recited word for the lines to follow — see the
           store for why it is a probe and not a prop. Mounted only while
           something plays: the hook behind it polls playback four times a

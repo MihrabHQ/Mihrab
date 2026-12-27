@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format is inspired 
 
 ## [Unreleased]
 
+### Changed
+- **The player on the muṣḥaf: its controls are in the strip under the page, and the page no longer moves for them.** A recitation put a card under the page, and the page was drawn again, smaller, above it, and once more when it stopped. The controls now take the page slider's own place, as listening's do: the surah, the ayah and the page, with a line for how far the ayah is, and previous, play, next and stop, with full screen still at the end. A press on the words opens "Go to page" and "Choose reciter". In full screen, on a phone's side, and on a tablet with no strip they are a small pill at the foot, and the page moves up by itself for the last two lines. Why a recitation stopped (an ayah not downloaded, a surah to download) lies over the foot of the page. The verse-by-verse list keeps its card. *Checked on an Android emulator with a recitation playing, and drawn on an iPhone and an iPad simulator, in Arabic too.*
+
+### Fixed
+- **The muṣḥaf page no longer shifts a little as a recitation begins.** A page a few points taller than its window was scrolled by those points to follow the reciter, though every line was in view.
+
 ## [3.0.0] — 2026-12-27
 
 ### Added

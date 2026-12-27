@@ -61,7 +61,7 @@ import {
 import { RangePickBanner } from './audio/RangePickBanner';
 import { AyahActionSheet } from './mushaf/AyahActionSheet';
 import { MushafPageScrubber } from './MushafPageScrubber';
-import { MiniPlayer } from './audio/MiniPlayer';
+import { PagePlayer, PagePlayerNotice } from './audio/PagePlayer';
 import { ActiveWordProbe } from './audio/ActiveWordProbe';
 import { readingLock, useVolumeKeyPaging } from './useVolumeKeyPaging';
 import '../storage/appStorage';
@@ -216,22 +216,12 @@ export const MushafPhoneReader = React.memo(function MushafPhoneReader(
   const { footRoom, navPad, cutout, label, exitInset } = usePhoneRooms({ isFullscreen, insets, landscape, chromePad, width });
 
   /**
-   * TWO BARS DO NOT FIT ACROSS A PHONE'S SHORT SIDE.
-   *
-   * Landscape leaves the reader about 300dp of height, and the page rail
-   * and the mini player are ~48 and ~50 of it — stacked under a page that
-   * is already a reading zoom. Both were drawn, the column was squeezed
-   * between them, and the player itself ran off the bottom of the window
-   * with its title and its buttons cut in half.
-   *
-   * While something is playing the player is the one that matters: it is
-   * the transport, it names the ayah, and the rail's job — getting to a
-   * distant page — is not what anyone is doing mid-recitation. Portrait
-   * has room for both and keeps both.
+   * The strip under the page, which a listening bar or the player's takes
+   * over (recite/pageBar.tsx). It is there or not by full screen alone: a
+   * recitation that began or ended used to take it away on a phone's side,
+   * and set a card under it upright, and the page was laid out again for both.
    */
-  const railYieldsToPlayer = width > height && playback.active != null;
-  /** The strip under the page, which a listening bar takes over (recite/pageBar.tsx). */
-  const strip = !railYieldsToPlayer && !isFullscreen;
+  const strip = !isFullscreen;
   // Every input that decides a page's box, folded into one value and
   // published once it has stopped moving — see phonePageGeometry.ts for the
   // three layouts per rotation this replaces.
@@ -409,7 +399,7 @@ export const MushafPhoneReader = React.memo(function MushafPhoneReader(
    * for fifteen lines to consider, in a pocket. Handing the page nothing
    * while the app is away costs one re-render on the way out and one on
    * the way back, where the effects catch up to wherever the reciter has
-   * got to. The MiniPlayer keeps `playback.active` itself: it names the
+   * got to. The player's bar keeps `playback.active` itself: it names the
    * ayah, and naming it is cheap.
    */
   const uiActive = useIsActive();
@@ -697,6 +687,7 @@ export const MushafPhoneReader = React.memo(function MushafPhoneReader(
           </>
         ) : null}
         {strip ? null : <PageBarPill chrome={railChrome} dark={toneIsDark(tone)} />}
+        <PagePlayerNotice raised={!strip} />
       </View>
 
       {/* The rail was iPad/Mac-only (design review 2d) on the theory that a
@@ -712,12 +703,8 @@ export const MushafPhoneReader = React.memo(function MushafPhoneReader(
           ~48dp of chrome under a page that is stretched to fill the
           height anyway. What it did that mattered is kept: the page
           number is in the header row beside the ✕, and a tap on it opens
-          the jump sheet, so a distant page is still two taps away.
-
-          Landscape with the player up is the other exception: there the
-          window is short, the player is the thing being used, and getting
-          to a distant page is not what anyone is doing mid-recitation. */}
-      {/* A LISTENING BAR TAKES THE SLIDER'S PLACE, at the slider's height, so
+          the jump sheet, so a distant page is still two taps away. */}
+      {/* A LISTENING BAR, OR THE PLAYER'S, TAKES THE SLIDER'S PLACE, at the slider's height, so
           the page is not laid out again for it (recite/pageBar.tsx). */}
       {strip ? (
         <PageBarStrip chrome={railChrome} dark={toneIsDark(tone)} trailing={barButtons}>
@@ -801,9 +788,8 @@ export const MushafPhoneReader = React.memo(function MushafPhoneReader(
         />
       ) : null}
 
-      {/* The player takes the page number over from the page — see the
-          footer in PhonePageItem for why it is worth the trade. */}
-      <MiniPlayer page={currentPage} onPressPage={openJump} />
+      {/* The recitation's controls, drawn in the strip or the pill above. */}
+      <PagePlayer page={currentPage} onPressPage={openJump} />
       {/* Publishes the recited word for the lines to follow — see the
           store for why it is a probe and not a prop. Mounted only while
           something plays: the hook behind it polls playback four times a

@@ -64,11 +64,16 @@ describe('the reader follows only where a column scrolls', () => {
     );
   });
 
-  it('the rail steps aside for the player in landscape', () => {
-    expect(reader).toContain(
-      'const railYieldsToPlayer = width > height && playback.active != null;',
-    );
-    expect(reader).toContain('const strip = !railYieldsToPlayer && !isFullscreen;');
+  // The page's box must not change with a recitation: the strip is there or
+  // not by full screen alone, and the player is drawn in it, under nothing.
+  it('the player takes no room of its own from the page', () => {
+    const spread = read('src/quran/MushafSpreadReader.tsx');
+    expect(reader).toContain('const strip = !isFullscreen;');
+    expect(spread).toMatch(/const showSidebar = !isFullscreen && sidebarShown\(boxW\);/);
+    for (const src of [reader, spread]) {
+      expect(src).toContain('<PagePlayer page={currentPage} onPressPage={openJump} />');
+      expect(src).not.toContain('<MiniPlayer');
+    }
   });
 
   /**
@@ -80,7 +85,7 @@ describe('the reader follows only where a column scrolls', () => {
    * thing on screen that names the page.
    */
   it('stays through fullscreen', () => {
-    expect(reader).not.toMatch(/!isFullscreen && !railYieldsToPlayer/);
+    expect(reader).toContain('{strip ? (');
     // The header still goes: that is what fullscreen is for.
     expect(reader).toMatch(/StatusBar\s+hidden=\{isFullscreen\}/);
   });
@@ -117,5 +122,11 @@ describe('the phone column follows by the window it has', () => {
     const box = { y: 900, lineHeight: 60 };
     expect(phoneFollowOffset(box, 720, 2000)).toBe(followOffset(box, 720, 2000));
     expect(phoneFollowOffset(box, 720, 2000)).toBeLessThan(box.y);
+  });
+  test('a page a few points taller than its window holds still for a line in view', () => {
+    expect(phoneFollowOffset({ y: 0, lineHeight: 50 }, 760, 770)).toBe(0);
+    expect(phoneFollowOffset({ y: 500, lineHeight: 50 }, 760, 770)).toBe(0);
+    // The last line, cut by the edge, brings the rest of the page up.
+    expect(phoneFollowOffset({ y: 715, lineHeight: 50 }, 760, 770)).toBe(10);
   });
 });

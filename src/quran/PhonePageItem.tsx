@@ -3,7 +3,7 @@
  */
 import React, { useEffect, useRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
-import { PageBarPillRoom } from './recite/pageBar';
+import { PageBarPillRoom, usePillRoom } from './recite/pageBar';
 import { finishKhatmahPortion } from './khatmahActions';
 import MushafTextPageSurface, { mushafPageColumnHeight, portraitPageScrolls } from './MushafTextPageSurface';
 import type { AyahRef } from './MushafTextPage';
@@ -215,6 +215,8 @@ export const PhonePageItem = React.memo(function PhonePageItem({
   const wordLine = useActiveWordSelect(word =>
     playingAyah ? activeWordLineIndex(page, word) : -1,
   );
+  // Kept clear of the pill, which lies over the foot of the page in full screen.
+  const pillRoom = usePillRoom(isFullscreen);
   /* Word-highlighted: the recited line goes to the TOP of the window, so
      an āyah running past the fold never leaves lines half cut. Keyed on
      the line alone — the āyah prop moves a tick before the word does, and
@@ -231,14 +233,14 @@ export const PhonePageItem = React.memo(function PhonePageItem({
       columnRef.current?.scrollTo({
         y: phoneFollowOffset(
           { y: wordLine * lineHeight, lineHeight },
-          geometry.viewportH,
+          geometry.viewportH - pillRoom,
           pageBoxH,
         ),
         animated: true,
       }),
     );
     return () => cancelAnimationFrame(frame);
-  }, [page, geometry, scrolls, pageBoxH, wordLine]);
+  }, [page, geometry, scrolls, pageBoxH, pillRoom, wordLine]);
 
   /* No word timing: follow the āyah's first line. Deferred, and dropped
      the moment a word arrives, so a word-timed reciter never sees it. */
@@ -248,12 +250,12 @@ export const PhonePageItem = React.memo(function PhonePageItem({
     if (!box) return;
     const t = setTimeout(() => {
       columnRef.current?.scrollTo({
-        y: phoneFollowOffset(box, geometry.viewportH, pageBoxH),
+        y: phoneFollowOffset(box, geometry.viewportH - pillRoom, pageBoxH),
         animated: true,
       });
     }, 700);
     return () => clearTimeout(t);
-  }, [page, geometry, scrolls, playingSurah, playingAyah, pageBoxH, wordLine]);
+  }, [page, geometry, scrolls, playingSurah, playingAyah, pageBoxH, pillRoom, wordLine]);
 
   return (
     <View

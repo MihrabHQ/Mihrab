@@ -56,7 +56,7 @@ describe('the mark on the page is drawn before the sheet is mounted', () => {
     expect(core).toContain('const sheetAudio = useDeferredValue(sheetScrollAudio);');
     for (const f of ['src/quran/MushafPhoneReader.tsx', 'src/quran/MushafSpreadReader.tsx']) {
       const src = read(f);
-      const sheet = src.slice(src.indexOf('{core.sheetSelected ? ('), src.indexOf('<MiniPlayer'));
+      const sheet = src.slice(src.indexOf('{core.sheetSelected ? ('), src.indexOf('<PagePlayer page'));
       expect(sheet).toContain('visible={core.sheetShown}');
       expect(sheet).toContain('surah={core.sheetSelected.surah}');
       expect(sheet).toContain('scrollToAudio={core.sheetAudio}');

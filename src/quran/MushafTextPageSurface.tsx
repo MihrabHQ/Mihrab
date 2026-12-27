@@ -764,8 +764,8 @@ export function mushafPageColumnHeight({
   /** True when the column scrolls — the phone's landscape reading zoom. */
   scrolling: boolean;
 }): number {
-  // The mini player is a flex sibling below the pager, so the viewport it
-  // is measured in already excludes it — nothing to reserve here.
+  // The player lies in the strip under the pager (audio/PagePlayer.tsx), or
+  // over the page's foot: nothing to reserve here.
   if (!scrolling) return Math.max(120, viewportHeight);
   // Height follows the text: the column scrolls whatever overflows.
   if (riwayahById(riwayah).render !== 'glyph') {

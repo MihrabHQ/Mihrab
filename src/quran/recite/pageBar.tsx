@@ -1,5 +1,5 @@
 /**
- * Where a listening bar goes on the muṣḥaf: in the strip under the page, in
+ * Where a bar goes on the muṣḥaf, listening's or the player's: in the strip under the page, in
  * the place of the page slider and its count, at the strip's own height — or,
  * where there is no strip (full screen, a phone on its side), a small pill
  * over the foot of the page.
@@ -16,38 +16,49 @@ import { createContext, useContext, useEffect, useRef, useState, useSyncExternal
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLayoutRtl } from '../../i18n/useLayoutRtl';
 import { useKeepLatest } from '../../hooks/useLatest';
+import { useActiveWordSelect } from '../audio/activeWordStore';
 import { getPageLayout } from '../mushafLayout';
 import type { ToneChrome } from '../mushafTone';
 import { useReciteSnapshot } from './sessionStore';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
 
-let bar: ReactNode = null;
-let owner: object | null = null;
+/** Two may be up: the reader reciting is shown before the recitation played. */
+type Slot = 'listening' | 'playing';
+const slots: Record<Slot, { bar: ReactNode; owner: object | null }> = {
+  listening: { bar: null, owner: null },
+  playing: { bar: null, owner: null },
+};
 const listeners = new Set<() => void>();
 
-function put(by: object | null, next: ReactNode): void {
-  if (next == null && bar == null) return;
-  owner = by;
-  bar = next;
+function put(slot: Slot, by: object | null, next: ReactNode): void {
+  if (next == null && slots[slot].bar == null) return;
+  slots[slot] = { bar: next, owner: by };
   listeners.forEach(l => l());
 }
 
 /** The bar this screen has up, or null. Taken back when the screen goes. */
-export function usePageBar(node: ReactNode): void {
+export function usePageBar(node: ReactNode, slot: Slot = 'listening'): void {
   // One review replaces another: the new screen's bar is up before the old
   // screen is gone, and what the old one takes back is only its own.
   const [me] = useState(() => ({}));
   useEffect(() => {
-    if (node != null) put(me, node);
-    else if (owner === me) put(null, null);
+    if (node != null) put(slot, me, node);
+    else if (slots[slot].owner === me) put(slot, null, null);
   });
   useEffect(
     () => () => {
-      if (owner === me) put(null, null);
+      if (slots[slot].owner === me) put(slot, null, null);
     },
-    [me],
+    [me, slot],
   );
+}
+
+const shown = (): ReactNode => slots.listening.bar ?? slots.playing.bar;
+
+/** What the pill covers at the foot of the page, for what scrolls it: 0 with no pill. */
+export function usePillRoom(noStrip: boolean): number {
+  return useBar() != null && noStrip ? PILL_ROOM : 0;
 }
 
 /** The bar that is up, or null. */
@@ -59,8 +70,8 @@ function useBar(): ReactNode {
         listeners.delete(l);
       };
     },
-    () => bar,
-    () => bar,
+    shown,
+    shown,
   );
 }
 
@@ -135,7 +146,8 @@ export function PageBarPillRoom({ page, fits, scrollTo }: { page: number; fits: 
   'use no memo';
   const up = useBar() != null;
   const cursor = useReciteSnapshot().cursor;
-  const low = up && fits && onLastLines(page, cursor);
+  const played = useActiveWordSelect(w => (w && onLastLines(page, { ...w, position: w.wordIndex + 1 }) ? 1 : 0)) === 1;
+  const low = up && fits && (cursor ? onLastLines(page, cursor) : played);
   const to = useRef(scrollTo);
   useKeepLatest(to, scrollTo);
   const was = useRef(false);
@@ -149,7 +161,7 @@ export function PageBarPillRoom({ page, fits, scrollTo }: { page: number; fits: 
   return up ? <View style={styles.pillRoom} /> : null;
 }
 
-const PILL_ROOM = 60;
+export const PILL_ROOM = 60;
 
 /** Whether the next word to be said is on one of the page's last two lines, which the pill lies over. */
 export function onLastLines(page: number, at: { surah: number; ayah: number; position: number } | null): boolean {

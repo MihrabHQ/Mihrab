@@ -122,12 +122,18 @@ export function windowOffset(
  * the screen), where the page no longer fits and a dozen lines are still
  * on screen. There the line at the very top left nothing of what came
  * before it in view — the last line recited cut in half at the edge.
+ *
+ * A page that overflows its window by less than a line does not move for a
+ * line that is in view: what is out of sight is mostly its margin, and
+ * scrolling to it only nudged the page as the recitation began.
  */
 export function phoneFollowOffset(
   box: AyahLineBox,
   viewportH: number,
   contentH: number,
 ): number {
+  const over = Math.max(0, contentH - viewportH);
+  if (over < box.lineHeight) return box.y + box.lineHeight > viewportH ? over : 0;
   return viewportH > box.lineHeight * 6
     ? followOffset(box, viewportH, contentH)
     : windowOffset(box, viewportH, contentH);

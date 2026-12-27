@@ -18,10 +18,9 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
-import Svg, { Path, Rect } from 'react-native-svg';
 import { useAppPalette } from '../../hooks/useAppPalette';
 import type { RootStackParamList } from '../../navigation/types';
-import { PauseIcon, PlayIcon, TilawahIcon } from '../../quran/audio/PlaybackIcons';
+import { NextIcon, PauseIcon, PlayIcon, TilawahIcon } from '../../quran/audio/PlaybackIcons';
 import { useListenProgress } from '../../quran/audio/listenProgress';
 import {
   listenFrom,
@@ -34,15 +33,6 @@ import {
 import { cardEdgeStyle } from '../../theme/chrome';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
-
-function NextIcon({ color, size = 18 }: { color: string; size?: number }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <Path d="M6 5.5v13l9-6.5z" fill={color} />
-      <Rect x="16.5" y="5.5" width="2.5" height="13" rx="1" fill={color} />
-    </Svg>
-  );
-}
 
 export function TilawahRow() {
   const { t } = useTranslation();

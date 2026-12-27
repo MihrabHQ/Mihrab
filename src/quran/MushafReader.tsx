@@ -335,7 +335,7 @@ export function MushafReader(props: Props) {
   // has to be seen. ANY download, not only this screen's own, and OVER the
   // page: the page is laid out as if it were not there, so a font that
   // lands does not lay the muṣḥaf out again. The recitation is not on it
-  // here (`TopActivity`): the MiniPlayer is.
+  // here (`TopActivity`): the player's bar is (`PagePlayer`).
   //
   // Beside an iPhone's vertical bar there is no navigation header: the
   // screen draws a one-line title over the page instead (MushafSurahScreen),

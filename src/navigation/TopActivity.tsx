@@ -77,7 +77,7 @@ const NOT_HERE: ReadonlySet<string> = new Set([
   'QuranSurah',
 ]);
 
-/** Where the recitation has its own controls: the player, and the reader's MiniPlayer. */
+/** Where the recitation has its own controls: the player, and the readers' own. */
 const OWN_PLAYER: ReadonlySet<string> = new Set([
   'QuranListen',
   'QuranSurah',
