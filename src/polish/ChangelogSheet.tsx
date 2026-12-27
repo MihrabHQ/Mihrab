@@ -175,6 +175,9 @@ export async function pendingChangelog(): Promise<string | null> {
 
 // ------------------------------------------------------------- body
 
+/** The right-to-left mark: no width, and strong enough to turn a line. */
+const RLM = String.fromCharCode(0x200f);
+
 /**
  * One note's blocks, drawn.
  *
@@ -208,8 +211,15 @@ const NoteBody = memo(function NoteBody({
   // An array rather than a fragment, so the isolates are the Text's own
   // first and last children — which is what the test can see, and what a
   // reader of the tree expects to find.
+  //
+  // An Arabic line that begins with a Latin word ("Mac: …", "iPhone وiPad …")
+  // is laid out left to right by Android, which goes by the first strong
+  // letter: the name ends up at the wrong end and the full stop at the
+  // start. A right-to-left mark before it settles the line's direction.
+  const lead = !foreign.mismatched && isRtlLanguage(language) ? RLM : '';
   const spans = (runs: Span[]) => [
     foreign.open,
+    lead,
     ...runs.map((s, k) => (
       <Text key={k} style={s.bold ? styles.bold : undefined}>
         {s.text}

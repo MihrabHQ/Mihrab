@@ -253,6 +253,19 @@ describe('a note in the other direction from the layout', () => {
     expect(isolated).toHaveLength(0);
   });
 
+  it('keeps an Arabic line that opens with a Latin word right to left', () => {
+    // "Mac: …" and "iPhone وiPad …": Android takes a line's direction from
+    // its first strong letter, and drew these left to right (3.0.0).
+    const RLM = String.fromCharCode(0x200f);
+    const leads = (tree: ReturnType<typeof render>) =>
+      tree.root
+        .findAllByType(Text)
+        .filter((n: Node) => Array.isArray(n.props.children) && (n.props.children as unknown[]).includes(RLM)).length;
+    expect(leads(render(null))).toBe(0);
+    mockReader.language = 'ar';
+    expect(leads(render(null))).toBeGreaterThan(0);
+  });
+
   it('turns the bullet rows round, aligns to its own side, and isolates the text', () => {
     mockReader.language = 'ur';
     const tree = render(null);
