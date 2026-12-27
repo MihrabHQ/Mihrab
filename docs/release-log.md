@@ -1622,3 +1622,54 @@ not to cancel it. Next time: when a version is still in review, write the
 App Store notes as the sum of both before the cut. The cycle's own changes
 (`accuracy-figures.yml`, `bot-merge.yml`) are the figures' pull request that
 merges itself when nothing got worse; they touched nothing the release runs.
+
+## 3.0.0 (366) — 2026-12-27
+
+Ran clean on the first attempt.
+
+Changed the release cycle itself:
+
+  - `.github/workflows/accuracy-figures.yml`
+  - `.github/workflows/app-vs-methods.yml`
+  - `.github/workflows/bot-merge.yml`
+  - `.github/workflows/ci.yml`
+  - `.github/workflows/compat-feed.yml`
+  - `.github/workflows/dependency-audit.yml`
+  - `.github/workflows/desktop.yml`
+  - `.github/workflows/hijri-calendars.yml`
+  - `.github/workflows/hijri-isbat-reminder.yml`
+  - `.github/workflows/methods-sync.yml`
+  - `.github/workflows/ms-store.yml`
+  - `.github/workflows/namazvakti-dataset.yml`
+  - `.github/workflows/namazvakti-years.yml`
+  - `.github/workflows/national-tables.yml`
+  - `.github/workflows/native.yml`
+  - `.github/workflows/nightly.yml`
+  - `.github/workflows/release-checks.yml`
+  - `.github/workflows/reuse-check.yml`
+  - `.github/workflows/runner-retry.yml`
+  - `.github/workflows/tool-footers.yml`
+  - `docs/DISTRIBUTION.md`
+  - `scripts/build-catalyst.sh`
+  - `scripts/build-ios-appstore.sh`
+  - `scripts/release.sh`
+  - `scripts/release/asc.ts`
+  - `scripts/release/build.ts`
+  - `scripts/release/catalyst.ts`
+  - `scripts/release/common.ts`
+  - `scripts/release/iosAppStore.ts`
+  - `scripts/release/main.ts`
+  - `scripts/release/preflight.ts`
+  - `scripts/release/publish.ts`
+  - `scripts/release/release.ts`
+  - `scripts/release/replacePending.ts`
+  - `scripts/release/report.ts`
+  - `scripts/release/shadow.ts`
+  - `scripts/release/stores.ts`
+  - `scripts/release/tsconfig.json`
+  - `scripts/release/verify.ts`
+  - `scripts/release/xcodeCloud.ts`
+  - `scripts/sync-version.ts`
+  - `scripts/verify-release.sh`
+
+**Lesson:** _(unfilled)_
