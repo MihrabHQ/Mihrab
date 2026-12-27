@@ -27,7 +27,7 @@ import {
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { AppPalette } from '../../theme/appPalette';
-import { hijriDayMonth } from '../../hijri/formatHijriLabel';
+import { hijriDayMonth, islamicEventOn } from '../../hijri/formatHijriLabel';
 import { useHijriCalendarVersion } from '../../hijri/useHijriCalendarVersion';
 import { useClockFormatter } from '../../hooks/useClockFormatter';
 import { useConst } from '../../hooks/useConst';
@@ -89,14 +89,22 @@ const rowGround = ({ palette, isToday, isFriday, ground, height }: RowLook) => [
   isToday && { backgroundColor: palette.accentBg },
 ];
 
-/** The day, in the pane that stays: its name and number, and its Hijri date under them. */
-const DayCell = memo(function DayCell({ date, name, hijri, newMonth, ...look }: RowLook & { date: Date; name: string; hijri: string; newMonth: boolean }) {
+/**
+ * The day, in the pane that stays: its name and number, and its Hijri date under them.
+ *
+ * `event` is the Islamic date the day is, when it is one (Eid, ʿArafah…):
+ * its Hijri date is then written in the accent colour, and the legend under
+ * the table says which day it is. Colour and weight only — the column is
+ * measured for the widest Hijri date, and a mark with a width of its own
+ * would cut that date short on the narrowest phones.
+ */
+const DayCell = memo(function DayCell({ date, name, hijri, newMonth, event, ...look }: RowLook & { date: Date; name: string; hijri: string; newMonth: boolean; event?: string }) {
   const { palette, layout, isToday, isFriday } = look;
   return (
     <View
       testID={`month-day-${date.getDate()}`}
       accessible
-      accessibilityLabel={`${name} ${date.getDate()}, ${hijri}`}
+      accessibilityLabel={`${name} ${date.getDate()}, ${hijri}${event ? `, ${event}` : ''}`}
       style={[...rowGround(look), styles.day, { width: layout.day }]}>
       {isToday ? <View style={[styles.todayBar, { backgroundColor: palette.accent }]} /> : null}
       <Text
@@ -112,7 +120,7 @@ const DayCell = memo(function DayCell({ date, name, hijri, newMonth, ...look }: 
       <Text
         numberOfLines={1}
         maxFontSizeMultiplier={MAX_FONT_SCALE}
-        style={{ fontSize: layout.sizes.hijri, color: newMonth ? palette.text : palette.muted, fontWeight: newMonth ? '500' : '400' }}>
+        style={{ fontSize: layout.sizes.hijri, color: event ? palette.accent : newMonth ? palette.text : palette.muted, fontWeight: event ? '600' : newMonth ? '500' : '400' }}>
         {hijri}
       </Text>
     </View>
@@ -219,7 +227,7 @@ function MonthTableImpl({
   showDaruri = false,
   page = false,
   bottom = 0,
-  footer,
+  footer: given,
   fridayGround = palette.card,
   guess,
 }: Props) {
@@ -237,7 +245,7 @@ function MonthTableImpl({
 
   const labels = useMemo(() => COLUMNS.map(key => t(`prayer.${key}`)), [t]);
   const days = useMemo(
-    () => (rows ?? []).map(r => ({ ...r, key: formatLocalDate(r.date), hijri: hijriDayMonth(r.date) })),
+    () => (rows ?? []).map(r => ({ ...r, key: formatLocalDate(r.date), hijri: hijriDayMonth(r.date), event: islamicEventOn(r.date) })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [rows, hijriVersion, i18n.language],
   );
@@ -359,6 +367,26 @@ function MonthTableImpl({
       <View style={{ width: layout.body }}>{times}</View>
     </Animated.ScrollView>
   );
+  // The Islamic dates in the month shown, under the table: the mark in the
+  // day's cell is a colour, and a colour does not say which day it is.
+  const eventName = (e: { id: string; englishLabel: string }) => t(`events.${e.id}`, { defaultValue: e.englishLabel });
+  const marked = days.filter(d => d.event);
+  const footer = (
+    <>
+      {marked.length ? (
+        <View testID="month-events" style={styles.events}>
+          {marked.map(d => (
+            <Text key={d.key} maxFontSizeMultiplier={MAX_FONT_SCALE} style={[typeStyle('caption'), { color: palette.muted }]}>
+              <Text style={{ color: palette.accent, fontWeight: '600' }}>{d.hijri.text}</Text>
+              {'  '}
+              {eventName(d.event!)}
+            </Text>
+          ))}
+        </View>
+      ) : null}
+      {given}
+    </>
+  );
   const body = (
     <View style={styles.panes}>
       <View style={layout.scrolls ? [styles.stays, { borderEndColor: palette.border }] : null}>
@@ -369,6 +397,7 @@ function MonthTableImpl({
             name={(layout.longDays ? long : short)[d.date.getDay()] ?? ''}
             hijri={d.hijri.text}
             newMonth={d.hijri.day === 1}
+            event={d.event ? eventName(d.event) : undefined}
             {...look(d.date)}
           />
         ))}
@@ -450,6 +479,7 @@ const styles = StyleSheet.create({
   headings: { flexDirection: 'row', alignItems: 'center', minHeight: 44, paddingVertical: SPACING.xs },
   heading: { textAlign: 'center', paddingHorizontal: 2 },
   panes: { flexDirection: 'row' },
+  events: { gap: SPACING.xs, paddingHorizontal: DAY_START, paddingTop: SPACING.md },
   stays: { borderEndWidth: StyleSheet.hairlineWidth },
   row: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: StyleSheet.hairlineWidth },
   day: { flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'center', gap: 1, paddingStart: DAY_START },

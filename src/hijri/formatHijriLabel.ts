@@ -8,6 +8,7 @@
  */
 import i18n from '../i18n';
 import { gregorianToHijri } from './convert';
+import { findEventOnHijri, type IslamicEvent } from './events';
 import { civilDayKey } from './islamicDay';
 import { hijriCivilDate, hijriDateFromMaghrib } from './hijriDayStart';
 import { undecidedLastDay } from '../ramadan/ramadanYear';
@@ -119,6 +120,19 @@ export function hijriDayMonth(d: Date, now: Date = new Date(), lng: string = i18
   const month = hijriMonthName(h.month, lng);
   const number = digits(h.day, lng);
   return { text: `${number} ${month}`, number, day: h.day, month };
+}
+
+/**
+ * The Islamic date a day is, if it is one of the app's listed ones
+ * (`events.ts`), on the calendar in use — the same reckoning as
+ * `hijriDayMonth`, so a mark in the month's table is on the day whose Hijri
+ * date reads so. None on the day Ramadan's end is still undecided: that day
+ * is "30 / 1", and calling it Eid would answer the question for the reader.
+ */
+export function islamicEventOn(d: Date, now: Date = new Date()): IslamicEvent | null {
+  if (undecidedLastDay(civilDayKey(d), civilDayKey(now), currentRamadanOptions())) return null;
+  const h = gregorianToHijri(d);
+  return findEventOnHijri({ year: h.year, month: h.month, day: h.day });
 }
 
 /** The Hijri months two dates run through: "Jumada II – Rajab 1448". */
