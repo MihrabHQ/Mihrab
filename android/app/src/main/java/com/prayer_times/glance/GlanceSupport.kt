@@ -258,9 +258,7 @@ internal object GlancePayload {
 
   @Synchronized
   fun read(context: Context): WidgetContract.Payload? {
-    val raw = context
-      .getSharedPreferences(PrayerWidgetProvider.PREFS_NAME, Context.MODE_PRIVATE)
-      .getString(WidgetPayloadSource.PREFS_KEY_V2, null)
+    val raw = WidgetPayloadSource.v2(context)
     if (raw.isNullOrEmpty()) return null
     if (raw == cachedRaw) return cached
     val parsed = try {
@@ -1154,5 +1152,7 @@ internal fun openRoute(context: Context, uri: String, clearTop: Boolean = false)
       setPackage(context.packageName)
       addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
       if (clearTop) addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+      // The app's own link: what it asks to happen on arrival is honoured (LinkGuard).
+      com.prayer_times.LinkGuard.sign(context, this)
     },
   )

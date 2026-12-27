@@ -1,0 +1,15 @@
+# The Python tools build.sh builds the engine with, at the versions the
+# libraries in built-*.sha256 were made by. tools.txt is this with every
+# file's digest:
+#   uv pip compile --generate-hashes --python-version 3.12 tools/ort-reduced/tools.in -o tools/ort-reduced/tools.txt
+cmake==4.2.3
+flatbuffers==26.12.11
+ml-dtypes==0.7.0
+mpmath==1.3.0
+ninja==1.13.2
+numpy==2.5.5
+onnx==1.24.0
+onnxruntime==1.28.0
+packaging==26.4
+protobuf==7.37.1
+sympy==1.14.0

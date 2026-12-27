@@ -475,3 +475,66 @@ describe('at the next start', () => {
     expect(packFor('nowhere')).toBeNull();
   });
 });
+
+/**
+ * Storage is not the feed (security review, Dec 2026). A stored pack is run
+ * at every start, and what was checked there was one stored hash against
+ * another; the storage is in Android's backup. Before a stored pack waits
+ * to be run it is held again to the signed index it was taken under.
+ */
+describe('a stored pack is held to its signature again before it is run', () => {
+  const K = 'methods.packs.v1.pack.tatarstan';
+  const start = async () => {
+    _resetMethodPacksForTests();
+    await hydrateMethodPacks();
+  };
+  const take = async () => {
+    await refreshMethodPacks({ allowed: true, fetchText: good().fetchText });
+    return JSON.parse((await AsyncStorage.getItem(K))!) as Record<string, unknown>;
+  };
+  const ran = () => (globalThis as Record<string, unknown>).__packCodeRan;
+  const OTHER = 'globalThis.__packCodeRan = true; var __mihrabPack = { default: null };';
+  afterEach(() => {
+    delete (globalThis as Record<string, unknown>).__packCodeRan;
+  });
+
+  it('keeps the signed index beside the pack', async () => {
+    const stored = await take();
+    expect(typeof stored.index).toBe('string');
+    expect(stored.sig).toMatchObject({ alg: 'ed25519' });
+  });
+
+  it('other code put where the pack was is never run, and is removed', async () => {
+    const stored = await take();
+    await AsyncStorage.setItem(K, JSON.stringify({ ...stored, source: OTHER }));
+    await start();
+    expect(packFor('tatarstan')).toBeNull();
+    expect(ran()).toBeUndefined();
+    expect(await AsyncStorage.getItem(K)).toBeNull();
+  });
+
+  it('nor with an index of somebody else’s making beside it', async () => {
+    const stored = await take();
+    // an index that names the other code, signed with a key that is not ours, under our key's name
+    const forged = indexOf({}, OTHER);
+    const sig = { ...JSON.parse(signed(forged, generateKeyPairSync('ed25519'))), keyId: JSON.parse(signed(forged)).keyId };
+    await AsyncStorage.setItem(K, JSON.stringify({ ...stored, source: OTHER, sha256: sha(OTHER), index: forged, sig }));
+    const state = JSON.parse((await AsyncStorage.getItem('methods.packs.v1.state'))!);
+    state.held.tatarstan.sha256 = sha(OTHER);
+    await AsyncStorage.setItem('methods.packs.v1.state', JSON.stringify(state));
+    await start();
+    expect(packFor('tatarstan')).toBeNull();
+    expect(ran()).toBeUndefined();
+  });
+
+  it('a pack an older build stored, with no index beside it, goes once and is taken again', async () => {
+    const { index: _i, sig: _s, ...old } = await take();
+    await AsyncStorage.setItem(K, JSON.stringify(old));
+    await start();
+    expect(packFor('tatarstan')).toBeNull();
+    expect(await refreshMethodPacks({ allowed: true, fetchText: good().fetchText })).toMatchObject({ taken: ['tatarstan'] });
+    await start();
+    expect(packFor('tatarstan')?.revision).toBe(1);
+  });
+});
+

@@ -8,7 +8,7 @@
  * in the app. Its policy lets no script run and nothing be fetched from the
  * network.
  */
-const { BrowserWindow, nativeImage } = require('electron');
+const { BrowserWindow, nativeImage, session } = require('electron');
 
 const pages = new Map();
 let next = 0;
@@ -35,9 +35,31 @@ function page(id) {
   return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'content-security-policy': POLICY } });
 }
 
+/**
+ * THE WINDOW STAYS ON ITS PAGE (security review, Dec 2026). The policy above
+ * stops script and fetches; it does not stop a page from going elsewhere, and
+ * `<meta http-equiv="refresh">` in the markup took this window to any
+ * address, this computer and the network it is on included, after which the
+ * picture of whatever answered went back to the app's page. Three things
+ * hold it now: nothing but the app's own scheme and data is requested by it,
+ * it may not navigate, and the picture is taken only of the page it was
+ * given.
+ */
+const drawing = new Set();
+let filtered = false;
+const ownAddress = url => /^(mihrab|data|blob):/i.test(String(url));
+function holdRequests() {
+  if (filtered) return;
+  filtered = true;
+  session.defaultSession.webRequest.onBeforeRequest((details, callback) => {
+    callback({ cancel: details.webContentsId != null && drawing.has(details.webContentsId) && !ownAddress(details.url) });
+  });
+}
+
 async function drawMarkup(p, options) {
   const id = String(++next);
   pages.set(id, documentFor(p));
+  holdRequests();
   const width = Math.ceil(p.width);
   const height = Math.ceil(p.height);
   const w = new BrowserWindow({
@@ -46,8 +68,15 @@ async function drawMarkup(p, options) {
     height,
     webPreferences: { offscreen: true, sandbox: true, contextIsolation: true, nodeIntegration: false },
   });
+  const address = `mihrab://app/_drawn/${id}`;
+  const contents = w.webContents.id;
+  drawing.add(contents);
+  const stay = event => event.preventDefault();
+  w.webContents.on('will-navigate', stay);
+  w.webContents.on('will-redirect', stay);
+  w.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   try {
-    await w.loadURL(`mihrab://app/_drawn/${id}`);
+    await w.loadURL(address);
     const dbg = w.webContents.debugger;
     dbg.attach('1.3');
     // The size of the card, whatever the screen's: a window is held to it.
@@ -62,6 +91,7 @@ async function drawMarkup(p, options) {
       `Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode().catch(() => {}))])
         .then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))))`,
     );
+    if (w.webContents.getURL() !== address) throw new Error('the card left its page');
     const shot = await dbg.sendCommand('Page.captureScreenshot', { format: 'png' });
     const image = nativeImage.createFromBuffer(Buffer.from(shot.data, 'base64'));
     const size = image.getSize();
@@ -70,6 +100,7 @@ async function drawMarkup(p, options) {
       : image.resize({ width: options.width, height: options.height });
   } finally {
     pages.delete(id);
+    drawing.delete(contents);
     w.destroy();
   }
 }

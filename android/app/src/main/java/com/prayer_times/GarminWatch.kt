@@ -205,8 +205,7 @@ object GarminWatch {
 
   /** What the app last wrote, with the days after its own once those run low (FurtherDays.kt). */
   private fun payload(context: Context, nowMs: Long): WidgetContract.Payload? {
-    val json = context.getSharedPreferences(PrayerWidgetProvider.PREFS_NAME, Context.MODE_PRIVATE)
-      .getString(WidgetPayloadSource.PREFS_KEY_V2, null)
+    val json = WidgetPayloadSource.v2(context)
     val payload = WidgetContract.Payload.parse(json)?.takeIf { it.schemaVersion == WidgetContract.VERSION } ?: return null
     return FurtherDays.payload(payload, FurtherDays.of(json.orEmpty()), WallClock.dateKey(nowMs))
   }

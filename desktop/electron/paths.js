@@ -76,7 +76,11 @@ function mainOnly(resolved) {
   const data = roots().data;
   const rel = path.relative(real(data), real(resolved));
   const relSpelt = path.relative(data, resolved);
-  return [rel, relSpelt].some(r => MAIN_ONLY.some(name => r === name || r === `${name}.tmp`));
+  // Without regard to case: Windows opens `Secure-Store.json` as the same
+  // file, and a name that only differs so is nobody's file to keep.
+  return [rel, relSpelt]
+    .map(r => r.toLowerCase())
+    .some(r => MAIN_ONLY.some(name => r === name || r === `${name}.tmp`));
 }
 
 /** A path the renderer may write: inside the app's data folder only. */
@@ -85,6 +89,27 @@ function inside(p) {
   const resolved = path.resolve(p);
   if (!contained(roots().data, resolved) || mainOnly(resolved)) {
     throw new Error(`path outside the app's data folder: ${p}`);
+  }
+  return resolved;
+}
+
+/**
+ * A path the renderer may write a whole tree to, move, or remove: inside
+ * the data folder and BELOW it, never the folder itself.
+ *
+ * `inside` looks at one path. A recursive copy lands every file of its
+ * source under the destination, so a folder holding a `sync-folders.json`,
+ * copied onto the data folder, replaced the list of folders the user
+ * granted — and the sync calls then read, wrote and removed files wherever
+ * the page said (security review, Dec 2026). The main process's files are
+ * all directly in the data folder, so a tree that cannot land on it cannot
+ * land on them; removing the folder itself would take them too.
+ */
+function below(p) {
+  const resolved = inside(p);
+  const data = roots().data;
+  if (resolved === path.resolve(data) || real(resolved) === real(data)) {
+    throw new Error(`not the app's data folder itself: ${p}`);
   }
   return resolved;
 }
@@ -100,4 +125,4 @@ function readable(p) {
   return resolved;
 }
 
-module.exports = { roots, inside, readable, contained, MAIN_ONLY };
+module.exports = { roots, inside, below, readable, contained, mainOnly, MAIN_ONLY };

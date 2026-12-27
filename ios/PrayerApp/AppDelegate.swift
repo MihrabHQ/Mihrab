@@ -2,6 +2,7 @@ import UIKit
 import React
 import React_RCTAppDelegate
 import ReactAppDependencyProvider
+import WidgetKit
 
 /**
  The app, as the PROCESS: one React Native factory for as long as it runs.
@@ -239,6 +240,13 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     guard let windowScene = scene as? UIWindowScene, let app else { return }
     let window = UIWindow(windowScene: windowScene)
 
+    // The key the widgets sign their links with (LinkGuard.swift), made the
+    // first time the app has a window. A widget drawn before there was one
+    // has unsigned links, so it is drawn again.
+    if LinkGuard.makeKeyIfMissing() {
+      WidgetCenter.shared.reloadTimelines(ofKind: "MihrabReading")
+    }
+
     // A scene can be disconnected while the process lives on — iPadOS
     // reclaiming a backgrounded app's scene, or the Mac window closed and
     // reopened from the Dock — and connected again later. The React tree
@@ -251,7 +259,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
       app.window = window
       window.makeKeyAndVisible()
       if !connectionOptions.urlContexts.isEmpty {
-        RCTLinkingManager.scene(scene, openURLContexts: connectionOptions.urlContexts)
+        deliver(connectionOptions.urlContexts)
       }
       return
     }
@@ -263,7 +271,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     // options, as it always has — so that is where it is put.
     var launchOptions: [UIApplication.LaunchOptionsKey: Any] = [:]
     if let context = connectionOptions.urlContexts.first {
-      launchOptions[.url] = context.url
+      launchOptions[.url] = LinkGuard.vet(context.url)
       if let source = context.options.sourceApplication {
         launchOptions[.sourceApplication] = source
       }
@@ -298,10 +306,10 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         forName: NSNotification.Name("RCTContentDidAppearNotification"),
         object: nil,
         queue: .main
-      ) { _ in
+      ) { [weak self] _ in
         if let token { NotificationCenter.default.removeObserver(token) }
         token = nil
-        RCTLinkingManager.scene(scene, openURLContexts: contexts)
+        self?.deliver(contexts)
       }
     }
   }
@@ -317,8 +325,27 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
   /// accepted by the system and dropped, so a widget tap or a `mihrab://`
   /// link changed nothing unless it also launched the app. Found on an
   /// iPhone, with main installed over 2.39.0.
+  ///
+  /// VETTED FIRST, so no longer through that door. What a link asks to
+  /// happen is honoured only from the app's own links (LinkGuard.swift), and
+  /// `scene:openURLContexts:` takes the system's own `UIOpenURLContext`,
+  /// whose address cannot be changed. All that method does with it is post
+  /// `RCTOpenURLNotification` with the address as `url`, which the Linking
+  /// module is listening for, so the vetted address is posted the same way
+  /// (`__tests__/linkGuardIos.test.ts` holds React Native's source to that).
   func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
-    RCTLinkingManager.scene(scene, openURLContexts: URLContexts)
+    deliver(URLContexts)
+  }
+
+  /// One link, as RCTLinkingManager takes one: vetted, then handed to the
+  /// Linking module.
+  private func deliver(_ contexts: Set<UIOpenURLContext>) {
+    guard let context = contexts.first else { return }
+    NotificationCenter.default.post(
+      name: NSNotification.Name("RCTOpenURLNotification"),
+      object: nil,
+      userInfo: ["url": LinkGuard.vet(context.url).absoluteString]
+    )
   }
 
   /** Still on screen: the moment to keep it for the next launch's first frame. */

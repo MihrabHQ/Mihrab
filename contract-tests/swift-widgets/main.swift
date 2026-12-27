@@ -82,6 +82,9 @@ do {
     return String(data: try! JSONSerialization.data(withJSONObject: o), encoding: .utf8)!
   }
   let now = cal.date(from: DateComponents(year: 2027, month: 3, day: 30, hour: 12))!
+  // The place is not in the stored payload but in a file beside it (security
+  // review, Dec 2026). None here until the last checks, and never this Mac's own.
+  FurtherDays.keptFile = nil
   func card(_ json: String) -> WidgetPayload? {
     let p = try! JSONDecoder().decode(WidgetContract.Payload.self, from: Data(json.utf8))
     let on = FurtherDays.payload(p, FurtherDays.of(json), today: "2027-03-30")
@@ -95,6 +98,14 @@ do {
   check(entries[0].payload?.dayLabel == "tis 30 mars", "under its date, in the app's language")
   check(entries[0].payload?.practice == nil, "with no streak of a month ago")
   check(Provider.timeline(payload: card(stored(nil)), now: now).entries.map { $0.payload == nil } == [true], "without a method on this side: it asks for the app, as before")
+  let kept = FileManager.default.temporaryDirectory.appendingPathComponent("widget-further-\(ProcessInfo.processInfo.processIdentifier).json")
+  try! JSONSerialization.data(withJSONObject: c["further"]!).write(to: kept)
+  FurtherDays.keptFile = kept
+  check(!stored(nil).contains("\"lat\"") && !stored(nil).contains("further"), "the payload as the app stores it has no place in it")
+  check(Provider.timeline(payload: card(stored(nil)), now: now).entries.first?.payload?.rows[2].at == asr, "the place kept in its own file: the same times")
+  try? FileManager.default.removeItem(at: kept)
+  check(Provider.timeline(payload: card(stored(nil)), now: now).entries.map { $0.payload == nil } == [true], "the file gone, as after a restore: it asks for the app")
+  FurtherDays.keptFile = nil
 }
 
 print("the Log's card")

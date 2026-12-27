@@ -396,9 +396,8 @@ class MihrabLiveActivityModule(private val reactContext: ReactApplicationContext
 
     /** The payload with the days after its own, from the widgets' payload written beside it (FurtherDays.kt). */
     private fun goneOn(context: android.content.Context, la: WidgetContract.LiveActivity): WidgetContract.LiveActivity {
-      val prefs = context.getSharedPreferences(PrayerWidgetProvider.PREFS_NAME, android.content.Context.MODE_PRIVATE)
       return FurtherDays.notification(
-        la, prefs.getString(WidgetPayloadSource.PREFS_KEY_V2, null), WallClock.dateKey(System.currentTimeMillis()), widgetsAreNewer(context),
+        la, WidgetPayloadSource.v2(context), WallClock.dateKey(System.currentTimeMillis()), widgetsAreNewer(context),
       )
     }
 

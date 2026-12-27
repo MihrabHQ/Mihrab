@@ -107,6 +107,17 @@ target 'PrayerApp' do
       unless File.exist?(made) && File.read(made).strip == wanted
         raise Pod::Informative, "The small speech engine (#{wanted}) is not at #{small}: run tools/ort-reduced/build.sh --apple"
       end
+      # The marker says what the libraries were made from, not what they are:
+      # the folder is in the home folder's cache, and whatever is in it would
+      # go into the app. So each is held to the digest build.sh wrote when it
+      # made it (security review, Dec 2026).
+      File.readlines(File.join(tools, 'built-apple.sha256')).reject { |l| l.start_with?('#') || l.strip.empty? }.each do |line|
+        sum, name = line.strip.split(/\s+/, 2)
+        is = Digest::SHA256.file(File.join(small, name)).hexdigest
+        unless is == sum
+          raise Pod::Informative, "#{File.join(small, name)} is not the library tools/ort-reduced/built-apple.sha256 has (#{is}): run tools/ort-reduced/build.sh --apple, and commit what it writes"
+        end
+      end
       framework = File.join(__dir__, 'Pods', 'MihrabOnnxRuntime', 'onnxruntime.xcframework')
       FileUtils.cp(File.join(small, 'iphone'), File.join(framework, 'ios-arm64', 'onnxruntime.framework', 'onnxruntime'))
       mac = File.join(framework, 'ios-arm64_x86_64-maccatalyst', 'onnxruntime.framework', 'Versions', 'A', 'onnxruntime')

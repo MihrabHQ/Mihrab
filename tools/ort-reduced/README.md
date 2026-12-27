@@ -29,6 +29,19 @@ the one from Maven (`smallEngine` in `android/app/build.gradle`). A release
 builds them on the Mac that cuts it when `ops.config` has changed since
 (`build.sh --if-older`), and stops without them.
 
+**What is built is what ships.** The libraries are made into a folder of the
+home folder's cache, and a build of the app takes them from there. So
+`build.sh` writes each one's SHA-256 into `built-android.sha256` and
+`built-apple.sha256` as it makes it, and Gradle and the Podfile put no other
+library in the app: after a build, commit those files with the `ops.config`
+they were made from (`__tests__/smallEngine.test.ts` stops a release whose
+record is of another list). The sources are ONNX Runtime at one commit (`REV`
+in `build.sh`), not at a tag, and the Python tools that build them are
+installed by their digests (`tools.txt`, made from `tools.in`). The parts the
+build fetches for itself (Eigen, protobuf, abseil) are held to SHA-1 digests by ONNX
+Runtime's own `cmake/deps.txt`. A second build is not known to give the same
+bytes; the record is of the one that was made and tested.
+
 **What it costs.** Every later model must stay inside `ops.config`: after a new
 one, `build.sh --config`, then `build.sh` (`__tests__/smallEngine.test.ts` holds
 the list to the model the app pins). The build takes four minutes for each processor on ten

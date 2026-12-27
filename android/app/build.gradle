@@ -628,6 +628,12 @@ def smallEngineOf = {
         .digest(('1.28.0 27.1.12297006\n' + file("$rootDir/../tools/ort-reduced/ops.config").text).getBytes('UTF-8'))
         .encodeHex().toString().substring(0, 16)
 }
+/** The libraries by their digests, as build.sh wrote them: "abi/name" to SHA-256. */
+def smallEngineBuilt = {
+    file("$rootDir/../tools/ort-reduced/built-android.sha256").readLines()
+        .findAll { !it.startsWith('#') && it.trim() }
+        .collectEntries { def (sum, name) = it.trim().split(/\s+/, 2); [(name): sum] }
+}
 android.applicationVariants.configureEach { variant ->
     if (project.hasProperty('mavenEngine')) return
     if (!project.hasProperty('smallEngine') && !(variant.flavorName in ['play', 'github'])) return
@@ -642,12 +648,24 @@ android.applicationVariants.configureEach { variant ->
                 logger.warn("${say}. This debug build carries Maven's.")
                 return
             }
+            // The marker says what the libraries were made from, not what they
+            // are: the folder is in the home folder's cache, and whatever is
+            // in it would go into the app. So each is held to the digest
+            // build.sh wrote when it made it (security review, Dec 2026).
+            def built = smallEngineBuilt()
             def lib = new File(outputDir.get().asFile, 'lib')
             lib.listFiles().each { abi ->
                 ['libonnxruntime.so', 'libonnxruntime4j_jni.so'].each { name ->
                     def ours = new File(smallEngineDir, "${abi.name}/${name}")
                     def theirs = new File(abi, name)
-                    if (!ours.exists()) return // x86: an emulator's, Maven's stays
+                    if (!ours.exists()) {
+                        if (built.containsKey("${abi.name}/${name}".toString())) throw new GradleException("${ours} is not there: run tools/ort-reduced/build.sh")
+                        return // x86: an emulator's, Maven's stays
+                    }
+                    def is = java.security.MessageDigest.getInstance('SHA-256').digest(ours.bytes).encodeHex().toString()
+                    if (built["${abi.name}/${name}".toString()] != is) {
+                        throw new GradleException("${ours} is not the library tools/ort-reduced/built-android.sha256 has (${is}): run tools/ort-reduced/build.sh, and commit what it writes")
+                    }
                     if (!theirs.exists()) throw new GradleException("${theirs} is not in the build: the engine's libraries have another name now")
                     java.nio.file.Files.copy(ours.toPath(), theirs.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
                 }

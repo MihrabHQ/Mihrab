@@ -867,10 +867,15 @@ describe('a pack held is run when its authority’s times are first asked for', 
     publishCounting();
     await loadCachedMethodCurrency();
     await refreshMethodCurrency(true);
-    // damaged where it is kept: the stored code throws when run
+    // It is the signed pack, so it waits to be run (other code in its place would be dropped at
+    // the start: methodPacks.ts, `storedAsSigned`) — and then fails its own test: the answers
+    // kept with it are damaged, and the engine is not the one it was tested on.
     const k = 'methods.packs.v1.pack.tatarstan';
     const stored = JSON.parse((await AsyncStorage.getItem(k))!);
-    await AsyncStorage.setItem(k, JSON.stringify({ ...stored, source: 'throw new Error("boom");' }));
+    await AsyncStorage.setItem(k, JSON.stringify({ ...stored, vectors: 'not the answers' }));
+    const state = JSON.parse((await AsyncStorage.getItem('methods.packs.v1.state'))!);
+    state.held.tatarstan.testedOn = 'another engine';
+    await AsyncStorage.setItem('methods.packs.v1.state', JSON.stringify(state));
     restart();
     feed = { certification: null, list: null, index: null, pack: null };
     await loadCachedMethodCurrency();

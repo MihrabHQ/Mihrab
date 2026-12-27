@@ -5,6 +5,63 @@
 #import "MihrabTurbo.h"
 #import "MihrabAppGroup.h"
 
+/*
+ * ── THE PLACE IS KEPT APART (security review, Dec 2026) ───────────────
+ *
+ * So that the cards can go on by themselves the app writes `further` at the
+ * end of the payload: the place the later days are worked out at, with its
+ * latitude and longitude. The payload is in the group's defaults, and those
+ * are in the phone's backup. A position is not for a backup (it is stored
+ * encrypted everywhere else), so `further` is cut off the payload as it is
+ * stored and kept in a file of the group's container marked as not for
+ * backup, the mark read back before the file is left there; the widget reads
+ * it from that file (FurtherDays.swift, `of`). Where there is no container
+ * (the ad-hoc Mac build) or the mark does not hold, the place is not kept at
+ * all: the cards show the app's own days and no later ones.
+ *
+ * Answers the payload to store: the one given, without `further`.
+ */
+static NSString *const kMihrabFurtherKey = @",\"further\":";
+static NSString *const kMihrabFurtherFile = @"widget-further.json";
+
+static NSDictionary *MihrabJsonObject(NSString *text)
+{
+  NSData *data = [text dataUsingEncoding:NSUTF8StringEncoding];
+  id parsed = data == nil ? nil : [NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
+  return [parsed isKindOfClass:[NSDictionary class]] ? parsed : nil;
+}
+
+static NSString *MihrabStoreWidgetFurther(NSString *v2)
+{
+  NSString *payload = v2;
+  NSString *further = nil;
+  NSRange at = v2 == nil ? NSMakeRange(NSNotFound, 0) : [v2 rangeOfString:kMihrabFurtherKey options:NSBackwardsSearch];
+  if (at.location != NSNotFound && at.location > 0 && [v2 hasSuffix:@"}"]) {
+    NSString *rest = [[v2 substringToIndex:at.location] stringByAppendingString:@"}"];
+    NSUInteger from = NSMaxRange(at);
+    NSString *cut = [v2 substringWithRange:NSMakeRange(from, v2.length - from - 1)];
+    // Only where each half is what it should be: a payload with no `further`, and an object with a place.
+    NSDictionary *restObject = MihrabJsonObject(rest);
+    if (restObject != nil && restObject[@"further"] == nil && MihrabJsonObject(cut)[@"place"] != nil) {
+      payload = rest;
+      further = cut;
+    }
+  }
+  NSURL *container = [[NSFileManager defaultManager] containerURLForSecurityApplicationGroupIdentifier:MihrabAppGroupSuiteName()];
+  NSURL *file = [container URLByAppendingPathComponent:kMihrabFurtherFile];
+  if (file != nil) {
+    [[NSFileManager defaultManager] removeItemAtURL:file error:nil];
+    if (further != nil && [[further dataUsingEncoding:NSUTF8StringEncoding] writeToURL:file options:NSDataWritingAtomic error:nil]) {
+      [file setResourceValue:@YES forKey:NSURLIsExcludedFromBackupKey error:nil];
+      [file removeCachedResourceValueForKey:NSURLIsExcludedFromBackupKey];
+      NSNumber *excluded = nil;
+      [file getResourceValue:&excluded forKey:NSURLIsExcludedFromBackupKey error:nil];
+      if (![excluded boolValue]) [[NSFileManager defaultManager] removeItemAtURL:file error:nil];
+    }
+  }
+  return payload;
+}
+
 @interface PrayerWidget : NSObject <NativePrayerWidgetSpec>
 @end
 
@@ -76,8 +133,12 @@ RCT_EXPORT_MODULE();
   } else {
     [store removeObjectForKey:@"prayer_widget_payload_v1"];
   }
-  if (v2.length > 0) {
-    [store setObject:v2 forKey:@"prayer_widget_payload_v2"];
+  // The place the later days are worked out at is not for the group's
+  // defaults, which the phone's backup carries: it is cut off the payload and
+  // kept in a file that no backup takes (MihrabWidgetFurther, below).
+  NSString *payload = MihrabStoreWidgetFurther(v2);
+  if (payload.length > 0) {
+    [store setObject:payload forKey:@"prayer_widget_payload_v2"];
   } else {
     [store removeObjectForKey:@"prayer_widget_payload_v2"];
   }

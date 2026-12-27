@@ -28,8 +28,8 @@ describe('background location on the iPhone (preview)', () => {
 
   it('the place the app repeats at every launch is not stamped "found now"', () => {
     // Only a fresh position says when (confirmPlace); see BackgroundLocation.ts.
-    expect(swift).toMatch(/func setPlace\(latitude: Double, longitude: Double\) \{\s+if defaults\.object\(forKey: Key\.placeLat\) != nil,\s+defaults\.double\(forKey: Key\.placeLat\) == latitude,\s+defaults\.double\(forKey: Key\.placeLng\) == longitude \{\s+return/);
-    expect(swift).toMatch(/func confirmPlace\(\) \{\s+defaults\.set\(Date\(\)\.timeIntervalSince1970, forKey: Key\.placeAt\)/);
+    expect(swift).toMatch(/func setPlace\(latitude: Double, longitude: Double\) \{\s+if saved\.has\(Key\.placeLat\),\s+saved\.double\(Key\.placeLat\) == latitude,\s+saved\.double\(Key\.placeLng\) == longitude \{\s+return/);
+    expect(swift).toMatch(/func confirmPlace\(\) \{\s+saved\.set\(Date\(\)\.timeIntervalSince1970, Key\.placeAt\)/);
     // In the contract both platforms are built against, and adopted on iOS.
     expect(read('src/native/specs/NativeBackgroundLocation.ts')).toContain('confirmPlace(): void;');
     expect(read('ios/PrayerApp/BackgroundLocation.mm')).toContain('@interface BackgroundLocation (Turbo) <NativeBackgroundLocationSpec>');
@@ -48,9 +48,9 @@ describe('background location on the iPhone (preview)', () => {
 
   it('hands over only a move of twenty kilometres or more, newer than the app’s own place', () => {
     expect(swift).toMatch(/moveMeters: CLLocationDistance = 20_000/);
-    expect(swift).toMatch(/guard location\.timestamp\.timeIntervalSince1970 > defaults\.double\(forKey: Key\.placeAt\) else \{ return \}/);
+    expect(swift).toMatch(/guard location\.timestamp\.timeIntervalSince1970 > saved\.double\(Key\.placeAt\) else \{ return \}/);
     expect(swift).toMatch(/handoffGap: TimeInterval = 30 \* 60/);
-    expect(swift).toMatch(/if now - handoffAt < MihrabBackgroundLocation\.handoffGap,\s+defaults\.double\(forKey: Key\.placeAt\) <= handoffAt \{/);
+    expect(swift).toMatch(/if now - handoffAt < MihrabBackgroundLocation\.handoffGap,\s+saved\.double\(Key\.placeAt\) <= handoffAt \{/);
   });
 
   it('a move is kept until JavaScript has written it, so a reload in between does not lose it', () => {

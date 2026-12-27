@@ -116,7 +116,12 @@ type State = {
    */
   strikes?: Record<string, number>;
 };
-type Stored = { revision: number; sha256: string; global: string; source: string; vectors: string };
+/**
+ * `index` and `sig` are the signed index the pack was taken under, kept
+ * beside it so that what is stored can be held to a signature again before
+ * it is run (`storedAsSigned`). A pack an older build stored has neither.
+ */
+type Stored = { revision: number; sha256: string; global: string; source: string; vectors: string; index?: string; sig?: unknown };
 
 const fresh = (): State => ({ serial: 0, held: {}, bad: {} });
 const inUse = new Map<Authority, MethodPack>();
@@ -415,6 +420,39 @@ async function drop(state: State, a: Authority, why?: string): Promise<void> {
   if (was) changed();
 }
 
+/**
+ * Is the stored pack still the one a signed index names?
+ *
+ * A pack is run at every start from the app's storage, and what was checked
+ * there was one stored hash against another: the source itself was hashed
+ * and held to the signature only on the day it was fetched. Storage is not
+ * the feed. It is in Android's backup and goes to a new phone with it, so
+ * whoever can alter a backup, or the storage itself, could put code of
+ * their own where the pack was and have it run (security review, Dec 2026).
+ *
+ * So before a stored pack waits to be run: the index kept beside it must
+ * carry a signature of one of this build's keys, name this pack for this
+ * authority at this revision, and the stored source must hash to what that
+ * index says. Anything else is dropped (not marked bad: the real file may
+ * be perfectly good) and the next round fetches it again. A pack stored by
+ * a build from before this check has no index beside it, and goes the same
+ * way once.
+ */
+async function storedAsSigned(a: Authority, raw: string, held: Held): Promise<boolean> {
+  try {
+    const stored = JSON.parse(raw) as Stored | null;
+    if (!stored || typeof stored.source !== 'string' || typeof stored.index !== 'string') return false;
+    if (!methodPackIndexSigned(stored.index, stored.sig)) return false;
+    const index = parseIndex(stored.index);
+    const e = index && Object.prototype.hasOwnProperty.call(index.packs, a) ? index.packs[a] : null;
+    if (!index || !e || index.global !== stored.global) return false;
+    if (e.sha256 !== held.sha256 || e.revision !== held.revision) return false;
+    return (await sha256HexInSteps(stored.source)) === e.sha256;
+  } catch {
+    return false;
+  }
+}
+
 let hydration: Promise<void> | null = null;
 
 /**
@@ -472,6 +510,11 @@ export function hydrateMethodPacks(): Promise<void> {
         continue;
       }
       // Held, and not run yet: run when its authority is first asked for (`packFor`).
+      if (!(await storedAsSigned(a, raw, held))) {
+        await drop(state, a);
+        dirty = true;
+        continue;
+      }
       waiting.set(a, { raw, held });
     }
     if (dirty) await writeState(state).catch(() => {});
@@ -667,7 +710,7 @@ async function refreshOnce(fetchText: (path: string) => Promise<string | null>, 
       refused[a] = said;
       continue;
     }
-    const stored: Stored = { revision: e.revision, sha256: e.sha256, global: index.global, source, vectors };
+    const stored: Stored = { revision: e.revision, sha256: e.sha256, global: index.global, source, vectors, index: indexText, sig };
     await AsyncStorage.setItem(PACK_KEY(a), JSON.stringify(stored));
     state.held[a] = { revision: e.revision, sha256: e.sha256, testedOn: engine, ...(packNeedsExtraList(pack) ? { extra: true } : {}) };
     if (state.strikes) delete state.strikes[e.sha256];
