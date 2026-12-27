@@ -503,9 +503,9 @@ func widgetEvents(
 
 /// The next event after `date` by the CLOCK, not by list order.
 ///
-/// Display order is not chronological: Islamic Midnight and the Last Third
-/// are listed under the date whose small hours they fall in, and the First
-/// Third is listed last but falls that same evening. Walking the list and
+/// Display order is not chronological: Sunrise and the night marks come after
+/// the prayers in the payload, and Islamic Midnight and the Last Third are the
+/// date's own small hours, listed under its Isha. Walking the list and
 /// taking the first future entry answered "Isha" at nine o'clock with the
 /// First Third half an hour away.
 private func computeDynamicNext(
@@ -804,7 +804,10 @@ struct WidgetPayload: Codable {
   var ishraqRow: Row? { (extraRows ?? []).first { $0.key == WidgetPayload.ishraqKey } }
 
   /// The night marks alone: `extraRows` without Ishrāq, which `displayRows` draws.
-  var nightRows: [Row] { (extraRows ?? []).filter { $0.key != WidgetPayload.ishraqKey } }
+  /// In the order the night reaches them, whichever a payload lists first.
+  var nightRows: [Row] { WidgetPayload.nightKeys.compactMap { key in (extraRows ?? []).first { $0.key == key } } }
+
+  private static let nightKeys = ["Firstthird", "Midnight", "Lastthird"]
 
   static let ishraqKey = "Ishraq"
 }

@@ -10,6 +10,8 @@
  * the surfaces used to disagree, and where an over-eager fix leaves the widget
  * with no next event at all.
  */
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { buildWidgetPayload } from '../src/widget/buildWidgetPayload';
 
 const NIGHT = {
@@ -42,6 +44,17 @@ describe('night times on the widget', () => {
       'Midnight',
       'Lastthird',
     ]);
+  });
+
+  it('lists them as the night reaches them', () => {
+    // A Stockholm December: the Last Third is after midnight, the First is not.
+    const all = { ...PLAIN, Firstthird: '20:01', Midnight: '22:32', Lastthird: '01:02' };
+    const p = buildWidgetPayload(all, all, at('12:00'), undefined, undefined, undefined, [all, all]);
+    const order = ['Firstthird', 'Midnight', 'Lastthird'];
+    expect(p.extraRows?.map(r => r.key)).toEqual(order);
+    expect(p.days?.[0]?.extraRows?.map(r => r.key)).toEqual(order);
+    const swift = readFileSync(join(__dirname, '../ios/PrayerWidgetExtension/PrayerWidgetExtension.swift'), 'utf8');
+    expect(swift).toContain('nightKeys = ["Firstthird", "Midnight", "Lastthird"]');
   });
 
   it('counts down to one when it is what comes next', () => {

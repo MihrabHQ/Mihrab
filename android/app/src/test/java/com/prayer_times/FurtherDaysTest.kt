@@ -98,7 +98,7 @@ class FurtherDaysTest {
     val row = c.getJSONArray("days").getJSONObject(25).getJSONArray("extras").let { a -> (0 until a.length()).map(a::getJSONObject).first { it.getString("key") == "Midnight" } }
     row.put("minutes", row.getInt("minutes") + 1)
     val day = made(c, gone, stockholm).first { it.dateKey == gone }
-    assertEquals(listOf("Ishraq", "Lastthird", "Firstthird"), day.extras.map { it.key })
+    assertEquals(listOf("Ishraq", "Firstthird", "Lastthird"), day.extras.map { it.key })
     assertEquals(5, day.prayers.size)
   }
 

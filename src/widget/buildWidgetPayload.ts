@@ -110,8 +110,12 @@ export type WidgetPrayerKey = (typeof WIDGET_ROW_KEYS)[number];
  * app, in the notification and on the Lock Screen, and then watched the
  * widget beside them count down to something else. A toggle means one thing
  * everywhere or it means nothing.
+ *
+ * In the order the night reaches them: the Apple widgets draw them under Isha
+ * as they come, and the First Third, listed last, stood at 20:01 beneath a
+ * Last Third at 01:02.
  */
-export const EXTRA_ROW_KEYS = ['Ishraq', 'Midnight', 'Lastthird', 'Firstthird'] as const;
+export const EXTRA_ROW_KEYS = ['Ishraq', 'Firstthird', 'Midnight', 'Lastthird'] as const;
 
 /**
  * Every key that can become `nextKey` — and so every key the Live
