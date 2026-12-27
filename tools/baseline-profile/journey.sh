@@ -36,10 +36,20 @@ for n in re.findall(r'<node[^>]*>',x):
 " "$1" "${2:-page}" "$H"; }
 tapon() { p=$(at "$1"); [ -z "$p" ] && { echo "ABORT: no '$1' on screen"; exit 5; }; t $p; }
 has() { [ -n "$(at "$1")" ]; }
-tab() { p=$(at "$1" bar); [ -z "$p" ] && { echo "ABORT: no tab '$1'"; exit 5; }; t $p; sleep "${2:-1.5}"; }
+# Some systems give the tabs no bounds (Android 12's dump says 0,0,0,0): then by their place in
+# the bar, at TAB_Y of the screen's height — .908 above three navigation buttons, .94 above a bar.
+tab() {
+  p=$(at "$1" bar)
+  if [ -z "$p" ]; then
+    n=0; for name in Today Quran Hadith Dhikr Log; do n=$((n+1)); [ $name = "$1" ] && break; done
+    p=$(python3 -c "print(round($W*($n-.5)/5), round($H*${TAB_Y:-.94}))")
+  fi
+  t $p; sleep "${2:-1.5}"
+}
 scroll() { sw 640 2000 640 900 300; sleep 0.8; sw 640 900 640 2000 300; sleep 0.8; }
 cold() { adb shell am force-stop $P; sleep 1; open 6; }
-minimal() { ! dumpui | grep -q 'text="Tasbih"'; }   # the full bar writes its tabs' names
+minimal() { ! dumpui | grep -q 'text="Dhikr"'; }   # the full bar writes its tabs' names
+settings() { tab Today; for i in 1 2; do sw 640 900 640 2300 200; sleep 0.8; done; tapon Settings; sleep 2; }   # Today's cog
 
 pages() {
   echo " today"; tab Today; scroll; scroll
@@ -50,9 +60,10 @@ pages() {
     sw 1000 1400 300 1400 150; sleep 1.2; sw 1000 1400 300 1400 150; sleep 1.2
     back; sleep 1.5
   fi
-  echo " tasbih, duas, log"; tab Tasbih 2; tab Duas 2; scroll; tab Log 3; scroll
-  echo " settings"; tab Settings
-  for page in "Prayer times" "Notifications" "Widgets" "Quran" "About"; do tapon "$page"; sleep 2; scroll; back; sleep 1.2; done
+  echo " hadith, dhikr, log"; tab Hadith 2.5; scroll; tab Dhikr 2; scroll; tab Log 3; scroll
+  echo " settings"; settings
+  for page in "Prayer times" "Notifications" "Location" "Quran" "Log"; do tapon "$page"; sleep 2; scroll; back; sleep 1.2; done
+  back; sleep 1.2
 }
 swipes() {
   echo " swipes, sheet"; tab Today
@@ -61,15 +72,17 @@ swipes() {
   sw 640 1900 640 1300 220; sleep 2; sw 640 1750 640 2500 250; sleep 1.5
 }
 layout() {   # layout Full|Minimal — through Settings, with the restart it asks for
-  echo "to $1"; tab Settings; tapon "Appearance & language"; sleep 1.8
+  echo "to $1"; settings; tapon "Appearance & language"; sleep 1.8
   n=0; until has "$1" || [ $n -ge 4 ]; do sw 640 2000 640 1400 400; sleep 1.2; n=$((n+1)); done
+  # Minimal is Sky's: under another theme it is not offered. Set it by hand and run this again.
+  has "$1" || { echo " no $1 here"; back; sleep 1; back; sleep 1; return 1; }
   tapon "$1"; sleep 1.5; tapon "Restart"; sleep 8; infocus || open 6
 }
 
 echo "cold starts"; cold; cold; cold
 if minimal; then began=Minimal other=Full; else began=Full other=Minimal; fi
 echo "in $began"; [ $began = Minimal ] && swipes; pages
-layout $other; [ $other = Minimal ] && swipes; pages; cold
-layout $began; cold; cold
+if layout $other; then [ $other = Minimal ] && swipes; pages; cold; layout $began; fi
+cold; cold
 adb shell rm -f /sdcard/u.xml
 echo "JOURNEY DONE"

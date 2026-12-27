@@ -44,7 +44,7 @@ const HOME = sourceOf('src/screens/HomeScreen.tsx');
  * inline again — would slip through if it happened to sit lower down.
  * What matters is that the reads are INSIDE the deferred function.
  */
-const readyAt = HOOK.indexOf("setState(prev => ({\n          phase: 'ready',");
+const readyAt = HOOK.indexOf("const answer = (prev: PrayerDayState): ReadyDay => ({\n          phase: 'ready',");
 const laterAt = HOOK.indexOf('const widgetWindowLater = async () => {');
 /**
  * The body of the deferred follow-up — to its own closing brace, not to

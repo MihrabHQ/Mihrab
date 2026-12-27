@@ -1,5 +1,6 @@
 import { bootMark } from '../boot/bootTimeline';
-import { afterFirstPaint, startAfterFirstPaint } from '../boot/firstPaint';
+import { afterFirstPaint, firstPaintDone, startAfterFirstPaint } from '../boot/firstPaint';
+import { keepDay, keptDay, sameDay, type ReadyDay } from './keptDay';
 import { netInfo } from '../utils/netInfo';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Platform } from 'react-native';
@@ -122,7 +123,11 @@ const RESYNC_KEY = 'prayerDay.foreground';
 let resyncKeySeq = 0;
 
 export function usePrayerDay(settings: PrayerAppSettings, hydrated: boolean) {
-  const [state, setState] = useState<PrayerDayState>({ phase: 'idle' });
+  // A later launch of the same day opens on the day as it was (`keptDay.ts`);
+  // the load that confirms it waits for the page to be drawn (below).
+  const [kept] = useState(() => (hydrated && !firstPaintDone() ? keptDay(settings) : null));
+  const [state, setState] = useState<PrayerDayState>(kept ?? { phase: 'idle' });
+  const confirming = useRef(kept !== null);
   const resyncKeyRef = useRef<string | null>(null);
   if (resyncKeyRef.current === null) resyncKeyRef.current = `${RESYNC_KEY}.${++resyncKeySeq}`;
   const resyncKey = resyncKeyRef.current;
@@ -154,7 +159,7 @@ export function usePrayerDay(settings: PrayerAppSettings, hydrated: boolean) {
    * session (this hook persists `state.latitude` back into settings), so
    * "the anchor equals what is loaded" is the exact test for "same city".
    */
-  const loadedCoordsRef = useRef<{ lat: number; lng: number } | null>(null);
+  const loadedCoordsRef = useRef<{ lat: number; lng: number } | null>(kept ? { lat: kept.latitude, lng: kept.longitude } : null);
   /**
    * Burst collapse for the reload effect at the bottom. A switch fires at
    * once when nothing has fired inside `LOCATION_SETTLE_MS`; the rest of a
@@ -295,7 +300,7 @@ export function usePrayerDay(settings: PrayerAppSettings, hydrated: boolean) {
         } else {
           setState({ phase: 'loading' });
         }
-      } else {
+      } else if (!confirming.current) {
         // Mark current ready state as actively refreshing so the UI can show
         // a subtle indicator without blanking the displayed times.
         setState(prev =>
@@ -507,7 +512,8 @@ export function usePrayerDay(settings: PrayerAppSettings, hydrated: boolean) {
         if (gen !== loadGenerationRef.current) return;
 
         const todayNow = sure(offsettedWeek[0], 'today’s times');
-        setState(prev => ({
+        confirming.current = false;
+        const answer = (prev: PrayerDayState): ReadyDay => ({
           phase: 'ready',
           latitude,
           longitude,
@@ -532,7 +538,16 @@ export function usePrayerDay(settings: PrayerAppSettings, hydrated: boolean) {
           // of the same times is not news, and `pendingTimezoneShift`
           // keeps the notice alive across those until it is dismissed.
           timezoneShift: shift ?? pendingTimezoneShift(),
-        }));
+        });
+        // The very day on show already: nothing to draw again.
+        setState(prev => {
+          const next = answer(prev);
+          return sameDay(prev, next) ? prev : next;
+        });
+        // And for the next launch, once this one is drawn.
+        void afterFirstPaint().then(() => {
+          if (gen === loadGenerationRef.current) keepDay(settings, answer({ phase: 'idle' }), now);
+        });
 
         // Off the critical path, deliberately. Not awaited: nothing below
         // depends on it, and the point is that the screen does not either.
@@ -574,6 +589,7 @@ export function usePrayerDay(settings: PrayerAppSettings, hydrated: boolean) {
         };
         void fillLater();
       } catch (e) {
+        confirming.current = false;
         if (gen !== loadGenerationRef.current) return;
 
         // Network / provider failed — fall back to on-device calculation so
@@ -672,6 +688,9 @@ export function usePrayerDay(settings: PrayerAppSettings, hydrated: boolean) {
         }
       }
     },
+    // The whole of `settings` goes only into the kept day, as the settings this
+    // answer was made with; what makes an answer another one is listed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [
       settings.dataProvider,
       settings.dataProviderAuto,
@@ -1355,6 +1374,7 @@ export function usePrayerDay(settings: PrayerAppSettings, hydrated: boolean) {
         settings.school,
         settings.dataProvider,
       );
+    let waitingConfirm: (() => void) | null = null;
     const now = Date.now();
     const quietFor = now - lastFireRef.current;
     if (!didInitialLoadRef.current || quietFor >= LOCATION_SETTLE_MS) {
@@ -1370,7 +1390,20 @@ export function usePrayerDay(settings: PrayerAppSettings, hydrated: boolean) {
       // week and published the screen a second time, a second after the
       // first (iPhone 13, Nov 2026). The gate is told this look happened.
       markResynced(resyncKey, foregroundPrint());
-      requestAndLoad();
+      if (confirming.current) {
+        // The day is on the page: confirmed as a pull to refresh would, once
+        // the page and the launch run are drawn. Whatever
+        // replaces this load calls it off.
+        let waiting = true;
+        waitingConfirm = () => {
+          waiting = false;
+        };
+        void afterFirstPaint().then(() => {
+          if (waiting) requestAndLoad(true);
+        });
+      } else {
+        requestAndLoad();
+      }
     } else {
       if (loadDebounceRef.current) clearTimeout(loadDebounceRef.current);
       loadDebounceRef.current = setTimeout(() => {
@@ -1403,6 +1436,7 @@ export function usePrayerDay(settings: PrayerAppSettings, hydrated: boolean) {
     });
 
     return () => {
+      waitingConfirm?.();
       if (loadDebounceRef.current) {
         clearTimeout(loadDebounceRef.current);
         loadDebounceRef.current = null;

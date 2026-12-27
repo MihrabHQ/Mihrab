@@ -240,10 +240,18 @@ async function placeWindow(
  * no schedule on disk and no way to compute one. It never throws: a republish
  * is a background courtesy, and the worst outcome it may cause is leaving the
  * previous payload in place.
+ *
+ * `dayOnly` stops once the day has been told — today's Maghrib and the car's
+ * two days, which the first screens read — and leaves the payload to the next
+ * republish: at a launch that is the one after the widgets' queues have drained
+ * (AppNavigationRoot), once the first frame is up. Built here too, it was
+ * thirty-five milliseconds in front of that frame for a payload written again
+ * a second later.
  */
 export async function republishWidgetPayload(
   reason: RepublishReason,
   now: Date = new Date(),
+  { dayOnly = false }: { dayOnly?: boolean } = {},
 ): Promise<boolean> {
   try {
     const settings = await loadSettings();
@@ -386,6 +394,7 @@ export async function republishWidgetPayload(
     setHijriUserMonthStarts(settings.hijriUserMonthStarts ?? []);
     applyAnnouncementSettings(settings);
     setRamadanConfirmEdges(settings.ramadanConfirmEdges);
+    if (dayOnly) return true;
     const seasonal = computeSeasonalTreatment(sure(window[0], 'today’s times'), window[1], now);
     const extras = await collectWidgetExtras({
       timings: sure(week[0], 'today’s times'),
@@ -454,7 +463,8 @@ export function startWidgetPayloadSync(): () => void {
     if (state === 'active') void afterRun().then(() => republishWidgetPayload('foreground'));
   });
 
-  void republishWidgetPayload('launch');
+  // The day at once; the payload follows the queues' drain (`dayOnly`).
+  void republishWidgetPayload('launch', new Date(), { dayOnly: true });
 
   return () => {
     stopped = true;

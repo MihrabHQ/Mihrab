@@ -17,13 +17,16 @@ import './src/dev/fakeClock';
 // The device's zone from the native constant, before anything asks Intl
 // for it (src/utils/zoneClock.ts): the first resolvedOptions() is a
 // formatter built on the JS thread at the first times.
-import { nativeTimeZone } from './src/native/SystemClock';
+import { nativeTimeZone, nativeWindowOpening } from './src/native/SystemClock';
 import { setLaunchZone } from './src/utils/zoneClock';
 import 'react-native-gesture-handler';
 import { enableFreeze } from 'react-native-screens';
 import { AppRegistry } from 'react-native';
 import App from './App';
 import { bootMark } from './src/boot/bootTimeline';
+import { expectWindow, whenNotLaunching } from './src/boot/firstPaint';
+import { forgetLaunchLoad, loadForLaunch } from './src/boot/launchLoad';
+import { askLaunchLink } from './src/navigation/linking';
 import { registerAdhanSafetyControls } from './src/notifications/adhanSafetyControls';
 import { adhanMuteToggleTask } from './src/notifications/adhanMute';
 import { prayerAlarmActionTask } from './src/notifications/prayerAlarmTask';
@@ -48,6 +51,15 @@ import './src/utils/deviceZoneAppState';
 // Imports are evaluated first whatever their order; this runs before any
 // of them is asked for a time (the first is the settings' load).
 setLaunchZone(nativeTimeZone());
+// Before the watchers below start: with a window on its way, they write after its first paint.
+if (nativeWindowOpening()) {
+  expectWindow();
+  askLaunchLink();
+  void loadForLaunch().catch(() => {
+    // The settings provider asks again.
+    forgetLaunchLoad();
+  });
+}
 
 // The React Native module name MUST match what the native side requests
 // in `getMainComponentName()` (Android: MainActivity.kt) and the iOS
@@ -109,6 +121,10 @@ try {
   console.error('[mihrab] registerForegroundService failed:', e);
 }
 
+// What nobody's first screen shows starts once that screen is drawn; at once in a
+// process with no window, which was started for exactly this.
+const afterLaunch = start => void whenNotLaunching().then(start);
+
 bootMark('index');
 AppRegistry.registerComponent(APP_REGISTRY_NAME, () => App);
 
@@ -138,13 +154,13 @@ AppRegistry.registerHeadlessTask('WidgetRefresh', () => widgetRefreshTask);
 // TilawahWidgetHeadlessService; must match its task name. The card itself
 // follows the listen for as long as this JavaScript runs.
 AppRegistry.registerHeadlessTask('TilawahWidget', () => tilawahWidgetTask);
-startTilawahWidgetSync();
+afterLaunch(startTilawahWidgetSync);
 // Android Auto (docs/android-auto-plan.md): what the car asks of the player
 // that only the app can answer, and the words its screens are drawn with.
 // Started by MihrabMediaBrowserService through TilawahWidgetHeadlessService;
 // must match the task name it passes.
 AppRegistry.registerHeadlessTask('CarPlayback', () => carPlaybackTask);
-startCarCatalogueSync();
+afterLaunch(startCarCatalogueSync);
 // CarPlay (docs/carplay-plan.md): the same catalogue, drawn by the car from
 // templates; what a row or a button there asks for is done here.
 startCarPlay();

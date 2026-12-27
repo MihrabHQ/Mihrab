@@ -11,6 +11,7 @@ import { AppNavigationRoot } from './src/AppNavigationRoot';
 import { PrayerSettingsProvider } from './src/context/PrayerSettingsContext';
 import { bootMark } from './src/boot/bootTimeline';
 import { beginLaunchWindow } from './src/boot/launchWarp';
+import { KeepInsets, launchMetrics } from './src/boot/launchInsets';
 import { WindowSizeProvider } from './src/responsive/windowSize';
 import { takeLaunchCrash } from './src/crash/crashRecorder';
 import { CrashAtLaunchScreen } from './src/crash/CrashAtLaunchScreen';
@@ -21,9 +22,11 @@ function AppTree() {
   // mounts once per window, and a window is a launch (src/boot/launchWarp.ts,
   // "A window, not a process").
   useState(beginLaunchWindow);
+  const [metrics] = useState(launchMetrics);
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <SafeAreaProvider>
+      <SafeAreaProvider initialMetrics={metrics}>
+        <KeepInsets />
         <WindowSizeProvider>
           <PrayerSettingsProvider>
             <AppNavigationRoot />

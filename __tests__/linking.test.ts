@@ -10,7 +10,8 @@ import path from 'path';
 
 import { getPathFromState, getStateFromPath } from '@react-navigation/native';
 
-import { linking, MIHRAB_SCHEME, MONTH_SHARE_LINK } from '../src/navigation/linking';
+import { Linking } from 'react-native';
+import { askLaunchLink, linking, MIHRAB_SCHEME, MONTH_SHARE_LINK } from '../src/navigation/linking';
 
 const src = (p: string) => readFileSync(path.join(__dirname, '..', p), 'utf8');
 
@@ -191,5 +192,56 @@ describe('mihrab:// route table', () => {
     const swift = src('ios/PrayerWidgetExtension/ReadingWidget.swift');
     expect(swift).toMatch(/r\.khatmah != nil \? "&sessionKhatmah=1" : ""/);
     expect(swift.match(/\\\(sessionParam\(r\)\)/g) ?? []).toHaveLength(2);
+  });
+});
+
+describe('the launch link, asked for before the container mounts', () => {
+  const tick = async () => {
+    for (let i = 0; i < 10; i++) await Promise.resolve();
+  };
+  const names = (url: string) => linking.getStateFromPath!(url.replace(MIHRAB_SCHEME, ''), linking.config)?.routes.map(r => r.name);
+  let initial: jest.SpyInstance;
+  const alerts = require('../src/native/Alerts').default;
+  beforeEach(() => {
+    alerts.getInitialNotification = jest.fn(async () => null);
+    alerts.onForegroundEvent = jest.fn(() => () => undefined);
+    initial = jest.spyOn(Linking, 'getInitialURL').mockResolvedValue(`${MIHRAB_SCHEME}downloads`);
+  });
+  afterEach(() => initial.mockRestore());
+
+  it('is answered at once when it is known, and its page has Settings under it', async () => {
+    askLaunchLink();
+    await tick();
+    const url = linking.getInitialURL!();
+    expect(url).toBe(`${MIHRAB_SCHEME}downloads`);
+    expect(names(url as string)).toEqual(['Home', 'Settings', 'SettingsDownloads']);
+    expect(names(url as string)).toEqual(['SettingsDownloads']);
+  });
+
+  it('is waited for when it is not', async () => {
+    askLaunchLink();
+    const url = linking.getInitialURL!();
+    expect(typeof (url as Promise<string>).then).toBe('function');
+    await expect(url).resolves.toBe(`${MIHRAB_SCHEME}downloads`);
+    expect(names(`${MIHRAB_SCHEME}downloads`)).toHaveLength(3);
+  });
+
+  it('is asked for once, and again by a later window', async () => {
+    askLaunchLink();
+    await tick();
+    linking.getInitialURL!();
+    expect(initial).toHaveBeenCalledTimes(1);
+    initial.mockResolvedValue(null);
+    await expect(linking.getInitialURL!()).resolves.toBeNull();
+    expect(initial).toHaveBeenCalledTimes(2);
+  });
+
+  it('unused, is not a later window’s, nor a running link’s', async () => {
+    askLaunchLink();
+    await tick();
+    linking.subscribe!(() => undefined)?.();
+    expect(names(`${MIHRAB_SCHEME}downloads`)).toEqual(['SettingsDownloads']);
+    initial.mockResolvedValue(null);
+    await expect(linking.getInitialURL!()).resolves.toBeNull();
   });
 });

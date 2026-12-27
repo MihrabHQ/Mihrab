@@ -52,14 +52,14 @@ function pointingUp(file: string, text: string): string[] {
 }
 
 const KNOWN = `
+boot/launchLoad.ts > screens/home/dayWordsMemory
+boot/launchLoad.ts > screens/home/todayLayoutMemory
 components/ColorPickerModal.tsx > navigation/tabBarInset
 components/ColorPickerModal.tsx > screens/settings/modalStyles
 components/HeroLookPicker.tsx > screens/home/skyPaint
 components/LayoutPicker.tsx > screens/home/skyPaint
 components/ProviderPickerModal.tsx > navigation/tabBarInset
 components/SkyMoodStrip.tsx > screens/home/skyPaint
-context/PrayerSettingsContext.tsx > screens/home/dayWordsMemory
-context/PrayerSettingsContext.tsx > screens/home/todayLayoutMemory
 daily/BackgroundDownloadsSection.tsx > screens/settings/SettingsGroup
 hadith/HadithDownloadsSection.tsx > screens/settings/SettingsGroup
 notifications/adhanSafetyControls.ts > navigation/linking

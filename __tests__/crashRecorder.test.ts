@@ -254,9 +254,9 @@ describe('where it is installed', () => {
     expect(imports[2]).toBe("import './src/crash/install';");
   });
 
-  it('Android: straight after the kept screen starts decoding, before anything else of ours, handing on to the handler before it', () => {
+  it('Android: before the libraries, the kept screen and anything else of ours that can fail, handing on to the handler before it', () => {
     const app = readFileSync(path.join(root, 'android/app/src/main/java/com/prayer_times/MainApplication.kt'), 'utf8');
-    expect(app).toMatch(/LaunchSnapshot\.preload\(this\)\n(\s*\/\/.*\n)*\s*CrashRecorder\.install\(this\)/);
+    expect(app).toMatch(/CrashRecorder\.install\(this\)\n(\s*\/\/.*\n)*\s*val libraries = [^\n]+\n[^\n]+start\(\)\n(\s*\/\/.*\n)*\s*LaunchSnapshot\.preload\(this\)/);
     // And never in the PDF library's isolated process, which may not read a preference.
     expect(app.indexOf('isIsolated()) return')).toBeLessThan(app.indexOf('CrashRecorder.install(this)'));
     const kt = readFileSync(path.join(root, 'android/app/src/main/java/com/prayer_times/CrashRecorder.kt'), 'utf8');

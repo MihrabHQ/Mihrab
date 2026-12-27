@@ -17,6 +17,9 @@ import com.google.android.material.color.DynamicColors
  * manifest for why).
  */
 open class MainActivity : ReactActivity() {
+  init {
+    made = true
+  }
 
   override fun getMainComponentName(): String = "PrayerApp"
 
@@ -146,6 +149,11 @@ open class MainActivity : ReactActivity() {
     }
   }
 
+  override fun onDestroy() {
+    made = false
+    super.onDestroy()
+  }
+
   override fun onPause() {
     resumed = false
     LaunchSnapshot.capture(this)
@@ -263,6 +271,14 @@ open class MainActivity : ReactActivity() {
      * started by the system or by JS in the moment between the two.
      */
     @Volatile var resumed = false
+
+    /**
+     * Whether this process has a window, from the moment Android makes the
+     * activity: the JavaScript starts beside it, and asks (SystemClockModule)
+     * before `onCreate` is over.
+     */
+    @Volatile var made = false
+      private set
 
     /** A new time zone arrived while the app was not in front; reload at the next onResume. */
     @Volatile var zoneReloadPending = false

@@ -37,8 +37,15 @@ class SystemClockModule(private val reactContext: ReactApplicationContext) :
 
   // The zone as well: JavaScript's first `Intl.DateTimeFormat().resolvedOptions()`
   // built a formatter to learn it, 7 ms of a cold start (utils/zoneClock.ts).
+  // And whether a window is opening as this JavaScript starts: what is nobody's
+  // first screen waits for that window's paint (src/boot/firstPaint.ts), and
+  // must not wait in a process started for a car, a widget or an alert.
   override fun getTypedExportedConstants(): Map<String, Any> =
-    mapOf("is24Hour" to read(), "timeZone" to java.util.TimeZone.getDefault().id)
+    mapOf(
+      "is24Hour" to read(),
+      "timeZone" to java.util.TimeZone.getDefault().id,
+      "windowOpening" to MainActivity.made,
+    )
 
   override fun readIs24Hour(promise: Promise) {
     promise.resolve(read())

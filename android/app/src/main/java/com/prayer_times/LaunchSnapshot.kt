@@ -13,8 +13,10 @@ import android.util.Log
 import android.view.PixelCopy
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import android.view.animation.DecelerateInterpolator
 import android.widget.ImageView
+import com.facebook.react.uimanager.util.ReactFindViewUtil
 import java.io.File
 import java.io.FileOutputStream
 import java.text.SimpleDateFormat
@@ -73,14 +75,17 @@ internal object LaunchSnapshot {
   private const val SAFETY_HIDE_MS = 5000L
   private const val FADE_MS = 220L
   /**
-   * From JS's commit of the live screen to the fade: the UI thread mounts
-   * that commit and draws it in the next frame or two, whatever the JS
-   * thread is busy with afterwards. Measured on a Pixel 10 Pro: the hero
-   * is still, with the picture's numbers, for every millisecond of this and
-   * the fade, so both are as short as a frame or two of margin allows
-   * (src/boot/launchWarp.ts, WARP_AFTER_HIDE_MS, follows them).
+   * From JS's commit of a screen that is not Today to the fade: the UI thread
+   * mounts that commit and draws it in the next frame or two, whatever the JS
+   * thread is busy with afterwards (measured on a Pixel 10 Pro). Today says
+   * when it is drawn (`liveFinder`).
    */
   private const val MOUNT_GRACE_MS = 80L
+  /** The live Today's name: TodayCard.tsx, `LIVE_TODAY_ID`. */
+  private const val LIVE_ID = "mihrab-today"
+  /** The longest a page that is made but not yet drawn is waited for, and the fade then: over when the hero's run begins either way. */
+  private const val LIVE_WAIT_MS = 160L
+  private const val FADE_LATE_MS = 120L
 
   private val io = Executors.newSingleThreadExecutor { r -> Thread(r, "mihrab-snapshot").apply { isDaemon = true } }
   private val main = Handler(Looper.getMainLooper())
@@ -287,6 +292,11 @@ internal object LaunchSnapshot {
       ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT),
     ) ?: return
     overlay = view
+    asked = false
+    liveMade = false
+    liveDrawn = false
+    ReactFindViewUtil.removeViewListener(liveFinder)
+    ReactFindViewUtil.addViewListener(liveFinder)
     shownState = "${stored.at},${stored.heroTarget},${stored.heroFrom},${if (stored.heroPosed) 1 else 0}"
     Log.i(TAG, "showing the kept screen")
     main.postDelayed({ hide() }, SAFETY_HIDE_MS)
@@ -369,20 +379,73 @@ internal object LaunchSnapshot {
   /** The live screen is committed: fade the picture into it. Idempotent. */
   fun hide() {
     Log.i(TAG, "hide asked (showing=${overlay != null})")
-    main.postDelayed({
-      val view = overlay ?: return@postDelayed
-      overlay = null
-      view.isClickable = false
-      view.animate()
-        .alpha(0f)
-        .setDuration(FADE_MS)
-        .setInterpolator(DecelerateInterpolator())
-        .withEndAction {
-          (view.parent as? ViewGroup)?.removeView(view)
-          view.setImageDrawable(null)
+    main.post {
+      if (overlay == null || asked) return@post
+      asked = true
+      if (liveDrawn) return@post fade(FADE_MS)
+      // The live page is told of as it is drawn (`liveFinder`). Another page than
+      // Today is not: the frame or two it takes to be there, as ever.
+      main.postDelayed({
+        if (liveMade) main.postDelayed({ fade(FADE_LATE_MS) }, LIVE_WAIT_MS - MOUNT_GRACE_MS) else fade(FADE_MS)
+      }, MOUNT_GRACE_MS)
+    }
+  }
+
+  private fun fade(ms: Long) {
+    val view = overlay ?: return
+    overlay = null
+    ReactFindViewUtil.removeViewListener(liveFinder)
+    view.isClickable = false
+    view.animate()
+      .alpha(0f)
+      .setDuration(ms)
+      .setInterpolator(DecelerateInterpolator())
+      .withEndAction {
+        (view.parent as? ViewGroup)?.removeView(view)
+        view.setImageDrawable(null)
+      }
+      .start()
+  }
+
+  /**
+   * THE FADE BEGINS WITH THE LIVE PAGE'S OWN FIRST FRAME. It began eighty
+   * milliseconds after JavaScript asked: too long where the page was drawn in
+   * twenty, with a picture that took the taps standing over it, and too short on
+   * a slow phone, where the picture went before the page had come. The card has
+   * a name (`nativeID`, TodayCard.tsx); React Native says when a view of that
+   * name is made, and the view when it is drawn.
+   */
+  private val liveFinder = object : ReactFindViewUtil.OnViewFoundListener {
+    override fun getNativeId() = LIVE_ID
+    override fun onViewFound(view: View) {
+      liveMade = true
+      val drawn = {
+        liveDrawn = true
+        if (asked) fade(FADE_MS)
+      }
+      if (view.isAttachedToWindow) return view.whenDrawn(drawn)
+      view.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+        override fun onViewAttachedToWindow(v: View) {
+          v.removeOnAttachStateChangeListener(this)
+          v.whenDrawn(drawn)
         }
-        .start()
-    }, MOUNT_GRACE_MS)
+        override fun onViewDetachedFromWindow(v: View) = Unit
+      })
+    }
+  }
+  private var asked = false
+  private var liveMade = false
+  private var liveDrawn = false
+
+  private fun View.whenDrawn(then: () -> Unit) {
+    viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
+      override fun onPreDraw(): Boolean {
+        if (height == 0) return true
+        viewTreeObserver.removeOnPreDrawListener(this)
+        then()
+        return true
+      }
+    })
   }
 
   /**

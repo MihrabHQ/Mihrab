@@ -53,7 +53,7 @@ describe('the page\'s settled sizes', () => {
     const fs = require('fs');
     const path = require('path');
     const read = (p: string) => fs.readFileSync(path.join(__dirname, '..', p), 'utf-8');
-    expect(read('src/context/PrayerSettingsContext.tsx')).toMatch(/Promise\.all\(\[loadSettings\(\), restoreSkyTheme\(\), primeTodayLayout\(\), primeDayWords\(\)\]\)/);
+    expect(read('src/boot/launchLoad.ts')).toMatch(/Promise\.all\(\[loadSettings\(\), restoreSkyTheme\(\), primeTodayLayout\(\), primeDayWords\(\)\]\)/);
     const card = todayCardSource();
     for (const part of ["minimal ? 'minimal' : 'full'", 'currentFontScale().toFixed(2)', 'i18n.language', 'layoutRows.join', 'layoutInsets.top']) {
       expect(card).toContain(part);

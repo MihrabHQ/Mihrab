@@ -81,7 +81,7 @@ describe('Android', () => {
     // One opening for the process, whoever asks first.
     expect(kt.match(/open\(context\.applicationContext\)/g)).toHaveLength(1);
     const app = code(read('android/app/src/main/java/com/prayer_times/MainApplication.kt'));
-    expect(app).toMatch(/IMPORTANCE_FOREGROUND\) \{\s*SecureStoreModule\.warm\(this\)\s*try \{\s*reactHost\.start\(\)/);
+    expect(app).toMatch(/val forWindow = importance <= [\w.]*IMPORTANCE_FOREGROUND\s*if \(forWindow\) SecureStoreModule\.warm\(this\)[\s\S]*if \(forWindow\) \{\s*try \{\s*reactHost\.start\(\)/);
   });
 
   it('writes with commit, so a resolved write is on disk', () => {

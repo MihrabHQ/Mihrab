@@ -182,6 +182,42 @@ function withoutBase(path: string): string {
   return rest.startsWith('/') ? rest : `/${rest}`;
 }
 
+/**
+ * What the app was opened with. In this order: the first waits for the window
+ * where there is none yet, and the notification is read from that window.
+ */
+async function readLaunchLink(): Promise<string | null> {
+  const url = await Linking.getInitialURL();
+  if (url) return url;
+  const initial = await notifee.getInitialNotification();
+  return initial ? await notificationRoute(initial.notification) : null;
+}
+
+/** The launch link, on its way to being a state. */
+function handOver(url: string | null): string | null {
+  launchLinkPending = url != null;
+  return url;
+}
+
+let launchAsk: { promise: Promise<string | null>; answer?: string | null } | null = null;
+
+/**
+ * Ask now, as the bundle starts, for the container that mounts a moment later.
+ * Once: a notification is handed over once, and a later window asks for itself.
+ */
+export function askLaunchLink(): void {
+  const ask: NonNullable<typeof launchAsk> = { promise: readLaunchLink() };
+  launchAsk = ask;
+  ask.promise.then(
+    url => {
+      ask.answer = url;
+    },
+    () => {
+      ask.answer = null;
+    },
+  );
+}
+
 export const linking: LinkingOptions<RootStackParamList> = {
   prefixes: [MIHRAB_SCHEME],
   ...(WEB_BASE_PATH
@@ -197,16 +233,18 @@ export const linking: LinkingOptions<RootStackParamList> = {
     launchLinkPending = false;
     return withSettingsUnder(state);
   },
-  async getInitialURL() {
-    let url = await Linking.getInitialURL();
-    if (!url) {
-      const initial = await notifee.getInitialNotification();
-      url = initial ? await notificationRoute(initial.notification) : null;
-    }
-    launchLinkPending = url != null;
-    return url;
+  getInitialURL() {
+    const asked = launchAsk;
+    launchAsk = null;
+    if (!asked) return readLaunchLink().then(handOver);
+    // Answered already: said at once, so the container draws its screens in
+    // its first render rather than nothing, and then its screens.
+    return asked.answer !== undefined ? handOver(asked.answer) : asked.promise.then(handOver);
   },
   subscribe(listener) {
+    // The container is up. What it did not ask for (a restart that goes back
+    // to where the reader was) is not a later window's link.
+    launchAsk = null;
     const link = Linking.addEventListener('url', ({ url }) => listener(url));
     pressListener = listener;
     const press = notifee.onForegroundEvent(({ type, detail }) => {

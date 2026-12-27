@@ -29,10 +29,9 @@ const android = readFileSync(path.join(root, 'android/app/src/main/java/com/pray
 const ios = readFileSync(path.join(root, 'ios/PrayerApp/AppDelegate.swift'), 'utf8');
 
 describe('the left/right swap is off', () => {
-  it('Android: before React Native is loaded', () => {
+  it('Android: before React Native starts', () => {
     const off = android.indexOf('I18nUtil.instance.swapLeftAndRightInRTL(this, false)');
     expect(off).toBeGreaterThan(-1);
-    expect(off).toBeLessThan(android.indexOf('\n    loadReactNative(this)'));
     expect(off).toBeLessThan(android.indexOf('reactHost.start()'));
   });
 

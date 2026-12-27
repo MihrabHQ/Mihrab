@@ -327,9 +327,14 @@ export function confirmedBoundaries(reciterId: string): { confirmed: number; tot
   return { confirmed, total };
 }
 
-/** Whether a whole-surah recitation's boundaries are in the app. */
+/**
+ * Whether a whole-surah recitation's boundaries are in the app. Answered from
+ * the list of tables: reading one to answer it read them all, fifty
+ * milliseconds whenever the reciters were listed. That every table listed adds
+ * up is held by a test (wholeSurahRecitation).
+ */
 export function hasSurahTable(reciterId: string): boolean {
-  return tableOf(reciterId) != null;
+  return testTables.has(reciterId) ? tableOf(reciterId) != null : reciterId in TABLES;
 }
 
 /** For tests: a table as if it had been read from a file. */

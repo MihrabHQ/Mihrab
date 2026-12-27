@@ -97,11 +97,23 @@ export function fixedOffsetMinutes(zone: string): number | null {
 
 /** One formatter per zone and shape: building them is the slow part on Hermes. */
 const formatters = new Map<string, Intl.DateTimeFormat>();
+/**
+ * A zone's offset at the start of a UTC day, by `zone|day`. Asking the
+ * formatter is most of a millisecond, and one stored time read back asks four
+ * times: a fortnight of a place in another zone was a hundred and fifty
+ * milliseconds of a launch. A day whose two ends have the same offset has it
+ * throughout (no zone changes its clock twice in a day); on a day where they
+ * differ the instant itself is asked for, as before.
+ */
+const dayEdges = new Map<string, number | null>();
+const DAY_EDGES_MAX = 2000;
+const DAY = 86_400_000;
 /** The constructor the cache was filled from; a replaced one (a test's) empties it. */
 let formattersFrom: unknown = null;
 function formatterFor(zone: string, withTime: boolean): Intl.DateTimeFormat {
   if (formattersFrom !== Intl.DateTimeFormat) {
     formatters.clear();
+    dayEdges.clear();
     formattersFrom = Intl.DateTimeFormat;
   }
   const key = `${zone}|${withTime ? 't' : 'd'}`;
@@ -142,6 +154,20 @@ export function civilInZone(
       min: wall.getUTCMinutes(),
     };
   }
+  const off = zoneOffsetMinutes(zone, at);
+  if (off == null) return null;
+  const wall = new Date(at.getTime() + off * 60_000);
+  return {
+    y: wall.getUTCFullYear(),
+    m: wall.getUTCMonth() + 1,
+    d: wall.getUTCDate(),
+    h: withTime ? wall.getUTCHours() : 0,
+    min: withTime ? wall.getUTCMinutes() : 0,
+  };
+}
+
+/** The same, asked of the phone's formatter. */
+function askCivil(at: Date, zone: string, withTime: boolean): { y: number; m: number; d: number; h: number; min: number } | null {
   try {
     const parts = formatterFor(zone, withTime).formatToParts(at);
     const n = (type: string) => Number(parts.find(p => p.type === type)?.value);
@@ -165,7 +191,29 @@ export function civilInZone(
 export function zoneOffsetMinutes(zone: string, at: Date): number | null {
   const fixed = fixedOffsetMinutes(zone);
   if (fixed != null) return fixed;
-  const ymd = civilInZone(at, zone, true);
+  const t = at.getTime();
+  if (!Number.isFinite(t)) return null;
+  const day = Math.floor(t / DAY);
+  const from = dayEdge(zone, day);
+  if (from != null && from === dayEdge(zone, day + 1)) return from;
+  return askOffset(zone, at);
+}
+
+function dayEdge(zone: string, day: number): number | null {
+  if (formattersFrom !== Intl.DateTimeFormat) dayEdges.clear();
+  const key = `${zone}|${day}`;
+  let off = dayEdges.get(key);
+  if (off === undefined) {
+    off = askOffset(zone, new Date(day * DAY));
+    if (dayEdges.size >= DAY_EDGES_MAX) dayEdges.clear();
+    dayEdges.set(key, off);
+  }
+  return off;
+}
+
+/** The offset as the phone's zone data has it at this very instant. */
+function askOffset(zone: string, at: Date): number | null {
+  const ymd = askCivil(at, zone, true);
   if (!ymd) return null;
   const wall = Date.UTC(ymd.y, ymd.m - 1, ymd.d, ymd.h, ymd.min);
   return Math.round((wall - Math.floor(at.getTime() / 60000) * 60000) / 60000);

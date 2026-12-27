@@ -35,6 +35,9 @@ export const LAUNCH_KEYS = {
   layout: '@mihrab/todayLayout/v1',
   clocks: 'mihrab.prayer.utcOffset.v1',
   words: '@mihrab/dayWords/v1',
+  insets: '@mihrab/windowInsets/v1',
+  day: '@mihrab/keptDay/v1',
+  country: '@mihrab/keptCountry/v1',
 } as const;
 const KEYS: ReadonlySet<string> = new Set(Object.values(LAUNCH_KEYS));
 
@@ -77,6 +80,27 @@ export async function launchRead(key: string): Promise<string | null> {
     }
   }
   return value;
+}
+
+/**
+ * Keep `value` under `key` in the fast store alone, for the next launch: what
+ * is only a head start, and is made again where it is missing.
+ */
+export function launchKeep(key: string, value: string): void {
+  try {
+    store()?.set(key, value);
+  } catch {
+    // Then the next launch does without.
+  }
+}
+
+/** The record under `key` if the fast store has it, at once; null where it has not. */
+export function launchReadNow(key: string): string | null {
+  try {
+    return store()?.getString(key) ?? null;
+  } catch {
+    return null;
+  }
 }
 
 /** Write `value` under `key` to both stores; `null` removes it from both. */

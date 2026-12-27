@@ -39,7 +39,7 @@ import { nativeModule } from './nativeModule';
 type SystemClockNative = {
   is24Hour?: unknown;
   timeZone?: unknown;
-  getConstants?: () => { is24Hour?: unknown; timeZone?: unknown } | undefined;
+  getConstants?: () => { is24Hour?: unknown; timeZone?: unknown; windowOpening?: unknown } | undefined;
   readIs24Hour?: () => Promise<boolean>;
   readNetworkCountryIso?: () => Promise<string | null>;
   readTimeZone?: () => Promise<{ zone?: unknown; offset?: unknown } | null>;
@@ -83,6 +83,15 @@ export function nativeTimeZone(): string | null {
   }
   if (typeof value !== 'string') value = native.timeZone;
   return typeof value === 'string' && value.length > 0 ? value : null;
+}
+
+/** Whether a window was opening as this JavaScript started (Android); false where nobody says. */
+export function nativeWindowOpening(): boolean {
+  try {
+    return native?.getConstants?.()?.windowOpening === true;
+  } catch {
+    return false;
+  }
 }
 
 const listeners = new Set<() => void>();

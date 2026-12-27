@@ -32,7 +32,6 @@
  * own moment, as before.
  */
 import { useEffect, useReducer } from 'react';
-import { Platform } from 'react-native';
 import {
   heroStateShown,
   hideRequestedAt,
@@ -45,17 +44,19 @@ import { bootMark } from './bootTimeline';
 
 /**
  * From JS asking native to hide the picture to the fade having finished:
- * native waits its mount grace and fades for 220 ms; a frame more so the
- * run starts on the live screen alone. The hero stands still at the
+ * native waits for the live screen and fades for 220 ms; a frame more so
+ * the run starts on the live screen alone. The hero stands still at the
  * picture's numbers for all of it, so it is as short as it can be.
  *
- * The grace is 80 ms on Android (LaunchSnapshot.kt, measured on a Pixel
- * 10 Pro) and 40 ms on iOS (MihrabLaunchSnapshot.swift): Fabric on iOS
+ * On Android the fade begins in the frame the live page is first drawn in,
+ * and is shorter where that came late (LaunchSnapshot.kt, `liveFinder`), so
+ * this holds either way. On iOS it waits 40 ms
+ * (MihrabLaunchSnapshot.swift): Fabric there
  * mounts a commit on the main thread within the frame it is handed over,
  * and a launch recorded at 60 fps on the iPhone 17 Pro simulator showed
  * the live screen drawn under the picture well inside 40 ms of the ask.
  */
-export const WARP_AFTER_HIDE_MS = Platform.OS === 'ios' ? 280 : 320;
+export const WARP_AFTER_HIDE_MS = 280;
 /**
  * ── TIMED FROM THE FADE'S ASK ────────────────────────────────────────
  *

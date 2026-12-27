@@ -65,11 +65,23 @@ class MainApplication : Application(), ReactApplication, androidx.work.Configura
     super.onCreate()
     if (android.os.Process.isIsolated()) return
     val appStart = SystemClock.uptimeMillis()
-    // First: the kept screen decodes while everything below runs.
-    LaunchSnapshot.preload(this)
-    // Then, before anything else of ours: an uncaught exception from here on
+    // In a process started to show a window, the store the first screen reads
+    // its place from is opened at once: some fifty milliseconds in the Keystore,
+    // which began only once React Native's libraries were loaded, and the
+    // JavaScript stood waiting for it.
+    val importance = ActivityManager.RunningAppProcessInfo().also { ActivityManager.getMyMemoryState(it) }.importance
+    val forWindow = importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
+    if (forWindow) SecureStoreModule.warm(this)
+    // Before anything else of ours that can fail: an uncaught exception from here on
     // is written down on the phone (CrashRecorder.kt). Nothing is sent.
     CrashRecorder.install(this)
+    // React Native's own libraries, some twenty milliseconds of linking that need
+    // nothing below and that nothing below needs; joined before the first thing
+    // that does. What goes wrong there is thrown here, as it was.
+    val libraries = java.util.concurrent.FutureTask { loadReactNative(this) }
+    Thread(libraries, "mihrab-libraries").start()
+    // The kept screen decodes while everything below runs.
+    LaunchSnapshot.preload(this)
     // Before any receiver of this process can post a notification's event.
     AlertEventGate.install(this)
     // The waiting alerts; after an update from 2.47 or before, those it left are taken over (alerts/OwnAlerts.kt).
@@ -118,18 +130,19 @@ class MainApplication : Application(), ReactApplication, androidx.work.Configura
     // Beside React Native's own libraries, which take longer and need none of
     // them; joined below, before anything can lay out a text.
     val faces = Thread({ registerBundledFonts() }, "mihrab-fonts").apply { start() }
-    loadReactNative(this)
+    try {
+      libraries.get()
+    } catch (e: java.util.concurrent.ExecutionException) {
+      throw e.cause ?: e
+    }
     // The JavaScript runtime and the bundle, started here rather than when
     // the activity asks for them: the two run on their own thread while the
     // activity is created and the kept screen is put up, so the live screen
     // arrives that much sooner. Only when this process is being started to
     // show a window — a process the system started for a widget's refresh
     // or an alarm would be running a whole app for nothing.
-    val importance = ActivityManager.RunningAppProcessInfo().also { ActivityManager.getMyMemoryState(it) }.importance
     Log.i("MihrabBoot", "process importance at start: $importance")
-    if (importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND) {
-      // The first thing the JavaScript reads, opened beside it (see `warm`).
-      SecureStoreModule.warm(this)
+    if (forWindow) {
       try {
         reactHost.start()
       } catch (t: Throwable) {

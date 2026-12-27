@@ -21,7 +21,6 @@
  * placeholder.
  */
 
-import ReactNativeBlobUtil from 'react-native-blob-util';
 import { bundledAssetPath } from './bundledAsset';
 
 /** Public attribution string surfaced on the QuranScreen About row. */
@@ -378,7 +377,10 @@ async function loadSurahDataFile(
   const file = `quran/surahs/${String(n).padStart(3, '0')}.json`;
   const path = bundledAssetPath(file);
   try {
-    const raw = await ReactNativeBlobUtil.fs.readFile(path, 'utf8');
+    // Asked for here: the surahs' names are on Today, and the library loads five
+    // milliseconds of its own at a launch that reads no file.
+    const { default: files } = require('react-native-blob-util') as typeof import('react-native-blob-util');
+    const raw = await files.fs.readFile(path, 'utf8');
     const data = JSON.parse(String(raw)) as {
       arabic: string[];
       translation?: string[];

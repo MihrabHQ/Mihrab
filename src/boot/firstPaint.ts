@@ -29,6 +29,8 @@ import { bootMark, reportBoot } from './bootTimeline';
 import { hideLaunchSnapshot } from '../native/LaunchSnapshot';
 
 let done = false;
+/** A window has begun to open in this process: said by native (`expectWindow`), or its root has mounted. */
+let opening = false;
 /** The side work may go: the paint has happened AND nothing is holding it. */
 let released = false;
 let markDone: () => void = () => {};
@@ -140,6 +142,21 @@ export function startAfterFirstPaint(start: () => () => void): () => void {
   };
 }
 
+/**
+ * For work that is nobody's first screen but must not wait where there is no
+ * screen: the car's lists and the Tilawah card, which a process started for a
+ * car or a widget writes at once. With a window opening it waits for that
+ * window's first paint; with none, or once it is drawn, it is resolved already.
+ */
+export function whenNotLaunching(): Promise<void> {
+  return opening && !released ? afterFirstPaint() : Promise.resolve();
+}
+
+/** A window is on its way, said before its root has mounted (index.js). */
+export function expectWindow(): void {
+  opening = true;
+}
+
 export function firstPaintDone(): boolean {
   return done;
 }
@@ -172,6 +189,7 @@ export function useAfterFirstPaint(): boolean {
  * worth holding for.
  */
 export function newFirstPaintWindow(): void {
+  opening = true;
   markDone();
   done = false;
   released = false;
@@ -186,4 +204,5 @@ export function newFirstPaintWindow(): void {
 /** Test seam: back to "not yet painted", with a fresh gate and timer. */
 export function _resetFirstPaintForTests(): void {
   newFirstPaintWindow();
+  opening = false;
 }

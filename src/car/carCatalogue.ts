@@ -43,6 +43,7 @@ import { todaysMaghrib } from '../hijri/islamicDay';
 import { getPrayerWidgetModule } from '../native/PrayerWidget';
 import { MihrabCarPlay, carPlayAvailable } from '../native/MihrabCarPlay';
 import { quiet } from '../utils/quiet';
+import { whenNotLaunching } from '../boot/firstPaint';
 import { loadSettings } from '../settings/storage';
 import { applyReaderLanguage } from '../i18n/readerLanguage';
 import {
@@ -401,7 +402,9 @@ export async function publishCarCatalogue(): Promise<void> {
 function schedule(): void {
   if (queued || !languageKnown) return;
   queued = true;
-  void Promise.resolve().then(() => {
+  // Not under a window's first frame: the first write of a launch was sixty
+  // milliseconds of it. At once where no window is opening.
+  void whenNotLaunching().then(() => {
     queued = false;
     return publishCarCatalogue();
   });

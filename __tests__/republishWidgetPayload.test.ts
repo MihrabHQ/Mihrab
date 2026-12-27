@@ -143,6 +143,14 @@ describe('republishWidgetPayload', () => {
     expect(setData).not.toHaveBeenCalled();
   });
 
+  test('a launch tells the day and leaves the payload to the republish after it', async () => {
+    const told = jest.spyOn(require('../src/hijri/hijriDayStart'), 'setHijriMaghrib');
+    await expect(republishWidgetPayload('launch', NOW, { dayOnly: true })).resolves.toBe(true);
+    expect(setData).not.toHaveBeenCalled();
+    expect(told).toHaveBeenLastCalledWith(expect.any(Date));
+    told.mockRestore();
+  });
+
   test('falls back to on-device times when the cache is cold', async () => {
     // A fresh install, or a city the user has only just moved to. The window
     // is computed locally rather than left empty, because "no cache yet" is

@@ -18,13 +18,10 @@ import { setHadithLanguage } from '../hadith/hadithLang';
 import { setArabicPages } from '../i18n/arabicPages';
 import { setWidgetSinceAdhanMinutes } from '../widget/sinceAdhanSetting';
 import { setFullScreenAlarmSkyTheme } from '../notifications/fullScreenAlarm';
-import { restoreSkyTheme, setSkyVariant } from '../theme/skyTheme';
+import { setSkyVariant } from '../theme/skyTheme';
+import { forgetLaunchLoad, loadForLaunch, takeLaunchSettings } from '../boot/launchLoad';
 import { AppPaletteProvider } from '../theme/appPaletteContext';
-import { primeTimezoneShift } from '../prayer/timezoneShift';
-import { primeLaunchReads } from '../boot/launchReads';
-import { primeTodayLayout } from '../screens/home/todayLayoutMemory';
-import { primeDayWords } from '../screens/home/dayWordsMemory';
-import { loadSettings, saveSettings } from '../settings/storage';
+import { saveSettings } from '../settings/storage';
 import { applyLocationProviders } from '../settings/locationProviders';
 import { enteringMinimal, minimalLook } from '../settings/minimalLook';
 import { resolveCoordsFromSettings } from '../settings/effectiveProvider';
@@ -239,32 +236,28 @@ export function PrayerSettingsProvider({
 }: {
   children: React.ReactNode;
 }) {
-  const [settings, setSettings] =
-    useState<PrayerAppSettings>(DEFAULT_SETTINGS);
-  const [hydrated, setHydrated] = useState(false);
+  // In hand already on a launch that read them as the bundle started
+  // (boot/launchLoad.ts): the first render is then the reader's.
+  const [atLaunch] = useState(takeLaunchSettings);
+  const [settings, setSettings] = useState<PrayerAppSettings>(atLaunch ?? DEFAULT_SETTINGS);
+  const [hydrated, setHydrated] = useState(atLaunch != null);
 
   useEffect(() => {
-    // The Sky theme's remembered sky alongside: the first hydrated render
-    // is then painted in the hour's colours, not the night's and then the
-    // hour's — one render of every screen, not two (theme/skyTheme.ts).
-    // And the clocks' record (prayer/timezoneShift.ts): asked for now, so
-    // the first load's check does not queue behind the cache's reads.
-    // The launch's five small records, from the fast store (boot/launchReads.ts).
-    primeLaunchReads();
-    primeTimezoneShift();
-    // And Today's settled sizes (screens/home/todayLayoutMemory.ts), so the
-    // first frame is laid out as the last launch's last was.
-    Promise.all([loadSettings(), restoreSkyTheme(), primeTodayLayout(), primeDayWords()])
-      .then(([loaded]) => {
-        // The Sky theme's colours before the first painted render.
-        setSkyVariant(loaded.skyVariant);
-        setSettings(loaded);
-      })
+    if (atLaunch) {
+      bootMark('settings');
+      return;
+    }
+    // With the Sky theme's remembered sky and Today's settled sizes, so the
+    // first hydrated render is painted in the hour's colours and laid out as
+    // the last launch's last was.
+    loadForLaunch()
+      .then(setSettings)
       .finally(() => {
+        forgetLaunchLoad();
         bootMark('settings');
         setHydrated(true);
       });
-  }, []);
+  }, [atLaunch]);
 
   useEffect(() => {
     if (!hydrated) return;

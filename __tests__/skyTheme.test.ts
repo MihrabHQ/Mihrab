@@ -352,7 +352,7 @@ describe('the store', () => {
     expect(getSkyTheme()).toBe(before);
     off();
     // Awaited with the settings, so the first render wears it.
-    expect(read('src/context/PrayerSettingsContext.tsx')).toMatch(/Promise\.all\(\[loadSettings\(\), restoreSkyTheme\(\), primeTodayLayout\(\), primeDayWords\(\)\]\)/);
+    expect(read('src/boot/launchLoad.ts')).toMatch(/Promise\.all\(\[loadSettings\(\), restoreSkyTheme\(\), primeTodayLayout\(\), primeDayWords\(\)\]\)/);
   });
 
   it('opens a first launch in the hour\'s sky, not the night, before there are any times', async () => {
@@ -689,7 +689,7 @@ describe('Realistic', () => {
     expect(read('src/settings/types.ts')).toMatch(/skyVariant: 'realistic'/);
     expect(read('src/settings/storage.ts')).toMatch(/if \(!isSkyVariant\(merged\.skyVariant\)\)/);
     const ctx = read('src/context/PrayerSettingsContext.tsx');
-    expect(ctx).toMatch(/setSkyVariant\(loaded\.skyVariant\);\s*setSettings\(loaded\)/);
+    expect(read('src/boot/launchLoad.ts')).toMatch(/setSkyVariant\(settings\.skyVariant\);[\s\S]*return settings;/);
     expect(ctx).toMatch(/setFullScreenAlarmSkyTheme\(\s*settings\.appearance === 'sky',\s*settings\.skyVariant,/);
     for (const p of ['src/widget/republishWidgetPayload.ts', 'src/notifications/adhanMute.ts']) {
       expect(read(p)).toMatch(/setFullScreenAlarmSkyTheme\(settings\.appearance === 'sky', settings\.skyVariant, resolveCoordsFromSettings\(settings\)\)/);

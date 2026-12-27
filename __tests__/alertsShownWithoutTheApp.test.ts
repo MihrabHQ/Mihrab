@@ -158,7 +158,7 @@ describe('Android: whether JavaScript is started for an event', () => {
   it('is in place before any receiver can post an event, and asked only out of the foreground', () => {
     const onCreate = app.slice(app.indexOf('override fun onCreate()'));
     expect(onCreate.indexOf('AlertEventGate.install(this)')).toBeGreaterThan(-1);
-    expect(onCreate.indexOf('AlertEventGate.install(this)')).toBeLessThan(onCreate.indexOf('loadReactNative'));
+    expect(onCreate.indexOf('AlertEventGate.install(this)')).toBeLessThan(onCreate.indexOf('reactHost.start()'));
     expect(events).toContain('if (!front && !AlertEventGate.wantsJavaScript(type, notification)) return@onMain');
   });
 });

@@ -210,33 +210,49 @@ export function memoByCoordinate<T>(
   };
 }
 
-type Located = { code: string | null; onLand: boolean };
+export type Located = { code: string | null; onLand: boolean };
+
+/**
+ * Answers from an earlier run, where the app gives this module somewhere to
+ * keep them (boot/launchLoad.ts): the first question of a launch read every
+ * outline to say again which country the reader is in. A leaf, so it is handed
+ * the store rather than importing one: the Node tools run this file too.
+ */
+type CountryMemory = { get: (latitude: number, longitude: number) => Located | null; put: (latitude: number, longitude: number, at: Located) => void };
+let memory: CountryMemory | null = null;
+export function setCountryMemory(next: CountryMemory | null): void {
+  memory = next;
+}
 
 /** The country whose outline holds the point (`onLand`), or the nearest within reach. */
-const locate = memoByCoordinate(
-  (latitude: number, longitude: number): Located => {
-    // Not a place: NaN would slip through every comparison below.
-    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
-      return { code: null, onLand: false };
+const locate = memoByCoordinate((latitude: number, longitude: number): Located => {
+  // Not a place: NaN would slip through every comparison below.
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return { code: null, onLand: false };
+  const known = memory?.get(latitude, longitude);
+  if (known) return known;
+  const found = locateByOutline(latitude, longitude);
+  memory?.put(latitude, longitude, found);
+  return found;
+});
+
+function locateByOutline(latitude: number, longitude: number): Located {
+  const fixed = fixAt(latitude, longitude);
+  if (fixed) return { code: fixed, onLand: true };
+  const x = longitude;
+  const y = latitude;
+  const all = load();
+  for (const c of all) {
+    if (x < c.minX || x > c.maxX || y < c.minY || y > c.maxY) continue;
+    if (
+      c.polys.some(
+        p => inRing(p.outer, x, y) && !p.holes.some(h => inRing(h, x, y)),
+      )
+    ) {
+      return { code: c.code, onLand: true };
     }
-    const fixed = fixAt(latitude, longitude);
-    if (fixed) return { code: fixed, onLand: true };
-    const x = longitude;
-    const y = latitude;
-    const all = load();
-    for (const c of all) {
-      if (x < c.minX || x > c.maxX || y < c.minY || y > c.maxY) continue;
-      if (
-        c.polys.some(
-          p => inRing(p.outer, x, y) && !p.holes.some(h => inRing(h, x, y)),
-        )
-      ) {
-        return { code: c.code, onLand: true };
-      }
-    }
-    return { code: nearestWithin(all, x, y, COASTAL_REACH_KM), onLand: false };
-  },
-);
+  }
+  return { code: nearestWithin(all, x, y, COASTAL_REACH_KM), onLand: false };
+}
 
 /**
  * The country (ISO 3166 alpha-2; Western Sahara answers MA and Northern

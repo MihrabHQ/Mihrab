@@ -82,7 +82,7 @@ describe('bundled faces answer every weight on Android', () => {
 
   it('registers them with ReactFontManager before anything can lay out a text', () => {
     // On a thread beside React Native's libraries, waited for before onCreate ends.
-    expect(app).toMatch(/val faces = Thread\(\{ registerBundledFonts\(\) \}, "[\w-]+"\)\.apply \{ start\(\) \}\s*\n\s*loadReactNative\(this\)/);
+    expect(app).toMatch(/val faces = Thread\(\{ registerBundledFonts\(\) \}, "[\w-]+"\)\.apply \{ start\(\) \}\s*\n\s*try \{\s*libraries\.get\(\)/);
     expect(app).toMatch(/faces\.join\(\)\s*\n\s*BootTimes\.app\(/);
     expect(app).toContain('manager.addCustomFont(family, Typeface.createFromAsset(assets, "fonts/$family.ttf"))');
   });

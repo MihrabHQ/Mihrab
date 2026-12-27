@@ -111,7 +111,7 @@ describe('launchReads', () => {
 
 describe('the launch reads go through the fast store', () => {
   it('every launch key is read and written through launchReads, never AsyncStorage directly', () => {
-    expect(read('src/context/PrayerSettingsContext.tsx')).toMatch(/primeLaunchReads\(\);\s*primeTimezoneShift\(\);/);
+    expect(read('src/boot/launchLoad.ts')).toMatch(/primeLaunchReads\(\);[\s\S]*primeTimezoneShift\(\);[\s\S]*loadSettings\(\)/);
     expect(read('src/settings/storage.ts')).toMatch(/launchRead\(KEY\)/);
     expect(read('src/settings/storage.ts').match(/launchWrite\(KEY,/g)?.length).toBe(2);
     expect(read('src/settings/storage.ts')).toMatch(/launchClear\(\);\s*try \{\s*await AsyncStorage\.multiRemove/);

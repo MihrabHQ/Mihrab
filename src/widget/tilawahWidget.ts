@@ -52,6 +52,7 @@ import {
   subscribeListenProgress,
 } from '../quran/audio/listenProgress';
 import { getPrayerWidgetModule } from '../native/PrayerWidget';
+import { whenNotLaunching } from '../boot/firstPaint';
 import { quiet } from '../utils/quiet';
 
 /** The card, as `TilawahWidgetStore.kt` and `TilawahCard.swift` read it. Add fields; never rename one. */
@@ -170,7 +171,9 @@ export async function publishTilawahWidget({ always = false } = {}): Promise<voi
 function schedule(): void {
   if (queued) return;
   queued = true;
-  void Promise.resolve().then(() => {
+  // Not under a window's first frame: the first write of a launch was sixty
+  // milliseconds of it. At once where no window is opening.
+  void whenNotLaunching().then(() => {
     queued = false;
     return publishTilawahWidget();
   });

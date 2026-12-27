@@ -1,6 +1,6 @@
 # The first frame — where the cold start's time goes, and the plan
 
-Status (2026-12-26): done. Looked at again that day (§4.10). The launch picture is in the app; section 3 stays on the shelf.
+Status (2026-12-26): done. Looked at again that day (§4.10) and the night after (§4.11). The launch picture is in the app; section 3 stays on the shelf.
 
 Written 2026-11-03, against the tree at `c6b8838b` (the launch's reads from
 MMKV, WorkManager on demand), at Hassan's request: *"check for general
@@ -319,9 +319,59 @@ imports too. It brought in a second i18next (the CommonJS build beside the ES
 one), never initialised, and the app did not start; and it reorders loading
 everywhere. `__tests__/launchLoadsLittle.test.ts` holds the ones above instead.
 
-Left: the Baseline Profile is from 11 November, before React Native 0.89 and
-our own native modules, and is due again (tools/baseline-profile). `commit` →
-`paint` is the widest gap now, ~140 ms here, and has not been sampled since §4.
+Left, and done the same night (§4.11): the Baseline Profile, and `commit` →
+`paint`, the widest gap here.
+
+### 4.11 Every theme, 2026-12-27
+
+The seven looks (light, dark, pure black, system, Sky and its two heroes) were
+within a few milliseconds of each other: what a launch waits for is on the path
+they share, and that is where the work went.
+
+- **What no first screen shows waits for it.** The car's lists, the Tilawah
+  card and the widgets' payload were built at the start, ~120 ms of JavaScript
+  in front of the paint. In a process with a window on its way
+  (`nativeWindowOpening`, `whenNotLaunching`) they start after it; in one
+  started for a widget or a car, at once, as before.
+- **The settings, the sky, the link and the language are read as the bundle
+  starts** (`boot/launchLoad.ts`), so the first render is the reader's. It was
+  drawn once with the defaults, for nobody, and again.
+- **The window's insets** come from the window or the last launch
+  (`boot/launchInsets.tsx`): `SafeAreaProvider` stood ~40 ms waiting to be told.
+- **Today opens on the day it had** (`hooks/keptDay.ts`) where a print of the
+  date, the place, the settings, the method's revision and its list, and the
+  app's version is the same; the ordinary load confirms it after the paint.
+  The place itself is not written down.
+- **A zone's offset is asked once a day of it** (`utils/zoneClock.ts`): with the
+  place in another zone than the phone, formatting cost up to 150 ms.
+- **React Native's libraries load beside our own first steps** in
+  `Application.onCreate`, and the outlines of the countries, the file library
+  and the recitations' tables are not read to answer what a launch asks.
+- **The kept picture begins to fade in the frame the live card is drawn in**,
+  not 80 ms after it was asked to.
+- **The Baseline Profile** is recorded again.
+
+Cold starts on the API 31 emulator, the release build with its profile, in
+turns, medians of five to seven, in milliseconds from the process's birth:
+
+| | `commit` before | after | `paint` before | after |
+|---|---|---|---|---|
+| light | 241 | 182 | 295 | 261 |
+| dark | 244 | 182 | 292 | 253 |
+| pure black | 251 | 173 | 297 | 247 |
+| system | 245 | 178 | 298 | 251 |
+| Sky | 240 | 173 | 290 | 253 |
+| Sky, the track | 244 | 177 | 365 | 256 |
+| Sky, Minimal | 222 | 155 | 264 | 213 |
+
+With the computer busy, which is nearer a slow phone, the same pair gave 376
+and 266. Not measured on a phone.
+
+What is left between `commit` and `paint` is the page itself: 275 views put in
+place and their first drawing.
+
+Tried and dropped: Hermes without its young generation (its collections are
+13 ms in all, and it was no faster).
 
 ## 5. Not doing
 

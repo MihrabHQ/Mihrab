@@ -144,6 +144,9 @@ export { SKY_RUN_KEYFRAMES_MAX, SKY_RUN_STEPS } from './HeroToday';
  */
 const noop = () => {};
 
+/** The live page's name on Android: the kept picture fades in the frame a view called this is first drawn in (LaunchSnapshot.kt). */
+const LIVE_TODAY_ID = 'mihrab-today';
+
 
 function TodayCardImpl({
   week,
@@ -1433,6 +1436,7 @@ function TodayCardImpl({
         // a view that is not there. MinimalSwipe's views carry the same
         // prop for the same reason.
         collapsable={false}
+        nativeID={LIVE_TODAY_ID}
         // Minimal: the whole hero is the way to the day's times — by the
         // drag up above, and for a screen reader by its prayer's line.
         {...(minimal

@@ -230,7 +230,7 @@ describe('what the car asks, done by the app', () => {
   });
 
   it('is started with the app, beside the catalogue it draws from', () => {
-    expect(read('index.js')).toMatch(/startCarCatalogueSync\(\);[\s\S]{0,220}startCarPlay\(\);/);
+    expect(read('index.js')).toMatch(/afterLaunch\(startCarCatalogueSync\);[\s\S]{0,220}startCarPlay\(\);/);
     const catalogue = read('src/car/carCatalogue.ts');
     expect(catalogue).toContain("if (Platform.OS === 'ios') {\n    await MihrabCarPlay.setCatalogue(doc);");
     expect(read('src/car/carPlaybackTask.ts')).toContain("if (Platform.OS === 'ios') await MihrabCarPlay.setError(message);");

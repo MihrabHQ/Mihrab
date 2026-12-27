@@ -7,7 +7,7 @@ import type { TurboModule } from 'react-native';
 import { TurboModuleRegistry } from 'react-native';
 
 export interface Spec extends TurboModule {
-  getConstants(): { is24Hour: boolean; timeZone: string };
+  getConstants(): { is24Hour: boolean; timeZone: string; windowOpening?: boolean };
   readIs24Hour(): Promise<boolean>;
   readNetworkCountryIso?: () => Promise<string | null>;
   readTimeZone?: () => Promise<Object>;
