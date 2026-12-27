@@ -5,21 +5,21 @@
  * fetches but not `<meta http-equiv="refresh">`, which sent the window to any
  * address and the picture of it back to the app's page.
  */
-type Listener = (details: { webContentsId?: number; url: string }, callback: (r: { cancel: boolean }) => void) => void;
-type Mock = {
-  filter: Listener | null;
+type DrawnRequestFilter = (details: { webContentsId?: number; url: string }, callback: (r: { cancel: boolean }) => void) => void;
+type DrawnWindowMock = {
+  filter: DrawnRequestFilter | null;
   handlers: Record<string, (e: { preventDefault: () => void }) => void>;
   opener: (() => { action: string }) | null;
   url: string;
   destroyed: number;
   shots: number;
 };
-const mock: Mock = { filter: null, handlers: {}, opener: null, url: '', destroyed: 0, shots: 0 };
+const mock: DrawnWindowMock = { filter: null, handlers: {}, opener: null, url: '', destroyed: 0, shots: 0 };
 
 jest.mock(
   'electron',
   () => ({
-    session: { defaultSession: { webRequest: { onBeforeRequest: (l: Listener) => { mock.filter = l; } } } },
+    session: { defaultSession: { webRequest: { onBeforeRequest: (l: DrawnRequestFilter) => { mock.filter = l; } } } },
     nativeImage: { createFromBuffer: () => ({ getSize: () => ({ width: 100, height: 50 }), resize: () => ({}) }) },
     BrowserWindow: class {
       webContents = {
