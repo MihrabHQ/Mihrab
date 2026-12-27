@@ -1,0 +1,34 @@
+• Tilawah on Today: press the headphones, and the countdown becomes the player and the prayer times its queue.
+• A Tilawah widget for the Home Screen, in two sizes.
+• The Hijri date follows the authority your prayer times come from, where it prints its own calendar. Settings › Prayer times.
+• Prayer alerts are made a month ahead and go on much longer without opening Mihrab.
+• The month's times: roomier, with the Hijri date under each day.
+• The muṣḥaf: new surah headers, an opening plate, and listening controls that no longer shrink the page.
+• The countdown stands on your theme's own colour; Minimal and the painted sky belong to the Sky theme.
+• iPad and Mac: a new Today laid out for its window, and ⌘, opens Settings. The System theme follows the Mac.
+• Recitation without gaps between ayahs that follow on in a recording, a sleep timer that stays on, and a shuffle that shows what comes next.
+• A smaller app.
+• iOS 27: the ✕ of the full-screen muṣḥaf can be pressed again. CarPlay: the lists keep your language.
+• "Stop" and "Log prayer" on an alert are buttons again, and the widget lists the night's times in order.
+• Security, from Mihrab's own review: a link from a web page can only open a page of the app, a corrected calculation is checked against its signature at every start, and the place kept for background updates and this device's sync identity stay out of backups. A device set up from a backup is paired again for sync.
+• Today waits for Isha: tomorrow's times come once Isha is logged or its time is over, and the countdown shows when Isha ends. Settings › Prayer times lets you choose.
+• Sweden: Islamiska Förbundet and Diyanet are both offered.
+• A corrected calculation reaches the app without an app update.
+• A logged prayer clears its waiting reminders and alerts.
+• Quran search finds a verse typed the ordinary way.
+• Tatarstan: its times are correct through 2027.
+• Share cards: make a picture of an ayah or a hadith, or a video of ayat with their recitation and each word lit as it is recited, ready for a story or a reel. Choose the shape, style, background, translation language and reciter.
+• Ayah and hadith of the day: hand-picked.
+• Advance reminder: choose its sound, a file of your own included.
+• Ramadan: the countdown names Imsak and Iftar, and shows the odd nights with a way to their dua.
+• Iqamah: after the adhan, Today counts down to it.
+• Today keeps one height as you swipe between days.
+• Mihrab is on Instagram: @mihrabhq.
+• Four more riwayat: al-Duri, al-Susi, al-Bazzi and Qunbul.
+• Duha in the Log.
+• Oman, Sri Lanka, Cape Town and Austria: their own prayer times, on your phone.
+• Hifz: revising part of a surah says when the rest comes round.
+• Downloads: a progress bar for each, and they keep going in the background.
+• Security fixes from an independent review by Ahmad Al-Khasawneh, and from its follow-up.
+• Sync: a device on an older version says so.
+• A page you turn by hand while a recitation plays stays where you turned it, and on a Mac dragging a page turns it instead of pausing the recitation.

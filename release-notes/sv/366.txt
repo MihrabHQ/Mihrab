@@ -1,0 +1,37 @@
+• Tilawah på Idag: tryck på hörlurarna på Idag, så blir nedräkningen spelaren och bönetiderna dess kö. När inget spelas kan du fortsätta där du slutade eller starta en ny blandning. Inställningar › Utseende och språk › "Tilawah på Idag" stänger av det.
+• Hijridatumet följer den myndighet dina bönetider kommer från, där den trycker en egen kalender: Marockos ministerium, Umm al-Qura, Diyanet, Indonesien, Malaysia med flera. Ditt datum kan flytta sig en dag; ett datum du själv har flyttat eller valt står kvar. Inställningar › Bönetider › Hijrikalender.
+• Eid, när ingen har svarat på om den tillkännagavs: datumet som myndigheten har tryckt gäller, märkt "enligt kalendern, inte bekräftat". Ditt eget svar går fortfarande före.
+• Månadens tider har fått plats: hela namn, större siffror, hijridatumet under varje dag, och tiderna rullar bredvid dagen där de inte ryms.
+• Mushafen: ett nytt sidhuvud för varje sura, en öppningsplansch för al-Fatiha och al-Baqara, en färg per sida, och helskärm kommer och går i en enda toning.
+• Lyssning på mushafen: kontrollerna tar sidreglagets plats, eller en liten pillerformad ruta i helskärm, och sidan krymper inte längre för dem. När lyssningen inte kan börja säger sidan varför.
+• Nedräkningen står på ett block i ditt temas egen färg. Den målade himlen, Minimal och himmelsbandet hör nu till temat Himmel: använde du Minimal i ett annat tema är Idag hela sidan efter uppdateringen.
+• Det som spelas och det som laddas ned delar ett kort över sidan, som viks ihop till en liten ruta.
+• Aviseringar och widgetar går vidare längre när Mihrab inte öppnas. Där dina tider är en myndighets egen metod räknar enheten själv ut de kommande dagarna, och efter en resa följer allt med till den nya staden.
+• Tunisien: fajr och isha 2027 så som institutet anger dem nu.
+• Delningskort öppnas med Mihrabs egna bilder och den stil du använde senast, och ett kort görs aldrig utan sin vers. Månadsbladet har appens egna hijridatum.
+• Tilawah: blandningen delar ut en ordning och håller den, så du ser vad som kommer härnäst, och insomningstimern är kvar när du lämnar sidan. Vers för vers-vyn håller sig till versen som reciteras.
+• Minimal: större ikoner som är lättare att trycka på.
+• Den första genomgången erbjuder helt svart, och System, Ljust och Mörkt börjar i Mihrabs eget papper och bläck.
+• På en dator, i webbläsaren och på en bred surfplatta: en ny Idag anpassad till sitt fönster, med hela månaden under. ⌘ eller Ctrl med kommatangenten öppnar Inställningar.
+• I webbläsaren: Mihrab Web är ungefär fyra gånger lättare att öppna, fungerar utan nät efter första besöket och gör kort. Safari och Firefox får nu rättade tider och hijridatum.
+• Windows och Linux: kort delas som själva kortet, "Använd min plats" fungerar igen, och det finns plats för år av loggar.
+• Rättelser: arabisk text står mot högerkanten i den arabiska och urduspråkiga appen, ett språkbyte ändrar väntande aviseringar direkt, loggens diagram går vidare vid midnatt, och skärmläsare läser upp förloppsindikatorerna.
+• Säkerhet, från Mihrabs egen granskning: en länk från en webbsida kan öppna en sida i appen och inget mer. Tidigare kunde den också starta en recitation, öppna en khatmah-session eller månadens delningsblad.
+• Säkerhet: en rättad beräkning som sparats på enheten kontrolleras mot sin signatur vid varje start, inte bara när den laddas ned.
+• Säkerhet: platsen som sparas för "Uppdatera min plats i bakgrunden" finns bara kvar medan inställningen är på, och ingår inte i någon säkerhetskopia.
+• Säkerhet, Windows och Linux: appens sida hålls längre från appens egna filer och från ditt lokala nätverk, och andra program kan inte längre köra sin kod inuti Mihrab.
+• Säkerhet: paket med publicerade säkerhetsvarningar är uppdaterade. Inget av dessa fel är känt för att ha utnyttjats.
+• Android: Mihrab öppnas snabbare, i alla teman.
+• Android: en mindre nedladdning, från Google Play och allra mest från GitHub.
+• Android: en ny telefon får dina inställningar, bokmärken och din khatmah från säkerhetskopian igen.
+• Android: uppspelningsknappen på dina hörlurar fortsätter recitationen när Mihrab är stängt.
+• Android: Mihrabs märke på böneaviseringen i helskärm öppnar appen.
+• Android: helskärm i mushafen och i en bok lägger undan navigeringsknapparna, och basmalan över en sura är hel.
+• Android, rättelser: "lyssna medan jag reciterar" på telefoner där mikrofonen inte gjorde något, en snoozad avisering som låg kvar, en påminnelse som kunde gå förlorad, och den pågående aviseringen som visade en gammal dag.
+• iPhone och iPad: en Tilawah-widget med egna kontroller, i två storlekar.
+• iPhone, iPad och Mac: böneaviseringar görs en månad framåt och fler av dem väntar på enheten, så de fortsätter mycket längre utan att Mihrab öppnas.
+• iPhone, iPad och Mac: en mindre app, och verser som följer på varandra i en inspelning spelas utan uppehåll.
+• iPhone, iPad och Mac: "Stoppa" och "Logga bön" på en avisering är knappar igen, och widgeten visar nattens tider i ordning.
+• iPhone med iOS 27: ✕ i mushafens helskärm går att trycka på igen. I CarPlay behåller listorna ditt språk och hastighetsknappen visar hastigheten.
+• iPhone, iPad och Mac, säkerhet: enhetens synkidentitet stannar på enheten. En telefon som ställs in från en säkerhetskopia paras ihop på nytt.
+• Mac: temat System följer datorn, och kortredigeraren står inte längre tom i ett brett fönster.

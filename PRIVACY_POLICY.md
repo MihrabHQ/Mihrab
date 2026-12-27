@@ -1,6 +1,6 @@
 # Privacy Policy — Mihrab: The Muslim Companion
 
-**Effective:** 2026-12-07
+**Effective:** 2026-12-27
 **Language:** English first, Swedish (Svenska) below.
 
 ## About this policy
@@ -101,7 +101,7 @@ If the app's data handling changes, this policy and its effective date will be u
 
 # Integritetspolicy — Mihrab: The Muslim Companion
 
-**Gäller från:** 2026-12-07
+**Gäller från:** 2026-12-27
 
 ## Om policyn
 

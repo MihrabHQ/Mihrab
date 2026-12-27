@@ -1,0 +1,37 @@
+• Tilawah on Today: press the headphones on Today, and the countdown becomes the player and the prayer times its queue. With nothing playing, carry on where you left off or start a new shuffle. Settings › Appearance & language › "Tilawah on Today" turns it off.
+• The Hijri date follows the authority your prayer times come from, where it prints its own calendar: Morocco's ministry, Umm al-Qura, Diyanet, Indonesia, Malaysia and others. Your date may move by a day; one you had moved or chosen yourself stays. Settings › Prayer times › Hijri calendar.
+• Eid, when nobody answered whether it was announced: the date the authority printed stands, marked "by the calendar, not confirmed". Your own answer still wins.
+• The month's times have room: whole names, larger figures, the Hijri date under each day, and the times scroll beside the day where they do not fit.
+• The muṣḥaf: a new header for every surah, an opening plate for al-Fatihah and al-Baqarah, one colour to a page, and full screen comes and goes in one fade.
+• Listening on the muṣḥaf: its controls take the page slider's place, or a small pill in full screen, and the page no longer shrinks for them. When listening cannot begin, the page says why.
+• The countdown stands on a block of your theme's own colour. The painted sky, Minimal and the Sky band now belong to the Sky theme: if you used Minimal under another theme, Today is the full page after this update.
+• What is playing and what is downloading share one card over the page, which folds into a small pill.
+• Alerts and widgets go on longer when Mihrab is not opened. Where your times are an authority's own method, the device works out the next days by itself, and after a journey everything follows to the new city.
+• Tunisia: Fajr and Isha in 2027 as the Institute gives them now.
+• Share cards open on Mihrab's own pictures and on the style you last used, and a card is never made with its ayah left out. The month's sheet has the app's own Hijri dates.
+• Tilawah: shuffle deals one order and keeps to it, so you see what comes next, and the sleep timer stays on when you leave the page. The verse-by-verse view keeps to the ayah being recited.
+• Minimal: larger icons that are easier to press.
+• The first setup offers Pure black, and System, Light and Dark start in Mihrab's own paper and ink.
+• On a computer, in the browser and on a wide tablet: a new Today laid out for its window, with the whole month under it. ⌘ or Ctrl with the comma key opens Settings.
+• In the browser: Mihrab Web opens about four times lighter, works without a network after the first visit, and makes cards. Safari and Firefox now get corrected times and Hijri dates.
+• Windows and Linux: cards are shared as the card itself, "Use my location" works again, and there is room for years of logs.
+• Fixes: Arabic text stands against the right edge in the Arabic and Urdu app, a change of language changes the waiting alerts at once, the Log's graph moves on at midnight, and screen readers read the progress bars.
+• Security, from Mihrab's own review: a link from a web page can open a page of the app and do nothing more. Before, it could also start a recitation, open a khatmah session or the month's share sheet.
+• Security: a corrected calculation kept on the device is checked against its signature at every start, not only when it is downloaded.
+• Security: the place kept for "Update my location in the background" is kept only while that setting is on, and is in no backup.
+• Security, Windows and Linux: the app's page is held further from the app's own files and from your local network, and other programs can no longer run their code inside Mihrab.
+• Security: packages with published advisories are updated. None of these faults is known to have been used.
+• Android: Mihrab opens faster, in every theme.
+• Android: a smaller download, from Google Play and most of all from GitHub.
+• Android: a new phone gets your settings, bookmarks and khatmah from the backup again.
+• Android: the play button on your headphones carries on with the recitation when Mihrab is closed.
+• Android: Mihrab's mark on the full-screen prayer alert opens the app.
+• Android: full screen in the muṣḥaf and in a book puts the navigation buttons away, and the basmalah over a surah is whole.
+• Android fixes: "listen while I recite" on phones where the microphone did nothing, a snoozed alert that stayed, a reminder that could be lost, and the ongoing notification showing an old day.
+• iPhone and iPad: a Tilawah widget with its own controls, in two sizes.
+• iPhone, iPad and Mac: prayer alerts are made a month ahead and more of them wait on the device, so they go on much longer without opening Mihrab.
+• iPhone, iPad and Mac: a smaller app, and ayahs that follow on in a recording play without a gap.
+• iPhone, iPad and Mac: "Stop" and "Log prayer" on an alert are buttons again, and the widget lists the night's times in order.
+• iPhone with iOS 27: the ✕ of the full-screen muṣḥaf can be pressed again. In CarPlay the lists keep your language and the speed button shows the speed.
+• iPhone, iPad and Mac, security: this device's sync identity stays on this device. A phone set up from a backup is paired again.
+• Mac: the System theme follows the Mac, and the card editor no longer stands empty in a wide window.

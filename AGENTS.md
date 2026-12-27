@@ -369,10 +369,11 @@ test, or a reader left on the old times.
   with the next free build number and records the number in
   `android/play-internal-codes.txt` — commit that file. Only when asked; a
   503 from Play before the build is Play's, try again.
-- **A release** (`scripts/release.sh`, only when asked): write the notes
-  from what changed since the last tag (`git diff vX.Y.Z..HEAD --
-  CHANGELOG.md`), not from the whole Unreleased section, which is not cut
-  per release; run `--dry-run` first; write the lesson in
+- **A release** (`scripts/release.sh`, only when asked): cut the
+  changelog's Unreleased section to `## [X.Y.Z] — date` (done since 3.0.0),
+  after holding it against `git log vX.Y.Z..HEAD`: a fault that was never in
+  a release is not a fix, and security changes stand under Security. Write
+  the notes from that section; run `--dry-run` first; write the lesson in
   `docs/release-log.md` in the same sitting. `ios/Podfile.lock` and
   `ios/PrayerApp/PrivacyInfo.xcprivacy` are kept modified and uncommitted by
   the maintainer; the cut needs a clean tree, so ask before setting them

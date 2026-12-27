@@ -105,7 +105,7 @@
         },
         "minimal": {
           "alt": "Five Minimal mode screens fanned out: the countdown alone on Light, Dark, the Sky theme's Realistic colours in front, its Vibrant colours, and the same sky at night with the moon.",
-          "cap": "Minimal mode: the next prayer and nothing more, the sky behind it. Swipe up for the day's times; every look carries over."
+          "cap": "Minimal mode: the next prayer and nothing more, the sky behind it. Swipe up for the day's times; part of the Sky theme."
         }
       }
     },
@@ -262,7 +262,7 @@
         },
         "minimal": {
           "alt": "Fem skärmar i minimalt läge i solfjäder: bara nedräkningen i Ljust, Mörkt, Himmel-temats realistiska färger längst fram, dess livfulla färger och samma himmel på natten med månen.",
-          "cap": "Minimalt läge: nästa bön och inget mer, med himlen bakom. Svep uppåt för dagens tider; varje utseende följer med."
+          "cap": "Minimalt läge: nästa bön och inget mer, med himlen bakom. Svep uppåt för dagens tider; en del av temat Himmel."
         }
       }
     },
@@ -608,7 +608,7 @@
         },
         "minimal": {
           "alt": "خمس شاشات في الوضع المبسّط مفروشة كالمروحة: العدّ التنازلي وحده في الفاتح، والداكن، وألوان سمة السماء الواقعية في المقدمة، وألوانها الزاهية، والسماء نفسها ليلًا مع القمر.",
-          "cap": "الوضع المبسّط: الصلاة القادمة ولا شيء غيرها، والسماء خلفها. اسحب لأعلى لمواقيت اليوم؛ وكل مظهر يبقى كما هو."
+          "cap": "الوضع المبسّط: الصلاة القادمة ولا شيء غيرها، والسماء خلفها. اسحب لأعلى لمواقيت اليوم؛ وهو جزء من مظهر «السماء»."
         }
       }
     },
@@ -1038,7 +1038,7 @@
         },
         "minimal": {
           "alt": "Yelpaze gibi açılmış beş Sade mod ekranı: Açık, Koyu, önde Gökyüzü temasının Gerçekçi renkleri, Canlı renkleri ve ayla birlikte aynı gökyüzü gece — her birinde yalnızca geri sayım.",
-          "cap": "Sade mod: sıradaki namaz, başka hiçbir şey; arkasında gökyüzü. Günün vakitleri için yukarı kaydırın; her görünüm aynen geçer."
+          "cap": "Sade mod: sıradaki namaz, başka hiçbir şey; arkasında gökyüzü. Günün vakitleri için yukarı kaydırın; Gökyüzü temasının bir parçasıdır."
         }
       }
     },
@@ -1461,7 +1461,7 @@
         },
         "minimal": {
           "alt": "پنکھے کی طرح پھیلی مختصر موڈ کی پانچ اسکرینیں: صرف الٹی گنتی — لائٹ، ڈارک، سامنے آسمان تھیم کے حقیقی رنگ، اس کے شوخ رنگ، اور وہی آسمان رات کو چاند کے ساتھ۔",
-          "cap": "مختصر موڈ: اگلی نماز اور بس، پیچھے آسمان۔ دن کے اوقات کے لیے اوپر سوائپ کریں؛ ہر انداز ساتھ رہتا ہے۔"
+          "cap": "مختصر موڈ: اگلی نماز اور بس، پیچھے آسمان۔ دن کے اوقات کے لیے اوپر سوائپ کریں؛ یہ آسمان تھیم کا حصہ ہے۔"
         }
       }
     },
@@ -1883,7 +1883,7 @@
         },
         "minimal": {
           "alt": "Lima layar mode Minimal dibentangkan seperti kipas: hanya hitung mundur pada Terang, Gelap, warna Realistis tema Langit di depan, warna Cerahnya, dan langit yang sama di malam hari dengan bulan.",
-          "cap": "Mode Minimal: salat berikutnya dan tidak ada yang lain, dengan langit di belakangnya. Geser ke atas untuk waktu hari ini; setiap tampilan tetap berlaku."
+          "cap": "Mode Minimal: salat berikutnya dan tidak ada yang lain, dengan langit di belakangnya. Geser ke atas untuk waktu hari ini; bagian dari tema Langit."
         }
       }
     },
@@ -2306,7 +2306,7 @@
         },
         "minimal": {
           "alt": "Fünf Bildschirme im Minimalmodus als Fächer: nur der Countdown in Hell, Dunkel, vorne die realistischen Farben des Himmel-Designs, seine kräftigen Farben und derselbe Himmel nachts mit dem Mond.",
-          "cap": "Minimalmodus: das nächste Gebet und sonst nichts, dahinter der Himmel. Nach oben wischen für die Zeiten des Tages; jede Ansicht bleibt erhalten."
+          "cap": "Minimalmodus: das nächste Gebet und sonst nichts, dahinter der Himmel. Nach oben wischen für die Zeiten des Tages; Teil des Himmel-Designs."
         }
       }
     },
@@ -2728,7 +2728,7 @@
         },
         "minimal": {
           "alt": "Cinq écrans du mode Minimal en éventail : le compte à rebours seul en Clair, Sombre, les couleurs réalistes du thème Ciel au premier plan, ses couleurs vives, et le même ciel la nuit avec la lune.",
-          "cap": "Mode Minimal : la prochaine prière et rien d’autre, le ciel derrière. Balayez vers le haut pour les horaires du jour ; chaque apparence est conservée."
+          "cap": "Mode Minimal : la prochaine prière et rien d’autre, le ciel derrière. Balayez vers le haut pour les horaires du jour ; il fait partie du thème Ciel."
         }
       }
     },
@@ -3158,7 +3158,7 @@
         },
         "minimal": {
           "alt": "Cinco pantallas del modo Mínimo en abanico: solo la cuenta atrás en Claro, Oscuro, los colores realistas del tema Cielo al frente, sus colores vivos y el mismo cielo de noche con la luna.",
-          "cap": "Modo Mínimo: la próxima oración y nada más, con el cielo detrás. Desliza hacia arriba para ver los horarios del día; cada aspecto se mantiene."
+          "cap": "Modo Mínimo: la próxima oración y nada más, con el cielo detrás. Desliza hacia arriba para ver los horarios del día; es parte del tema Cielo."
         }
       }
     },
@@ -3562,7 +3562,7 @@
         },
         "minimal": {
           "alt": "Пять экранов минимального режима веером: только обратный отсчёт в Светлом, Тёмном, впереди реалистичные цвета темы «Небо», её яркие цвета и то же небо ночью с луной.",
-          "cap": "Минимальный режим: следующий намаз и ничего больше, позади — небо. Смахните вверх, чтобы увидеть время на день; каждое оформление сохраняется."
+          "cap": "Минимальный режим: следующий намаз и ничего больше, позади — небо. Смахните вверх, чтобы увидеть время на день; часть темы «Небо»."
         }
       }
     },
@@ -3984,7 +3984,7 @@
         },
         "minimal": {
           "alt": "পাখার মতো মেলে ধরা মিনিমাল মোডের পাঁচটি স্ক্রিন: শুধু কাউন্টডাউন — লাইট, ডার্ক, সামনে আকাশ থিমের বাস্তবসম্মত রং, তার উজ্জ্বল রং, এবং চাঁদসহ রাতের সেই একই আকাশ।",
-          "cap": "মিনিমাল মোড: পরের নামাজ, আর কিছু নয়, পেছনে আকাশ। দিনের সময়ের জন্য উপরে সোয়াইপ করুন; প্রতিটি চেহারা বজায় থাকে।"
+          "cap": "মিনিমাল মোড: পরের নামাজ, আর কিছু নয়, পেছনে আকাশ। দিনের সময়ের জন্য উপরে সোয়াইপ করুন; এটি আকাশ থিমের অংশ।"
         }
       }
     },
@@ -4388,7 +4388,7 @@
         },
         "minimal": {
           "alt": "पंखे की तरह फैली मिनिमल मोड की पाँच स्क्रीन: केवल उलटी गिनती — लाइट, डार्क, सामने आसमान थीम के यथार्थ रंग, उसके चटक रंग, और चाँद के साथ रात का वही आसमान।",
-          "cap": "मिनिमल मोड: अगली नमाज़ और कुछ नहीं, पीछे आसमान। दिन के समय के लिए ऊपर स्वाइप करें; हर रूप बना रहता है।"
+          "cap": "मिनिमल मोड: अगली नमाज़ और कुछ नहीं, पीछे आसमान। दिन के समय के लिए ऊपर स्वाइप करें; यह आकाश थीम का हिस्सा है।"
         }
       }
     },
@@ -4792,7 +4792,7 @@
         },
         "minimal": {
           "alt": "五个极简模式屏幕呈扇形展开：只有倒计时——浅色、深色、最前面是天空主题的写实配色、它的鲜艳配色，以及夜晚带月亮的同一片天空。",
-          "cap": "极简模式：只有下一次礼拜，背后是天空。向上滑动查看当天时间；每种外观都会保留。"
+          "cap": "极简模式：只有下一次礼拜，背后是天空。向上滑动查看当天时间；属于“天空”主题。"
         }
       }
     },
