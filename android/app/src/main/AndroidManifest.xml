@@ -375,6 +375,13 @@
       <!-- The alerts (alerts/OwnAlerts.kt): the service a download runs in,
            the two that hear a tap on an alert, and what sets the alarms
            again after a restart. -->
+      <!-- "Play adhan as an alarm": the adhan at its minute, played by the
+           app so that opening the shade does not stop it. Started by the
+           alert's own alarm (OwnAlerts.ring), and over with the adhan. -->
+      <service
+        android:name=".alerts.AdhanAlarmService"
+        android:exported="false"
+        android:foregroundServiceType="mediaPlayback" />
       <service
         android:name=".alerts.AlertService"
         android:exported="false"

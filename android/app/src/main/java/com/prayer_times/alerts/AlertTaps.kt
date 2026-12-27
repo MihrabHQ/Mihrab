@@ -83,7 +83,11 @@ object AlertTaps {
   fun heard(context: Context, intent: Intent) {
     val notification = intent.getBundleExtra(NOTIFICATION) ?: return
     val kind = intent.getIntExtra(KIND, -1)
-    if (kind == AlertEvents.DISMISSED) return AlertEvents.say(context, kind, notification)
+    val id = notification.getString("id").hashCode()
+    if (kind == AlertEvents.DISMISSED) {
+      AdhanAlarmService.stop(id)
+      return AlertEvents.say(context, kind, notification)
+    }
     val action = intent.getBundleExtra(ACTION)
     val more = Bundle().apply {
       action?.let { putBundle(ACTION, it) }
@@ -92,6 +96,8 @@ object AlertTaps {
     val button = kind == AlertEvents.ACTION_PRESS
     // A tap on the alert takes it away by itself; a tap on a button of it does not.
     val android = notification.getBundle("android")
+    // …except one whose adhan the app plays: Android holds that one up until the adhan is over.
+    if (!button && android?.getBoolean("autoCancel") == true) AdhanAlarmService.stop(id)
     if (button && android?.getBoolean("autoCancel") == true) {
       val app = context.applicationContext
       Thread { OwnAlerts.of(app).takeDown(listOf(requireNotNull(notification.getString("id"))), android.getString("tag")) }.start()

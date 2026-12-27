@@ -334,7 +334,7 @@
     "hijriToday": "Hari ini: {{date}}",
     "notificationSound": "Suara peringatan",
     "adhanAlarmStream": "Putar azan sebagai alarm",
-    "adhanAlarmStreamHelp": "Menggunakan volume alarm, sehingga azan tetap terdengar saat ponsel senyap atau getar. Tidak menimpa mode Jangan Ganggu.",
+    "adhanAlarmStreamHelp": "Menggunakan volume alarm, sehingga azan tetap terdengar saat ponsel senyap atau getar. Tidak menimpa mode Jangan Ganggu. Azan tetap berlanjut saat panel notifikasi ditarik ke bawah.",
     "prayerAlertFullScreen": "Pengingat salat layar penuh",
     "prayerAlertFullScreenHelp": "Saat ponsel terkunci, pengingat setiap salat memenuhi layar seperti alarm, sehingga Anda bisa menghentikan, menunda, atau mencatat salat langsung di sana. Suaranya tetap seperti yang dipilih di atas.",
     "prayerAlertFullScreenBlocked": "Pengingat layar penuh dinonaktifkan untuk Mihrab",

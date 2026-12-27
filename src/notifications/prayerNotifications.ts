@@ -1140,6 +1140,10 @@ async function syncPrayerNotificationsNow(params: {
           // Android: Log prayer, Snooze and a tap leave this adhan playing
           // (`keepAdhan.ts`); read by the handlers, and by the alarm screen.
           ...(keepsAdhan ? { keep: '1' } : {}),
+          // Android, "Play adhan as an alarm": the app plays this one itself,
+          // or opening the shade would stop it (AdhanAlarmService.kt). The word
+          // is its Stop button's, where the alert cannot be swiped away.
+          ...(Platform.OS === 'android' && usesAdhan && useAlarmStream ? { ownAdhan: i18n.t('common.stop', { defaultValue: 'Stop' }) } : {}),
           // The day this alert is FOR. The "Log prayer" action writes to it
           // rather than to whatever day it is when the button is pressed:
           // Isha fires at 23:40 in a Swedish winter and gets answered after

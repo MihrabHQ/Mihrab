@@ -335,7 +335,7 @@
     "hijriToday": "Hoy: {{date}}",
     "notificationSound": "Sonido de alerta",
     "adhanAlarmStream": "Reproducir el adhan como una alarma",
-    "adhanAlarmStreamHelp": "Usa el volumen de la alarma, así el adhan se oye aunque el teléfono esté en silencio o vibración. No anula el modo No molestar.",
+    "adhanAlarmStreamHelp": "Usa el volumen de la alarma, así el adhan se oye aunque el teléfono esté en silencio o vibración. No anula el modo No molestar. Sigue sonando al desplegar las notificaciones.",
     "prayerAlertFullScreen": "Avisos de oración a pantalla completa",
     "prayerAlertFullScreenHelp": "Con el teléfono bloqueado, el aviso de cada oración ocupa toda la pantalla como una alarma, para que puedas detenerlo, posponerlo o registrar la oración ahí mismo. El sonido sigue siendo el elegido arriba.",
     "prayerAlertFullScreenBlocked": "Los avisos a pantalla completa están desactivados para Mihrab",

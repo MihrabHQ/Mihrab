@@ -334,7 +334,7 @@
     "hijriToday": "Idag: {{date}}",
     "notificationSound": "Aviseringsljud",
     "adhanAlarmStream": "Spela adhan som ett alarm",
-    "adhanAlarmStreamHelp": "Använder alarmvolymen, så att adhan hörs även när telefonen är ljudlös eller på vibration. Åsidosätter inte Stör ej.",
+    "adhanAlarmStreamHelp": "Använder alarmvolymen, så att adhan hörs även när telefonen är ljudlös eller på vibration. Åsidosätter inte Stör ej. Adhan fortsätter när du drar ner aviseringsfältet.",
     "prayerAlertFullScreen": "Böneaviseringar i helskärm",
     "prayerAlertFullScreenHelp": "När telefonen är låst fyller varje bönetids avisering skärmen som ett alarm, så att du kan stänga av den, snooza den eller logga bönen direkt. Ljudet förblir det du valt ovan.",
     "prayerAlertFullScreenBlocked": "Helskärmsaviseringar är avstängda för Mihrab",

@@ -74,11 +74,19 @@ class OwnAlerts(private val context: Context, file: File = File(context.noBackup
   fun ring(id: String) {
     val alert = store[id] ?: return Unit.also { Log.w(TAG, "an alarm with nothing behind it: $id") }
     try {
-      show(alert.notification, alert.trigger)
+      // "Play adhan as an alarm": the app plays it, where it may (AdhanAlarmService). Else the alert has its own sound.
+      if (!playsItself(alert)) show(alert.notification, alert.trigger)
     } catch (t: Throwable) {
       Log.e(TAG, "not shown: $id", t)
     }
     store.remove(listOf(id))
+  }
+
+  private fun playsItself(alert: WaitingAlerts.Alert): Boolean {
+    val n = alert.notification
+    if (!AdhanAlarmService.begin(context, n, build = { channel -> build(n, alert.trigger, channel) }, instead = { show(n, alert.trigger) })) return false
+    AlertEvents.say(context, AlertEvents.DELIVERED, n)
+    return true
   }
 
   /** The phone was restarted; or not: alarms may be set to the minute (again). */
@@ -126,10 +134,11 @@ class OwnAlerts(private val context: Context, file: File = File(context.noBackup
 
   private fun joinsGroup(a: Bundle) = !a.getBoolean("ongoing") && !a.getBoolean("asForegroundService")
 
-  fun build(n: Bundle, trigger: Bundle?): Notification {
+  /** `channel`: where it is shown instead of its own. */
+  fun build(n: Bundle, trigger: Bundle?, channel: String? = null): Notification {
     val a = requireNotNull(n.getBundle("android"))
     (a.keySet() - KNOWN).forEach { unknown += it; Log.w(TAG, "a field nothing is done with: android.$it") }
-    val b = NotificationCompat.Builder(context, a.getString("channelId").orEmpty())
+    val b = NotificationCompat.Builder(context, channel ?: a.getString("channelId").orEmpty())
     b.setExtras(n.getBundle("data")?.let(::Bundle) ?: Bundle())
     // What is asked of the notifications on show, and what a tap hands back.
     b.addExtras(Bundle().apply {
@@ -152,7 +161,7 @@ class OwnAlerts(private val context: Context, file: File = File(context.noBackup
     // The channel has the sound; before Android 8 there is none, and it is the phone's.
     b.setDefaults(Notification.DEFAULT_ALL and Notification.DEFAULT_VIBRATE.inv())
     b.setOngoing(a.getBoolean("ongoing"))
-    if (a.getBoolean("asForegroundService")) b.setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+    if (channel != null || a.getBoolean("asForegroundService")) b.setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
     b.setOnlyAlertOnce(a.getBoolean("onlyAlertOnce"))
     b.setPriority(
       when (a.int("importance")) {
@@ -179,6 +188,10 @@ class OwnAlerts(private val context: Context, file: File = File(context.noBackup
       val made = NotificationCompat.Action.Builder(null, html(action.getString("title").orEmpty()), AlertTaps.tap(context, n, action.getBundle("pressAction"), true, answers = input != null))
       input?.let { made.setAllowGeneratedReplies(it.getBoolean("allowGeneratedReplies")).addRemoteInput(answerTo(it)) }
       b.addAction(made.build())
+    }
+    // While the app plays the adhan, Android 12 and before do not let the alert be swiped away: a button does what the swipe did.
+    if (channel != null && Build.VERSION.SDK_INT < 33) {
+      n.getBundle("data")?.getString(AdhanAlarmService.OWN)?.let { b.addAction(0, it, AlertTaps.swipedAway(context, n)) }
     }
     a.getBundle("fullScreenAction")?.let { AlertTaps.fullScreen(context, n, it) }?.let { b.setFullScreenIntent(it, true) }
     return b.build()
@@ -220,6 +233,7 @@ class OwnAlerts(private val context: Context, file: File = File(context.noBackup
   /** Not on the main thread: it may wait for Android. */
   @Synchronized fun takeDown(ids: List<String>, tag: String?) {
     ids.forEach { id ->
+      AdhanAlarmService.stop(id.hashCode())
       if (isHeld(tag, id.hashCode())) letGo(tag, id.hashCode()) else NotificationManagerCompat.from(context).cancel(tag, id.hashCode())
     }
     if (ids.isNotEmpty()) MihrabGroup.tidy(context, ids.mapTo(HashSet()) { "${tag.orEmpty()}:${it.hashCode()}" })

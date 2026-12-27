@@ -334,7 +334,7 @@
     "hijriToday": "Bugün: {{date}}",
     "notificationSound": "Uyarı sesi",
     "adhanAlarmStream": "Ezanı alarm olarak çal",
-    "adhanAlarmStreamHelp": "Alarm ses seviyesini kullanır, böylece telefon sessiz veya titreşimdeyken de ezan duyulur. Rahatsız Etmeyin modunu geçersiz kılmaz.",
+    "adhanAlarmStreamHelp": "Alarm ses seviyesini kullanır, böylece telefon sessiz veya titreşimdeyken de ezan duyulur. Rahatsız Etmeyin modunu geçersiz kılmaz. Bildirim panelini aşağı çektiğinizde ezan sürer.",
     "prayerAlertFullScreen": "Tam ekran namaz uyarıları",
     "prayerAlertFullScreenHelp": "Telefon kilitliyken her namazın uyarısı alarm gibi tüm ekranı kaplar; oradan durdurabilir, erteleyebilir ya da namazı kaydedebilirsiniz. Ses yukarıda seçtiğiniz gibi kalır.",
     "prayerAlertFullScreenBlocked": "Mihrab için tam ekran uyarılar kapalı",

@@ -158,6 +158,8 @@ class PrayerAlarmActivity : Activity() {
   private fun cancelNotification() {
     val id = notificationId ?: return
     // Cancelling the notification is what stops the channel's sound.
+    // Or, where the app plays the adhan itself, this.
+    com.prayer_times.alerts.AdhanAlarmService.stop(id.hashCode())
     runCatching { NotificationManagerCompat.from(this).cancel(null, id.hashCode()) }
     // …and with it the group's summary, if that was the last one under it (#164).
     runCatching { com.prayer_times.alerts.MihrabGroup.tidy(applicationContext, setOf(":${id.hashCode()}")) }
