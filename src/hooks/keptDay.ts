@@ -15,8 +15,12 @@
  * read as times, is no kept day at all.
  *
  * The place is not written down: the settings hold it encrypted, so here it is
- * only in the print.
+ * only in the print. A print of a place can be guessed back to it with enough
+ * tries, so it is kept on Android alone, where the launch's store is in no
+ * backup (res/xml/backup_rules.xml); on Apple platforms the store goes into
+ * one, and no launch there reads a kept day.
  */
+import { Platform } from 'react-native';
 import { getInstalledAppVersionLabel } from '../appVersion';
 import { LAUNCH_KEYS, launchKeep, launchReadNow } from '../boot/launchReads';
 import { cacheKey } from '../prayer/prayerCacheSlots';
@@ -72,6 +76,7 @@ const isDays = (v: unknown): v is TimingsMap[] =>
 
 /** Today, ready, as these settings would have it; null where it has to be worked out. */
 export function keptDay(settings: PrayerAppSettings, now: Date = new Date()): ReadyDay | null {
+  if (Platform.OS !== 'android') return null;
   try {
     const at = placeOf(settings);
     // The clocks changed under the reader: the notice belongs to the load that finds it.
@@ -107,6 +112,7 @@ let last = '';
 
 /** Keep a settled day for the next launch. `day` is what the ordinary load answered. */
 export function keepDay(settings: PrayerAppSettings, day: ReadyDay, now: Date = new Date()): void {
+  if (Platform.OS !== 'android') return;
   try {
     const at = placeOf(settings);
     if (!at || day.provisional || day.usingLocalFallback || day.timezoneShift) return;

@@ -5,6 +5,12 @@
 import { setCountryMemory, countryAt, type Located } from '../src/utils/countryAt';
 import { print53 } from '../src/utils/print53';
 
+/** Kept on Android alone (launchPrintsNotInBackups). */
+beforeEach(() => {
+  require('react-native').Platform.OS = 'android';
+});
+
+
 afterEach(() => setCountryMemory(null));
 
 it('is asked before the outlines, and told what they say', () => {
@@ -33,6 +39,7 @@ describe('what the launch keeps', () => {
   const fresh = () => {
     let mod!: { at: typeof countryAt };
     jest.isolateModules(() => {
+      require('react-native').Platform.OS = 'android';
       jest.doMock('../src/boot/launchReads', () => ({
         ...jest.requireActual('../src/boot/launchReads'),
         launchReadNow: (k: string) => store.get(k) ?? null,

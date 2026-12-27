@@ -8,6 +8,7 @@
  * render: the whole app was drawn once with the default settings, for nobody,
  * and again with the reader's.
  */
+import { Platform } from 'react-native';
 import { getInstalledAppVersionLabel } from '../appVersion';
 import { applyReaderLanguage } from '../i18n/readerLanguage';
 import { primeTimezoneShift } from '../prayer/timezoneShift';
@@ -23,6 +24,8 @@ import { LAUNCH_KEYS, launchKeep, launchReadNow, primeLaunchReads } from './laun
 
 /** The country of the last place asked about, by the place's print and the build whose outlines said so. */
 function rememberCountry(): void {
+  // A print of a place is for a store no backup takes (hooks/keptDay.ts).
+  if (Platform.OS !== 'android') return;
   const printOf = (latitude: number, longitude: number) => print53(`${getInstalledAppVersionLabel()}|${latitude}|${longitude}`);
   // The first place asked about is the reader's own; the saved ones that follow are not kept over it.
   let first = true;

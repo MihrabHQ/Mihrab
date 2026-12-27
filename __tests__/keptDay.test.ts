@@ -28,6 +28,12 @@ import { DEFAULT_SETTINGS } from '../src/settings/types';
 import type { PrayerAppSettings } from '../src/settings/types';
 import { addDays, startOfLocalDay } from '../src/utils/prayerTimes';
 
+/** Kept on Android alone (launchPrintsNotInBackups). */
+beforeEach(() => {
+  require('react-native').Platform.OS = 'android';
+});
+
+
 const NOW = new Date(2026, 11, 27, 9, 0);
 const LATER = new Date(2026, 11, 27, 21, 40);
 const times = { Fajr: '06:04', Sunrise: '08:38', Dhuhr: '11:54', Asr: '12:50', Maghrib: '14:59', Isha: '17:17' };
