@@ -142,8 +142,8 @@
 		E1D2C3B4A5968778695A4B3C6 /* PrayerWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E1D2C3B4A5968778695A4B3C1 /* PrayerWidgetExtension.appex */; platformFilters = (ios, maccatalyst, ); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		E1D2C3B4A5968778695A4B3D5 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = E1D2C3B4A5968778695A4B3D4 /* PrivacyInfo.xcprivacy */; };
 		E1F54E1B5C8172C7A1F3649E /* TilawahWidgetBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95192BF97061B281ADD6AFA0 /* TilawahWidgetBridge.swift */; };
-		E82CF231FEBA1973D7AF457F /* LinkGuard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CC0C96196A4654D206903D9 /* LinkGuard.swift */; };
 		E59FABAFB37183BE4ED37D71 /* MihrabPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A39715C86EF1690F4E1EE220 /* MihrabPlayer.swift */; };
+		E82CF231FEBA1973D7AF457F /* LinkGuard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CC0C96196A4654D206903D9 /* LinkGuard.swift */; };
 		EA4B2FC0E56A5F38ACFBFCE6 /* PrayerAlarmMetadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA15B6E1F1AAF7B4F885896F /* PrayerAlarmMetadata.swift */; };
 		EA6B2A6659A3E2683A2EC666 /* adhan_minshawi.caf in Resources */ = {isa = PBXBuildFile; fileRef = B1E83AFAF9D33B8EC1391857 /* adhan_minshawi.caf */; };
 		F0500B44C8F251035688F33E /* WidgetContract.generated.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96544E1D56A76E31598DEF4D /* WidgetContract.generated.swift */; };
