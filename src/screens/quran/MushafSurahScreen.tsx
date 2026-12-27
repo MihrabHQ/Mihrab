@@ -42,7 +42,7 @@ import { useDeviceClass } from '../../responsive/deviceClass';
 import { useLandscapeFullscreen } from '../../quran/landscapeFullscreen';
 import type { SurahIndex } from '../../quran/quran';
 import { MushafReader } from '../../quran/MushafReader';
-import { mushafResumePage, ReciteAyahsBar, ReciteHeaderButton, useMushafRecite } from '../../quran/recite/ayahsRecite';
+import { MushafReciteBar, mushafResumePage, ReciteHeaderButton, useMushafRecite } from '../../quran/recite/ayahsRecite';
 import { ReciteFirstSheet } from '../../quran/recite/useReviewRecite';
 import { MushafReviewBar, useMushafReview, type PageReview } from '../../quran/recite/mushafReview';
 import { SIDEBAR_WIDTH, sidebarShown } from '../../quran/MushafIndexSidebar';
@@ -843,10 +843,8 @@ export function MushafSurahScreen({
         onPageChange={handleReaderPageChange}
       />
       {reciteOn ? (
-        <ReciteAyahsBar
+        <MushafReciteBar
           recite={recite}
-          canPlace
-          bottom={insets.bottom}
           // Offered on the page the voice was last on, or the one before it.
           resume={
             resumePage != null && (resumePage === markPage || resumePage === markPage + 1)
@@ -855,7 +853,7 @@ export function MushafSurahScreen({
           }
         />
       ) : null}
-      {hifzReview ? <MushafReviewBar sitting={pageSitting} surah={surahNumber} bottom={insets.bottom} /> : null}
+      {hifzReview ? <MushafReviewBar sitting={pageSitting} surah={surahNumber} /> : null}
       {reciteOn ? <ReciteFirstSheet visible={recite.firstSheet} onClose={() => recite.setFirstSheet(false)} /> : null}
       {columnChrome && vbar && quranHydrated ? (
         <>

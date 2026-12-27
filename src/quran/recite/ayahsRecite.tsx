@@ -24,9 +24,10 @@ import { hasReciteModel } from './reciteStore';
 import { useReciteSnapshot } from './sessionStore';
 import { ReciteNoticeButton, useReciteAvailable, useReciteLine } from './useReviewRecite';
 import { pageOfWord } from './mushafRecite';
-import { setReciteBarHeight } from './barRoom';
+import { BarButton, BarWords, useBarLook, usePageBar } from './pageBar';
 import { BLANK_INK } from './blankInk';
 import { MicIcon } from '../audio/PlaybackIcons';
+import { CloseIcon, EyeIcon, StopIcon } from '../../theme/icons';
 import { reciteWhereOf, type SessionSnapshot } from './session';
 
 export type AyahWordStates = ReadonlyMap<number, ReadonlyMap<number, WordState>>;
@@ -301,7 +302,80 @@ export function ReciteHeaderButton(props: {
   );
 }
 
-/** The bar at the foot while listening: what it is doing, the eye, Stop. */
+type PageRecite = Pick<ReturnType<typeof useMushafRecite>, 'active' | 'hidden' | 'snap' | 'stop' | 'toggleHidden'>;
+
+/**
+ * Listening on the muṣḥaf: the same bar, drawn by the reader in the page
+ * slider's strip (pageBar.tsx) — what it is doing, the eye, Stop.
+ */
+export function MushafReciteBar(props: { recite: PageRecite; resume?: string | null }) {
+  const { recite, resume } = props;
+  usePageBar(
+    recite.active || recite.snap?.reason ? <ListeningOnPage recite={recite} /> : resume ? <ContinueOnPage label={resume} /> : null,
+  );
+  return null;
+}
+
+function ListeningOnPage({ recite }: { recite: PageRecite }) {
+  const { t } = useTranslation();
+  const { chrome, small } = useBarLook();
+  const line = useReciteLine(recite.snap, { fromMemory: recite.hidden, canPlace: true }) ?? t('recite.following', 'Following your recitation');
+  const level = recite.snap?.level ?? 0;
+  // Followed, and nothing to say: on the pill the dot says it.
+  const quiet = small && recite.snap?.phase === 'listening' && !recite.snap.stuck && !recite.snap.stillReciting && !recite.snap.silentInput && !recite.snap.reason;
+  return (
+    <>
+      {recite.active ? (
+        <View style={[styles.dot, { backgroundColor: chrome.accent, transform: [{ scale: 0.6 + 0.8 * Math.min(1, level) }] }]} />
+      ) : null}
+      {quiet ? null : <BarWords testID="recite-bar" message={line} />}
+      {recite.snap?.stillReciting && recite.active ? (
+        <BarButton testID="recite-still-yes" label={t('recite.stillYes', 'Yes')} word={t('recite.stillYes', 'Yes')} on onPress={() => appReciteSession()?.touch()} />
+      ) : null}
+      {recite.active ? (
+        <BarButton
+          testID="recite-eye"
+          label={recite.hidden ? t('recite.eyeShow', 'Show the text') : t('recite.eyeHide', 'Hide what is still to come')}
+          icon={p => <EyeIcon {...p} off={!recite.hidden} />}
+          on={recite.hidden}
+          toggles
+          onPress={recite.toggleHidden}
+        />
+      ) : null}
+      <BarButton
+        testID="recite-stop"
+        label={recite.active ? t('recite.stop', 'Stop') : t('common.close', 'Close')}
+        icon={p => (recite.active ? <StopIcon {...p} /> : <CloseIcon {...p} />)}
+        onPress={recite.stop}
+      />
+    </>
+  );
+}
+
+/** Nothing is listening: the offer to go on, one tap, never by itself. */
+function ContinueOnPage({ label }: { label: string }) {
+  const { t } = useTranslation();
+  const { chrome } = useBarLook();
+  return (
+    <>
+      <Pressable
+        testID="recite-continue"
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        onPress={continueRecite}
+        hitSlop={8}
+        style={({ pressed }) => [styles.pageOffer, pressed && styles.pressed]}>
+        <MicIcon color={chrome.accent} size={18} />
+        <Text style={[styles.pageOfferText, { color: chrome.accent }]} numberOfLines={2} maxFontSizeMultiplier={1.2}>
+          {label}
+        </Text>
+      </Pressable>
+      <BarButton testID="recite-continue-dismiss" label={t('recite.notNow', 'Not now')} icon={p => <CloseIcon {...p} />} onPress={dismissContinue} />
+    </>
+  );
+}
+
+/** The verse list's bar at the foot while listening: what it is doing, the eye, Stop. */
 export function ReciteAyahsBar(props: {
   recite: {
     active: boolean;
@@ -321,20 +395,12 @@ export function ReciteAyahsBar(props: {
   const { palette } = useAppPalette();
   const { recite } = props;
   const line = useReciteLine(recite.snap, { fromMemory: recite.hidden, canPlace: props.canPlace }) ?? t('recite.following', 'Following your recitation');
-  // The room this bar takes is the reader's to give (barRoom.ts): none when
-  // nothing is drawn, and none once the bar is gone.
-  const drawn = recite.active || Boolean(recite.snap?.reason) || Boolean(props.resume);
-  useEffect(() => {
-    if (!drawn) setReciteBarHeight(0);
-    return () => setReciteBarHeight(0);
-  }, [drawn]);
   if (!recite.active && !recite.snap?.reason) {
     if (!props.resume) return null;
     // Nothing is listening: the offer to go on, one tap, never by itself.
     return (
       <View
         testID="recite-continue-bar"
-        onLayout={e => setReciteBarHeight(e.nativeEvent.layout.height)}
         style={[
           styles.bar,
           { backgroundColor: palette.card, borderTopColor: palette.border ?? palette.muted, paddingBottom: props.bottom + SPACING.sm },
@@ -364,7 +430,6 @@ export function ReciteAyahsBar(props: {
   return (
     <View
       testID="recite-bar"
-      onLayout={e => setReciteBarHeight(e.nativeEvent.layout.height)}
       accessibilityLabel={t('recite.barA11y', 'Recitation listening')}
       style={[
         styles.bar,
@@ -424,6 +489,8 @@ export function ReciteFollowChip(props: { label: string; onPress: () => void; bo
 }
 
 const styles = StyleSheet.create({
+  pageOffer: { flexGrow: 1, flexShrink: 1, minWidth: 0, minHeight: 30, flexDirection: 'row', alignItems: 'center', gap: SPACING.sm },
+  pageOfferText: { flexShrink: 1, fontSize: TYPE.footnote.fontSize, fontWeight: '600' },
   headerHit: { paddingHorizontal: SPACING.xs, alignItems: 'center', justifyContent: 'center' },
   bar: {
     position: 'absolute',

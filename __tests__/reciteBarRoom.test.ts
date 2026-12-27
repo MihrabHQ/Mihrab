@@ -1,8 +1,7 @@
 /**
- * A listening bar never lies over a line of the page: the bars report their
- * height (recite/barRoom.ts) and the phone reader gives them that room in
- * place of the page slider — in fullscreen and landscape too, where the bar
- * used to cover the last lines of a page that could not be scrolled clear.
+ * A listening bar takes the page slider's strip at the strip's own height
+ * (recite/pageBar.tsx), or floats where there is no strip: the page keeps its
+ * box, and no line of it moves when listening begins or ends.
  */
 import * as fs from 'fs';
 import * as path from 'path';
@@ -10,33 +9,29 @@ import { sourceOf } from '../jest/sourceOf';
 
 const read = (p: string) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
 
-describe('the listening bar has its own room', () => {
-  const reader = sourceOf('src/quran/MushafPhoneReader.tsx');
+describe('the listening bar never resizes the page', () => {
+  const readers = ['src/quran/MushafPhoneReader.tsx', 'src/quran/MushafSpreadReader.tsx'];
 
-  it('the phone reader makes room for the bar, whatever the fullscreen state', () => {
-    expect(reader).toContain('const reciteBarRoom = useReciteBarHeight();');
-    expect(reader).toMatch(/\{reciteBarRoom > 0 \? \(\s*<View style=\{\{ height:/);
+  it.each(readers)('%s: the strip where there is a slider, the pill where there is none', file => {
+    const src = sourceOf(file);
+    expect(src).toMatch(/<PageBarStrip [^>]*>\s*<MushafPageScrubber/);
+    expect(src.split('<PageBarPill ').length - 1).toBe(1);
+    // Nothing in a reader's layout asks whether a bar is up.
+    expect(src).not.toMatch(/useReciteBarHeight|reciteBarRoom|useBar\(/);
   });
 
-  it('the slider gives way to the bar rather than sitting under it', () => {
-    expect(reader).toContain('!railYieldsToPlayer && !isFullscreen && reciteBarRoom === 0');
+  it('the slider keeps its place, unseen, and the bar lies over it', () => {
+    const src = read('src/quran/recite/pageBar.tsx');
+    expect(src).toContain('style={up ? styles.unseen : null}');
+    expect(src).toContain('[StyleSheet.absoluteFill, styles.row, styles.inStrip]');
+    expect(src).toMatch(/unseen: \{ opacity: 0 \}/);
+    expect(src).toMatch(/pillWrap: \{ position: 'absolute'/);
   });
 
-  it.each([
-    ['src/quran/recite/ayahsRecite.tsx', 2],
-    ['src/quran/recite/mushafReview.tsx', 1],
-  ])('%s reports its height and takes it back', (file, bars) => {
-    const src = read(file);
-    expect(src.split('onLayout={e => setReciteBarHeight(e.nativeEvent.layout.height)}').length - 1).toBe(bars);
-    expect(src).toContain('setReciteBarHeight(0)');
-  });
-
-  it('the store rounds, ignores repeats and tells its listeners', () => {
-    jest.isolateModules(() => {
-      const room = require('../src/quran/recite/barRoom');
-      expect(typeof room.useReciteBarHeight).toBe('function');
-      expect(() => { room.setReciteBarHeight(71.6); room.setReciteBarHeight(71.6); room.setReciteBarHeight(-4); }).not.toThrow();
-    });
+  it('no bar on the page reports a height for the reader to make room for', () => {
+    for (const f of ['src/quran/recite/ayahsRecite.tsx', 'src/quran/recite/mushafReview.tsx', 'src/quran/recite/pageBar.tsx']) {
+      expect(read(f)).not.toContain('onLayout');
+    }
   });
 });
 

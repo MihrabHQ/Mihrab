@@ -3,6 +3,7 @@
  */
 import React, { useEffect, useRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
+import { PageBarPillRoom } from './recite/pageBar';
 import { finishKhatmahPortion } from './khatmahActions';
 import MushafTextPageSurface, { mushafPageColumnHeight, portraitPageScrolls } from './MushafTextPageSurface';
 import type { AyahRef } from './MushafTextPage';
@@ -399,6 +400,7 @@ export const PhonePageItem = React.memo(function PhonePageItem({
               }}
             />
           ) : null}
+          {isFullscreen ? <PageBarPillRoom page={page} fits={!scrolls} scrollTo={y => columnRef.current?.scrollTo({ y, animated: true })} /> : null}
         </ScrollView>
       ) : null}
     </View>

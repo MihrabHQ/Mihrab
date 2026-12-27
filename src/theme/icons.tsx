@@ -605,3 +605,33 @@ export function CloudDownloadIcon({ size = 24, color }: { size?: number; color?:
     </Svg>
   );
 }
+
+/** An eye: look at what is hidden. Struck through when `off`: hide it. */
+export function EyeIcon({ size = 24, color, off = false }: { size?: number; color?: ColorValue; off?: boolean }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" stroke={color} strokeWidth={2} strokeLinejoin="round" />
+      <Circle cx={12} cy={12} r={2.75} stroke={color} strokeWidth={2} />
+      {off ? <Path d="M4.5 20 19.5 4" stroke={color} strokeWidth={2} strokeLinecap="round" /> : null}
+    </Svg>
+  );
+}
+
+/** Stop: a filled square. */
+export function StopIcon({ size = 24, color }: { size?: number; color?: ColorValue }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M8 6.5h8A1.5 1.5 0 0 1 17.5 8v8a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 16V8A1.5 1.5 0 0 1 8 6.5Z" fill={color} />
+    </Svg>
+  );
+}
+
+/** One more to the count: a plus in a ring. */
+export function CountIcon({ size = 24, color }: { size?: number; color?: ColorValue }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Circle cx={12} cy={12} r={9} stroke={color} strokeWidth={2} />
+      <Path d="M12 8v8M8 12h8" stroke={color} strokeWidth={2} strokeLinecap="round" />
+    </Svg>
+  );
+}

@@ -19,16 +19,15 @@
  * anywhere on the page — a hold on the page already shows a word's meaning.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { ChoiceSheet } from '../../components/ui/ChoiceSheet';
-import { useAppPalette } from '../../hooks/useAppPalette';
 import type { RootStackParamList } from '../../navigation/types';
 import { reciteAll, suggestedGrade, useHifzGradeChoices } from '../../screens/quran/HifzEntry';
-import { RADIUS, SPACING } from '../../theme/tokens';
-import { TYPE } from '../../theme/typography';
+import { CheckIcon, CountIcon, EyeIcon } from '../../theme/icons';
+import { MicIcon, PlayIcon, ReaderIcon } from '../audio/PlaybackIcons';
 import { ayahIndexOf } from '../ayahIndex';
 import { HIFZ_COLOR, hifzInk, portionSpan } from '../hifz';
 import { hifzAyahsName, hifzSurahName } from '../hifzLabels';
@@ -36,8 +35,8 @@ import { getQuranState, useQuranHifz } from '../quranState';
 import { addRunSitting, joinSittings, keepUnconfirmed, runSittings, takeRunSittings } from './hifzSittings';
 import { appReciteSession } from './nativeEngine';
 import { setPageReviewHold } from './pageReviewHold';
-import { setReciteBarHeight } from './barRoom';
-import { ReciteFirstSheet, ReciteMicButton, ReciteNoticeButton, useReciteLine, useReviewRecite } from './useReviewRecite';
+import { BarButton, BarWords, useBarLook, usePageBar } from './pageBar';
+import { ReciteFirstSheet, useReciteLine, useReviewRecite } from './useReviewRecite';
 
 export type PageReview = {
   id: string;
@@ -182,141 +181,18 @@ export function useMushafReview(review: PageReview | undefined, surah: number) {
   return { review, reciting, setReciting, hide, carryOn, marks, grading, setGrading, choices, afterSitting, listen, hold };
 }
 
-/** The review's bar at the foot of the page, its grade sheet and the model's first sheet. */
-export function MushafReviewBar(props: { sitting: ReturnType<typeof useMushafReview>; surah: number; bottom: number }) {
+type Sitting = ReturnType<typeof useMushafReview>;
+
+/** The review's bar, in the page slider's strip (pageBar.tsx); its grade sheet and the model's first sheet. */
+export function MushafReviewBar(props: { sitting: Sitting; surah: number }) {
   const { t, i18n } = useTranslation();
-  const { palette } = useAppPalette();
   const { sitting, surah } = props;
-  const { review, reciting, listen } = sitting;
-  const line = useReciteLine(listen.snap);
-  const hifz = useQuranHifz();
-  // The room this bar takes is the reader's to give (barRoom.ts).
-  useEffect(() => () => setReciteBarHeight(0), []);
+  const { review, listen } = sitting;
+  const name = review ? hifzAyahsName(surah, review.from, review.to, t, i18n.language) : '';
+  usePageBar(!review ? null : sitting.reciting ? <Reciting sitting={sitting} review={review} name={name} /> : <ReadingOver sitting={sitting} name={name} />);
   if (!review) return null;
-  const ink = hifzInk(Boolean(palette.isDark));
-  const name = hifzAyahsName(surah, review.from, review.to, t, i18n.language);
-  const next = review.rest?.length ? hifz?.portions.find(x => x.id === review.rest![0]) : undefined;
-  const nextName = next ? hifzSurahName(portionSpan(next).surah, i18n.language) : null;
-  const leaveLabel = review.practice
-    ? nextName
-      ? t('hifz.skipTo', { defaultValue: 'On to {{name}} ›', name: nextName })
-      : t('hifz.reviewDone', 'Done')
-    : nextName
-      ? t('hifz.doneThen', { defaultValue: 'Done, then {{name}} ›', name: nextName })
-      : t('hifz.reviewDone', 'Done');
-  const heard = sitting.marks.size;
   return (
     <>
-      <View
-        testID="hifz-page-review-bar"
-        onLayout={e => setReciteBarHeight(e.nativeEvent.layout.height)}
-        style={[
-          styles.bar,
-          { backgroundColor: palette.card, borderTopColor: palette.border ?? palette.muted, paddingBottom: props.bottom + SPACING.sm },
-        ]}>
-        {!reciting ? (
-          <View style={styles.row}>
-            <View style={styles.text}>
-              <Text style={[styles.title, { color: palette.text }]} numberOfLines={1}>
-                {t('hifz.preparing', { defaultValue: 'Read {{name}} over', name })}
-              </Text>
-              <Text style={[styles.sub, { color: palette.muted }]} numberOfLines={2}>
-                {t('hifz.prepareSub', 'When you are ready, hide it and recite from memory.')}
-              </Text>
-            </View>
-            {listen.available && listen.resumeAt != null ? (
-              <Pressable
-                testID="hifz-continue-reciting"
-                accessibilityRole="button"
-                onPress={sitting.carryOn}
-                style={({ pressed }) => [styles.outline, { borderColor: ink }, pressed && styles.pressed]}>
-                <Text style={[styles.outlineText, { color: ink }]} numberOfLines={1}>
-                  {t('recite.continueFromAyah', { defaultValue: 'Continue from ayah {{ayah}}', ayah: listen.resumeAt })}
-                </Text>
-              </Pressable>
-            ) : null}
-            <Pressable
-              testID="hifz-start-reciting"
-              accessibilityRole="button"
-              onPress={sitting.hide}
-              style={({ pressed }) => [styles.primary, { backgroundColor: HIFZ_COLOR }, pressed && styles.pressed]}>
-              <Text style={styles.primaryText}>{t('hifz.startReciting', 'Hide and recite')}</Text>
-            </Pressable>
-          </View>
-        ) : (
-          <View style={styles.text}>
-            <Text style={[styles.title, { color: palette.text }]} numberOfLines={1}>
-              {review.practice
-                ? t('hifz.practising', { defaultValue: 'Practising {{name}} from memory', name })
-                : t('hifz.reviewing', { defaultValue: 'Reciting {{name}} from memory', name })}
-            </Text>
-            <Text style={[styles.sub, { color: palette.muted }]} numberOfLines={1}>
-              {line ??
-                t('recite.pageReviewSub', {
-                  defaultValue: '{{done}} of {{total}} heard — the page shows what you have said',
-                  done: heard,
-                  total: review.to - review.from + 1,
-                })}
-            </Text>
-            <View style={styles.actions}>
-              <Pressable
-                testID="hifz-show-again"
-                accessibilityRole="button"
-                onPress={() => sitting.setReciting(false)}
-                style={({ pressed }) => [styles.primary, { backgroundColor: HIFZ_COLOR }, pressed && styles.pressed]}>
-                <Text style={styles.primaryText} numberOfLines={1}>
-                  {t('hifz.showAgain', 'Show the text')}
-                </Text>
-              </Pressable>
-              {listen.available ? (
-                <ReciteMicButton
-                  active={listen.active}
-                  level={listen.snap?.level ?? 0}
-                  onPress={() => (listen.active ? listen.stop() : void listen.start())}
-                />
-              ) : null}
-              <ReciteNoticeButton snap={listen.snap} ink={ink} />
-              {listen.active ? (
-                <Pressable
-                  testID="hifz-page-hold"
-                  accessibilityRole="button"
-                  accessibilityLabel={t('recite.holdToSeeA11y', 'Hold to see the page. The ayah you are on counts as missed.')}
-                  onPressIn={() => sitting.hold(true)}
-                  onPressOut={() => sitting.hold(false)}
-                  style={({ pressed }) => [styles.outline, { borderColor: ink }, pressed && styles.pressed]}>
-                  <Text style={[styles.outlineText, { color: ink }]} numberOfLines={1}>
-                    {t('recite.holdToSee', 'Hold to see')}
-                  </Text>
-                </Pressable>
-              ) : null}
-              {review.practice ? (
-                <Pressable
-                  testID="hifz-count-practice"
-                  accessibilityRole="button"
-                  accessibilityLabel={t('hifz.countIt', 'Count it as recited')}
-                  onPress={() => sitting.setGrading(true)}
-                  style={({ pressed }) => [styles.outline, { borderColor: ink }, pressed && styles.pressed]}>
-                  <Text style={[styles.outlineText, { color: ink }]} numberOfLines={1}>
-                    {t('hifz.countItShort', 'Count it')}
-                  </Text>
-                </Pressable>
-              ) : null}
-              <View style={styles.spring} />
-              <Pressable
-                testID="hifz-review-leave"
-                accessibilityRole="button"
-                accessibilityLabel={leaveLabel}
-                hitSlop={8}
-                onPress={() => (review.practice ? sitting.afterSitting() : sitting.setGrading(true))}
-                style={({ pressed }) => [styles.leave, pressed && styles.pressed]}>
-                <Text style={[styles.leaveText, { color: ink }]} numberOfLines={1}>
-                  {leaveLabel}
-                </Text>
-              </Pressable>
-            </View>
-          </View>
-        )}
-      </View>
       {listen.available ? <ReciteFirstSheet visible={listen.firstSheet} onClose={() => listen.setFirstSheet(false)} /> : null}
       <ChoiceSheet
         visible={sitting.grading}
@@ -328,34 +204,110 @@ export function MushafReviewBar(props: { sitting: ReturnType<typeof useMushafRev
   );
 }
 
+/** The page open, to read over; then "Hide and recite". */
+function ReadingOver({ sitting, name }: { sitting: Sitting; name: string }) {
+  const { t } = useTranslation();
+  const { listen } = sitting;
+  const { dark } = useBarLook();
+  const word = t('hifz.startReciting', 'Hide and recite');
+  return (
+    <>
+      <BarWords testID="hifz-page-review-bar" message={t('hifz.preparing', { defaultValue: 'Read {{name}} over', name })} />
+      {listen.available && listen.resumeAt != null ? (
+        <BarButton
+          testID="hifz-continue-reciting"
+          label={t('recite.continueFromAyah', { defaultValue: 'Continue from ayah {{ayah}}', ayah: listen.resumeAt })}
+          icon={p => <PlayIcon {...p} />}
+          tint={hifzInk(dark)}
+          onPress={sitting.carryOn}
+        />
+      ) : null}
+      <BarButton testID="hifz-start-reciting" label={word} word={word} on tint={HIFZ_COLOR} onTint={ON_HIFZ} onPress={sitting.hide} />
+    </>
+  );
+}
+
+function Reciting({ sitting, review, name }: { sitting: Sitting; review: PageReview; name: string }) {
+  const { t, i18n } = useTranslation();
+  const { dark, small } = useBarLook();
+  const { listen } = sitting;
+  const snap = listen.snap;
+  const line = useReciteLine(snap);
+  const hifz = useQuranHifz();
+  const next = review.rest?.length ? hifz?.portions.find(x => x.id === review.rest![0]) : undefined;
+  const nextName = next ? hifzSurahName(portionSpan(next).surah, i18n.language) : null;
+  const leaveLabel = !nextName
+    ? t('hifz.reviewDone', 'Done')
+    : review.practice
+      ? t('hifz.skipTo', { defaultValue: 'On to {{name}} ›', name: nextName })
+      : t('hifz.doneThen', { defaultValue: 'Done, then {{name}} ›', name: nextName });
+  const tint = hifzInk(dark);
+  const asks = listen.active && snap?.stillReciting === true;
+  // While it goes well the bar says how far it is; what it has to say otherwise takes both lines.
+  const well = snap?.phase === 'listening' && !snap.reason && !snap.silentInput && !snap.stuck && !snap.stepAside && !asks;
+  return (
+    <>
+      <BarWords
+        testID="hifz-page-review-bar"
+        title={small ? undefined : name}
+        sub={`${sitting.marks.size} / ${review.to - review.from + 1}`}
+        message={well ? null : line}
+      />
+      {asks ? (
+        <BarButton
+          testID="recite-still-yes"
+          label={t('recite.stillYes', 'Yes')}
+          word={t('recite.stillYes', 'Yes')}
+          on
+          tint={HIFZ_COLOR}
+          onTint={ON_HIFZ}
+          onPress={() => appReciteSession()?.touch()}
+        />
+      ) : null}
+      <BarButton testID="hifz-show-again" label={t('hifz.showAgain', 'Show the text')} icon={p => <ReaderIcon {...p} />} tint={tint} onPress={() => sitting.setReciting(false)} />
+      {listen.active && !asks ? (
+        <BarButton
+          testID="hifz-page-hold"
+          label={t('recite.holdToSeeA11y', 'Hold to see the page. The ayah you are on counts as missed.')}
+          icon={p => <EyeIcon {...p} />}
+          tint={tint}
+          onPressIn={() => sitting.hold(true)}
+          onPressOut={() => sitting.hold(false)}
+        />
+      ) : null}
+      {listen.available ? (
+        <BarButton
+          testID="hifz-recite-mic"
+          label={listen.active ? t('recite.micOff', 'Stop listening') : t('recite.micOn', 'Listen while I recite')}
+          icon={p => (
+            <>
+              <MicIcon {...p} filled={listen.active} />
+              {listen.active ? <View style={[styles.level, { backgroundColor: p.color, transform: [{ scaleX: 0.3 + 0.7 * Math.min(1, snap?.level ?? 0) }] }]} /> : null}
+            </>
+          )}
+          on={listen.active}
+          toggles
+          tint={listen.active ? HIFZ_COLOR : tint}
+          onTint={ON_HIFZ}
+          onPress={() => (listen.active ? listen.stop() : void listen.start())}
+        />
+      ) : null}
+      {review.practice ? (
+        <BarButton testID="hifz-count-practice" label={t('hifz.countIt', 'Count it as recited')} icon={p => <CountIcon {...p} />} tint={tint} onPress={() => sitting.setGrading(true)} />
+      ) : null}
+      <BarButton
+        testID="hifz-review-leave"
+        label={leaveLabel}
+        icon={p => <CheckIcon {...p} />}
+        tint={tint}
+        onPress={() => (review.practice ? sitting.afterSitting() : sitting.setGrading(true))}
+      />
+    </>
+  );
+}
+
+const ON_HIFZ = '#fff'; // tokens-ok-line: a mark on HIFZ_COLOR, as the cards' bar
+
 const styles = StyleSheet.create({
-  bar: {
-    position: 'absolute',
-    start: 0,
-    end: 0,
-    bottom: 0,
-    paddingTop: SPACING.sm,
-    paddingHorizontal: SPACING.lg,
-    borderTopWidth: StyleSheet.hairlineWidth,
-  },
-  row: { flexDirection: 'row', alignItems: 'center', gap: SPACING.md },
-  text: { flex: 1, minWidth: 0 },
-  title: { fontSize: TYPE.callout.fontSize, fontWeight: '500' },
-  sub: { fontSize: TYPE.footnote.fontSize, marginTop: 1 },
-  actions: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: SPACING.sm, marginTop: SPACING.sm },
-  spring: { flex: 1 },
-  primary: { paddingHorizontal: SPACING.lg, paddingVertical: SPACING.sm, borderRadius: RADIUS.full },
-  primaryText: { color: '#fff', fontSize: TYPE.callout.fontSize, fontWeight: '600' }, // tokens-ok-line: text on HIFZ_COLOR, as the cards' bar
-  outline: {
-    minHeight: 44,
-    borderRadius: RADIUS.full,
-    borderWidth: StyleSheet.hairlineWidth * 2,
-    paddingHorizontal: SPACING.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  outlineText: { fontSize: TYPE.footnote.fontSize, fontWeight: '600' },
-  leave: { minHeight: 44, justifyContent: 'center', paddingHorizontal: SPACING.xs },
-  leaveText: { fontSize: TYPE.footnote.fontSize, fontWeight: '600' },
-  pressed: { opacity: 0.7 },
+  level: { position: 'absolute', bottom: 2, width: 16, height: 2, borderRadius: 1 },
 });

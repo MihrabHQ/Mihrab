@@ -66,6 +66,7 @@ import {
   sidebarShown,
 } from './MushafIndexSidebar';
 import { MushafPageScrubber } from './MushafPageScrubber';
+import { PageBarPill, PageBarStrip } from './recite/pageBar';
 import { MiniPlayer } from './audio/MiniPlayer';
 import { ActiveWordProbe } from './audio/ActiveWordProbe';
 import { useRegisterKeyPaging } from './useKeyPaging';
@@ -867,16 +868,20 @@ export const MushafSpreadReader = React.memo(function MushafSpreadReader(
       {/* 604 pages is too many for ‹ ›. A rail states where you are and
           takes you anywhere in one drag. */}
       {showSidebar ? (
-        <MushafPageScrubber
-          page={currentPage}
-          riwayah={riwayah}
-          onSelectPage={core.jumpToPage}
-          onPeekPage={core.peekPage}
-          onOpenJump={core.openJump}
-          chrome={railChrome}
-          locked={locked}
-        />
-      ) : null}
+        <PageBarStrip chrome={railChrome} dark={toneIsDark(tone)}>
+          <MushafPageScrubber
+            page={currentPage}
+            riwayah={riwayah}
+            onSelectPage={core.jumpToPage}
+            onPeekPage={core.peekPage}
+            onOpenJump={core.openJump}
+            chrome={railChrome}
+            locked={locked}
+          />
+        </PageBarStrip>
+      ) : (
+        <PageBarPill chrome={railChrome} dark={toneIsDark(tone)} />
+      )}
       </View>
       </View>
 

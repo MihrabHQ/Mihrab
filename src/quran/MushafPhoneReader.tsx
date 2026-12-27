@@ -34,7 +34,7 @@
  * the screen can re-render and the page does not notice.
  */
 import { ReciteFollowChip } from './recite/ayahsRecite';
-import { useReciteBarHeight } from './recite/barRoom';
+import { PageBarPill, PageBarStrip } from './recite/pageBar';
 import { WordReaderChip } from './wordStudy/WordReaderChip';
 import React, {
   type ComponentRef,
@@ -230,8 +230,8 @@ export const MushafPhoneReader = React.memo(function MushafPhoneReader(
    * has room for both and keeps both.
    */
   const railYieldsToPlayer = width > height && playback.active != null;
-  /** The height of a listening bar drawn over the foot of this reader, or 0. */
-  const reciteBarRoom = useReciteBarHeight();
+  /** The strip under the page, which a listening bar takes over (recite/pageBar.tsx). */
+  const strip = !railYieldsToPlayer && !isFullscreen;
   // Every input that decides a page's box, folded into one value and
   // published once it has stopped moving — see phonePageGeometry.ts for the
   // three layouts per rotation this replaces.
@@ -515,6 +515,28 @@ export const MushafPhoneReader = React.memo(function MushafPhoneReader(
     ],
   );
 
+  const barButtons = (
+      <View style={styles.barButtons}>
+        {/* Only when asked for in Settings (or with the volume
+            buttons on), and always on a locked page: the way out. */}
+        {core.quran.prefs.lockButton || locked ? (
+          <MushafLockButton
+            color={railChrome.accent}
+            backgroundColor={railChrome.control}
+            locked={locked}
+            onLock={() => setLock(true)}
+            onUnlock={() => setLock(false)}
+            onHint={() => showLockHint('touch')}
+          />
+        ) : null}
+        <MushafFullscreenButton
+          color={railChrome.accent}
+          backgroundColor={railChrome.control}
+          onPress={onToggleFullscreen}
+        />
+      </View>
+  );
+
   return (
     <View
       style={[
@@ -674,6 +696,7 @@ export const MushafPhoneReader = React.memo(function MushafPhoneReader(
             ) : null}
           </>
         ) : null}
+        {strip ? null : <PageBarPill chrome={railChrome} dark={toneIsDark(tone)} />}
       </View>
 
       {/* The rail was iPad/Mac-only (design review 2d) on the theory that a
@@ -694,15 +717,10 @@ export const MushafPhoneReader = React.memo(function MushafPhoneReader(
           Landscape with the player up is the other exception: there the
           window is short, the player is the thing being used, and getting
           to a distant page is not what anyone is doing mid-recitation. */}
-      {/* A LISTENING BAR TAKES THE SLIDER'S PLACE (recite/barRoom.ts). The
-          bar is drawn by the screen, over this reader; this is its room,
-          in fullscreen too, so the page ends above it — in landscape the
-          bar lay over the last lines of a page that could not be scrolled
-          clear of it. The container's own bottom inset is already under it. */}
-      {reciteBarRoom > 0 ? (
-        <View style={{ height: Math.max(0, reciteBarRoom - (vbar ? 0 : footRoom)) }} />
-      ) : null}
-      {!railYieldsToPlayer && !isFullscreen && reciteBarRoom === 0 ? (
+      {/* A LISTENING BAR TAKES THE SLIDER'S PLACE, at the slider's height, so
+          the page is not laid out again for it (recite/pageBar.tsx). */}
+      {strip ? (
+        <PageBarStrip chrome={railChrome} dark={toneIsDark(tone)} trailing={barButtons}>
         <MushafPageScrubber
           // Its views were seen kept at the other orientation's place —
           // the rail across the middle of a portrait page, the ⛶ off the
@@ -725,28 +743,9 @@ export const MushafPhoneReader = React.memo(function MushafPhoneReader(
           chrome={railChrome}
           locked={locked}
           onLockedTouch={() => showLockHint('touch')}
-          trailing={
-            <View style={styles.barButtons}>
-              {/* Only when asked for in Settings (or with the volume
-                  buttons on), and always on a locked page: the way out. */}
-              {core.quran.prefs.lockButton || locked ? (
-                <MushafLockButton
-                  color={railChrome.accent}
-                  backgroundColor={railChrome.control}
-                  locked={locked}
-                  onLock={() => setLock(true)}
-                  onUnlock={() => setLock(false)}
-                  onHint={() => showLockHint('touch')}
-                />
-              ) : null}
-              <MushafFullscreenButton
-                color={railChrome.accent}
-                backgroundColor={railChrome.control}
-                onPress={onToggleFullscreen}
-              />
-            </View>
-          }
+          trailing={barButtons}
         />
+        </PageBarStrip>
       ) : null}
 
       {/* Touch-locked and touched (#72): why the page did not move, and
