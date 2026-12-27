@@ -58,7 +58,7 @@ import {
   getNotificationSoundOption,
   resolveSoundTargets,
 } from './notificationSounds';
-import { shownAlertMode } from '../settings/alertModes';
+import { shownAlertMode, weekdayOf } from '../settings/alertModes';
 import { formatHijriLabelOnItsDay } from '../hijri/formatHijriLabel';
 import { quiet } from '../utils/quiet';
 import { adhanVoiceInUse } from '../settings/adhanVoice';
@@ -126,7 +126,8 @@ async function ensureChannel(): Promise<void> {
 
 /** The settings the Live Activity payload carries for Android. */
 export type LiveActivityOptions = {
-  modeOf: (key: string) => WidgetContractAlertModeKind;
+  /** Every day's, or with a day (`YYYY-MM-DD`) that day's. */
+  modeOf: (key: string, dateKey?: string) => WidgetContractAlertModeKind;
   android: WidgetContractLiveActivityAndroid;
   words: WidgetContractLiveActivityWords;
   /** "Tinted surfaces", from settings — Android reads it here. */
@@ -172,8 +173,8 @@ export async function loadLiveActivityOptions(): Promise<LiveActivityOptions> {
     // The adhan a prayer set to Adhan plays — one even under "Default
     // notification" — where its channel has been made (adhanVoice.ts).
     const soundOpt = getNotificationSoundOption(adhanVoiceInUse(s.notificationSound, alertModes));
-    out.modeOf = key =>
-      shownAlertMode(key, alertModes, adhanChosen, s.notificationsEnabled);
+    out.modeOf = (key, dateKey) =>
+      shownAlertMode(key, alertModes, adhanChosen, s.notificationsEnabled, dateKey ? weekdayOf(dateKey) : undefined);
     out.android = {
       alertActionEnabled: s.notificationsEnabled,
       aodActionEnabled: s.liveActivityLockButton === true,

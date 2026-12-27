@@ -34,7 +34,13 @@ object LiveActivityV1 {
     val prevEpochMs =
       WidgetPayloadV1.previous(m)?.let { WallClock.epochMs(m.today.dateKey, it.at, zone) } ?: 0L
     val clock = la.clock
-    val modes = la.alertModes.associate { it.key to it.mode.wire }
+    // By prayer, and by prayer and date where a weekday has its own (`modeOn` in liveActivityV2.ts).
+    val modes = la.alertModes.associate { "${it.key}@${it.dateKey}" to it.mode.wire }
+    fun modeOn(key: String, dateKey: String): String = modes["$key@$dateKey"] ?: modes["$key@"] ?: "notification"
+    // The day whose card the next prayer is a row of: yesterday's for an ʿIshāʾ past midnight.
+    val nextCard = la.days.getOrNull(
+      la.days.indexOfFirst { it.dateKey == m.today.dateKey } + (next.at - (next.row.minutes ?: next.at)) / WallClock.MINUTES_PER_DAY,
+    ) ?: m.today
     val hijri = la.hijri.associate { it.dateKey to it.text }
     // The day whose Hijri date heads the notification (`liveHijriDateKey` in
     // liveActivityV2.ts): the next prayer's — or, when the date changes at
@@ -47,7 +53,7 @@ object LiveActivityV1 {
       else if (!la.hijriFromMaghrib || m.now < 0 || maghrib == null || m.now < maghrib) m.today.dateKey
       else m.tomorrow?.dateKey
 
-    fun row(r: WidgetContract.Row): JSONObject {
+    fun row(r: WidgetContract.Row, dateKey: String): JSONObject {
       val o = JSONObject()
       o.put("key", r.key)
       o.put("name", r.name)
@@ -61,26 +67,27 @@ object LiveActivityV1 {
         // What the service places the row by (step 1.7).
         o.put("minutes", minutes)
       }
-      o.put("mode", modes[r.key] ?: "notification")
+      o.put("mode", modeOn(r.key, dateKey))
       return o
     }
 
-    fun rows(list: List<WidgetContract.Row>): JSONArray =
-      JSONArray().apply { list.forEach { put(row(it)) } }
+    fun rows(list: List<WidgetContract.Row>, dateKey: String): JSONArray =
+      JSONArray().apply { list.forEach { put(row(it, dateKey)) } }
 
     val (nextTime, nextDisplay) = WidgetPayloadV1.timePair(next.at, clock)
     val nextTimeDisplay = nextDisplay ?: nextTime
     val out = JSONObject()
     out.put("nextKey", next.row.key)
+    out.put("nextMode", modeOn(next.row.key, nextCard.dateKey))
     out.put("nextLabel", next.row.name)
     out.put("nextTime", WidgetPayloadV1.hhmm(next.at))
     out.put("nextTimeDisplay", nextTimeDisplay)
     out.put("nextEpochMs", nextEpochMs)
     out.put("prevEpochMs", prevEpochMs)
     out.put("title", "${next.row.name} · $nextTimeDisplay")
-    out.put("rows", rows(m.shown.prayers))
-    m.shown.sunrise?.let { out.put("sunriseRow", row(it)) }
-    out.put("extraRows", rows(m.shown.extras))
+    out.put("rows", rows(m.shown.prayers, m.shown.dateKey))
+    m.shown.sunrise?.let { out.put("sunriseRow", row(it, m.shown.dateKey)) }
+    out.put("extraRows", rows(m.shown.extras, m.shown.dateKey))
     out.put(
       "days",
       JSONArray().apply {
@@ -88,9 +95,9 @@ object LiveActivityV1 {
           val o = JSONObject()
           o.put("dateKey", d.dateKey)
           o.put("hijriLabel", hijri[d.dateKey] ?: "")
-          o.put("rows", rows(d.prayers))
-          d.sunrise?.let { o.put("sunriseRow", row(it)) }
-          o.put("extraRows", rows(d.extras))
+          o.put("rows", rows(d.prayers, d.dateKey))
+          d.sunrise?.let { o.put("sunriseRow", row(it, d.dateKey)) }
+          o.put("extraRows", rows(d.extras, d.dateKey))
           put(o)
         }
       },

@@ -1036,10 +1036,16 @@ object WidgetContract {
     val key: String,
     /** As Settings → Notifications shows it. */
     val mode: AlertModeKind,
+    /**
+     * The one day this is for (`YYYY-MM-DD`), where a weekday has a choice of
+     * its own; empty: every day another entry does not name.
+     */
+    val dateKey: String = "",
   ) {
     fun toJson(): JSONObject = JSONObject().apply {
       put("key", key)
       put("mode", mode.wire)
+      put("dateKey", dateKey)
     }
 
     companion object {
@@ -1048,6 +1054,7 @@ object WidgetContract {
         return AlertMode(
           key = o.wcString("key") ?: return null,
           mode = AlertModeKind.fromWire(o.wcString("mode")) ?: return null,
+          dateKey = o.wcString("dateKey") ?: "",
         )
       }
 

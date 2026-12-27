@@ -423,6 +423,11 @@ export type WidgetContractAlertMode = {
   key: string;
   /** As Settings → Notifications shows it. */
   mode: WidgetContractAlertModeKind;
+  /**
+   * The one day this is for (`YYYY-MM-DD`), where a weekday has a choice of
+   * its own; empty: every day another entry does not name.
+   */
+  dateKey?: string;
 };
 
 /** How the Live Activity is tinted and laid out. */
@@ -877,6 +882,7 @@ export function readWidgetContractAlertMode(
   const out: WidgetContractAlertMode = {
     key: keyRead,
     mode: modeRead,
+    dateKey: wcString(input.dateKey) ?? '',
   };
   return out;
 }

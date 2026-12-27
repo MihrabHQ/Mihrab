@@ -6269,7 +6269,7 @@
         "nowMinutes": 780
       },
       "zone": "UTC",
-      "input": "{\"schemaVersion\":2,\"language\":\"en\",\"clock\":{\"hour12\":false},\"days\":[{\"dateKey\":\"2026-04-09\",\"utcOffsetMinutes\":120,\"label\":\"Thu, Apr 9\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":312},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":752},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":950},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1115},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1215}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":425}},{\"dateKey\":\"2026-04-10\",\"utcOffsetMinutes\":120,\"label\":\"Fri, Apr 10\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":314},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":754},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":952},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1117},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1217}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":427}},{\"dateKey\":\"2026-04-11\",\"utcOffsetMinutes\":120,\"label\":\"Sat, Apr 11\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":316},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":756},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":954},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1119},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1219}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":429}}],\"hijri\":[{\"dateKey\":\"2026-04-09\",\"text\":\"Hijri 2026-04-09\"},{\"dateKey\":\"2026-04-10\",\"text\":\"Hijri 2026-04-10\"},{\"dateKey\":\"2026-04-11\",\"text\":\"Hijri 2026-04-11\"}],\"alertModes\":[{\"key\":\"Fajr\",\"mode\":\"adhan\"},{\"key\":\"Sunrise\",\"mode\":\"silent\"},{\"key\":\"Maghrib\",\"mode\":\"adhan\"}],\"appearance\":{\"accentHex\":\"#5B4B9E\",\"systemTinted\":true,\"systemAccent\":false,\"tinted\":true,\"design\":\"timeline\"},\"android\":{\"alertActionEnabled\":true,\"aodActionEnabled\":true,\"adhanChannelId\":\"adhan-makkah-alarm\",\"adhanSoundId\":\"makkah\",\"defaultChannelId\":\"prayer-times-tone\"},\"words\":{\"fgsText\":\"Prayer countdown active\",\"alertLabelAdhan\":\"Adhan\",\"alertLabelNotification\":\"Alert\",\"alertLabelSilent\":\"Silent\",\"alertOnceWord\":\"once\",\"aodHideLabel\":\"Hide on lock screen\",\"aodShowLabel\":\"Show on lock screen\",\"nowWord\":\"Now\",\"inWord\":\"In\",\"atWord\":\"At\",\"atPrayerBody\":\"Prayer time\"}}",
+      "input": "{\"schemaVersion\":2,\"language\":\"en\",\"clock\":{\"hour12\":false},\"days\":[{\"dateKey\":\"2026-04-09\",\"utcOffsetMinutes\":120,\"label\":\"Thu, Apr 9\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":312},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":752},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":950},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1115},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1215}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":425}},{\"dateKey\":\"2026-04-10\",\"utcOffsetMinutes\":120,\"label\":\"Fri, Apr 10\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":314},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":754},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":952},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1117},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1217}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":427}},{\"dateKey\":\"2026-04-11\",\"utcOffsetMinutes\":120,\"label\":\"Sat, Apr 11\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":316},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":756},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":954},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1119},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1219}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":429}}],\"hijri\":[{\"dateKey\":\"2026-04-09\",\"text\":\"Hijri 2026-04-09\"},{\"dateKey\":\"2026-04-10\",\"text\":\"Hijri 2026-04-10\"},{\"dateKey\":\"2026-04-11\",\"text\":\"Hijri 2026-04-11\"}],\"alertModes\":[{\"key\":\"Fajr\",\"mode\":\"adhan\"},{\"key\":\"Sunrise\",\"mode\":\"silent\"},{\"key\":\"Maghrib\",\"mode\":\"adhan\"},{\"key\":\"Isha\",\"mode\":\"silent\",\"dateKey\":\"2026-04-09\"},{\"key\":\"Maghrib\",\"mode\":\"notification\",\"dateKey\":\"2026-04-09\"},{\"key\":\"Fajr\",\"mode\":\"silent\",\"dateKey\":\"2026-04-10\"}],\"appearance\":{\"accentHex\":\"#5B4B9E\",\"systemTinted\":true,\"systemAccent\":false,\"tinted\":true,\"design\":\"timeline\"},\"android\":{\"alertActionEnabled\":true,\"aodActionEnabled\":true,\"adhanChannelId\":\"adhan-makkah-alarm\",\"adhanSoundId\":\"makkah\",\"defaultChannelId\":\"prayer-times-tone\"},\"words\":{\"fgsText\":\"Prayer countdown active\",\"alertLabelAdhan\":\"Adhan\",\"alertLabelNotification\":\"Alert\",\"alertLabelSilent\":\"Silent\",\"alertOnceWord\":\"once\",\"aodHideLabel\":\"Hide on lock screen\",\"aodShowLabel\":\"Show on lock screen\",\"nowWord\":\"Now\",\"inWord\":\"In\",\"atWord\":\"At\",\"atPrayerBody\":\"Prayer time\"}}",
       "ios": {
         "nextKey": "Asr",
         "nextLabel": "Asr",
@@ -6334,6 +6334,7 @@
       },
       "android": {
         "nextKey": "Asr",
+        "nextMode": "notification",
         "nextLabel": "Asr",
         "nextTime": "15:50",
         "nextTimeDisplay": "15:50",
@@ -6367,14 +6368,14 @@
             "name": "Maghrib",
             "time": "18:35",
             "minutes": 1115,
-            "mode": "adhan"
+            "mode": "notification"
           },
           {
             "key": "Isha",
             "name": "Isha",
             "time": "20:15",
             "minutes": 1215,
-            "mode": "notification"
+            "mode": "silent"
           }
         ],
         "sunriseRow": {
@@ -6416,14 +6417,14 @@
                 "name": "Maghrib",
                 "time": "18:35",
                 "minutes": 1115,
-                "mode": "adhan"
+                "mode": "notification"
               },
               {
                 "key": "Isha",
                 "name": "Isha",
                 "time": "20:15",
                 "minutes": 1215,
-                "mode": "notification"
+                "mode": "silent"
               }
             ],
             "sunriseRow": {
@@ -6444,7 +6445,7 @@
                 "name": "Fajr",
                 "time": "05:14",
                 "minutes": 314,
-                "mode": "adhan"
+                "mode": "silent"
               },
               {
                 "key": "Dhuhr",
@@ -6567,7 +6568,7 @@
         "nowMinutes": 780
       },
       "zone": "UTC",
-      "input": "{\"schemaVersion\":2,\"language\":\"en\",\"clock\":{\"hour12\":true,\"am\":\"AM\",\"pm\":\"PM\",\"periodFirst\":false},\"days\":[{\"dateKey\":\"2026-04-09\",\"utcOffsetMinutes\":120,\"label\":\"Thu, Apr 9\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":312},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":752},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":950},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1115},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1215}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":425}},{\"dateKey\":\"2026-04-10\",\"utcOffsetMinutes\":120,\"label\":\"Fri, Apr 10\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":314},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":754},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":952},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1117},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1217}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":427}},{\"dateKey\":\"2026-04-11\",\"utcOffsetMinutes\":120,\"label\":\"Sat, Apr 11\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":316},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":756},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":954},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1119},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1219}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":429}}],\"hijri\":[{\"dateKey\":\"2026-04-09\",\"text\":\"Hijri 2026-04-09\"},{\"dateKey\":\"2026-04-10\",\"text\":\"Hijri 2026-04-10\"},{\"dateKey\":\"2026-04-11\",\"text\":\"Hijri 2026-04-11\"}],\"alertModes\":[{\"key\":\"Fajr\",\"mode\":\"adhan\"},{\"key\":\"Sunrise\",\"mode\":\"silent\"},{\"key\":\"Maghrib\",\"mode\":\"adhan\"}],\"appearance\":{\"accentHex\":\"#5B4B9E\",\"systemTinted\":false,\"systemAccent\":true,\"tinted\":false,\"design\":\"countdown\"},\"android\":{\"alertActionEnabled\":true,\"aodActionEnabled\":false,\"adhanChannelId\":\"adhan-makkah-alarm\",\"adhanSoundId\":\"makkah\",\"defaultChannelId\":\"prayer-times-tone\"},\"words\":{\"fgsText\":\"Prayer countdown active\",\"alertLabelAdhan\":\"Adhan\",\"alertLabelNotification\":\"Alert\",\"alertLabelSilent\":\"Silent\",\"alertOnceWord\":\"once\",\"aodHideLabel\":\"Hide on lock screen\",\"aodShowLabel\":\"Show on lock screen\",\"nowWord\":\"Now\",\"inWord\":\"In\",\"atWord\":\"At\",\"atPrayerBody\":\"Prayer time\"}}",
+      "input": "{\"schemaVersion\":2,\"language\":\"en\",\"clock\":{\"hour12\":true,\"am\":\"AM\",\"pm\":\"PM\",\"periodFirst\":false},\"days\":[{\"dateKey\":\"2026-04-09\",\"utcOffsetMinutes\":120,\"label\":\"Thu, Apr 9\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":312},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":752},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":950},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1115},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1215}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":425}},{\"dateKey\":\"2026-04-10\",\"utcOffsetMinutes\":120,\"label\":\"Fri, Apr 10\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":314},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":754},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":952},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1117},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1217}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":427}},{\"dateKey\":\"2026-04-11\",\"utcOffsetMinutes\":120,\"label\":\"Sat, Apr 11\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":316},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":756},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":954},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1119},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1219}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":429}}],\"hijri\":[{\"dateKey\":\"2026-04-09\",\"text\":\"Hijri 2026-04-09\"},{\"dateKey\":\"2026-04-10\",\"text\":\"Hijri 2026-04-10\"},{\"dateKey\":\"2026-04-11\",\"text\":\"Hijri 2026-04-11\"}],\"alertModes\":[{\"key\":\"Fajr\",\"mode\":\"adhan\"},{\"key\":\"Sunrise\",\"mode\":\"silent\"},{\"key\":\"Maghrib\",\"mode\":\"adhan\"},{\"key\":\"Isha\",\"mode\":\"silent\",\"dateKey\":\"2026-04-09\"},{\"key\":\"Maghrib\",\"mode\":\"notification\",\"dateKey\":\"2026-04-09\"},{\"key\":\"Fajr\",\"mode\":\"silent\",\"dateKey\":\"2026-04-10\"}],\"appearance\":{\"accentHex\":\"#5B4B9E\",\"systemTinted\":false,\"systemAccent\":true,\"tinted\":false,\"design\":\"countdown\"},\"android\":{\"alertActionEnabled\":true,\"aodActionEnabled\":false,\"adhanChannelId\":\"adhan-makkah-alarm\",\"adhanSoundId\":\"makkah\",\"defaultChannelId\":\"prayer-times-tone\"},\"words\":{\"fgsText\":\"Prayer countdown active\",\"alertLabelAdhan\":\"Adhan\",\"alertLabelNotification\":\"Alert\",\"alertLabelSilent\":\"Silent\",\"alertOnceWord\":\"once\",\"aodHideLabel\":\"Hide on lock screen\",\"aodShowLabel\":\"Show on lock screen\",\"nowWord\":\"Now\",\"inWord\":\"In\",\"atWord\":\"At\",\"atPrayerBody\":\"Prayer time\"}}",
       "ios": {
         "nextKey": "Asr",
         "nextLabel": "Asr",
@@ -6632,6 +6633,7 @@
       },
       "android": {
         "nextKey": "Asr",
+        "nextMode": "notification",
         "nextLabel": "Asr",
         "nextTime": "15:50",
         "nextTimeDisplay": "3:50 PM",
@@ -6669,7 +6671,7 @@
             "time": "18:35",
             "display": "6:35 PM",
             "minutes": 1115,
-            "mode": "adhan"
+            "mode": "notification"
           },
           {
             "key": "Isha",
@@ -6677,7 +6679,7 @@
             "time": "20:15",
             "display": "8:15 PM",
             "minutes": 1215,
-            "mode": "notification"
+            "mode": "silent"
           }
         ],
         "sunriseRow": {
@@ -6724,7 +6726,7 @@
                 "time": "18:35",
                 "display": "6:35 PM",
                 "minutes": 1115,
-                "mode": "adhan"
+                "mode": "notification"
               },
               {
                 "key": "Isha",
@@ -6732,7 +6734,7 @@
                 "time": "20:15",
                 "display": "8:15 PM",
                 "minutes": 1215,
-                "mode": "notification"
+                "mode": "silent"
               }
             ],
             "sunriseRow": {
@@ -6755,7 +6757,7 @@
                 "time": "05:14",
                 "display": "5:14 AM",
                 "minutes": 314,
-                "mode": "adhan"
+                "mode": "silent"
               },
               {
                 "key": "Dhuhr",
@@ -6889,7 +6891,7 @@
         "nowMinutes": 752
       },
       "zone": "UTC",
-      "input": "{\"schemaVersion\":2,\"language\":\"en\",\"clock\":{\"hour12\":false},\"days\":[{\"dateKey\":\"2026-04-09\",\"utcOffsetMinutes\":120,\"label\":\"Thu, Apr 9\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":312},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":752},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":950},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1115},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1215}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":425}},{\"dateKey\":\"2026-04-10\",\"utcOffsetMinutes\":120,\"label\":\"Fri, Apr 10\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":314},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":754},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":952},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1117},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1217}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":427}},{\"dateKey\":\"2026-04-11\",\"utcOffsetMinutes\":120,\"label\":\"Sat, Apr 11\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":316},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":756},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":954},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1119},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1219}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":429}}],\"hijri\":[{\"dateKey\":\"2026-04-09\",\"text\":\"Hijri 2026-04-09\"},{\"dateKey\":\"2026-04-10\",\"text\":\"Hijri 2026-04-10\"},{\"dateKey\":\"2026-04-11\",\"text\":\"Hijri 2026-04-11\"}],\"alertModes\":[{\"key\":\"Fajr\",\"mode\":\"adhan\"},{\"key\":\"Sunrise\",\"mode\":\"silent\"},{\"key\":\"Maghrib\",\"mode\":\"adhan\"}],\"appearance\":{\"accentHex\":\"#5B4B9E\",\"systemTinted\":true,\"systemAccent\":false,\"tinted\":false,\"design\":\"markers\"},\"android\":{\"alertActionEnabled\":true,\"aodActionEnabled\":true,\"adhanChannelId\":\"adhan-makkah-alarm\",\"adhanSoundId\":\"makkah\",\"defaultChannelId\":\"prayer-times-tone\"},\"words\":{\"fgsText\":\"Prayer countdown active\",\"alertLabelAdhan\":\"Adhan\",\"alertLabelNotification\":\"Alert\",\"alertLabelSilent\":\"Silent\",\"alertOnceWord\":\"once\",\"aodHideLabel\":\"Hide on lock screen\",\"aodShowLabel\":\"Show on lock screen\",\"nowWord\":\"Now\",\"inWord\":\"In\",\"atWord\":\"At\",\"atPrayerBody\":\"Prayer time\"}}",
+      "input": "{\"schemaVersion\":2,\"language\":\"en\",\"clock\":{\"hour12\":false},\"days\":[{\"dateKey\":\"2026-04-09\",\"utcOffsetMinutes\":120,\"label\":\"Thu, Apr 9\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":312},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":752},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":950},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1115},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1215}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":425}},{\"dateKey\":\"2026-04-10\",\"utcOffsetMinutes\":120,\"label\":\"Fri, Apr 10\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":314},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":754},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":952},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1117},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1217}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":427}},{\"dateKey\":\"2026-04-11\",\"utcOffsetMinutes\":120,\"label\":\"Sat, Apr 11\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":316},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":756},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":954},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1119},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1219}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":429}}],\"hijri\":[{\"dateKey\":\"2026-04-09\",\"text\":\"Hijri 2026-04-09\"},{\"dateKey\":\"2026-04-10\",\"text\":\"Hijri 2026-04-10\"},{\"dateKey\":\"2026-04-11\",\"text\":\"Hijri 2026-04-11\"}],\"alertModes\":[{\"key\":\"Fajr\",\"mode\":\"adhan\"},{\"key\":\"Sunrise\",\"mode\":\"silent\"},{\"key\":\"Maghrib\",\"mode\":\"adhan\"},{\"key\":\"Isha\",\"mode\":\"silent\",\"dateKey\":\"2026-04-09\"},{\"key\":\"Maghrib\",\"mode\":\"notification\",\"dateKey\":\"2026-04-09\"},{\"key\":\"Fajr\",\"mode\":\"silent\",\"dateKey\":\"2026-04-10\"}],\"appearance\":{\"accentHex\":\"#5B4B9E\",\"systemTinted\":true,\"systemAccent\":false,\"tinted\":false,\"design\":\"markers\"},\"android\":{\"alertActionEnabled\":true,\"aodActionEnabled\":true,\"adhanChannelId\":\"adhan-makkah-alarm\",\"adhanSoundId\":\"makkah\",\"defaultChannelId\":\"prayer-times-tone\"},\"words\":{\"fgsText\":\"Prayer countdown active\",\"alertLabelAdhan\":\"Adhan\",\"alertLabelNotification\":\"Alert\",\"alertLabelSilent\":\"Silent\",\"alertOnceWord\":\"once\",\"aodHideLabel\":\"Hide on lock screen\",\"aodShowLabel\":\"Show on lock screen\",\"nowWord\":\"Now\",\"inWord\":\"In\",\"atWord\":\"At\",\"atPrayerBody\":\"Prayer time\"}}",
       "ios": {
         "nextKey": "Asr",
         "nextLabel": "Asr",
@@ -6954,6 +6956,7 @@
       },
       "android": {
         "nextKey": "Asr",
+        "nextMode": "notification",
         "nextLabel": "Asr",
         "nextTime": "15:50",
         "nextTimeDisplay": "15:50",
@@ -6987,14 +6990,14 @@
             "name": "Maghrib",
             "time": "18:35",
             "minutes": 1115,
-            "mode": "adhan"
+            "mode": "notification"
           },
           {
             "key": "Isha",
             "name": "Isha",
             "time": "20:15",
             "minutes": 1215,
-            "mode": "notification"
+            "mode": "silent"
           }
         ],
         "sunriseRow": {
@@ -7036,14 +7039,14 @@
                 "name": "Maghrib",
                 "time": "18:35",
                 "minutes": 1115,
-                "mode": "adhan"
+                "mode": "notification"
               },
               {
                 "key": "Isha",
                 "name": "Isha",
                 "time": "20:15",
                 "minutes": 1215,
-                "mode": "notification"
+                "mode": "silent"
               }
             ],
             "sunriseRow": {
@@ -7064,7 +7067,7 @@
                 "name": "Fajr",
                 "time": "05:14",
                 "minutes": 314,
-                "mode": "adhan"
+                "mode": "silent"
               },
               {
                 "key": "Dhuhr",
@@ -7187,7 +7190,7 @@
         "nowMinutes": 1320
       },
       "zone": "UTC",
-      "input": "{\"schemaVersion\":2,\"language\":\"en\",\"clock\":{\"hour12\":false},\"days\":[{\"dateKey\":\"2026-04-09\",\"utcOffsetMinutes\":120,\"label\":\"Thu, Apr 9\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":312},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":752},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":950},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1115},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1215}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":425}},{\"dateKey\":\"2026-04-10\",\"utcOffsetMinutes\":120,\"label\":\"Fri, Apr 10\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":314},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":754},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":952},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1117},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1217}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":427}},{\"dateKey\":\"2026-04-11\",\"utcOffsetMinutes\":120,\"label\":\"Sat, Apr 11\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":316},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":756},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":954},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1119},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1219}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":429}}],\"hijri\":[{\"dateKey\":\"2026-04-09\",\"text\":\"Hijri 2026-04-09\"},{\"dateKey\":\"2026-04-10\",\"text\":\"Hijri 2026-04-10\"},{\"dateKey\":\"2026-04-11\",\"text\":\"Hijri 2026-04-11\"}],\"alertModes\":[{\"key\":\"Fajr\",\"mode\":\"adhan\"},{\"key\":\"Sunrise\",\"mode\":\"silent\"},{\"key\":\"Maghrib\",\"mode\":\"adhan\"}],\"appearance\":{\"accentHex\":\"#5B4B9E\",\"systemTinted\":false,\"systemAccent\":true,\"tinted\":true,\"design\":\"timeline\"},\"android\":{\"alertActionEnabled\":true,\"aodActionEnabled\":false,\"adhanChannelId\":\"adhan-makkah-alarm\",\"adhanSoundId\":\"makkah\",\"defaultChannelId\":\"prayer-times-tone\"},\"words\":{\"fgsText\":\"Prayer countdown active\",\"alertLabelAdhan\":\"Adhan\",\"alertLabelNotification\":\"Alert\",\"alertLabelSilent\":\"Silent\",\"alertOnceWord\":\"once\",\"aodHideLabel\":\"Hide on lock screen\",\"aodShowLabel\":\"Show on lock screen\",\"nowWord\":\"Now\",\"inWord\":\"In\",\"atWord\":\"At\",\"atPrayerBody\":\"Prayer time\"}}",
+      "input": "{\"schemaVersion\":2,\"language\":\"en\",\"clock\":{\"hour12\":false},\"days\":[{\"dateKey\":\"2026-04-09\",\"utcOffsetMinutes\":120,\"label\":\"Thu, Apr 9\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":312},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":752},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":950},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1115},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1215}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":425}},{\"dateKey\":\"2026-04-10\",\"utcOffsetMinutes\":120,\"label\":\"Fri, Apr 10\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":314},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":754},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":952},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1117},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1217}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":427}},{\"dateKey\":\"2026-04-11\",\"utcOffsetMinutes\":120,\"label\":\"Sat, Apr 11\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":316},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":756},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":954},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1119},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1219}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":429}}],\"hijri\":[{\"dateKey\":\"2026-04-09\",\"text\":\"Hijri 2026-04-09\"},{\"dateKey\":\"2026-04-10\",\"text\":\"Hijri 2026-04-10\"},{\"dateKey\":\"2026-04-11\",\"text\":\"Hijri 2026-04-11\"}],\"alertModes\":[{\"key\":\"Fajr\",\"mode\":\"adhan\"},{\"key\":\"Sunrise\",\"mode\":\"silent\"},{\"key\":\"Maghrib\",\"mode\":\"adhan\"},{\"key\":\"Isha\",\"mode\":\"silent\",\"dateKey\":\"2026-04-09\"},{\"key\":\"Maghrib\",\"mode\":\"notification\",\"dateKey\":\"2026-04-09\"},{\"key\":\"Fajr\",\"mode\":\"silent\",\"dateKey\":\"2026-04-10\"}],\"appearance\":{\"accentHex\":\"#5B4B9E\",\"systemTinted\":false,\"systemAccent\":true,\"tinted\":true,\"design\":\"timeline\"},\"android\":{\"alertActionEnabled\":true,\"aodActionEnabled\":false,\"adhanChannelId\":\"adhan-makkah-alarm\",\"adhanSoundId\":\"makkah\",\"defaultChannelId\":\"prayer-times-tone\"},\"words\":{\"fgsText\":\"Prayer countdown active\",\"alertLabelAdhan\":\"Adhan\",\"alertLabelNotification\":\"Alert\",\"alertLabelSilent\":\"Silent\",\"alertOnceWord\":\"once\",\"aodHideLabel\":\"Hide on lock screen\",\"aodShowLabel\":\"Show on lock screen\",\"nowWord\":\"Now\",\"inWord\":\"In\",\"atWord\":\"At\",\"atPrayerBody\":\"Prayer time\"}}",
       "ios": {
         "nextKey": "Fajr",
         "nextLabel": "Fajr",
@@ -7252,6 +7255,7 @@
       },
       "android": {
         "nextKey": "Fajr",
+        "nextMode": "silent",
         "nextLabel": "Fajr",
         "nextTime": "05:14",
         "nextTimeDisplay": "05:14",
@@ -7264,7 +7268,7 @@
             "name": "Fajr",
             "time": "05:14",
             "minutes": 314,
-            "mode": "adhan"
+            "mode": "silent"
           },
           {
             "key": "Dhuhr",
@@ -7334,14 +7338,14 @@
                 "name": "Maghrib",
                 "time": "18:35",
                 "minutes": 1115,
-                "mode": "adhan"
+                "mode": "notification"
               },
               {
                 "key": "Isha",
                 "name": "Isha",
                 "time": "20:15",
                 "minutes": 1215,
-                "mode": "notification"
+                "mode": "silent"
               }
             ],
             "sunriseRow": {
@@ -7362,7 +7366,7 @@
                 "name": "Fajr",
                 "time": "05:14",
                 "minutes": 314,
-                "mode": "adhan"
+                "mode": "silent"
               },
               {
                 "key": "Dhuhr",
@@ -7485,7 +7489,7 @@
         "nowMinutes": 1320
       },
       "zone": "UTC",
-      "input": "{\"schemaVersion\":2,\"language\":\"en\",\"clock\":{\"hour12\":false},\"days\":[{\"dateKey\":\"2026-04-09\",\"utcOffsetMinutes\":120,\"label\":\"Thu, Apr 9\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":312},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":752},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":950},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1115},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1215}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":425}},{\"dateKey\":\"2026-04-10\",\"utcOffsetMinutes\":120,\"label\":\"Fri, Apr 10\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":314},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":754},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":952},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1117},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1217}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":427}}],\"hijri\":[{\"dateKey\":\"2026-04-09\",\"text\":\"Hijri 2026-04-09\"},{\"dateKey\":\"2026-04-10\",\"text\":\"Hijri 2026-04-10\"}],\"alertModes\":[{\"key\":\"Fajr\",\"mode\":\"adhan\"},{\"key\":\"Sunrise\",\"mode\":\"silent\"},{\"key\":\"Maghrib\",\"mode\":\"adhan\"}],\"appearance\":{\"accentHex\":\"#5B4B9E\",\"systemTinted\":true,\"systemAccent\":false,\"tinted\":false,\"design\":\"countdown\"},\"android\":{\"alertActionEnabled\":true,\"aodActionEnabled\":true,\"adhanChannelId\":\"adhan-makkah-alarm\",\"adhanSoundId\":\"makkah\",\"defaultChannelId\":\"prayer-times-tone\"},\"words\":{\"fgsText\":\"Prayer countdown active\",\"alertLabelAdhan\":\"Adhan\",\"alertLabelNotification\":\"Alert\",\"alertLabelSilent\":\"Silent\",\"alertOnceWord\":\"once\",\"aodHideLabel\":\"Hide on lock screen\",\"aodShowLabel\":\"Show on lock screen\",\"nowWord\":\"Now\",\"inWord\":\"In\",\"atWord\":\"At\",\"atPrayerBody\":\"Prayer time\"}}",
+      "input": "{\"schemaVersion\":2,\"language\":\"en\",\"clock\":{\"hour12\":false},\"days\":[{\"dateKey\":\"2026-04-09\",\"utcOffsetMinutes\":120,\"label\":\"Thu, Apr 9\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":312},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":752},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":950},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1115},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1215}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":425}},{\"dateKey\":\"2026-04-10\",\"utcOffsetMinutes\":120,\"label\":\"Fri, Apr 10\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":314},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":754},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":952},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1117},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1217}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":427}}],\"hijri\":[{\"dateKey\":\"2026-04-09\",\"text\":\"Hijri 2026-04-09\"},{\"dateKey\":\"2026-04-10\",\"text\":\"Hijri 2026-04-10\"}],\"alertModes\":[{\"key\":\"Fajr\",\"mode\":\"adhan\"},{\"key\":\"Sunrise\",\"mode\":\"silent\"},{\"key\":\"Maghrib\",\"mode\":\"adhan\"},{\"key\":\"Isha\",\"mode\":\"silent\",\"dateKey\":\"2026-04-09\"},{\"key\":\"Maghrib\",\"mode\":\"notification\",\"dateKey\":\"2026-04-09\"},{\"key\":\"Fajr\",\"mode\":\"silent\",\"dateKey\":\"2026-04-10\"}],\"appearance\":{\"accentHex\":\"#5B4B9E\",\"systemTinted\":true,\"systemAccent\":false,\"tinted\":false,\"design\":\"countdown\"},\"android\":{\"alertActionEnabled\":true,\"aodActionEnabled\":true,\"adhanChannelId\":\"adhan-makkah-alarm\",\"adhanSoundId\":\"makkah\",\"defaultChannelId\":\"prayer-times-tone\"},\"words\":{\"fgsText\":\"Prayer countdown active\",\"alertLabelAdhan\":\"Adhan\",\"alertLabelNotification\":\"Alert\",\"alertLabelSilent\":\"Silent\",\"alertOnceWord\":\"once\",\"aodHideLabel\":\"Hide on lock screen\",\"aodShowLabel\":\"Show on lock screen\",\"nowWord\":\"Now\",\"inWord\":\"In\",\"atWord\":\"At\",\"atPrayerBody\":\"Prayer time\"}}",
       "ios": {
         "nextKey": "Fajr",
         "nextLabel": "Fajr",
@@ -7550,6 +7554,7 @@
       },
       "android": {
         "nextKey": "Fajr",
+        "nextMode": "silent",
         "nextLabel": "Fajr",
         "nextTime": "05:14",
         "nextTimeDisplay": "05:14",
@@ -7562,7 +7567,7 @@
             "name": "Fajr",
             "time": "05:14",
             "minutes": 314,
-            "mode": "adhan"
+            "mode": "silent"
           },
           {
             "key": "Dhuhr",
@@ -7632,14 +7637,14 @@
                 "name": "Maghrib",
                 "time": "18:35",
                 "minutes": 1115,
-                "mode": "adhan"
+                "mode": "notification"
               },
               {
                 "key": "Isha",
                 "name": "Isha",
                 "time": "20:15",
                 "minutes": 1215,
-                "mode": "notification"
+                "mode": "silent"
               }
             ],
             "sunriseRow": {
@@ -7660,7 +7665,7 @@
                 "name": "Fajr",
                 "time": "05:14",
                 "minutes": 314,
-                "mode": "adhan"
+                "mode": "silent"
               },
               {
                 "key": "Dhuhr",
@@ -7734,7 +7739,7 @@
         "nowMinutes": 1320
       },
       "zone": "UTC",
-      "input": "{\"schemaVersion\":2,\"language\":\"en\",\"clock\":{\"hour12\":true,\"am\":\"AM\",\"pm\":\"PM\",\"periodFirst\":false},\"days\":[{\"dateKey\":\"2026-04-09\",\"utcOffsetMinutes\":120,\"label\":\"Thu, Apr 9\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":312},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":752},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":950},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1115},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1215}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":425}},{\"dateKey\":\"2026-04-10\",\"utcOffsetMinutes\":120,\"label\":\"Fri, Apr 10\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":312},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":752},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":950},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1115},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1215}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":425},\"estimated\":true}],\"hijri\":[{\"dateKey\":\"2026-04-09\",\"text\":\"Hijri 2026-04-09\"},{\"dateKey\":\"2026-04-10\",\"text\":\"Hijri 2026-04-10\"}],\"alertModes\":[{\"key\":\"Fajr\",\"mode\":\"adhan\"},{\"key\":\"Sunrise\",\"mode\":\"silent\"},{\"key\":\"Maghrib\",\"mode\":\"adhan\"}],\"appearance\":{\"accentHex\":\"#5B4B9E\",\"systemTinted\":false,\"systemAccent\":true,\"tinted\":false,\"design\":\"markers\"},\"android\":{\"alertActionEnabled\":true,\"aodActionEnabled\":false,\"adhanChannelId\":\"adhan-makkah-alarm\",\"adhanSoundId\":\"makkah\",\"defaultChannelId\":\"prayer-times-tone\"},\"words\":{\"fgsText\":\"Prayer countdown active\",\"alertLabelAdhan\":\"Adhan\",\"alertLabelNotification\":\"Alert\",\"alertLabelSilent\":\"Silent\",\"alertOnceWord\":\"once\",\"aodHideLabel\":\"Hide on lock screen\",\"aodShowLabel\":\"Show on lock screen\",\"nowWord\":\"Now\",\"inWord\":\"In\",\"atWord\":\"At\",\"atPrayerBody\":\"Prayer time\"}}",
+      "input": "{\"schemaVersion\":2,\"language\":\"en\",\"clock\":{\"hour12\":true,\"am\":\"AM\",\"pm\":\"PM\",\"periodFirst\":false},\"days\":[{\"dateKey\":\"2026-04-09\",\"utcOffsetMinutes\":120,\"label\":\"Thu, Apr 9\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":312},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":752},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":950},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1115},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1215}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":425}},{\"dateKey\":\"2026-04-10\",\"utcOffsetMinutes\":120,\"label\":\"Fri, Apr 10\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":312},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":752},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":950},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1115},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1215}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":425},\"estimated\":true}],\"hijri\":[{\"dateKey\":\"2026-04-09\",\"text\":\"Hijri 2026-04-09\"},{\"dateKey\":\"2026-04-10\",\"text\":\"Hijri 2026-04-10\"}],\"alertModes\":[{\"key\":\"Fajr\",\"mode\":\"adhan\"},{\"key\":\"Sunrise\",\"mode\":\"silent\"},{\"key\":\"Maghrib\",\"mode\":\"adhan\"},{\"key\":\"Isha\",\"mode\":\"silent\",\"dateKey\":\"2026-04-09\"},{\"key\":\"Maghrib\",\"mode\":\"notification\",\"dateKey\":\"2026-04-09\"},{\"key\":\"Fajr\",\"mode\":\"silent\",\"dateKey\":\"2026-04-10\"}],\"appearance\":{\"accentHex\":\"#5B4B9E\",\"systemTinted\":false,\"systemAccent\":true,\"tinted\":false,\"design\":\"markers\"},\"android\":{\"alertActionEnabled\":true,\"aodActionEnabled\":false,\"adhanChannelId\":\"adhan-makkah-alarm\",\"adhanSoundId\":\"makkah\",\"defaultChannelId\":\"prayer-times-tone\"},\"words\":{\"fgsText\":\"Prayer countdown active\",\"alertLabelAdhan\":\"Adhan\",\"alertLabelNotification\":\"Alert\",\"alertLabelSilent\":\"Silent\",\"alertOnceWord\":\"once\",\"aodHideLabel\":\"Hide on lock screen\",\"aodShowLabel\":\"Show on lock screen\",\"nowWord\":\"Now\",\"inWord\":\"In\",\"atWord\":\"At\",\"atPrayerBody\":\"Prayer time\"}}",
       "ios": {
         "nextKey": "Fajr",
         "nextLabel": "Fajr",
@@ -7799,6 +7804,7 @@
       },
       "android": {
         "nextKey": "Fajr",
+        "nextMode": "silent",
         "nextLabel": "Fajr",
         "nextTime": "05:12",
         "nextTimeDisplay": "5:12 AM",
@@ -7812,7 +7818,7 @@
             "time": "05:12",
             "display": "5:12 AM",
             "minutes": 312,
-            "mode": "adhan"
+            "mode": "silent"
           },
           {
             "key": "Dhuhr",
@@ -7891,7 +7897,7 @@
                 "time": "18:35",
                 "display": "6:35 PM",
                 "minutes": 1115,
-                "mode": "adhan"
+                "mode": "notification"
               },
               {
                 "key": "Isha",
@@ -7899,7 +7905,7 @@
                 "time": "20:15",
                 "display": "8:15 PM",
                 "minutes": 1215,
-                "mode": "notification"
+                "mode": "silent"
               }
             ],
             "sunriseRow": {
@@ -7946,7 +7952,7 @@
         "nowMinutes": 60
       },
       "zone": "UTC",
-      "input": "{\"schemaVersion\":2,\"language\":\"en\",\"clock\":{\"hour12\":true,\"am\":\"AM\",\"pm\":\"PM\",\"periodFirst\":false},\"days\":[{\"dateKey\":\"2026-04-09\",\"utcOffsetMinutes\":120,\"label\":\"Thu, Apr 9\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":312},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":752},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":950},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1115},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1215}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":425},\"extras\":[{\"key\":\"Firstthird\",\"name\":\"First Third\",\"abbr\":\"1/3\",\"minutes\":1445},{\"key\":\"Midnight\",\"name\":\"Islamic Midnight\",\"abbr\":\"Mid\",\"minutes\":40},{\"key\":\"Lastthird\",\"name\":\"Last Third\",\"abbr\":\"Qiyam\",\"minutes\":175}]},{\"dateKey\":\"2026-04-10\",\"utcOffsetMinutes\":120,\"label\":\"Fri, Apr 10\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":314},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":754},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":952},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1117},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1217}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":427},\"extras\":[{\"key\":\"Firstthird\",\"name\":\"First Third\",\"abbr\":\"1/3\",\"minutes\":1447},{\"key\":\"Midnight\",\"name\":\"Islamic Midnight\",\"abbr\":\"Mid\",\"minutes\":42},{\"key\":\"Lastthird\",\"name\":\"Last Third\",\"abbr\":\"Qiyam\",\"minutes\":177}]},{\"dateKey\":\"2026-04-11\",\"utcOffsetMinutes\":120,\"label\":\"Sat, Apr 11\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":316},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":756},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":954},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1119},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1219}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":429},\"extras\":[{\"key\":\"Firstthird\",\"name\":\"First Third\",\"abbr\":\"1/3\",\"minutes\":1449},{\"key\":\"Midnight\",\"name\":\"Islamic Midnight\",\"abbr\":\"Mid\",\"minutes\":44},{\"key\":\"Lastthird\",\"name\":\"Last Third\",\"abbr\":\"Qiyam\",\"minutes\":179}]}],\"hijri\":[{\"dateKey\":\"2026-04-09\",\"text\":\"Hijri 2026-04-09\"},{\"dateKey\":\"2026-04-10\",\"text\":\"Hijri 2026-04-10\"},{\"dateKey\":\"2026-04-11\",\"text\":\"Hijri 2026-04-11\"}],\"alertModes\":[{\"key\":\"Fajr\",\"mode\":\"adhan\"},{\"key\":\"Sunrise\",\"mode\":\"silent\"},{\"key\":\"Maghrib\",\"mode\":\"adhan\"}],\"appearance\":{\"accentHex\":\"#5B4B9E\",\"systemTinted\":true,\"systemAccent\":false,\"tinted\":true,\"design\":\"timeline\"},\"android\":{\"alertActionEnabled\":true,\"aodActionEnabled\":true,\"adhanChannelId\":\"adhan-makkah-alarm\",\"adhanSoundId\":\"makkah\",\"defaultChannelId\":\"prayer-times-tone\"},\"words\":{\"fgsText\":\"Prayer countdown active\",\"alertLabelAdhan\":\"Adhan\",\"alertLabelNotification\":\"Alert\",\"alertLabelSilent\":\"Silent\",\"alertOnceWord\":\"once\",\"aodHideLabel\":\"Hide on lock screen\",\"aodShowLabel\":\"Show on lock screen\",\"nowWord\":\"Now\",\"inWord\":\"In\",\"atWord\":\"At\",\"atPrayerBody\":\"Prayer time\"}}",
+      "input": "{\"schemaVersion\":2,\"language\":\"en\",\"clock\":{\"hour12\":true,\"am\":\"AM\",\"pm\":\"PM\",\"periodFirst\":false},\"days\":[{\"dateKey\":\"2026-04-09\",\"utcOffsetMinutes\":120,\"label\":\"Thu, Apr 9\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":312},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":752},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":950},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1115},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1215}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":425},\"extras\":[{\"key\":\"Firstthird\",\"name\":\"First Third\",\"abbr\":\"1/3\",\"minutes\":1445},{\"key\":\"Midnight\",\"name\":\"Islamic Midnight\",\"abbr\":\"Mid\",\"minutes\":40},{\"key\":\"Lastthird\",\"name\":\"Last Third\",\"abbr\":\"Qiyam\",\"minutes\":175}]},{\"dateKey\":\"2026-04-10\",\"utcOffsetMinutes\":120,\"label\":\"Fri, Apr 10\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":314},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":754},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":952},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1117},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1217}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":427},\"extras\":[{\"key\":\"Firstthird\",\"name\":\"First Third\",\"abbr\":\"1/3\",\"minutes\":1447},{\"key\":\"Midnight\",\"name\":\"Islamic Midnight\",\"abbr\":\"Mid\",\"minutes\":42},{\"key\":\"Lastthird\",\"name\":\"Last Third\",\"abbr\":\"Qiyam\",\"minutes\":177}]},{\"dateKey\":\"2026-04-11\",\"utcOffsetMinutes\":120,\"label\":\"Sat, Apr 11\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":316},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":756},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":954},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1119},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1219}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":429},\"extras\":[{\"key\":\"Firstthird\",\"name\":\"First Third\",\"abbr\":\"1/3\",\"minutes\":1449},{\"key\":\"Midnight\",\"name\":\"Islamic Midnight\",\"abbr\":\"Mid\",\"minutes\":44},{\"key\":\"Lastthird\",\"name\":\"Last Third\",\"abbr\":\"Qiyam\",\"minutes\":179}]}],\"hijri\":[{\"dateKey\":\"2026-04-09\",\"text\":\"Hijri 2026-04-09\"},{\"dateKey\":\"2026-04-10\",\"text\":\"Hijri 2026-04-10\"},{\"dateKey\":\"2026-04-11\",\"text\":\"Hijri 2026-04-11\"}],\"alertModes\":[{\"key\":\"Fajr\",\"mode\":\"adhan\"},{\"key\":\"Sunrise\",\"mode\":\"silent\"},{\"key\":\"Maghrib\",\"mode\":\"adhan\"},{\"key\":\"Isha\",\"mode\":\"silent\",\"dateKey\":\"2026-04-09\"},{\"key\":\"Maghrib\",\"mode\":\"notification\",\"dateKey\":\"2026-04-09\"},{\"key\":\"Fajr\",\"mode\":\"silent\",\"dateKey\":\"2026-04-10\"}],\"appearance\":{\"accentHex\":\"#5B4B9E\",\"systemTinted\":true,\"systemAccent\":false,\"tinted\":true,\"design\":\"timeline\"},\"android\":{\"alertActionEnabled\":true,\"aodActionEnabled\":true,\"adhanChannelId\":\"adhan-makkah-alarm\",\"adhanSoundId\":\"makkah\",\"defaultChannelId\":\"prayer-times-tone\"},\"words\":{\"fgsText\":\"Prayer countdown active\",\"alertLabelAdhan\":\"Adhan\",\"alertLabelNotification\":\"Alert\",\"alertLabelSilent\":\"Silent\",\"alertOnceWord\":\"once\",\"aodHideLabel\":\"Hide on lock screen\",\"aodShowLabel\":\"Show on lock screen\",\"nowWord\":\"Now\",\"inWord\":\"In\",\"atWord\":\"At\",\"atPrayerBody\":\"Prayer time\"}}",
       "ios": {
         "nextKey": "Lastthird",
         "nextLabel": "Last Third",
@@ -8036,6 +8042,7 @@
       },
       "android": {
         "nextKey": "Lastthird",
+        "nextMode": "notification",
         "nextLabel": "Last Third",
         "nextTime": "02:55",
         "nextTimeDisplay": "2:55 AM",
@@ -8073,7 +8080,7 @@
             "time": "18:35",
             "display": "6:35 PM",
             "minutes": 1115,
-            "mode": "adhan"
+            "mode": "notification"
           },
           {
             "key": "Isha",
@@ -8081,7 +8088,7 @@
             "time": "20:15",
             "display": "8:15 PM",
             "minutes": 1215,
-            "mode": "notification"
+            "mode": "silent"
           }
         ],
         "sunriseRow": {
@@ -8153,7 +8160,7 @@
                 "time": "18:35",
                 "display": "6:35 PM",
                 "minutes": 1115,
-                "mode": "adhan"
+                "mode": "notification"
               },
               {
                 "key": "Isha",
@@ -8161,7 +8168,7 @@
                 "time": "20:15",
                 "display": "8:15 PM",
                 "minutes": 1215,
-                "mode": "notification"
+                "mode": "silent"
               }
             ],
             "sunriseRow": {
@@ -8209,7 +8216,7 @@
                 "time": "05:14",
                 "display": "5:14 AM",
                 "minutes": 314,
-                "mode": "adhan"
+                "mode": "silent"
               },
               {
                 "key": "Dhuhr",
@@ -8393,7 +8400,7 @@
         "nowMinutes": 1430
       },
       "zone": "UTC",
-      "input": "{\"schemaVersion\":2,\"language\":\"en\",\"clock\":{\"hour12\":false},\"days\":[{\"dateKey\":\"2026-04-09\",\"utcOffsetMinutes\":120,\"label\":\"Thu, Apr 9\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":312},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":752},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":950},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1115},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1215}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":425},\"extras\":[{\"key\":\"Firstthird\",\"name\":\"First Third\",\"abbr\":\"1/3\",\"minutes\":1445},{\"key\":\"Midnight\",\"name\":\"Islamic Midnight\",\"abbr\":\"Mid\",\"minutes\":40},{\"key\":\"Lastthird\",\"name\":\"Last Third\",\"abbr\":\"Qiyam\",\"minutes\":175}]},{\"dateKey\":\"2026-04-10\",\"utcOffsetMinutes\":120,\"label\":\"Fri, Apr 10\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":314},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":754},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":952},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1117},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1217}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":427},\"extras\":[{\"key\":\"Firstthird\",\"name\":\"First Third\",\"abbr\":\"1/3\",\"minutes\":1447},{\"key\":\"Midnight\",\"name\":\"Islamic Midnight\",\"abbr\":\"Mid\",\"minutes\":42},{\"key\":\"Lastthird\",\"name\":\"Last Third\",\"abbr\":\"Qiyam\",\"minutes\":177}]}],\"hijri\":[{\"dateKey\":\"2026-04-09\",\"text\":\"Hijri 2026-04-09\"},{\"dateKey\":\"2026-04-10\",\"text\":\"Hijri 2026-04-10\"}],\"alertModes\":[{\"key\":\"Fajr\",\"mode\":\"adhan\"},{\"key\":\"Sunrise\",\"mode\":\"silent\"},{\"key\":\"Maghrib\",\"mode\":\"adhan\"}],\"appearance\":{\"accentHex\":\"#5B4B9E\",\"systemTinted\":false,\"systemAccent\":true,\"tinted\":false,\"design\":\"countdown\"},\"android\":{\"alertActionEnabled\":true,\"aodActionEnabled\":false,\"adhanChannelId\":\"adhan-makkah-alarm\",\"adhanSoundId\":\"makkah\",\"defaultChannelId\":\"prayer-times-tone\"},\"words\":{\"fgsText\":\"Prayer countdown active\",\"alertLabelAdhan\":\"Adhan\",\"alertLabelNotification\":\"Alert\",\"alertLabelSilent\":\"Silent\",\"alertOnceWord\":\"once\",\"aodHideLabel\":\"Hide on lock screen\",\"aodShowLabel\":\"Show on lock screen\",\"nowWord\":\"Now\",\"inWord\":\"In\",\"atWord\":\"At\",\"atPrayerBody\":\"Prayer time\"}}",
+      "input": "{\"schemaVersion\":2,\"language\":\"en\",\"clock\":{\"hour12\":false},\"days\":[{\"dateKey\":\"2026-04-09\",\"utcOffsetMinutes\":120,\"label\":\"Thu, Apr 9\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":312},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":752},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":950},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1115},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1215}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":425},\"extras\":[{\"key\":\"Firstthird\",\"name\":\"First Third\",\"abbr\":\"1/3\",\"minutes\":1445},{\"key\":\"Midnight\",\"name\":\"Islamic Midnight\",\"abbr\":\"Mid\",\"minutes\":40},{\"key\":\"Lastthird\",\"name\":\"Last Third\",\"abbr\":\"Qiyam\",\"minutes\":175}]},{\"dateKey\":\"2026-04-10\",\"utcOffsetMinutes\":120,\"label\":\"Fri, Apr 10\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":314},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":754},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":952},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1117},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1217}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":427},\"extras\":[{\"key\":\"Firstthird\",\"name\":\"First Third\",\"abbr\":\"1/3\",\"minutes\":1447},{\"key\":\"Midnight\",\"name\":\"Islamic Midnight\",\"abbr\":\"Mid\",\"minutes\":42},{\"key\":\"Lastthird\",\"name\":\"Last Third\",\"abbr\":\"Qiyam\",\"minutes\":177}]}],\"hijri\":[{\"dateKey\":\"2026-04-09\",\"text\":\"Hijri 2026-04-09\"},{\"dateKey\":\"2026-04-10\",\"text\":\"Hijri 2026-04-10\"}],\"alertModes\":[{\"key\":\"Fajr\",\"mode\":\"adhan\"},{\"key\":\"Sunrise\",\"mode\":\"silent\"},{\"key\":\"Maghrib\",\"mode\":\"adhan\"},{\"key\":\"Isha\",\"mode\":\"silent\",\"dateKey\":\"2026-04-09\"},{\"key\":\"Maghrib\",\"mode\":\"notification\",\"dateKey\":\"2026-04-09\"},{\"key\":\"Fajr\",\"mode\":\"silent\",\"dateKey\":\"2026-04-10\"}],\"appearance\":{\"accentHex\":\"#5B4B9E\",\"systemTinted\":false,\"systemAccent\":true,\"tinted\":false,\"design\":\"countdown\"},\"android\":{\"alertActionEnabled\":true,\"aodActionEnabled\":false,\"adhanChannelId\":\"adhan-makkah-alarm\",\"adhanSoundId\":\"makkah\",\"defaultChannelId\":\"prayer-times-tone\"},\"words\":{\"fgsText\":\"Prayer countdown active\",\"alertLabelAdhan\":\"Adhan\",\"alertLabelNotification\":\"Alert\",\"alertLabelSilent\":\"Silent\",\"alertOnceWord\":\"once\",\"aodHideLabel\":\"Hide on lock screen\",\"aodShowLabel\":\"Show on lock screen\",\"nowWord\":\"Now\",\"inWord\":\"In\",\"atWord\":\"At\",\"atPrayerBody\":\"Prayer time\"}}",
       "ios": {
         "nextKey": "Firstthird",
         "nextLabel": "First Third",
@@ -8483,6 +8490,7 @@
       },
       "android": {
         "nextKey": "Firstthird",
+        "nextMode": "notification",
         "nextLabel": "First Third",
         "nextTime": "00:05",
         "nextTimeDisplay": "00:05",
@@ -8516,14 +8524,14 @@
             "name": "Maghrib",
             "time": "18:35",
             "minutes": 1115,
-            "mode": "adhan"
+            "mode": "notification"
           },
           {
             "key": "Isha",
             "name": "Isha",
             "time": "20:15",
             "minutes": 1215,
-            "mode": "notification"
+            "mode": "silent"
           }
         ],
         "sunriseRow": {
@@ -8587,14 +8595,14 @@
                 "name": "Maghrib",
                 "time": "18:35",
                 "minutes": 1115,
-                "mode": "adhan"
+                "mode": "notification"
               },
               {
                 "key": "Isha",
                 "name": "Isha",
                 "time": "20:15",
                 "minutes": 1215,
-                "mode": "notification"
+                "mode": "silent"
               }
             ],
             "sunriseRow": {
@@ -8637,7 +8645,7 @@
                 "name": "Fajr",
                 "time": "05:14",
                 "minutes": 314,
-                "mode": "adhan"
+                "mode": "silent"
               },
               {
                 "key": "Dhuhr",
@@ -8733,7 +8741,7 @@
         "nowMinutes": 1260
       },
       "zone": "UTC",
-      "input": "{\"schemaVersion\":2,\"language\":\"en\",\"clock\":{\"hour12\":false},\"days\":[{\"dateKey\":\"2026-04-09\",\"utcOffsetMinutes\":120,\"label\":\"Thu, Apr 9\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":312},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":752},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":950},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1115},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\"}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":425}},{\"dateKey\":\"2026-04-10\",\"utcOffsetMinutes\":120,\"label\":\"Fri, Apr 10\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":314},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":754},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":952},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1117},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\"}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":427}}],\"hijri\":[{\"dateKey\":\"2026-04-09\",\"text\":\"Hijri 2026-04-09\"},{\"dateKey\":\"2026-04-10\",\"text\":\"Hijri 2026-04-10\"}],\"alertModes\":[{\"key\":\"Fajr\",\"mode\":\"adhan\"},{\"key\":\"Sunrise\",\"mode\":\"silent\"},{\"key\":\"Maghrib\",\"mode\":\"adhan\"}],\"appearance\":{\"accentHex\":\"#5B4B9E\",\"systemTinted\":true,\"systemAccent\":false,\"tinted\":false,\"design\":\"markers\"},\"android\":{\"alertActionEnabled\":true,\"aodActionEnabled\":true,\"adhanChannelId\":\"adhan-makkah-alarm\",\"adhanSoundId\":\"makkah\",\"defaultChannelId\":\"prayer-times-tone\"},\"words\":{\"fgsText\":\"Prayer countdown active\",\"alertLabelAdhan\":\"Adhan\",\"alertLabelNotification\":\"Alert\",\"alertLabelSilent\":\"Silent\",\"alertOnceWord\":\"once\",\"aodHideLabel\":\"Hide on lock screen\",\"aodShowLabel\":\"Show on lock screen\",\"nowWord\":\"Now\",\"inWord\":\"In\",\"atWord\":\"At\",\"atPrayerBody\":\"Prayer time\"}}",
+      "input": "{\"schemaVersion\":2,\"language\":\"en\",\"clock\":{\"hour12\":false},\"days\":[{\"dateKey\":\"2026-04-09\",\"utcOffsetMinutes\":120,\"label\":\"Thu, Apr 9\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":312},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":752},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":950},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1115},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\"}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":425}},{\"dateKey\":\"2026-04-10\",\"utcOffsetMinutes\":120,\"label\":\"Fri, Apr 10\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":314},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":754},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":952},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1117},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\"}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":427}}],\"hijri\":[{\"dateKey\":\"2026-04-09\",\"text\":\"Hijri 2026-04-09\"},{\"dateKey\":\"2026-04-10\",\"text\":\"Hijri 2026-04-10\"}],\"alertModes\":[{\"key\":\"Fajr\",\"mode\":\"adhan\"},{\"key\":\"Sunrise\",\"mode\":\"silent\"},{\"key\":\"Maghrib\",\"mode\":\"adhan\"},{\"key\":\"Isha\",\"mode\":\"silent\",\"dateKey\":\"2026-04-09\"},{\"key\":\"Maghrib\",\"mode\":\"notification\",\"dateKey\":\"2026-04-09\"},{\"key\":\"Fajr\",\"mode\":\"silent\",\"dateKey\":\"2026-04-10\"}],\"appearance\":{\"accentHex\":\"#5B4B9E\",\"systemTinted\":true,\"systemAccent\":false,\"tinted\":false,\"design\":\"markers\"},\"android\":{\"alertActionEnabled\":true,\"aodActionEnabled\":true,\"adhanChannelId\":\"adhan-makkah-alarm\",\"adhanSoundId\":\"makkah\",\"defaultChannelId\":\"prayer-times-tone\"},\"words\":{\"fgsText\":\"Prayer countdown active\",\"alertLabelAdhan\":\"Adhan\",\"alertLabelNotification\":\"Alert\",\"alertLabelSilent\":\"Silent\",\"alertOnceWord\":\"once\",\"aodHideLabel\":\"Hide on lock screen\",\"aodShowLabel\":\"Show on lock screen\",\"nowWord\":\"Now\",\"inWord\":\"In\",\"atWord\":\"At\",\"atPrayerBody\":\"Prayer time\"}}",
       "ios": {
         "nextKey": "Fajr",
         "nextLabel": "Fajr",
@@ -8797,6 +8805,7 @@
       },
       "android": {
         "nextKey": "Fajr",
+        "nextMode": "silent",
         "nextLabel": "Fajr",
         "nextTime": "05:14",
         "nextTimeDisplay": "05:14",
@@ -8809,7 +8818,7 @@
             "name": "Fajr",
             "time": "05:14",
             "minutes": 314,
-            "mode": "adhan"
+            "mode": "silent"
           },
           {
             "key": "Dhuhr",
@@ -8878,13 +8887,13 @@
                 "name": "Maghrib",
                 "time": "18:35",
                 "minutes": 1115,
-                "mode": "adhan"
+                "mode": "notification"
               },
               {
                 "key": "Isha",
                 "name": "Isha",
                 "time": "—",
-                "mode": "notification"
+                "mode": "silent"
               }
             ],
             "sunriseRow": {
@@ -8905,7 +8914,7 @@
                 "name": "Fajr",
                 "time": "05:14",
                 "minutes": 314,
-                "mode": "adhan"
+                "mode": "silent"
               },
               {
                 "key": "Dhuhr",
@@ -8978,7 +8987,7 @@
         "nowMinutes": 10
       },
       "zone": "UTC",
-      "input": "{\"schemaVersion\":2,\"language\":\"en\",\"clock\":{\"hour12\":false},\"days\":[{\"dateKey\":\"2026-04-08\",\"utcOffsetMinutes\":120,\"label\":\"Wed, Apr 8\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":130},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":785},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":1040},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1330},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1460}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":220}},{\"dateKey\":\"2026-04-09\",\"utcOffsetMinutes\":120,\"label\":\"Thu, Apr 9\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":131},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":786},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":1041},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1331},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1461}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":221}},{\"dateKey\":\"2026-04-10\",\"utcOffsetMinutes\":120,\"label\":\"Fri, Apr 10\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":132},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":787},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":1042},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1332},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1462}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":222}}],\"hijri\":[{\"dateKey\":\"2026-04-08\",\"text\":\"Hijri 2026-04-08\"},{\"dateKey\":\"2026-04-09\",\"text\":\"Hijri 2026-04-09\"},{\"dateKey\":\"2026-04-10\",\"text\":\"Hijri 2026-04-10\"}],\"alertModes\":[{\"key\":\"Fajr\",\"mode\":\"adhan\"},{\"key\":\"Sunrise\",\"mode\":\"silent\"},{\"key\":\"Maghrib\",\"mode\":\"adhan\"}],\"appearance\":{\"accentHex\":\"#5B4B9E\",\"systemTinted\":false,\"systemAccent\":true,\"tinted\":true,\"design\":\"timeline\"},\"android\":{\"alertActionEnabled\":true,\"aodActionEnabled\":false,\"adhanChannelId\":\"adhan-makkah-alarm\",\"adhanSoundId\":\"makkah\",\"defaultChannelId\":\"prayer-times-tone\"},\"words\":{\"fgsText\":\"Prayer countdown active\",\"alertLabelAdhan\":\"Adhan\",\"alertLabelNotification\":\"Alert\",\"alertLabelSilent\":\"Silent\",\"alertOnceWord\":\"once\",\"aodHideLabel\":\"Hide on lock screen\",\"aodShowLabel\":\"Show on lock screen\",\"nowWord\":\"Now\",\"inWord\":\"In\",\"atWord\":\"At\",\"atPrayerBody\":\"Prayer time\"}}",
+      "input": "{\"schemaVersion\":2,\"language\":\"en\",\"clock\":{\"hour12\":false},\"days\":[{\"dateKey\":\"2026-04-08\",\"utcOffsetMinutes\":120,\"label\":\"Wed, Apr 8\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":130},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":785},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":1040},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1330},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1460}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":220}},{\"dateKey\":\"2026-04-09\",\"utcOffsetMinutes\":120,\"label\":\"Thu, Apr 9\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":131},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":786},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":1041},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1331},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1461}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":221}},{\"dateKey\":\"2026-04-10\",\"utcOffsetMinutes\":120,\"label\":\"Fri, Apr 10\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":132},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":787},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":1042},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1332},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1462}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":222}}],\"hijri\":[{\"dateKey\":\"2026-04-08\",\"text\":\"Hijri 2026-04-08\"},{\"dateKey\":\"2026-04-09\",\"text\":\"Hijri 2026-04-09\"},{\"dateKey\":\"2026-04-10\",\"text\":\"Hijri 2026-04-10\"}],\"alertModes\":[{\"key\":\"Fajr\",\"mode\":\"adhan\"},{\"key\":\"Sunrise\",\"mode\":\"silent\"},{\"key\":\"Maghrib\",\"mode\":\"adhan\"},{\"key\":\"Isha\",\"mode\":\"silent\",\"dateKey\":\"2026-04-08\"},{\"key\":\"Maghrib\",\"mode\":\"notification\",\"dateKey\":\"2026-04-08\"},{\"key\":\"Fajr\",\"mode\":\"silent\",\"dateKey\":\"2026-04-09\"}],\"appearance\":{\"accentHex\":\"#5B4B9E\",\"systemTinted\":false,\"systemAccent\":true,\"tinted\":true,\"design\":\"timeline\"},\"android\":{\"alertActionEnabled\":true,\"aodActionEnabled\":false,\"adhanChannelId\":\"adhan-makkah-alarm\",\"adhanSoundId\":\"makkah\",\"defaultChannelId\":\"prayer-times-tone\"},\"words\":{\"fgsText\":\"Prayer countdown active\",\"alertLabelAdhan\":\"Adhan\",\"alertLabelNotification\":\"Alert\",\"alertLabelSilent\":\"Silent\",\"alertOnceWord\":\"once\",\"aodHideLabel\":\"Hide on lock screen\",\"aodShowLabel\":\"Show on lock screen\",\"nowWord\":\"Now\",\"inWord\":\"In\",\"atWord\":\"At\",\"atPrayerBody\":\"Prayer time\"}}",
       "ios": {
         "nextKey": "Isha",
         "nextLabel": "Isha",
@@ -9043,6 +9052,7 @@
       },
       "android": {
         "nextKey": "Isha",
+        "nextMode": "silent",
         "nextLabel": "Isha",
         "nextTime": "00:20",
         "nextTimeDisplay": "00:20",
@@ -9055,7 +9065,7 @@
             "name": "Fajr",
             "time": "02:11",
             "minutes": 131,
-            "mode": "adhan"
+            "mode": "silent"
           },
           {
             "key": "Dhuhr",
@@ -9125,14 +9135,14 @@
                 "name": "Maghrib",
                 "time": "22:10",
                 "minutes": 1330,
-                "mode": "adhan"
+                "mode": "notification"
               },
               {
                 "key": "Isha",
                 "name": "Isha",
                 "time": "00:20",
                 "minutes": 1460,
-                "mode": "notification"
+                "mode": "silent"
               }
             ],
             "sunriseRow": {
@@ -9153,7 +9163,7 @@
                 "name": "Fajr",
                 "time": "02:11",
                 "minutes": 131,
-                "mode": "adhan"
+                "mode": "silent"
               },
               {
                 "key": "Dhuhr",
@@ -9276,7 +9286,7 @@
         "nowMinutes": 1114
       },
       "zone": "UTC",
-      "input": "{\"schemaVersion\":2,\"language\":\"en\",\"clock\":{\"hour12\":true,\"am\":\"AM\",\"pm\":\"PM\",\"periodFirst\":false},\"days\":[{\"dateKey\":\"2026-04-09\",\"utcOffsetMinutes\":120,\"label\":\"Thu, Apr 9\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":312},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":752},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":950},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1115},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1215}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":425}},{\"dateKey\":\"2026-04-10\",\"utcOffsetMinutes\":120,\"label\":\"Fri, Apr 10\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":314},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":754},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":952},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1117},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1217}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":427}},{\"dateKey\":\"2026-04-11\",\"utcOffsetMinutes\":120,\"label\":\"Sat, Apr 11\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":316},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":756},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":954},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1119},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1219}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":429}}],\"hijri\":[{\"dateKey\":\"2026-04-09\",\"text\":\"Hijri 2026-04-09\"},{\"dateKey\":\"2026-04-10\",\"text\":\"Hijri 2026-04-10\"},{\"dateKey\":\"2026-04-11\",\"text\":\"Hijri 2026-04-11\"}],\"hijriFromMaghrib\":true,\"alertModes\":[{\"key\":\"Fajr\",\"mode\":\"adhan\"},{\"key\":\"Sunrise\",\"mode\":\"silent\"},{\"key\":\"Maghrib\",\"mode\":\"adhan\"}],\"appearance\":{\"accentHex\":\"#5B4B9E\",\"systemTinted\":false,\"systemAccent\":true,\"tinted\":false,\"design\":\"countdown\"},\"android\":{\"alertActionEnabled\":true,\"aodActionEnabled\":false,\"adhanChannelId\":\"adhan-makkah-alarm\",\"adhanSoundId\":\"makkah\",\"defaultChannelId\":\"prayer-times-tone\"},\"words\":{\"fgsText\":\"Prayer countdown active\",\"alertLabelAdhan\":\"Adhan\",\"alertLabelNotification\":\"Alert\",\"alertLabelSilent\":\"Silent\",\"alertOnceWord\":\"once\",\"aodHideLabel\":\"Hide on lock screen\",\"aodShowLabel\":\"Show on lock screen\",\"nowWord\":\"Now\",\"inWord\":\"In\",\"atWord\":\"At\",\"atPrayerBody\":\"Prayer time\"}}",
+      "input": "{\"schemaVersion\":2,\"language\":\"en\",\"clock\":{\"hour12\":true,\"am\":\"AM\",\"pm\":\"PM\",\"periodFirst\":false},\"days\":[{\"dateKey\":\"2026-04-09\",\"utcOffsetMinutes\":120,\"label\":\"Thu, Apr 9\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":312},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":752},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":950},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1115},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1215}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":425}},{\"dateKey\":\"2026-04-10\",\"utcOffsetMinutes\":120,\"label\":\"Fri, Apr 10\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":314},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":754},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":952},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1117},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1217}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":427}},{\"dateKey\":\"2026-04-11\",\"utcOffsetMinutes\":120,\"label\":\"Sat, Apr 11\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":316},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":756},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":954},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1119},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1219}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":429}}],\"hijri\":[{\"dateKey\":\"2026-04-09\",\"text\":\"Hijri 2026-04-09\"},{\"dateKey\":\"2026-04-10\",\"text\":\"Hijri 2026-04-10\"},{\"dateKey\":\"2026-04-11\",\"text\":\"Hijri 2026-04-11\"}],\"hijriFromMaghrib\":true,\"alertModes\":[{\"key\":\"Fajr\",\"mode\":\"adhan\"},{\"key\":\"Sunrise\",\"mode\":\"silent\"},{\"key\":\"Maghrib\",\"mode\":\"adhan\"},{\"key\":\"Isha\",\"mode\":\"silent\",\"dateKey\":\"2026-04-09\"},{\"key\":\"Maghrib\",\"mode\":\"notification\",\"dateKey\":\"2026-04-09\"},{\"key\":\"Fajr\",\"mode\":\"silent\",\"dateKey\":\"2026-04-10\"}],\"appearance\":{\"accentHex\":\"#5B4B9E\",\"systemTinted\":false,\"systemAccent\":true,\"tinted\":false,\"design\":\"countdown\"},\"android\":{\"alertActionEnabled\":true,\"aodActionEnabled\":false,\"adhanChannelId\":\"adhan-makkah-alarm\",\"adhanSoundId\":\"makkah\",\"defaultChannelId\":\"prayer-times-tone\"},\"words\":{\"fgsText\":\"Prayer countdown active\",\"alertLabelAdhan\":\"Adhan\",\"alertLabelNotification\":\"Alert\",\"alertLabelSilent\":\"Silent\",\"alertOnceWord\":\"once\",\"aodHideLabel\":\"Hide on lock screen\",\"aodShowLabel\":\"Show on lock screen\",\"nowWord\":\"Now\",\"inWord\":\"In\",\"atWord\":\"At\",\"atPrayerBody\":\"Prayer time\"}}",
       "ios": {
         "nextKey": "Maghrib",
         "nextLabel": "Maghrib",
@@ -9341,6 +9351,7 @@
       },
       "android": {
         "nextKey": "Maghrib",
+        "nextMode": "notification",
         "nextLabel": "Maghrib",
         "nextTime": "18:35",
         "nextTimeDisplay": "6:35 PM",
@@ -9378,7 +9389,7 @@
             "time": "18:35",
             "display": "6:35 PM",
             "minutes": 1115,
-            "mode": "adhan"
+            "mode": "notification"
           },
           {
             "key": "Isha",
@@ -9386,7 +9397,7 @@
             "time": "20:15",
             "display": "8:15 PM",
             "minutes": 1215,
-            "mode": "notification"
+            "mode": "silent"
           }
         ],
         "sunriseRow": {
@@ -9433,7 +9444,7 @@
                 "time": "18:35",
                 "display": "6:35 PM",
                 "minutes": 1115,
-                "mode": "adhan"
+                "mode": "notification"
               },
               {
                 "key": "Isha",
@@ -9441,7 +9452,7 @@
                 "time": "20:15",
                 "display": "8:15 PM",
                 "minutes": 1215,
-                "mode": "notification"
+                "mode": "silent"
               }
             ],
             "sunriseRow": {
@@ -9464,7 +9475,7 @@
                 "time": "05:14",
                 "display": "5:14 AM",
                 "minutes": 314,
-                "mode": "adhan"
+                "mode": "silent"
               },
               {
                 "key": "Dhuhr",
@@ -9599,7 +9610,7 @@
         "nowMinutes": 1115
       },
       "zone": "UTC",
-      "input": "{\"schemaVersion\":2,\"language\":\"en\",\"clock\":{\"hour12\":true,\"am\":\"AM\",\"pm\":\"PM\",\"periodFirst\":false},\"days\":[{\"dateKey\":\"2026-04-09\",\"utcOffsetMinutes\":120,\"label\":\"Thu, Apr 9\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":312},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":752},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":950},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1115},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1215}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":425}},{\"dateKey\":\"2026-04-10\",\"utcOffsetMinutes\":120,\"label\":\"Fri, Apr 10\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":314},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":754},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":952},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1117},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1217}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":427}},{\"dateKey\":\"2026-04-11\",\"utcOffsetMinutes\":120,\"label\":\"Sat, Apr 11\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":316},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":756},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":954},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1119},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1219}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":429}}],\"hijri\":[{\"dateKey\":\"2026-04-09\",\"text\":\"Hijri 2026-04-09\"},{\"dateKey\":\"2026-04-10\",\"text\":\"Hijri 2026-04-10\"},{\"dateKey\":\"2026-04-11\",\"text\":\"Hijri 2026-04-11\"}],\"hijriFromMaghrib\":true,\"alertModes\":[{\"key\":\"Fajr\",\"mode\":\"adhan\"},{\"key\":\"Sunrise\",\"mode\":\"silent\"},{\"key\":\"Maghrib\",\"mode\":\"adhan\"}],\"appearance\":{\"accentHex\":\"#5B4B9E\",\"systemTinted\":false,\"systemAccent\":true,\"tinted\":false,\"design\":\"countdown\"},\"android\":{\"alertActionEnabled\":true,\"aodActionEnabled\":false,\"adhanChannelId\":\"adhan-makkah-alarm\",\"adhanSoundId\":\"makkah\",\"defaultChannelId\":\"prayer-times-tone\"},\"words\":{\"fgsText\":\"Prayer countdown active\",\"alertLabelAdhan\":\"Adhan\",\"alertLabelNotification\":\"Alert\",\"alertLabelSilent\":\"Silent\",\"alertOnceWord\":\"once\",\"aodHideLabel\":\"Hide on lock screen\",\"aodShowLabel\":\"Show on lock screen\",\"nowWord\":\"Now\",\"inWord\":\"In\",\"atWord\":\"At\",\"atPrayerBody\":\"Prayer time\"}}",
+      "input": "{\"schemaVersion\":2,\"language\":\"en\",\"clock\":{\"hour12\":true,\"am\":\"AM\",\"pm\":\"PM\",\"periodFirst\":false},\"days\":[{\"dateKey\":\"2026-04-09\",\"utcOffsetMinutes\":120,\"label\":\"Thu, Apr 9\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":312},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":752},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":950},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1115},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1215}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":425}},{\"dateKey\":\"2026-04-10\",\"utcOffsetMinutes\":120,\"label\":\"Fri, Apr 10\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":314},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":754},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":952},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1117},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1217}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":427}},{\"dateKey\":\"2026-04-11\",\"utcOffsetMinutes\":120,\"label\":\"Sat, Apr 11\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":316},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":756},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":954},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1119},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1219}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":429}}],\"hijri\":[{\"dateKey\":\"2026-04-09\",\"text\":\"Hijri 2026-04-09\"},{\"dateKey\":\"2026-04-10\",\"text\":\"Hijri 2026-04-10\"},{\"dateKey\":\"2026-04-11\",\"text\":\"Hijri 2026-04-11\"}],\"hijriFromMaghrib\":true,\"alertModes\":[{\"key\":\"Fajr\",\"mode\":\"adhan\"},{\"key\":\"Sunrise\",\"mode\":\"silent\"},{\"key\":\"Maghrib\",\"mode\":\"adhan\"},{\"key\":\"Isha\",\"mode\":\"silent\",\"dateKey\":\"2026-04-09\"},{\"key\":\"Maghrib\",\"mode\":\"notification\",\"dateKey\":\"2026-04-09\"},{\"key\":\"Fajr\",\"mode\":\"silent\",\"dateKey\":\"2026-04-10\"}],\"appearance\":{\"accentHex\":\"#5B4B9E\",\"systemTinted\":false,\"systemAccent\":true,\"tinted\":false,\"design\":\"countdown\"},\"android\":{\"alertActionEnabled\":true,\"aodActionEnabled\":false,\"adhanChannelId\":\"adhan-makkah-alarm\",\"adhanSoundId\":\"makkah\",\"defaultChannelId\":\"prayer-times-tone\"},\"words\":{\"fgsText\":\"Prayer countdown active\",\"alertLabelAdhan\":\"Adhan\",\"alertLabelNotification\":\"Alert\",\"alertLabelSilent\":\"Silent\",\"alertOnceWord\":\"once\",\"aodHideLabel\":\"Hide on lock screen\",\"aodShowLabel\":\"Show on lock screen\",\"nowWord\":\"Now\",\"inWord\":\"In\",\"atWord\":\"At\",\"atPrayerBody\":\"Prayer time\"}}",
       "ios": {
         "nextKey": "Isha",
         "nextLabel": "Isha",
@@ -9664,6 +9675,7 @@
       },
       "android": {
         "nextKey": "Isha",
+        "nextMode": "silent",
         "nextLabel": "Isha",
         "nextTime": "20:15",
         "nextTimeDisplay": "8:15 PM",
@@ -9701,7 +9713,7 @@
             "time": "18:35",
             "display": "6:35 PM",
             "minutes": 1115,
-            "mode": "adhan"
+            "mode": "notification"
           },
           {
             "key": "Isha",
@@ -9709,7 +9721,7 @@
             "time": "20:15",
             "display": "8:15 PM",
             "minutes": 1215,
-            "mode": "notification"
+            "mode": "silent"
           }
         ],
         "sunriseRow": {
@@ -9756,7 +9768,7 @@
                 "time": "18:35",
                 "display": "6:35 PM",
                 "minutes": 1115,
-                "mode": "adhan"
+                "mode": "notification"
               },
               {
                 "key": "Isha",
@@ -9764,7 +9776,7 @@
                 "time": "20:15",
                 "display": "8:15 PM",
                 "minutes": 1215,
-                "mode": "notification"
+                "mode": "silent"
               }
             ],
             "sunriseRow": {
@@ -9787,7 +9799,7 @@
                 "time": "05:14",
                 "display": "5:14 AM",
                 "minutes": 314,
-                "mode": "adhan"
+                "mode": "silent"
               },
               {
                 "key": "Dhuhr",
@@ -9922,7 +9934,7 @@
         "nowMinutes": 1245
       },
       "zone": "UTC",
-      "input": "{\"schemaVersion\":2,\"language\":\"en\",\"clock\":{\"hour12\":true,\"am\":\"AM\",\"pm\":\"PM\",\"periodFirst\":false},\"days\":[{\"dateKey\":\"2026-04-09\",\"utcOffsetMinutes\":120,\"label\":\"Thu, Apr 9\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":312},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":752},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":950},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1115},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1215}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":425}},{\"dateKey\":\"2026-04-10\",\"utcOffsetMinutes\":120,\"label\":\"Fri, Apr 10\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":314},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":754},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":952},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1117},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1217}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":427}},{\"dateKey\":\"2026-04-11\",\"utcOffsetMinutes\":120,\"label\":\"Sat, Apr 11\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":316},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":756},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":954},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1119},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1219}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":429}}],\"hijri\":[{\"dateKey\":\"2026-04-09\",\"text\":\"Hijri 2026-04-09\"},{\"dateKey\":\"2026-04-10\",\"text\":\"Hijri 2026-04-10\"},{\"dateKey\":\"2026-04-11\",\"text\":\"Hijri 2026-04-11\"}],\"hijriFromMaghrib\":true,\"alertModes\":[{\"key\":\"Fajr\",\"mode\":\"adhan\"},{\"key\":\"Sunrise\",\"mode\":\"silent\"},{\"key\":\"Maghrib\",\"mode\":\"adhan\"}],\"appearance\":{\"accentHex\":\"#5B4B9E\",\"systemTinted\":false,\"systemAccent\":true,\"tinted\":false,\"design\":\"countdown\"},\"android\":{\"alertActionEnabled\":true,\"aodActionEnabled\":false,\"adhanChannelId\":\"adhan-makkah-alarm\",\"adhanSoundId\":\"makkah\",\"defaultChannelId\":\"prayer-times-tone\"},\"words\":{\"fgsText\":\"Prayer countdown active\",\"alertLabelAdhan\":\"Adhan\",\"alertLabelNotification\":\"Alert\",\"alertLabelSilent\":\"Silent\",\"alertOnceWord\":\"once\",\"aodHideLabel\":\"Hide on lock screen\",\"aodShowLabel\":\"Show on lock screen\",\"nowWord\":\"Now\",\"inWord\":\"In\",\"atWord\":\"At\",\"atPrayerBody\":\"Prayer time\"}}",
+      "input": "{\"schemaVersion\":2,\"language\":\"en\",\"clock\":{\"hour12\":true,\"am\":\"AM\",\"pm\":\"PM\",\"periodFirst\":false},\"days\":[{\"dateKey\":\"2026-04-09\",\"utcOffsetMinutes\":120,\"label\":\"Thu, Apr 9\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":312},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":752},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":950},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1115},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1215}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":425}},{\"dateKey\":\"2026-04-10\",\"utcOffsetMinutes\":120,\"label\":\"Fri, Apr 10\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":314},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":754},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":952},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1117},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1217}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":427}},{\"dateKey\":\"2026-04-11\",\"utcOffsetMinutes\":120,\"label\":\"Sat, Apr 11\",\"prayers\":[{\"key\":\"Fajr\",\"name\":\"Fajr\",\"abbr\":\"Fajr\",\"minutes\":316},{\"key\":\"Dhuhr\",\"name\":\"Dhuhr\",\"abbr\":\"Dhuhr\",\"minutes\":756},{\"key\":\"Asr\",\"name\":\"Asr\",\"abbr\":\"Asr\",\"minutes\":954},{\"key\":\"Maghrib\",\"name\":\"Maghrib\",\"abbr\":\"Magh\",\"minutes\":1119},{\"key\":\"Isha\",\"name\":\"Isha\",\"abbr\":\"Isha\",\"minutes\":1219}],\"sunrise\":{\"key\":\"Sunrise\",\"name\":\"Sunrise\",\"abbr\":\"Sun\",\"minutes\":429}}],\"hijri\":[{\"dateKey\":\"2026-04-09\",\"text\":\"Hijri 2026-04-09\"},{\"dateKey\":\"2026-04-10\",\"text\":\"Hijri 2026-04-10\"},{\"dateKey\":\"2026-04-11\",\"text\":\"Hijri 2026-04-11\"}],\"hijriFromMaghrib\":true,\"alertModes\":[{\"key\":\"Fajr\",\"mode\":\"adhan\"},{\"key\":\"Sunrise\",\"mode\":\"silent\"},{\"key\":\"Maghrib\",\"mode\":\"adhan\"},{\"key\":\"Isha\",\"mode\":\"silent\",\"dateKey\":\"2026-04-09\"},{\"key\":\"Maghrib\",\"mode\":\"notification\",\"dateKey\":\"2026-04-09\"},{\"key\":\"Fajr\",\"mode\":\"silent\",\"dateKey\":\"2026-04-10\"}],\"appearance\":{\"accentHex\":\"#5B4B9E\",\"systemTinted\":false,\"systemAccent\":true,\"tinted\":false,\"design\":\"countdown\"},\"android\":{\"alertActionEnabled\":true,\"aodActionEnabled\":false,\"adhanChannelId\":\"adhan-makkah-alarm\",\"adhanSoundId\":\"makkah\",\"defaultChannelId\":\"prayer-times-tone\"},\"words\":{\"fgsText\":\"Prayer countdown active\",\"alertLabelAdhan\":\"Adhan\",\"alertLabelNotification\":\"Alert\",\"alertLabelSilent\":\"Silent\",\"alertOnceWord\":\"once\",\"aodHideLabel\":\"Hide on lock screen\",\"aodShowLabel\":\"Show on lock screen\",\"nowWord\":\"Now\",\"inWord\":\"In\",\"atWord\":\"At\",\"atPrayerBody\":\"Prayer time\"}}",
       "ios": {
         "nextKey": "Fajr",
         "nextLabel": "Fajr",
@@ -9987,6 +9999,7 @@
       },
       "android": {
         "nextKey": "Fajr",
+        "nextMode": "silent",
         "nextLabel": "Fajr",
         "nextTime": "05:14",
         "nextTimeDisplay": "5:14 AM",
@@ -10000,7 +10013,7 @@
             "time": "05:14",
             "display": "5:14 AM",
             "minutes": 314,
-            "mode": "adhan"
+            "mode": "silent"
           },
           {
             "key": "Dhuhr",
@@ -10079,7 +10092,7 @@
                 "time": "18:35",
                 "display": "6:35 PM",
                 "minutes": 1115,
-                "mode": "adhan"
+                "mode": "notification"
               },
               {
                 "key": "Isha",
@@ -10087,7 +10100,7 @@
                 "time": "20:15",
                 "display": "8:15 PM",
                 "minutes": 1215,
-                "mode": "notification"
+                "mode": "silent"
               }
             ],
             "sunriseRow": {
@@ -10110,7 +10123,7 @@
                 "time": "05:14",
                 "display": "5:14 AM",
                 "minutes": 314,
-                "mode": "adhan"
+                "mode": "silent"
               },
               {
                 "key": "Dhuhr",

@@ -725,7 +725,10 @@
     "todayTurn_midnightHelp": "Los horarios de hoy hasta que cambia la fecha a medianoche.",
     "todayTurnNote": "La página de Hoy nunca avanza antes de su última hora, y siempre puedes deslizar para volver a hoy.",
     "adhanKeepsPlaying": "Dejar que el adhan siga sonando",
-    "adhanKeepsPlayingHelp": "Registrar la oración, posponer el aviso o abrirlo deja que el adhan siga sonando. El aviso se queda hasta que lo deslizas para descartarlo, y entonces el adhan se detiene."
+    "adhanKeepsPlayingHelp": "Registrar la oración, posponer el aviso o abrirlo deja que el adhan siga sonando. El aviso se queda hasta que lo deslizas para descartarlo, y entonces el adhan se detiene.",
+    "prayerSoundsDayOwn": "tiene sus propias opciones",
+    "prayerSoundsDayFollow": "Igual que todos los días",
+    "prayerSoundsDayFooter": "Lo que elijas aquí es solo para este día de la semana. La oración que no cambies suena como todos los días. Un punto marca un día con sus propias opciones."
   },
   "locationSetup": {
     "headline": "Establece tu ubicación",

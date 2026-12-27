@@ -269,7 +269,7 @@ describe('the row and the card agree about whether anything is temporary', () =>
     // Calling that "just this once" would tell the reader their permanent
     // change had not taken.
     expect(card).toMatch(
-      /return override\.mode === alertModeOf\(key\) \? null : key;/,
+      /return override\.mode === alertModeOf\(key, offset\) \? null : key;/,
     );
   });
 

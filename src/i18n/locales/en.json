@@ -724,7 +724,10 @@
     "todayTurn_midnightHelp": "Today's times until the date changes at midnight.",
     "todayTurnNote": "The Today page never moves on before its last time has come, and you can always swipe back to today.",
     "adhanKeepsPlaying": "Keep the adhan playing",
-    "adhanKeepsPlayingHelp": "Logging the prayer, snoozing it or opening the alert lets the adhan play on. The alert stays until you swipe it away, which stops the adhan."
+    "adhanKeepsPlayingHelp": "Logging the prayer, snoozing it or opening the alert lets the adhan play on. The alert stays until you swipe it away, which stops the adhan.",
+    "prayerSoundsDayOwn": "has its own choices",
+    "prayerSoundsDayFollow": "Same as every day",
+    "prayerSoundsDayFooter": "What you choose here is for this day of the week only. A prayer you leave alone sounds as it does every day. A dot marks a day with its own choices."
   },
   "locationSetup": {
     "headline": "Set your location",

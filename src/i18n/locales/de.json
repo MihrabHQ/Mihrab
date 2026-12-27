@@ -724,7 +724,10 @@
     "todayTurn_midnightHelp": "Die heutigen Zeiten, bis um Mitternacht das Datum wechselt.",
     "todayTurnNote": "Die Heute-Seite wechselt nie vor ihrer letzten Zeit, und du kannst jederzeit zu heute zurückwischen.",
     "adhanKeepsPlaying": "Adhan weiterspielen lassen",
-    "adhanKeepsPlayingHelp": "Das Gebet eintragen, die Erinnerung verschieben oder die Benachrichtigung öffnen lässt den Adhan weiterlaufen. Die Benachrichtigung bleibt, bis du sie wegwischst – dann stoppt der Adhan."
+    "adhanKeepsPlayingHelp": "Das Gebet eintragen, die Erinnerung verschieben oder die Benachrichtigung öffnen lässt den Adhan weiterlaufen. Die Benachrichtigung bleibt, bis du sie wegwischst – dann stoppt der Adhan.",
+    "prayerSoundsDayOwn": "hat eigene Einstellungen",
+    "prayerSoundsDayFollow": "Wie jeden Tag",
+    "prayerSoundsDayFooter": "Was du hier wählst, gilt nur für diesen Wochentag. Ein Gebet, das du nicht änderst, klingt wie jeden Tag. Ein Punkt zeigt einen Tag mit eigenen Einstellungen."
   },
   "locationSetup": {
     "headline": "Legen Sie Ihren Standort fest",

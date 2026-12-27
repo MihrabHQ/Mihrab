@@ -18,7 +18,7 @@
  * what a row set to Adhan plays under it: an adhan, always.
  */
 import type { NotificationSoundId } from '../notifications/notificationSounds';
-import { SALAH_KEYS, type AlertModeMap } from './alertModes';
+import { DAY_MODE_KEYS, SALAH_KEYS, type AlertModeMap } from './alertModes';
 
 /** The adhan a prayer set to Adhan plays when none has been chosen. */
 export const DEFAULT_ADHAN_SOUND: NotificationSoundId = 'adhan_makkah';
@@ -28,9 +28,9 @@ export function adhanVoiceOf(sound: NotificationSoundId): NotificationSoundId {
   return sound === 'default' ? DEFAULT_ADHAN_SOUND : sound;
 }
 
-/** Whether any of the five has been set to Adhan by hand. */
+/** Whether any of the five has been set to Adhan by hand, every day or on one day of the week. */
 export function anyRowSetToAdhan(modes: AlertModeMap | undefined): boolean {
-  return SALAH_KEYS.some(key => modes?.[key] === 'adhan');
+  return [...SALAH_KEYS, ...DAY_MODE_KEYS].some(key => modes?.[key] === 'adhan');
 }
 
 /**
@@ -84,7 +84,7 @@ export function withoutAdhan(modes: AlertModeMap | undefined): {
   prayerAlertModes: AlertModeMap;
 } {
   const next: AlertModeMap = { ...(modes ?? {}) };
-  for (const key of SALAH_KEYS) {
+  for (const key of [...SALAH_KEYS, ...DAY_MODE_KEYS]) {
     if (next[key] === 'adhan') next[key] = 'notification';
   }
   return { notificationSound: 'default', prayerAlertModes: next };

@@ -1048,24 +1048,31 @@ enum WidgetContract {
     var key: String
     /// As Settings → Notifications shows it.
     var mode: AlertModeKind
+    /// The one day this is for (`YYYY-MM-DD`), where a weekday has a choice
+    /// of its own; empty: every day another entry does not name.
+    var dateKey: String
 
     init(
       key: String,
-      mode: AlertModeKind
+      mode: AlertModeKind,
+      dateKey: String = ""
     ) {
       self.key = key
       self.mode = mode
+      self.dateKey = dateKey
     }
 
     enum CodingKeys: String, CodingKey {
       case key
       case mode
+      case dateKey
     }
 
     init(from decoder: Decoder) throws {
       let c = try decoder.container(keyedBy: CodingKeys.self)
       key = try c.wcRequire(c.wcValue(String.self, .key), .key)
       mode = try c.wcRequire(c.wcValue(String.self, .mode).flatMap(AlertModeKind.init(rawValue:)), .mode)
+      dateKey = c.wcValue(String.self, .dateKey) ?? ""
     }
   }
 

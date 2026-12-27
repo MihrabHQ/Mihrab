@@ -11,7 +11,7 @@ import notifee, {
 } from '../native/Alerts';
 import { Platform } from 'react-native';
 import { makeClockFormatter } from '../utils/clockFormat';
-import { alertModeFor, type AlertModeMap } from '../settings/alertModes';
+import { alertModeFor, hasDayModes, weekdayOf, type AlertModeMap } from '../settings/alertModes';
 import {
   buildDaruriAlertEvents,
   buildDaruriEndEvents,
@@ -734,8 +734,10 @@ async function syncPrayerNotificationsNow(params: {
   );
   await ensureChannel(adhanVoice, useAlarmStream);
   const prayerTimeSound = getNotificationSoundOption(adhanVoice);
-  const standingModeOf = (name: string) =>
-    alertModeFor(name, alertModes, adhanChosen);
+  // A weekday's own choice is the day's whose card the prayer is on: a
+  // Friday's Ishāʾ at 00:20 is Friday's (`cardDayOfPrayerAt`).
+  const standingModeOf = (name: string, atMs: number) =>
+    alertModeFor(name, alertModes, adhanChosen, weekdayOf(cardDayOfPrayerAt(name, atMs)));
   /**
    * What this OCCURRENCE sounds like.
    *
@@ -748,7 +750,7 @@ async function syncPrayerNotificationsNow(params: {
   const modeAt = (name: string, atMs: number) =>
     overrideAppliesTo(nextAlertOverride, atMs, name)
       ? (nextAlertOverride as NonNullable<typeof nextAlertOverride>).mode
-      : standingModeOf(name);
+      : standingModeOf(name, atMs);
 
   // Made further ahead than they are registered, where the native side
   // keeps the rest (alertPlan.ts); everywhere else, four days.
@@ -1457,8 +1459,10 @@ async function syncPrayerNotificationsNow(params: {
 
   // What the native side may make itself once these have run out (furtherAlerts.ts).
   const base = startOfLocalDay(params.baseDate ?? now);
+  // Never with a weekday set apart: a pattern is one day's alerts for every
+  // day, and a plan of a few days may not hold the one that differs.
   const further =
-    stored && week && planned.length > 0
+    stored && week && planned.length > 0 && !hasDayModes(alertModes)
       ? await furtherAlerts({
           made: planned, week: stored.windowWeek.slice(0, week.length), base,
           from: Platform.OS === 'ios' ? 1 : ALERT_DAYS + 1, source: stored.source,

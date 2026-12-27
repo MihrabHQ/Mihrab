@@ -724,7 +724,10 @@
     "todayTurn_midnightHelp": "Jadwal hari ini sampai tanggal berganti pada tengah malam.",
     "todayTurnNote": "Halaman Hari ini tidak pernah berpindah sebelum waktu terakhirnya tiba, dan Anda selalu bisa menggeser kembali ke hari ini.",
     "adhanKeepsPlaying": "Biarkan azan terus berbunyi",
-    "adhanKeepsPlayingHelp": "Mencatat salat, menunda pengingat, atau membuka notifikasi tidak menghentikan azan. Notifikasi tetap ada sampai Anda menggesernya, dan saat itu azan berhenti."
+    "adhanKeepsPlayingHelp": "Mencatat salat, menunda pengingat, atau membuka notifikasi tidak menghentikan azan. Notifikasi tetap ada sampai Anda menggesernya, dan saat itu azan berhenti.",
+    "prayerSoundsDayOwn": "punya pilihan sendiri",
+    "prayerSoundsDayFollow": "Sama seperti setiap hari",
+    "prayerSoundsDayFooter": "Pilihan di sini hanya berlaku untuk hari yang dipilih dalam sepekan. Salat yang tidak diubah tetap seperti setiap hari. Titik menandai hari yang punya pilihan sendiri."
   },
   "locationSetup": {
     "headline": "Tetapkan lokasi Anda",

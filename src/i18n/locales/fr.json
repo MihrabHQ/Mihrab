@@ -725,7 +725,10 @@
     "todayTurn_midnightHelp": "Les horaires d'aujourd'hui jusqu'au changement de date à minuit.",
     "todayTurnNote": "La page Aujourd'hui ne passe jamais à demain avant sa dernière heure, et vous pouvez toujours revenir à aujourd'hui d'un glissement.",
     "adhanKeepsPlaying": "Laisser l'adhan se poursuivre",
-    "adhanKeepsPlayingHelp": "Enregistrer la prière, reporter l'alerte ou l'ouvrir laisse l'adhan se poursuivre. L'alerte reste jusqu'à ce que vous la balayiez, ce qui arrête l'adhan."
+    "adhanKeepsPlayingHelp": "Enregistrer la prière, reporter l'alerte ou l'ouvrir laisse l'adhan se poursuivre. L'alerte reste jusqu'à ce que vous la balayiez, ce qui arrête l'adhan.",
+    "prayerSoundsDayOwn": "a ses propres choix",
+    "prayerSoundsDayFollow": "Comme tous les jours",
+    "prayerSoundsDayFooter": "Ce que vous choisissez ici ne vaut que pour ce jour de la semaine. Une prière laissée telle quelle sonne comme tous les jours. Un point signale un jour qui a ses propres choix."
   },
   "locationSetup": {
     "headline": "Définissez votre emplacement",

@@ -497,6 +497,11 @@ export const types = [
           }),
           'As Settings → Notifications shows it.',
         ],
+        [
+          'dateKey',
+          t.string({ default: '' }),
+          "The one day this is for (`YYYY-MM-DD`), where a weekday has a choice of its own; empty: every day another entry does not name.",
+        ],
       ],
     },
     {

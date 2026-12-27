@@ -745,6 +745,12 @@ async function liveActivityCases() {
         { key: 'Fajr', mode: 'adhan' },
         { key: 'Sunrise', mode: 'silent' },
         { key: 'Maghrib', mode: 'adhan' },
+        // A weekday's own: on that day alone, whichever row is read from it.
+        ...days.slice(0, 1).flatMap(d => [
+          { key: 'Isha', mode: 'silent' as const, dateKey: d.dateKey },
+          { key: 'Maghrib', mode: 'notification' as const, dateKey: d.dateKey },
+        ]),
+        ...days.slice(1, 2).map(d => ({ key: 'Fajr', mode: 'silent' as const, dateKey: d.dateKey })),
       ],
       appearance: {
         accentHex: '#5B4B9E',

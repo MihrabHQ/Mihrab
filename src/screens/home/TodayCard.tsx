@@ -972,7 +972,7 @@ function TodayCardImpl({
         // Not gated on `isToday`: this one belongs to an instant, and
         // after Isha that instant is on tomorrow's card.
         overrideMode={overrideKey === key ? override?.mode : undefined}
-        standingAlertMode={overrideKey === key ? standingModeOf(key) : undefined}
+        standingAlertMode={overrideKey === key ? standingModeOf(key, offset) : undefined}
         onResetAlertMode={overrideKey === key ? resetOverride : undefined}
         timeSample={timeSample}
         timePeers={timePeers}

@@ -21,6 +21,7 @@
  */
 import {
   WIDGET_CONTRACT_VERSION,
+  type WidgetContractAlertMode,
   type WidgetContractAlertModeKind,
   type WidgetContractClock,
   type WidgetContractDay,
@@ -52,8 +53,8 @@ export type LiveActivityV2Input = {
   nameOf: (key: string) => string;
   /** A day's Hijri date, localised; '' for none. */
   hijriOf: (dateKey: string) => string;
-  /** What a row key's alert does now. */
-  modeOf: (key: string) => WidgetContractAlertModeKind;
+  /** What a row key's alert does — every day, or on the day named. */
+  modeOf: (key: string, dateKey?: string) => WidgetContractAlertModeKind;
   appearance: WidgetContractLiveActivityAppearance;
   android: WidgetContractLiveActivityAndroid;
   words: WidgetContractLiveActivityWords;
@@ -96,7 +97,15 @@ export function buildLiveActivityV2(
           ...(d.extras ?? []),
         ]).map(r => r.key),
       ),
-    ].map(key => ({ key, mode: input.modeOf(key) })),
+    ].map((key): WidgetContractAlertMode => ({ key, mode: input.modeOf(key) }))
+      // …and the days it is otherwise on, each by its date.
+      .concat(
+        days.flatMap(d =>
+          d.prayers
+            .map(r => ({ key: r.key, mode: input.modeOf(r.key, d.dateKey), dateKey: d.dateKey }))
+            .filter(a => a.mode !== input.modeOf(a.key)),
+        ),
+      ),
     appearance: input.appearance,
     android: input.android,
     words: input.words,
@@ -117,6 +126,8 @@ type LiveMoment = {
   nextRow: WidgetContractRow;
   nextAt: number;
   nextEpochMs: number;
+  /** The day whose card the next prayer is a row of: yesterday's for an ʿIshāʾ past midnight. */
+  nextCardKey: string;
   /** The day the next prayer falls on. */
   nextDateKey: string;
   /** The day whose Hijri date heads the notification (`liveHijriDateKey`). */
@@ -154,6 +165,7 @@ function liveMoment(
     nextRow: m.next.row,
     nextAt: m.next.at,
     nextEpochMs: epochOf(m.today.dateKey, m.next.at),
+    nextCardKey: (la.days[m.todayIndex + Math.round((m.next.at - (m.next.row.minutes ?? m.next.at)) / 1440)] ?? m.today).dateKey,
     nextDateKey:
       m.next.at >= 1440 && m.tomorrow ? m.tomorrow.dateKey : m.today.dateKey,
     hijriDateKey: liveHijriDateKey(la, m),
@@ -260,6 +272,8 @@ export type AndroidLiveActivityDay = {
 /** The fields `MihrabLiveActivityModule` and its service read. */
 export type AndroidLiveActivityPayload = {
   nextKey: string;
+  /** What the event counted down to is set to, on the day it belongs to. */
+  nextMode: WidgetContractAlertModeKind;
   nextLabel: string;
   nextTime: string;
   nextTimeDisplay: string;
@@ -314,14 +328,15 @@ export function liveActivityAndroidPayload(
   const clock = la.clock ?? { hour12: false };
   const m = liveMoment(la, now, epochOf);
   if (!m) return null;
-  const modes = new Map((la.alertModes ?? []).map(a => [a.key, a.mode]));
+  const modes = new Map((la.alertModes ?? []).map(a => [`${a.key}@${a.dateKey ?? ''}`, a.mode]));
+  const modeOn = (key: string, dateKey: string) => modes.get(`${key}@${dateKey}`) ?? modes.get(`${key}@`) ?? 'notification';
   const hijri = new Map((la.hijri ?? []).map(h => [h.dateKey, h.text ?? '']));
-  const row = (r: WidgetContractRow): AndroidLiveActivityRow => ({
+  const rowOn = (dateKey: string) => (r: WidgetContractRow): AndroidLiveActivityRow => ({
     key: r.key,
     name: r.name ?? '',
     ...timePair(r.minutes, clock),
     ...(r.minutes != null ? { minutes: r.minutes } : {}),
-    mode: modes.get(r.key) ?? 'notification',
+    mode: modeOn(r.key, dateKey),
   });
   const next = timePair(m.nextAt, clock);
   const nextTimeDisplay = next.display ?? next.time;
@@ -329,8 +344,10 @@ export function liveActivityAndroidPayload(
   const a = la.appearance;
   const android = la.android;
   const w = la.words;
+  const row = rowOn(m.shown.dateKey);
   return {
     nextKey: m.nextRow.key,
+    nextMode: modeOn(m.nextRow.key, m.nextCardKey),
     nextLabel,
     nextTime: hhmm(m.nextAt),
     nextTimeDisplay,
@@ -345,9 +362,9 @@ export function liveActivityAndroidPayload(
       .map(d => ({
         dateKey: d.dateKey,
         hijriLabel: hijri.get(d.dateKey) ?? '',
-        rows: d.prayers.map(row),
-        ...(d.sunrise ? { sunriseRow: row(d.sunrise) } : {}),
-        extraRows: (d.extras ?? []).map(row),
+        rows: d.prayers.map(rowOn(d.dateKey)),
+        ...(d.sunrise ? { sunriseRow: rowOn(d.dateKey)(d.sunrise) } : {}),
+        extraRows: (d.extras ?? []).map(rowOn(d.dateKey)),
       })),
     hijriLabel: (m.hijriDateKey ? hijri.get(m.hijriDateKey) : undefined) ?? '',
     showHijri: true,

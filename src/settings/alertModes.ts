@@ -48,7 +48,41 @@ export const SALAH_KEYS = [
   'Isha',
 ] as const;
 
+/**
+ * Keyed by row — and, for a prayer that sounds otherwise on one day of the
+ * week, by row and weekday: `Asr@5` is ʿAṣr on Fridays (0 Sunday … 6
+ * Saturday, as `Date.getDay`).
+ *
+ * One map and not a second setting: everything that writes, compares or
+ * carries the alerts hands this one on whole, so a weekday's choice cannot
+ * be left behind by one of them. A build from before it reads the plain keys
+ * and passes the others over.
+ */
 export type AlertModeMap = Partial<Record<string, PrayerAlertMode>>;
+
+/** Where a weekday's own choice for a prayer is kept. */
+export const dayModeKey = (key: string, weekday: number): string => `${key}@${weekday}`;
+
+/** Every weekday choice there may be: the five prayers, on seven days. */
+export const DAY_MODE_KEYS: readonly string[] = SALAH_KEYS.flatMap(key => [0, 1, 2, 3, 4, 5, 6].map(d => dayModeKey(key, d)));
+
+/** The weekday of a date written `YYYY-MM-DD`. */
+export function weekdayOf(date: string): number {
+  const [y = NaN, m = NaN, d = NaN] = date.split('-').map(Number);
+  return new Date(y, m - 1, d, 12).getDay();
+}
+
+/** The prayer's own choice for that weekday, or undefined where it goes as every day. */
+export function dayModeOf(key: string, modes: AlertModeMap, weekday: number): PrayerAlertMode | undefined {
+  if (!(SALAH_KEYS as readonly string[]).includes(key)) return undefined;
+  const own = modes[dayModeKey(key, weekday)];
+  return own && SALAH_ALERT_MODES.includes(own) ? own : undefined;
+}
+
+/** Whether any day of the week has a choice of its own. */
+export function hasDayModes(modes: AlertModeMap | undefined): boolean {
+  return DAY_MODE_KEYS.some(k => modes?.[k] != null);
+}
 
 export function isNonPrayerKey(key: string): boolean {
   return (OPTIONAL_TIME_KEYS as readonly string[]).includes(key);
@@ -72,12 +106,18 @@ export function modesFor(key: string): readonly PrayerAlertMode[] {
  * install that upgrades into this feature sounds identical until someone
  * touches a row, which is the only acceptable answer for a setting about
  * whether the adhan plays.
+ *
+ * With `weekday`, what it is on that day: the day's own choice first, and
+ * what it is every day where there is none.
  */
 export function alertModeFor(
   key: string,
   modes: AlertModeMap,
   adhanChosen: boolean,
+  weekday?: number,
 ): PrayerAlertMode {
+  const own = weekday == null ? undefined : dayModeOf(key, modes, weekday);
+  if (own) return own;
   const stored = modes[key];
   if (stored && modesFor(key).includes(stored)) return stored;
   if (isNonPrayerKey(key)) return 'notification';
@@ -100,6 +140,7 @@ export function coerceAlertModes(value: unknown): AlertModeMap {
   const out: AlertModeMap = {};
   for (const [key, mode] of Object.entries(value as Record<string, unknown>)) {
     if (typeof mode !== 'string') continue;
+    if (key.includes('@') && !DAY_MODE_KEYS.includes(key)) continue;
     if (!(modesFor(key) as readonly string[]).includes(mode)) continue;
     out[key] = mode as PrayerAlertMode;
   }
@@ -125,9 +166,34 @@ export function shownAlertMode(
   modes: AlertModeMap,
   adhanChosen: boolean,
   notificationsEnabled: boolean,
+  weekday?: number,
 ): PrayerAlertMode {
   if (!notificationsEnabled) return 'silent';
-  return alertModeFor(key, modes, adhanChosen);
+  return alertModeFor(key, modes, adhanChosen, weekday);
+}
+
+/**
+ * The map with a prayer's choice for one weekday. Choosing what it is every
+ * day takes the day's own choice away, so the day follows from then on.
+ */
+export function withDayMode(
+  key: string,
+  weekday: number,
+  mode: PrayerAlertMode,
+  modes: AlertModeMap,
+  adhanChosen: boolean,
+): AlertModeMap {
+  const next: AlertModeMap = { ...modes };
+  if (mode === alertModeFor(key, modes, adhanChosen)) delete next[dayModeKey(key, weekday)];
+  else next[dayModeKey(key, weekday)] = mode;
+  return next;
+}
+
+/** The map with a weekday back to what every day is. */
+export function withoutDayModes(weekday: number, modes: AlertModeMap): AlertModeMap {
+  const next: AlertModeMap = { ...modes };
+  for (const key of SALAH_KEYS) delete next[dayModeKey(key, weekday)];
+  return next;
 }
 
 /**
@@ -139,15 +205,23 @@ export function shownAlertMode(
  *
  * Cycling back to silent does NOT turn the master off: one prayer going
  * quiet is not a statement about the other four.
+ *
+ * With `weekday` (today's), and a choice of its own for that day, it is that
+ * choice the press changes: the row shows it, and a press that changed every
+ * other day instead would leave the row as it was. It stays the day's own all
+ * the way round, or the press after it came back to "as every day" would
+ * change every day.
  */
 export function cycleAlertModePatch(
   key: string,
   shown: PrayerAlertMode,
   modes: AlertModeMap,
   notificationsEnabled: boolean,
+  weekday?: number,
 ): { prayerAlertModes: AlertModeMap; notificationsEnabled?: boolean } {
   const next = nextAlertMode(key, shown);
-  const prayerAlertModes: AlertModeMap = { ...modes, [key]: next };
+  const at = weekday != null && dayModeOf(key, modes, weekday) ? dayModeKey(key, weekday) : key;
+  const prayerAlertModes: AlertModeMap = { ...modes, [at]: next };
   if (!notificationsEnabled && next !== 'silent') {
     return { prayerAlertModes, notificationsEnabled: true };
   }

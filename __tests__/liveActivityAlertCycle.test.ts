@@ -387,7 +387,7 @@ describe('silent means no alarm, not a quiet one', () => {
   it('leaves the standing mode alone when the override does not match', () => {
     const ts = read('src/notifications/prayerNotifications.ts');
     expect(ts).toMatch(
-      /overrideAppliesTo\(nextAlertOverride, atMs, name\)[\s\S]{0,200}?standingModeOf\(name\)/,
+      /overrideAppliesTo\(nextAlertOverride, atMs, name\)[\s\S]{0,200}?standingModeOf\(name, atMs\)/,
     );
   });
 });

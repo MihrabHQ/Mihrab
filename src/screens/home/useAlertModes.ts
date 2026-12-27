@@ -34,15 +34,20 @@ export function useAlertModes({
    * and `cycleAlertModePatch`, which is where the rule lives and where it
    * is tested. Both directions: off silences every row without forgetting
    * what it was, and switching a row on turns the master back on.
+   *
+   * On the day of the card: `offset` 0 is today's, 1 tomorrow's. A prayer
+   * may have a mode of its own on one weekday (Prayer sounds), and the row
+   * shows — and its press changes — the one that is in force today.
    */
   const alertsEnabled = settings.notificationsEnabled;
   const alertModeOf = useCallback(
-    (key: string): PrayerAlertMode =>
+    (key: string, offset = 0): PrayerAlertMode =>
       shownAlertMode(
         key,
         settings.prayerAlertModes,
         settings.notificationSound !== 'default',
         alertsEnabled,
+        addDays(startOfLocalDay(new Date()), offset).getDay(),
       ),
     [alertsEnabled, settings.prayerAlertModes, settings.notificationSound],
   );
@@ -54,6 +59,7 @@ export function useAlertModes({
           alertModeOf(key),
           settings.prayerAlertModes,
           alertsEnabled,
+          new Date().getDay(),
         ),
       );
     },
@@ -102,7 +108,7 @@ export function useAlertModes({
         // "just this once" would tell the reader their permanent change had
         // not taken. The card drops its own marker on the same test, and
         // the two must not disagree about whether anything is temporary.
-        return override.mode === alertModeOf(key) ? null : key;
+        return override.mode === alertModeOf(key, offset) ? null : key;
       }
       return null;
     },

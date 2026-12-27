@@ -724,7 +724,10 @@
     "todayTurn_midnightHelp": "Gece yarısı tarih değişene kadar bugünün vakitleri.",
     "todayTurnNote": "Bugün sayfası son vakti gelmeden asla ilerlemez ve her zaman kaydırarak bugüne dönebilirsiniz.",
     "adhanKeepsPlaying": "Ezan çalmaya devam etsin",
-    "adhanKeepsPlayingHelp": "Namazı kaydetmek, bildirimi ertelemek veya açmak ezanı durdurmaz. Bildirim siz kaydırıp kapatana kadar kalır; kapattığınızda ezan durur."
+    "adhanKeepsPlayingHelp": "Namazı kaydetmek, bildirimi ertelemek veya açmak ezanı durdurmaz. Bildirim siz kaydırıp kapatana kadar kalır; kapattığınızda ezan durur.",
+    "prayerSoundsDayOwn": "kendi seçimleri var",
+    "prayerSoundsDayFollow": "Her günkü gibi",
+    "prayerSoundsDayFooter": "Burada seçtikleriniz yalnızca haftanın bu günü içindir. Değiştirmediğiniz namaz her günkü gibi kalır. Nokta, kendi seçimleri olan günü gösterir."
   },
   "locationSetup": {
     "headline": "Konumunuzu ayarlayın",

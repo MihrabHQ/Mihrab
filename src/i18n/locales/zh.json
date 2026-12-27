@@ -724,7 +724,10 @@
     "todayTurn_midnightHelp": "显示今天的时间，直到午夜日期变更。",
     "todayTurnNote": "\"今天\"页面在当天最后一个时间到来之前不会切换，你也随时可以滑回今天。",
     "adhanKeepsPlaying": "让宣礼继续播放",
-    "adhanKeepsPlayingHelp": "记录礼拜、稍后提醒或打开通知不会停止宣礼。通知会一直保留，直到你滑动关闭它，此时宣礼停止。"
+    "adhanKeepsPlayingHelp": "记录礼拜、稍后提醒或打开通知不会停止宣礼。通知会一直保留，直到你滑动关闭它，此时宣礼停止。",
+    "prayerSoundsDayOwn": "有单独的设置",
+    "prayerSoundsDayFollow": "与每天相同",
+    "prayerSoundsDayFooter": "此处的选择仅用于一周中的这一天。未更改的礼拜与每天相同。圆点表示该日有单独的设置。"
   },
   "locationSetup": {
     "headline": "设置您的位置",

@@ -26,7 +26,9 @@ import org.json.JSONObject
  * say "the next one is set to X": within minutes that sentence is about
  * the previous prayer. Every row of every day carries its own `mode`
  * instead, and the lookup below is by key, which is safe precisely
- * because a mode belongs to the prayer rather than to the day.
+ * because the day on screen is looked in first — and the event being
+ * counted down to is named apart (`nextMode`), since a weekday can have a
+ * mode of its own and an ʿIshāʾ past midnight is the day before's.
  *
  * ── AND WHY THE OVERRIDE IS AN OCCURRENCE, NOT A NAME ───────────────
  *
@@ -93,6 +95,7 @@ object LiveActivityAlertModes {
    */
   fun baseModeFor(p: JSONObject, key: String): String {
     if (key.isEmpty()) return ""
+    if (p.optString("nextKey") == key) p.optString("nextMode").ifEmpty { null }?.let { return it }
     modeIn(p, key)?.let { return it }
     val days = p.optJSONArray("days") ?: return ""
     for (i in 0 until days.length()) {
