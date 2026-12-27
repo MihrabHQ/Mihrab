@@ -1672,4 +1672,19 @@ Changed the release cycle itself:
   - `scripts/sync-version.ts`
   - `scripts/verify-release.sh`
 
-**Lesson:** _(unfilled)_
+**Lesson:** four things, each now asked before the release is public.
+App Store Connect refused the whole listing for one character in What's New
+("✕"), after 2.47.0's submission had been cancelled to make room; the notes
+say it in words now and preflight stops on such a character (P7). The Swift
+contract check runs on Linux only in the release's checks, and a new file
+that needs Apple's Security stopped it there; a test asks for that on every
+push. A data job's push while the checks ran asked for the hour of them
+again; a commit that moved only the downloaded tables stands on the checks of
+the one before it (P10). And the Linux app's backup test failed once because
+the online place search gave it no Stockholm: it was run again and passed,
+and the test still leans on that service. The changelog's Unreleased section
+is cut per release from here on, which is how a dozen entries for faults that
+were never in a release were found; and What's new was looked at in Arabic
+before the cut, which found lines beginning with a Latin word laid out the
+wrong way. The release was cut from a second clone, with the `python3` that
+has `certifi` first on the PATH, which 2.47.0 had missed.

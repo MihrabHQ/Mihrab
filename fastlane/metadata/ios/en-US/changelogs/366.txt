@@ -8,7 +8,7 @@
 • iPad and Mac: a new Today laid out for its window, and ⌘, opens Settings. The System theme follows the Mac.
 • Recitation without gaps between ayahs that follow on in a recording, a sleep timer that stays on, and a shuffle that shows what comes next.
 • A smaller app.
-• iOS 27: the ✕ of the full-screen muṣḥaf can be pressed again. CarPlay: the lists keep your language.
+• iOS 27: the close button of the full-screen muṣḥaf can be pressed again. CarPlay: the lists keep your language.
 • "Stop" and "Log prayer" on an alert are buttons again, and the widget lists the night's times in order.
 • Security, from Mihrab's own review: a link from a web page can only open a page of the app, a corrected calculation is checked against its signature at every start, and the place kept for background updates and this device's sync identity stay out of backups. A device set up from a backup is paired again for sync.
 • Today waits for Isha: tomorrow's times come once Isha is logged or its time is over, and the countdown shows when Isha ends. Settings › Prayer times lets you choose.

@@ -8,7 +8,7 @@
 • iPad och Mac: en ny Idag anpassad till sitt fönster, och ⌘, öppnar Inställningar. Temat System följer datorn.
 • Recitation utan uppehåll mellan verser som följer på varandra i en inspelning, en insomningstimer som är kvar, och en blandning som visar vad som kommer härnäst.
 • En mindre app.
-• iOS 27: ✕ i mushafens helskärm går att trycka på igen. CarPlay: listorna behåller ditt språk.
+• iOS 27: stängknappen i mushafens helskärm går att trycka på igen. CarPlay: listorna behåller ditt språk.
 • "Stoppa" och "Logga bön" på en avisering är knappar igen, och widgeten visar nattens tider i ordning.
 • Säkerhet, från Mihrabs egen granskning: en länk från en webbsida kan bara öppna en sida i appen, en rättad beräkning kontrolleras mot sin signatur vid varje start, och platsen för bakgrundsuppdateringar och enhetens synkidentitet hålls utanför säkerhetskopior. En enhet som ställs in från en säkerhetskopia paras ihop på nytt för synk.
 • Idag väntar på isha: morgondagens tider kommer när isha är loggad eller dess tid är slut, och nedräkningen visar när isha slutar. Välj själv under Inställningar › Bönetider.

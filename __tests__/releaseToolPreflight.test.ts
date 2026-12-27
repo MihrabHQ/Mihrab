@@ -304,6 +304,11 @@ describe("P7 each store's What's New names its own platform and no other", () =>
     }
   });
 
+  it('stops on a character App Store Connect refuses the listing for', () => {
+    const w = world().file(`${ROOT}/fastlane/metadata/ios/en-US/changelogs/283.txt`, '• The ✕ can be pressed again.\n');
+    expect(() => storeNotes(w.ctx(), rel)).toThrow('ios/en-US/changelogs/283.txt has "✕", which App Store Connect does not take');
+  });
+
   it("holds an App Store note to Apple's 4000 characters", () => {
     const w = ios(play(world(), '• Qatar offline.'), 'ar-SA', 'ب'.repeat(4001));
     expect(() => storeNotes(w.ctx(), rel)).toThrow("ios/ar-SA/changelogs/283.txt is 4001 characters — the App Store's limit is 4000");

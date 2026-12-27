@@ -298,6 +298,10 @@ export function storeNotes(ctx: Ctx, rel: Release): void {
     const other = OTHER_PLATFORM.exec(text) ?? NOT_APPLE.exec(text);
     if (other) ctx.report.stop('P7', `${where} names "${other[0]}" — the App Store's What's New names no other platform`);
     if (!text.trim()) ctx.report.stop('P7', `${where} is empty`);
+    // App Store Connect refuses the whole listing for one of these, and by
+    // then the release is public (3.0.0, `INVALID_CHARACTERS`).
+    const refused = /[✕✖✗✘✓✔]/u.exec(text);
+    if (refused) ctx.report.stop('P7', `${where} has "${refused[0]}", which App Store Connect does not take — say it in words`);
     const chars = charCount(text);
     if (chars > APP_STORE_NOTE_LIMIT) {
       ctx.report.stop('P7', `${where} is ${chars} characters — the App Store's limit is ${APP_STORE_NOTE_LIMIT}`);

@@ -115,7 +115,7 @@ From the project's own review of 2.47.0 on 24 December 2026; [SECURITY.md](SECUR
 
 ## [2.31.0 to 2.47.0]
 
-_Everything between 2.30.0 and 2.47.0, in one list: it was not divided by release. What each of them brought is in the app under What's new, and on its GitHub release._
+_Everything between 2.30.0 and 2.47.0, in one list: it was not divided by release. What each of them brought is in the app under What's new._
 
 ### Added
 - **Sweden: Islamiska Förbundet's timetable and Diyanet's are two sources, and the list of sources offers both.** Sweden has two timetables a mosque may pray by. Automatic stays Islamiska Förbundet's, for its 108 towns; where you are at one of the 159 places Diyanet itself lists in Sweden, Diyanet's row in Settings › Prayer times › Source is marked "Fits where you are" beside it, and the choice is yours. Diyanet's Swedish places are now held to Diyanet's own correction list and method updates (they were read from Sweden's list, which is Islamiska Förbundet's): the same method at the same points, so no time changes. Who is affected: readers in Sweden who chose Diyanet or IGMG — nothing moves for them, and what the app says about the calculation being current is now Diyanet's record, not Islamiska Förbundet's.
