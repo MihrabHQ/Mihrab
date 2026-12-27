@@ -1,0 +1,10 @@
+• Fixed: the muṣḥaf was blank on a phone whose own language is Arabic or Urdu. Every page is there again.
+• Prayer sounds by day of the week: Settings › Notifications › Prayer sounds. Pick one or several days, and a prayer can be the adhan, a plain alert or silent on those days alone.
+• The month's times mark the Islamic dates: the two Eids, Arafah, Ashura, the first of Ramadan and others, with a line under the table that says which day it is.
+• The Quran page keeps the surahs in reach: today's khatmah and revision, the way back into the book, listening, and one row that goes sideways for the rest. More is behind the ⋯ beside the search.
+• Starting a khatmah is one small sheet: a number of days or a date, and the pages a day it comes to.
+• "Listen to the Quran" on the Quran page starts with a play button, and carries on where you stopped.
+• The ayah of the day is shown whole on the Quran page.
+• The player on the muṣḥaf takes the page slider's place, so the page no longer moves when a recitation starts or stops. With the phone on its side it stands in the margin, off the last lines.
+• The page no longer shifts a little as a recitation begins.
+• Android: the adhan played as an alarm no longer stops when you pull down the notifications.

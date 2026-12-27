@@ -1,0 +1,10 @@
+• Rättat: mushafen var tom på en telefon vars eget språk är arabiska eller urdu. Alla sidor finns där igen.
+• Bönljud per veckodag: Inställningar › Aviseringar › Bönljud. Välj en eller flera dagar, så kan en bön ha adhan, en vanlig avisering eller vara tyst bara de dagarna.
+• Månadens tider märker ut de islamiska dagarna: de två eid-högtiderna, Arafah, Ashura, första ramadan med flera, med en rad under tabellen som säger vilken dag det är.
+• Koransidan håller surorna inom räckhåll: dagens khatmah och repetition, vägen tillbaka till boken, lyssning, och en rad som går i sidled för resten. Mer finns bakom ⋯ bredvid sökningen.
+• Att starta en khatmah är ett litet blad: ett antal dagar eller ett datum, och hur många sidor om dagen det blir.
+• "Lyssna på Koranen" på koransidan börjar med en uppspelningsknapp och fortsätter där du slutade.
+• Dagens vers visas i sin helhet på koransidan.
+• Spelaren på mushafen tar sidreglagets plats, så sidan flyttar sig inte längre när en recitation börjar eller slutar. Med telefonen på sidan står den i marginalen, bort från de sista raderna.
+• Sidan rör sig inte längre lite när en recitation börjar.
+• Android: adhan som spelas som alarm slutar inte längre när du drar ner aviseringarna.
