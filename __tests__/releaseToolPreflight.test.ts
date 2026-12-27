@@ -449,6 +449,20 @@ describe('P10 the release checks are green on the very commit', () => {
     expect(lines(ctx)).toEqual(['ok P10 the release checks are started on c0ffee1', green]);
   });
 
+  it('a commit that only moved the downloaded tables stands on the checks of the one before it, and no other does', async () => {
+    const pushed = (file: string) =>
+      at([], [run({})]).on('git diff --name-only c0ffee1234^ c0ffee1234', { stdout: `${file}\n` }).on('git rev-parse c0ffee1234^', { stdout: 'beef5678\n' });
+    const w = pushed('data/prayer-times/namazvakti/v1/index.json');
+    const ctx = w.ctx();
+    await releaseChecksStarted(ctx);
+    expect(w.ran('gh workflow run')).toHaveLength(0);
+    expect(w.ran('gh run list').map(r => r.args[r.args.indexOf('--commit') + 1])).toEqual(['c0ffee1234', 'beef5678']);
+    // A table the app is built with is not one of them.
+    const built = pushed('src/providers/data/muisSeed.json');
+    await releaseChecksStarted(built.ctx());
+    expect(built.ran('gh workflow run')).toHaveLength(1);
+  });
+
   it('stops on a red one, before jest and after it', async () => {
     const w = at([run({ conclusion: 'cancelled' }), run({ conclusion: 'failure' })]);
     const says = 'the release checks failed on c0ffee1 — fix it first: https://x/5';

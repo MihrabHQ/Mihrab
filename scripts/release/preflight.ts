@@ -468,11 +468,42 @@ export async function releaseChecksOf(ctx: Ctx, sha: string): Promise<Checks> {
   return neverStarted(jobs) ? { state: 'running' } : { state: 'red', url: last.url };
 }
 
+/**
+ * The commit released from, and those before it that differ from it by
+ * nothing but the tables installed apps download (data/prayer-times/), which
+ * no build contains. A data job writes them to main several times a day, and
+ * each one asked for the hour of checks again (3.0.0).
+ */
+export const TABLES = 'data/prayer-times/';
+export async function sameBuild(ctx: Ctx, sha: string): Promise<string[]> {
+  const same = [sha];
+  while (same.length < 10) {
+    const at = same[same.length - 1] ?? sha;
+    const files = (await git(ctx, ['diff', '--name-only', `${at}^`, at])).stdout.split('\n').filter(Boolean);
+    if (!files.length || !files.every(f => f.startsWith(TABLES))) break;
+    const before = (await git(ctx, ['rev-parse', `${at}^`])).stdout.trim();
+    if (!before) break;
+    same.push(before);
+  }
+  return same;
+}
+
+/** Green on any of them is green; one still running is waited for. */
+async function releaseChecksFor(ctx: Ctx, sha: string): Promise<Checks> {
+  const all: Checks[] = [];
+  for (const s of await sameBuild(ctx, sha)) {
+    const c = await releaseChecksOf(ctx, s);
+    if (c.state === 'green') return c;
+    all.push(c);
+  }
+  return all.find(c => c.state === 'running') ?? all.find(c => c.state === 'red') ?? { state: 'none' };
+}
+
 const startChecks = (ctx: Ctx) => gh(ctx, ['workflow', 'run', CHECKS, '--ref', 'main']);
 
 export async function releaseChecksStarted(ctx: Ctx): Promise<void> {
   const sha = (await git(ctx, ['rev-parse', 'HEAD'])).stdout.trim();
-  const now = await releaseChecksOf(ctx, sha);
+  const now = await releaseChecksFor(ctx, sha);
   // Said now rather than after jest.
   if (now.state === 'red') ctx.report.stop('P10', checksFailed(sha, now.url));
   if (now.state !== 'none') return;
@@ -498,7 +529,7 @@ export async function releaseChecksGreen(ctx: Ctx): Promise<void> {
   let restarted = false;
   let quiet = 0;
   for (let i = 0; i < CHECKS_WAIT_MINUTES; i++) {
-    const c = await releaseChecksOf(ctx, sha);
+    const c = await releaseChecksFor(ctx, sha);
     if (c.state === 'green') {
       ctx.report.ok('P10', `the release checks are green on ${short}: CI, Android, iOS, the Mac, desktop and web`);
       return;
