@@ -23,6 +23,12 @@
  * differ by the gesture bar under the pager), so the lens and the buttons
  * read as one row — see the reader's `turnTop`.
  *
+ * WHILE A RECITATION PLAYS its controls stand in the right margin, on the
+ * right in every language as the page's own order is, and both buttons go
+ * down under them, the left one too so that the two stay a pair. They were a
+ * pill over the foot of the page, which covered its last lines to say the
+ * surah and the page that the row at the top already says.
+ *
  * Pure, and measured in the pager's own box (the window less the side
  * padding), which is where the buttons are drawn.
  */
@@ -30,6 +36,14 @@
 /** The button, as the spread reader draws it. */
 export const TURN_BUTTON_W = 40;
 export const TURN_BUTTON_H = 48;
+/** The player's upright bar: four buttons in a column (recite/pageBar.tsx). */
+export const RAIL_W = 42;
+export const RAIL_BUTTON_H = 36;
+export const RAIL_GAP = 8;
+export const RAIL_PAD = 6;
+export const RAIL_H = 4 * RAIL_BUTTON_H + 3 * RAIL_GAP + 2 * RAIL_PAD;
+/** Between the bar and the page button under it. */
+const RAIL_TO_BUTTON = 14;
 /** Air kept between the button and the text, and the button and a cutout. */
 const AIR = 4;
 
@@ -47,6 +61,7 @@ export function landscapeTurnButtons({
   textWidth,
   cutoutLeft = 0,
   cutoutRight = 0,
+  buttonWidth = TURN_BUTTON_W,
 }: {
   /** The reader's left padding (cutout, vertical bar), physical. */
   padLeft: number;
@@ -60,12 +75,14 @@ export function landscapeTurnButtons({
   cutoutLeft?: number;
   /** The same at the right edge. */
   cutoutRight?: number;
+  /** What is to be placed: the page button, or the player's bar. */
+  buttonWidth?: number;
 }): TurnButtonPlacement {
   const margin = Math.max(0, (pageWidth - textWidth) / 2);
   const side = (pad: number, cutout: number): number | null => {
     // The text's edge, measured from the display's edge.
     const textEdge = pad + margin;
-    const half = TURN_BUTTON_W / 2;
+    const half = buttonWidth / 2;
     // Clear of the cutout where there is one; clear of the text always.
     // A camera the buttons share a line with (see `classifySideCutout`)
     // may not be padded off in fullscreen: its own depth counts too.
@@ -78,4 +95,17 @@ export function landscapeTurnButtons({
     return centre - half - pad;
   };
   return { left: side(padLeft, cutoutLeft), right: side(padRight, cutoutRight) };
+}
+
+/**
+ * How far down the player's bar starts, and the page buttons under it: the
+ * two of them in the middle of what is left under the row at the top, whose
+ * ✕ is in the same corner. Null where the window is too short for both.
+ */
+export function railStack({ pagerH, header }: { pagerH: number; header: number }): { rail: number; button: number } | null {
+  const both = RAIL_H + RAIL_TO_BUTTON + TURN_BUTTON_H;
+  const free = pagerH - header - both - AIR;
+  if (free < 0) return null;
+  const rail = Math.round(header + free / 2);
+  return { rail, button: rail + RAIL_H + RAIL_TO_BUTTON };
 }

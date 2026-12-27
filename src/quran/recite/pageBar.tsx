@@ -17,6 +17,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLayoutRtl } from '../../i18n/useLayoutRtl';
 import { useKeepLatest } from '../../hooks/useLatest';
 import { useActiveWordSelect } from '../audio/activeWordStore';
+import { RAIL_BUTTON_H, RAIL_GAP, RAIL_H, RAIL_W } from '../landscapeTurnButtons';
 import { getPageLayout } from '../mushafLayout';
 import type { ToneChrome } from '../mushafTone';
 import { useReciteSnapshot } from './sessionStore';
@@ -25,25 +26,26 @@ import { TYPE } from '../../theme/typography';
 
 /** Two may be up: the reader reciting is shown before the recitation played. */
 type Slot = 'listening' | 'playing';
-const slots: Record<Slot, { bar: ReactNode; owner: object | null }> = {
-  listening: { bar: null, owner: null },
-  playing: { bar: null, owner: null },
+/** `rail`: the same bar upright, for the margin of a phone on its side. */
+const slots: Record<Slot, { bar: ReactNode; rail: ReactNode; owner: object | null }> = {
+  listening: { bar: null, rail: null, owner: null },
+  playing: { bar: null, rail: null, owner: null },
 };
 const listeners = new Set<() => void>();
 
-function put(slot: Slot, by: object | null, next: ReactNode): void {
+function put(slot: Slot, by: object | null, next: ReactNode, rail: ReactNode = null): void {
   if (next == null && slots[slot].bar == null) return;
-  slots[slot] = { bar: next, owner: by };
+  slots[slot] = { bar: next, rail, owner: by };
   listeners.forEach(l => l());
 }
 
 /** The bar this screen has up, or null. Taken back when the screen goes. */
-export function usePageBar(node: ReactNode, slot: Slot = 'listening'): void {
+export function usePageBar(node: ReactNode, slot: Slot = 'listening', rail: ReactNode = null): void {
   // One review replaces another: the new screen's bar is up before the old
   // screen is gone, and what the old one takes back is only its own.
   const [me] = useState(() => ({}));
   useEffect(() => {
-    if (node != null) put(slot, me, node);
+    if (node != null) put(slot, me, node, rail);
     else if (slots[slot].owner === me) put(slot, null, null);
   });
   useEffect(
@@ -56,28 +58,35 @@ export function usePageBar(node: ReactNode, slot: Slot = 'listening'): void {
 
 const shown = (): ReactNode => slots.listening.bar ?? slots.playing.bar;
 
+const shownRail = (): ReactNode => (slots.listening.bar == null ? slots.playing.rail : slots.listening.rail);
+
 /** What the pill covers at the foot of the page, for what scrolls it: 0 with no pill. */
-export function usePillRoom(noStrip: boolean): number {
-  return useBar() != null && noStrip ? PILL_ROOM : 0;
+export function usePillRoom(noStrip: boolean, railFits = false): number {
+  const up = useBar() != null;
+  const upright = useRail() != null && railFits;
+  return up && noStrip && !upright ? PILL_ROOM : 0;
 }
+
+const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => {
+    listeners.delete(l);
+  };
+};
 
 /** The bar that is up, or null. */
 function useBar(): ReactNode {
-  return useSyncExternalStore(
-    l => {
-      listeners.add(l);
-      return () => {
-        listeners.delete(l);
-      };
-    },
-    shown,
-    shown,
-  );
+  return useSyncExternalStore(subscribe, shown, shown);
+}
+
+/** The bar that is up, upright; null for one that has only the one shape. */
+export function useRail(): ReactNode {
+  return useSyncExternalStore(subscribe, shownRail, shownRail);
 }
 
 type Look = { chrome: ToneChrome; dark: boolean };
 /** On the pill the words are left out while they only say that all is well. */
-type Drawn = Look & { small: boolean };
+type Drawn = Look & { small: boolean; rail?: boolean };
 const LookContext = createContext<Drawn | null>(null);
 
 /** The page's own colours, for what is drawn in a bar. */
@@ -119,9 +128,10 @@ export function PageBarStrip({ children, trailing, ...look }: Look & { children:
 }
 
 /** Where there is no strip: over the foot of the page, which does not move for it. */
-export function PageBarPill(look: Look) {
+export function PageBarPill({ railFits = false, ...look }: Look & { railFits?: boolean }) {
   const up = useBar();
-  if (!up) return null;
+  const upright = useRail() != null && railFits;
+  if (!up || upright) return null;
   return (
     <LookContext.Provider value={{ ...look, small: true }}>
       <View pointerEvents="box-none" style={styles.pillWrap}>
@@ -133,18 +143,36 @@ export function PageBarPill(look: Look) {
   );
 }
 
+/** Upright in the page's right margin, at `top` and `right` (landscapeTurnButtons.ts). */
+export function PageBarRail({ top, right, ...look }: Look & { top: number; right: number }) {
+  const up = useRail();
+  if (!up) return null;
+  return (
+    <LookContext.Provider value={{ ...look, small: true, rail: true }}>
+      <View
+        testID="page-bar-rail"
+        style={[
+          styles.rail,
+          { top, right, backgroundColor: look.chrome.card, borderColor: look.chrome.muted }, // rtl-safe: the right margin in every language, as asked
+        ]}>
+        {up}
+      </View>
+    </LookContext.Provider>
+  );
+}
+
 /**
  * Room under the last line while the pill is up, so that the page can be
  * pushed up from under it: the page is as large as it was, and moves by hand.
  * A page that fits its screen (`fits`) moves by itself for the reciter: up as
  * the last two lines are reached, and back when the voice is elsewhere.
  */
-export function PageBarPillRoom({ page, fits, scrollTo }: { page: number; fits: boolean; scrollTo: (y: number) => void }) {
+export function PageBarPillRoom({ page, fits, railFits = false, scrollTo }: { page: number; fits: boolean; railFits?: boolean; scrollTo: (y: number) => void }) {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — onLastLines() (pageLayouts) (tools/compiler-impure.ts;
   // babel.reactCompiler.js has why that matters).
   'use no memo';
-  const up = useBar() != null;
+  const up = usePillRoom(true, railFits) > 0;
   const cursor = useReciteSnapshot().cursor;
   const played = useActiveWordSelect(w => (w && onLastLines(page, { ...w, position: w.wordIndex + 1 }) ? 1 : 0)) === 1;
   const low = up && fits && (cursor ? onLastLines(page, cursor) : played);
@@ -207,7 +235,7 @@ export function BarButton(props: {
   tint?: string;
   onTint?: string;
 }) {
-  const { chrome } = useBarLook();
+  const { chrome, rail } = useBarLook();
   const tint = props.tint ?? chrome.accent;
   const ink = props.on ? (props.onTint ?? chrome.card) : tint;
   return (
@@ -223,6 +251,7 @@ export function BarButton(props: {
       style={({ pressed }) => [
         styles.button,
         props.word != null ? styles.wordButton : styles.markButton,
+        rail && styles.railButton,
         { backgroundColor: props.on ? tint : chrome.control },
         pressed && styles.pressed,
       ]}>
@@ -257,6 +286,17 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.full,
     borderWidth: StyleSheet.hairlineWidth,
   },
+  rail: {
+    position: 'absolute',
+    width: RAIL_W,
+    height: RAIL_H,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: RAIL_GAP,
+    borderRadius: RADIUS.full,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  railButton: { height: RAIL_BUTTON_H, borderRadius: RADIUS.full },
   pillRoom: { height: PILL_ROOM },
   words: { flexShrink: 1, minWidth: 0 },
   fill: { flexGrow: 1 },

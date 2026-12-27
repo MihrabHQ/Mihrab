@@ -34,7 +34,8 @@
  * the screen can re-render and the page does not notice.
  */
 import { ReciteFollowChip } from './recite/ayahsRecite';
-import { PageBarPill, PageBarStrip } from './recite/pageBar';
+import { PageTurnButtons } from './PageTurnButtons';
+import { PageBarPill, PageBarRail, PageBarStrip } from './recite/pageBar';
 import { WordReaderChip } from './wordStudy/WordReaderChip';
 import React, {
   type ComponentRef,
@@ -44,7 +45,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { Animated, FlatList, Platform, Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { Animated, FlatList, Platform, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { useWindowSize } from '../responsive/windowSize';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useHeaderHeight } from '@react-navigation/elements';
@@ -87,7 +88,7 @@ import {
   phonePageWidth,
   useSettledGeometry,
 } from './phonePageGeometry';
-import { landscapeTurnButtons, TURN_BUTTON_H } from './landscapeTurnButtons';
+import { landscapeTurnButtons, RAIL_W, railStack, TURN_BUTTON_H } from './landscapeTurnButtons';
 import {
   classifySideCutout
 } from '../native/DisplayCutout';
@@ -373,17 +374,24 @@ export const MushafPhoneReader = React.memo(function MushafPhoneReader(
   // `landscapeTurnButtons`. Nothing in portrait (the page fills the width)
   // or out of fullscreen (the rail is there).
   const sideCamera = classifySideCutout(cutout, width, height);
-  const turnButtons =
+  const margins =
     isFullscreen && width > height && geometry
-      ? landscapeTurnButtons({
+      ? {
           padLeft,
           padRight,
           pageWidth,
           textWidth: geometry.textWidth,
           cutoutLeft: sideCamera.side === 'left' ? sideCamera.depth : 0,
           cutoutRight: sideCamera.side === 'right' ? sideCamera.depth : 0,
-        })
+        }
       : null;
+  const turnButtons = margins ? landscapeTurnButtons(margins) : null;
+  // Where the player's bar stands while a recitation plays; null where the
+  // margin or the window has no room for it, and it is the pill there.
+  const railRight = margins ? landscapeTurnButtons({ ...margins, buttonWidth: RAIL_W }).right : null;
+  const stack = railStack({ pagerH: listH, header: navPad + FULLSCREEN_HEADER });
+  const railAt = railRight != null && stack ? { ...stack, right: railRight } : null; // rtl-safe: the right margin in every language
+  const railFits = railAt != null;
   // A punch-hole camera on the edge: both buttons on its line, so lens and
   // buttons read as one row. Otherwise the pager's middle (the stylesheet).
   const turnTop =
@@ -451,6 +459,7 @@ export const MushafPhoneReader = React.memo(function MushafPhoneReader(
         geometry={drawnAround == null || Math.abs(page - drawnAround) <= reach ? geometry : null}
         navPad={navPad}
         isFullscreen={isFullscreen}
+        railFits={railFits}
         label={label}
         exitInset={exitInset}
         tone={tone}
@@ -482,6 +491,7 @@ export const MushafPhoneReader = React.memo(function MushafPhoneReader(
       reach,
       navPad,
       isFullscreen,
+      railFits,
       label,
       exitInset,
       tone,
@@ -647,47 +657,20 @@ export const MushafPhoneReader = React.memo(function MushafPhoneReader(
             spread's, they are not behind the reading lock — a press is
             not a brush of the hand. */}
         {turnButtons ? (
-          <>
-            {turnButtons.left != null && currentPage < totalPages ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('quran.nextPage', 'Next page')}
-                hitSlop={8}
-                onPress={() => turnPage(1)}
-                style={({ pressed }) => [
-                  styles.turnButton,
-                  turnTop,
-                  {
-                    left: turnButtons.left, // rtl-safe: the mushaf's page order is physical
-                    backgroundColor: railChrome.control,
-                    opacity: pressed ? 0.95 : 0.5,
-                  },
-                ]}>
-                <Text style={[styles.turnGlyph, { color: ornament }]}>‹</Text>
-              </Pressable>
-            ) : null}
-            {turnButtons.right != null && currentPage > 1 ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('quran.prevPage', 'Previous page')}
-                hitSlop={8}
-                onPress={() => turnPage(-1)}
-                style={({ pressed }) => [
-                  styles.turnButton,
-                  turnTop,
-                  {
-                    right: turnButtons.right, // rtl-safe: the mushaf's page order is physical
-                    backgroundColor: railChrome.control,
-                    opacity: pressed ? 0.95 : 0.5,
-                  },
-                ]}>
-                <Text style={[styles.turnGlyph, { color: ornament }]}>›</Text>
-              </Pressable>
-            ) : null}
-          </>
+          <PageTurnButtons
+            at={turnButtons}
+            top={turnTop}
+            lowered={railAt ? railAt.button : null}
+            next={currentPage < totalPages}
+            previous={currentPage > 1}
+            turnPage={turnPage}
+            ground={railChrome.control}
+            ink={ornament}
+          />
         ) : null}
-        {strip ? null : <PageBarPill chrome={railChrome} dark={toneIsDark(tone)} />}
-        <PagePlayerNotice raised={!strip} />
+        {railAt ? <PageBarRail chrome={railChrome} dark={toneIsDark(tone)} top={railAt.rail} right={railAt.right} /> : null}
+        {strip ? null : <PageBarPill chrome={railChrome} dark={toneIsDark(tone)} railFits={railFits} />}
+        <PagePlayerNotice raised={!strip} railFits={railFits} />
       </View>
 
       {/* The rail was iPad/Mac-only (design review 2d) on the theory that a

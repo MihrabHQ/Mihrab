@@ -4,7 +4,8 @@
 import * as React from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { act, create } from '../jest/tree';
-import { PageBarPill, PageBarStrip, usePageBar } from '../src/quran/recite/pageBar';
+import { PageTurnButtons } from '../src/quran/PageTurnButtons';
+import { PageBarPill, PageBarRail, PageBarStrip, usePageBar } from '../src/quran/recite/pageBar';
 import type { ToneChrome } from '../src/quran/mushafTone';
 import type { PlaybackStatus } from '../src/quran/audio/playback';
 
@@ -141,4 +142,46 @@ it('in full screen it is the pill, and why it stopped lies above it', () => {
   const raised = bottom();
   show(<Reader />);
   expect(raised - bottom()).toBe(60);
+});
+
+describe('on its side, in full screen', () => {
+  const Side = ({ listening = false }) => (
+    <>
+      <PageTurnButtons at={{ left: 40, right: 40 }} top={null} lowered={290} next previous turnPage={jest.fn()} ground="g" ink="i" />
+      <PageBarRail chrome={chrome} dark={false} top={90} right={39} />
+      <PageBarPill chrome={chrome} dark={false} railFits />
+      <PagePlayer page={582} onPressPage={jump} />
+      {listening ? <Listening /> : null}
+    </>
+  );
+  const topOf = (id: string) => {
+    const style = all(id).find(n => typeof n.props.style === 'function')!.props.style as (s: { pressed: boolean }) => object;
+    return (StyleSheet.flatten(style({ pressed: false })) as { top?: number | string }).top;
+  };
+
+  it('is a column of its four buttons on the right, both page buttons under it, and no pill', () => {
+    play();
+    show(<Side />);
+    expect(has('page-bar-pill')).toBe(false);
+    expect(has('page-player-words')).toBe(false);
+    expect(StyleSheet.flatten(all('page-bar-rail')[0]?.props.style)).toMatchObject({ position: 'absolute', right: 39, top: 90 });
+    expect([topOf('turn-left'), topOf('turn-right')]).toEqual([290, 290]);
+    for (const b of ['stop', 'previous', 'play', 'next']) press(`page-player-${b}`);
+    for (const f of [playback.stopPlayback, playback.skipToPreviousAyah, playback.pausePlayback, playback.skipToNextAyah]) expect(f).toHaveBeenCalledTimes(1);
+  });
+
+  it('the page buttons are back in the middle when it stops', () => {
+    jest.mocked(playback.usePlaybackStatus).mockReturnValue(still as unknown as PlaybackStatus);
+    show(<Side />);
+    expect(has('page-bar-rail')).toBe(false);
+    expect(topOf('turn-left')).not.toBe(290);
+  });
+
+  it('a listening bar, which has words to show, is still the pill', () => {
+    play();
+    show(<Side listening />);
+    expect(has('page-bar-rail')).toBe(false);
+    expect(has('page-bar-pill')).toBe(true);
+    expect(topOf('turn-right')).not.toBe(290);
+  });
 });

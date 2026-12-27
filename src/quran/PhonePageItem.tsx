@@ -85,6 +85,8 @@ type PageItemProps = {
   /** Live: keeps the page chrome below iOS's floating header. */
   navPad: number;
   isFullscreen: boolean;
+  /** The player's bar stands in the margin, and covers none of the page. */
+  railFits: boolean;
   /** Fullscreen: where the surah name goes so it is not under the camera. */
   label: { side: 'start' | 'end'; maxWidth?: number };
   /** Fullscreen: how far the exit button keeps in from its edge — the
@@ -125,6 +127,7 @@ export const PhonePageItem = React.memo(function PhonePageItem({
   geometry,
   navPad,
   isFullscreen,
+  railFits,
   label,
   exitInset,
   tone,
@@ -216,7 +219,7 @@ export const PhonePageItem = React.memo(function PhonePageItem({
     playingAyah ? activeWordLineIndex(page, word) : -1,
   );
   // Kept clear of the pill, which lies over the foot of the page in full screen.
-  const pillRoom = usePillRoom(isFullscreen);
+  const pillRoom = usePillRoom(isFullscreen, railFits);
   /* Word-highlighted: the recited line goes to the TOP of the window, so
      an āyah running past the fold never leaves lines half cut. Keyed on
      the line alone — the āyah prop moves a tick before the word does, and
@@ -402,7 +405,7 @@ export const PhonePageItem = React.memo(function PhonePageItem({
               }}
             />
           ) : null}
-          {isFullscreen ? <PageBarPillRoom page={page} fits={!scrolls} scrollTo={y => columnRef.current?.scrollTo({ y, animated: true })} /> : null}
+          {isFullscreen ? <PageBarPillRoom page={page} fits={!scrolls} railFits={railFits} scrollTo={y => columnRef.current?.scrollTo({ y, animated: true })} /> : null}
         </ScrollView>
       ) : null}
     </View>

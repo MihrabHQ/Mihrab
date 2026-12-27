@@ -9,7 +9,7 @@
  * things it cannot hold as buttons: going to a page, and the reciter.
  */
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { ChoiceSheet } from '../../components/ui/ChoiceSheet';
 import { useAppPalette } from '../../hooks/useAppPalette';
@@ -18,7 +18,7 @@ import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
 import { findSurah } from '../quran';
 import { useQuranPrefs } from '../quranState';
-import { BarButton, PILL_ROOM, useBarLook, usePageBar } from '../recite/pageBar';
+import { BarButton, PILL_ROOM, useBarLook, usePageBar, usePillRoom } from '../recite/pageBar';
 import { surahName } from '../surahName';
 import {
   pausePlayback,
@@ -43,7 +43,7 @@ export function PagePlayer({ page, onPressPage }: { page: number; onPressPage: (
   const { t, i18n } = useTranslation();
   const { active, reciterId } = usePlaybackStatus();
   const [open, setOpen] = useState<'menu' | 'reciter' | null>(null);
-  usePageBar(active ? <Playing page={page} onPressWords={() => setOpen('menu')} /> : null, 'playing');
+  usePageBar(active ? <Playing page={page} onPressWords={() => setOpen('menu')} /> : null, 'playing', active ? <PlayingUpright /> : null);
 
   // Both sheets are windows of their own: hidden first when the recitation
   // stops, and dropped on the next commit, or one dismissed but never taken
@@ -135,6 +135,31 @@ function Playing({ page, onPressWords }: { page: number; onPressWords: () => voi
   );
 }
 
+/**
+ * The buttons alone, one under another, for the margin of a phone on its side:
+ * the surah and the page are in the row at the top there, the reciter is in an
+ * āyah's sheet, and the page number opens the going to a page.
+ */
+function PlayingUpright() {
+  const { t } = useTranslation();
+  const { chrome } = useBarLook();
+  const { playing, loading } = usePlaybackStatus();
+  return (
+    <>
+      <BarButton testID="page-player-stop" label={t('quran.stopPlayback', 'Stop playback')} icon={p => <CloseIcon {...p} />} tint={chrome.muted} onPress={() => void stopPlayback()} />
+      <BarButton testID="page-player-previous" label={t('quran.previousAyah', 'Previous ayah')} icon={p => <PreviousIcon {...p} />} onPress={() => void skipToPreviousAyah()} />
+      <BarButton
+        testID="page-player-play"
+        on
+        label={loading ? t('quran.buffering', 'Buffering…') : playing ? t('quran.pause', 'Pause') : t('quran.play', 'Play')}
+        icon={p => (loading ? <ActivityIndicator size="small" color={p.color} /> : playing ? <PauseIcon {...p} /> : <PlayIcon {...p} />)}
+        onPress={() => void (playing ? pausePlayback() : resumePlayback())}
+      />
+      <BarButton testID="page-player-next" label={t('quran.nextAyah', 'Next ayah')} icon={p => <NextIcon {...p} />} onPress={() => void skipToNextAyah()} />
+    </>
+  );
+}
+
 /** How far the āyah is: by itself, as it is redrawn twice a second. */
 function Progress() {
   const { chrome } = useBarLook();
@@ -153,13 +178,14 @@ function Progress() {
  * much for the strip, and it lies over the foot of the page for the same
  * reason the bar does. `raised`: above the pill.
  */
-export function PagePlayerNotice({ raised }: { raised: boolean }) {
+export function PagePlayerNotice({ raised, railFits = false }: { raised: boolean; railFits?: boolean }) {
+  const overPill = usePillRoom(raised, railFits) > 0;
   const { t } = useTranslation();
   const { palette } = useAppPalette();
   const { active, gap, needsDownload } = usePlaybackStatus();
   if (!active || (!gap && !needsDownload)) return null;
   return (
-    <View pointerEvents="box-none" style={[styles.noticeWrap, raised && styles.raised]}>
+    <View pointerEvents="box-none" style={[styles.noticeWrap, overPill && styles.raised]}>
       <View testID="page-player-notice" accessibilityLiveRegion="polite" style={[styles.notice, { backgroundColor: palette.card, ...cardEdgeStyle(palette) }]}>
         {needsDownload ? (
           <WholeSurahNotice reciterId={needsDownload.reciterId} missingSurah={needsDownload.surah} reason={needsDownload.reason} />

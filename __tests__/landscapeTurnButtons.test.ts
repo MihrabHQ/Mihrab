@@ -5,6 +5,10 @@
  */
 import {
   landscapeTurnButtons,
+  RAIL_H,
+  RAIL_W,
+  railStack,
+  TURN_BUTTON_H,
   TURN_BUTTON_W,
 } from '../src/quran/landscapeTurnButtons';
 import { classifySideCutout } from '../src/native/DisplayCutout';
@@ -93,5 +97,32 @@ describe('classifySideCutout', () => {
     expect(
       classifySideCutout({ rects: [{ x: 188, y: 0, width: 36, height: 36 }] }, 412, 915).side,
     ).toBe('none');
+  });
+});
+
+describe("the player's bar in the right margin", () => {
+  it.each([
+    ['a Pixel', { padLeft: 0, padRight: 0, pageWidth: 952, textWidth: 683, cutoutRight: 48 }],
+    ['an iPhone with the island', { padLeft: 62, padRight: 62, pageWidth: 750, textWidth: 643 }],
+    ['an iPhone e', { padLeft: 47, padRight: 47, pageWidth: 750, textWidth: 624 }],
+  ])('fits %s, clear of the text and the camera', (_, m) => {
+    const { right } = landscapeTurnButtons({ ...m, buttonWidth: RAIL_W });
+    expect(right).not.toBeNull();
+    expect(right! + RAIL_W).toBeLessThan((m.pageWidth - m.textWidth) / 2);
+    expect(m.padRight + right!).toBeGreaterThanOrEqual('cutoutRight' in m ? m.cutoutRight! : m.padRight);
+  });
+
+  it('is not put over the words of a narrow phone', () => {
+    expect(landscapeTurnButtons({ padLeft: 0, padRight: 0, pageWidth: 640, textWidth: 576, buttonWidth: RAIL_W }).right).toBeNull();
+  });
+
+  it('stands under the top row, with the page button under it and inside the window', () => {
+    for (const pagerH of [360, 369, 390, 402, 440]) {
+      const s = railStack({ pagerH, header: 50 })!;
+      expect(s.rail).toBeGreaterThanOrEqual(50);
+      expect(s.button).toBeGreaterThan(s.rail + RAIL_H);
+      expect(s.button + TURN_BUTTON_H).toBeLessThan(pagerH);
+    }
+    expect(railStack({ pagerH: 280, header: 50 })).toBeNull();
   });
 });
