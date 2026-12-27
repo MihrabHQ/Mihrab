@@ -27,7 +27,7 @@ describe('the pager', () => {
 
   it('settles the tab where the swipe lands, and a tap on the control slides there', () => {
     expect(screen).toContain('onMomentumScrollEnd={e => onPagerSettled(e.nativeEvent.contentOffset.x)}');
-    expect(screen).toMatch(/value=\{tab\}\s*onChange=\{goToTab\}/);
+    expect(screen).toMatch(/value=\{tab\}\s*onChange=\{\s*dock\s*\? next => \{\s*goToTab\(next\);\s*reveal\(next\);\s*\}\s*: goToTab\s*\}/);
     expect(screen).toMatch(/pagerRef\.current\?\.scrollTo\(\{ x: order\.indexOf\(next\) \* pageW/);
   });
 
@@ -46,7 +46,7 @@ describe('the pager', () => {
   it('moves only what is under the selector: the top is shared, laid over the cards', () => {
     // The selector and everything above it is one view, outside the pages…
     const top = screen.slice(screen.indexOf('const topHeader = ('), screen.indexOf('const headerFor = ('));
-    expect(top).toContain('<SegmentedControl');
+    expect(top).toContain('{tabsRow(false)}');
     expect(top).toContain('<TodayCard');
     expect(top).not.toContain('OFTEN_READ');
     // …drawn over the pager, following the list in front up and away…

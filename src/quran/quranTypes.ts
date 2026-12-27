@@ -524,10 +524,9 @@ export type QuranPrefs = {
    */
   verseOfDayOpen: boolean;
   /**
-   * Are the Qur'an tab's "Recommended now" and "Practise before it's due"
-   * open? (additive) Closed to begin with — two rows of cards each between
-   * the top of the tab and the surah list — and kept as the reader leaves
-   * them, each on its own, as the verse of the day's is.
+   * Whether two headings of the Qur'an tab stood open. They are cards of its
+   * shelf now and nothing reads these; kept, since what is stored is only
+   * ever added to.
    */
   recommendedOpen: boolean;
   practiseOpen: boolean;

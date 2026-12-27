@@ -287,7 +287,7 @@ describe('the ayah of the day', () => {
     expect(coerceQuranState({ prefs: { verseOfDay: false } }).prefs.verseOfDay).toBe(false);
     expect(coerceQuranState({ prefs: { verseOfDay: 'yes' } }).prefs.verseOfDay).toBe(false);
     // Off, what reads the text is not mounted.
-    expect(src('src/screens/quran/AyahOfDay.tsx')).toContain('prefs.verseOfDay ? <AyahOfDayShown riwayah={riwayah} /> : null');
+    expect(src('src/screens/quran/AyahOfDay.tsx')).toContain('if (!verseOfDay || verseOfDayOpen === (tile != null)) return null;');
     expect(src('src/screens/settings/QuranCard.tsx')).toContain("setQuranPrefs({ verseOfDay: next })");
   });
 });

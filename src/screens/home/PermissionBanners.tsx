@@ -424,3 +424,6 @@ const styles = StyleSheet.create({
   },
   close: { fontSize: TYPE.footnote.fontSize, paddingStart: SPACING.xs },
 });
+
+/** The floating card's look, for the one other question asked over a page (`SyncHint`). */
+export { styles as noticeStyles };

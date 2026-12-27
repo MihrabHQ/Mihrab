@@ -1,17 +1,21 @@
 // hover-ok: a list-row style pressable, matching the cards it sits among.
-import { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import AsyncStorage from '../../storage/appStorage';
 import { useAppPalette } from '../../hooks/useAppPalette';
-import { cardEdgeStyle } from '../../theme/chrome';
-import { RADIUS, SPACING } from '../../theme/tokens';
-import { TYPE, typeStyle } from '../../theme/typography';
+import { useConst } from '../../hooks/useConst';
+import { useReduceMotion } from '../../hooks/useReduceMotion';
+import { useSheetSides } from '../../responsive/sheetSides';
+import { usePlaybackStatus } from '../../quran/audio/playback';
+import { SPACING } from '../../theme/tokens';
 import type { RootStackParamList } from '../../navigation/types';
 import { hasFolderPicker } from '../../sync/folderAccess';
 import { syncIsReady } from '../../sync/runSync';
+import { noticeStyles } from '../home/PermissionBanners';
 import { hasSecureRandom } from '../../sync/secureRandom';
 
 /**
@@ -47,6 +51,12 @@ import { hasSecureRandom } from '../../sync/secureRandom';
  * only read its state on mount, the user would return to the very hint they
  * had just acted on, which reads as the app not having noticed.
  */
+
+/** How long the page is on show before the question comes down over it. */
+const SETTLED_MS = 900;
+
+/** Taken up during this run of the app: not asked again until the next. */
+const takenUp = new Set<SyncHintPlace>();
 
 /** Which screens the user has waved away. Small, plaintext, device-local. */
 const DISMISSED_KEY = 'mihrab.syncHint.dismissed.v1';
@@ -103,96 +113,145 @@ export async function resetSyncHints(): Promise<void> {
 
 type Props = {
   place: SyncHintPlace;
-  /** Overrides the wrapper's margins where a screen has its own rhythm. */
-  style?: object;
+  /** Whether there is anything here yet that would travel. Until then it is not asked. */
+  when: boolean;
 };
 
-export function SyncHint({ place, style }: Props) {
+/**
+ * ASKED AS TODAY ASKS (Ramadan's question, Eid's): a card that comes down
+ * over the top of the page, a line with its answer beside it. It was a card
+ * of the page's own, three lines of it between the reader and the surahs for
+ * as long as it stood. Touched, it says the rest; ✕ is the last of it.
+ */
+export function SyncHint({ place, when }: Props) {
   const { t } = useTranslation();
   const { palette } = useAppPalette();
+  const insets = useSafeAreaInsets();
+  const sides = useSheetSides();
+  const reduceMotion = useReduceMotion();
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [visible, setVisible] = useState(false);
+  const [open, setOpen] = useState(false);
+  // The player's own card stands in the same place, and what is playing
+  // comes before a question. (Asked here, not by the page: the page would be
+  // drawn again with every ayah.)
+  const listening = usePlaybackStatus().active != null;
+  const down = useConst(() => new Animated.Value(0));
 
   useFocusEffect(
     useCallback(() => {
+      if (!when) return undefined;
       let alive = true;
-      void (async () => {
-        const show = await shouldShowSyncHint(place);
-        if (alive) setVisible(show);
-      })();
+      let timer: ReturnType<typeof setTimeout> | null = null;
+      void shouldShowSyncHint(place).then(show => {
+        if (!alive) return;
+        if (!show || takenUp.has(place)) {
+          setVisible(false);
+          return;
+        }
+        // Once the page has been seen, not with it.
+        timer = setTimeout(() => {
+          if (alive) setVisible(true);
+        }, SETTLED_MS);
+      });
       return () => {
         alive = false;
+        if (timer) clearTimeout(timer);
       };
-    }, [place]),
+    }, [place, when]),
   );
+  useEffect(() => {
+    if (!visible) {
+      down.setValue(0);
+      return undefined;
+    }
+    const move = Animated.timing(down, {
+      toValue: 1,
+      duration: reduceMotion ? 0 : 260,
+      useNativeDriver: true,
+    });
+    move.start();
+    return () => move.stop();
+  }, [visible, down, reduceMotion]);
 
-  if (!visible) return null;
+  if (!visible || !when || listening) return null;
 
+  const title = t(`sync.hint.${place}Title`);
+  const setUp = () => {
+    // Taken up is not waved away: left half set up, it is asked again, but
+    // not on the way back from the page it led to.
+    takenUp.add(place);
+    setVisible(false);
+    navigation.navigate('SettingsDevices');
+  };
   const onDismiss = () => {
     // Hidden first, saved after. The tap should feel instant, and a failed
-    // write costs one more sighting rather than a row that will not go away.
+    // write costs one more sighting rather than a card that will not go away.
     setVisible(false);
     void dismissSyncHint(place);
   };
 
   return (
-    <View
+    <Animated.View
+      pointerEvents="box-none"
       style={[
-        styles.card,
-        { backgroundColor: palette.card, ...cardEdgeStyle(palette) },
-        style,
-      ]}
-    >
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t(`sync.hint.${place}Title`)}
-        accessibilityHint={t('sync.hint.openHint')}
-        testID={`sync-hint-${place}`}
-        onPress={() => navigation.navigate('SettingsDevices')}
-        style={({ pressed }) => [styles.body, pressed && styles.pressed]}
-      >
-        <View style={styles.text}>
-          <Text style={[typeStyle('headline'), { color: palette.text }]}>
-            {t(`sync.hint.${place}Title`)}
+        styles.over,
+        {
+          top: insets.top + SPACING.xs,
+          left: SPACING.md + sides.left, // rtl-safe: physical edges
+          right: SPACING.md + sides.right, // rtl-safe: physical edges
+          opacity: down,
+          transform: [{ translateY: down.interpolate({ inputRange: [0, 1], outputRange: [-72, 0] }) }],
+        },
+      ]}>
+      <View
+        accessibilityLiveRegion="polite"
+        style={[
+          noticeStyles.banner,
+          noticeStyles.card,
+          styles.card,
+          { backgroundColor: palette.card, borderColor: palette.border, shadowColor: palette.text },
+        ]}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: open }}
+          accessibilityLabel={title}
+          testID={`sync-hint-${place}`}
+          onPress={() => setOpen(o => !o)}
+          style={noticeStyles.grow}>
+          <Text style={[noticeStyles.text, noticeStyles.textFloating, { color: palette.text }]} numberOfLines={open ? undefined : 2}>
+            {title}
           </Text>
-          <Text style={[typeStyle('footnote'), { color: palette.muted }]}>
-            {t(`sync.hint.${place}Body`)}
-          </Text>
-        </View>
-        <Text style={[styles.arrow, { color: palette.accentSolid }]}>→</Text>
-      </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t('sync.hint.dismiss')}
-        testID={`sync-hint-dismiss-${place}`}
-        onPress={onDismiss}
-        // Generous, because it is a small glyph next to a large target and
-        // hitting the wrong one sends the user to a screen they did not want.
-        hitSlop={SPACING.md}
-        style={({ pressed }) => [styles.dismiss, pressed && styles.pressed]}
-      >
-        <Text style={[styles.dismissGlyph, { color: palette.muted }]}>✕</Text>
-      </Pressable>
-    </View>
+          {open ? (
+            <Text style={[noticeStyles.text, noticeStyles.textFloating, { color: palette.muted }]}>
+              {t(`sync.hint.${place}Body`)}
+            </Text>
+          ) : null}
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('log.setUpSync', 'Set up sync')}
+          accessibilityHint={t('sync.hint.openHint')}
+          testID={`sync-hint-set-up-${place}`}
+          hitSlop={8}
+          onPress={setUp}>
+          <Text style={[noticeStyles.action, { color: palette.accent }]}>{t('log.setUpSync', 'Set up sync')}</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('sync.hint.dismiss')}
+          testID={`sync-hint-dismiss-${place}`}
+          onPress={onDismiss}
+          hitSlop={10}>
+          <Text style={[noticeStyles.close, { color: palette.muted }]}>✕</Text>
+        </Pressable>
+      </View>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    borderRadius: RADIUS.md,
-    paddingVertical: SPACING.sm,
-    // Start/end, not left/right: the arrow and the dismiss glyph swap sides
-    // in Arabic and Urdu, and so must the padding that frames them.
-    paddingStart: SPACING.md,
-    paddingEnd: SPACING.xs,
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  body: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: SPACING.sm },
-  text: { flex: 1, gap: 2 },
-  arrow: { fontSize: TYPE.title3.fontSize },
-  pressed: { opacity: 0.7 },
-  dismiss: { padding: SPACING.sm },
-  dismissGlyph: { fontSize: TYPE.callout.fontSize, lineHeight: 18 },
+  over: { position: 'absolute', zIndex: 30, elevation: 30 },
+  card: { width: '100%', maxWidth: 520, alignSelf: 'center' },
 });

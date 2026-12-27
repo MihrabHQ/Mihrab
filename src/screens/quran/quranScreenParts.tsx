@@ -80,6 +80,8 @@ export const LIST_PADDING = 16;
  */
 export const LIST_GAP = 0;
 
+/** Under the selector, before the first row. */
+export const TOP_END = SPACING.xs;
 export const HEADER_GAP = 12;
 
 export const styles = StyleSheet.create({
@@ -98,9 +100,27 @@ export const styles = StyleSheet.create({
     left: 0,
     right: 0,
     paddingHorizontal: LIST_PADDING,
-    paddingBottom: SPACING.md,
+    paddingBottom: TOP_END,
   },
   topWrap: { gap: SPACING.md },
+  // Its end is the top's own end (LIST_PADDING, TOP_END under the row),
+  // so that the one takes the other's place without a step.
+  dock: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    paddingHorizontal: LIST_PADDING,
+    borderTopStartRadius: RADIUS.xl,
+    borderTopEndRadius: RADIUS.xl,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    shadowOpacity: 0.12,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: -3 },
+    elevation: 8,
+  },
+  dockGrip: { alignItems: 'center', paddingVertical: SPACING.sm },
+  dockBar: { width: 32, height: 4, borderRadius: 2, opacity: 0.5 },
   pageEdge: {
     position: 'absolute',
     top: 0,
@@ -118,7 +138,8 @@ export const styles = StyleSheet.create({
   // shoved the whole 720pt column against the RIGHT edge of a wide
   // window and left the other half empty (Mac audit, 2026-07-16).
   listWide: { maxWidth: 720, width: '100%', alignSelf: 'center' as const },
-  headerWrap: { gap: SPACING.md, marginBottom: HEADER_GAP },
+  headerWrap: { gap: SPACING.md },
+  headerFull: { marginBottom: HEADER_GAP },
   customDaysInput: {
     borderWidth: 1,
     borderRadius: RADIUS.md,
@@ -293,15 +314,6 @@ export const styles = StyleSheet.create({
   menuCardResting: { top: '25%' },
   menuTitle: { fontSize: TYPE.title3.fontSize, fontWeight: '500', marginBottom: SPACING.xs },
   menuCancel: { alignItems: 'center', paddingVertical: SPACING.sm },
-  downloadsLink: { paddingVertical: 2 },
-  /** Tilāwah leads as a chip; the two plain links trail behind it. */
-  downloadsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'flex-end',
-    alignItems: 'center',
-    gap: SPACING.md,
-  },
   starredHeading: {
     fontSize: TYPE.label.fontSize,
     fontWeight: '400',

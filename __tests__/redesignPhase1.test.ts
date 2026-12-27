@@ -64,10 +64,12 @@ describe('the Quran tab', () => {
     expect(src).not.toContain("t('quran.companionTitle'");
     expect(src).not.toContain("t('quran.khatmahIntro'");
     // One order, whatever is running (quranTabToday.test.tsx draws it).
-    const order = ['<TodayCard', '<ContinueCard', '<TilawahRow />', '<AyahOfDay', '<StartButtons />', '<SyncHint place="quran" />', '<SegmentedControl'];
+    const order = ['<TodayCard', '<ContinueCard', '<TilawahRow />', '<QuranShelf', '<AyahOfDay', '{tabsRow(false)}'];
     const at = order.map(x => src.indexOf(x, src.indexOf('const topHeader = (')));
     expect(at.every(n => n > 0)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
+    // The question about sync is asked over the page, not in it.
+    expect(src.slice(src.indexOf('const topHeader = ('), src.indexOf('const headerFor = ('))).not.toContain('<SyncHint');
     // None of them waits on another: only what is IN them changes.
     expect(src).toMatch(/\n {6}<TilawahRow \/>\n/);
   });

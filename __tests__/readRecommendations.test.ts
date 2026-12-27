@@ -108,7 +108,8 @@ describe('wiring', () => {
   it('takes the "Often read" row’s place, and practice records nothing', () => {
     const screen = sourceOf('src/screens/QuranScreen.tsx');
     expect(screen).not.toContain('OFTEN_READ');
-    expect(screen).toContain('<ReadRecommendations');
+    expect(screen).toContain('<QuranShelf');
+    expect(read('src/screens/quran/QuranShelf.tsx')).toContain('<ReadRecommendations');
     // A run of portions, opened as practice (the third argument).
     expect(screen).toContain('reviewPortions(navigation, run.portions, !run.portions.some(p => overdueBy(p, today) >= 0));');
     expect(read('src/screens/quran/HifzEntry.tsx')).toContain('...(practice ? { hifzPractice: true } : {}),');
@@ -119,14 +120,13 @@ describe('wiring', () => {
   });
 });
 
-describe('folding', () => {
-  it('starts closed, and keeps what the reader leaves open, each on its own', () => {
-    expect(read('src/quran/quranState.ts')).toMatch(/recommendedOpen: false,\s*practiseOpen: false,/);
+describe('on the shelf', () => {
+  it('is one tap from open: no heading to open first', () => {
     const view = read('src/screens/quran/ReadRecommendations.tsx');
-    expect(view).toContain('() => setQuranPrefs({ recommendedOpen: !recommendedOpen })');
-    expect(view).toContain('() => setQuranPrefs({ practiseOpen: !practiseOpen })');
-    expect(view).toMatch(/\{recommendedOpen \? \(\s*<View style=\{styles\.grid\}>/);
-    expect(view).toMatch(/\{practiseOpen \? \(\s*<View style=\{styles\.grid\}>/);
-    expect(view).toContain('accessibilityState={{ expanded: open }}');
+    expect(view).toContain('onPress={() => onRead(s.surah, s.ayah)}');
+    expect(view).toContain('onPress={() => onPractise(run)}');
+    expect(view).not.toContain('setQuranPrefs');
+    // What was stored for the headings stays readable: fields are only added.
+    expect(read('src/quran/quranState.ts')).toMatch(/recommendedOpen: false,\s*practiseOpen: false,/);
   });
 });

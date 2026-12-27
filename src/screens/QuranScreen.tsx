@@ -9,15 +9,15 @@
  * Arabic text (diacritic-insensitive) and the active translation.
  * Above the tabs, always in this order: what today asks for (`TodayCard`:
  * the khatmah's portion, the revision), the doors back into the book, the
- * listening row, the ayah of the day, and what has not been begun
- * (`StartButtons`). What sits under each verse is chosen in Settings →
+ * listening row, and a shelf that goes sideways (`QuranShelf`: the ayah of
+ * the day, recommendations, what has not been begun). What sits under each verse is chosen in Settings →
  * Quran and on any āyah.
  */
-import { ReadRecommendations } from './quran/ReadRecommendations';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigation, useScrollToTop } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
+  ActivityIndicator,
   Animated,
   FlatList,
   Modal,
@@ -36,6 +36,7 @@ import { useKeyboardInset } from '../hooks/useKeyboardInset';
 import { useKeyboardAwareScroll } from '../hooks/useKeyboardAwareScroll';
 import { useAppPalette } from '../hooks/useAppPalette';
 import { SegmentedControl } from '../components/ui';
+import { ChoiceSheet } from '../components/ui/ChoiceSheet';
 import { useBreakpoint } from '../responsive/breakpoints';
 import { useAndroidSubScreenBack } from '../navigation/useAndroidSubScreenBack';
 import type { RootStackParamList } from '../navigation/types';
@@ -65,11 +66,11 @@ import { TYPE } from '../theme/typography';
 import { surahHeaderGlyph, surahNameSize } from '../quran/surahHeaderGlyph';
 import { useMinimalUi, useTabBarInset } from '../navigation/tabBarInset';
 import { useTabPageTop } from '../navigation/useTabPageTop';
-import { SyncHeaderButton } from './sync/SyncHeaderButton';
+import { useSyncNow } from './sync/useSyncNow';
 import { TilawahRow } from './quran/TilawahRow';
 import { AyahOfDay } from './quran/AyahOfDay';
 import { ContinueCard } from './quran/ContinueCard';
-import { StartButtons } from './quran/StartButtons';
+import { QuranShelf } from './quran/QuranShelf';
 import { TodayCard } from './quran/TodayCard';
 import { reviewPortions } from './quran/HifzEntry';
 import { dayOf as hifzDayOf, overdueBy } from '../quran/hifz';
@@ -92,6 +93,7 @@ import {
   LIST_PADDING,
   LIST_GAP,
   HEADER_GAP,
+  TOP_END,
   styles,
 } from './quran/quranScreenParts';
 import { useQuranTabTop, type Tab, TABS } from './quran/useQuranTabTop';
@@ -264,7 +266,7 @@ function QuranScreenPage() {
    */
   const [topH, setTopH] = useState(0);
   const [pagerH, setPagerH] = useState(0);
-  const { alignPages, onListScroll, topShift, topDrag } = useQuranTabTop({ topH, tabRef, pageRefs, tabBarScroll, tab, listRef });
+  const { alignPages, onListScroll, topShift, topDrag, dockDrag, dockShown, docked, dockUntil } = useQuranTabTop({ topH, foot: pagerH > 0 ? pagerH - tabBarInset : 0, tabRef, pageRefs, tabBarScroll, tab, listRef });
   const searching = searchOpen || query.trim() !== '' || results != null;
   // Where the pager opens, and only that: worked out again for a new width
   // or order, never for a new tab. Fabric writes a changed `contentOffset`
@@ -287,6 +289,16 @@ function QuranScreenPage() {
     },
     [alignPages, order, pageW, reduceMotion],
   );
+  /** Bring the list up from the dock: the selector to the top of the page, its rows under it. */
+  const [tabsRowH, setTabsRowH] = useState(0);
+  const reveal = (page: Tab) =>
+    pageRefs.current[page]?.scrollToOffset({
+      offset: Math.max(0, topH - tabsRowH - TOP_END - pageTop),
+      animated: !reduceMotion,
+    });
+  // The rest of what the page can do, behind one button.
+  const [moreOpen, setMoreOpen] = useState(false);
+  const sync = useSyncNow();
   // A new width (rotation) or a mirrored row: stay on the same page.
   useEffect(() => {
     if (pageW > 0) {
@@ -325,20 +337,82 @@ function QuranScreenPage() {
   );
 
 
-  const [headerH, setHeaderH] = useState<Record<Tab, number>>({ surah: 0, juz: 0, bookmarks: 0 });
+  const [headerH, setHeaderH] = useState<Record<Tab, number>>({ surah: -1, juz: -1, bookmarks: -1 });
   const [surahRowH, setSurahRowH] = useState(0);
   const [juzRowH, setJuzRowH] = useState(0);
+  // What was found stands off from the rows; nothing searched for, no gap.
+  const headerGap = searching ? HEADER_GAP : 0;
   const itemLayoutFor = useCallback(
     (rowH: number, pageTab: Tab) =>
-      headerH[pageTab] > 0 && rowH > 0
+      // Measured: with nothing searched for it is there and has no height.
+      headerH[pageTab] >= 0 && rowH > 0
         ? (_: unknown, index: number) => ({
             length: rowH,
             offset:
-              topH + headerH[pageTab] + HEADER_GAP + index * (rowH + LIST_GAP),
+              topH + headerH[pageTab] + headerGap + index * (rowH + LIST_GAP),
             index,
           })
         : undefined,
-    [headerH, topH],
+    [headerH, topH, headerGap],
+  );
+
+  /**
+   * The selector (QR-11), with search and the rest beside it. Drawn twice:
+   * at the end of the top, where it belongs, and at the foot of the page
+   * while that place is below the fold (`dockUntil`). From the dock every
+   * press also brings the list up: that is what it is there for.
+   */
+  const tabsRow = (dock: boolean) => (
+    <View style={styles.tabsRow}>
+      <View style={styles.tabsGrow}>
+        <SegmentedControl
+          accessibilityLabel={t('quran.tabSurah', 'Surah')}
+          testID={dock ? 'quran-dock-tabs' : undefined}
+          segments={[
+            { key: 'surah', label: t('quran.tabSurah', 'Surah') },
+            { key: 'juz', label: t('quran.tabJuz', 'Juz') },
+            { key: 'bookmarks', label: t('quran.tabBookmarks', 'Bookmarks') },
+          ]}
+          value={tab}
+          onChange={
+            dock
+              ? next => {
+                  goToTab(next);
+                  reveal(next);
+                }
+              : goToTab
+          }
+        />
+      </View>
+      {searchOpen ? null : (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('quran.searchPlaceholder', 'Search surahs, ayahs, translation…')}
+          onPress={() => {
+            setSearchOpen(true);
+            if (dock) reveal(tab);
+          }}
+          style={[styles.pageJumpBtn, { backgroundColor: palette.card, ...cardEdgeStyle(palette) }]}>
+          <Text style={[styles.pageJumpGlyph, { color: palette.accentSolid }]}>⌕</Text>
+        </Pressable>
+      )}
+      {/* Go to page, sync, and the ways to read the same book differently:
+          each wanted now and then, and together a row of links between the
+          selector and the first surah. */}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('log.options', 'Options')}
+        accessibilityState={{ busy: sync.busy }}
+        testID={dock ? undefined : 'quran-more'}
+        onPress={() => setMoreOpen(true)}
+        style={[styles.pageJumpBtn, { backgroundColor: palette.card, ...cardEdgeStyle(palette) }]}>
+        {sync.busy ? (
+          <ActivityIndicator size="small" color={String(palette.accentSolid)} />
+        ) : (
+          <Text style={[styles.pageJumpGlyph, { color: palette.accentSolid }]}>⋯</Text>
+        )}
+      </Pressable>
+    </View>
   );
 
   /**
@@ -350,8 +424,9 @@ function QuranScreenPage() {
   const topHeader = (
     <View style={[styles.topWrap, listCap]}>
       {/* THE SAME ORDER ALWAYS, whatever is running: what today asks for,
-          the way back into the book, listening, the ayah of the day, and
-          last what has not been begun. Only what is in them changes. */}
+          the way back into the book, listening, and one row that goes
+          sideways for everything else (`QuranShelf`). Only what is in them
+          changes. */}
       <TodayCard
         khatmah={doors.khatmah}
         // The plan's own door: this visit is the plan's, which is what puts
@@ -369,15 +444,20 @@ function QuranScreenPage() {
         onOpenBookmark={b => openSurah(b.surah, b.ayah, b.page, b.id)}
       />
       <TilawahRow />
+      <QuranShelf
+        riwayah={listRiwayah}
+        onRead={(surah, ayah) => openSurah(surah, ayah > 1 ? ayah : undefined)}
+        // What is due today is its revision, from this door as from any:
+        // only what is still ahead of its day is practice.
+        onPractise={run => {
+          const today = hifzDayOf(Date.now());
+          reviewPortions(navigation, run.portions, !run.portions.some(p => overdueBy(p, today) >= 0));
+        }}
+      />
+      {/* Opened from the shelf, whole, until it is closed again. */}
       <AyahOfDay riwayah={listRiwayah} />
-      <StartButtons />
 
-      {/* Said where it lands: the reader's place in the muṣḥaf is above, and
-          the whole point of sync is that the place follows them. Shows only
-          until sync works or they wave it away — see SyncHint. */}
-      <SyncHint place="quran" />
-
-      {/* Search (QR-22) + go-to-page (v2.8.5), both BEHIND their glyphs.
+      {/* Search (QR-22), BEHIND its glyph.
 
           The field used to sit open across the screen whether or not
           anyone was searching — a permanent row of chrome above the list
@@ -386,10 +466,8 @@ function QuranScreenPage() {
           actually came to search and one fewer row of furniture for
           everyone else.
 
-          Go-to-page is here for the reason it always was: someone who
-          knows they want page 440 had to open a surah first and find the
-          jump control inside the reader. The mushaf is paginated; a page
-          number is a first-class address and belongs on the screen that
+          Go-to-page (v2.8.5) is behind ⋯: the mushaf is paginated, a page
+          number is a first-class address, and it belongs on the screen that
           lists everything else you can address. */}
       {searchOpen ? (
       <View style={styles.searchRow}>
@@ -429,54 +507,7 @@ function QuranScreenPage() {
       </View>
       ) : null}
 
-      {/* Tabs (QR-11), with the two glyphs that open a field beside them. */}
-      <View style={styles.tabsRow}>
-      <View style={styles.tabsGrow}>
-        <SegmentedControl
-          accessibilityLabel={t('quran.tabSurah', 'Surah')}
-          segments={[
-            { key: 'surah', label: t('quran.tabSurah', 'Surah') },
-            { key: 'juz', label: t('quran.tabJuz', 'Juz') },
-            { key: 'bookmarks', label: t('quran.tabBookmarks', 'Bookmarks') },
-          ]}
-          value={tab}
-          onChange={goToTab}
-        />
-      </View>
-        {searchOpen ? null : (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t(
-              'quran.searchPlaceholder',
-              'Search surahs, ayahs, translation…',
-            )}
-            onPress={() => setSearchOpen(true)}
-            style={[
-              styles.pageJumpBtn,
-              { backgroundColor: palette.card, ...cardEdgeStyle(palette) },
-            ]}>
-            <Text
-              style={[styles.pageJumpGlyph, { color: palette.accentSolid }]}>
-              ⌕
-            </Text>
-          </Pressable>
-        )}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('quran.jumpToPage', 'Go to page')}
-          onPress={() => {
-            setPageJumpText('');
-            setPageJumpVisible(true);
-          }}
-          style={[
-            styles.pageJumpBtn,
-            { backgroundColor: palette.card, ...cardEdgeStyle(palette) },
-          ]}>
-          <Text style={[styles.pageJumpGlyph, { color: palette.accentSolid }]}>
-            ⌗
-          </Text>
-        </Pressable>
-      </View>
+      <View onLayout={e => setTabsRowH(Math.round(e.nativeEvent.layout.height))}>{tabsRow(false)}</View>
     </View>
   );
 
@@ -486,90 +517,11 @@ function QuranScreenPage() {
    */
   const headerFor = (pageTab: Tab) => (
     <View
-      style={[styles.headerWrap, listCap]}
+      style={[styles.headerWrap, headerGap > 0 ? styles.headerFull : null, listCap]}
       onLayout={e => {
         const h = e.nativeEvent.layout.height;
         setHeaderH(prev => (prev[pageTab] === h ? prev : { ...prev, [pageTab]: h }));
       }}>
-      {/* What to read now, and what of the hifz to practise before it is
-          due (ReadRecommendations) — in the place of the "Often read" row,
-          whose Al-Kahf and Al-Mulk (issue #23) it always holds. Only on
-          the surah tab, and only while nothing is being searched: they
-          are a shortcut past the list, so above a list that is already
-          narrowed they would be in the way. */}
-      {pageTab === 'surah' && !query.trim() && results == null ? (
-        <ReadRecommendations
-          onRead={(surah, ayah) => openSurah(surah, ayah > 1 ? ayah : undefined)}
-          // What is due today is its revision, from this door as from any:
-          // only what is still ahead of its day is practice.
-          onPractise={run => {
-            const today = hifzDayOf(Date.now());
-            reviewPortions(navigation, run.portions, !run.portions.some(p => overdueBy(p, today) >= 0));
-          }}
-        />
-      ) : null}
-
-      {/* Manage downloads (v2.7.28), and beside it the way to a second
-          muṣḥaf.
-          Both land on the same screen. "Manage downloads" is where you go
-          when you already know something is on the device; nobody reads it
-          as "and here is how to read Warsh", which is a feature that
-          otherwise has no door on the screen it belongs to. The riwayah
-          link is shown only when there is a riwayah to offer at all — a
-          build that knows one recitation should not advertise a picker. */}
-      <View style={styles.downloadsRow}>
-        {/* Sync, once it is set up — it used to sit in the title bar. */}
-        <SyncHeaderButton />
-        {riwayahOffered && !IS_WEB_APP ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t(
-              'downloads.riwayat',
-              'Reading traditions',
-            )}
-            onPress={() => navigation.navigate('SettingsDownloads')}
-            style={styles.downloadsLink}>
-            <Text
-              style={{
-                color: palette.accentSolid,
-                fontSize: TYPE.label.fontSize,
-                fontWeight: '500',
-              }}>
-              {t('downloads.riwayat', 'Reading traditions')} ›
-            </Text>
-          </Pressable>
-        ) : null}
-        {/* The tajwīd colours' door, beside the riwayah's: both are ways
-            to read the same book differently, and the guide is what
-            makes the colours worth turning on. */}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('tajweed.title', 'Tajweed colours')}
-          onPress={() => navigation.navigate('QuranTajweed')}
-          style={styles.downloadsLink}>
-          <Text
-            style={{
-              color: palette.accentSolid,
-              fontSize: TYPE.label.fontSize,
-              fontWeight: '500',
-            }}>
-            {t('tajweed.title', 'Tajweed colours')} ›
-          </Text>
-        </Pressable>
-        {IS_WEB_APP ? null : (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('downloads.title', 'Manage downloads')}
-            onPress={() => navigation.navigate('SettingsDownloads')}
-            style={styles.downloadsLink}>
-            <Text
-              style={{ color: palette.muted, fontSize: TYPE.label.fontSize, fontWeight: '400' }}>
-              {t('downloads.title', 'Manage downloads')} ›
-            </Text>
-          </Pressable>
-        )}
-      </View>
-
       {rootHit && query.trim() !== '' ? (
         <Pressable
           accessibilityRole="button"
@@ -1149,8 +1101,85 @@ function QuranScreenPage() {
             {topHeader}
           </Animated.View>
         </GestureDetector>
+        {/* The selector at the foot of the page, while its own place is
+            below the fold — see `dockUntil`. */}
+        {dockUntil > 0 && !searching ? (
+          <GestureDetector gesture={dockDrag}>
+            <Animated.View
+              pointerEvents={docked ? 'auto' : 'none'}
+              accessibilityElementsHidden={!docked}
+              importantForAccessibility={docked ? 'auto' : 'no-hide-descendants'}
+              testID="quran-dock"
+              style={[
+                styles.dock,
+                {
+                  // Down behind the tab bar, which lets a little through:
+                  // the page's own lines showed in it under the dock.
+                  paddingBottom: TOP_END + tabBarInset,
+                  backgroundColor: palette.bg,
+                  borderColor: palette.border,
+                  shadowColor: palette.text,
+                  opacity: dockShown,
+                },
+              ]}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('quran.tabSurah', 'Surah')}
+                hitSlop={{ top: 12, bottom: 4 }}
+                onPress={() => reveal(tab)}
+                style={styles.dockGrip}>
+                <View style={[styles.dockBar, { backgroundColor: palette.mutedSolid }]} />
+              </Pressable>
+              <View style={listCap}>{tabsRow(true)}</View>
+            </Animated.View>
+          </GestureDetector>
+        ) : null}
       </View>
 
+      {/* Asked over the page, once there is a place to keep: see `SyncHint`. */}
+      <SyncHint
+        place="quran"
+        when={quran.lastRead != null || quran.bookmarks.length > 0 || plan != null || quran.hifz != null}
+      />
+
+      <ChoiceSheet
+        visible={moreOpen}
+        onClose={() => setMoreOpen(false)}
+        title={t('log.options', 'Options')}
+        choices={[
+          {
+            id: 'page',
+            title: t('quran.jumpToPage', 'Go to page'),
+            onPress: () => {
+              setPageJumpText('');
+              setPageJumpVisible(true);
+            },
+          },
+          ...(sync.ready ? [{ id: 'sync', title: t('sync.syncNow'), onPress: sync.run }] : []),
+          // A second muṣḥaf, where there is one to offer: nobody reads
+          // "Manage downloads" as the way to Warsh, though both land there.
+          ...(riwayahOffered && !IS_WEB_APP
+            ? [
+                {
+                  id: 'riwayat',
+                  title: t('downloads.riwayat', 'Reading traditions'),
+                  onPress: () => navigation.navigate('SettingsDownloads'),
+                },
+              ]
+            : []),
+          { id: 'tajweed', title: t('tajweed.title', 'Tajweed colours'), onPress: () => navigation.navigate('QuranTajweed') },
+          ...(IS_WEB_APP
+            ? []
+            : [
+                {
+                  id: 'downloads',
+                  title: t('downloads.title', 'Manage downloads'),
+                  onPress: () => navigation.navigate('SettingsDownloads'),
+                },
+              ]),
+        ]}
+      />
+      {sync.dialog}
 
       {/* Go to page (v2.8.5) — same shape as the reader's own jump sheet,
           reached from the index instead of from inside a surah. */}

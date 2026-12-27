@@ -3,9 +3,10 @@
  * (Settings → Quran).
  *
  * CLOSED TO BEGIN WITH, and the reader's choice is remembered: open, it is
- * several lines between someone and the surah list, every day. Closed, it
- * gives the first line of the translation, so that there is something to
- * open it for. Open, nothing of it is cut: the day's pick WITH the ayat that
+ * several lines between someone and the surah list, every day. Closed, it is
+ * a card of the shelf (`QuranShelf`) with the translation's first lines, so
+ * that there is something to open it for. Open, it stands under the shelf
+ * and nothing of it is cut: the day's pick WITH the ayat that
  * complete it, in the reader's own riwāyah, as Today, its card and its
  * notification have them (`daily/entry.ts`, `daily/card/cardText.ts`).
  */
@@ -38,19 +39,29 @@ import { ayahShareText, ayahWithTafsirShareText } from '../../share/shareText';
 import { cardEdgeStyle } from '../../theme/chrome';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE, arabicTextStyle } from '../../theme/typography';
+import { ShelfTile } from './ShelfTile';
 
 /** A tafsir longer than this opens at four lines, with "Show more". */
 const LONG_TAFSIR = 220;
 
-export function AyahOfDay({ riwayah }: { riwayah: RiwayahId }) {
+type Props = {
+  riwayah: RiwayahId;
+  /** On the shelf, closed: the card's width. Without it, the open passage. */
+  tile?: number;
+};
+
+export function AyahOfDay({ riwayah, tile }: Props) {
   // Compiled beside one that is not, its cache takes the name fast refresh
   // gives the other (`_c`), and a development build stops on it.
   'use no memo';
-  // Off, nothing is mounted under this, and so nothing is read.
-  return useQuranState().prefs.verseOfDay ? <AyahOfDayShown riwayah={riwayah} /> : null;
+  const { verseOfDay, verseOfDayOpen } = useQuranState().prefs;
+  // Off, or drawn by the other of the two, nothing is mounted under this,
+  // and so nothing is read.
+  if (!verseOfDay || verseOfDayOpen === (tile != null)) return null;
+  return <AyahOfDayShown riwayah={riwayah} tile={tile} />;
 }
 
-function AyahOfDayShown({ riwayah }: { riwayah: RiwayahId }) {
+function AyahOfDayShown({ riwayah, tile }: Props) {
   'use no memo'; // reads on every render what the React Compiler
   // cannot see change — surahName() (i18n.language), findPageForAyah() (pageCache)
   const { t, i18n } = useTranslation();
@@ -71,7 +82,7 @@ function AyahOfDayShown({ riwayah }: { riwayah: RiwayahId }) {
   const edition = settings.language === 'ar' ? null : active;
   const tafsirEdition = resolveTafsirEdition(prefs.tafsirEditionId, settings.language);
   const withTafsir = prefs.companionMode === 'tafsir';
-  const open = prefs.verseOfDayOpen;
+  const open = tile == null;
   const [allTafsir, setAllTafsir] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [rangeOpen, setRangeOpen] = useState(false);
@@ -117,76 +128,79 @@ function AyahOfDayShown({ riwayah }: { riwayah: RiwayahId }) {
     void send(ayahWithTafsirShareText({ arabic, tafsir: read.tafsir, edition: tafsirEdition.label, reference }));
   };
 
+  if (tile != null) {
+    const closed = text.translation ?? arabic;
+    return (
+      <ShelfTile
+        width={tile}
+        kicker={title}
+        aside={reference}
+        text={closed}
+        textLines={text.translation ? 2 : 1}
+        textStyle={text.translation ? ownWay(closed) : [styles.arabic, { textAlign: arabicAlign }]}
+        label={`${title} · ${reference}. ${text.translation ?? ''}`}
+        onPress={() => setQuranPrefs({ verseOfDayOpen: true })}
+        testID="quran-ayah-of-day"
+      />
+    );
+  }
+
   return (
     <View style={[styles.card, { backgroundColor: palette.card, ...cardEdgeStyle(palette) }]}>
       <Pressable
         accessibilityRole="button"
-        accessibilityState={{ expanded: open }}
+        accessibilityState={{ expanded: true }}
         accessibilityLabel={`${title} · ${reference}`}
         testID="quran-ayah-of-day"
-        onPress={() => setQuranPrefs({ verseOfDayOpen: !open })}
-        style={styles.closed}>
-        <View style={styles.head}>
-          <Text style={[styles.label, { color: palette.muted }]} numberOfLines={1}>
-            {title}
-          </Text>
-          <Text style={[styles.reference, { color: palette.accentSolid }]} numberOfLines={1}>
-            {reference}
-          </Text>
-          <Text style={[styles.chevron, { color: palette.muted }]}>{open ? '⌃' : '⌄'}</Text>
-        </View>
-        {open ? null : text.translation ? (
-          <Text style={[styles.translation, { color: palette.text }, ownWay(text.translation)]} numberOfLines={1}>
-            {text.translation}
-          </Text>
-        ) : (
-          <Text style={[styles.arabic, { color: palette.text, textAlign: arabicAlign }]} numberOfLines={1}>
-            {arabic}
-          </Text>
-        )}
+        hitSlop={8}
+        onPress={() => setQuranPrefs({ verseOfDayOpen: false })}
+        style={styles.head}>
+        <Text style={[styles.label, { color: palette.muted }]} numberOfLines={1}>
+          {title}
+        </Text>
+        <Text style={[styles.reference, { color: palette.accentSolid }]} numberOfLines={1}>
+          {reference}
+        </Text>
+        <Text style={[styles.chevron, { color: palette.muted }]}>⌃</Text>
       </Pressable>
-      {open ? (
-        <>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('quran.openInReader', 'Open in the reader')}
-            onPress={() =>
-              navigation.navigate('QuranSurah', {
-                surahNumber: surah,
-                scrollToAyah: from,
-                initialPage: findPageForAyah(surah, from, riwayah),
-              })
-            }
-            style={styles.body}>
-            <Text style={[styles.arabic, { color: palette.text, textAlign: arabicAlign }]}>{arabic}</Text>
-            {withTafsir ? (
-              <Text
-                numberOfLines={allTafsir ? undefined : 4}
-                style={[styles.translation, { color: palette.muted }, text.tafsir ? ownWay(text.tafsir) : null]}>
-                {text.tafsir ??
-                  t(
-                    'quran.tafsirUnavailable',
-                    'Tafsir unavailable — connect to the internet once to download it.',
-                  )}
-              </Text>
-            ) : text.translation ? (
-              <Text style={[styles.translation, { color: palette.muted }, ownWay(text.translation)]}>{text.translation}</Text>
-            ) : null}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('quran.openInReader', 'Open in the reader')}
+          onPress={() =>
+            navigation.navigate('QuranSurah', {
+              surahNumber: surah,
+              scrollToAyah: from,
+              initialPage: findPageForAyah(surah, from, riwayah),
+            })
+          }
+          style={styles.body}>
+          <Text style={[styles.arabic, { color: palette.text, textAlign: arabicAlign }]}>{arabic}</Text>
+          {withTafsir ? (
+            <Text
+              numberOfLines={allTafsir ? undefined : 4}
+              style={[styles.translation, { color: palette.muted }, text.tafsir ? ownWay(text.tafsir) : null]}>
+              {text.tafsir ??
+                t(
+                  'quran.tafsirUnavailable',
+                  'Tafsir unavailable — connect to the internet once to download it.',
+                )}
+            </Text>
+          ) : text.translation ? (
+            <Text style={[styles.translation, { color: palette.muted }, ownWay(text.translation)]}>{text.translation}</Text>
+          ) : null}
+        </Pressable>
+        <View style={styles.actions}>
+          <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setShareOpen(true)} testID="quran-votd-share">
+            <Text style={[styles.action, { color: palette.accentSolid }]}>{t('common.share', 'Share')}</Text>
           </Pressable>
-          <View style={styles.actions}>
-            <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setShareOpen(true)} testID="quran-votd-share">
-              <Text style={[styles.action, { color: palette.accentSolid }]}>{t('common.share', 'Share')}</Text>
+          {withTafsir && (text.tafsir?.length ?? 0) > LONG_TAFSIR ? (
+            <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setAllTafsir(v => !v)}>
+              <Text style={[styles.action, { color: palette.accentSolid }]}>
+                {allTafsir ? t('quran.showLess', 'Show less') : t('quran.showMore', 'Show more')}
+              </Text>
             </Pressable>
-            {withTafsir && (text.tafsir?.length ?? 0) > LONG_TAFSIR ? (
-              <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setAllTafsir(v => !v)}>
-                <Text style={[styles.action, { color: palette.accentSolid }]}>
-                  {allTafsir ? t('quran.showLess', 'Show less') : t('quran.showMore', 'Show more')}
-                </Text>
-              </Pressable>
-            ) : null}
-          </View>
-        </>
-      ) : null}
+          ) : null}
+        </View>
       {/* The reader's share, here too: the text, with the tafsir, as an
           image, or several ayahs. */}
       <ChoiceSheet
@@ -245,7 +259,6 @@ function AyahOfDayShown({ riwayah }: { riwayah: RiwayahId }) {
 
 const styles = StyleSheet.create({
   card: { padding: SPACING.md, borderRadius: RADIUS.md, gap: SPACING.sm },
-  closed: { gap: SPACING.xs },
   head: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm },
   label: { flex: 1, minWidth: 0, fontSize: TYPE.label.fontSize },
   reference: { flexShrink: 1, fontSize: TYPE.label.fontSize, fontWeight: '500' },

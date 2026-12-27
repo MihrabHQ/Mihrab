@@ -2,7 +2,7 @@
  * The head of the Qur'an tab, in each of the states a khatmah and hifz can be
  * in together: none, running and done; not begun, due and done. The card has
  * a row for what there is, one line once all of it is done, and nothing of
- * what has not been begun, which is a small button instead.
+ * what has not been begun, which is a card of the shelf instead.
  */
 import * as React from 'react';
 import { act } from 'react';
@@ -59,6 +59,8 @@ jest.mock('react-native-safe-area-context', () => ({
 
 import { StartButtons } from '../src/screens/quran/StartButtons';
 import { TodayCard } from '../src/screens/quran/TodayCard';
+import { shelfWidths } from '../src/screens/quran/QuranShelf';
+import { dockUntilFor } from '../src/screens/quran/useQuranTabTop';
 import { finishKhatmahPortion, startKhatmah } from '../src/quran/khatmahActions';
 import { dayOf, markSurah } from '../src/quran/hifz';
 import { selectQuranCardState } from '../src/quran/quranCardState';
@@ -133,7 +135,7 @@ describe('today, in every state', () => {
     const all = ['Done for today', 'Continue khatmah', "Today's reading done", 'Al-Falaq', 'Nothing to revise today'];
     expect(all.filter(x => shown.includes(x))).toEqual(rows);
 
-    const starts = texts(render(<StartButtons />).root);
+    const starts = texts(render(<StartButtons width={180} />).root).filter(x => x.startsWith('Start'));
     expect(starts).toEqual([...(k === 'none' ? ['Start a khatmah'] : []), ...(h === 'none' ? ['Start hifz'] : [])]);
   });
 
@@ -176,11 +178,31 @@ describe('the khatmah row', () => {
 describe('mihrab://khatmah', () => {
   it('opens the sheet once, and nothing over a running plan', () => {
     mockParams = { khatmah: 'start' };
-    const tree = render(<StartButtons />);
+    const tree = render(<StartButtons width={180} />);
     expect(texts(tree.root).some(x => x.startsWith('A khatmah is a reading'))).toBe(true);
     expect(mockSetParams).toHaveBeenCalledWith({ khatmah: undefined });
     __resetQuranStateForTests();
     act(() => khatmah.running());
-    expect(texts(render(<StartButtons />).root)).toEqual(['Start hifz']);
+    expect(texts(render(<StartButtons width={180} />).root).filter(x => x.startsWith('Start'))).toEqual(['Start hifz']);
+    expect(texts(render(<StartButtons width={180} />).root).some(x => x.startsWith('A khatmah is a reading'))).toBe(false);
+  });
+});
+
+describe('the way to the surahs', () => {
+  it('docks the selector only while its own place is below the fold', () => {
+    // A tall phone, a short day: in view as the page opens.
+    expect(dockUntilFor(420, 780)).toBe(0);
+    // A small phone, a long day: until the list has gone this far.
+    expect(dockUntilFor(640, 548)).toBe(92);
+    // Not before both have been measured.
+    expect([dockUntilFor(0, 548), dockUntilFor(640, 0)]).toEqual([0, 0]);
+  });
+
+  it('never fills the row with one card of the shelf: the next one shows', () => {
+    for (const window of [320, 360, 393, 430, 700, 1200]) {
+      const { tile, wide } = shelfWidths(window);
+      expect(wide).toBeLessThan(window - 48);
+      expect(tile).toBeLessThan(wide);
+    }
   });
 });
