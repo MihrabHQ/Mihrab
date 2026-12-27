@@ -17,7 +17,7 @@ which="${1:-all}"
 
 # What needs only Foundation, and gives on Linux's what it gives on Apple's.
 # Not here, and run on a Mac (native.yml, `swift` below): the Tilawah card
-# (AppIntents); the scoring of a recitation (its last digits differ); the
+# (AppIntents); the links' guard (Security); the scoring of a recitation (its last digits differ); the
 # alerts and the widgets (Apple's own frameworks); and the alerts of days the
 # app has not made, whose clock is the machine's own (Linux's had Morocco an
 # hour ahead still, in December 2026).
@@ -25,7 +25,7 @@ if [[ "$which" == swift-linux ]]; then
   out="$(mktemp -d)"
   trap 'rm -rf "$out"' EXIT
   contract=()
-  for f in ios/Contract/*.swift; do [[ "$f" == */TilawahCard.swift ]] || contract+=("$f"); done
+  for f in ios/Contract/*.swift; do case "$f" in */TilawahCard.swift|*/LinkGuard.swift) ;; *) contract+=("$f") ;; esac; done
   swiftc -O -o "$out/contract-test" "${contract[@]}" \
     contract-tests/swift/Registry.generated.swift contract-tests/swift/main.swift
   "$out/contract-test" contract-tests/fixtures.json
