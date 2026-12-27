@@ -2305,6 +2305,7 @@
    "data": {
     "kind": "prayer_time",
     "usesAdhan": "1",
+    "ownAdhan": "Stop",
     "targetDate": "2026-10-05",
     "prayer": "Fajr",
     "deadline": "1791183000000",
@@ -2457,6 +2458,7 @@
    "data": {
     "kind": "prayer_time",
     "usesAdhan": "1",
+    "ownAdhan": "Stop",
     "targetDate": "2026-10-05",
     "prayer": "Dhuhr",
     "deadline": "1791212400000",
@@ -2549,6 +2551,7 @@
    "data": {
     "kind": "prayer_time",
     "usesAdhan": "1",
+    "ownAdhan": "Stop",
     "targetDate": "2026-10-05",
     "prayer": "Asr",
     "deadline": "1791223200000",
@@ -2635,6 +2638,7 @@
    "data": {
     "kind": "prayer_time",
     "usesAdhan": "1",
+    "ownAdhan": "Stop",
     "targetDate": "2026-10-05",
     "prayer": "Maghrib",
     "deadline": "1791228600000",
@@ -2727,6 +2731,7 @@
    "data": {
     "kind": "prayer_time",
     "usesAdhan": "1",
+    "ownAdhan": "Stop",
     "targetDate": "2026-10-05",
     "prayer": "Isha",
     "adhanSound": "adhan_makkah",

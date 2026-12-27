@@ -80,6 +80,8 @@ class OwnAlertsTest {
     val made = library.getJSONObject("shown")
     for ((n, _) in samples) {
       val theirs = made.getJSONObject(n.getString("id")!!)
+      // The library put every entry of an alert's data on what it showed: so for those it never saw.
+      for (k in SINCE) n.getBundle("data")?.getString(k)?.let { theirs.put("extra $k", it) }
       ours.show(Bundle(n), null)
       val mine = said(posted(n)).filterValues { it != null && "$it" != "null" }.mapValues { (_, v) -> if ("$v" == keep(n)) "THE ALERT" else "$v" }
       // Not kept: when one without a moment of its own was built, and what only some versions of Android say.
@@ -313,6 +315,8 @@ class OwnAlertsTest {
   private companion object {
     /** Made anew at each build, or said by some versions of Android only. */
     val PER_BUILD = setOf("android.appInfo")
+    /** Entries of an alert's data that came after the library was taken out. */
+    val SINCE = setOf(AdhanAlarmService.OWN)
     val NOT_KEPT = setOf("extra android.shortCriticalText", "extra android.reduced.images")
   }
 }
