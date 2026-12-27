@@ -1,5 +1,7 @@
 # The month's times by Hijri month: plan
 
+Status (2026-12-27): waiting. On the maintainer's go: the marks on the Islamic dates are done; the Hijri month's own page is not.
+
 Asked for in a Play review (Dec 2026): "a full monthly Hijri calendar view (not just the Hijri date under each
 day), preferably with Islamic holidays marked". The marks are done (`Month: the Islamic dates are marked`). This is
 the other half: the same table, one Hijri month to a page. Not started.
