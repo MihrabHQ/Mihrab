@@ -550,12 +550,10 @@ export type QuranPrefs = {
   /** The line under each block: the root in Arabic and the meaning otherwise, or one of them always. */
   wordByWordLine: WordByWordLine;
   /**
-   * Is the verse of the day on the Qur'an tab at all? (additive)
+   * Is the ayah of the day on the Qur'an tab at all? (additive)
    *
-   * Off by default. The card was there for everyone, closed, as one more
-   * row between the top of the tab and the surah list; it is a setting
-   * now (Settings → Quran), and the tab shows it only to a reader who
-   * asked. The daily ayah notification is its own switch and unaffected.
+   * On for a new install: closed it is two lines. It was off by default
+   * until then, and an install from before keeps that.
    */
   verseOfDay: boolean;
   /**

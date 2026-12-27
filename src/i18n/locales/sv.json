@@ -1559,7 +1559,6 @@
     "khatmahBehind": "{{count}} att komma ikapp",
     "startKhatmah": "Starta en khatmah",
     "khatmahDays": "{{count}} dagar",
-    "verseOfDay": "Dagens vers",
     "searchPlaceholder": "Sök suror, ayat, översättning…",
     "tabSurah": "Sura",
     "tabJuz": "Juz",
@@ -1609,6 +1608,7 @@
     "riwayahCouldNotSave": "Kunde inte spara på den här enheten.",
     "riwayahWrongFile": "Filen som kom är inte den som den här versionen av Mihrab väntar sig.",
     "switchToLight": "Byt till ljust läge",
+    "todayAllDone": "Klart för i dag",
     "ayahOfDayTitle": "Dagens aya",
     "ayahOfDayChannelName": "Dagens aya",
     "tafsir": "Tafsir",
@@ -3027,6 +3027,7 @@
   "hifz": {
     "title": "Hifz",
     "door": "Hifz",
+    "start": "Börja med hifz",
     "doorSub": "Det du kan utantill",
     "today": "Repetera i dag",
     "nothingDue": "Inget att repetera i dag",

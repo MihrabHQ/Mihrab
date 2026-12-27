@@ -113,10 +113,10 @@ describe('nothing reads a translation during a render any more', () => {
   // QuranCard is not in the list any more: it no longer reads a verse at
   // all — the ayah of the day left Today, and the card is only the door.
   // The ayah sheet reads through `ayahPassages.ts` (shared with the daily
-  // cards since 2026-12-15), so that is where its calls are held to this.
+  // cards since 2026-12-15), so that is where its calls are held to this;
+  // the Quran tab's ayah of the day reads through the cards' own loader.
   it.each([
     'src/quran/ayahPassages.ts',
-    'src/screens/QuranScreen.tsx',
   ])('%s fetches it into state instead', (file: string) => {
     const src = read(file);
     // Every call is awaited or thenned — none is assigned straight to a

@@ -46,12 +46,11 @@ describe('the Quran tab', () => {
   const khatmah = read('src/screens/quran/KhatmahCard.tsx');
 
   it('shows the doors once, at the top — and nowhere else (#41)', () => {
-    // The khatmah's next page and the reading marker are one card of rows
-    // shared with Home; the khatmah page carries no Continue of its own
-    // and no "last read" line, which were two more ways to say the same
-    // thing with different numbers.
-    expect(src.match(/<ResumeDoors/g)).toHaveLength(1);
-    expect(src).toContain('{doors.khatmah || doors.reading || doors.shortcuts.length > 0 ? (');
+    // The reading marker and the bookmarks are one card of rows, from the
+    // selector Home draws from; the khatmah's own way back is its row.
+    expect(src.match(/<ContinueCard/g)).toHaveLength(1);
+    expect(src).toContain('state={doors}');
+    expect(src).not.toContain('<ResumeDoors');
     expect(src).not.toContain("t('quran.lastReadRow'");
     expect(src).not.toContain("t('quran.khatmahContinue'");
     expect(khatmah).not.toContain('<ResumeDoors');
@@ -61,29 +60,28 @@ describe('the Quran tab', () => {
   it('keeps the tab to the doors, one khatmah row and the tabs', () => {
     // The whole khatmah card, the verse of the day for everyone, and the
     // companion-text card were a wall above the surah list.
-    expect(src).toContain('<KhatmahEntry />');
     expect(src).not.toContain("t('quran.khatmahMore'");
-    // Starting a plan is a sheet, not chips on the tab; the live card is
-    // drawn on the tab by the entry.
-    expect(read('src/screens/quran/KhatmahEntry.tsx')).toContain('<StartKhatmahSheet');
-    expect(read('src/screens/quran/KhatmahEntry.tsx')).toContain('return <KhatmahCard />;');
     expect(src).not.toContain("t('quran.companionTitle'");
-    expect(src).toContain('{votdOn && votdArabic ? (');
-    expect(src).toContain('{plan ? <TilawahRow /> : null}');
+    expect(src).not.toContain("t('quran.khatmahIntro'");
+    // One order, whatever is running (quranTabToday.test.tsx draws it).
+    const order = ['<TodayCard', '<ContinueCard', '<TilawahRow />', '<AyahOfDay', '<StartButtons />', '<SyncHint place="quran" />', '<SegmentedControl'];
+    const at = order.map(x => src.indexOf(x, src.indexOf('const topHeader = (')));
+    expect(at.every(n => n > 0)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+    // None of them waits on another: only what is IN them changes.
+    expect(src).toMatch(/\n {6}<TilawahRow \/>\n/);
   });
 
-  it('has one primary and a "more" on the khatmah card', () => {
-    const src = khatmah;
-    const start = src.indexOf('{/* One primary — the day');
+  it('has the ✓ and a "more" on the khatmah row, and the rest behind it', () => {
+    const start = khatmah.indexOf('<DayRow');
+    const end = khatmah.indexOf('{/* Khatmah reset menu', start);
     expect(start).toBeGreaterThan(0);
-    const end = src.indexOf('{/* Khatmah reset menu', start);
-    const actions = src.slice(start, end);
-    expect(actions.match(/backgroundColor: palette\.accentSolid/g)).toHaveLength(1);
-    expect(actions).not.toMatch(/backgroundColor: palette\.accentBg/);
-    expect(actions).toContain("t('quran.khatmahMore'");
-    // Two rows of four buttons is what this replaced.
-    expect(actions).not.toContain('khatmahPrevDay');
-    expect(src).not.toContain('khatmahBtnGhost');
+    const row = khatmah.slice(start, end);
+    expect(row).toContain("t('quran.khatmahMore'");
+    expect(row).toContain('onPress={finishKhatmahPortion}');
+    expect(row).not.toContain('khatmahPrevDay');
+    expect(row).not.toContain('khatmahPageProgress');
+    expect(khatmah.slice(end)).toContain("t('quran.khatmahPageProgress'");
   });
 
   it('keeps "Previous day" reachable, in the menu', () => {

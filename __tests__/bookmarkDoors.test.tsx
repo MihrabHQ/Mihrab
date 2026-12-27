@@ -277,16 +277,17 @@ describe('reusing colours — the setting', () => {
   });
 });
 
-describe('the verse of the day', () => {
-  it('is off by default and a setting, and the tab fetches nothing while it is off', () => {
-    expect(getQuranState().prefs.verseOfDay).toBe(false);
+describe('the ayah of the day', () => {
+  it('is on for a new install, an older one keeps what it had, and off it reads nothing', () => {
+    expect(getQuranState().prefs.verseOfDay).toBe(true);
+    expect(coerceQuranState({}).prefs.verseOfDay).toBe(true);
+    // Kept from before it was on by default: off unless it was asked for.
+    expect(coerceQuranState({ prefs: {} as never }).prefs.verseOfDay).toBe(false);
     expect(coerceQuranState({ prefs: { verseOfDay: true } }).prefs.verseOfDay).toBe(true);
+    expect(coerceQuranState({ prefs: { verseOfDay: false } }).prefs.verseOfDay).toBe(false);
     expect(coerceQuranState({ prefs: { verseOfDay: 'yes' } }).prefs.verseOfDay).toBe(false);
-    const screen = sourceOf('src/screens/QuranScreen.tsx');
-    expect(screen).toContain('{votdOn && votdArabic ? (');
-    expect(screen.match(/if \(!votdOn\) return;/g)).toHaveLength(2);
-    expect(screen).toContain("if (!votdOn || votdMode !== 'tafsir') return;");
-    const settings = src('src/screens/settings/QuranCard.tsx');
-    expect(settings).toContain("setQuranPrefs({ verseOfDay: next })");
+    // Off, what reads the text is not mounted.
+    expect(src('src/screens/quran/AyahOfDay.tsx')).toContain('prefs.verseOfDay ? <AyahOfDayShown riwayah={riwayah} /> : null');
+    expect(src('src/screens/settings/QuranCard.tsx')).toContain("setQuranPrefs({ verseOfDay: next })");
   });
 });

@@ -92,13 +92,8 @@ beforeEach(() => {
 });
 
 describe('the row on the Qur\'an tab', () => {
-  it('is a door until something is by heart', () => {
-    const tree = render(<HifzEntry />);
-    expect(texts(tree.root)).toContain('What you know by heart');
-    act(() => {
-      byLabel(tree.root, 'Hifz — What you know by heart').props.onPress();
-    });
-    expect(mockNavigate).toHaveBeenCalledWith('Hifz');
+  it('is nothing until something is by heart: the way in is a start button', () => {
+    expect(texts(render(<HifzEntry />).root)).toEqual([]);
   });
 
   it('shows the day\'s portions, and a tick records a recitation', () => {
@@ -134,7 +129,7 @@ describe('the row on the Qur\'an tab', () => {
     });
     const tree = render(<HifzEntry />);
     expect(texts(tree.root)).toContain('Al-Ikhlas – An-Nas');
-    expect(texts(tree.root)).toContain('0 of 1 recited');
+    expect(texts(tree.root).some(x => x.startsWith('0 of 1 recited · '))).toBe(true);
     const ids = getQuranState().hifz!.portions.map(p => p.id);
     mockNavigate.mockClear();
     act(() => {

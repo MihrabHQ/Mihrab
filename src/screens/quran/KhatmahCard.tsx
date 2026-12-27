@@ -1,9 +1,15 @@
 /**
- * The khatmah card (QR-21) — a LIVE plan's account of itself, on the
- * Qur'an tab: the book's bar, the day's bar, the pace, the day's reading
- * done, and the ⋯ menu (previous day, pacing, resets, delete). Drawn
- * only while a plan runs; starting one is a sheet (`StartKhatmahSheet`).
+ * The khatmah (QR-21) in the Qur'an tab's Today card: a LIVE plan's row,
+ * and behind its ⋯ the plan's account of itself.
+ *
+ * The row is what to do: carry on, from which page, how much is left today,
+ * and the ✓ that records it. It also says what cannot wait for ⋯: a date
+ * that has passed, a pace that has outgrown the reader, pages behind, pages
+ * skipped. The rest (the book's bar, the days left, how it is paced, the
+ * day before, resets, delete) is one tap away. Drawn only while a plan
+ * runs; starting one is a sheet (`StartKhatmahSheet`).
  */
+// hover-ok: a card's own pressables, as the cards it sits among.
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -22,6 +28,7 @@ import {
   KhatmahPacingSheet,
   type PacingKind,
 } from '../../quran/KhatmahPacingSheet';
+import { PAGE_TO_READ } from '../../quran/PageProgressMark';
 import { totalPagesForRiwayah } from '../../quran/pages';
 import { useQuranState } from '../../quran/quranState';
 import {
@@ -56,13 +63,25 @@ import {
   stepKhatmahBack,
 } from '../../quran/khatmahActions';
 import { formatDayWhen, khatmahDayWhen } from '../../quran/khatmahDayWhen';
-import { cardEdgeStyle } from '../../theme/chrome';
+import type { KhatmahTarget } from '../../quran/khatmahTarget';
+import type { QuranCardKhatmah } from '../../quran/quranCardState';
+import { QuranBookIcon } from '../../theme/icons';
+import { DayRow, DayTick } from './DayRow';
 import { TYPE } from '../../theme/typography';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { useSheetSides } from '../../responsive/sheetSides';
 import { useRenderClock } from '../../hooks/useRenderClock';
 
-export function KhatmahCard() {
+export function KhatmahCard({
+  door,
+  onOpen,
+  divided = false,
+}: {
+  /** What Home's door says too (`selectQuranCardState`), so the two agree. */
+  door: QuranCardKhatmah;
+  onOpen: (target: KhatmahTarget) => void;
+  divided?: boolean;
+}) {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — khatmahUnreadPages() (pageCache); totalPagesForRiwayah() (pageCache); khatmahReachAyah() (pageCache); planDays() (published); and 1 more
   // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
@@ -155,238 +174,154 @@ export function KhatmahCard() {
   const readAyahs = plan ? khatmahReachAyah(plan) : 0;
   if (!plan || !pages || !day) return null;
 
+  // The day "done" would finish, in calendar terms — a plan's day number
+  // says nothing on its own. Not counted from the plan's birthday: a
+  // re-paced plan's day numbers were recut, and counting them from the
+  // start would call tomorrow today.
+  const markNext =
+    day.done && finishDay != null
+      ? t('quran.khatmahMarkNext', {
+          day: finishDay,
+          when: formatDayWhen(
+            khatmahDayWhen(khatmahDayAnchor(plan), finishDay, clock),
+            (key: string, opts: { defaultValue: string }) => t(key, opts) as string,
+            i18n.language,
+          ),
+          defaultValue: '✓ Finish day {{day}} ({{when}}) too',
+        }).replace(/^✓\s*/, '')
+      : null;
+  const { gap } = door;
+  const gapText = gap
+    ? gap.oneDay
+      ? t('quran.khatmahGap', {
+          defaultValue: '{{count}} pages unread on day {{day}}',
+          count: gap.pages,
+          day: gap.day,
+        })
+      : t('quran.khatmahGapMany', { defaultValue: '{{count}} pages unread behind you', count: gap.pages })
+    : '';
+  // Nothing ahead, holes behind: the row leads to them, and a second line
+  // about them would say it twice.
+  const onlyGaps = gap?.onlyLeft === true;
+  const page = t('home.pageNumber', { defaultValue: 'page {{page}}', page: door.target.page });
+  const title = onlyGaps
+    ? t('quran.khatmahFinishGaps', 'Finish the pages you skipped')
+    : day.done
+      ? t('home.readingDone', "Today's reading done")
+      : t('quran.continueKhatmah', 'Continue khatmah');
+  const sub = (
+    onlyGaps
+      ? [gapText]
+      : day.done
+        ? [
+            t('home.khatmahDaysToGo', { defaultValue: '{{count}} days to go', count: door.daysToGo }),
+            pages.extraToday > 0
+              ? t('quran.khatmahExtraPages', { defaultValue: '+{{count}} pages extra', count: pages.extraToday })
+              : null,
+          ]
+        : [
+            t('quran.khatmahPagesLeftToday', {
+              defaultValue: '{{count}} pages left today',
+              count: Math.max(1, pages.leftToday),
+            }),
+            page,
+          ]
+  )
+    .filter(Boolean)
+    .join(' · ');
+  // Only when there IS a deficit: a reader on schedule does not need telling
+  // they are not behind. A deadline plan never has one — the pace moved.
+  const warning = deadlinePassed
+    ? t('quran.khatmahDatePassed', { defaultValue: 'Date passed — {{count}} pages left', count: unreadPages })
+    : deadline && paceOutgrown
+      ? t('quran.khatmahPaceNow', { defaultValue: 'That is {{count}} pages a day now.', count: perDayPages })
+      : behindPages > 0
+        ? t('quran.khatmahBehindPages', { defaultValue: '{{count}} pages behind', count: behindPages })
+        : null;
+  const notes = warning != null || (gap != null && !onlyGaps);
+
   return (
     <>
-      <View
-        style={[
-          styles.khatmahCard,
-          { backgroundColor: palette.card, ...cardEdgeStyle(palette) },
-        ]}>
-          <>
-            <View style={styles.khatmahTop}>
-              <Text style={[styles.khatmahTitle, { color: palette.text }]}>
-                {t('quran.khatmah', 'Khatmah')}
-              </Text>
-              <Text style={[styles.khatmahMeta, { color: palette.muted }]}>
-                {[
-                  // A deadline plan counts DAYS to the date; a duration
-                  // plan counts the portions it has left, which is a
-                  // different question and reads the same way (#53).
-                  deadlinePassed
-                    ? t('quran.khatmahDatePassed', {
-                        defaultValue: 'Date passed — {{count}} pages left',
-                        count: unreadPages,
-                      })
-                    : t('quran.khatmahDaysLeft', {
-                        defaultValue: '{{count}} days of reading left',
-                        count: daysLeft,
-                      }),
-                  deadline && !deadlinePassed
-                    ? t('quran.khatmahByDate', {
-                        defaultValue: 'by {{date}}',
-                        date: deadlineLabel,
-                      })
-                    : null,
-                  // Only when there IS a deficit: a reader on schedule
-                  // does not need telling they are not behind. A deadline
-                  // plan never has one — the pace moved instead.
-                  behindPages > 0
-                    ? t('quran.khatmahBehindPages', {
-                        defaultValue: '{{count}} pages behind',
-                        count: behindPages,
-                      })
-                    : null,
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
-              </Text>
-            </View>
-            {/* The book. The lighter run at its end is reading done past
-                the day's portion — the accent at less strength, not a
-                second colour (redesign-plan P6). */}
-            <View style={[styles.khatmahTrack, { backgroundColor: palette.accentBg }]}>
-              <View
-                style={[
-                  styles.khatmahFill,
-                  {
-                    backgroundColor: palette.accentSolid,
-                    width: `${pct(readAyahs - day.extra, KHATMAH_TOTAL_AYAHS)}%`,
-                  },
-                ]}
-              />
-              <View
-                style={[
-                  styles.khatmahFill,
-                  styles.khatmahFillExtra,
-                  {
-                    backgroundColor: palette.accentSolid,
-                    width: `${pct(day.extra, KHATMAH_TOTAL_AYAHS)}%`,
-                  },
-                ]}
-              />
-            </View>
-            {/* Pages, not ayahs. The bar above is drawn from the ayah
-                count because that is what progress is KEPT in and what
-                every riwayah agrees on; the sentence under it is for a
-                person, and a person plans in pages. */}
+      <DayRow
+        icon={<QuranBookIcon color={palette.accentSolid} size={18} />}
+        title={title}
+        sub={sub}
+        // The day's own portion; anything read past it is in the words.
+        progress={day.done ? null : pct(day.read, day.length + day.extra) / 100}
+        label={`${title} · ${sub} · ${page}`}
+        onPress={() => onOpen(door.target)}
+        divided={divided}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('quran.khatmahMore', 'More khatmah options')}
+          onPress={() => setKhatmahMenuVisible(true)}
+          hitSlop={{ top: 8, bottom: 8, left: 8 }} // rtl-safe: only makes the target larger
+          style={styles.khatmahMore}>
+          <Text style={[styles.khatmahMoreGlyph, { color: palette.muted }]}>⋯</Text>
+        </Pressable>
+        {/* Not when pressing would do nothing: with only skipped pages left
+            the last portion is already read (`khatmahCanFinish`). Once the
+            day is done, the day after it is finished from ⋯. */}
+        {finishDay != null && !day.done ? (
+          <DayTick
+            ink={String(palette.accentSolid)}
+            label={t('quran.khatmahMarkDone', {
+              day: finishDay,
+              defaultValue: "Mark day {{day}}'s reading done",
+            })}
+            onPress={finishKhatmahPortion}
+          />
+        ) : null}
+      </DayRow>
+      {notes ? (
+        <View style={styles.notes}>
+          {warning ? (
             <Text style={[styles.khatmahMeta, { color: palette.muted }]}>
-              {t('quran.khatmahPageProgress', {
-                defaultValue:
-                  '{{pages}} pages left · day {{day}} of {{days}}',
-                pages: pages.remaining,
-                day: day.portion.day,
-                // The plan's length, which on a deadline plan is the
-                // calendar's and not the number it was made with.
-                days: khatmahPlanDays(plan),
-              })}
-            </Text>
-
-            {/* THE PACE, on a plan that has a date to keep (#53). The
-                number that moves when a day is missed — said forwards,
-                as what today asks for, rather than backwards as a debt. */}
-            {deadline ? (
-              <Text style={[styles.khatmahMeta, { color: palette.muted }]}>
-                {paceOutgrown || deadlinePassed ? (
-                  <>
-                    {t('quran.khatmahPaceNow', {
-                      defaultValue: 'That is {{count}} pages a day now.',
-                      count: perDayPages,
-                    })}{' '}
-                    <Text
-                      accessibilityRole="button"
-                      // Named for a screen reader, which cannot see that
-                      // the sentence before it is about the pace.
-                      accessibilityLabel={t(
-                        'quran.khatmahMoveDateA11y',
-                        'Change the date this khatmah is paced to',
-                      )}
-                      onPress={() =>
-                        setPacingSheet({ kind: 'date' })
-                      }
-                      style={{ color: palette.accentSolid, fontWeight: '400' }}>
-                      {t('quran.khatmahMoveDate', 'Move the date?')}
-                    </Text>
-                  </>
-                ) : (
-                  t('quran.khatmahPerDayToFinish', {
-                    defaultValue: '{{count}} pages a day to finish on time',
-                    count: perDayPages,
-                  })
-                )}
-              </Text>
-            ) : null}
-
-            {/* The day. Its own portion, and anything read past it. */}
-            <View style={styles.khatmahDayRow}>
-              <Text
-                style={[
-                  styles.khatmahDayLabel,
-                  { color: day.done ? palette.accentSolid : palette.text },
-                ]}>
-                {day.done
-                  ? t('quran.khatmahDayDone', {
-                      defaultValue: "✓ Today's reading done",
-                    })
-                  : t('quran.khatmahPagesLeftToday', {
-                      defaultValue: '{{count}} pages left today',
-                      count: Math.max(1, pages.leftToday),
-                    })}
-              </Text>
-              {pages.extraToday > 0 ? (
-                <Text
-                  style={[styles.khatmahMeta, { color: palette.muted }]}>
-                  {t('quran.khatmahExtraPages', {
-                    defaultValue: '+{{count}} pages extra',
-                    count: pages.extraToday,
-                  })}
-                </Text>
-              ) : null}
-            </View>
-            <View style={[styles.khatmahTrack, { backgroundColor: palette.accentBg }]}>
-              <View
-                style={[
-                  styles.khatmahFill,
-                  {
-                    backgroundColor: palette.accentSolid,
-                    width: `${pct(day.read, day.length + day.extra)}%`,
-                  },
-                ]}
-              />
-              <View
-                style={[
-                  styles.khatmahFill,
-                  styles.khatmahFillExtra,
-                  {
-                    backgroundColor: palette.accentSolid,
-                    width: `${pct(day.extra, day.length + day.extra)}%`,
-                  },
-                ]}
-              />
-            </View>
-            {/* One primary — the day's reading done — and the rest behind
-                "more". The way INTO the plan is the doors card above this
-                one (#41), so this card is the plan's own account of itself
-                and the button is what changes that account. */}
-            <View style={styles.khatmahActions}>
-              {/* Not when pressing would do nothing: with only skipped
-                  pages left the last portion is already read
-                  (`khatmahCanFinish`), and the Home door says what is. */}
-              {finishDay != null ? (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={t('quran.khatmahMarkDone', {
-                    day: finishDay,
-                    defaultValue: "Mark day {{day}}'s reading done",
-                  })}
-                  onPress={finishKhatmahPortion}
-                  style={[styles.khatmahBtn, { backgroundColor: palette.accentSolid }]}>
+              {warning}
+              {deadline ? (
+                <>
+                  {' '}
                   <Text
-                  style={[styles.khatmahBtnLabel, { color: palette.onAccent }]}
-                  numberOfLines={1}>
-                    {/* The strings carry a leading "✓" from when this was the
-                        only filled button on the card; a secondary button
-                        does not need to shout it, and the glyph was what
-                        pushed the label into an ellipsis at 2 : 3. */}
-                    {(day.done
-                      ? t('quran.khatmahMarkNext', {
-                          day: finishDay,
-                          // Which day that is, in calendar terms — a plan's
-                          // day number says nothing on its own.
-                          when: formatDayWhen(
-                            khatmahDayWhen(
-                              // Not the plan's birthday: a re-paced plan's
-                              // day numbers were recut, and counting them
-                              // from the start would call tomorrow today.
-                              khatmahDayAnchor(plan),
-                              finishDay,
-                              clock,
-                            ),
-                            (key: string, opts: { defaultValue: string }) =>
-                              t(key, opts) as string,
-                            i18n.language,
-                          ),
-                          defaultValue: '✓ Finish day {{day}} ({{when}}) too',
-                        })
-                      : t('quran.khatmahMarkToday', {
-                          defaultValue: "✓ Today's reading done",
-                        })
-                    ).replace(/^✓\s*/, '')}
+                    accessibilityRole="button"
+                    // Named for a screen reader, which cannot see that the
+                    // sentence before it is about the pace.
+                    accessibilityLabel={t(
+                      'quran.khatmahMoveDateA11y',
+                      'Change the date this khatmah is paced to',
+                    )}
+                    onPress={() => setPacingSheet({ kind: 'date' })}
+                    style={{ color: palette.accentSolid }}>
+                    {t('quran.khatmahMoveDate', 'Move the date?')}
                   </Text>
-                </Pressable>
+                </>
               ) : null}
-              <Pressable
+            </Text>
+          ) : null}
+          {gap && !onlyGaps ? (
+            <Text style={[styles.khatmahMeta, { color: PAGE_TO_READ }]}>
+              {gapText}{' '}
+              <Text
                 accessibilityRole="button"
-                accessibilityLabel={t('quran.khatmahMore', 'More khatmah options')}
-                onPress={() => setKhatmahMenuVisible(true)}
-                hitSlop={8}
-                style={[styles.khatmahMore, { borderColor: palette.border }]}>
-                <Text style={[styles.khatmahMoreGlyph, { color: palette.muted }]}>
-                  ⋯
-                </Text>
-              </Pressable>
-            </View>
-          </>
-      </View>
+                accessibilityLabel={
+                  gap.oneDay
+                    ? t('quran.khatmahGapOpen', {
+                        defaultValue: 'Read the {{count}} pages left unread on day {{day}}',
+                        count: gap.pages,
+                        day: gap.day,
+                      })
+                    : t('quran.khatmahGapOpenMany', {
+                        defaultValue: 'Read the {{count}} pages left unread behind you',
+                        count: gap.pages,
+                      })
+                }
+                onPress={() => onOpen(gap.target)}
+                style={styles.gapGo}>
+                {t('quran.khatmahGapGo', 'Go')}
+              </Text>
+            </Text>
+          ) : null}
+        </View>
+      ) : null}
 
       {/* Khatmah reset menu (v2.7.28): today / whole plan / delete. */}
       <Modal
@@ -433,12 +368,99 @@ export function KhatmahCard() {
                 is changed from here too (issue #53). */}
             {t('quran.khatmahOptionsTitle', 'Khatmah options')}
           </Text>
+          {/* The plan's account of itself: the book, and the days. */}
+          <View style={styles.account}>
+            {/* The book. The lighter run at its end is reading done past
+                the day's portion — the accent at less strength, not a
+                second colour (redesign-plan P6). */}
+            <View style={[styles.khatmahTrack, { backgroundColor: palette.accentBg }]}>
+              <View
+                style={[
+                  styles.khatmahFill,
+                  {
+                    backgroundColor: palette.accentSolid,
+                    width: `${pct(readAyahs - day.extra, KHATMAH_TOTAL_AYAHS)}%`,
+                  },
+                ]}
+              />
+              <View
+                style={[
+                  styles.khatmahFill,
+                  styles.khatmahFillExtra,
+                  {
+                    backgroundColor: palette.accentSolid,
+                    width: `${pct(day.extra, KHATMAH_TOTAL_AYAHS)}%`,
+                  },
+                ]}
+              />
+            </View>
+              <Text style={[styles.khatmahMeta, { color: palette.muted }]}>
+                {[
+                  // A deadline plan counts DAYS to the date; a duration
+                  // plan counts the portions it has left, which is a
+                  // different question and reads the same way (#53).
+                  deadlinePassed
+                    ? t('quran.khatmahDatePassed', {
+                        defaultValue: 'Date passed — {{count}} pages left',
+                        count: unreadPages,
+                      })
+                    : t('quran.khatmahDaysLeft', {
+                        defaultValue: '{{count}} days of reading left',
+                        count: daysLeft,
+                      }),
+                  deadline && !deadlinePassed
+                    ? t('quran.khatmahByDate', {
+                        defaultValue: 'by {{date}}',
+                        date: deadlineLabel,
+                      })
+                    : null,
+                  // Only when there IS a deficit: a reader on schedule
+                  // does not need telling they are not behind. A deadline
+                  // plan never has one — the pace moved instead.
+                  behindPages > 0
+                    ? t('quran.khatmahBehindPages', {
+                        defaultValue: '{{count}} pages behind',
+                        count: behindPages,
+                      })
+                    : null,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </Text>
+            {/* Pages, not ayahs. The bar above is drawn from the ayah
+                count because that is what progress is KEPT in and what
+                every riwayah agrees on; the sentence under it is for a
+                person, and a person plans in pages. */}
+            <Text style={[styles.khatmahMeta, { color: palette.muted }]}>
+              {t('quran.khatmahPageProgress', {
+                defaultValue:
+                  '{{pages}} pages left · day {{day}} of {{days}}',
+                pages: pages.remaining,
+                day: day.portion.day,
+                // The plan's length, which on a deadline plan is the
+                // calendar's and not the number it was made with.
+                days: khatmahPlanDays(plan),
+              })}
+            </Text>
+
+            {/* THE PACE, on a plan that has a date to keep (#53): said
+                forwards, as what each day asks for, not as a debt. */}
+            {deadline && !deadlinePassed ? (
+              <Text style={[styles.khatmahMeta, { color: palette.muted }]}>
+                {t('quran.khatmahPerDayToFinish', {
+                  defaultValue: '{{count}} pages a day to finish on time',
+                  count: perDayPages,
+                })}
+              </Text>
+            ) : null}
+          </View>
           <ScrollView
             style={styles.menuRows}
             contentContainerStyle={styles.menuRowsContent}
             bounces={false}>
           {(
             [
+              ...(markNext ? [[markNext, null, finishKhatmahPortion, false]] : []),
               [
                 t('quran.khatmahPrevDay', '‹ Previous day').replace(/^‹\s*/, ''),
                 t(
@@ -493,7 +515,7 @@ export function KhatmahCard() {
                 },
                 true,
               ],
-            ] as Array<[string, string, () => void, boolean]>
+            ] as Array<[string, string | null, () => void, boolean]>
           ).map(([label, help, action, destructive]) => (
             <Pressable
               key={label}
@@ -512,9 +534,11 @@ export function KhatmahCard() {
                 }}>
                 {label}
               </Text>
-              <Text style={{ color: palette.muted, fontSize: TYPE.label.fontSize, marginTop: 2 }}>
-                {help}
-              </Text>
+              {help ? (
+                <Text style={{ color: palette.muted, fontSize: TYPE.label.fontSize, marginTop: 2 }}>
+                  {help}
+                </Text>
+              ) : null}
             </Pressable>
           ))}
           </ScrollView>
@@ -565,44 +589,27 @@ export function KhatmahCard() {
 }
 
 const styles = StyleSheet.create({
-  khatmahCard: { padding: SPACING.lg, borderRadius: RADIUS.md, gap: SPACING.sm },
-  khatmahTop: { flexDirection: 'row', justifyContent: 'space-between' },
-  khatmahTitle: { fontSize: TYPE.callout.fontSize, fontWeight: '500' },
-  khatmahMeta: { fontSize: TYPE.label.fontSize, fontVariant: ['tabular-nums'] },
+  account: { gap: SPACING.xs },
+  // Under the row's text, past its icon.
+  notes: {
+    gap: SPACING.xs,
+    paddingStart: SPACING.md + 36 + SPACING.md,
+    paddingEnd: SPACING.md,
+    paddingBottom: SPACING.md,
+  },
+  gapGo: { fontWeight: '500' },
+  khatmahMeta: { fontSize: TYPE.footnote.fontSize, fontVariant: ['tabular-nums'] },
   khatmahTrack: {
     flexDirection: 'row',
     height: 6,
     borderRadius: RADIUS.xs,
     overflow: 'hidden',
+    marginBottom: SPACING.xs,
   },
   khatmahFill: { height: '100%' },
   khatmahFillExtra: { opacity: 0.45 },
-  khatmahMore: {
-    width: 40,
-    height: 40,
-    borderRadius: RADIUS.full,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  khatmahMore: { width: 28, height: 36, alignItems: 'center', justifyContent: 'center' },
   khatmahMoreGlyph: { fontSize: TYPE.title3.fontSize, fontWeight: '500', lineHeight: 20 },
-  khatmahDayRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: 2,
-  },
-  khatmahDayLabel: { fontSize: TYPE.footnote.fontSize, fontWeight: '500' },
-  khatmahActions: { flexDirection: 'row', gap: SPACING.sm, marginTop: SPACING.xs },
-  khatmahBtn: {
-    flex: 1,
-    minHeight: 40,
-    paddingHorizontal: SPACING.md,
-    borderRadius: RADIUS.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  khatmahBtnLabel: { fontWeight: '500', fontSize: TYPE.footnote.fontSize },
   menuBackdrop: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   menuCentre: {
     ...StyleSheet.absoluteFill,
@@ -617,7 +624,8 @@ const styles = StyleSheet.create({
     gap: SPACING.md,
   },
   menuRows: { flexGrow: 0, flexShrink: 1 },
-  menuRowsContent: { gap: SPACING.md },
+  // The last row's edge, which a scroll view cuts at its own.
+  menuRowsContent: { gap: SPACING.md, paddingBottom: 2 },
   menuTitle: { fontSize: TYPE.title3.fontSize, fontWeight: '500', marginBottom: SPACING.xs },
   menuRow: {
     borderWidth: StyleSheet.hairlineWidth,

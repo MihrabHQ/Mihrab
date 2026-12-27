@@ -1560,7 +1560,6 @@
     "khatmahBehind": "{{count}} à rattraper",
     "startKhatmah": "Commencer une khatma",
     "khatmahDays": "{{count}} jours",
-    "verseOfDay": "Verset du jour",
     "searchPlaceholder": "Rechercher sourates, versets, traduction…",
     "tabSurah": "Sourates",
     "tabJuz": "Juz",
@@ -1610,6 +1609,7 @@
     "riwayahCouldNotSave": "Impossible de l’enregistrer sur cet appareil.",
     "riwayahWrongFile": "Le fichier reçu n’est pas celui que cette version de Mihrab attend.",
     "switchToLight": "Passer à la page claire",
+    "todayAllDone": "Terminé pour aujourd’hui",
     "ayahOfDayTitle": "Verset du jour",
     "ayahOfDayChannelName": "Verset du jour",
     "tafsir": "Tafsir",
@@ -3028,6 +3028,7 @@
   "hifz": {
     "title": "Hifz",
     "door": "Hifz",
+    "start": "Commencer le hifz",
     "doorSub": "Ce que vous connaissez par cœur",
     "today": "À réviser aujourd'hui",
     "nothingDue": "Rien à réviser aujourd'hui",

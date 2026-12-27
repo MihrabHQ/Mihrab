@@ -188,7 +188,8 @@ export const DEFAULT_QURAN_STATE: QuranState = {
     ayahSheetPanel: 'none',
     wordByWord: false,
     wordByWordLine: 'auto',
-    verseOfDay: false,
+    // For a new install. A state kept from before says so itself (`coerce`).
+    verseOfDay: true,
     homeBookmarkId: '',
     bookmarkColourReuse: false,
     shuffleSurahs: false,
@@ -643,10 +644,11 @@ function mergeStored(raw: unknown): QuranState {
           p?.volumeKeyTouchLock === true
         );
       })(),
-      // Off unless explicitly on: the card was shown to everyone before
-      // this was a setting, and the setting's default is off.
-      verseOfDay:
-        (r.prefs as { verseOfDay?: unknown } | undefined)?.verseOfDay === true,
+      // Kept preferences without it are an older install's, where it was off
+      // unless asked for; with nothing kept at all, the new default.
+      verseOfDay: r.prefs
+        ? (r.prefs as { verseOfDay?: unknown }).verseOfDay === true
+        : DEFAULT_QURAN_STATE.prefs.verseOfDay,
       hifzReviewHideCompanion:
         (r.prefs as { hifzReviewHideCompanion?: unknown } | undefined)?.hifzReviewHideCompanion !== false,
       hifzTint: (r.prefs as { hifzTint?: unknown } | undefined)?.hifzTint === true,

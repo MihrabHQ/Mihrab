@@ -1,17 +1,14 @@
 /**
- * Hifz on the Qur'an tab (#121).
- *
- * Before anything is marked by heart it is one row — a door into the Hifz
- * page, where the surahs are chosen. Once something is, the tab draws the
- * day's revision itself: the portions due today, each with a ✓ that means
- * "recited, it went fine" (a long press asks how it went instead), the
- * count still to come, and the stock. The day's work is done from here
- * without opening anything; the page is for adding, removing and the two
- * settings.
+ * Hifz in the Qur'an tab's Today card (#121): the portions to revise today,
+ * a row each. The row opens the portion to be recited from memory; its ✓
+ * means "recited, it went fine" (a long press asks how it went instead).
+ * Under them a line with the count, which opens the Hifz page. Before
+ * anything is by heart there is nothing here: `StartButtons` leads to the
+ * page.
  *
  * Reads the Qur'an blob (`QuranState.hifz`) through the same store the
- * khatmah card does, so a recitation marked on another device arrives
- * here with the next sync.
+ * khatmah does, so a recitation marked on another device arrives here with
+ * the next sync.
  */
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -46,11 +43,11 @@ import {
 } from '../../quran/hifz';
 import { hifzAyahsName, hifzDueLabel, hifzRunName, hifzRunSoonest, hifzStockLine } from '../../quran/hifzLabels';
 import { updateHifz, useQuranHifz } from '../../quran/quranState';
-import { CheckIcon, HifzIcon } from '../../theme/icons';
-import { cardEdgeStyle } from '../../theme/chrome';
+import { HifzIcon } from '../../theme/icons';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
 import { useRenderClock } from '../../hooks/useRenderClock';
+import { DayRow, DayTick } from './DayRow';
 
 /**
  * The three grades as sheet choices; shared with the Hifz page and the
@@ -162,17 +159,8 @@ export function useHifzLaid() {
   }, [pending]);
 }
 
-/**
- * The drill that just finished, as a row: its range, and Mark — the one
- * step from learning a range to keeping it (#121).
- */
-function DrillOffer() {
-  // Left as written, not compiled: while rendering this reads what React
-  // cannot see change — hifzSurahName() (i18n.language  [src/i18n/index.ts)
-  // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
-  'use no memo';
-  const { t, i18n } = useTranslation();
-  const { palette } = useAppPalette();
+/** The drill that just finished, while its range is still not marked. */
+export function useDrillOffer() {
   const drill = useLastDrill();
   const hifz = useQuranHifz();
   // Marked meanwhile, by the sheet or the grid: nothing left to offer.
@@ -181,12 +169,53 @@ function DrillOffer() {
     hifz != null &&
     portionAt(hifz, drill.surah, drill.from) != null &&
     portionAt(hifz, drill.surah, drill.to) != null;
-  if (!drill || kept) return null;
+  return kept ? null : drill;
+}
+
+/** The day's revision, or null with nothing by heart: what is to recite, and the line that says how it stands. */
+export function useHifzDay(clock: number) {
+  const { t } = useTranslation();
+  const hifz = useQuranHifz() ?? EMPTY_HIFZ;
+  if (hifz.portions.length === 0) return null;
+  const today = dayOf(clock);
+  const revision = todaysRevision(hifz, today);
+  // Rows are runs: what follows on in the muṣḥaf is one stretch, one row.
+  const runs = runsOf(revision.shown);
+  const waiting = new Set(revision.shown.map(p => p.id));
+  const more = runsOf(revision.due.filter(p => !waiting.has(p.id))).length;
+  const done = runsOf(recitedToday(hifz, today)).length;
+  const says = hifz.pausedAt
+    ? t('hifz.pausedShort', 'Paused')
+    : runs.length === 0
+      ? done > 0
+        ? t('hifz.allDone', "Today's revision done")
+        : t('hifz.nothingDue', 'Nothing to revise today')
+      : t('hifz.doneOf', { defaultValue: '{{done}} of {{total}} recited', done, total: done + runs.length });
+  const then =
+    more > 0
+      ? t('hifz.more', { defaultValue: '{{count}} more tomorrow', count: more })
+      : hifzStockLine(hifzStock(hifz), t);
+  return { today, runs, says, then };
+}
+
+/**
+ * The drill that just finished, as a row: its range, and Mark — the one
+ * step from learning a range to keeping it (#121).
+ */
+function DrillOffer({ divided }: { divided: boolean }) {
+  // Left as written, not compiled: while rendering this reads what React
+  // cannot see change — hifzSurahName() (i18n.language  [src/i18n/index.ts)
+  // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
+  'use no memo';
+  const { t, i18n } = useTranslation();
+  const { palette } = useAppPalette();
+  const drill = useDrillOffer();
+  if (!drill) return null;
   const range = hifzAyahsName(drill.surah, drill.from, drill.to, t, i18n.language);
   const label = t('hifz.drilled', { defaultValue: 'Drilled {{range}} — memorised', range });
   return (
-    <View style={styles.portion}>
-      <Text style={[styles.sub, styles.portionBody, { color: palette.muted }]} numberOfLines={2}>
+    <View style={[styles.offer, divided ? [styles.divided, { borderTopColor: palette.border }] : null]}>
+      <Text style={[styles.sub, styles.offerText, { color: palette.muted }]} numberOfLines={2}>
         {label}
       </Text>
       <Pressable
@@ -213,14 +242,14 @@ function DrillOffer() {
   );
 }
 
-export function HifzEntry() {
+export function HifzEntry({ divided = false }: { /** Something is above it in the card. */ divided?: boolean }) {
   // The time as of this render, as a value the React Compiler sees change
   // (hooks/useRenderClock.ts): the clock read here directly is kept stale.
   const clock = useRenderClock();
   const { t, i18n } = useTranslation();
   const { palette } = useAppPalette();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const hifz = useQuranHifz() ?? EMPTY_HIFZ;
+  const day = useHifzDay(clock);
   const ink = hifzInk(Boolean(palette.isDark));
   const [grading, setGrading] = useState<HifzRun | null>(null);
   const gradeChoices = useHifzGradeChoices(grade => {
@@ -228,106 +257,55 @@ export function HifzEntry() {
     setGrading(null);
   }, grading?.portions[0]);
   useHifzLaid();
+  if (!day) return <DrillOffer divided={divided} />;
 
-  if (hifz.portions.length === 0) {
-    return (
-      <View style={[styles.card, { backgroundColor: palette.card, ...cardEdgeStyle(palette) }]}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`${t('hifz.door', 'Hifz')} — ${t('hifz.doorSub', 'What you know by heart')}`}
-          onPress={() => navigation.navigate('Hifz')}
-          style={({ pressed }) => [styles.head, pressed && styles.pressed]}>
-          <View style={[styles.mark, { backgroundColor: `${HIFZ_COLOR}26` }]}>
-            <HifzIcon color={HIFZ_COLOR} size={18} />
-          </View>
-          <View style={styles.text}>
-            <Text style={[styles.title, { color: palette.text }]} numberOfLines={1}>
-              {t('hifz.door', 'Hifz')}
-            </Text>
-            <Text style={[styles.sub, { color: palette.muted }]} numberOfLines={1}>
-              {t('hifz.doorSub', 'What you know by heart')}
-            </Text>
-          </View>
-        </Pressable>
-        <DrillOffer />
-      </View>
-    );
-  }
-
-  const today = dayOf(clock);
-  const revision = todaysRevision(hifz, today);
-  // Rows are runs: what follows on in the muṣḥaf is one stretch, one row.
-  const shown = runsOf(revision.shown);
-  const waiting = new Set(revision.shown.map(p => p.id));
-  const more = runsOf(revision.due.filter(p => !waiting.has(p.id))).length;
-  const done = runsOf(recitedToday(hifz, today)).length;
-  const stock = hifzStock(hifz);
-  const subtitle = hifz.pausedAt
-    ? t('hifz.pausedShort', 'Paused')
-    : shown.length === 0
-      ? done > 0
-        ? t('hifz.allDone', "Today's revision done")
-        : t('hifz.nothingDue', 'Nothing to revise today')
-      : t('hifz.doneOf', { defaultValue: '{{done}} of {{total}} recited', done, total: done + shown.length });
-
+  const { runs, today, says, then } = day;
+  const revise = t('hifz.today', 'Revise today');
+  const icon = <HifzIcon color={HIFZ_COLOR} size={18} />;
+  const wash = `${HIFZ_COLOR}26`;
+  const openPage = () => navigation.navigate('Hifz');
   return (
-    <View style={[styles.card, { backgroundColor: palette.card, ...cardEdgeStyle(palette) }]}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${t('hifz.today', 'Revise today')} — ${subtitle}`}
-        onPress={() => navigation.navigate('Hifz')}
-        style={({ pressed }) => [styles.head, pressed && styles.pressed]}>
-        <View style={[styles.mark, { backgroundColor: `${HIFZ_COLOR}26` }]}>
-          <HifzIcon color={HIFZ_COLOR} size={18} />
-        </View>
-        <View style={styles.text}>
-          <Text style={[styles.title, { color: palette.text }]} numberOfLines={1}>
-            {t('hifz.today', 'Revise today')}
-          </Text>
-          <Text style={[styles.sub, { color: palette.muted }]} numberOfLines={1}>
-            {subtitle}
-          </Text>
-        </View>
-      </Pressable>
-      {shown.map(run => {
+    <>
+      {runs.map((run, i) => {
         const name = hifzRunName(run, t, i18n.language);
+        const soonest = hifzRunSoonest(run);
         return (
-          <View key={run.portions[0]?.id} style={styles.portion}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`${name} — ${t('hifz.reciteFromMemory', 'Recite from memory')}`}
-              onPress={() => reviewPortions(navigation, run.portions)}
-              style={({ pressed }) => [styles.portionBody, pressed && styles.pressed]}>
-              <Text style={[styles.portionName, { color: palette.text }]} numberOfLines={1}>
-                {name}
-              </Text>
-              <Text style={[styles.sub, { color: palette.muted }]} numberOfLines={1}>
-                {hifzDueLabel(hifzRunSoonest(run), today, t)}
-              </Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t('hifz.recitedA11y', { defaultValue: 'Recited {{name}}', name })}
-              accessibilityHint={t('hifz.gradeTitle', { defaultValue: 'How did {{name}} go?', name })}
-              hitSlop={8}
+          <DayRow
+            key={run.portions[0]?.id}
+            icon={i === 0 ? icon : undefined}
+            wash={wash}
+            title={name}
+            // Due today is what the row says already; overdue is worth adding.
+            sub={soonest.due < today ? `${revise} · ${hifzDueLabel(soonest, today, t)}` : revise}
+            label={`${name} — ${t('hifz.reciteFromMemory', 'Recite from memory')}`}
+            onPress={() => reviewPortions(navigation, run.portions)}
+            divided={divided || i > 0}>
+            <DayTick
+              ink={ink}
+              label={t('hifz.recitedA11y', { defaultValue: 'Recited {{name}}', name })}
+              hint={t('hifz.gradeTitle', { defaultValue: 'How did {{name}} go?', name })}
               onPress={() => reciteAll(run.portions.map(p => p.id), 'fine')}
               onLongPress={() => setGrading(run)}
-              style={({ pressed }) => [
-                styles.tick,
-                { borderColor: ink },
-                pressed && styles.pressed,
-              ]}>
-              <CheckIcon color={ink} size={18} />
-            </Pressable>
-          </View>
+            />
+          </DayRow>
         );
       })}
-      <DrillOffer />
-      <Text style={[styles.foot, { color: palette.muted }]} numberOfLines={1}>
-        {more > 0
-          ? t('hifz.more', { defaultValue: '{{count}} more tomorrow', count: more })
-          : hifzStockLine(stock, t)}
-      </Text>
+      {runs.length === 0 ? (
+        <DayRow icon={icon} wash={wash} title={says} sub={then} label={`${says} · ${then}`} onPress={openPage} divided={divided} />
+      ) : (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${t('hifz.door', 'Hifz')} — ${says}`}
+          hitSlop={{ bottom: 8 }}
+          onPress={openPage}
+          style={({ pressed }) => [styles.foot, pressed && styles.pressed]}>
+          <Text style={[styles.sub, { color: palette.muted }]} numberOfLines={2}>
+            {`${says} · ${then} `}
+            <Text style={{ color: palette.accentSolid }}>›</Text>
+          </Text>
+        </Pressable>
+      )}
+      <DrillOffer divided />
       <ChoiceSheet
         visible={grading !== null}
         onClose={() => setGrading(null)}
@@ -337,46 +315,24 @@ export function HifzEntry() {
         })}
         choices={gradeChoices}
       />
-    </View>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
   markChip: { paddingHorizontal: SPACING.md, paddingVertical: SPACING.xs, borderRadius: RADIUS.full },
   markChipText: { color: '#fff', fontSize: TYPE.footnote.fontSize, fontWeight: '600' },
-  card: {
-    borderRadius: RADIUS.md,
-    paddingVertical: SPACING.md,
-    paddingHorizontal: SPACING.md,
-    gap: SPACING.sm,
-  },
-  head: { flexDirection: 'row', alignItems: 'center', gap: SPACING.md, minWidth: 0 },
-  mark: {
-    width: 36,
-    height: 36,
-    borderRadius: RADIUS.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  text: { flex: 1, minWidth: 0 },
-  title: { fontSize: TYPE.callout.fontSize, fontWeight: '500' },
-  sub: { fontSize: TYPE.footnote.fontSize, marginTop: 1 },
-  portion: {
+  sub: { fontSize: TYPE.footnote.fontSize },
+  offer: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: SPACING.md,
-    paddingStart: 36 + SPACING.md,
+    paddingVertical: SPACING.sm + 2,
+    paddingHorizontal: SPACING.md,
   },
-  portionBody: { flex: 1, minWidth: 0 },
-  portionName: { fontSize: TYPE.callout.fontSize },
-  tick: {
-    width: 36,
-    height: 36,
-    borderRadius: RADIUS.full,
-    borderWidth: 1.5,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  foot: { fontSize: TYPE.footnote.fontSize, paddingStart: 36 + SPACING.md },
+  divided: { borderTopWidth: StyleSheet.hairlineWidth },
+  offerText: { flex: 1, minWidth: 0 },
+  // Under the rows' text, past their icon.
+  foot: { paddingStart: SPACING.md + 36 + SPACING.md, paddingEnd: SPACING.md, paddingBottom: SPACING.md },
   pressed: { opacity: 0.6 },
 });

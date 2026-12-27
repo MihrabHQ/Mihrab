@@ -119,106 +119,6 @@ export const styles = StyleSheet.create({
   // window and left the other half empty (Mac audit, 2026-07-16).
   listWide: { maxWidth: 720, width: '100%', alignSelf: 'center' as const },
   headerWrap: { gap: SPACING.md, marginBottom: HEADER_GAP },
-  doorsCard: { borderRadius: RADIUS.md, overflow: 'hidden' },
-  khatmahCard: { padding: SPACING.lg, borderRadius: RADIUS.md, gap: SPACING.sm },
-  khatmahTop: { flexDirection: 'row', justifyContent: 'space-between' },
-  khatmahTitle: { fontSize: TYPE.callout.fontSize, fontWeight: '500' },
-  khatmahMeta: { fontSize: TYPE.label.fontSize, fontVariant: ['tabular-nums'] },
-  // A row, because a track carries TWO fills: the reading itself, and
-  // the gold that is reading done past the day's portion.
-  khatmahTrack: {
-    flexDirection: 'row',
-    height: 6,
-    borderRadius: RADIUS.xs,
-    overflow: 'hidden',
-  },
-  khatmahFill: { height: '100%' },
-  khatmahFillExtra: { opacity: 0.45 },
-  khatmahMore: {
-    width: 40,
-    height: 40,
-    borderRadius: RADIUS.full,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  khatmahMoreGlyph: { fontSize: TYPE.title3.fontSize, fontWeight: '500', lineHeight: 20 },
-  khatmahDayRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: 2,
-  },
-  khatmahDayLabel: { fontSize: TYPE.footnote.fontSize, fontWeight: '500' },
-  // Five chips — three durations, a date, custom — and a phone's card is
-  // not five chips wide: "Custom…" ran off the right edge of the card
-  // (reported 2026-09-25). They wrap onto a second line instead.
-  khatmahChips: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.sm },
-  chip: {
-    paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.sm,
-    borderRadius: RADIUS.lg,
-    borderWidth: 1,
-  },
-  votdCard: { padding: SPACING.md, borderRadius: RADIUS.md, gap: SPACING.sm },
-  votdLabel: {
-    fontSize: TYPE.label.fontSize,
-    fontWeight: '400',
-  },
-  votdArabic: {
-    fontSize: TYPE.title3.fontSize,
-    lineHeight: 40,
-    writingDirection: 'rtl',
-    ...arabicTextStyle('quran'),
-    ...NO_TEXT_SELECTION,
-  },
-  votdTranslation: { fontSize: TYPE.footnote.fontSize, lineHeight: 19 },
-  votdShowMore: { fontSize: TYPE.label.fontSize, fontWeight: '500', marginTop: SPACING.xs },
-  votdRef: { fontSize: TYPE.label.fontSize, fontWeight: '500' },
-  /** The reference and the chevron travel together on the trailing edge. */
-  votdHeaderEnd: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm },
-  votdChevron: { fontSize: TYPE.callout.fontSize, fontWeight: '500' },
-  companionCard: {
-    padding: SPACING.lg,
-    borderRadius: RADIUS.md,
-  },
-  companionCardRow: {
-    marginTop: SPACING.sm,
-  },
-  votdEdition: { fontSize: TYPE.caption.fontSize, fontWeight: '400', flexShrink: 1 },
-  votdCompanionBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    maxWidth: '100%',
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: RADIUS.md,
-    overflow: 'hidden',
-  },
-  votdBarDivider: {
-    width: StyleSheet.hairlineWidth,
-    alignSelf: 'stretch',
-  },
-  votdEditionSeg: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.xs,
-    flexShrink: 1,
-  },
-  votdHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: SPACING.sm,
-  },
-  votdToggle: {
-    flexDirection: 'row',
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: RADIUS.md,
-    overflow: 'hidden',
-  },
-  votdToggleSeg: { paddingHorizontal: SPACING.md, paddingVertical: SPACING.xs },
   customDaysInput: {
     borderWidth: 1,
     borderRadius: RADIUS.md,
@@ -227,11 +127,6 @@ export const styles = StyleSheet.create({
     fontSize: TYPE.title3.fontSize,
     fontVariant: ['tabular-nums'],
     marginTop: SPACING.xs,
-  },
-  customFieldLabel: {
-    fontSize: TYPE.label.fontSize,
-    fontWeight: '400',
-    marginTop: SPACING.md,
   },
   customDaysRow: {
     flexDirection: 'row',
@@ -379,16 +274,6 @@ export const styles = StyleSheet.create({
     marginBottom: 1,
   },
   deleteGlyph: { fontSize: TYPE.callout.fontSize, fontWeight: '500' },
-  khatmahActions: { flexDirection: 'row', gap: SPACING.sm, marginTop: SPACING.xs },
-  khatmahBtn: {
-    flex: 1,
-    minHeight: 40,
-    paddingHorizontal: SPACING.md,
-    borderRadius: RADIUS.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  khatmahBtnLabel: { fontWeight: '500', fontSize: TYPE.footnote.fontSize },
   menuBackdrop: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   menuCard: {
     position: 'absolute',
@@ -406,30 +291,7 @@ export const styles = StyleSheet.create({
   // was pinned at both edges, and it stretched into a tall pale box with
   // its buttons floating in the middle of it.
   menuCardResting: { top: '25%' },
-  // The Khatmah options dialog: centred between the insets rather than
-  // pinned — see its render site.
-  menuCentre: {
-    ...StyleSheet.absoluteFill,
-    justifyContent: 'center',
-    // rtl-safe: symmetric on both edges, the same 24 the pinned cards use
-    paddingHorizontal: 24,
-  },
-  menuCardCentred: {
-    maxHeight: '100%',
-    borderRadius: RADIUS.lg,
-    padding: SPACING.lg,
-    gap: SPACING.md,
-  },
-  // Shrinks to its rows, and scrolls only when they outgrow the screen.
-  menuRows: { flexGrow: 0, flexShrink: 1 },
-  menuRowsContent: { gap: SPACING.md },
   menuTitle: { fontSize: TYPE.title3.fontSize, fontWeight: '500', marginBottom: SPACING.xs },
-  menuRow: {
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: RADIUS.md,
-    paddingVertical: SPACING.md,
-    paddingHorizontal: SPACING.lg,
-  },
   menuCancel: { alignItems: 'center', paddingVertical: SPACING.sm },
   downloadsLink: { paddingVertical: 2 },
   /** Tilāwah leads as a chip; the two plain links trail behind it. */

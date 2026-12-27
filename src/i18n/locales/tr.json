@@ -1559,7 +1559,6 @@
     "khatmahBehind": "Telafi edilecek: {{count}}",
     "startKhatmah": "Hatim başlat",
     "khatmahDays": "{{count}} gün",
-    "verseOfDay": "Günün ayeti",
     "searchPlaceholder": "Sure, ayet, meal ara…",
     "tabSurah": "Sureler",
     "tabJuz": "Cüzler",
@@ -1609,6 +1608,7 @@
     "riwayahCouldNotSave": "Bu cihaza kaydedilemedi.",
     "riwayahWrongFile": "Gelen dosya, Mihrab’ın bu sürümünün beklediği dosya değil.",
     "switchToLight": "Aydınlık sayfaya geç",
+    "todayAllDone": "Bugünlük tamam",
     "ayahOfDayTitle": "Günün ayeti",
     "ayahOfDayChannelName": "Günün ayeti",
     "tafsir": "Tefsir",
@@ -3027,6 +3027,7 @@
   "hifz": {
     "title": "Hıfz",
     "door": "Hıfz",
+    "start": "Hıfza başla",
     "doorSub": "Ezberinde olanlar",
     "today": "Bugün tekrar et",
     "nothingDue": "Bugün tekrar yok",

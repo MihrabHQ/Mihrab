@@ -1559,7 +1559,6 @@
     "khatmahBehind": "{{count}} की भरपाई बाकी",
     "startKhatmah": "ख़त्म शुरू करें",
     "khatmahDays": "{{count}} दिन",
-    "verseOfDay": "आज की आयत",
     "searchPlaceholder": "सूरह, आयत, अनुवाद खोजें…",
     "tabSurah": "सूरह",
     "tabJuz": "पारा",
@@ -1609,6 +1608,7 @@
     "riwayahCouldNotSave": "इसे इस उपकरण पर सहेजा नहीं जा सका।",
     "riwayahWrongFile": "जो फ़ाइल आई है वह वह नहीं जिसकी मिहराब का यह संस्करण अपेक्षा करता है।",
     "switchToLight": "उजले पृष्ठ पर जाएँ",
+    "todayAllDone": "आज के लिए पूरा",
     "ayahOfDayTitle": "आज की आयत",
     "ayahOfDayChannelName": "आज की आयत",
     "tafsir": "तफ़सीर",
@@ -3027,6 +3027,7 @@
   "hifz": {
     "title": "हिफ़्ज़",
     "door": "हिफ़्ज़",
+    "start": "हिफ़्ज़ शुरू करें",
     "doorSub": "जो आपको ज़बानी याद है",
     "today": "आज दोहराएँ",
     "nothingDue": "आज कुछ नहीं",

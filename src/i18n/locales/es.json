@@ -1560,7 +1560,6 @@
     "khatmahBehind": "{{count}} por recuperar",
     "startKhatmah": "Comenzar una khatmah",
     "khatmahDays": "{{count}} días",
-    "verseOfDay": "Aleya del día",
     "searchPlaceholder": "Buscar suras, aleyas, traducción…",
     "tabSurah": "Suras",
     "tabJuz": "Juz",
@@ -1610,6 +1609,7 @@
     "riwayahCouldNotSave": "No se pudo guardar en este dispositivo.",
     "riwayahWrongFile": "El archivo recibido no es el que espera esta versión de Mihrab.",
     "switchToLight": "Cambiar a página clara",
+    "todayAllDone": "Listo por hoy",
     "ayahOfDayTitle": "Aleya del día",
     "ayahOfDayChannelName": "Aleya del día",
     "tafsir": "Tafsir",
@@ -3028,6 +3028,7 @@
   "hifz": {
     "title": "Hifz",
     "door": "Hifz",
+    "start": "Comenzar hifz",
     "doorSub": "Lo que sabes de memoria",
     "today": "Repasar hoy",
     "nothingDue": "Nada que repasar hoy",

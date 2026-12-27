@@ -1578,7 +1578,6 @@
     "khatmahBehind": "Догнать: {{count}}",
     "startKhatmah": "Начать хатму",
     "khatmahDays": "{{count}} дн.",
-    "verseOfDay": "Аят дня",
     "searchPlaceholder": "Поиск сур, аятов, перевода…",
     "tabSurah": "Суры",
     "tabJuz": "Джузы",
@@ -1628,6 +1627,7 @@
     "riwayahCouldNotSave": "Не удалось сохранить его на этом устройстве.",
     "riwayahWrongFile": "Полученный файл — не тот, которого ожидает эта версия Михраба.",
     "switchToLight": "Переключить на светлую страницу",
+    "todayAllDone": "На сегодня всё",
     "ayahOfDayTitle": "Аят дня",
     "ayahOfDayChannelName": "Аят дня",
     "tafsir": "Тафсир",
@@ -3108,6 +3108,7 @@
   "hifz": {
     "title": "Хифз",
     "door": "Хифз",
+    "start": "Начать хифз",
     "doorSub": "То, что вы знаете наизусть",
     "today": "Повторить сегодня",
     "nothingDue": "Сегодня повторять нечего",

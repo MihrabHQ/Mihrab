@@ -1559,7 +1559,6 @@
     "khatmahBehind": "需补读 {{count}}",
     "startKhatmah": "开始完读",
     "khatmahDays": "{{count}} 天",
-    "verseOfDay": "每日一节",
     "searchPlaceholder": "搜索章、节、译文…",
     "tabSurah": "章",
     "tabJuz": "卷",
@@ -1609,6 +1608,7 @@
     "riwayahCouldNotSave": "无法保存到本设备。",
     "riwayahWrongFile": "收到的文件不是此版本Mihrab所预期的文件。",
     "switchToLight": "切换到明亮页面",
+    "todayAllDone": "今日已完成",
     "ayahOfDayTitle": "每日经文",
     "ayahOfDayChannelName": "每日经文",
     "tafsir": "经注",
@@ -3027,6 +3027,7 @@
   "hifz": {
     "title": "背诵",
     "door": "背诵",
+    "start": "开始背诵",
     "doorSub": "你已熟记的经文",
     "today": "今日复习",
     "nothingDue": "今天无需复习",

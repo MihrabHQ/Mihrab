@@ -1559,7 +1559,6 @@
     "khatmahBehind": "{{count}} perlu dikejar",
     "startKhatmah": "Mulai khataman",
     "khatmahDays": "{{count}} hari",
-    "verseOfDay": "Ayat hari ini",
     "searchPlaceholder": "Cari surah, ayat, terjemahan…",
     "tabSurah": "Surah",
     "tabJuz": "Juz",
@@ -1609,6 +1608,7 @@
     "riwayahCouldNotSave": "Tidak dapat disimpan ke perangkat ini.",
     "riwayahWrongFile": "Berkas yang diterima bukan berkas yang diharapkan versi Mihrab ini.",
     "switchToLight": "Beralih ke halaman terang",
+    "todayAllDone": "Selesai untuk hari ini",
     "ayahOfDayTitle": "Ayat hari ini",
     "ayahOfDayChannelName": "Ayat hari ini",
     "tafsir": "Tafsir",
@@ -3027,6 +3027,7 @@
   "hifz": {
     "title": "Hafalan",
     "door": "Hafalan",
+    "start": "Mulai hafalan",
     "doorSub": "Yang Anda hafal",
     "today": "Murajaah hari ini",
     "nothingDue": "Tidak ada murajaah hari ini",

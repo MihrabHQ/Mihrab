@@ -1563,7 +1563,6 @@
     "khatmahBehind": "متأخر بمقدار {{count}}",
     "startKhatmah": "بدء ختمة",
     "khatmahDays": "{{count}} يومًا",
-    "verseOfDay": "آية اليوم",
     "searchPlaceholder": "البحث في السور والآيات والترجمة…",
     "tabSurah": "السور",
     "tabJuz": "الأجزاء",
@@ -1613,6 +1612,7 @@
     "riwayahCouldNotSave": "تعذّر حفظه على هذا الجهاز.",
     "riwayahWrongFile": "الملف الذي وصل ليس الملف الذي تتوقعه هذه النسخة من محراب.",
     "switchToLight": "التبديل إلى الوضع الفاتح",
+    "todayAllDone": "أتممت ورد اليوم",
     "ayahOfDayTitle": "آية اليوم",
     "ayahOfDayChannelName": "آية اليوم",
     "tafsir": "التفسير",
@@ -3035,6 +3035,7 @@
   "hifz": {
     "title": "الحفظ",
     "door": "الحفظ",
+    "start": "ابدأ الحفظ",
     "doorSub": "ما تحفظه عن ظهر قلب",
     "today": "مراجعة اليوم",
     "nothingDue": "لا مراجعة اليوم",

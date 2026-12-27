@@ -210,6 +210,12 @@
     "src/screens/home/useTodayView.ts": {
       "'use no memo'": 1
     },
+    "src/screens/quran/AyahOfDay.tsx": {
+      "'use no memo'": 2
+    },
+    "src/screens/quran/ContinueCard.tsx": {
+      "'use no memo'": 1
+    },
     "src/screens/quran/HifzEntry.tsx": {
       "'use no memo'": 1
     },
@@ -226,6 +232,9 @@
       "'use no memo'": 1
     },
     "src/screens/quran/StartKhatmahSheet.tsx": {
+      "'use no memo'": 1
+    },
+    "src/screens/quran/TilawahRow.tsx": {
       "'use no memo'": 1
     },
     "src/screens/quran/TilawahScreen.tsx": {

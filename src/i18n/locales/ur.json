@@ -1559,7 +1559,6 @@
     "khatmahBehind": "{{count}} کی تلافی باقی",
     "startKhatmah": "ختم قرآن شروع کریں",
     "khatmahDays": "{{count}} دن",
-    "verseOfDay": "آج کی آیت",
     "searchPlaceholder": "سورت، آیت، ترجمہ تلاش کریں…",
     "tabSurah": "سورتیں",
     "tabJuz": "پارے",
@@ -1609,6 +1608,7 @@
     "riwayahCouldNotSave": "اسے اس آلے پر محفوظ نہ کیا جا سکا۔",
     "riwayahWrongFile": "موصول فائل وہ نہیں جس کی محراب کے اس ورژن کو توقع ہے۔",
     "switchToLight": "روشن صفحے پر جائیں",
+    "todayAllDone": "آج کے لیے مکمل",
     "ayahOfDayTitle": "آج کی آیت",
     "ayahOfDayChannelName": "آج کی آیت",
     "tafsir": "تفسیر",
@@ -3027,6 +3027,7 @@
   "hifz": {
     "title": "حفظ",
     "door": "حفظ",
+    "start": "حفظ شروع کریں",
     "doorSub": "جو آپ کو زبانی یاد ہے",
     "today": "آج کی منزل",
     "nothingDue": "آج کوئی منزل نہیں",

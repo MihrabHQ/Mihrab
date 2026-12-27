@@ -7,12 +7,11 @@
  *
  * Three tabs: Surah / Juz / Bookmarks, plus search across surah names,
  * Arabic text (diacritic-insensitive) and the active translation.
- * Above the tabs: the doors back into the book (the khatmah's next page,
- * the reading marker, the bookmarks the reader put there), one row that
- * leads to the khatmah's own page — beside Tilāwah's, until there is a
- * plan — and, for a reader who switched it on in Settings, the verse of
- * the day. The khatmah card itself is `KhatmahCard`; what sits under
- * each verse is chosen in Settings → Quran and on any āyah.
+ * Above the tabs, always in this order: what today asks for (`TodayCard`:
+ * the khatmah's portion, the revision), the doors back into the book, the
+ * listening row, the ayah of the day, and what has not been begun
+ * (`StartButtons`). What sits under each verse is chosen in Settings →
+ * Quran and on any āyah.
  */
 import { ReadRecommendations } from './quran/ReadRecommendations';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -24,7 +23,6 @@ import {
   Modal,
   type ScrollViewInstance,
   Pressable,
-  Share,
   Switch,
   Text,
   TextInput,
@@ -45,17 +43,10 @@ import { findPageForAyah, pagesForRiwayah, totalPagesForRiwayah } from '../quran
 import { hydrateRiwayahData, useRiwayahAvailability } from '../quran/riwayahData';
 import { warmMushafLayout } from '../quran/mushafLayout';
 import { RIWAYAT, resolveRiwayah } from '../quran/riwayat';
-import { DAILY_CARDS } from '../config/features';
-import { dailyAyahCardSubject } from '../daily/entry';
-import { ChoiceSheet } from '../components/ui/ChoiceSheet';
-import { ShareAyahRangeSheet } from '../quran/mushaf/ShareAyahRangeSheet';
-import { ayahShareText, ayahWithTafsirShareText } from '../share/shareText';
 import { findSurah, type SurahIndex } from '../quran/quran';
-import { getAyahTranslation } from '../quran/translations';
 import { useActiveEdition } from '../quran/useActiveEdition';
 import {
   hydrateQuranState,
-  setQuranPrefs,
   useQuranState,
   BOOKMARK_COLORS,
 } from '../quran/quranState';
@@ -66,8 +57,6 @@ import {
   setHomeBookmark,
   toggleStar,
 } from '../quran/readerMarks';
-import { loadTafsir, resolveTafsirEdition } from '../quran/tafsir';
-import { ResumeDoors } from '../quran/ResumeDoors';
 import { type QuranSearchResult } from '../quran/search';
 import { isolate, spacedRoot } from '../quran/wordStudy/labels';
 import { SyncHint } from './sync/SyncHint';
@@ -78,8 +67,11 @@ import { useMinimalUi, useTabBarInset } from '../navigation/tabBarInset';
 import { useTabPageTop } from '../navigation/useTabPageTop';
 import { SyncHeaderButton } from './sync/SyncHeaderButton';
 import { TilawahRow } from './quran/TilawahRow';
-import { KhatmahEntry } from './quran/KhatmahEntry';
-import { HifzEntry, reviewPortions } from './quran/HifzEntry';
+import { AyahOfDay } from './quran/AyahOfDay';
+import { ContinueCard } from './quran/ContinueCard';
+import { StartButtons } from './quran/StartButtons';
+import { TodayCard } from './quran/TodayCard';
+import { reviewPortions } from './quran/HifzEntry';
 import { dayOf as hifzDayOf, overdueBy } from '../quran/hifz';
 import { useTabBarScroll } from '../navigation/tabBarVisibility';
 import { SPACING } from '../theme/tokens';
@@ -204,75 +196,10 @@ function QuranScreenPage() {
   const tabBarScroll = useTabBarScroll();
   const [pageJumpVisible, setPageJumpVisible] = useState(false);
   const [pageJumpText, setPageJumpText] = useState('');
-  const { rootHit, votdRef, votdOn, votdArabic, votdTranslation } = useQuranTabTexts({ query, setResults, edition, listRiwayah, quran });
-  const votdSurah = findSurah(votdRef.surah);
-  // Second row of the card follows the app-wide companion mode (v2.7.40) —
-  // the toggle here IS the global switch, and the edition caption below
-  // opens the shared companion-text sheet.
-  const votdMode = quran.prefs.companionMode;
-  const [votdTafsir, setVotdTafsir] = useState<string | null>(null);
-  // Tafsir can be long — show a few lines by default with a "Show more" expand.
-  const [votdExpanded, setVotdExpanded] = useState(false);
-  /**
-   * Is the verse-of-the-day card open, and is the search field showing?
-   *
-   * The first is a preference, because the answer should survive leaving
-   * the tab — someone who opened the card wants it open tomorrow too. The
-   * second is not: a search is a thing you are doing right now, and coming
-   * back to the tab a day later to find a stale query in a field you
-   * forgot about is worse than one tap.
-   */
-  const votdOpen = quran.prefs.verseOfDayOpen;
+  const { rootHit } = useQuranTabTexts({ query, setResults, edition, listRiwayah });
+  // Not a preference: a stale query found in a field a day later is worse
+  // than one tap.
   const [searchOpen, setSearchOpen] = useState(false);
-  useEffect(() => {
-    if (!votdOn || votdMode !== 'tafsir') return;
-    let cancelled = false;
-    // The user's chosen tafsir edition — not the locale default (v2.7.40).
-    const ed = resolveTafsirEdition(
-      quran.prefs.tafsirEditionId,
-      (i18n.language || 'en').slice(0, 2),
-    );
-    if (!ed) return;
-    setVotdTafsir(null);
-    void loadTafsir(ed.id, votdRef.surah, votdRef.ayah).then(text => {
-      if (!cancelled) setVotdTafsir(text);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [votdOn, votdMode, votdRef, i18n.language, quran.prefs.tafsirEditionId]);
-
-  // ── Sharing the ayah of the day, as the reader shares an ayah ───────
-  const [votdShareOpen, setVotdShareOpen] = useState(false);
-  const [votdRangeOpen, setVotdRangeOpen] = useState(false);
-  const votdReference = `${votdSurah?.romanized ?? ''} ${votdRef.surah}:${votdRef.ayah}`;
-  const votdTafsirEdition = resolveTafsirEdition(quran.prefs.tafsirEditionId, (i18n.language || 'en').slice(0, 2));
-  const shareVotdText = async () => {
-    // Fetched if the card has not shown it yet: a message sent with the
-    // translation missing cannot be corrected (the reader's rule).
-    const translation = votdTranslation || (await getAyahTranslation(edition, votdRef.surah, votdRef.ayah).catch(() => ''));
-    try {
-      await Share.share({ message: ayahShareText({ arabic: votdArabic, translation, reference: votdReference }) });
-    } catch {
-      /* cancelled */
-    }
-  };
-  const shareVotdWithTafsir = async () => {
-    const ed = votdTafsirEdition;
-    const text = ed ? votdTafsir ?? (await loadTafsir(ed.id, votdRef.surah, votdRef.ayah).catch(() => null)) : null;
-    if (!ed || !text) {
-      // Nothing to send: open the ayah's tafsir in the reader, where its own
-      // loader and empty state are, rather than sending an empty explanation.
-      navigation.navigate('QuranSurah', { surahNumber: votdRef.surah, scrollToAyah: votdRef.ayah, tafsirAyah: votdRef.ayah });
-      return;
-    }
-    try {
-      await Share.share({ message: ayahWithTafsirShareText({ arabic: votdArabic, tafsir: text, edition: ed.label, reference: votdReference }) });
-    } catch {
-      /* cancelled */
-    }
-  };
-
   const openSurah = (
     surahNumber: number,
     scrollToAyah?: number,
@@ -422,210 +349,33 @@ function QuranScreenPage() {
    */
   const topHeader = (
     <View style={[styles.topWrap, listCap]}>
-      {/* The doors back into the book — the khatmah's next page and the
-          reading marker, both when the reader keeps both (#41). The same
-          rows Home draws, from the same selector, so the two screens
-          cannot disagree about where "Continue" leads. Absent when there
-          is nothing to continue: this screen IS the way in. */}
-      {doors.khatmah || doors.reading || doors.shortcuts.length > 0 ? (
-        <View
-          style={[
-            styles.doorsCard,
-            { backgroundColor: palette.card, ...cardEdgeStyle(palette) },
-          ]}>
-          <ResumeDoors
-            state={doors}
-            // One line a door: there can be three and more here.
-            dense
-            // Both the page and the ayah, whichever reader recorded the
-            // place: the muṣḥaf takes the page and the translation reader
-            // the ayah, and a marker pinned in one reader still lands in
-            // the other after the mode has been switched.
-            // The khatmah's own door: this visit is the plan's, which is
-            // what puts the done-marks in the header — see `readingSession`.
-            onOpenKhatmah={target =>
-              openSurah(target.surah, target.ayah, target.page, undefined, true)
-            }
-            onOpenReading={marker => openSurah(marker.surah, marker.ayah, marker.page)}
-            // A shortcut is the bookmark, opened: the visit is its, as from
-            // the list.
-            onOpenBookmark={b => openSurah(b.surah, b.ayah, b.page, b.id)}
-            onOpenQuran={() => {}}
-          />
-        </View>
-      ) : null}
+      {/* THE SAME ORDER ALWAYS, whatever is running: what today asks for,
+          the way back into the book, listening, the ayah of the day, and
+          last what has not been begun. Only what is in them changes. */}
+      <TodayCard
+        khatmah={doors.khatmah}
+        // The plan's own door: this visit is the plan's, which is what puts
+        // the done-marks in the header — see `readingSession`.
+        onOpenKhatmah={target => openSurah(target.surah, target.ayah, target.page, undefined, true)}
+      />
+      <ContinueCard
+        state={doors}
+        // Both the page and the ayah, whichever reader recorded the place:
+        // the muṣḥaf takes the page and the translation reader the ayah, and
+        // a marker pinned in one reader still lands in the other after the
+        // mode has been switched.
+        onOpenReading={marker => openSurah(marker.surah, marker.ayah, marker.page)}
+        // A shortcut is the bookmark, opened: the visit is its, as from the list.
+        onOpenBookmark={b => openSurah(b.surah, b.ayah, b.page, b.id)}
+      />
+      <TilawahRow />
+      <AyahOfDay riwayah={listRiwayah} />
+      <StartButtons />
 
-      {/* Said where it lands: this card is the user's place in the mushaf,
-          and the whole point of sync is that the place follows them. Shows
-          only until sync works or they wave it away — see SyncHint. */}
+      {/* Said where it lands: the reader's place in the muṣḥaf is above, and
+          the whole point of sync is that the place follows them. Shows only
+          until sync works or they wave it away — see SyncHint. */}
       <SyncHint place="quran" />
-
-      {/* The khatmah's card, or — with no plan — the two buttons that lead
-          to a khatmah and to Tilāwah; see `KhatmahEntry`. */}
-      <KhatmahEntry />
-
-      {/* Tilāwah, as a row under the khatmah — what is playing (or would
-          play), play/pause, next surah; the row opens the player. Only
-          beside a live plan: without one it is the half-row above. */}
-      {plan ? <TilawahRow /> : null}
-
-      {/* Hifz (#121): a door until something is by heart, then the day's
-          revision — the portions due, ticked off here. See `HifzEntry`. */}
-      <HifzEntry />
-
-      {/* Verse of the day (QR-23).
-
-          CLOSED TO BEGIN WITH, and the reader's choice is remembered.
-
-          It was four to six lines of Arabic and tafsir sitting between
-          someone and the surah list they opened the tab for, every single
-          time — and a screen you scroll past the same block on every day
-          is one whose top you stop reading. Collapsed, the row still
-          carries the reference, which is the part that makes anyone want
-          to open it. */}
-      {votdOn && votdArabic ? (
-        <View
-          style={[
-            styles.votdCard,
-            { backgroundColor: palette.card, ...cardEdgeStyle(palette) },
-          ]}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ expanded: votdOpen }}
-            accessibilityLabel={t('quran.verseOfDay', 'Verse of the day')}
-            onPress={() => setQuranPrefs({ verseOfDayOpen: !votdOpen })}
-            style={styles.votdHeaderRow}>
-            <Text style={[styles.votdLabel, { color: palette.muted }]}>
-              {t('quran.verseOfDay', 'Verse of the day')}
-            </Text>
-            <View style={styles.votdHeaderEnd}>
-              <Text style={[styles.votdRef, { color: palette.accentSolid }]}>
-                {`${votdSurah?.romanized ?? ''} ${votdRef.surah}:${votdRef.ayah}`}
-              </Text>
-              <Text style={[styles.votdChevron, { color: palette.muted }]}>
-                {votdOpen ? '⌃' : '⌄'}
-              </Text>
-            </View>
-          </Pressable>
-          {votdOpen ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('quran.openInReader', 'Open in the reader')}
-            onPress={() =>
-              openSurah(
-                votdRef.surah,
-                votdRef.ayah,
-                findPageForAyah(votdRef.surah, votdRef.ayah, listRiwayah),
-              )
-            }>
-          {/* Row 1: the ayah. Row 2: translation or tafsir. */}
-          <Text
-            numberOfLines={2}
-            style={[styles.votdArabic, { color: palette.text, textAlign: arabicAlign }]}>
-            {votdArabic}
-          </Text>
-          {votdMode === 'tafsir' ? (
-            <>
-              <Text
-                numberOfLines={votdExpanded ? undefined : 4}
-                style={[styles.votdTranslation, { color: palette.muted }]}>
-                {votdTafsir ??
-                  t(
-                    'quran.tafsirUnavailable',
-                    'Tafsir unavailable — connect to the internet once to download it.',
-                  )}
-              </Text>
-              {votdTafsir && votdTafsir.length > 220 ? (
-                // Own Pressable — claims the touch so the card's open-in-reader
-                // press doesn't also fire when expanding the tafsir.
-                <Pressable
-                  hitSlop={6}
-                  accessibilityRole="button"
-                  onPress={() => setVotdExpanded(v => !v)}>
-                  <Text style={[styles.votdShowMore, { color: palette.accentSolid }]}>
-                    {votdExpanded
-                      ? t('quran.showLess', 'Show less')
-                      : t('quran.showMore', 'Show more')}
-                  </Text>
-                </Pressable>
-              ) : null}
-            </>
-          ) : votdTranslation ? (
-            <Text
-              numberOfLines={3}
-              style={[styles.votdTranslation, { color: palette.muted }]}>
-              {votdTranslation}
-            </Text>
-          ) : null}
-          </Pressable>
-          ) : null}
-          {votdOpen ? (
-            // The reader's share, here too (2026-12-16): the text, with the
-            // tafsir, as an image, or several ayahs. It offered only a card.
-            <Pressable
-              accessibilityRole="button"
-              hitSlop={6}
-              onPress={() => setVotdShareOpen(true)}
-              testID="quran-votd-share">
-              <Text style={[styles.votdShowMore, { color: palette.accentSolid }]}>
-                {t('common.share', 'Share')}
-              </Text>
-            </Pressable>
-          ) : null}
-          <ChoiceSheet
-            visible={votdShareOpen}
-            onClose={() => setVotdShareOpen(false)}
-            title={t('common.share', 'Share')}
-            subject={votdReference}
-            choices={[
-              {
-                id: 'text',
-                title: t('quran.shareAsText', 'Share the text'),
-                subtitle: t('quran.shareAsTextHelp', 'The ayah, your translation and the reference'),
-                onPress: () => void shareVotdText(),
-              },
-              {
-                id: 'tafsir',
-                title: t('quran.shareWithTafsir', 'Share with the tafsir'),
-                subtitle: t('quran.shareWithTafsirHelp', {
-                  defaultValue: 'The ayah and {{edition}}, instead of the translation',
-                  edition: votdTafsirEdition?.label ?? '',
-                }),
-                onPress: () => void shareVotdWithTafsir(),
-              },
-              ...(DAILY_CARDS
-                ? [
-                    {
-                      id: 'image',
-                      title: t('quran.shareAsImage', 'Share as image'),
-                      // The day's card shows the day's whole passage, as "Make a card" did.
-                      subtitle: t('dailyCard.makeCard'),
-                      onPress: () => navigation.navigate('CardEditor', { subject: dailyAyahCardSubject(listRiwayah) }),
-                    },
-                  ]
-                : []),
-              {
-                id: 'range',
-                title: t('quran.shareRange', 'Several ayahs'),
-                subtitle: t('quran.shareRangeHelp', {
-                  defaultValue: 'From this ayah on in {{surah}}, to share or to copy',
-                  surah: votdSurah?.romanized ?? '',
-                }),
-                onPress: () => setVotdRangeOpen(true),
-              },
-            ]}
-          />
-          <ShareAyahRangeSheet
-            visible={votdRangeOpen}
-            onClose={() => setVotdRangeOpen(false)}
-            surah={votdRef.surah}
-            ayah={votdRef.ayah}
-            riwayah="hafs"
-            edition={edition}
-          />
-        </View>
-      ) : null}
-
 
       {/* Search (QR-22) + go-to-page (v2.8.5), both BEHIND their glyphs.
 

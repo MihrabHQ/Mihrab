@@ -136,11 +136,11 @@ function QuranCardImpl() {
           onPress={() => setSheetVisible(true)}
         />
       </SettingsGroup>
-      {/* The verse of the day, as a card on the Qur'an page: off unless
-          asked for. It was there for everyone, one more row above the
-          surah list; the daily notification is its own switch. */}
+      {/* The ayah of the day on the Qur'an page: on for a new install; an
+          older one keeps what it had, which was off unless asked for.
+          The daily notification is its own switch. */}
       <SettingsGroup
-        title={t('quran.verseOfDay', 'Verse of the day')}
+        title={t('quran.ayahOfDayTitle', 'Ayah of the day')}
         footer={t('quran.verseOfDaySettingHelp', {
           defaultValue:
             'Shows a verse at the top of the Quran page, with its translation or tafsir, changing each day. The daily-ayah notification is separate — see Notifications.',

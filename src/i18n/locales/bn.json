@@ -1559,7 +1559,6 @@
     "khatmahBehind": "{{count}} পিছিয়ে আছেন",
     "startKhatmah": "খতম শুরু করুন",
     "khatmahDays": "{{count}} দিন",
-    "verseOfDay": "আজকের আয়াত",
     "searchPlaceholder": "সূরা, আয়াত, অনুবাদ খুঁজুন…",
     "tabSurah": "সূরা",
     "tabJuz": "পারা",
@@ -1609,6 +1608,7 @@
     "riwayahCouldNotSave": "এই ডিভাইসে সংরক্ষণ করা গেল না।",
     "riwayahWrongFile": "যে ফাইলটি এসেছে তা মিহরাবের এই সংস্করণের প্রত্যাশিত ফাইল নয়।",
     "switchToLight": "আলোর পৃষ্ঠায় যান",
+    "todayAllDone": "আজকের মতো শেষ",
     "ayahOfDayTitle": "আজকের আয়াত",
     "ayahOfDayChannelName": "আজকের আয়াত",
     "tafsir": "তাফসীর",
@@ -3027,6 +3027,7 @@
   "hifz": {
     "title": "হিফজ",
     "door": "হিফজ",
+    "start": "হিফজ শুরু করুন",
     "doorSub": "যা আপনার মুখস্থ",
     "today": "আজকের পুনরাবৃত্তি",
     "nothingDue": "আজ কিছু নেই",

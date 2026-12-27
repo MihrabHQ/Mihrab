@@ -47,7 +47,7 @@ describe('the pager', () => {
     // The selector and everything above it is one view, outside the pages…
     const top = screen.slice(screen.indexOf('const topHeader = ('), screen.indexOf('const headerFor = ('));
     expect(top).toContain('<SegmentedControl');
-    expect(top).toContain('<KhatmahEntry />');
+    expect(top).toContain('<TodayCard');
     expect(top).not.toContain('OFTEN_READ');
     // …drawn over the pager, following the list in front up and away…
     expect(screen).toMatch(/<GestureDetector gesture=\{topDrag\}>\s*<Animated\.View/);
