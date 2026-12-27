@@ -173,7 +173,6 @@ describe('a tab in Arabic over an app in another language', () => {
       ['src/screens/QuranSurahScreen.tsx', 'QuranSurahScreen', 'quran'],
       ['src/screens/quran/TilawahScreen.tsx', 'TilawahScreen', 'quran'],
       ['src/screens/quran/HifzScreen.tsx', 'HifzScreen', 'quran'],
-      ['src/screens/quran/KhatmahScreen.tsx', 'KhatmahScreen', 'quran'],
       ['src/screens/quran/QuranRootScreen.tsx', 'QuranRootScreen', 'quran'],
       ['src/quran/tajweed/TajweedGuideScreen.tsx', 'TajweedGuideScreen', 'quran'],
       ['src/screens/DhikrScreen.tsx', 'DhikrScreen', 'dhikr'],
@@ -185,7 +184,7 @@ describe('a tab in Arabic over an app in another language', () => {
   it('the titles the navigator draws for Quran pages follow the switch', () => {
     const nav = read('src/navigation/RootNavigator.tsx');
     expect(nav).toContain("arabicUiOver(useArabicUiAsked('quran'), i18n.language)");
-    for (const key of ['quran.listenTitle', 'hifz.title', 'quran.khatmah', 'tajweed.guideTitle']) {
+    for (const key of ['quran.listenTitle', 'hifz.title', 'tajweed.guideTitle']) {
       expect(nav).toContain(`title: quranT('${key}'`);
     }
   });

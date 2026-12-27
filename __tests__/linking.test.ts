@@ -155,6 +155,14 @@ describe('mihrab:// route table', () => {
     expect(params('mihrab://read/0').surahNumber).toBeUndefined();
   });
 
+  it('mihrab://khatmah is the Quran tab, asked for the sheet that starts one', () => {
+    for (const link of ['mihrab://khatmah', 'mihrab://khatmah/', 'mihrab://khatmah?x=1']) {
+      const state = linking.getStateFromPath!(link.replace('mihrab://', ''), linking.config) as never;
+      expect([link, leaf(state)]).toEqual([link, 'QuranTab']);
+      expect(JSON.stringify(state)).toContain('"params":{"khatmah":"start"}');
+    }
+  });
+
   // ── the khatmah's doors, outside the app ───────────────────────────
 
   it('carries sessionKhatmah as a boolean, not the string "1"', () => {

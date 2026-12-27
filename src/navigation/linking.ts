@@ -96,7 +96,6 @@ function positiveInt(value: string): number | undefined {
 const TAB_UNDER: Readonly<Record<string, string>> = {
   QuranSurah: 'QuranTab',
   QuranListen: 'QuranTab',
-  Khatmah: 'QuranTab',
   Hifz: 'QuranTab',
   QuranTajweed: 'QuranTab',
   MonthTimes: 'TodayTab',
@@ -133,6 +132,15 @@ export function withSettingsUnder<S extends { routes: Array<{ name: string }> }>
   const home = { name: 'Home', state: { index: 0, routes: [{ name: tab }] } };
   const routes = isUnderSettings(only.name) ? [home, { name: 'Settings' }, only] : [home, only];
   return { ...state, index: routes.length - 1, routes } as unknown as S;
+}
+
+/**
+ * mihrab://khatmah — the sheet that starts a plan, over the Qur'an tab; with
+ * a plan running, the tab, where its card is. (A khatmah reminder does NOT
+ * land here: see `notificationRoute`.)
+ */
+export function withKhatmahAlias(path: string): string {
+  return path.replace(/^(\/?)khatmah\/?(?=$|[?#])[^#]*/, '$1quran?khatmah=start');
 }
 
 /**
@@ -227,7 +235,7 @@ export const linking: LinkingOptions<RootStackParamList> = {
       }
     : null),
   getStateFromPath(rawPath, options) {
-    const path = withDhikrAliases(withoutBase(rawPath));
+    const path = withKhatmahAlias(withDhikrAliases(withoutBase(rawPath)));
     const state = defaultGetStateFromPath(path, options);
     if (!launchLinkPending) return state;
     launchLinkPending = false;
@@ -339,13 +347,6 @@ export const linking: LinkingOptions<RootStackParamList> = {
        * is the screen someone is sent to when they are standing next to
        * the other device with its code on screen.
        */
-      /**
-       * mihrab://khatmah — the page that starts a plan. (A khatmah reminder
-       * does NOT land here: it opens the reader at the plan's next page, or
-       * the Qur'an tab — see `notificationRoute`.) Opened while a plan is
-       * running, the screen steps aside to the Qur'an tab.
-       */
-      Khatmah: 'khatmah',
       /** mihrab://hifz — the Hifz page (#121); the hifz reminder lands here. */
       Hifz: 'hifz',
       /** mihrab://tilawah — the listening page; the Tilawah widget's card opens it. */

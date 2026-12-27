@@ -100,7 +100,6 @@ export const RESTORABLE: Readonly<Record<string, Readonly<Record<string, ParamKi
   QuranTajweed: {},
   QuranRoot: { root: 'string' },
   QuranListen: {},
-  Khatmah: {},
   Hifz: {},
   Backup: {},
   Fasting: {},

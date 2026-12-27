@@ -344,17 +344,6 @@ export function RootNavigator() {
         })}
       />
       <Stack.Screen
-        name="Khatmah"
-        getComponent={() => (require('../screens/quran/KhatmahScreen') as typeof import('../screens/quran/KhatmahScreen')).KhatmahScreen}
-        options={() => ({
-          title: quranT('quran.khatmah', 'Khatmah'),
-          headerLargeTitle: false,
-          // Same as Tilawah: the scroll view pads its own bottom
-          // (tabBarInset), so the stack's reserve was a dead band.
-          contentStyle: edgeToEdge,
-        })}
-      />
-      <Stack.Screen
         name="QuranRoot"
         getComponent={() => (require('../screens/quran/QuranRootScreen') as typeof import('../screens/quran/QuranRootScreen')).QuranRootScreen}
         options={({ route }) => ({

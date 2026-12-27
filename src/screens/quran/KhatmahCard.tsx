@@ -2,7 +2,7 @@
  * The khatmah card (QR-21) — a LIVE plan's account of itself, on the
  * Qur'an tab: the book's bar, the day's bar, the pace, the day's reading
  * done, and the ⋯ menu (previous day, pacing, resets, delete). Drawn
- * only while a plan runs; starting one is its own page (`KhatmahScreen`).
+ * only while a plan runs; starting one is a sheet (`StartKhatmahSheet`).
  */
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';

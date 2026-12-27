@@ -34,11 +34,14 @@
  * The presets are the dates anyone actually names — the end of this
  * month, and Ramadan, which the app can already find (`getNextRamadanStart`).
  */
-import { useMemo, useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { getNextRamadanStart } from '../hijri/upcomingEvents';
 import { useAppPalette } from '../hooks/useAppPalette';
+import { useKeyboardInset } from '../hooks/useKeyboardInset';
+import { useBreakpoint } from '../responsive/breakpoints';
 import { SegmentedControl } from '../components/ui';
 import { TYPE } from '../theme/typography';
 import { RADIUS, SPACING } from '../theme/tokens';
@@ -46,6 +49,10 @@ import { useSheetSides } from '../responsive/sheetSides';
 import { useRenderClock } from '../hooks/useRenderClock';
 
 const DAY = 24 * 60 * 60 * 1000;
+/** The longest a new khatmah is made: a page a day. */
+const LONGEST_START = 604;
+/** A stepper held down goes on by itself, this often (ms). */
+const HELD_EVERY = 110;
 
 /** `YYYY-MM-DD` for a local date, the shape every stored day key has. */
 export function dayKeyOf(at: Date): string {
@@ -91,8 +98,8 @@ export type PacingKind = 'days' | 'date';
  * the store's job, not this screen's.
  */
 export type PacingChoice =
-  | { kind: 'days'; days: number }
-  | { kind: 'date'; deadline: string };
+  | { kind: 'days'; days: number; fromPage?: number }
+  | { kind: 'date'; deadline: string; days: number; fromPage?: number };
 
 export type PacingSheetProps = {
   visible: boolean;
@@ -108,7 +115,10 @@ export type PacingSheetProps = {
   unreadPages: number;
   onChoose: (choice: PacingChoice) => void;
   onClose: () => void;
-  /** A plan being created says "Start"; a live one says what it sets. */
+  /**
+   * A plan being created says what a khatmah is, asks the page it starts at
+   * and says "Start"; a live one says what it sets.
+   */
   mode: 'start' | 'change';
   /**
    * Which way the sheet opens — the way the reader asked for it, since
@@ -133,6 +143,14 @@ export function KhatmahPacingSheet({
   const clock = useRenderClock();
   const { palette } = useAppPalette();
   const sides = useSheetSides();
+  const insets = useSafeAreaInsets();
+  const keyboard = useKeyboardInset();
+  // A phone's sheet stands at its foot, under the thumb; a wide window's is a dialog.
+  const wide = useBreakpoint() !== 'compact';
+  // Four steps on one line where they fit; large text gets two and two.
+  const largeText = useWindowDimensions().fontScale > 1.2;
+  const starting = mode === 'start';
+  const longest = starting ? LONGEST_START : 3650;
   const { t, i18n } = useTranslation();
   const now = clock;
   /**
@@ -160,6 +178,17 @@ export function KhatmahPacingSheet({
     initialKind ?? (current ? 'date' : 'days'),
   );
 
+  /**
+   * The page a new plan starts at (issue #17). Blank, or anything that is
+   * not a page past the first, is the opening: an optional box is not a
+   * hurdle in front of the button.
+   */
+  const [fromText, setFromText] = useState('');
+  const typed = Math.round(Number(fromText));
+  const fromPage =
+    starting && Number.isFinite(typed) && typed >= 2 ? Math.min(unreadPages, typed) : undefined;
+  const toRead = fromPage ? unreadPages - fromPage + 1 : unreadPages;
+
   const ramadan = useMemo(() => getNextRamadanStart(new Date(now)), [now]);
   const endOfMonth = useMemo(() => {
     const d = new Date(now);
@@ -167,7 +196,7 @@ export function KhatmahPacingSheet({
   }, [now]);
 
   const at = startOfDay(now).getTime() + (days - 1) * DAY;
-  const perDay = Math.max(1, Math.ceil(Math.max(1, unreadPages) / days));
+  const perDay = Math.max(1, Math.ceil(Math.max(1, toRead) / days));
   const dateLabel = useMemo(() => {
     try {
       return new Intl.DateTimeFormat(i18n.language, {
@@ -191,9 +220,22 @@ export function KhatmahPacingSheet({
   // Never before tomorrow, and never fewer than one day's reading: a
   // khatmah due today is not a plan, and the pace it would ask for is the
   // whole book.
-  const move = (by: number) => setDays(prev => Math.max(1, Math.min(3650, prev + by)));
-  const setDate = (when: number) =>
-    setDays(Math.max(1, Math.min(3650, daysFromToday(when, now) + 1)));
+  const move = (by: number) => setDays(prev => Math.max(1, Math.min(longest, prev + by)));
+  const daysTo = (when: number) =>
+    Math.max(1, Math.min(longest, daysFromToday(when, now) + 1));
+
+  const held = useRef<ReturnType<typeof setInterval> | null>(null);
+  const letGo = () => {
+    if (held.current) clearInterval(held.current);
+    held.current = null;
+  };
+  const hold = (by: number) => {
+    letGo();
+    held.current = setInterval(() => move(by), HELD_EVERY);
+  };
+  useEffect(() => () => {
+    if (held.current) clearInterval(held.current);
+  }, []);
 
   const step = (label: string, by: number) => (
     <Pressable
@@ -201,7 +243,9 @@ export function KhatmahPacingSheet({
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={() => move(by)}
-      style={[styles.step, { borderColor: palette.border }]}>
+      onLongPress={() => hold(by)}
+      onPressOut={letGo}
+      style={[styles.step, largeText ? styles.stepLarge : null, { borderColor: palette.border }]}>
       {/* One line, shrinking rather than wrapping: "− 1 semaine" and
           "− 1 Woche" are twice the width of "− 1 week", and four of them
           share a row on a phone at whatever text size the reader has
@@ -216,13 +260,19 @@ export function KhatmahPacingSheet({
     </Pressable>
   );
 
-  const preset = (label: string, onPress: () => void) => (
+  const preset = (label: string, to: number) => (
     <Pressable
       key={label}
       accessibilityRole="button"
       accessibilityLabel={label}
-      onPress={onPress}
-      style={[styles.preset, { borderColor: palette.border }]}>
+      accessibilityState={{ selected: days === to }}
+      onPress={() => setDays(to)}
+      style={[
+        styles.preset,
+        days === to
+          ? { borderColor: palette.accentSolid, backgroundColor: palette.accentBg }
+          : { borderColor: palette.border },
+      ]}>
       <Text style={[styles.presetLabel, { color: palette.accentSolid }]}>
         {label}
       </Text>
@@ -241,14 +291,42 @@ export function KhatmahPacingSheet({
         onPress={onClose}
       />
       <View
+        pointerEvents="box-none"
         style={[
-          styles.card,
-          { left: SPACING.lg + sides.left, right: SPACING.lg + sides.right }, // rtl-safe: physical edges
-          { backgroundColor: palette.card },
+          styles.host,
+          wide ? styles.hostWide : null,
+          {
+            paddingLeft: SPACING.lg + sides.left, // rtl-safe: physical edges
+            paddingRight: SPACING.lg + sides.right, // rtl-safe: physical edges
+            paddingTop: insets.top + SPACING.lg,
+            // A Modal is not resized for the keyboard (useKeyboardInset), whose
+            // height on Android leaves out the navigation bar under it.
+            paddingBottom:
+              SPACING.lg + (keyboard > 0 && Platform.OS !== 'android' ? keyboard : keyboard + insets.bottom),
+          },
         ]}>
-        <Text style={[styles.title, { color: palette.text }]}>
-          {t('quran.khatmahPacingTitle', 'How it is paced')}
+      <View style={[styles.card, { backgroundColor: palette.card }]}>
+        {/* Scrolls where it cannot all fit (a phone on its side, large text);
+            Cancel and Start stay under it. */}
+        <ScrollView
+          style={styles.body}
+          contentContainerStyle={styles.bodyIn}
+          bounces={false}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}>
+        <Text accessibilityRole="header" style={[styles.title, { color: palette.text }]}>
+          {starting
+            ? t('quran.startKhatmah', 'Start a khatmah')
+            : t('quran.khatmahPacingTitle', 'How it is paced')}
         </Text>
+        {starting ? (
+          <Text style={[styles.intro, { color: palette.muted }]}>
+            {t('quran.khatmahIntro', {
+              defaultValue:
+                'A khatmah is a reading of the whole muṣḥaf, cut into a portion a day. The app keeps your place, counts the pages, and says each day what is left.',
+            })}
+          </Text>
+        ) : null}
         {/* The switch itself, and it is the same switch whether a plan is
             being made or re-paced — there is no mode in which one of the
             two is unavailable. */}
@@ -291,6 +369,27 @@ export function KhatmahPacingSheet({
           ].join(' · ')}
         </Text>
 
+        <View style={styles.presets}>
+          {kind === 'days'
+            ? [30, 60, 90].map(n =>
+                preset(
+                  t('quran.khatmahDays', { defaultValue: '{{count}} days', count: n }),
+                  n,
+                ),
+              )
+            : [
+                preset(t('quran.khatmahEndOfMonth', 'End of this month'), daysTo(endOfMonth)),
+                /* Only when it is a date anybody would aim at: a Ramadan
+                   eleven months out is not a khatmah plan, it is a
+                   reminder. */
+                ramadan &&
+                daysFromToday(ramadan.getTime(), now) > 5 &&
+                daysFromToday(ramadan.getTime(), now) < 200
+                  ? preset(t('quran.khatmahBeforeRamadan', 'Before Ramadan'), daysTo(ramadan.getTime() - DAY))
+                  : null,
+              ]}
+        </View>
+
         <View style={styles.steps}>
           {step(t('quran.khatmahMinusWeek', '− 1 week'), -7)}
           {step(t('quran.khatmahMinusDay', '− 1 day'), -1)}
@@ -298,30 +397,28 @@ export function KhatmahPacingSheet({
           {step(t('quran.khatmahPlusWeek', '+ 1 week'), 7)}
         </View>
 
-        <View style={styles.presets}>
-          {kind === 'days'
-            ? [30, 60, 90].map(n =>
-                preset(
-                  t('quran.khatmahDays', { defaultValue: '{{count}} days', count: n }),
-                  () => setDays(n),
-                ),
-              )
-            : [
-                preset(t('quran.khatmahEndOfMonth', 'End of this month'), () =>
-                  setDate(endOfMonth),
-                ),
-                /* Only when it is a date anybody would aim at: a Ramadan
-                   eleven months out is not a khatmah plan, it is a
-                   reminder. */
-                ramadan &&
-                daysFromToday(ramadan.getTime(), now) > 5 &&
-                daysFromToday(ramadan.getTime(), now) < 200
-                  ? preset(t('quran.khatmahBeforeRamadan', 'Before Ramadan'), () =>
-                      setDate(ramadan.getTime() - DAY),
-                    )
-                  : null,
-              ]}
-        </View>
+        {/* A khatmah already under way has a place in it (issue #17): the
+            pages a day above follow what is typed here. */}
+        {starting ? (
+          <View style={[styles.from, { borderTopColor: palette.border }]}>
+            <Text style={[styles.fromLabel, { color: palette.text }]}>
+              {t('quran.khatmahFromPageTitle', 'Already reading? Start at page')}
+            </Text>
+            <TextInput
+              testID="khatmah-from-page"
+              value={fromText}
+              onChangeText={setFromText}
+              keyboardType="number-pad"
+              maxLength={3}
+              accessibilityLabel={t('quran.khatmahFromPageTitle', 'Already reading? Start at page')}
+              accessibilityHint={t('quran.khatmahFromPageHint', { defaultValue: 'From the beginning' })}
+              placeholder="1"
+              placeholderTextColor={palette.mutedSolid}
+              style={[styles.fromInput, { color: palette.text, borderColor: palette.border }]}
+            />
+          </View>
+        ) : null}
+        </ScrollView>
 
         <View style={styles.actions}>
           <Pressable
@@ -345,12 +442,17 @@ export function KhatmahPacingSheet({
             onPress={() =>
               onChoose(
                 kind === 'date'
-                  ? { kind: 'date', deadline: dayKeyOf(new Date(at)) }
-                  : { kind: 'days', days },
+                  ? { kind: 'date', deadline: dayKeyOf(new Date(at)), days, ...(fromPage ? { fromPage } : {}) }
+                  : { kind: 'days', days, ...(fromPage ? { fromPage } : {}) },
               )
             }
-            style={styles.action}>
-            <Text style={{ color: palette.accentSolid, fontWeight: '500' }}>
+            style={({ pressed }) => [
+              styles.action,
+              styles.primary,
+              { backgroundColor: palette.accentSolid },
+              pressed && styles.pressed,
+            ]}>
+            <Text style={{ color: palette.onAccent, fontWeight: '500' }}>
               {mode === 'start'
                 ? t('quran.khatmahStartCta', 'Start')
                 : kind === 'date'
@@ -360,20 +462,27 @@ export function KhatmahPacingSheet({
           </Pressable>
         </View>
       </View>
+      </View>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
   backdrop: { ...StyleSheet.absoluteFill },
+  host: { ...StyleSheet.absoluteFill, justifyContent: 'flex-end' },
+  hostWide: { justifyContent: 'center', alignItems: 'center' },
   card: {
-    position: 'absolute',
-    left: SPACING.lg,
-    right: SPACING.lg,
-    bottom: SPACING.xl,
+    width: '100%',
+    maxWidth: 480,
+    alignSelf: 'center',
+    flexShrink: 1,
     borderRadius: RADIUS.lg,
     padding: SPACING.lg,
   },
+  body: { flexGrow: 0, flexShrink: 1 },
+  // Room for the last row's edge, which a scroll view cuts at its own.
+  bodyIn: { paddingBottom: SPACING.sm },
+  intro: { fontSize: TYPE.footnote.fontSize, lineHeight: 19, marginTop: SPACING.xs, marginBottom: SPACING.xs },
   title: { fontSize: TYPE.callout.fontSize, fontWeight: '500' },
   segment: { marginTop: SPACING.sm },
   date: {
@@ -384,6 +493,7 @@ const styles = StyleSheet.create({
   meta: { fontSize: TYPE.footnote.fontSize, marginTop: 2 },
   steps: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: SPACING.sm,
     marginTop: SPACING.md,
   },
@@ -394,6 +504,7 @@ const styles = StyleSheet.create({
     paddingVertical: SPACING.sm,
     alignItems: 'center',
   },
+  stepLarge: { flexGrow: 1, flexShrink: 1, flexBasis: '40%' },
   stepLabel: { fontSize: TYPE.footnote.fontSize, fontWeight: '400' },
   presets: {
     flexDirection: 'row',
@@ -408,15 +519,42 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.md,
   },
   presetLabel: { fontSize: TYPE.footnote.fontSize, fontWeight: '400' },
+  from: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.md,
+    marginTop: SPACING.lg,
+    paddingTop: SPACING.md,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  fromLabel: { flex: 1, minWidth: 0, fontSize: TYPE.footnote.fontSize },
+  fromInput: {
+    minWidth: 64,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: RADIUS.md,
+    paddingVertical: SPACING.sm,
+    paddingHorizontal: SPACING.md,
+    fontSize: TYPE.callout.fontSize,
+    fontVariant: ['tabular-nums'],
+    textAlign: 'center',
+  },
   actions: {
     flexDirection: 'row',
-    justifyContent: 'flex-end',
+    alignItems: 'center',
     // Two actions, and "Set the length" is longer in German and longer
     // still in Urdu. Wrapping is the honest answer: they stack rather
     // than being clipped.
     flexWrap: 'wrap',
-    gap: SPACING.md,
-    marginTop: SPACING.lg,
+    gap: SPACING.sm,
+    marginTop: SPACING.sm,
   },
-  action: { paddingVertical: SPACING.sm, paddingHorizontal: SPACING.sm },
+  action: {
+    minHeight: 44,
+    paddingVertical: SPACING.sm,
+    paddingHorizontal: SPACING.lg,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  primary: { flexGrow: 1, borderRadius: RADIUS.full },
+  pressed: { opacity: 0.7 },
 });

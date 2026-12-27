@@ -52,11 +52,3 @@ describe('warming the layout', () => {
     expect(read('src/screens/home/QuranCard.tsx')).toContain('warmMushafLayout(riwayah, tajweed)');
   });
 });
-
-describe('the khatmah page, opened over a running plan', () => {
-  it('goes back when it can, and to the Qur’an tab when nothing is under it', () => {
-    const screen = read('src/screens/quran/KhatmahScreen.tsx');
-    expect(screen).toMatch(/if \(navigation\.canGoBack\(\)\) navigation\.goBack\(\);/);
-    expect(screen).toContain("StackActions.replace('Home', { screen: 'QuranTab' })");
-  });
-});

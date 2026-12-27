@@ -42,9 +42,8 @@ describe('Today', () => {
 describe('the Quran tab', () => {
   const src = sourceOf('src/screens/QuranScreen.tsx');
   // The live plan's card is its own component on the tab; starting one
-  // is its own page.
+  // is a sheet over it.
   const khatmah = read('src/screens/quran/KhatmahCard.tsx');
-  const start = read('src/screens/quran/KhatmahScreen.tsx');
 
   it('shows the doors once, at the top — and nowhere else (#41)', () => {
     // The khatmah's next page and the reading marker are one card of rows
@@ -64,10 +63,9 @@ describe('the Quran tab', () => {
     // companion-text card were a wall above the surah list.
     expect(src).toContain('<KhatmahEntry />');
     expect(src).not.toContain("t('quran.khatmahMore'");
-    // Starting a plan is a page, not chips on the tab; the live card is
+    // Starting a plan is a sheet, not chips on the tab; the live card is
     // drawn on the tab by the entry.
-    expect(src).not.toContain("t('quran.khatmahCustom'");
-    expect(start).toContain("t('quran.khatmahCustom'");
+    expect(read('src/screens/quran/KhatmahEntry.tsx')).toContain('<StartKhatmahSheet');
     expect(read('src/screens/quran/KhatmahEntry.tsx')).toContain('return <KhatmahCard />;');
     expect(src).not.toContain("t('quran.companionTitle'");
     expect(src).toContain('{votdOn && votdArabic ? (');

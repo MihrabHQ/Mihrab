@@ -20,7 +20,7 @@ it('every pushed page but the mushaf and onboarding drops the stack bottom reser
   const nav = read('src/navigation/RootNavigator.tsx');
   expect(nav).toMatch(/const edgeToEdge = \{ backgroundColor: theme\.colors\.background, paddingBottom: 0 \}/);
   for (const route of [
-    'QuranListen', 'Khatmah', 'QuranTajweed',
+    'QuranListen', 'QuranTajweed',
     'MonthTimes', 'ShareMonth', 'Compass', 'Backup', 'Fasting',
   ]) {
     const block = nav.slice(nav.indexOf(`name="${route}"`));
@@ -68,10 +68,4 @@ it('every pushed page but the mushaf puts the back chevron on the trailing edge 
   expect(f).toMatch(/headerBackVisible: false/);
   // Glyph follows the app's direction, not the device's.
   expect(f).toMatch(/<TabBackButton onPress=\{\(\) => navigation\.goBack\(\)\} \/>/);
-});
-
-it('Khatmah content starts below the transparent iOS header', () => {
-  expect(read('src/screens/quran/KhatmahScreen.tsx')).toMatch(
-    /contentInsetAdjustmentBehavior="automatic"/,
-  );
 });

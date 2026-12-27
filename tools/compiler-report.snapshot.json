@@ -219,13 +219,13 @@
     "src/screens/quran/KhatmahCard.tsx": {
       "Existing memoization could not be preserved": 1
     },
-    "src/screens/quran/KhatmahScreen.tsx": {
-      "'use no memo'": 1
-    },
     "src/screens/quran/MushafSurahScreen.tsx": {
       "'use no memo'": 1
     },
     "src/screens/quran/ReadRecommendations.tsx": {
+      "'use no memo'": 1
+    },
+    "src/screens/quran/StartKhatmahSheet.tsx": {
       "'use no memo'": 1
     },
     "src/screens/quran/TilawahScreen.tsx": {

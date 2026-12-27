@@ -11,7 +11,7 @@
  * the reading marker, the bookmarks the reader put there), one row that
  * leads to the khatmah's own page — beside Tilāwah's, until there is a
  * plan — and, for a reader who switched it on in Settings, the verse of
- * the day. The khatmah card itself is `KhatmahScreen`; what sits under
+ * the day. The khatmah card itself is `KhatmahCard`; what sits under
  * each verse is chosen in Settings → Quran and on any āyah.
  */
 import { ReadRecommendations } from './quran/ReadRecommendations';
@@ -460,9 +460,8 @@ function QuranScreenPage() {
           only until sync works or they wave it away — see SyncHint. */}
       <SyncHint place="quran" />
 
-      {/* The khatmah's row, or — with no plan — the two buttons that lead
-          to a khatmah and to Tilāwah. The card itself is its own page now;
-          see `KhatmahEntry`. */}
+      {/* The khatmah's card, or — with no plan — the two buttons that lead
+          to a khatmah and to Tilāwah; see `KhatmahEntry`. */}
       <KhatmahEntry />
 
       {/* Tilāwah, as a row under the khatmah — what is playing (or would

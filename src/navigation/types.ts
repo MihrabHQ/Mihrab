@@ -10,7 +10,8 @@ export type DhikrView = 'tasbih' | 'duas';
  */
 export type MainTabParamList = {
   TodayTab: undefined;
-  QuranTab: undefined;
+  /** `khatmah: 'start'` opens the sheet that starts one (mihrab://khatmah). */
+  QuranTab: { khatmah?: 'start' } | undefined;
   HadithTab: undefined;
   /**
    * Tasbih unless `view` says Duas. `category` opens that dua category
@@ -124,12 +125,6 @@ export type RootStackParamList = {
    * and would have to be drawn by hand in a nested navigator.
    */
   QuranListen: undefined;
-  /**
-   * The khatmah's own page: the plan's account of itself and its
-   * options, or the ways to start one. Off the Qur'an tab for the same
-   * reason as Tilāwah — and because the tab was a wall of controls.
-   */
-  Khatmah: undefined;
   /**
    * What is known by heart and its revision (#121); the row on the Qur'an
    * tab leads here. `ranges` opens the page on one surah's ranges (#157):

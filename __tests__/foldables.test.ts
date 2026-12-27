@@ -104,7 +104,6 @@ describe('every sheet and dialog keeps off the crease', () => {
       'src/screens/home/LocationChip.tsx',
       'src/quran/KhatmahPacingSheet.tsx',
       'src/screens/QuranScreen.tsx',
-      'src/screens/quran/KhatmahScreen.tsx',
       'src/screens/quran/KhatmahCard.tsx',
     ]) {
       expect([f, /useSheetSides\(\)/.test(read(f))]).toEqual([f, true]);

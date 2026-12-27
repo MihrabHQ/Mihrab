@@ -12,9 +12,8 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 
 // The page-jump dialog is the Qur'an tab's; the khatmah's options went
-// with the card (`KhatmahCard`) and the custom-length dialog with the
-// start page (`KhatmahScreen`). The rule is the same on all three.
-const screen = ['QuranScreen.tsx', 'quran/KhatmahCard.tsx', 'quran/KhatmahScreen.tsx']
+// with the card (`KhatmahCard`). The rule is the same on both.
+const screen = ['QuranScreen.tsx', 'quran/KhatmahCard.tsx']
   .map(f => readFileSync(join(__dirname, '..', 'src', 'screens', f), 'utf8'))
   .join('\n');
 

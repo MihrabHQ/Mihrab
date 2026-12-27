@@ -51,8 +51,9 @@ function worker(base = '/') {
 describe("Mihrab Web's worker", () => {
   it('knows every page of the app, and nothing that is not one', () => {
     const app = heads((linking.config as { screens: Screens }).screens);
-    // Paths from before the Dhikr tab, still sent (withDhikrAliases); the first page; its file.
-    const also = ['tasbih', 'duas', '', 'index.html'];
+    // Paths from before the Dhikr tab, still sent (withDhikrAliases); the khatmah's sheet
+    // (withKhatmahAlias); the first page; its file.
+    const also = ['tasbih', 'duas', 'khatmah', '', 'index.html'];
     expect([...worker().pages].sort()).toEqual([...new Set([...app, ...also])].sort());
   });
 

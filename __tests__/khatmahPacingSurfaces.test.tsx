@@ -11,9 +11,9 @@ import { join } from 'path';
 
 const read = (...p: string[]) => readFileSync(join(__dirname, '..', ...p), 'utf8');
 // The live plan's card is `KhatmahCard` (on the tab); starting one is
-// `KhatmahScreen`, its own page. The sheet is reachable from both.
+// `StartKhatmahSheet`, over it. The pacing sheet is both's.
 const card = read('src', 'screens', 'quran', 'KhatmahCard.tsx');
-const start = read('src', 'screens', 'quran', 'KhatmahScreen.tsx');
+const start = read('src', 'screens', 'quran', 'StartKhatmahSheet.tsx');
 const screen = card + start;
 const sheet = read('src', 'quran', 'KhatmahPacingSheet.tsx');
 const settings = read('src', 'screens', 'settings', 'QuranKhatmahCard.tsx');
@@ -77,7 +77,7 @@ describe('the sheet asks one question with two answers', () => {
     // the date is derived from the days, and a preset is read back into
     // them.
     expect(sheet).toMatch(/const at = startOfDay\(now\)\.getTime\(\) \+ \(days - 1\) \* DAY/);
-    expect(sheet).toMatch(/const setDate = \(when: number\) =>[\s\S]{0,120}daysFromToday\(when, now\) \+ 1/);
+    expect(sheet).toMatch(/const daysTo = \(when: number\) =>[\s\S]{0,120}daysFromToday\(when, now\) \+ 1/);
     expect(sheet).not.toMatch(/useState<number>\(\(\) => \{[\s\S]{0,400}setAt\(/);
   });
 
@@ -102,7 +102,7 @@ describe('the sheet asks one question with two answers', () => {
 describe('the sheet picks a pace, not a square on a grid', () => {
   it('moves the date in steps and shows what each one costs', () => {
     expect(sheet).toContain('quran.khatmahPerDay');
-    expect(sheet).toMatch(/const perDay =[\s\S]{0,120}unreadPages/);
+    expect(sheet).toMatch(/const perDay =[\s\S]{0,120}toRead/);
     for (const step of ['MinusWeek', 'MinusDay', 'PlusDay', 'PlusWeek']) {
       expect(sheet).toContain(`quran.khatmah${step}`);
     }
@@ -113,7 +113,7 @@ describe('the sheet picks a pace, not a square on a grid', () => {
     // the whole book. Both views clamp the same number, so neither can
     // reach it.
     expect(sheet).toMatch(/const move = \(by: number\) => setDays\(prev => Math\.max\(1,/);
-    expect(sheet).toMatch(/setDays\(Math\.max\(1,/);
+    expect(sheet).toMatch(/const daysTo = \(when: number\) =>\s*Math\.max\(1,/);
   });
 
   it('offers the dates people actually name', () => {
@@ -135,8 +135,9 @@ describe('the sheet picks a pace, not a square on a grid', () => {
 
 describe('every string the mode needs, in every language', () => {
   const KEYS = [
-    'khatmahByDateTitle',
-    'khatmahByDateChip',
+    'khatmahIntro',
+    'khatmahFromPageTitle',
+    'khatmahFromPageHint',
     'khatmahSetDate',
     'khatmahSetLength',
     'khatmahPacingTitle',
@@ -225,7 +226,7 @@ describe('the wiring, where a sheet that remembers is a bug', () => {
     // Not a default thirty: take the date off an eighty-day plan and it
     // should become the eighty-day plan it was. It is also what the
     // outgrown-pace rule measures against.
-    expect(screen).toMatch(/const span = Math\.max\([\s\S]{0,200}startKhatmah\(span/);
+    expect(start).toMatch(/startKhatmah\(\s*choice\.days,/);
   });
 
   it('and the home card reads the plan\'s length, not the number it was made with', () => {

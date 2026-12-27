@@ -31,6 +31,11 @@ jest.mock('../src/hooks/useAppPalette', () => ({
   }),
 }));
 
+jest.mock('react-native-safe-area-context', () => ({
+  ...jest.requireActual('react-native-safe-area-context'),
+  useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
+}));
+
 jest.mock('react-i18next', () => ({
   ...jest.requireActual('react-i18next'),
   useTranslation: () => ({
@@ -102,7 +107,7 @@ describe('the sheet a khatmah is paced from', () => {
     const by = ymdIn(9);
     const { chosen, confirm } = await open({ current: by });
     await confirm('Set the date');
-    expect(chosen).toEqual([{ kind: 'date', deadline: by }]);
+    expect(chosen).toEqual([{ kind: 'date', deadline: by, days: 10 }]);
   });
 
   it('carries the number across when the reader flips', async () => {
@@ -112,7 +117,7 @@ describe('the sheet a khatmah is paced from', () => {
     const { chosen, press, confirm } = await open({ currentDays: 12 });
     await press('By a date');
     await confirm('Set the date');
-    expect(chosen).toEqual([{ kind: 'date', deadline: ymdIn(11) }]);
+    expect(chosen).toEqual([{ kind: 'date', deadline: ymdIn(11), days: 12 }]);
   });
 
   it('and back, with nothing lost on the way', async () => {
@@ -149,6 +154,52 @@ describe('the sheet a khatmah is paced from', () => {
       currentDays: 30,
     });
     await confirm('Start');
-    expect(chosen).toEqual([{ kind: 'date', deadline: ymdIn(29) }]);
+    expect(chosen).toEqual([{ kind: 'date', deadline: ymdIn(29), days: 30 }]);
+  });
+
+  it('a new plan says what a khatmah is; a running one is not told again', async () => {
+    const says = (tree: ReactTestRenderer) => JSON.stringify(tree.toJSON());
+    expect(says((await open({ mode: 'start' })).tree)).toContain('A khatmah is a reading of the whole');
+    const running = says((await open()).tree);
+    expect(running).not.toContain('A khatmah is a reading of the whole');
+    expect(running).not.toContain('khatmah-from-page');
+  });
+
+  it('starts at the page typed, and at the opening for anything that is not one', async () => {
+    for (const [typed, fromPage] of [['200', 200], ['999', 604], ['', undefined], ['1', undefined], ['x', undefined]] as const) {
+      const { tree, chosen, confirm } = await open({ mode: 'start' });
+      await act(async () => {
+        tree.root.findByProps({ testID: 'khatmah-from-page' }).props.onChangeText(typed);
+      });
+      await confirm('Start');
+      expect(chosen).toEqual([{ kind: 'days', days: 30, ...(fromPage ? { fromPage } : {}) }]);
+    }
+  });
+
+  it('a new plan is never longer than a page a day', async () => {
+    const { chosen, press, confirm } = await open({ mode: 'start' });
+    for (let i = 0; i < 100; i++) await press('+ 1 week');
+    await confirm('Start');
+    expect(chosen).toEqual([{ kind: 'days', days: 604 }]);
+  });
+
+  it('a step held down goes on until it is let go', async () => {
+    jest.useFakeTimers();
+    try {
+      const { tree, chosen, confirm } = await open({ mode: 'start' });
+      const step = () => tree.root.findByProps({ accessibilityLabel: '+ 1 day' }).props;
+      await act(async () => {
+        step().onLongPress();
+        jest.advanceTimersByTime(560);
+      });
+      await act(async () => {
+        step().onPressOut();
+        jest.advanceTimersByTime(5000);
+      });
+      await confirm('Start');
+      expect(chosen).toEqual([{ kind: 'days', days: 35 }]);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 });
