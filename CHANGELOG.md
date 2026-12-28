@@ -5,12 +5,15 @@ All notable changes to this project are documented here. The format is inspired 
 ## [Unreleased]
 
 ### Added
-- **Ninety more duas, and five new groups of them** (#179). What is said *in the prayer*, from its opening to the salam and the qunut; *fasting*; *Hajj and umrah*; *with others* (a sneeze, anger, a host); and *general* duas for this life and the next. There are more too for after the prayer, the mosque, travel, distress, family, sickness, funerals, rain, forgiveness, protection and food. Each is quoted from a hadith the app already serves, under the same rule on grading, and names its collection and number. The new titles in the twelve languages besides English await a native reader.
+- **A hundred and one more duas, and five new groups of them** (#179). What is said *in the prayer*, from its opening to the salam and the qunut; *fasting*; *Hajj and umrah*; *with others* (a sneeze, anger, a host); and *general* duas for this life and the next. There are more too for after the prayer, the mosque, travel, distress, family, sickness, funerals, rain, forgiveness, protection and food. Each is quoted from its hadith and names the collection and number. A dua is in when its hadith is in al-Bukhārī or Muslim, or one of the graders the app cites calls it ṣaḥīḥ or ḥasan; where another calls it weak, the card says who. The new titles in the twelve languages besides English await a native reader.
 - **Headphones at the top of the muṣḥaf.** Where the verse-by-verse view is switched off, its place in the header is now a pair of headphones: they open what to hear of the page you are on. *This page* plays that page and stops, over the end of one surah into the next where the page holds both; or go on from its first ayah, choose a range, or hear the surah, with the repeats, the speed and the reciter in the same sheet. It was all in an ayah's sheet only. With the verse-by-verse view on (*Settings → Quran*), the header is as it was. The new texts in twelve languages await native review.
 
 ### Changed
 - **The Quran page: a khatmah and hifz come first in the row that goes sideways, always.** With one of the two running, a recommendation stood before the other, and before the hifz to practise. The order is now the khatmah, hifz, then what is recommended now, whatever is running.
 - **The ayah of the day on the Quran page is a line of its own,** under that row and not a card in it: closed, its name and its reference; open, the whole passage. It is closed to begin with and stays as you leave it.
+
+### Removed
+- **The dua for entering the home** (*Protection*). Every grader the app cites calls its hadith weak.
 
 ### Fixed
 - **A group of duas opens at its first dua.** One opened from further down the list began several duas in, as far down as the list had been scrolled. Going back, the list is where you left it.

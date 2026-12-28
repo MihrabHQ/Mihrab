@@ -1428,9 +1428,6 @@
     "protection_evil_eye": {
       "title": "কুদৃষ্টি থেকে রক্ষা"
     },
-    "protection_entering_home": {
-      "title": "বাড়িতে প্রবেশের সময়"
-    },
     "protection_leaving_home": {
       "title": "বাড়ি থেকে বের হওয়ার সময়"
     },
@@ -1755,6 +1752,39 @@
     },
     "food_first_fruits": {
       "title": "প্রথম ফল দেখে"
+    },
+    "prayer_after_wudu_full": {
+      "title": "অজুর পর — আমাকে তওবাকারীদের অন্তর্ভুক্ত করুন"
+    },
+    "prayer_sujud_recitation": {
+      "title": "তিলাওয়াতের সিজদা"
+    },
+    "distress_fearing_people": {
+      "title": "মানুষের ভয় হলে"
+    },
+    "distress_mercy_i_hope": {
+      "title": "কষ্টে — আপনার রহমতের আশা করি"
+    },
+    "sickness_seeing_afflicted": {
+      "title": "বিপদগ্রস্ত কাউকে দেখে"
+    },
+    "weather_new_moon": {
+      "title": "নতুন চাঁদ দেখে"
+    },
+    "protection_hunger": {
+      "title": "ক্ষুধা ও খিয়ানত থেকে আশ্রয়"
+    },
+    "protection_illnesses": {
+      "title": "কঠিন রোগ থেকে আশ্রয়"
+    },
+    "asking_your_love": {
+      "title": "আল্লাহর ভালোবাসা চেয়ে — দাউদের দোয়া"
+    },
+    "asking_share_of_fear": {
+      "title": "আপনার ভয়ের একটি অংশ"
+    },
+    "food_milk": {
+      "title": "দুধ পান করার পর"
     }
   },
   "quran": {

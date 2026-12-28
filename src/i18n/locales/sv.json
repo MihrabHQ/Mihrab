@@ -1428,9 +1428,6 @@
     "protection_evil_eye": {
       "title": "Mot det onda ögat"
     },
-    "protection_entering_home": {
-      "title": "Att gå in i hemmet"
-    },
     "protection_leaving_home": {
       "title": "Att lämna hemmet"
     },
@@ -1755,6 +1752,39 @@
     },
     "food_first_fruits": {
       "title": "När man ser årets första frukt"
+    },
+    "prayer_after_wudu_full": {
+      "title": "Efter wudu — gör mig till en av de ångerfulla"
+    },
+    "prayer_sujud_recitation": {
+      "title": "Recitationens nedfallande"
+    },
+    "distress_fearing_people": {
+      "title": "När man är rädd för människor"
+    },
+    "distress_mercy_i_hope": {
+      "title": "I nöd — på Din barmhärtighet hoppas jag"
+    },
+    "sickness_seeing_afflicted": {
+      "title": "När man ser någon som är drabbad"
+    },
+    "weather_new_moon": {
+      "title": "När man ser nymånen"
+    },
+    "protection_hunger": {
+      "title": "Skydd mot hunger och svek"
+    },
+    "protection_illnesses": {
+      "title": "Skydd mot svåra sjukdomar"
+    },
+    "asking_your_love": {
+      "title": "Om Allahs kärlek — Dawuds dua"
+    },
+    "asking_share_of_fear": {
+      "title": "En del av fruktan för Dig"
+    },
+    "food_milk": {
+      "title": "Efter att ha druckit mjölk"
     }
   },
   "quran": {

@@ -221,12 +221,11 @@ The bundled dua collection has two parts, and every entry names the
 collection it is quoted from in its `source` field:
 
 - `src/duas/duas.ts`: the cards typed and checked one at a time.
-- `src/duas/hadithDuas.ts` (#179): duas quoted from the hadith the app
-  itself serves, so each stands under [hadith-policy.md](hadith-policy.md).
-  `node scripts/hadith/check-duas.ts` checks every text, letter for
-  letter, against the built packs. A well-known dua that is missing may be
-  missing because of that rule: one grader calling its hadith weak leaves
-  it out.
+- `src/duas/hadithDuas.ts` (#179): duas quoted from the hadith
+  collections the app carries, under the rule for duas in
+  [hadith-policy.md](hadith-policy.md) (§5). `node
+  scripts/hadith/check-duas.ts` checks every text, letter for letter,
+  against the hadith it cites, and the grades of both parts.
 
 The English and the pronunciation are ours in both.
 

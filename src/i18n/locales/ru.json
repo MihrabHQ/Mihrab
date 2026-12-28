@@ -1440,9 +1440,6 @@
     "protection_evil_eye": {
       "title": "От сглаза"
     },
-    "protection_entering_home": {
-      "title": "При входе в дом"
-    },
     "protection_leaving_home": {
       "title": "При выходе из дома"
     },
@@ -1767,6 +1764,39 @@
     },
     "food_first_fruits": {
       "title": "Увидев первые плоды"
+    },
+    "prayer_after_wudu_full": {
+      "title": "После омовения — сделай меня из кающихся"
+    },
+    "prayer_sujud_recitation": {
+      "title": "Земной поклон при чтении Корана"
+    },
+    "distress_fearing_people": {
+      "title": "Когда боишься людей"
+    },
+    "distress_mercy_i_hope": {
+      "title": "В беде — на милость Твою надеюсь"
+    },
+    "sickness_seeing_afflicted": {
+      "title": "Увидев того, кого постигло испытание"
+    },
+    "weather_new_moon": {
+      "title": "Увидев новый месяц"
+    },
+    "protection_hunger": {
+      "title": "Защита от голода и предательства"
+    },
+    "protection_illnesses": {
+      "title": "Защита от тяжёлых болезней"
+    },
+    "asking_your_love": {
+      "title": "О любви Аллаха — дуа Дауда"
+    },
+    "asking_share_of_fear": {
+      "title": "Доля страха перед Тобой"
+    },
+    "food_milk": {
+      "title": "Выпив молока"
     }
   },
   "quran": {

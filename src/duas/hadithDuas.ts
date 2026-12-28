@@ -1,14 +1,14 @@
 /**
- * Duas quoted from the hadith the app already serves (#179).
+ * Duas quoted from the hadith collections (#179).
  *
- * Every Arabic text here is quoted from a hadith in the app's own hadith
- * collection, so it stands under the rule that collection stands under
- * (docs/hadith-policy.md: a named grader calls it ṣaḥīḥ or ḥasan, and none the
- * app cites calls it weak). Only the punctuation, the ٱ of the joined
- * alif and the vowel that joins two words are added, as in the cards that were
- * here before; the letters are the hadith's.
- * `node scripts/hadith/check-duas.ts` holds each one to the collection
- * its `source` names.
+ * Every Arabic text here is quoted from a hadith of the collections the
+ * app carries, under the rule for duas (docs/hadith-policy.md, §5): it is in
+ * al-Bukhārī or Muslim, or one of the graders the app cites calls it ṣaḥīḥ or
+ * ḥasan. Where another of them calls it weak, the card's `source` says who.
+ * Only the punctuation, the ٱ of the joined alif and the vowel that joins two
+ * words are added, as in the cards that were here before; the letters are the
+ * hadith's. `node scripts/hadith/check-duas.ts` holds each one to the collection
+ * its `source` names, and to the rule.
  *
  * The English and the pronunciation are the app's own.
  */
@@ -26,6 +26,18 @@ export const HADITH_DUAS: ReadonlyArray<Dua> = [
     translation:
       'I bear witness that there is no god but Allah alone, with no partner, and I bear witness that Muhammad is His servant and His messenger.',
     source: 'Sahih Muslim 234',
+  },
+  {
+    id: 'prayer_after_wudu_full',
+    category: 'prayer',
+    titleEn: 'After wudu — make me one of those who repent',
+    arabic:
+      'أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا ٱللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ، ٱللَّهُمَّ ٱجْعَلْنِي مِنَ ٱلتَّوَّابِينَ، وَٱجْعَلْنِي مِنَ ٱلْمُتَطَهِّرِينَ',
+    transliteration:
+      'Ashhadu an lā ilāha illa-llāhu waḥdahu lā sharīka lah, wa ashhadu anna Muḥammadan ʿabduhu wa rasūluh, Allāhumma-jʿalnī mina-t-tawwābīn, wa-jʿalnī mina-l-mutaṭahhirīn',
+    translation:
+      'I bear witness that there is no god but Allah alone, with no partner, and I bear witness that Muhammad is His servant and His messenger. O Allah, make me one of those who turn back in repentance, and make me one of those who keep themselves pure.',
+    source: 'Jami at-Tirmidhi 55 — Graded ṣaḥīḥ by al-Albani and Ahmad Shakir, weak by Zubair Ali Zai.',
   },
   {
     id: 'prayer_adhan_testimony',
@@ -242,6 +254,18 @@ export const HADITH_DUAS: ReadonlyArray<Dua> = [
     translation:
       'Glory be to the Owner of might, dominion, majesty and greatness.',
     source: 'Sunan Abi Dawud 873',
+  },
+  {
+    id: 'prayer_sujud_recitation',
+    category: 'prayer',
+    titleEn: 'The prostration of recitation',
+    arabic:
+      'سَجَدَ وَجْهِي لِلَّذِي خَلَقَهُ، وَشَقَّ سَمْعَهُ وَبَصَرَهُ بِحَوْلِهِ وَقُوَّتِهِ',
+    transliteration:
+      'Sajada wajhī li-lladhī khalaqah, wa shaqqa samʿahu wa baṣarahu bi-ḥawlihi wa quwwatih',
+    translation:
+      'My face has prostrated to the One who created it and opened its hearing and its sight by His might and His power.',
+    source: 'Jami at-Tirmidhi 580 — Graded ṣaḥīḥ by al-Albani and Ahmad Shakir, weak by Zubair Ali Zai.',
   },
   {
     id: 'prayer_between',
@@ -641,6 +665,30 @@ export const HADITH_DUAS: ReadonlyArray<Dua> = [
     source: 'Sahih al-Bukhari 6392',
   },
   {
+    id: 'distress_fearing_people',
+    category: 'distress',
+    titleEn: 'When you fear people',
+    arabic:
+      'ٱللَّهُمَّ إِنَّا نَجْعَلُكَ فِي نُحُورِهِمْ، وَنَعُوذُ بِكَ مِنْ شُرُورِهِمْ',
+    transliteration:
+      'Allāhumma innā najʿaluka fī nuḥūrihim, wa naʿūdhu bika min shurūrihim',
+    translation:
+      'O Allah, we set You before them, to hold them back, and we seek refuge in You from their evil.',
+    source: 'Sunan Abi Dawud 1537 — Graded ṣaḥīḥ by al-Albani and two others, weak by Zubair Ali Zai.',
+  },
+  {
+    id: 'distress_mercy_i_hope',
+    category: 'distress',
+    titleEn: 'In distress — Your mercy I hope for',
+    arabic:
+      'ٱللَّهُمَّ رَحْمَتَكَ أَرْجُو، فَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ، وَأَصْلِحْ لِي شَأْنِي كُلَّهُ، لَا إِلَٰهَ إِلَّا أَنْتَ',
+    transliteration:
+      'Allāhumma raḥmataka arjū, fa lā takilnī ilā nafsī ṭarfata ʿayn, wa aṣliḥ lī shaʾnī kullah, lā ilāha illā ant',
+    translation:
+      'O Allah, Your mercy I hope for. Do not leave me to myself for the blink of an eye, and set right for me all my affairs. There is no god but You.',
+    source: 'Sunan Abi Dawud 5090 — Graded ḥasan by al-Albani and Muhyi al-Din Abd al-Hamid, weak by Zubair Ali Zai.',
+  },
+  {
     id: 'distress_decree',
     category: 'distress',
     titleEn: 'When something goes against you',
@@ -726,6 +774,18 @@ export const HADITH_DUAS: ReadonlyArray<Dua> = [
     source: 'Jami at-Tirmidhi 3496',
   },
   {
+    id: 'sickness_seeing_afflicted',
+    category: 'sickness',
+    titleEn: 'On seeing someone afflicted',
+    arabic:
+      'ٱلْحَمْدُ لِلَّهِ ٱلَّذِي عَافَانِي مِمَّا ٱبْتَلَاكَ بِهِ، وَفَضَّلَنِي عَلَى كَثِيرٍ مِمَّنْ خَلَقَ تَفْضِيلًا',
+    transliteration:
+      'Al-ḥamdu lillāhi-lladhī ʿāfānī mimmā-btalāka bih, wa faḍḍalanī ʿalā kathīrin mimman khalaqa tafḍīlā',
+    translation:
+      'Praise be to Allah, who has kept me safe from what He has tried you with, and has favoured me greatly over many of those He created.',
+    source: 'Jami at-Tirmidhi 3432 — Said quietly, not for them to hear. Graded ṣaḥīḥ by al-Albani and Ahmad Shakir, weak by Zubair Ali Zai.',
+  },
+  {
     id: 'funeral_prayer_forgive',
     category: 'funeral',
     titleEn: 'In the funeral prayer — forgive him',
@@ -809,6 +869,18 @@ export const HADITH_DUAS: ReadonlyArray<Dua> = [
     translation:
       'O Allah, around us and not upon us. O Allah, on the hills and the small mountains, in the valleys and where the trees grow.',
     source: 'Sahih al-Bukhari 1014',
+  },
+  {
+    id: 'weather_new_moon',
+    category: 'weather',
+    titleEn: 'On seeing the new moon',
+    arabic:
+      'ٱللَّهُمَّ أَهْلِلْهُ عَلَيْنَا بِٱلْيُمْنِ وَٱلْإِيمَانِ وَٱلسَّلَامَةِ وَٱلْإِسْلَامِ، رَبِّي وَرَبُّكَ ٱللَّهُ',
+    transliteration:
+      'Allāhumma ahlilhu ʿalaynā bi-l-yumni wa-l-īmāni wa-s-salāmati wa-l-islām, rabbī wa rabbuka-llāh',
+    translation:
+      'O Allah, bring this new moon over us with blessing and faith, with safety and Islam. My Lord and your Lord is Allah.',
+    source: 'Jami at-Tirmidhi 3451 — Graded ṣaḥīḥ by al-Albani and Ahmad Shakir, weak by Zubair Ali Zai.',
   },
   {
     id: 'forgiveness_all_wrongs',
@@ -906,6 +978,30 @@ export const HADITH_DUAS: ReadonlyArray<Dua> = [
     translation:
       'O Allah, I seek refuge in You from poverty, scarcity and humiliation, and I seek refuge in You from wronging others or being wronged.',
     source: 'Sunan Abi Dawud 1544',
+  },
+  {
+    id: 'protection_hunger',
+    category: 'protection',
+    titleEn: 'Refuge from hunger and from betrayal',
+    arabic:
+      'ٱللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ ٱلْجُوعِ فَإِنَّهُ بِئْسَ ٱلضَّجِيعُ، وَأَعُوذُ بِكَ مِنَ ٱلْخِيَانَةِ فَإِنَّهَا بِئْسَتِ ٱلْبِطَانَةُ',
+    transliteration:
+      'Allāhumma innī aʿūdhu bika mina-l-jūʿi fa innahu biʾsa-ḍ-ḍajīʿ, wa aʿūdhu bika mina-l-khiyānati fa innahā biʾsati-l-biṭānah',
+    translation:
+      'O Allah, I seek refuge in You from hunger, for it is a bad bedfellow, and I seek refuge in You from betrayal, for it is a bad companion of the heart.',
+    source: 'Sunan Abi Dawud 1547 — Graded ḥasan by al-Albani and Muhyi al-Din Abd al-Hamid, weak by Zubair Ali Zai.',
+  },
+  {
+    id: 'protection_illnesses',
+    category: 'protection',
+    titleEn: 'Refuge from serious illness',
+    arabic:
+      'ٱللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ ٱلْبَرَصِ وَٱلْجُنُونِ وَٱلْجُذَامِ وَمِنْ سَيِّئِ ٱلْأَسْقَامِ',
+    transliteration:
+      'Allāhumma innī aʿūdhu bika mina-l-baraṣi wa-l-junūni wa-l-judhāmi wa min sayyiʾi-l-asqām',
+    translation:
+      'O Allah, I seek refuge in You from skin disease, madness, leprosy and evil illnesses.',
+    source: 'Sunan Abi Dawud 1554 — Graded ṣaḥīḥ by al-Albani and two others, weak by Zubair Ali Zai.',
   },
   {
     id: 'protection_disbelief_poverty',
@@ -1028,6 +1124,30 @@ export const HADITH_DUAS: ReadonlyArray<Dua> = [
     source: 'Jami at-Tirmidhi 3233',
   },
   {
+    id: 'asking_your_love',
+    category: 'asking',
+    titleEn: 'For the love of Allah — a dua of Dawud',
+    arabic:
+      'ٱللَّهُمَّ إِنِّي أَسْأَلُكَ حُبَّكَ وَحُبَّ مَنْ يُحِبُّكَ وَٱلْعَمَلَ ٱلَّذِي يُبَلِّغُنِي حُبَّكَ، ٱللَّهُمَّ ٱجْعَلْ حُبَّكَ أَحَبَّ إِلَيَّ مِنْ نَفْسِي وَأَهْلِي وَمِنَ ٱلْمَاءِ ٱلْبَارِدِ',
+    transliteration:
+      'Allāhumma innī asʾaluka ḥubbaka wa ḥubba man yuḥibbuka wa-l-ʿamala-lladhī yuballighunī ḥubbak, Allāhumma-jʿal ḥubbaka aḥabba ilayya min nafsī wa ahlī wa mina-l-māʾi-l-bārid',
+    translation:
+      'O Allah, I ask You for Your love, for the love of those who love You, and for the deeds that bring me to Your love. O Allah, make Your love dearer to me than myself, my family and cold water.',
+    source: 'Jami at-Tirmidhi 3490 — Graded ḥasan by Bashar Awad Maarouf and its chain ḥasan by Zubair Ali Zai, weak by al-Albani and Ahmad Shakir.',
+  },
+  {
+    id: 'asking_share_of_fear',
+    category: 'asking',
+    titleEn: 'A share of the fear of You',
+    arabic:
+      'ٱللَّهُمَّ ٱقْسِمْ لَنَا مِنْ خَشْيَتِكَ مَا يَحُولُ بَيْنَنَا وَبَيْنَ مَعَاصِيكَ، وَمِنْ طَاعَتِكَ مَا تُبَلِّغُنَا بِهِ جَنَّتَكَ، وَمِنَ ٱلْيَقِينِ مَا تُهَوِّنُ بِهِ عَلَيْنَا مُصِيبَاتِ ٱلدُّنْيَا، وَمَتِّعْنَا بِأَسْمَاعِنَا وَأَبْصَارِنَا وَقُوَّتِنَا مَا أَحْيَيْتَنَا، وَٱجْعَلْهُ ٱلْوَارِثَ مِنَّا، وَٱجْعَلْ ثَأْرَنَا عَلَى مَنْ ظَلَمَنَا، وَٱنْصُرْنَا عَلَى مَنْ عَادَانَا، وَلَا تَجْعَلْ مُصِيبَتَنَا فِي دِينِنَا، وَلَا تَجْعَلِ ٱلدُّنْيَا أَكْبَرَ هَمِّنَا، وَلَا مَبْلَغَ عِلْمِنَا، وَلَا تُسَلِّطْ عَلَيْنَا مَنْ لَا يَرْحَمُنَا',
+    transliteration:
+      'Allāhumma-qsim lanā min khashyatika mā yaḥūlu baynanā wa bayna maʿāṣīk, wa min ṭāʿatika mā tuballighunā bihi jannatak, wa mina-l-yaqīni mā tuhawwinu bihi ʿalaynā muṣībāti-d-dunyā, wa mattiʿnā bi-asmāʿinā wa abṣārinā wa quwwatinā mā aḥyaytanā, wa-jʿalhu-l-wāritha minnā, wa-jʿal thaʾranā ʿalā man ẓalamanā, wa-nṣurnā ʿalā man ʿādānā, wa lā tajʿal muṣībatanā fī dīninā, wa lā tajʿali-d-dunyā akbara hamminā, wa lā mablagha ʿilminā, wa lā tusalliṭ ʿalaynā man lā yarḥamunā',
+    translation:
+      'O Allah, give us a share of the fear of You that stands between us and disobeying You, of obedience to You that brings us to Your Garden, and of certainty that makes the misfortunes of this world light for us. Let us enjoy our hearing, our sight and our strength as long as You keep us alive, and let them stay with us to the end. Let our vengeance fall on those who wronged us, and help us against those who oppose us. Do not let our misfortune be in our religion, do not make this world our greatest concern or the limit of our knowledge, and do not give power over us to those who will not have mercy on us.',
+    source: 'Jami at-Tirmidhi 3502 — Graded ḥasan by al-Albani and two others, weak by Zubair Ali Zai.',
+  },
+  {
     id: 'asking_submitted',
     category: 'asking',
     titleEn: 'To You I have submitted',
@@ -1098,5 +1218,17 @@ export const HADITH_DUAS: ReadonlyArray<Dua> = [
     translation:
       'O Allah, bless us in our fruit, bless us in our city, bless us in our ṣāʿ and bless us in our mudd.',
     source: 'Sahih Muslim 1373 — The ṣāʿ and the mudd are measures of food.',
+  },
+  {
+    id: 'food_milk',
+    category: 'food',
+    titleEn: 'After drinking milk',
+    arabic:
+      'ٱللَّهُمَّ بَارِكْ لَنَا فِيهِ وَزِدْنَا مِنْهُ',
+    transliteration:
+      'Allāhumma bārik lanā fīhi wa zidnā minh',
+    translation:
+      'O Allah, bless us in it and give us more of it.',
+    source: 'Jami at-Tirmidhi 3455 — Graded ḥasan by al-Albani and two others, weak by Zubair Ali Zai.',
   },
 ];

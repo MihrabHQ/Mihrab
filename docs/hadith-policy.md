@@ -160,7 +160,26 @@ on their own (`scripts/hadith/daily-list.ts`, the picks in
 `docs/hadith/daily-review.md`). Nothing left out is hidden: every one is
 still in its topics, its sets and every search.
 
-## 5. What this rule does not claim
+## 5. The duas
+
+Set by the maintainer on 2026-12-28, for the duas (*Dhikr › Duas*) and for
+them alone; the hadith library stays under the rule at the top of this page.
+
+> **A dua is in the app when its hadith is in al-Bukhārī or Muslim, or when
+> one of the graders the app cites calls it ṣaḥīḥ or ḥasan.**
+
+- One is enough, whatever the others say. Most of the difference is a
+  single grader: several duas that are said everywhere are ṣaḥīḥ to all
+  the graders but one.
+- **Where they disagree, the card says so**, by name, in its source line.
+- A dua whose hadith every grader calls weak is left out, and so is one
+  with no grade.
+- A card that cites something else (a verse, or a book the app has no
+  grades for) is not covered by this: its source line says what it is.
+
+`node scripts/hadith/check-duas.ts` holds the duas to this.
+
+## 6. What this rule does not claim
 
 - **The grades are as the datasets record them.** The grades of the four
   Sunan and the Muwaṭṭaʾ are fawazahmed0/hadith-api's record of what its

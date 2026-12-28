@@ -1428,9 +1428,6 @@
     "protection_evil_eye": {
       "title": "Dari ‘ain (mata jahat)"
     },
-    "protection_entering_home": {
-      "title": "Saat masuk rumah"
-    },
     "protection_leaving_home": {
       "title": "Saat keluar rumah"
     },
@@ -1755,6 +1752,39 @@
     },
     "food_first_fruits": {
       "title": "Saat melihat buah pertama"
+    },
+    "prayer_after_wudu_full": {
+      "title": "Setelah wudu — jadikan aku orang yang bertobat"
+    },
+    "prayer_sujud_recitation": {
+      "title": "Sujud tilawah"
+    },
+    "distress_fearing_people": {
+      "title": "Saat takut kepada suatu kaum"
+    },
+    "distress_mercy_i_hope": {
+      "title": "Saat susah — rahmat-Mu yang kuharap"
+    },
+    "sickness_seeing_afflicted": {
+      "title": "Saat melihat orang yang tertimpa musibah"
+    },
+    "weather_new_moon": {
+      "title": "Saat melihat hilal"
+    },
+    "protection_hunger": {
+      "title": "Berlindung dari kelaparan dan khianat"
+    },
+    "protection_illnesses": {
+      "title": "Berlindung dari penyakit berat"
+    },
+    "asking_your_love": {
+      "title": "Memohon cinta Allah — doa Nabi Dawud"
+    },
+    "asking_share_of_fear": {
+      "title": "Bagian dari rasa takut kepada-Mu"
+    },
+    "food_milk": {
+      "title": "Setelah minum susu"
     }
   },
   "quran": {

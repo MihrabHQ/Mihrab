@@ -1428,9 +1428,6 @@
     "protection_evil_eye": {
       "title": "Gegen den bösen Blick"
     },
-    "protection_entering_home": {
-      "title": "Beim Betreten des Hauses"
-    },
     "protection_leaving_home": {
       "title": "Beim Verlassen des Hauses"
     },
@@ -1755,6 +1752,39 @@
     },
     "food_first_fruits": {
       "title": "Beim Anblick der ersten Früchte"
+    },
+    "prayer_after_wudu_full": {
+      "title": "Nach dem Wudu — mach mich zu einem der Reumütigen"
+    },
+    "prayer_sujud_recitation": {
+      "title": "Die Niederwerfung der Rezitation"
+    },
+    "distress_fearing_people": {
+      "title": "Wenn man Menschen fürchtet"
+    },
+    "distress_mercy_i_hope": {
+      "title": "In Not — auf Deine Barmherzigkeit hoffe ich"
+    },
+    "sickness_seeing_afflicted": {
+      "title": "Beim Anblick eines Heimgesuchten"
+    },
+    "weather_new_moon": {
+      "title": "Beim Anblick des Neumonds"
+    },
+    "protection_hunger": {
+      "title": "Zuflucht vor Hunger und Verrat"
+    },
+    "protection_illnesses": {
+      "title": "Zuflucht vor schweren Krankheiten"
+    },
+    "asking_your_love": {
+      "title": "Um Allahs Liebe — ein Dua Dawuds"
+    },
+    "asking_share_of_fear": {
+      "title": "Ein Anteil an der Furcht vor Dir"
+    },
+    "food_milk": {
+      "title": "Nach dem Trinken von Milch"
     }
   },
   "quran": {

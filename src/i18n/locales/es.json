@@ -1429,9 +1429,6 @@
     "protection_evil_eye": {
       "title": "Contra el mal de ojo"
     },
-    "protection_entering_home": {
-      "title": "Al entrar en la casa"
-    },
     "protection_leaving_home": {
       "title": "Al salir de la casa"
     },
@@ -1756,6 +1753,39 @@
     },
     "food_first_fruits": {
       "title": "Al ver los primeros frutos"
+    },
+    "prayer_after_wudu_full": {
+      "title": "Después de la ablución: hazme de los arrepentidos"
+    },
+    "prayer_sujud_recitation": {
+      "title": "La postración de la recitación"
+    },
+    "distress_fearing_people": {
+      "title": "Cuando temes a alguien"
+    },
+    "distress_mercy_i_hope": {
+      "title": "En la angustia: espero Tu misericordia"
+    },
+    "sickness_seeing_afflicted": {
+      "title": "Al ver a alguien afligido"
+    },
+    "weather_new_moon": {
+      "title": "Al ver la luna nueva"
+    },
+    "protection_hunger": {
+      "title": "Refugio del hambre y la traición"
+    },
+    "protection_illnesses": {
+      "title": "Refugio de las enfermedades graves"
+    },
+    "asking_your_love": {
+      "title": "Por el amor de Allah: súplica de Dawud"
+    },
+    "asking_share_of_fear": {
+      "title": "Una parte del temor a Ti"
+    },
+    "food_milk": {
+      "title": "Después de beber leche"
     }
   },
   "quran": {

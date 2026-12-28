@@ -1098,7 +1098,7 @@ export const DUAS: ReadonlyArray<Dua> = [
     transliteration: 'Al-ḥamdu lillāhilladhī bi-niʿmatihi tatimmuṣ-ṣāliḥāt',
     translation:
       'All praise is for Allah, by whose grace good deeds are perfected.',
-    source: 'Sunan Ibn Majah 3803',
+    source: 'Sunan Ibn Majah 3803 — Graded ḥasan by al-Albani and two others, weak by Zubair Ali Zai.',
   },
   {
     id: 'gratitude_kindness',
@@ -1107,7 +1107,7 @@ export const DUAS: ReadonlyArray<Dua> = [
     arabic: 'جَزَاكَ ٱللَّٰهُ خَيْرًا',
     transliteration: 'Jazākallāhu khayrā',
     translation: 'May Allah reward you with goodness.',
-    source: 'Jami at-Tirmidhi 2035',
+    source: 'Jami at-Tirmidhi 2035 — Graded ṣaḥīḥ by al-Albani and Ahmad Shakir, weak by Zubair Ali Zai.',
   },
   // — Forgiveness —
   {
@@ -1154,7 +1154,7 @@ export const DUAS: ReadonlyArray<Dua> = [
     arabic: 'ٱللَّٰهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ ٱلْعَفْوَ فَٱعْفُ عَنِّي',
     transliteration: 'Allāhumma innaka ʿafuwwun tuḥibbu-l-ʿafwa faʿfu ʿannī',
     translation: 'O Allah, You are Pardoning and love to pardon, so pardon me.',
-    source: 'Jamiʿ at-Tirmidhi 3513; Sunan Ibn Majah 3850',
+    source: 'Jamiʿ at-Tirmidhi 3513; Sunan Ibn Majah 3850 — Graded ṣaḥīḥ by al-Albani and Ahmad Shakir, weak by Zubair Ali Zai.',
   },
   // (Morning + evening adhkar live at the top of the file in their
   //  prescribed order — see the head of DUAS for the full lists.)
@@ -1441,7 +1441,7 @@ export const DUAS: ReadonlyArray<Dua> = [
       'Allāhumma-nfaʿnī bimā ʿallamtanī, wa ʿallimnī mā yanfaʿunī, wa zidnī ʿilmā',
     translation:
       'O Allah, benefit me by what You have taught me, teach me what benefits me, and increase me in knowledge.',
-    source: 'Sunan Ibn Majah 251, Jami at-Tirmidhi 3599',
+    source: 'Sunan Ibn Majah 251, Jami at-Tirmidhi 3599 — Graded ṣaḥīḥ by al-Albani and Ahmad Shakir, weak by Zubair Ali Zai.',
   },
   {
     id: 'knowledge_majlis_kaffarah',
@@ -1477,18 +1477,6 @@ export const DUAS: ReadonlyArray<Dua> = [
     source: 'Quran 18:39',
   },
   {
-    id: 'protection_entering_home',
-    category: 'protection',
-    titleEn: 'Entering the home',
-    arabic:
-      'بِسْمِ ٱللَّٰهِ وَلَجْنَا، وَبِسْمِ ٱللَّٰهِ خَرَجْنَا، وَعَلَىٰ ٱللَّٰهِ رَبِّنَا تَوَكَّلْنَا',
-    transliteration:
-      'Bismillāhi walajnā, wa bismillāhi kharajnā, wa ʿalā-llāhi rabbinā tawakkalnā',
-    translation:
-      'In the name of Allah we enter, in the name of Allah we leave, and upon Allah our Lord we rely.',
-    source: 'Sunan Abi Dawud 5096',
-  },
-  {
     id: 'protection_leaving_home',
     category: 'protection',
     titleEn: 'Leaving the home',
@@ -1510,7 +1498,7 @@ export const DUAS: ReadonlyArray<Dua> = [
       'Lā ilāha illa-llāhu waḥdahu lā sharīka lah, lahu-l-mulku wa lahu-l-ḥamd, yuḥyī wa yumīt, wa huwa ḥayyun lā yamūt, bi-yadihi-l-khayr, wa huwa ʿalā kulli shayʾin qadīr',
     translation:
       'There is no god but Allah alone, with no partner. To Him belongs all sovereignty and all praise. He gives life and causes death. He is Ever-Living and does not die. In His hand is all goodness, and He is over all things capable.',
-    source: 'Jami at-Tirmidhi 3428, Sunan Ibn Majah 2235',
+    source: 'Jami at-Tirmidhi 3428, Sunan Ibn Majah 2235 — Graded ḥasan by al-Albani and Ahmad Shakir, weak by Zubair Ali Zai.',
   },
   // — Guidance —
   {
@@ -1535,7 +1523,7 @@ export const DUAS: ReadonlyArray<Dua> = [
     transliteration: 'Yā muqallibal-qulūb, thabbit qalbī ʿalā dīnik',
     translation:
       'O Turner of hearts, keep my heart firm upon Your religion.',
-    source: 'Jami at-Tirmidhi 2140',
+    source: 'Jami at-Tirmidhi 2140 — Graded ṣaḥīḥ by al-Albani and Ahmad Shakir, weak by Zubair Ali Zai.',
   },
   {
     id: 'guidance_rabbana_atina',

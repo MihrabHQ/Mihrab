@@ -1432,9 +1432,6 @@
     "protection_evil_eye": {
       "title": "الوقاية من العين"
     },
-    "protection_entering_home": {
-      "title": "دخول البيت"
-    },
     "protection_leaving_home": {
       "title": "الخروج من البيت"
     },
@@ -1759,6 +1756,39 @@
     },
     "food_first_fruits": {
       "title": "عند رؤية أول الثمر"
+    },
+    "prayer_after_wudu_full": {
+      "title": "بعد الوضوء: اجعلني من التوابين"
+    },
+    "prayer_sujud_recitation": {
+      "title": "سجود التلاوة"
+    },
+    "distress_fearing_people": {
+      "title": "إذا خاف قومًا"
+    },
+    "distress_mercy_i_hope": {
+      "title": "عند الكرب: اللهم رحمتك أرجو"
+    },
+    "sickness_seeing_afflicted": {
+      "title": "عند رؤية مبتلى"
+    },
+    "weather_new_moon": {
+      "title": "عند رؤية الهلال"
+    },
+    "protection_hunger": {
+      "title": "من الجوع والخيانة"
+    },
+    "protection_illnesses": {
+      "title": "من سيئ الأسقام"
+    },
+    "asking_your_love": {
+      "title": "سؤال محبة الله: من دعاء داود"
+    },
+    "asking_share_of_fear": {
+      "title": "اللهم اقسم لنا من خشيتك"
+    },
+    "food_milk": {
+      "title": "بعد شرب اللبن"
     }
   },
   "quran": {

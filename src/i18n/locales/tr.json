@@ -1428,9 +1428,6 @@
     "protection_evil_eye": {
       "title": "Nazara karşı"
     },
-    "protection_entering_home": {
-      "title": "Eve girerken"
-    },
     "protection_leaving_home": {
       "title": "Evden çıkarken"
     },
@@ -1755,6 +1752,39 @@
     },
     "food_first_fruits": {
       "title": "İlk meyveyi görünce"
+    },
+    "prayer_after_wudu_full": {
+      "title": "Abdestten sonra — beni tövbe edenlerden kıl"
+    },
+    "prayer_sujud_recitation": {
+      "title": "Tilavet secdesi"
+    },
+    "distress_fearing_people": {
+      "title": "İnsanlardan korkunca"
+    },
+    "distress_mercy_i_hope": {
+      "title": "Sıkıntıda — rahmetini umarım"
+    },
+    "sickness_seeing_afflicted": {
+      "title": "Musibete uğramış birini görünce"
+    },
+    "weather_new_moon": {
+      "title": "Hilali görünce"
+    },
+    "protection_hunger": {
+      "title": "Açlıktan ve hıyanetten sığınma"
+    },
+    "protection_illnesses": {
+      "title": "Kötü hastalıklardan sığınma"
+    },
+    "asking_your_love": {
+      "title": "Allah sevgisi için — Davud'un duası"
+    },
+    "asking_share_of_fear": {
+      "title": "Senin korkundan bir pay"
+    },
+    "food_milk": {
+      "title": "Süt içtikten sonra"
     }
   },
   "quran": {

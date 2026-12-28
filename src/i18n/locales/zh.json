@@ -1428,9 +1428,6 @@
     "protection_evil_eye": {
       "title": "防恶眼之祷"
     },
-    "protection_entering_home": {
-      "title": "进家时"
-    },
     "protection_leaving_home": {
       "title": "出家时"
     },
@@ -1755,6 +1752,39 @@
     },
     "food_first_fruits": {
       "title": "见到初熟的果实时"
+    },
+    "prayer_after_wudu_full": {
+      "title": "小净之后——使我成为忏悔的人"
+    },
+    "prayer_sujud_recitation": {
+      "title": "诵读叩头"
+    },
+    "distress_fearing_people": {
+      "title": "惧怕他人时"
+    },
+    "distress_mercy_i_hope": {
+      "title": "困苦时——我盼望你的慈悯"
+    },
+    "sickness_seeing_afflicted": {
+      "title": "见到遭难的人时"
+    },
+    "weather_new_moon": {
+      "title": "见到新月时"
+    },
+    "protection_hunger": {
+      "title": "求庇护免于饥饿与背信"
+    },
+    "protection_illnesses": {
+      "title": "求庇护免于恶疾"
+    },
+    "asking_your_love": {
+      "title": "求安拉的喜爱——达乌德的祈祷文"
+    },
+    "asking_share_of_fear": {
+      "title": "赐我们一份对你的敬畏"
+    },
+    "food_milk": {
+      "title": "喝奶之后"
     }
   },
   "quran": {
