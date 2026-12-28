@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "builtAt": "2026-12-26T16:12:47.351Z",
+  "builtAt": "2026-12-28T10:00:23.312Z",
   "timezone": "Asia/Dushanbe",
   "source": "https://shuroiulamo.tj/tj/namaz",
   "serverStatus": "warning",
-  "firstDate": "2026-12-19",
+  "firstDate": "2026-12-21",
   "lastDate": "2026-12-31",
-  "minCoverageDays": 5,
+  "minCoverageDays": 3,
   "deadCities": [],
   "cities": [
     {
