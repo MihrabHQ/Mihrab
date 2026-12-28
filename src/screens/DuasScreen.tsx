@@ -1,7 +1,7 @@
 // hover-ok: list-row / settings-row / sheet pressables. Hover-state
 // treatment would visually noise these dense surfaces; the touch
 // feedback (pressed opacity / ripple) is the right affordance here.
-import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -10,6 +10,8 @@ import {
   Text,
   Vibration,
   View,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
   type ScrollViewInstance,
 } from 'react-native';
 import { useScrollToTop } from '@react-navigation/native';
@@ -97,12 +99,12 @@ export function surahBody(
 /**
  * Dua library screen — task #26.
  *
- * A vertical index of the nineteen categories; tapping one opens its
+ * A vertical index of the categories; tapping one opens its
  * duas, and back returns to the index. Each dua row shows Arabic +
  * transliteration + translation + source + repeat count.
  *
  * The index replaced a horizontal strip of chips (#33) that could show
- * about four of the nineteen at a time, on the one screen in the app that
+ * about four of the categories at a time, on the one screen in the app that
  * scrolled sideways.
  */
 /**
@@ -245,6 +247,24 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
   useEffect(() => {
     resetBackToTop();
   }, [selected, resetBackToTop]);
+  /**
+   * A category opens at its first dua, and the index comes back where it
+   * was left. Both are drawn in the one list, which keeps its place when
+   * what is in it changes: a category near the foot of the index opened
+   * several duas down, with nothing to say there were any above.
+   */
+  const indexY = useRef(0);
+  useLayoutEffect(() => {
+    scrollRef.current?.scrollTo({ y: selected === null ? indexY.current : 0, animated: false });
+  }, [selected]);
+  const followBackToTop = backToTop.onScroll;
+  const onScroll = useCallback(
+    (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+      if (selected === null) indexY.current = e.nativeEvent.contentOffset.y;
+      followBackToTop(e);
+    },
+    [selected, followBackToTop],
+  );
   /**
    * THE PAGE SAYS WHERE YOU ARE.
    *
@@ -437,6 +457,8 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
             <Text
               style={[styles.categoryTitle, { color: palette.text }]}
               numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.75}
               maxFontSizeMultiplier={TITLE_BAND_MAX_FONT_SCALE}
             >
               {t(`duas.cat.${selected}`)}
@@ -463,7 +485,7 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
       <ScrollView
         ref={scrollRef}
         {...tabBarScroll}
-        onScroll={backToTop.onScroll}
+        onScroll={onScroll}
         scrollEventThrottle={16}
         style={styles.listScroll}
         contentContainerStyle={[
@@ -491,10 +513,10 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
           {selected === null ? header : null}
           {selected === null
             ? /* ── THE INDEX ────────────────────────────────────────────
-               Twenty-one categories in five groups, each group one card
+               Every category in five groups, each group one card
                with hairlines between its rows — the settings idiom this
                app already reads as "a set of related things", rather
-               than twenty-one floating slabs that read as a list of
+               than two dozen floating slabs that read as a list of
                unrelated ones. The groups are navigational and live in
                `DUA_SECTIONS`; a test keeps them exhaustive, because a
                category that falls out of that table falls off the only
@@ -928,6 +950,9 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     flexShrink: 0,
     flexBasis: 0,
+    // The size control's own width, on both sides: a long name is drawn
+    // smaller between them, where it used to run under the control.
+    minWidth: 108,
     flexDirection: 'row',
     alignItems: 'center',
   },

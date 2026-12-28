@@ -1089,7 +1089,12 @@
       "beforeQuran": "诵读前",
       "knowledge": "知识",
       "protection": "保护",
-      "guidance": "引导"
+      "guidance": "引导",
+      "prayer": "礼拜中",
+      "fasting": "斋戒",
+      "hajj": "朝觐与副朝",
+      "people": "与人相处",
+      "asking": "综合"
     },
     "allCategories": "全部祈祷文",
     "repeat": "诵读 ×{{count}}",
@@ -1480,7 +1485,277 @@
       "hardship": "艰难之时",
       "asking": "祈求"
     },
-    "countHint": "{{count}} 条杜阿"
+    "countHint": "{{count}} 条杜阿",
+    "prayer_after_wudu": {
+      "title": "小净之后"
+    },
+    "prayer_adhan_testimony": {
+      "title": "听到宣礼中的作证词时"
+    },
+    "prayer_open_distance": {
+      "title": "礼拜开端——使我远离罪过"
+    },
+    "prayer_open_glory": {
+      "title": "礼拜开端——赞颂清净"
+    },
+    "prayer_open_face": {
+      "title": "礼拜开端——我已转面"
+    },
+    "prayer_open_greater": {
+      "title": "礼拜开端——安拉至大"
+    },
+    "prayer_night_jibril": {
+      "title": "夜间拜开端——吉卜利勒的主"
+    },
+    "prayer_night_light": {
+      "title": "起身礼夜间拜时"
+    },
+    "prayer_ruku_azim": {
+      "title": "鞠躬——赞我伟大的主清净"
+    },
+    "prayer_ruku_forgive": {
+      "title": "鞠躬与叩头——赞颂、求饶恕"
+    },
+    "prayer_ruku_holy": {
+      "title": "鞠躬与叩头——众天使的主"
+    },
+    "prayer_ruku_bowed": {
+      "title": "鞠躬——我为你鞠躬"
+    },
+    "prayer_rise_praise": {
+      "title": "鞠躬起身——众多美好吉庆的赞颂"
+    },
+    "prayer_rise_fill": {
+      "title": "鞠躬起身——充满诸天的赞颂"
+    },
+    "prayer_sujud_ala": {
+      "title": "叩头——赞我至高的主清净"
+    },
+    "prayer_sujud_prostrated": {
+      "title": "叩头——我为你叩头"
+    },
+    "prayer_sujud_all_sins": {
+      "title": "叩头——饶恕我的一切罪过"
+    },
+    "prayer_sujud_refuge": {
+      "title": "叩头——求你的喜悦庇护"
+    },
+    "prayer_sujud_dominion": {
+      "title": "夜间拜的鞠躬与叩头"
+    },
+    "prayer_between": {
+      "title": "两次叩头之间"
+    },
+    "prayer_tashahhud": {
+      "title": "作证词（台舍胡德）"
+    },
+    "prayer_salawat": {
+      "title": "赞圣 ﷺ"
+    },
+    "prayer_end_four": {
+      "title": "出拜前——求庇护免于四事"
+    },
+    "prayer_end_wronged": {
+      "title": "出拜前——我亏负了自己"
+    },
+    "prayer_end_before_after": {
+      "title": "出拜前——我先前与往后所做的"
+    },
+    "prayer_end_unseen": {
+      "title": "礼拜中——凭你对幽玄的知识"
+    },
+    "prayer_end_one": {
+      "title": "出拜前——独一的、万物所依的主"
+    },
+    "prayer_qunut": {
+      "title": "奇数拜中的古努特"
+    },
+    "prayer_after_witr": {
+      "title": "奇数拜之后"
+    },
+    "afterPrayer_none_withholds": {
+      "title": "你所赐的无人能阻"
+    },
+    "afterPrayer_sincere": {
+      "title": "虔诚敬奉他"
+    },
+    "afterPrayer_help_me": {
+      "title": "助我记念你"
+    },
+    "afterPrayer_day_raised": {
+      "title": "护我免受你的刑罚"
+    },
+    "afterPrayer_miserliness": {
+      "title": "求庇护免于怯懦与衰老"
+    },
+    "mosque_entering_refuge": {
+      "title": "进清真寺——求伟大安拉庇护"
+    },
+    "mosque_walking_light": {
+      "title": "前往礼拜——求光明的祈祷"
+    },
+    "fasting_breaking": {
+      "title": "开斋时"
+    },
+    "fasting_host": {
+      "title": "为请你开斋的人"
+    },
+    "fasting_insulted": {
+      "title": "斋戒时遭人辱骂"
+    },
+    "hajj_talbiyah": {
+      "title": "应召词（台勒比叶）"
+    },
+    "hajj_safa_marwah": {
+      "title": "在赛法与麦尔卧"
+    },
+    "people_sneezing": {
+      "title": "打喷嚏及其回应"
+    },
+    "people_anger": {
+      "title": "愤怒时"
+    },
+    "people_loved_for_allah": {
+      "title": "对为安拉而喜爱你的人"
+    },
+    "people_for_host": {
+      "title": "客人为主人的祈祷"
+    },
+    "people_who_fed_me": {
+      "title": "为给你食物的人"
+    },
+    "travel_farewell": {
+      "title": "送别旅行者"
+    },
+    "travel_farewell_taqwa": {
+      "title": "为旅行者——愿安拉赐你敬畏"
+    },
+    "distress_debt": {
+      "title": "求解脱债务"
+    },
+    "distress_allah_my_lord": {
+      "title": "困苦时——安拉是我的主"
+    },
+    "distress_yunus": {
+      "title": "优努斯的祈祷"
+    },
+    "distress_enemy": {
+      "title": "抵御敌人"
+    },
+    "distress_decree": {
+      "title": "事不如意时"
+    },
+    "distress_doubts": {
+      "title": "对信仰产生疑惑时"
+    },
+    "family_intimacy": {
+      "title": "房事之前"
+    },
+    "family_newly_married": {
+      "title": "为新婚的丈夫"
+    },
+    "sickness_ask_healing": {
+      "title": "在病人身旁求痊愈"
+    },
+    "sickness_longing_for_death": {
+      "title": "痛苦到盼望死亡时"
+    },
+    "sickness_near_death": {
+      "title": "临终之时"
+    },
+    "funeral_prayer_forgive": {
+      "title": "殡礼中——求你饶恕他"
+    },
+    "funeral_prayer_living_dead": {
+      "title": "殡礼中——我们的生者与亡者"
+    },
+    "funeral_closing_eyes": {
+      "title": "为亡者合眼时"
+    },
+    "funeral_lowering": {
+      "title": "将亡者放入坟墓时"
+    },
+    "funeral_calamity": {
+      "title": "遭遇损失——求更好的补偿"
+    },
+    "weather_asking_rain": {
+      "title": "求雨"
+    },
+    "weather_too_much_rain": {
+      "title": "雨水过多时"
+    },
+    "forgiveness_all_wrongs": {
+      "title": "饶恕我的过错与无知"
+    },
+    "forgiveness_accept_repentance": {
+      "title": "饶恕我，接受我的忏悔"
+    },
+    "protection_knowledge_heart": {
+      "title": "求庇护免于无益的知识"
+    },
+    "protection_loss_of_favour": {
+      "title": "求庇护免于失去你的恩惠"
+    },
+    "protection_what_i_did": {
+      "title": "求庇护免于我所做之恶"
+    },
+    "protection_bad_character": {
+      "title": "求庇护免于恶劣品性"
+    },
+    "protection_hearing_sight": {
+      "title": "求庇护免于耳、目、舌之恶"
+    },
+    "protection_poverty": {
+      "title": "求庇护免于贫困与亏人"
+    },
+    "protection_disbelief_poverty": {
+      "title": "求庇护免于不信与贫困"
+    },
+    "protection_sudden_death": {
+      "title": "求庇护免于横死"
+    },
+    "asking_set_right": {
+      "title": "端正我的宗教、今世与后世"
+    },
+    "asking_guidance_piety": {
+      "title": "引导、敬畏、廉洁与知足"
+    },
+    "asking_five_words": {
+      "title": "饶恕我、怜悯我、引导我"
+    },
+    "asking_turner_of_hearts": {
+      "title": "转变人心的主"
+    },
+    "asking_guide_steady": {
+      "title": "引导我，使我端正"
+    },
+    "asking_all_good": {
+      "title": "求一切远近的福善"
+    },
+    "asking_help_me": {
+      "title": "助我，引导我的心"
+    },
+    "asking_good_deeds": {
+      "title": "行善并喜爱穷人"
+    },
+    "asking_submitted": {
+      "title": "我已归顺你"
+    },
+    "asking_greatest_name": {
+      "title": "以安拉的尊名祈求——独一的主"
+    },
+    "asking_bestower": {
+      "title": "以安拉的尊名祈求——施恩的主"
+    },
+    "asking_two_phrases": {
+      "title": "舌上轻松的两句话"
+    },
+    "food_forgot_name": {
+      "title": "忘记念「比斯米拉」时"
+    },
+    "food_first_fruits": {
+      "title": "见到初熟的果实时"
+    }
   },
   "quran": {
     "meccan": "麦加",

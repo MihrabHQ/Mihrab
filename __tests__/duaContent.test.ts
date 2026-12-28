@@ -15,6 +15,7 @@
 import { readFileSync } from 'fs';
 import path from 'path';
 import { DUAS, DUA_CATEGORIES, duasByCategory } from '../src/duas/duas';
+import { HADITH_DUAS } from '../src/duas/hadithDuas';
 
 const LOCALES = [
   'ar', 'bn', 'de', 'en', 'es', 'fr', 'hi', 'id', 'ru', 'sv', 'tr', 'ur', 'zh',
@@ -120,5 +121,50 @@ describe('the Eid takbir comes in both forms', () => {
     expect(d.transliteration.match(/Allāhu akbar/g)).toHaveLength(3);
     expect(d.translation.match(/Allah is the Greatest/g)).toHaveLength(3);
     expect(d.source).toMatch(/Sahih Muslim 1342/);
+  });
+});
+
+/**
+ * The duas quoted from the hadith the app serves — #179. That each text is
+ * in its collection is held by `scripts/hadith/check-duas.ts`, which needs
+ * the built packs; this is what can be held without them.
+ */
+describe('the duas quoted from the app’s hadith', () => {
+  const letters = (s: string) =>
+    s
+      .replace(/[\u064b-\u065f\u0670\u06d6-\u06ed\u0640]/g, '')
+      .replace(/[أإآٱ]/g, 'ا')
+      .replace(/[^\u0621-\u064a]/g, '');
+
+  it('names one of the six collections and a number in it', () => {
+    for (const d of HADITH_DUAS) {
+      expect(d.source).toMatch(
+        /^(Sahih al-Bukhari|Sahih Muslim|Sunan Abi Dawud|Jami at-Tirmidhi|Sunan an-Nasai|Sunan Ibn Majah) \d+( — .+)?$/,
+      );
+    }
+  });
+
+  it('is titled in all thirteen languages, and so is each category', () => {
+    for (const l of LOCALES) {
+      const duas = localeFile(l).duas;
+      for (const d of HADITH_DUAS) expect(duas[d.id]?.title).toBeTruthy();
+      for (const c of DUA_CATEGORIES) expect(duas.cat[c]).toBeTruthy();
+    }
+    const en = localeFile('en').duas;
+    for (const d of HADITH_DUAS) expect(en[d.id].title).toBe(d.titleEn);
+  });
+
+  it('gives a category no text it already has', () => {
+    for (const c of DUA_CATEGORIES) {
+      const said = duasByCategory(c).map(d => letters(d.arabic));
+      expect(new Set(said).size).toBe(said.length);
+    }
+  });
+
+  it('leaves no Arabic letter or vowel mark in the pronunciation', () => {
+    for (const d of HADITH_DUAS) {
+      expect(d.transliteration.replace(/ﷺ/g, '')).not.toMatch(/[\u0600-\u06ff]/);
+      expect(d.translation.length).toBeGreaterThan(5);
+    }
   });
 });

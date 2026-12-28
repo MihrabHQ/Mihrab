@@ -1093,7 +1093,12 @@
       "beforeQuran": "قبل القراءة",
       "knowledge": "العلم",
       "protection": "الحماية",
-      "guidance": "الهداية"
+      "guidance": "الهداية",
+      "prayer": "في الصلاة",
+      "fasting": "الصيام",
+      "hajj": "الحج والعمرة",
+      "people": "مع الناس",
+      "asking": "جوامع الدعاء"
     },
     "allCategories": "كل الأدعية",
     "repeat": "قراءة ×{{count}}",
@@ -1484,7 +1489,277 @@
       "hardship": "عند الشدة",
       "asking": "الدعاء والطلب"
     },
-    "countHint": "{{count}} دعاء"
+    "countHint": "{{count}} دعاء",
+    "prayer_after_wudu": {
+      "title": "بعد الوضوء"
+    },
+    "prayer_adhan_testimony": {
+      "title": "عند سماع الشهادة في الأذان"
+    },
+    "prayer_open_distance": {
+      "title": "الاستفتاح: اللهم باعد بيني وبين خطاياي"
+    },
+    "prayer_open_glory": {
+      "title": "الاستفتاح: سبحانك اللهم وبحمدك"
+    },
+    "prayer_open_face": {
+      "title": "الاستفتاح: وجهت وجهي"
+    },
+    "prayer_open_greater": {
+      "title": "الاستفتاح: الله أكبر كبيرًا"
+    },
+    "prayer_night_jibril": {
+      "title": "استفتاح قيام الليل: رب جبرائيل"
+    },
+    "prayer_night_light": {
+      "title": "عند القيام للتهجد"
+    },
+    "prayer_ruku_azim": {
+      "title": "في الركوع: سبحان ربي العظيم"
+    },
+    "prayer_ruku_forgive": {
+      "title": "في الركوع والسجود: سبحانك اللهم ربنا وبحمدك"
+    },
+    "prayer_ruku_holy": {
+      "title": "في الركوع والسجود: سبوح قدوس"
+    },
+    "prayer_ruku_bowed": {
+      "title": "في الركوع: اللهم لك ركعت"
+    },
+    "prayer_rise_praise": {
+      "title": "الرفع من الركوع: حمدًا كثيرًا طيبًا"
+    },
+    "prayer_rise_fill": {
+      "title": "الرفع من الركوع: ملء السماوات"
+    },
+    "prayer_sujud_ala": {
+      "title": "في السجود: سبحان ربي الأعلى"
+    },
+    "prayer_sujud_prostrated": {
+      "title": "في السجود: اللهم لك سجدت"
+    },
+    "prayer_sujud_all_sins": {
+      "title": "في السجود: اللهم اغفر لي ذنبي كله"
+    },
+    "prayer_sujud_refuge": {
+      "title": "في السجود: أعوذ برضاك من سخطك"
+    },
+    "prayer_sujud_dominion": {
+      "title": "في الركوع والسجود من قيام الليل"
+    },
+    "prayer_between": {
+      "title": "بين السجدتين"
+    },
+    "prayer_tashahhud": {
+      "title": "التشهد"
+    },
+    "prayer_salawat": {
+      "title": "الصلاة على النبي ﷺ"
+    },
+    "prayer_end_four": {
+      "title": "قبل السلام: الاستعاذة من أربع"
+    },
+    "prayer_end_wronged": {
+      "title": "قبل السلام: ظلمت نفسي"
+    },
+    "prayer_end_before_after": {
+      "title": "قبل السلام: ما قدمت وما أخرت"
+    },
+    "prayer_end_unseen": {
+      "title": "في الصلاة: بعلمك الغيب"
+    },
+    "prayer_end_one": {
+      "title": "قبل السلام: الواحد الأحد الصمد"
+    },
+    "prayer_qunut": {
+      "title": "القنوت في الوتر"
+    },
+    "prayer_after_witr": {
+      "title": "بعد الوتر"
+    },
+    "afterPrayer_none_withholds": {
+      "title": "لا مانع لما أعطيت"
+    },
+    "afterPrayer_sincere": {
+      "title": "مخلصين له الدين"
+    },
+    "afterPrayer_help_me": {
+      "title": "أعني على ذكرك"
+    },
+    "afterPrayer_day_raised": {
+      "title": "قني عذابك"
+    },
+    "afterPrayer_miserliness": {
+      "title": "الاستعاذة من الجبن وأرذل العمر"
+    },
+    "mosque_entering_refuge": {
+      "title": "دخول المسجد: أعوذ بالله العظيم"
+    },
+    "mosque_walking_light": {
+      "title": "في الطريق إلى الصلاة: دعاء النور"
+    },
+    "fasting_breaking": {
+      "title": "عند الإفطار"
+    },
+    "fasting_host": {
+      "title": "لمن أفطرت عنده"
+    },
+    "fasting_insulted": {
+      "title": "إذا سابّك أحد وأنت صائم"
+    },
+    "hajj_talbiyah": {
+      "title": "التلبية"
+    },
+    "hajj_safa_marwah": {
+      "title": "على الصفا والمروة"
+    },
+    "people_sneezing": {
+      "title": "العطاس وتشميت العاطس"
+    },
+    "people_anger": {
+      "title": "عند الغضب"
+    },
+    "people_loved_for_allah": {
+      "title": "لمن قال إنه يحبك في الله"
+    },
+    "people_for_host": {
+      "title": "دعاء الضيف لصاحب الطعام"
+    },
+    "people_who_fed_me": {
+      "title": "لمن أطعمك"
+    },
+    "travel_farewell": {
+      "title": "توديع المسافر"
+    },
+    "travel_farewell_taqwa": {
+      "title": "للمسافر: زودك الله التقوى"
+    },
+    "distress_debt": {
+      "title": "لقضاء الدين"
+    },
+    "distress_allah_my_lord": {
+      "title": "عند الكرب: الله ربي"
+    },
+    "distress_yunus": {
+      "title": "دعاء ذي النون يونس"
+    },
+    "distress_enemy": {
+      "title": "على العدو"
+    },
+    "distress_decree": {
+      "title": "إذا غلبك أمر"
+    },
+    "distress_doubts": {
+      "title": "عند الوسوسة في الإيمان"
+    },
+    "family_intimacy": {
+      "title": "قبل الجماع"
+    },
+    "family_newly_married": {
+      "title": "للمتزوج حديثًا"
+    },
+    "sickness_ask_healing": {
+      "title": "الدعاء للمريض بالشفاء"
+    },
+    "sickness_longing_for_death": {
+      "title": "إذا اشتد البلاء حتى تُمنّي الموت"
+    },
+    "sickness_near_death": {
+      "title": "عند الاحتضار"
+    },
+    "funeral_prayer_forgive": {
+      "title": "في صلاة الجنازة: اللهم اغفر له"
+    },
+    "funeral_prayer_living_dead": {
+      "title": "في صلاة الجنازة: لحينا وميتنا"
+    },
+    "funeral_closing_eyes": {
+      "title": "عند إغماض الميت"
+    },
+    "funeral_lowering": {
+      "title": "عند إدخال الميت القبر"
+    },
+    "funeral_calamity": {
+      "title": "عند المصيبة: وأخلف لي خيرًا منها"
+    },
+    "weather_asking_rain": {
+      "title": "الاستسقاء"
+    },
+    "weather_too_much_rain": {
+      "title": "إذا كثر المطر"
+    },
+    "forgiveness_all_wrongs": {
+      "title": "اغفر لي خطيئتي وجهلي"
+    },
+    "forgiveness_accept_repentance": {
+      "title": "رب اغفر لي وتب علي"
+    },
+    "protection_knowledge_heart": {
+      "title": "من علم لا ينفع"
+    },
+    "protection_loss_of_favour": {
+      "title": "من زوال النعمة"
+    },
+    "protection_what_i_did": {
+      "title": "من شر ما عملت"
+    },
+    "protection_bad_character": {
+      "title": "من منكرات الأخلاق"
+    },
+    "protection_hearing_sight": {
+      "title": "من شر السمع والبصر واللسان"
+    },
+    "protection_poverty": {
+      "title": "من الفقر والظلم"
+    },
+    "protection_disbelief_poverty": {
+      "title": "من الكفر والفقر"
+    },
+    "protection_sudden_death": {
+      "title": "من الهدم والتردي"
+    },
+    "asking_set_right": {
+      "title": "إصلاح الدين والدنيا والآخرة"
+    },
+    "asking_guidance_piety": {
+      "title": "الهدى والتقى والعفاف والغنى"
+    },
+    "asking_five_words": {
+      "title": "اغفر لي وارحمني واهدني"
+    },
+    "asking_turner_of_hearts": {
+      "title": "مصرف القلوب"
+    },
+    "asking_guide_steady": {
+      "title": "اهدني وسددني"
+    },
+    "asking_all_good": {
+      "title": "من الخير كله عاجله وآجله"
+    },
+    "asking_help_me": {
+      "title": "رب أعني واهد قلبي"
+    },
+    "asking_good_deeds": {
+      "title": "فعل الخيرات وحب المساكين"
+    },
+    "asking_submitted": {
+      "title": "لك أسلمت وبك آمنت"
+    },
+    "asking_greatest_name": {
+      "title": "الدعاء بأسماء الله: الأحد الصمد"
+    },
+    "asking_bestower": {
+      "title": "الدعاء بأسماء الله: المنان"
+    },
+    "asking_two_phrases": {
+      "title": "كلمتان خفيفتان على اللسان"
+    },
+    "food_forgot_name": {
+      "title": "من نسي التسمية أول الطعام"
+    },
+    "food_first_fruits": {
+      "title": "عند رؤية أول الثمر"
+    }
   },
   "quran": {
     "meccan": "مكية",

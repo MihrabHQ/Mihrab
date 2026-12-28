@@ -1089,7 +1089,12 @@
       "beforeQuran": "क़ुरआन से पहले",
       "knowledge": "ज्ञान",
       "protection": "रक्षा",
-      "guidance": "मार्गदर्शन"
+      "guidance": "मार्गदर्शन",
+      "prayer": "नमाज़ में",
+      "fasting": "रोज़ा",
+      "hajj": "हज और उमरा",
+      "people": "लोगों के साथ",
+      "asking": "सामान्य"
     },
     "allCategories": "सभी दुआएँ",
     "repeat": "पढ़ें ×{{count}}",
@@ -1480,7 +1485,277 @@
       "hardship": "जब मुश्किल हो",
       "asking": "दुआ माँगना"
     },
-    "countHint": "{{count}} दुआएँ"
+    "countHint": "{{count}} दुआएँ",
+    "prayer_after_wudu": {
+      "title": "वुज़ू के बाद"
+    },
+    "prayer_adhan_testimony": {
+      "title": "अज़ान में शहादत सुनकर"
+    },
+    "prayer_open_distance": {
+      "title": "नमाज़ की शुरुआत — मुझे गुनाहों से दूर कर"
+    },
+    "prayer_open_glory": {
+      "title": "नमाज़ की शुरुआत — पाकी और तारीफ़"
+    },
+    "prayer_open_face": {
+      "title": "नमाज़ की शुरुआत — मैंने अपना रुख़ किया"
+    },
+    "prayer_open_greater": {
+      "title": "नमाज़ की शुरुआत — अल्लाह सबसे बड़ा है"
+    },
+    "prayer_night_jibril": {
+      "title": "रात की नमाज़ की शुरुआत — जिब्रील के रब"
+    },
+    "prayer_night_light": {
+      "title": "रात की नमाज़ के लिए उठने पर"
+    },
+    "prayer_ruku_azim": {
+      "title": "रुकू — पाक है मेरा महान रब"
+    },
+    "prayer_ruku_forgive": {
+      "title": "रुकू और सजदा — पाकी, तारीफ़, मुझे माफ़ कर"
+    },
+    "prayer_ruku_holy": {
+      "title": "रुकू और सजदा — फ़रिश्तों का रब"
+    },
+    "prayer_ruku_bowed": {
+      "title": "रुकू — तेरे लिए मैं झुका"
+    },
+    "prayer_rise_praise": {
+      "title": "रुकू से उठकर — बहुत अच्छी, बरकत वाली तारीफ़"
+    },
+    "prayer_rise_fill": {
+      "title": "रुकू से उठकर — आसमानों भर तारीफ़"
+    },
+    "prayer_sujud_ala": {
+      "title": "सजदा — पाक है मेरा सबसे ऊँचा रब"
+    },
+    "prayer_sujud_prostrated": {
+      "title": "सजदा — तेरे लिए मैंने सजदा किया"
+    },
+    "prayer_sujud_all_sins": {
+      "title": "सजदा — मेरे सब गुनाह माफ़ कर"
+    },
+    "prayer_sujud_refuge": {
+      "title": "सजदा — तेरी रज़ा की पनाह"
+    },
+    "prayer_sujud_dominion": {
+      "title": "रात की नमाज़ के रुकू और सजदे में"
+    },
+    "prayer_between": {
+      "title": "दो सजदों के बीच"
+    },
+    "prayer_tashahhud": {
+      "title": "तशह्हुद"
+    },
+    "prayer_salawat": {
+      "title": "नबी ﷺ पर दुरूद"
+    },
+    "prayer_end_four": {
+      "title": "सलाम से पहले — चार चीज़ों से पनाह"
+    },
+    "prayer_end_wronged": {
+      "title": "सलाम से पहले — मैंने ख़ुद पर ज़ुल्म किया"
+    },
+    "prayer_end_before_after": {
+      "title": "सलाम से पहले — जो पहले किया और जो बाद में"
+    },
+    "prayer_end_unseen": {
+      "title": "नमाज़ में — ग़ैब के तेरे इल्म के वास्ते"
+    },
+    "prayer_end_one": {
+      "title": "सलाम से पहले — अकेला, बेनियाज़"
+    },
+    "prayer_qunut": {
+      "title": "वित्र में क़ुनूत"
+    },
+    "prayer_after_witr": {
+      "title": "वित्र के बाद"
+    },
+    "afterPrayer_none_withholds": {
+      "title": "जो तू दे उसे कोई रोक नहीं सकता"
+    },
+    "afterPrayer_sincere": {
+      "title": "दीन को उसी के लिए ख़ालिस करते हुए"
+    },
+    "afterPrayer_help_me": {
+      "title": "अपने ज़िक्र में मेरी मदद कर"
+    },
+    "afterPrayer_day_raised": {
+      "title": "मुझे अपने अज़ाब से बचा"
+    },
+    "afterPrayer_miserliness": {
+      "title": "बुज़दिली और लाचार उम्र से पनाह"
+    },
+    "mosque_entering_refuge": {
+      "title": "मस्जिद में दाख़िल होते हुए — महान अल्लाह की पनाह"
+    },
+    "mosque_walking_light": {
+      "title": "नमाज़ को जाते हुए — नूर की दुआ"
+    },
+    "fasting_breaking": {
+      "title": "रोज़ा खोलते समय"
+    },
+    "fasting_host": {
+      "title": "इफ़्तार कराने वालों के लिए"
+    },
+    "fasting_insulted": {
+      "title": "रोज़े में कोई बुरा कहे तो"
+    },
+    "hajj_talbiyah": {
+      "title": "तलबिया"
+    },
+    "hajj_safa_marwah": {
+      "title": "सफ़ा और मरवा पर"
+    },
+    "people_sneezing": {
+      "title": "छींक और उसके जवाब"
+    },
+    "people_anger": {
+      "title": "ग़ुस्से के समय"
+    },
+    "people_loved_for_allah": {
+      "title": "जो अल्लाह के लिए तुमसे मुहब्बत करे"
+    },
+    "people_for_host": {
+      "title": "मेज़बान के लिए मेहमान की दुआ"
+    },
+    "people_who_fed_me": {
+      "title": "जो तुम्हें खाना खिलाए उसके लिए"
+    },
+    "travel_farewell": {
+      "title": "मुसाफ़िर को विदा करते हुए"
+    },
+    "travel_farewell_taqwa": {
+      "title": "मुसाफ़िर के लिए — अल्लाह तुम्हें तक़वा दे"
+    },
+    "distress_debt": {
+      "title": "क़र्ज़ से छुटकारे के लिए"
+    },
+    "distress_allah_my_lord": {
+      "title": "परेशानी में — अल्लाह मेरा रब है"
+    },
+    "distress_yunus": {
+      "title": "यूनुस की दुआ"
+    },
+    "distress_enemy": {
+      "title": "दुश्मन के ख़िलाफ़"
+    },
+    "distress_decree": {
+      "title": "जब कोई काम उलटा हो जाए"
+    },
+    "distress_doubts": {
+      "title": "जब ईमान में शक आए"
+    },
+    "family_intimacy": {
+      "title": "हमबिस्तरी से पहले"
+    },
+    "family_newly_married": {
+      "title": "नए शादीशुदा के लिए"
+    },
+    "sickness_ask_healing": {
+      "title": "बीमार के पास शिफ़ा की दुआ"
+    },
+    "sickness_longing_for_death": {
+      "title": "जब तकलीफ़ में मौत की चाह हो"
+    },
+    "sickness_near_death": {
+      "title": "मौत के क़रीब"
+    },
+    "funeral_prayer_forgive": {
+      "title": "जनाज़े की नमाज़ — उसे माफ़ कर"
+    },
+    "funeral_prayer_living_dead": {
+      "title": "जनाज़े की नमाज़ — हमारे ज़िंदा और मुर्दा"
+    },
+    "funeral_closing_eyes": {
+      "title": "मय्यत की आँखें बंद करते हुए"
+    },
+    "funeral_lowering": {
+      "title": "मय्यत को क़ब्र में उतारते हुए"
+    },
+    "funeral_calamity": {
+      "title": "मुसीबत में — इससे बेहतर बदला दे"
+    },
+    "weather_asking_rain": {
+      "title": "बारिश माँगने के लिए"
+    },
+    "weather_too_much_rain": {
+      "title": "जब बारिश बहुत ज़्यादा हो"
+    },
+    "forgiveness_all_wrongs": {
+      "title": "मेरी ख़ता और नादानी माफ़ कर"
+    },
+    "forgiveness_accept_repentance": {
+      "title": "मुझे माफ़ कर और मेरी तौबा क़बूल कर"
+    },
+    "protection_knowledge_heart": {
+      "title": "बेफ़ायदा इल्म से पनाह"
+    },
+    "protection_loss_of_favour": {
+      "title": "तेरी नेमत छिनने से पनाह"
+    },
+    "protection_what_i_did": {
+      "title": "अपने किए की बुराई से पनाह"
+    },
+    "protection_bad_character": {
+      "title": "बुरे अख़लाक़ से पनाह"
+    },
+    "protection_hearing_sight": {
+      "title": "कान, आँख और ज़बान की बुराई से पनाह"
+    },
+    "protection_poverty": {
+      "title": "ग़रीबी और ज़ुल्म से पनाह"
+    },
+    "protection_disbelief_poverty": {
+      "title": "कुफ़्र और ग़रीबी से पनाह"
+    },
+    "protection_sudden_death": {
+      "title": "दर्दनाक मौत से पनाह"
+    },
+    "asking_set_right": {
+      "title": "मेरा दीन, दुनिया और आख़िरत सँवार दे"
+    },
+    "asking_guidance_piety": {
+      "title": "हिदायत, तक़वा, पाकदामनी और बेनियाज़ी"
+    },
+    "asking_five_words": {
+      "title": "मुझे माफ़ कर, रहम कर, राह दिखा"
+    },
+    "asking_turner_of_hearts": {
+      "title": "दिलों को फेरने वाले"
+    },
+    "asking_guide_steady": {
+      "title": "मुझे राह दिखा और सीधा रख"
+    },
+    "asking_all_good": {
+      "title": "हर भलाई के लिए, पास की और दूर की"
+    },
+    "asking_help_me": {
+      "title": "मेरी मदद कर और मेरे दिल को राह दिखा"
+    },
+    "asking_good_deeds": {
+      "title": "नेकी करना और ग़रीबों से मुहब्बत"
+    },
+    "asking_submitted": {
+      "title": "तेरे ही आगे मैं झुका"
+    },
+    "asking_greatest_name": {
+      "title": "अल्लाह के नामों से दुआ — अकेला, बेनियाज़"
+    },
+    "asking_bestower": {
+      "title": "अल्लाह के नामों से दुआ — एहसान करने वाला"
+    },
+    "asking_two_phrases": {
+      "title": "ज़बान पर हल्के दो कलिमे"
+    },
+    "food_forgot_name": {
+      "title": "बिस्मिल्लाह भूल जाओ तो"
+    },
+    "food_first_fruits": {
+      "title": "पहला फल देखकर"
+    }
   },
   "quran": {
     "meccan": "मक्की",

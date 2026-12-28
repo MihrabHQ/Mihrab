@@ -1089,7 +1089,12 @@
       "beforeQuran": "Vor dem Koran",
       "knowledge": "Wissen",
       "protection": "Schutz",
-      "guidance": "Rechtleitung"
+      "guidance": "Rechtleitung",
+      "prayer": "Im Gebet",
+      "fasting": "Fasten",
+      "hajj": "Hadsch und Umra",
+      "people": "Mit anderen",
+      "asking": "Allgemein"
     },
     "allCategories": "Alle Duas",
     "repeat": "Rezitieren ×{{count}}",
@@ -1480,7 +1485,277 @@
       "hardship": "Wenn es schwer ist",
       "asking": "Bitten"
     },
-    "countHint": "{{count}} Bittgebete"
+    "countHint": "{{count}} Bittgebete",
+    "prayer_after_wudu": {
+      "title": "Nach dem Wudu"
+    },
+    "prayer_adhan_testimony": {
+      "title": "Beim Glaubensbekenntnis im Adhan"
+    },
+    "prayer_open_distance": {
+      "title": "Eröffnung — halte mich fern von meinen Sünden"
+    },
+    "prayer_open_glory": {
+      "title": "Eröffnung — Preis und Lob"
+    },
+    "prayer_open_face": {
+      "title": "Eröffnung — ich habe mein Gesicht zugewandt"
+    },
+    "prayer_open_greater": {
+      "title": "Eröffnung — Allah ist der Größte"
+    },
+    "prayer_night_jibril": {
+      "title": "Eröffnung des Nachtgebets — Herr Dschibrils"
+    },
+    "prayer_night_light": {
+      "title": "Beim Aufstehen zum Nachtgebet"
+    },
+    "prayer_ruku_azim": {
+      "title": "Verbeugung — Preis sei meinem gewaltigen Herrn"
+    },
+    "prayer_ruku_forgive": {
+      "title": "Verbeugung und Niederwerfung — Preis, Lob, vergib mir"
+    },
+    "prayer_ruku_holy": {
+      "title": "Verbeugung und Niederwerfung — Herr der Engel"
+    },
+    "prayer_ruku_bowed": {
+      "title": "Verbeugung — vor Dir verbeuge ich mich"
+    },
+    "prayer_rise_praise": {
+      "title": "Aufrichten — viel gutes, gesegnetes Lob"
+    },
+    "prayer_rise_fill": {
+      "title": "Aufrichten — Lob, das die Himmel füllt"
+    },
+    "prayer_sujud_ala": {
+      "title": "Niederwerfung — Preis sei meinem höchsten Herrn"
+    },
+    "prayer_sujud_prostrated": {
+      "title": "Niederwerfung — vor Dir werfe ich mich nieder"
+    },
+    "prayer_sujud_all_sins": {
+      "title": "Niederwerfung — vergib mir all meine Sünden"
+    },
+    "prayer_sujud_refuge": {
+      "title": "Niederwerfung — Zuflucht bei Deinem Wohlgefallen"
+    },
+    "prayer_sujud_dominion": {
+      "title": "Verbeugung und Niederwerfung im Nachtgebet"
+    },
+    "prayer_between": {
+      "title": "Zwischen den beiden Niederwerfungen"
+    },
+    "prayer_tashahhud": {
+      "title": "Der Taschahhud"
+    },
+    "prayer_salawat": {
+      "title": "Segenswünsche für den Propheten ﷺ"
+    },
+    "prayer_end_four": {
+      "title": "Vor dem Salam — Zuflucht vor vier Dingen"
+    },
+    "prayer_end_wronged": {
+      "title": "Vor dem Salam — ich habe mir selbst Unrecht getan"
+    },
+    "prayer_end_before_after": {
+      "title": "Vor dem Salam — was ich früher und später tat"
+    },
+    "prayer_end_unseen": {
+      "title": "Im Gebet — bei Deinem Wissen um das Verborgene"
+    },
+    "prayer_end_one": {
+      "title": "Vor dem Salam — der Eine, der Ewige"
+    },
+    "prayer_qunut": {
+      "title": "Qunut im Witr"
+    },
+    "prayer_after_witr": {
+      "title": "Nach dem Witr"
+    },
+    "afterPrayer_none_withholds": {
+      "title": "Niemand hält zurück, was Du gibst"
+    },
+    "afterPrayer_sincere": {
+      "title": "Aufrichtig Ihm gegenüber im Glauben"
+    },
+    "afterPrayer_help_me": {
+      "title": "Hilf mir, Deiner zu gedenken"
+    },
+    "afterPrayer_day_raised": {
+      "title": "Bewahre mich vor Deiner Strafe"
+    },
+    "afterPrayer_miserliness": {
+      "title": "Zuflucht vor Feigheit und Altersschwäche"
+    },
+    "mosque_entering_refuge": {
+      "title": "Beim Betreten der Moschee — Zuflucht bei Allah dem Gewaltigen"
+    },
+    "mosque_walking_light": {
+      "title": "Auf dem Weg zum Gebet — Bitte um Licht"
+    },
+    "fasting_breaking": {
+      "title": "Beim Fastenbrechen"
+    },
+    "fasting_host": {
+      "title": "Für die, die dich zum Iftar einladen"
+    },
+    "fasting_insulted": {
+      "title": "Wenn dich jemand beim Fasten beschimpft"
+    },
+    "hajj_talbiyah": {
+      "title": "Die Talbiya"
+    },
+    "hajj_safa_marwah": {
+      "title": "Auf Safa und Marwa"
+    },
+    "people_sneezing": {
+      "title": "Niesen und die Antworten darauf"
+    },
+    "people_anger": {
+      "title": "Bei Zorn"
+    },
+    "people_loved_for_allah": {
+      "title": "Zu dem, der dich um Allahs willen liebt"
+    },
+    "people_for_host": {
+      "title": "Dua des Gastes für den Gastgeber"
+    },
+    "people_who_fed_me": {
+      "title": "Für den, der dir zu essen gibt"
+    },
+    "travel_farewell": {
+      "title": "Abschied von einem Reisenden"
+    },
+    "travel_farewell_taqwa": {
+      "title": "Für einen Reisenden — Allah gebe dir Taqwa"
+    },
+    "distress_debt": {
+      "title": "Um Befreiung von Schulden"
+    },
+    "distress_allah_my_lord": {
+      "title": "In Not — Allah ist mein Herr"
+    },
+    "distress_yunus": {
+      "title": "Das Dua des Yunus"
+    },
+    "distress_enemy": {
+      "title": "Gegen einen Feind"
+    },
+    "distress_decree": {
+      "title": "Wenn dir etwas misslingt"
+    },
+    "distress_doubts": {
+      "title": "Bei Zweifeln am Glauben"
+    },
+    "family_intimacy": {
+      "title": "Vor dem Beischlaf"
+    },
+    "family_newly_married": {
+      "title": "Für den frisch verheirateten Mann"
+    },
+    "sickness_ask_healing": {
+      "title": "Um Heilung, am Bett eines Kranken"
+    },
+    "sickness_longing_for_death": {
+      "title": "Wenn Leid den Tod herbeisehnen lässt"
+    },
+    "sickness_near_death": {
+      "title": "Wenn der Tod nahe ist"
+    },
+    "funeral_prayer_forgive": {
+      "title": "Im Totengebet — vergib ihm"
+    },
+    "funeral_prayer_living_dead": {
+      "title": "Im Totengebet — unsere Lebenden und Toten"
+    },
+    "funeral_closing_eyes": {
+      "title": "Beim Schließen der Augen des Toten"
+    },
+    "funeral_lowering": {
+      "title": "Beim Hinablassen ins Grab"
+    },
+    "funeral_calamity": {
+      "title": "Bei einem Verlust — gib mir Besseres"
+    },
+    "weather_asking_rain": {
+      "title": "Bitte um Regen"
+    },
+    "weather_too_much_rain": {
+      "title": "Wenn es zu viel regnet"
+    },
+    "forgiveness_all_wrongs": {
+      "title": "Vergib mir meine Fehler und Unwissenheit"
+    },
+    "forgiveness_accept_repentance": {
+      "title": "Vergib mir und nimm meine Reue an"
+    },
+    "protection_knowledge_heart": {
+      "title": "Zuflucht vor nutzlosem Wissen"
+    },
+    "protection_loss_of_favour": {
+      "title": "Zuflucht vor dem Verlust Deiner Gunst"
+    },
+    "protection_what_i_did": {
+      "title": "Zuflucht vor dem, was ich getan habe"
+    },
+    "protection_bad_character": {
+      "title": "Zuflucht vor schlechtem Charakter"
+    },
+    "protection_hearing_sight": {
+      "title": "Zuflucht vor dem Übel von Gehör, Blick und Zunge"
+    },
+    "protection_poverty": {
+      "title": "Zuflucht vor Armut und Unrecht"
+    },
+    "protection_disbelief_poverty": {
+      "title": "Zuflucht vor Unglauben und Armut"
+    },
+    "protection_sudden_death": {
+      "title": "Zuflucht vor einem gewaltsamen Tod"
+    },
+    "asking_set_right": {
+      "title": "Richte meine Religion, mein Leben und mein Jenseits"
+    },
+    "asking_guidance_piety": {
+      "title": "Rechtleitung, Taqwa, Anstand und Genügsamkeit"
+    },
+    "asking_five_words": {
+      "title": "Vergib mir, erbarme Dich, leite mich"
+    },
+    "asking_turner_of_hearts": {
+      "title": "Wender der Herzen"
+    },
+    "asking_guide_steady": {
+      "title": "Leite mich und halte mich aufrecht"
+    },
+    "asking_all_good": {
+      "title": "Um alles Gute, nah und fern"
+    },
+    "asking_help_me": {
+      "title": "Hilf mir und leite mein Herz"
+    },
+    "asking_good_deeds": {
+      "title": "Gutes tun und die Armen lieben"
+    },
+    "asking_submitted": {
+      "title": "Dir habe ich mich ergeben"
+    },
+    "asking_greatest_name": {
+      "title": "Bitten bei Allahs Namen — der Eine, der Ewige"
+    },
+    "asking_bestower": {
+      "title": "Bitten bei Allahs Namen — der Gütige"
+    },
+    "asking_two_phrases": {
+      "title": "Zwei Worte, leicht auf der Zunge"
+    },
+    "food_forgot_name": {
+      "title": "Wenn du Bismillah vergessen hast"
+    },
+    "food_first_fruits": {
+      "title": "Beim Anblick der ersten Früchte"
+    }
   },
   "quran": {
     "meccan": "Mekkanisch",

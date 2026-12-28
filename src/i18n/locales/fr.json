@@ -1090,7 +1090,12 @@
       "beforeQuran": "Avant le Coran",
       "knowledge": "Savoir",
       "protection": "Protection",
-      "guidance": "Guidance"
+      "guidance": "Guidance",
+      "prayer": "Dans la prière",
+      "fasting": "Jeûne",
+      "hajj": "Hajj et omra",
+      "people": "Avec les autres",
+      "asking": "Générales"
     },
     "allCategories": "Toutes les invocations",
     "repeat": "Réciter ×{{count}}",
@@ -1481,7 +1486,277 @@
       "hardship": "Quand c’est difficile",
       "asking": "Demandes"
     },
-    "countHint": "{{count}} invocations"
+    "countHint": "{{count}} invocations",
+    "prayer_after_wudu": {
+      "title": "Après les ablutions"
+    },
+    "prayer_adhan_testimony": {
+      "title": "À l'attestation de foi dans l'adhan"
+    },
+    "prayer_open_distance": {
+      "title": "Ouverture de la prière — éloigne-moi de mes péchés"
+    },
+    "prayer_open_glory": {
+      "title": "Ouverture de la prière — gloire et louange"
+    },
+    "prayer_open_face": {
+      "title": "Ouverture de la prière — j'ai tourné mon visage"
+    },
+    "prayer_open_greater": {
+      "title": "Ouverture de la prière — Allah est le plus grand"
+    },
+    "prayer_night_jibril": {
+      "title": "Ouverture de la prière de nuit — Seigneur de Jibril"
+    },
+    "prayer_night_light": {
+      "title": "En se levant pour la prière de nuit"
+    },
+    "prayer_ruku_azim": {
+      "title": "Inclinaison — gloire à mon Seigneur l'Immense"
+    },
+    "prayer_ruku_forgive": {
+      "title": "Inclinaison et prosternation — gloire, louange, pardonne-moi"
+    },
+    "prayer_ruku_holy": {
+      "title": "Inclinaison et prosternation — Seigneur des anges"
+    },
+    "prayer_ruku_bowed": {
+      "title": "Inclinaison — devant Toi je m'incline"
+    },
+    "prayer_rise_praise": {
+      "title": "En se redressant — louange abondante et bénie"
+    },
+    "prayer_rise_fill": {
+      "title": "En se redressant — louange qui emplit les cieux"
+    },
+    "prayer_sujud_ala": {
+      "title": "Prosternation — gloire à mon Seigneur le Très-Haut"
+    },
+    "prayer_sujud_prostrated": {
+      "title": "Prosternation — devant Toi je me prosterne"
+    },
+    "prayer_sujud_all_sins": {
+      "title": "Prosternation — pardonne-moi tous mes péchés"
+    },
+    "prayer_sujud_refuge": {
+      "title": "Prosternation — refuge dans Ton agrément"
+    },
+    "prayer_sujud_dominion": {
+      "title": "Inclinaison et prosternation dans la prière de nuit"
+    },
+    "prayer_between": {
+      "title": "Entre les deux prosternations"
+    },
+    "prayer_tashahhud": {
+      "title": "Le tashahhud"
+    },
+    "prayer_salawat": {
+      "title": "Prières sur le Prophète ﷺ"
+    },
+    "prayer_end_four": {
+      "title": "Avant le salam — refuge contre quatre choses"
+    },
+    "prayer_end_wronged": {
+      "title": "Avant le salam — j'ai été injuste envers moi-même"
+    },
+    "prayer_end_before_after": {
+      "title": "Avant le salam — ce que j'ai fait avant et après"
+    },
+    "prayer_end_unseen": {
+      "title": "Dans la prière — par Ta science de l'invisible"
+    },
+    "prayer_end_one": {
+      "title": "Avant le salam — l'Unique, l'Absolu"
+    },
+    "prayer_qunut": {
+      "title": "Le qunut du witr"
+    },
+    "prayer_after_witr": {
+      "title": "Après le witr"
+    },
+    "afterPrayer_none_withholds": {
+      "title": "Nul ne retient ce que Tu donnes"
+    },
+    "afterPrayer_sincere": {
+      "title": "Sincères envers Lui dans la religion"
+    },
+    "afterPrayer_help_me": {
+      "title": "Aide-moi à T'évoquer"
+    },
+    "afterPrayer_day_raised": {
+      "title": "Préserve-moi de Ton châtiment"
+    },
+    "afterPrayer_miserliness": {
+      "title": "Refuge contre la lâcheté et la décrépitude"
+    },
+    "mosque_entering_refuge": {
+      "title": "En entrant à la mosquée — refuge auprès d'Allah l'Immense"
+    },
+    "mosque_walking_light": {
+      "title": "En allant à la prière — invocation pour la lumière"
+    },
+    "fasting_breaking": {
+      "title": "À la rupture du jeûne"
+    },
+    "fasting_host": {
+      "title": "Pour ceux qui t'offrent l'iftar"
+    },
+    "fasting_insulted": {
+      "title": "Si l'on t'insulte pendant le jeûne"
+    },
+    "hajj_talbiyah": {
+      "title": "La talbiya"
+    },
+    "hajj_safa_marwah": {
+      "title": "Sur Safa et Marwa"
+    },
+    "people_sneezing": {
+      "title": "L'éternuement et ses réponses"
+    },
+    "people_anger": {
+      "title": "En colère"
+    },
+    "people_loved_for_allah": {
+      "title": "À celui qui t'aime pour Allah"
+    },
+    "people_for_host": {
+      "title": "Invocation de l'invité pour son hôte"
+    },
+    "people_who_fed_me": {
+      "title": "Pour celui qui te nourrit"
+    },
+    "travel_farewell": {
+      "title": "En saluant un voyageur"
+    },
+    "travel_farewell_taqwa": {
+      "title": "Pour un voyageur — qu'Allah te pourvoie en taqwa"
+    },
+    "distress_debt": {
+      "title": "Pour être libéré des dettes"
+    },
+    "distress_allah_my_lord": {
+      "title": "Dans la détresse — Allah est mon Seigneur"
+    },
+    "distress_yunus": {
+      "title": "L'invocation de Yunus"
+    },
+    "distress_enemy": {
+      "title": "Contre un ennemi"
+    },
+    "distress_decree": {
+      "title": "Quand quelque chose tourne mal"
+    },
+    "distress_doubts": {
+      "title": "Quand viennent des doutes sur la foi"
+    },
+    "family_intimacy": {
+      "title": "Avant l'intimité"
+    },
+    "family_newly_married": {
+      "title": "Pour le jeune marié"
+    },
+    "sickness_ask_healing": {
+      "title": "Pour la guérison, au chevet d'un malade"
+    },
+    "sickness_longing_for_death": {
+      "title": "Quand la souffrance fait désirer la mort"
+    },
+    "sickness_near_death": {
+      "title": "À l'approche de la mort"
+    },
+    "funeral_prayer_forgive": {
+      "title": "Dans la prière funéraire — pardonne-lui"
+    },
+    "funeral_prayer_living_dead": {
+      "title": "Dans la prière funéraire — nos vivants et nos morts"
+    },
+    "funeral_closing_eyes": {
+      "title": "En fermant les yeux du défunt"
+    },
+    "funeral_lowering": {
+      "title": "En déposant le défunt dans la tombe"
+    },
+    "funeral_calamity": {
+      "title": "Dans une perte — accorde-moi mieux"
+    },
+    "weather_asking_rain": {
+      "title": "Pour demander la pluie"
+    },
+    "weather_too_much_rain": {
+      "title": "Quand il pleut trop"
+    },
+    "forgiveness_all_wrongs": {
+      "title": "Pardonne mes fautes et mon ignorance"
+    },
+    "forgiveness_accept_repentance": {
+      "title": "Pardonne-moi et accepte mon repentir"
+    },
+    "protection_knowledge_heart": {
+      "title": "Refuge contre un savoir inutile"
+    },
+    "protection_loss_of_favour": {
+      "title": "Refuge contre la perte de Ta faveur"
+    },
+    "protection_what_i_did": {
+      "title": "Refuge contre ce que j'ai fait"
+    },
+    "protection_bad_character": {
+      "title": "Refuge contre le mauvais caractère"
+    },
+    "protection_hearing_sight": {
+      "title": "Refuge contre le mal de l'ouïe, de la vue et de la langue"
+    },
+    "protection_poverty": {
+      "title": "Refuge contre la pauvreté et l'injustice"
+    },
+    "protection_disbelief_poverty": {
+      "title": "Refuge contre la mécréance et la pauvreté"
+    },
+    "protection_sudden_death": {
+      "title": "Refuge contre une mort violente"
+    },
+    "asking_set_right": {
+      "title": "Réforme ma religion, ma vie et mon au-delà"
+    },
+    "asking_guidance_piety": {
+      "title": "Guidée, taqwa, pudeur et suffisance"
+    },
+    "asking_five_words": {
+      "title": "Pardonne-moi, fais-moi miséricorde, guide-moi"
+    },
+    "asking_turner_of_hearts": {
+      "title": "Toi qui tournes les cœurs"
+    },
+    "asking_guide_steady": {
+      "title": "Guide-moi et garde-moi droit"
+    },
+    "asking_all_good": {
+      "title": "Pour tout bien, proche et lointain"
+    },
+    "asking_help_me": {
+      "title": "Aide-moi et guide mon cœur"
+    },
+    "asking_good_deeds": {
+      "title": "Faire le bien et aimer les pauvres"
+    },
+    "asking_submitted": {
+      "title": "À Toi je me suis soumis"
+    },
+    "asking_greatest_name": {
+      "title": "Demander par les noms d'Allah — l'Unique, l'Absolu"
+    },
+    "asking_bestower": {
+      "title": "Demander par les noms d'Allah — le Bienfaiteur"
+    },
+    "asking_two_phrases": {
+      "title": "Deux paroles légères sur la langue"
+    },
+    "food_forgot_name": {
+      "title": "Si tu as oublié de dire bismillah"
+    },
+    "food_first_fruits": {
+      "title": "En voyant les premiers fruits"
+    }
   },
   "quran": {
     "meccan": "Mecquoise",

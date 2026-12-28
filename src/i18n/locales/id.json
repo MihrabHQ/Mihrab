@@ -1089,7 +1089,12 @@
       "beforeQuran": "Sebelum Al-Qur’an",
       "knowledge": "Ilmu",
       "protection": "Perlindungan",
-      "guidance": "Petunjuk"
+      "guidance": "Petunjuk",
+      "prayer": "Dalam salat",
+      "fasting": "Puasa",
+      "hajj": "Haji dan umrah",
+      "people": "Dengan sesama",
+      "asking": "Umum"
     },
     "allCategories": "Semua doa",
     "repeat": "Baca ×{{count}}",
@@ -1480,7 +1485,277 @@
       "hardship": "Saat berat",
       "asking": "Memohon"
     },
-    "countHint": "{{count}} doa"
+    "countHint": "{{count}} doa",
+    "prayer_after_wudu": {
+      "title": "Setelah wudu"
+    },
+    "prayer_adhan_testimony": {
+      "title": "Saat mendengar syahadat dalam azan"
+    },
+    "prayer_open_distance": {
+      "title": "Iftitah — jauhkan aku dari dosa-dosaku"
+    },
+    "prayer_open_glory": {
+      "title": "Iftitah — Mahasuci dan segala puji"
+    },
+    "prayer_open_face": {
+      "title": "Iftitah — aku hadapkan wajahku"
+    },
+    "prayer_open_greater": {
+      "title": "Iftitah — Allah Mahabesar"
+    },
+    "prayer_night_jibril": {
+      "title": "Iftitah salat malam — Tuhan Jibril"
+    },
+    "prayer_night_light": {
+      "title": "Saat bangun untuk salat malam"
+    },
+    "prayer_ruku_azim": {
+      "title": "Rukuk — Mahasuci Tuhanku Yang Mahaagung"
+    },
+    "prayer_ruku_forgive": {
+      "title": "Rukuk dan sujud — Mahasuci, puji, ampunilah aku"
+    },
+    "prayer_ruku_holy": {
+      "title": "Rukuk dan sujud — Tuhan para malaikat"
+    },
+    "prayer_ruku_bowed": {
+      "title": "Rukuk — kepada-Mu aku rukuk"
+    },
+    "prayer_rise_praise": {
+      "title": "Iktidal — pujian yang banyak, baik, dan diberkahi"
+    },
+    "prayer_rise_fill": {
+      "title": "Iktidal — pujian sepenuh langit"
+    },
+    "prayer_sujud_ala": {
+      "title": "Sujud — Mahasuci Tuhanku Yang Mahatinggi"
+    },
+    "prayer_sujud_prostrated": {
+      "title": "Sujud — kepada-Mu aku sujud"
+    },
+    "prayer_sujud_all_sins": {
+      "title": "Sujud — ampunilah semua dosaku"
+    },
+    "prayer_sujud_refuge": {
+      "title": "Sujud — berlindung pada rida-Mu"
+    },
+    "prayer_sujud_dominion": {
+      "title": "Rukuk dan sujud dalam salat malam"
+    },
+    "prayer_between": {
+      "title": "Di antara dua sujud"
+    },
+    "prayer_tashahhud": {
+      "title": "Tasyahud"
+    },
+    "prayer_salawat": {
+      "title": "Selawat atas Nabi ﷺ"
+    },
+    "prayer_end_four": {
+      "title": "Sebelum salam — berlindung dari empat perkara"
+    },
+    "prayer_end_wronged": {
+      "title": "Sebelum salam — aku telah menzalimi diriku"
+    },
+    "prayer_end_before_after": {
+      "title": "Sebelum salam — yang telah lalu dan yang kemudian"
+    },
+    "prayer_end_unseen": {
+      "title": "Dalam salat — dengan ilmu-Mu atas yang gaib"
+    },
+    "prayer_end_one": {
+      "title": "Sebelum salam — Yang Maha Esa, tempat bergantung"
+    },
+    "prayer_qunut": {
+      "title": "Qunut witir"
+    },
+    "prayer_after_witr": {
+      "title": "Setelah witir"
+    },
+    "afterPrayer_none_withholds": {
+      "title": "Tiada yang dapat menahan pemberian-Mu"
+    },
+    "afterPrayer_sincere": {
+      "title": "Ikhlas kepada-Nya dalam beragama"
+    },
+    "afterPrayer_help_me": {
+      "title": "Tolonglah aku mengingat-Mu"
+    },
+    "afterPrayer_day_raised": {
+      "title": "Lindungi aku dari azab-Mu"
+    },
+    "afterPrayer_miserliness": {
+      "title": "Berlindung dari sifat pengecut dan kepikunan"
+    },
+    "mosque_entering_refuge": {
+      "title": "Masuk masjid — berlindung kepada Allah Yang Mahaagung"
+    },
+    "mosque_walking_light": {
+      "title": "Menuju salat — doa memohon cahaya"
+    },
+    "fasting_breaking": {
+      "title": "Saat berbuka puasa"
+    },
+    "fasting_host": {
+      "title": "Untuk yang memberimu buka puasa"
+    },
+    "fasting_insulted": {
+      "title": "Saat dicaci ketika berpuasa"
+    },
+    "hajj_talbiyah": {
+      "title": "Talbiyah"
+    },
+    "hajj_safa_marwah": {
+      "title": "Di Safa dan Marwah"
+    },
+    "people_sneezing": {
+      "title": "Bersin dan jawabannya"
+    },
+    "people_anger": {
+      "title": "Saat marah"
+    },
+    "people_loved_for_allah": {
+      "title": "Kepada yang mencintaimu karena Allah"
+    },
+    "people_for_host": {
+      "title": "Doa tamu untuk tuan rumah"
+    },
+    "people_who_fed_me": {
+      "title": "Untuk yang memberimu makan"
+    },
+    "travel_farewell": {
+      "title": "Melepas orang yang bepergian"
+    },
+    "travel_farewell_taqwa": {
+      "title": "Untuk musafir — semoga Allah membekalimu takwa"
+    },
+    "distress_debt": {
+      "title": "Agar terbebas dari utang"
+    },
+    "distress_allah_my_lord": {
+      "title": "Saat susah — Allah Tuhanku"
+    },
+    "distress_yunus": {
+      "title": "Doa Nabi Yunus"
+    },
+    "distress_enemy": {
+      "title": "Menghadapi musuh"
+    },
+    "distress_decree": {
+      "title": "Saat sesuatu tidak sesuai harapan"
+    },
+    "distress_doubts": {
+      "title": "Saat datang keraguan dalam iman"
+    },
+    "family_intimacy": {
+      "title": "Sebelum berhubungan suami istri"
+    },
+    "family_newly_married": {
+      "title": "Untuk pengantin baru"
+    },
+    "sickness_ask_healing": {
+      "title": "Memohon kesembuhan di sisi orang sakit"
+    },
+    "sickness_longing_for_death": {
+      "title": "Saat penderitaan membuat ingin mati"
+    },
+    "sickness_near_death": {
+      "title": "Saat ajal mendekat"
+    },
+    "funeral_prayer_forgive": {
+      "title": "Salat jenazah — ampunilah dia"
+    },
+    "funeral_prayer_living_dead": {
+      "title": "Salat jenazah — yang hidup dan yang mati di antara kami"
+    },
+    "funeral_closing_eyes": {
+      "title": "Saat memejamkan mata jenazah"
+    },
+    "funeral_lowering": {
+      "title": "Saat menurunkan jenazah ke kubur"
+    },
+    "funeral_calamity": {
+      "title": "Saat musibah — gantilah dengan yang lebih baik"
+    },
+    "weather_asking_rain": {
+      "title": "Memohon hujan"
+    },
+    "weather_too_much_rain": {
+      "title": "Saat hujan terlalu deras"
+    },
+    "forgiveness_all_wrongs": {
+      "title": "Ampunilah kesalahan dan kebodohanku"
+    },
+    "forgiveness_accept_repentance": {
+      "title": "Ampunilah aku dan terimalah tobatku"
+    },
+    "protection_knowledge_heart": {
+      "title": "Berlindung dari ilmu yang tak bermanfaat"
+    },
+    "protection_loss_of_favour": {
+      "title": "Berlindung dari hilangnya nikmat-Mu"
+    },
+    "protection_what_i_did": {
+      "title": "Berlindung dari yang telah kuperbuat"
+    },
+    "protection_bad_character": {
+      "title": "Berlindung dari akhlak buruk"
+    },
+    "protection_hearing_sight": {
+      "title": "Berlindung dari keburukan pendengaran, penglihatan, dan lisan"
+    },
+    "protection_poverty": {
+      "title": "Berlindung dari kemiskinan dan kezaliman"
+    },
+    "protection_disbelief_poverty": {
+      "title": "Berlindung dari kekufuran dan kemiskinan"
+    },
+    "protection_sudden_death": {
+      "title": "Berlindung dari kematian yang tragis"
+    },
+    "asking_set_right": {
+      "title": "Perbaikilah agama, dunia, dan akhiratku"
+    },
+    "asking_guidance_piety": {
+      "title": "Petunjuk, takwa, kesucian diri, dan kecukupan"
+    },
+    "asking_five_words": {
+      "title": "Ampunilah, rahmatilah, dan tunjukilah aku"
+    },
+    "asking_turner_of_hearts": {
+      "title": "Yang memalingkan hati"
+    },
+    "asking_guide_steady": {
+      "title": "Tunjukilah dan luruskanlah aku"
+    },
+    "asking_all_good": {
+      "title": "Memohon semua kebaikan, dekat dan jauh"
+    },
+    "asking_help_me": {
+      "title": "Tolonglah aku dan tunjukilah hatiku"
+    },
+    "asking_good_deeds": {
+      "title": "Berbuat baik dan mencintai orang miskin"
+    },
+    "asking_submitted": {
+      "title": "Kepada-Mu aku berserah diri"
+    },
+    "asking_greatest_name": {
+      "title": "Berdoa dengan nama Allah — Yang Maha Esa"
+    },
+    "asking_bestower": {
+      "title": "Berdoa dengan nama Allah — Maha Pemberi"
+    },
+    "asking_two_phrases": {
+      "title": "Dua kalimat ringan di lisan"
+    },
+    "food_forgot_name": {
+      "title": "Jika lupa membaca bismillah"
+    },
+    "food_first_fruits": {
+      "title": "Saat melihat buah pertama"
+    }
   },
   "quran": {
     "meccan": "Makkiyah",

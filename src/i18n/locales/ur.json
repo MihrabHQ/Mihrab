@@ -1089,7 +1089,12 @@
       "beforeQuran": "قرآن سے پہلے",
       "knowledge": "علم",
       "protection": "حفاظت",
-      "guidance": "ہدایت"
+      "guidance": "ہدایت",
+      "prayer": "نماز میں",
+      "fasting": "روزہ",
+      "hajj": "حج اور عمرہ",
+      "people": "لوگوں کے ساتھ",
+      "asking": "جامع دعائیں"
     },
     "allCategories": "تمام دعائیں",
     "repeat": "پڑھیں ×{{count}}",
@@ -1480,7 +1485,277 @@
       "hardship": "مشکل وقت میں",
       "asking": "دعا و طلب"
     },
-    "countHint": "{{count}} دعائیں"
+    "countHint": "{{count}} دعائیں",
+    "prayer_after_wudu": {
+      "title": "وضو کے بعد"
+    },
+    "prayer_adhan_testimony": {
+      "title": "اذان میں شہادت سن کر"
+    },
+    "prayer_open_distance": {
+      "title": "نماز کا آغاز — مجھے گناہوں سے دور کر دے"
+    },
+    "prayer_open_glory": {
+      "title": "نماز کا آغاز — پاکی اور حمد"
+    },
+    "prayer_open_face": {
+      "title": "نماز کا آغاز — میں نے اپنا رخ کر لیا"
+    },
+    "prayer_open_greater": {
+      "title": "نماز کا آغاز — اللہ سب سے بڑا ہے"
+    },
+    "prayer_night_jibril": {
+      "title": "تہجد کا آغاز — جبرائیل کے رب"
+    },
+    "prayer_night_light": {
+      "title": "تہجد کے لیے اٹھنے پر"
+    },
+    "prayer_ruku_azim": {
+      "title": "رکوع — پاک ہے میرا رب عظیم"
+    },
+    "prayer_ruku_forgive": {
+      "title": "رکوع اور سجدہ — پاکی، حمد، مجھے بخش دے"
+    },
+    "prayer_ruku_holy": {
+      "title": "رکوع اور سجدہ — فرشتوں کا رب"
+    },
+    "prayer_ruku_bowed": {
+      "title": "رکوع — تیرے لیے میں جھکا"
+    },
+    "prayer_rise_praise": {
+      "title": "رکوع سے اٹھ کر — بہت پاکیزہ بابرکت حمد"
+    },
+    "prayer_rise_fill": {
+      "title": "رکوع سے اٹھ کر — آسمانوں بھر حمد"
+    },
+    "prayer_sujud_ala": {
+      "title": "سجدہ — پاک ہے میرا رب اعلیٰ"
+    },
+    "prayer_sujud_prostrated": {
+      "title": "سجدہ — تیرے لیے میں نے سجدہ کیا"
+    },
+    "prayer_sujud_all_sins": {
+      "title": "سجدہ — میرے سب گناہ بخش دے"
+    },
+    "prayer_sujud_refuge": {
+      "title": "سجدہ — تیری رضا کی پناہ"
+    },
+    "prayer_sujud_dominion": {
+      "title": "تہجد کے رکوع اور سجدے میں"
+    },
+    "prayer_between": {
+      "title": "دو سجدوں کے درمیان"
+    },
+    "prayer_tashahhud": {
+      "title": "تشہد"
+    },
+    "prayer_salawat": {
+      "title": "نبی ﷺ پر درود"
+    },
+    "prayer_end_four": {
+      "title": "سلام سے پہلے — چار چیزوں سے پناہ"
+    },
+    "prayer_end_wronged": {
+      "title": "سلام سے پہلے — میں نے خود پر ظلم کیا"
+    },
+    "prayer_end_before_after": {
+      "title": "سلام سے پہلے — جو پہلے کیا اور جو بعد میں"
+    },
+    "prayer_end_unseen": {
+      "title": "نماز میں — تیرے علمِ غیب کے واسطے سے"
+    },
+    "prayer_end_one": {
+      "title": "سلام سے پہلے — واحد، صمد"
+    },
+    "prayer_qunut": {
+      "title": "وتر میں قنوت"
+    },
+    "prayer_after_witr": {
+      "title": "وتر کے بعد"
+    },
+    "afterPrayer_none_withholds": {
+      "title": "جو تو دے اسے کوئی روک نہیں سکتا"
+    },
+    "afterPrayer_sincere": {
+      "title": "دین کو اسی کے لیے خالص کرتے ہوئے"
+    },
+    "afterPrayer_help_me": {
+      "title": "اپنے ذکر پر میری مدد فرما"
+    },
+    "afterPrayer_day_raised": {
+      "title": "مجھے اپنے عذاب سے بچا"
+    },
+    "afterPrayer_miserliness": {
+      "title": "بزدلی اور ناکارہ عمر سے پناہ"
+    },
+    "mosque_entering_refuge": {
+      "title": "مسجد میں داخلہ — عظیم اللہ کی پناہ"
+    },
+    "mosque_walking_light": {
+      "title": "نماز کے لیے جاتے ہوئے — نور کی دعا"
+    },
+    "fasting_breaking": {
+      "title": "افطار کے وقت"
+    },
+    "fasting_host": {
+      "title": "افطار کرانے والوں کے لیے"
+    },
+    "fasting_insulted": {
+      "title": "روزے میں کوئی برا بھلا کہے"
+    },
+    "hajj_talbiyah": {
+      "title": "تلبیہ"
+    },
+    "hajj_safa_marwah": {
+      "title": "صفا اور مروہ پر"
+    },
+    "people_sneezing": {
+      "title": "چھینک اور اس کے جواب"
+    },
+    "people_anger": {
+      "title": "غصے کے وقت"
+    },
+    "people_loved_for_allah": {
+      "title": "جو اللہ کے لیے تم سے محبت کرے"
+    },
+    "people_for_host": {
+      "title": "میزبان کے لیے مہمان کی دعا"
+    },
+    "people_who_fed_me": {
+      "title": "جس نے کھانا کھلایا اس کے لیے"
+    },
+    "travel_farewell": {
+      "title": "مسافر کو رخصت کرتے ہوئے"
+    },
+    "travel_farewell_taqwa": {
+      "title": "مسافر کے لیے — اللہ تمہیں تقویٰ دے"
+    },
+    "distress_debt": {
+      "title": "قرض سے نجات کے لیے"
+    },
+    "distress_allah_my_lord": {
+      "title": "پریشانی میں — اللہ میرا رب ہے"
+    },
+    "distress_yunus": {
+      "title": "یونس علیہ السلام کی دعا"
+    },
+    "distress_enemy": {
+      "title": "دشمن کے خلاف"
+    },
+    "distress_decree": {
+      "title": "جب کوئی کام خلاف ہو جائے"
+    },
+    "distress_doubts": {
+      "title": "جب ایمان میں وسوسہ آئے"
+    },
+    "family_intimacy": {
+      "title": "ہم بستری سے پہلے"
+    },
+    "family_newly_married": {
+      "title": "نئے شادی شدہ کے لیے"
+    },
+    "sickness_ask_healing": {
+      "title": "مریض کے پاس شفا کی دعا"
+    },
+    "sickness_longing_for_death": {
+      "title": "جب تکلیف میں موت کی تمنا ہو"
+    },
+    "sickness_near_death": {
+      "title": "موت کے قریب"
+    },
+    "funeral_prayer_forgive": {
+      "title": "نماز جنازہ — اسے بخش دے"
+    },
+    "funeral_prayer_living_dead": {
+      "title": "نماز جنازہ — ہمارے زندہ اور مردہ"
+    },
+    "funeral_closing_eyes": {
+      "title": "میت کی آنکھیں بند کرتے ہوئے"
+    },
+    "funeral_lowering": {
+      "title": "میت کو قبر میں اتارتے ہوئے"
+    },
+    "funeral_calamity": {
+      "title": "مصیبت میں — اس سے بہتر بدل دے"
+    },
+    "weather_asking_rain": {
+      "title": "بارش مانگنے کے لیے"
+    },
+    "weather_too_much_rain": {
+      "title": "جب بارش بہت زیادہ ہو"
+    },
+    "forgiveness_all_wrongs": {
+      "title": "میری خطا اور نادانی بخش دے"
+    },
+    "forgiveness_accept_repentance": {
+      "title": "مجھے بخش دے اور میری توبہ قبول کر"
+    },
+    "protection_knowledge_heart": {
+      "title": "بے فائدہ علم سے پناہ"
+    },
+    "protection_loss_of_favour": {
+      "title": "تیری نعمت چھننے سے پناہ"
+    },
+    "protection_what_i_did": {
+      "title": "اپنے کیے کے شر سے پناہ"
+    },
+    "protection_bad_character": {
+      "title": "برے اخلاق سے پناہ"
+    },
+    "protection_hearing_sight": {
+      "title": "کان، آنکھ اور زبان کے شر سے پناہ"
+    },
+    "protection_poverty": {
+      "title": "فقر اور ظلم سے پناہ"
+    },
+    "protection_disbelief_poverty": {
+      "title": "کفر اور فقر سے پناہ"
+    },
+    "protection_sudden_death": {
+      "title": "ناگہانی موت سے پناہ"
+    },
+    "asking_set_right": {
+      "title": "میرا دین، دنیا اور آخرت سنوار دے"
+    },
+    "asking_guidance_piety": {
+      "title": "ہدایت، تقویٰ، پاک دامنی اور بے نیازی"
+    },
+    "asking_five_words": {
+      "title": "مجھے بخش، رحم کر، ہدایت دے"
+    },
+    "asking_turner_of_hearts": {
+      "title": "دلوں کو پھیرنے والے"
+    },
+    "asking_guide_steady": {
+      "title": "مجھے ہدایت دے اور سیدھا رکھ"
+    },
+    "asking_all_good": {
+      "title": "ہر بھلائی کے لیے، جلد یا بدیر"
+    },
+    "asking_help_me": {
+      "title": "میری مدد کر اور میرے دل کو ہدایت دے"
+    },
+    "asking_good_deeds": {
+      "title": "نیکی کرنا اور مسکینوں سے محبت"
+    },
+    "asking_submitted": {
+      "title": "تیرے ہی لیے میں نے سر جھکایا"
+    },
+    "asking_greatest_name": {
+      "title": "اللہ کے ناموں سے دعا — احد، صمد"
+    },
+    "asking_bestower": {
+      "title": "اللہ کے ناموں سے دعا — منان"
+    },
+    "asking_two_phrases": {
+      "title": "زبان پر ہلکے دو کلمے"
+    },
+    "food_forgot_name": {
+      "title": "بسم اللہ بھول جاؤ تو"
+    },
+    "food_first_fruits": {
+      "title": "پہلا پھل دیکھ کر"
+    }
   },
   "quran": {
     "meccan": "مکی",

@@ -1089,7 +1089,12 @@
       "beforeQuran": "কুরআনের আগে",
       "knowledge": "জ্ঞান",
       "protection": "রক্ষা",
-      "guidance": "হেদায়াত"
+      "guidance": "হেদায়াত",
+      "prayer": "নামাজে",
+      "fasting": "রোজা",
+      "hajj": "হজ ও উমরাহ",
+      "people": "মানুষের সঙ্গে",
+      "asking": "সাধারণ"
     },
     "allCategories": "সব দোয়া",
     "repeat": "পড়ুন ×{{count}}",
@@ -1480,7 +1485,277 @@
       "hardship": "কঠিন সময়ে",
       "asking": "প্রার্থনা"
     },
-    "countHint": "{{count}}টি দুআ"
+    "countHint": "{{count}}টি দুআ",
+    "prayer_after_wudu": {
+      "title": "অজুর পর"
+    },
+    "prayer_adhan_testimony": {
+      "title": "আজানে শাহাদাত শুনে"
+    },
+    "prayer_open_distance": {
+      "title": "নামাজের শুরু — আমাকে গুনাহ থেকে দূরে রাখুন"
+    },
+    "prayer_open_glory": {
+      "title": "নামাজের শুরু — পবিত্রতা ও প্রশংসা"
+    },
+    "prayer_open_face": {
+      "title": "নামাজের শুরু — আমি মুখ ফেরালাম"
+    },
+    "prayer_open_greater": {
+      "title": "নামাজের শুরু — আল্লাহ সবচেয়ে মহান"
+    },
+    "prayer_night_jibril": {
+      "title": "রাতের নামাজের শুরু — জিবরীলের রব"
+    },
+    "prayer_night_light": {
+      "title": "রাতের নামাজে উঠে"
+    },
+    "prayer_ruku_azim": {
+      "title": "রুকু — আমার মহান রব পবিত্র"
+    },
+    "prayer_ruku_forgive": {
+      "title": "রুকু ও সিজদা — পবিত্রতা, প্রশংসা, ক্ষমা করুন"
+    },
+    "prayer_ruku_holy": {
+      "title": "রুকু ও সিজদা — ফেরেশতাদের রব"
+    },
+    "prayer_ruku_bowed": {
+      "title": "রুকু — আপনার জন্য রুকু করলাম"
+    },
+    "prayer_rise_praise": {
+      "title": "রুকু থেকে উঠে — অনেক উত্তম বরকতময় প্রশংসা"
+    },
+    "prayer_rise_fill": {
+      "title": "রুকু থেকে উঠে — আসমান-ভরা প্রশংসা"
+    },
+    "prayer_sujud_ala": {
+      "title": "সিজদা — আমার সর্বোচ্চ রব পবিত্র"
+    },
+    "prayer_sujud_prostrated": {
+      "title": "সিজদা — আপনার জন্য সিজদা করলাম"
+    },
+    "prayer_sujud_all_sins": {
+      "title": "সিজদা — আমার সব গুনাহ ক্ষমা করুন"
+    },
+    "prayer_sujud_refuge": {
+      "title": "সিজদা — আপনার সন্তুষ্টির আশ্রয়"
+    },
+    "prayer_sujud_dominion": {
+      "title": "রাতের নামাজের রুকু ও সিজদায়"
+    },
+    "prayer_between": {
+      "title": "দুই সিজদার মাঝে"
+    },
+    "prayer_tashahhud": {
+      "title": "তাশাহহুদ"
+    },
+    "prayer_salawat": {
+      "title": "নবী ﷺ-এর ওপর দরুদ"
+    },
+    "prayer_end_four": {
+      "title": "সালামের আগে — চার বিষয় থেকে আশ্রয়"
+    },
+    "prayer_end_wronged": {
+      "title": "সালামের আগে — নিজের ওপর জুলুম করেছি"
+    },
+    "prayer_end_before_after": {
+      "title": "সালামের আগে — আগে ও পরে যা করেছি"
+    },
+    "prayer_end_unseen": {
+      "title": "নামাজে — আপনার গায়েবের জ্ঞানের অসিলায়"
+    },
+    "prayer_end_one": {
+      "title": "সালামের আগে — এক, অমুখাপেক্ষী"
+    },
+    "prayer_qunut": {
+      "title": "বিতরে কুনুত"
+    },
+    "prayer_after_witr": {
+      "title": "বিতরের পর"
+    },
+    "afterPrayer_none_withholds": {
+      "title": "আপনি যা দেন কেউ তা ঠেকাতে পারে না"
+    },
+    "afterPrayer_sincere": {
+      "title": "দ্বীনকে তাঁর জন্য খাঁটি করে"
+    },
+    "afterPrayer_help_me": {
+      "title": "আপনার স্মরণে আমাকে সাহায্য করুন"
+    },
+    "afterPrayer_day_raised": {
+      "title": "আপনার আজাব থেকে আমাকে রক্ষা করুন"
+    },
+    "afterPrayer_miserliness": {
+      "title": "ভীরুতা ও অক্ষম বার্ধক্য থেকে আশ্রয়"
+    },
+    "mosque_entering_refuge": {
+      "title": "মসজিদে ঢুকতে — মহান আল্লাহর আশ্রয়"
+    },
+    "mosque_walking_light": {
+      "title": "নামাজে যেতে — নুরের দোয়া"
+    },
+    "fasting_breaking": {
+      "title": "ইফতারের সময়"
+    },
+    "fasting_host": {
+      "title": "যাঁরা ইফতার করান তাঁদের জন্য"
+    },
+    "fasting_insulted": {
+      "title": "রোজায় কেউ গালি দিলে"
+    },
+    "hajj_talbiyah": {
+      "title": "তালবিয়া"
+    },
+    "hajj_safa_marwah": {
+      "title": "সাফা ও মারওয়ায়"
+    },
+    "people_sneezing": {
+      "title": "হাঁচি ও তার জবাব"
+    },
+    "people_anger": {
+      "title": "রাগের সময়"
+    },
+    "people_loved_for_allah": {
+      "title": "যে আল্লাহর জন্য আপনাকে ভালোবাসে"
+    },
+    "people_for_host": {
+      "title": "মেজবানের জন্য মেহমানের দোয়া"
+    },
+    "people_who_fed_me": {
+      "title": "যিনি খাওয়ালেন তাঁর জন্য"
+    },
+    "travel_farewell": {
+      "title": "মুসাফিরকে বিদায় দিতে"
+    },
+    "travel_farewell_taqwa": {
+      "title": "মুসাফিরের জন্য — আল্লাহ আপনাকে তাকওয়া দিন"
+    },
+    "distress_debt": {
+      "title": "ঋণ থেকে মুক্তির জন্য"
+    },
+    "distress_allah_my_lord": {
+      "title": "কষ্টে — আল্লাহ আমার রব"
+    },
+    "distress_yunus": {
+      "title": "ইউনুসের দোয়া"
+    },
+    "distress_enemy": {
+      "title": "শত্রুর বিরুদ্ধে"
+    },
+    "distress_decree": {
+      "title": "কিছু মনের মতো না হলে"
+    },
+    "distress_doubts": {
+      "title": "ঈমানে সন্দেহ এলে"
+    },
+    "family_intimacy": {
+      "title": "সহবাসের আগে"
+    },
+    "family_newly_married": {
+      "title": "নববিবাহিতের জন্য"
+    },
+    "sickness_ask_healing": {
+      "title": "রোগীর পাশে আরোগ্যের দোয়া"
+    },
+    "sickness_longing_for_death": {
+      "title": "কষ্টে মৃত্যু কামনা এলে"
+    },
+    "sickness_near_death": {
+      "title": "মৃত্যু কাছে এলে"
+    },
+    "funeral_prayer_forgive": {
+      "title": "জানাজার নামাজে — তাকে ক্ষমা করুন"
+    },
+    "funeral_prayer_living_dead": {
+      "title": "জানাজার নামাজে — আমাদের জীবিত ও মৃত"
+    },
+    "funeral_closing_eyes": {
+      "title": "মৃতের চোখ বন্ধ করতে"
+    },
+    "funeral_lowering": {
+      "title": "মৃতকে কবরে নামাতে"
+    },
+    "funeral_calamity": {
+      "title": "বিপদে — এর চেয়ে উত্তম দিন"
+    },
+    "weather_asking_rain": {
+      "title": "বৃষ্টি চাইতে"
+    },
+    "weather_too_much_rain": {
+      "title": "বৃষ্টি বেশি হলে"
+    },
+    "forgiveness_all_wrongs": {
+      "title": "আমার ভুল ও অজ্ঞতা ক্ষমা করুন"
+    },
+    "forgiveness_accept_repentance": {
+      "title": "ক্ষমা করুন ও তওবা কবুল করুন"
+    },
+    "protection_knowledge_heart": {
+      "title": "উপকারহীন জ্ঞান থেকে আশ্রয়"
+    },
+    "protection_loss_of_favour": {
+      "title": "আপনার নিয়ামত হারানো থেকে আশ্রয়"
+    },
+    "protection_what_i_did": {
+      "title": "যা করেছি তার অনিষ্ট থেকে আশ্রয়"
+    },
+    "protection_bad_character": {
+      "title": "মন্দ চরিত্র থেকে আশ্রয়"
+    },
+    "protection_hearing_sight": {
+      "title": "কান, চোখ ও জিভের অনিষ্ট থেকে আশ্রয়"
+    },
+    "protection_poverty": {
+      "title": "দারিদ্র্য ও জুলুম থেকে আশ্রয়"
+    },
+    "protection_disbelief_poverty": {
+      "title": "কুফর ও দারিদ্র্য থেকে আশ্রয়"
+    },
+    "protection_sudden_death": {
+      "title": "মর্মান্তিক মৃত্যু থেকে আশ্রয়"
+    },
+    "asking_set_right": {
+      "title": "আমার দ্বীন, দুনিয়া ও আখিরাত ঠিক করুন"
+    },
+    "asking_guidance_piety": {
+      "title": "হেদায়েত, তাকওয়া, পবিত্রতা ও সচ্ছলতা"
+    },
+    "asking_five_words": {
+      "title": "ক্ষমা করুন, দয়া করুন, পথ দেখান"
+    },
+    "asking_turner_of_hearts": {
+      "title": "অন্তর পরিবর্তনকারী"
+    },
+    "asking_guide_steady": {
+      "title": "আমাকে পথ দেখান ও সোজা রাখুন"
+    },
+    "asking_all_good": {
+      "title": "সব কল্যাণের জন্য, কাছের ও দূরের"
+    },
+    "asking_help_me": {
+      "title": "সাহায্য করুন ও আমার অন্তরকে পথ দেখান"
+    },
+    "asking_good_deeds": {
+      "title": "সৎকাজ ও মিসকিনদের ভালোবাসা"
+    },
+    "asking_submitted": {
+      "title": "আপনার কাছে আত্মসমর্পণ করলাম"
+    },
+    "asking_greatest_name": {
+      "title": "আল্লাহর নামে চাওয়া — এক, অমুখাপেক্ষী"
+    },
+    "asking_bestower": {
+      "title": "আল্লাহর নামে চাওয়া — মহাদাতা"
+    },
+    "asking_two_phrases": {
+      "title": "জিভে হালকা দুটি বাক্য"
+    },
+    "food_forgot_name": {
+      "title": "বিসমিল্লাহ ভুলে গেলে"
+    },
+    "food_first_fruits": {
+      "title": "প্রথম ফল দেখে"
+    }
   },
   "quran": {
     "meccan": "মাক্কী",

@@ -16,6 +16,7 @@
  */
 import * as React from 'react';
 import { act } from 'react';
+import { ScrollView } from 'react-native';
 import { create, type ReactTestInstance } from '../jest/tree';
 
 let mockIntercept: (() => boolean) | undefined;
@@ -112,7 +113,7 @@ beforeEach(() => {
 });
 
 describe('the screen opens on every category', () => {
-  it('lists all nineteen, not the four a strip could show', () => {
+  it('lists every one, not the four a strip could show', () => {
     const tree = render();
     const shown = texts(tree.root);
     for (const c of DUA_CATEGORIES) {
@@ -155,6 +156,21 @@ describe('a category opens, and back closes it', () => {
     expect(shown).toContain(duasByCategory('morning')[0].arabic);
     // And not the index it came from.
     expect(shown).not.toContain('duas.cat.travel');
+  });
+
+  it('opens at its first dua, and gives the index back where it was left', () => {
+    const tree = render();
+    const list = () => tree.root.findAll(n => typeof n.props.onScroll === 'function')[0];
+    const scrollTo = jest.spyOn(ScrollView.prototype as { scrollTo: (o: object) => void }, 'scrollTo');
+    act(() => list().props.onScroll({ nativeEvent: { contentOffset: { x: 0, y: 640 } } }));
+    openMorning(tree);
+    expect(scrollTo).toHaveBeenLastCalledWith({ y: 0, animated: false });
+    act(() => list().props.onScroll({ nativeEvent: { contentOffset: { x: 0, y: 90 } } }));
+    act(() => {
+      mockIntercept!();
+    });
+    expect(scrollTo).toHaveBeenLastCalledWith({ y: 640, animated: false });
+    scrollTo.mockRestore();
   });
 
   it('keeps the way back on screen, wherever the reading has got to', () => {
@@ -361,7 +377,7 @@ describe('the page says which category is open', () => {
 
   it('names the category once one is open', () => {
     // The fault this replaces: the title came from the tab and stayed
-    // "Duas" for all twenty-one categories inside it.
+    // "Duas" for every category inside it.
     const tree = render();
     openMorning(tree);
     const shown = texts(tree.root);

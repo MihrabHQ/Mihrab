@@ -5,22 +5,24 @@
  * transliteration, an English translation, and a `source` field — religious
  * content must always be attributable per the `reviewer` subagent's rule.
  *
- * The MVP ships a starter set of 12 widely-used duas across 5 categories.
- * The full Hisnul Muslim collection (~250 duas) is a follow-on data import
- * once licensing is verified (the task #26 spec calls this out — Hisnul
- * Muslim is widely treated as public-domain but we should confirm before
- * shipping the full set).
+ * The cards here were typed and checked one at a time; the ones quoted from
+ * the app's own hadith collection are in `hadithDuas.ts`, which says how
+ * they are held to it (#179). Where the texts come from, and what may not
+ * be taken: docs/data-sources.md.
  */
+import { HADITH_DUAS } from './hadithDuas';
 
 export type DuaCategory =
   | 'morning'
   | 'evening'
+  | 'prayer'
   | 'afterPrayer'
   | 'food'
   | 'distress'
   | 'sleep'
   | 'lavatory'
   | 'garment'
+  | 'people'
   | 'travel'
   | 'mosque'
   | 'gratitude'
@@ -30,10 +32,13 @@ export type DuaCategory =
   | 'sickness'
   | 'funeral'
   | 'eid'
+  | 'fasting'
+  | 'hajj'
   | 'beforeQuran'
   | 'knowledge'
   | 'protection'
-  | 'guidance';
+  | 'guidance'
+  | 'asking';
 
 export type Dua = {
   /** Stable id used in deep-links and bookmarks. */
@@ -1632,6 +1637,9 @@ export const DUAS: ReadonlyArray<Dua> = [
       'In the name of Allah. — “The screen between the eyes of the jinn and the nakedness of the children of Adam is that when one of them removes his garment, he says: In the name of Allah.”',
     source: 'Jami at-Tirmidhi 2/505 — see Sahih al-Jami 3/203',
   },
+  // — Quoted from the hadith the app serves (#179), after the cards above
+  //   in every category they share.
+  ...HADITH_DUAS,
 ] as const;
 
 /**
@@ -1647,6 +1655,7 @@ export const DUAS: ReadonlyArray<Dua> = [
 export const DUA_CATEGORIES: DuaCategory[] = [
   'morning',
   'evening',
+  'prayer',
   'afterPrayer',
   'food',
   'distress',
@@ -1655,6 +1664,7 @@ export const DUA_CATEGORIES: DuaCategory[] = [
   // and because a category list is read in order (#34).
   'lavatory',
   'garment',
+  'people',
   'travel',
   'mosque',
   'gratitude',
@@ -1664,10 +1674,13 @@ export const DUA_CATEGORIES: DuaCategory[] = [
   'sickness',
   'funeral',
   'eid',
+  'fasting',
+  'hajj',
   'beforeQuran',
   'knowledge',
   'protection',
   'guidance',
+  'asking',
 ];
 
 /**
@@ -1678,7 +1691,7 @@ export const DUA_CATEGORIES: DuaCategory[] = [
  * #33 replaced a horizontal strip of chips — which showed four of the
  * categories and hid the rest behind a sideways swipe — with a vertical
  * list of all of them. That fixed the thing that was broken and left the
- * screen reading as twenty-one identical rows with a number on the
+ * screen reading as a column of identical rows with a number on the
  * right: a settings page, not a library. Nothing about it says that
  * Morning and Evening belong together, or that Funeral is not something
  * you are looking for on an ordinary Tuesday.
@@ -1709,9 +1722,12 @@ export type DuaSection = {
 export const DUA_SECTIONS: ReadonlyArray<DuaSection> = [
   {
     id: 'day',
-    categories: ['morning', 'evening', 'food', 'sleep', 'lavatory', 'garment'],
+    categories: ['morning', 'evening', 'food', 'sleep', 'lavatory', 'garment', 'people'],
   },
-  { id: 'worship', categories: ['afterPrayer', 'mosque', 'eid', 'beforeQuran'] },
+  {
+    id: 'worship',
+    categories: ['prayer', 'afterPrayer', 'mosque', 'eid', 'fasting', 'hajj', 'beforeQuran'],
+  },
   { id: 'out', categories: ['travel', 'weather'] },
   {
     id: 'hardship',
@@ -1719,7 +1735,7 @@ export const DUA_SECTIONS: ReadonlyArray<DuaSection> = [
   },
   {
     id: 'asking',
-    categories: ['gratitude', 'family', 'knowledge', 'protection', 'guidance'],
+    categories: ['gratitude', 'family', 'knowledge', 'protection', 'guidance', 'asking'],
   },
 ];
 

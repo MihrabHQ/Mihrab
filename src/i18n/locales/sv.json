@@ -1089,7 +1089,12 @@
       "beforeQuran": "Före Koranen",
       "knowledge": "Kunskap",
       "protection": "Skydd",
-      "guidance": "Vägledning"
+      "guidance": "Vägledning",
+      "prayer": "I bönen",
+      "fasting": "Fasta",
+      "hajj": "Hajj och umrah",
+      "people": "Med andra",
+      "asking": "Allmänt"
     },
     "allCategories": "Alla duor",
     "repeat": "Recitera ×{{count}}",
@@ -1480,7 +1485,277 @@
       "hardship": "När det är svårt",
       "asking": "Att be om"
     },
-    "countHint": "{{count}} duor"
+    "countHint": "{{count}} duor",
+    "prayer_after_wudu": {
+      "title": "Efter wudu"
+    },
+    "prayer_adhan_testimony": {
+      "title": "När böneutroparens vittnesbörd hörs"
+    },
+    "prayer_open_distance": {
+      "title": "Bönens början — för mig långt från mina synder"
+    },
+    "prayer_open_glory": {
+      "title": "Bönens början — ära och lov"
+    },
+    "prayer_open_face": {
+      "title": "Bönens början — jag har vänt mitt ansikte"
+    },
+    "prayer_open_greater": {
+      "title": "Bönens början — Allah är störst"
+    },
+    "prayer_night_jibril": {
+      "title": "Nattbönens början — Jibrils Herre"
+    },
+    "prayer_night_light": {
+      "title": "När man stiger upp till nattbönen"
+    },
+    "prayer_ruku_azim": {
+      "title": "Bugningen — ära åt min väldige Herre"
+    },
+    "prayer_ruku_forgive": {
+      "title": "Bugning och nedfallande — ära, lov, förlåt mig"
+    },
+    "prayer_ruku_holy": {
+      "title": "Bugning och nedfallande — änglarnas Herre"
+    },
+    "prayer_ruku_bowed": {
+      "title": "Bugningen — för Dig har jag bugat"
+    },
+    "prayer_rise_praise": {
+      "title": "Upp från bugningen — rikligt, gott, välsignat lov"
+    },
+    "prayer_rise_fill": {
+      "title": "Upp från bugningen — lov som fyller himlarna"
+    },
+    "prayer_sujud_ala": {
+      "title": "Nedfallandet — ära åt min Herre, den Högste"
+    },
+    "prayer_sujud_prostrated": {
+      "title": "Nedfallandet — för Dig har jag fallit ned"
+    },
+    "prayer_sujud_all_sins": {
+      "title": "Nedfallandet — förlåt mig alla mina synder"
+    },
+    "prayer_sujud_refuge": {
+      "title": "Nedfallandet — skydd i Ditt välbehag"
+    },
+    "prayer_sujud_dominion": {
+      "title": "Bugning och nedfallande i nattbönen"
+    },
+    "prayer_between": {
+      "title": "Mellan de två nedfallandena"
+    },
+    "prayer_tashahhud": {
+      "title": "Tashahhud"
+    },
+    "prayer_salawat": {
+      "title": "Välsignelser över Profeten ﷺ"
+    },
+    "prayer_end_four": {
+      "title": "Före salam — skydd mot fyra ting"
+    },
+    "prayer_end_wronged": {
+      "title": "Före salam — jag har gjort orätt mot mig själv"
+    },
+    "prayer_end_before_after": {
+      "title": "Före salam — det jag gjort förr och senare"
+    },
+    "prayer_end_unseen": {
+      "title": "I bönen — vid Din kunskap om det fördolda"
+    },
+    "prayer_end_one": {
+      "title": "Före salam — den Ende, den Evige"
+    },
+    "prayer_qunut": {
+      "title": "Qunut i witr"
+    },
+    "prayer_after_witr": {
+      "title": "Efter witr"
+    },
+    "afterPrayer_none_withholds": {
+      "title": "Ingen kan hålla tillbaka det Du ger"
+    },
+    "afterPrayer_sincere": {
+      "title": "Uppriktiga mot Honom i tron"
+    },
+    "afterPrayer_help_me": {
+      "title": "Hjälp mig att minnas Dig"
+    },
+    "afterPrayer_day_raised": {
+      "title": "Bevara mig från Ditt straff"
+    },
+    "afterPrayer_miserliness": {
+      "title": "Skydd mot feghet och ålderdomssvaghet"
+    },
+    "mosque_entering_refuge": {
+      "title": "In i moskén — skydd hos Allah den Väldige"
+    },
+    "mosque_walking_light": {
+      "title": "På väg till bönen — en dua om ljus"
+    },
+    "fasting_breaking": {
+      "title": "När fastan bryts"
+    },
+    "fasting_host": {
+      "title": "För dem som bjuder på iftar"
+    },
+    "fasting_insulted": {
+      "title": "När någon är otrevlig medan du fastar"
+    },
+    "hajj_talbiyah": {
+      "title": "Talbiyah"
+    },
+    "hajj_safa_marwah": {
+      "title": "På Safa och Marwah"
+    },
+    "people_sneezing": {
+      "title": "Nysning, och svaren på den"
+    },
+    "people_anger": {
+      "title": "Vid ilska"
+    },
+    "people_loved_for_allah": {
+      "title": "Till den som älskar dig för Allahs skull"
+    },
+    "people_for_host": {
+      "title": "Gästens dua för värden"
+    },
+    "people_who_fed_me": {
+      "title": "För den som ger dig mat"
+    },
+    "travel_farewell": {
+      "title": "När man tar farväl av en resenär"
+    },
+    "travel_farewell_taqwa": {
+      "title": "Till en resenär — må Allah ge dig taqwa"
+    },
+    "distress_debt": {
+      "title": "För att bli fri från skulder"
+    },
+    "distress_allah_my_lord": {
+      "title": "I nöd — Allah är min Herre"
+    },
+    "distress_yunus": {
+      "title": "Yunus dua"
+    },
+    "distress_enemy": {
+      "title": "Mot en fiende"
+    },
+    "distress_decree": {
+      "title": "När något går dig emot"
+    },
+    "distress_doubts": {
+      "title": "När tvivel på tron kommer"
+    },
+    "family_intimacy": {
+      "title": "Före samlag"
+    },
+    "family_newly_married": {
+      "title": "För den nygifte mannen"
+    },
+    "sickness_ask_healing": {
+      "title": "Om bot, vid den sjukes sida"
+    },
+    "sickness_longing_for_death": {
+      "title": "När lidandet får en att längta efter döden"
+    },
+    "sickness_near_death": {
+      "title": "När döden är nära"
+    },
+    "funeral_prayer_forgive": {
+      "title": "I begravningsbönen — förlåt honom"
+    },
+    "funeral_prayer_living_dead": {
+      "title": "I begravningsbönen — våra levande och våra döda"
+    },
+    "funeral_closing_eyes": {
+      "title": "När man sluter den dödes ögon"
+    },
+    "funeral_lowering": {
+      "title": "När den döde läggs i graven"
+    },
+    "funeral_calamity": {
+      "title": "Vid en förlust — ge mig något bättre"
+    },
+    "weather_asking_rain": {
+      "title": "Att be om regn"
+    },
+    "weather_too_much_rain": {
+      "title": "När regnet blir för mycket"
+    },
+    "forgiveness_all_wrongs": {
+      "title": "Förlåt mig mina fel och min okunnighet"
+    },
+    "forgiveness_accept_repentance": {
+      "title": "Förlåt mig och ta emot min ånger"
+    },
+    "protection_knowledge_heart": {
+      "title": "Skydd mot kunskap som inte gagnar"
+    },
+    "protection_loss_of_favour": {
+      "title": "Skydd mot att mista Din gåva"
+    },
+    "protection_what_i_did": {
+      "title": "Skydd mot det jag har gjort"
+    },
+    "protection_bad_character": {
+      "title": "Skydd mot dålig karaktär"
+    },
+    "protection_hearing_sight": {
+      "title": "Skydd mot hörselns, synens och tungans onda"
+    },
+    "protection_poverty": {
+      "title": "Skydd mot fattigdom och mot att göra orätt"
+    },
+    "protection_disbelief_poverty": {
+      "title": "Skydd mot otro och fattigdom"
+    },
+    "protection_sudden_death": {
+      "title": "Skydd mot en våldsam död"
+    },
+    "asking_set_right": {
+      "title": "Ställ min tro, mitt liv och mitt nästa liv till rätta"
+    },
+    "asking_guidance_piety": {
+      "title": "Vägledning, taqwa, anständighet och tillräcklighet"
+    },
+    "asking_five_words": {
+      "title": "Förlåt mig, förbarma Dig, vägled mig"
+    },
+    "asking_turner_of_hearts": {
+      "title": "Hjärtanas vändare"
+    },
+    "asking_guide_steady": {
+      "title": "Vägled mig och håll mig på rätt väg"
+    },
+    "asking_all_good": {
+      "title": "Om allt gott, nära och fjärran"
+    },
+    "asking_help_me": {
+      "title": "Hjälp mig och vägled mitt hjärta"
+    },
+    "asking_good_deeds": {
+      "title": "Att göra gott och älska de fattiga"
+    },
+    "asking_submitted": {
+      "title": "Till Dig har jag överlämnat mig"
+    },
+    "asking_greatest_name": {
+      "title": "Att be vid Allahs namn — den Ende, den Evige"
+    },
+    "asking_bestower": {
+      "title": "Att be vid Allahs namn — Givaren"
+    },
+    "asking_two_phrases": {
+      "title": "Två ord som är lätta på tungan"
+    },
+    "food_forgot_name": {
+      "title": "Om du glömde att säga bismillah"
+    },
+    "food_first_fruits": {
+      "title": "När man ser årets första frukt"
+    }
   },
   "quran": {
     "meccan": "Meckansk",

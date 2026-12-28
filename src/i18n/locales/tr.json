@@ -1089,7 +1089,12 @@
       "beforeQuran": "Kur’an öncesi",
       "knowledge": "İlim",
       "protection": "Koruma",
-      "guidance": "Hidayet"
+      "guidance": "Hidayet",
+      "prayer": "Namazda",
+      "fasting": "Oruç",
+      "hajj": "Hac ve umre",
+      "people": "İnsanlarla",
+      "asking": "Genel"
     },
     "allCategories": "Tüm dualar",
     "repeat": "Oku ×{{count}}",
@@ -1480,7 +1485,277 @@
       "hardship": "Zor zamanlarda",
       "asking": "İstemek"
     },
-    "countHint": "{{count}} dua"
+    "countHint": "{{count}} dua",
+    "prayer_after_wudu": {
+      "title": "Abdestten sonra"
+    },
+    "prayer_adhan_testimony": {
+      "title": "Ezandaki şehadeti duyunca"
+    },
+    "prayer_open_distance": {
+      "title": "Namaza başlarken — beni günahlarımdan uzaklaştır"
+    },
+    "prayer_open_glory": {
+      "title": "Namaza başlarken — tesbih ve hamd"
+    },
+    "prayer_open_face": {
+      "title": "Namaza başlarken — yüzümü çevirdim"
+    },
+    "prayer_open_greater": {
+      "title": "Namaza başlarken — Allah en büyüktür"
+    },
+    "prayer_night_jibril": {
+      "title": "Gece namazına başlarken — Cebrail'in Rabbi"
+    },
+    "prayer_night_light": {
+      "title": "Gece namazına kalkınca"
+    },
+    "prayer_ruku_azim": {
+      "title": "Rükû — Yüce Rabbimi tesbih ederim"
+    },
+    "prayer_ruku_forgive": {
+      "title": "Rükû ve secde — tesbih, hamd, beni bağışla"
+    },
+    "prayer_ruku_holy": {
+      "title": "Rükû ve secde — meleklerin Rabbi"
+    },
+    "prayer_ruku_bowed": {
+      "title": "Rükû — Sana rükû ettim"
+    },
+    "prayer_rise_praise": {
+      "title": "Rükûdan doğrulunca — çok, güzel, bereketli hamd"
+    },
+    "prayer_rise_fill": {
+      "title": "Rükûdan doğrulunca — gökleri dolduran hamd"
+    },
+    "prayer_sujud_ala": {
+      "title": "Secde — En yüce Rabbimi tesbih ederim"
+    },
+    "prayer_sujud_prostrated": {
+      "title": "Secde — Sana secde ettim"
+    },
+    "prayer_sujud_all_sins": {
+      "title": "Secde — bütün günahlarımı bağışla"
+    },
+    "prayer_sujud_refuge": {
+      "title": "Secde — Senin rızana sığınırım"
+    },
+    "prayer_sujud_dominion": {
+      "title": "Gece namazında rükû ve secde"
+    },
+    "prayer_between": {
+      "title": "İki secde arasında"
+    },
+    "prayer_tashahhud": {
+      "title": "Teşehhüd"
+    },
+    "prayer_salawat": {
+      "title": "Peygamber'e ﷺ salavat"
+    },
+    "prayer_end_four": {
+      "title": "Selamdan önce — dört şeyden sığınma"
+    },
+    "prayer_end_wronged": {
+      "title": "Selamdan önce — kendime zulmettim"
+    },
+    "prayer_end_before_after": {
+      "title": "Selamdan önce — önce ve sonra yaptıklarım"
+    },
+    "prayer_end_unseen": {
+      "title": "Namazda — gaybı bilmen hakkı için"
+    },
+    "prayer_end_one": {
+      "title": "Selamdan önce — Bir ve Samed olan"
+    },
+    "prayer_qunut": {
+      "title": "Vitirde kunut"
+    },
+    "prayer_after_witr": {
+      "title": "Vitirden sonra"
+    },
+    "afterPrayer_none_withholds": {
+      "title": "Senin verdiğine engel olacak yoktur"
+    },
+    "afterPrayer_sincere": {
+      "title": "Dini O'na has kılarak"
+    },
+    "afterPrayer_help_me": {
+      "title": "Seni anmama yardım et"
+    },
+    "afterPrayer_day_raised": {
+      "title": "Beni azabından koru"
+    },
+    "afterPrayer_miserliness": {
+      "title": "Korkaklıktan ve düşkün yaştan sığınma"
+    },
+    "mosque_entering_refuge": {
+      "title": "Mescide girerken — Yüce Allah'a sığınırım"
+    },
+    "mosque_walking_light": {
+      "title": "Namaza giderken — nur duası"
+    },
+    "fasting_breaking": {
+      "title": "İftar ederken"
+    },
+    "fasting_host": {
+      "title": "Sana iftar verenlere"
+    },
+    "fasting_insulted": {
+      "title": "Oruçluyken biri sana sataşırsa"
+    },
+    "hajj_talbiyah": {
+      "title": "Telbiye"
+    },
+    "hajj_safa_marwah": {
+      "title": "Safa ve Merve'de"
+    },
+    "people_sneezing": {
+      "title": "Aksırma ve cevapları"
+    },
+    "people_anger": {
+      "title": "Öfkelenince"
+    },
+    "people_loved_for_allah": {
+      "title": "Seni Allah için sevene"
+    },
+    "people_for_host": {
+      "title": "Misafirin ev sahibine duası"
+    },
+    "people_who_fed_me": {
+      "title": "Sana yemek yedirene"
+    },
+    "travel_farewell": {
+      "title": "Yolcuyu uğurlarken"
+    },
+    "travel_farewell_taqwa": {
+      "title": "Yolcuya — Allah sana takva versin"
+    },
+    "distress_debt": {
+      "title": "Borçtan kurtulmak için"
+    },
+    "distress_allah_my_lord": {
+      "title": "Sıkıntıda — Rabbim Allah'tır"
+    },
+    "distress_yunus": {
+      "title": "Yunus'un duası"
+    },
+    "distress_enemy": {
+      "title": "Düşmana karşı"
+    },
+    "distress_decree": {
+      "title": "Bir iş istediğin gibi olmayınca"
+    },
+    "distress_doubts": {
+      "title": "İmanla ilgili vesvese gelince"
+    },
+    "family_intimacy": {
+      "title": "Cinsel ilişkiden önce"
+    },
+    "family_newly_married": {
+      "title": "Yeni evlenen için"
+    },
+    "sickness_ask_healing": {
+      "title": "Hastanın yanında şifa için"
+    },
+    "sickness_longing_for_death": {
+      "title": "Acı, ölümü özletince"
+    },
+    "sickness_near_death": {
+      "title": "Ölüm yaklaşınca"
+    },
+    "funeral_prayer_forgive": {
+      "title": "Cenaze namazında — onu bağışla"
+    },
+    "funeral_prayer_living_dead": {
+      "title": "Cenaze namazında — dirimiz ve ölümüz"
+    },
+    "funeral_closing_eyes": {
+      "title": "Ölünün gözlerini kapatırken"
+    },
+    "funeral_lowering": {
+      "title": "Ölüyü kabre koyarken"
+    },
+    "funeral_calamity": {
+      "title": "Musibette — daha hayırlısını ver"
+    },
+    "weather_asking_rain": {
+      "title": "Yağmur isterken"
+    },
+    "weather_too_much_rain": {
+      "title": "Yağmur çok yağınca"
+    },
+    "forgiveness_all_wrongs": {
+      "title": "Hatamı ve bilgisizliğimi bağışla"
+    },
+    "forgiveness_accept_repentance": {
+      "title": "Beni bağışla ve tövbemi kabul et"
+    },
+    "protection_knowledge_heart": {
+      "title": "Faydasız ilimden sığınma"
+    },
+    "protection_loss_of_favour": {
+      "title": "Nimetinin gitmesinden sığınma"
+    },
+    "protection_what_i_did": {
+      "title": "Yaptıklarımın şerrinden sığınma"
+    },
+    "protection_bad_character": {
+      "title": "Kötü ahlaktan sığınma"
+    },
+    "protection_hearing_sight": {
+      "title": "Kulağın, gözün ve dilin şerrinden sığınma"
+    },
+    "protection_poverty": {
+      "title": "Fakirlikten ve zulümden sığınma"
+    },
+    "protection_disbelief_poverty": {
+      "title": "Küfürden ve fakirlikten sığınma"
+    },
+    "protection_sudden_death": {
+      "title": "Feci bir ölümden sığınma"
+    },
+    "asking_set_right": {
+      "title": "Dinimi, dünyamı ve ahiretimi düzelt"
+    },
+    "asking_guidance_piety": {
+      "title": "Hidayet, takva, iffet ve gönül zenginliği"
+    },
+    "asking_five_words": {
+      "title": "Beni bağışla, bana acı, beni doğru yola ilet"
+    },
+    "asking_turner_of_hearts": {
+      "title": "Kalpleri çeviren"
+    },
+    "asking_guide_steady": {
+      "title": "Beni doğru yola ilet ve doğru kıl"
+    },
+    "asking_all_good": {
+      "title": "Yakın ve uzak bütün hayırlar için"
+    },
+    "asking_help_me": {
+      "title": "Bana yardım et ve kalbimi doğrult"
+    },
+    "asking_good_deeds": {
+      "title": "İyilik yapmak ve yoksulları sevmek"
+    },
+    "asking_submitted": {
+      "title": "Sana teslim oldum"
+    },
+    "asking_greatest_name": {
+      "title": "Allah'ın adlarıyla isteme — Bir ve Samed"
+    },
+    "asking_bestower": {
+      "title": "Allah'ın adlarıyla isteme — Mennân"
+    },
+    "asking_two_phrases": {
+      "title": "Dile hafif iki söz"
+    },
+    "food_forgot_name": {
+      "title": "Besmeleyi unutursan"
+    },
+    "food_first_fruits": {
+      "title": "İlk meyveyi görünce"
+    }
   },
   "quran": {
     "meccan": "Mekki",

@@ -119,7 +119,7 @@ describe('font scaffolding', () => {
 });
 
 describe('content expansion', () => {
-  test('Dua collection covers nineteen categories with at least 60 entries', () => {
+  test('Dua collection covers its categories with at least 200 entries', () => {
     const mod = require('../src/duas/duas');
     expect(mod.DUA_CATEGORIES).toEqual(
       expect.arrayContaining([
@@ -129,9 +129,11 @@ describe('content expansion', () => {
         // Task #70 expansion.
         'weather', 'family', 'sickness', 'funeral', 'eid',
         'beforeQuran', 'knowledge', 'protection', 'guidance',
+        // Issue #179.
+        'prayer', 'fasting', 'hajj', 'people', 'asking',
       ]),
     );
-    expect(mod.DUAS.length).toBeGreaterThanOrEqual(60);
+    expect(mod.DUAS.length).toBeGreaterThanOrEqual(200);
     // Every dua must carry a non-empty source field — religious content
     // attribution is non-negotiable.
     for (const d of mod.DUAS) {

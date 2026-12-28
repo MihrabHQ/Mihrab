@@ -1101,7 +1101,12 @@
       "beforeQuran": "Перед чтением Корана",
       "knowledge": "Знание",
       "protection": "Защита",
-      "guidance": "Наставление"
+      "guidance": "Наставление",
+      "prayer": "В намазе",
+      "fasting": "Пост",
+      "hajj": "Хадж и умра",
+      "people": "С людьми",
+      "asking": "Общие"
     },
     "allCategories": "Все дуа",
     "repeat": "Прочитать ×{{count}}",
@@ -1492,7 +1497,277 @@
       "hardship": "Когда тяжело",
       "asking": "Просьбы"
     },
-    "countHint": "{{count}} дуа"
+    "countHint": "{{count}} дуа",
+    "prayer_after_wudu": {
+      "title": "После омовения"
+    },
+    "prayer_adhan_testimony": {
+      "title": "Услышав свидетельство в азане"
+    },
+    "prayer_open_distance": {
+      "title": "Начало намаза — отдали меня от грехов"
+    },
+    "prayer_open_glory": {
+      "title": "Начало намаза — слава и хвала"
+    },
+    "prayer_open_face": {
+      "title": "Начало намаза — я обратил лицо"
+    },
+    "prayer_open_greater": {
+      "title": "Начало намаза — Аллах велик"
+    },
+    "prayer_night_jibril": {
+      "title": "Начало ночного намаза — Господь Джибриля"
+    },
+    "prayer_night_light": {
+      "title": "Вставая на ночной намаз"
+    },
+    "prayer_ruku_azim": {
+      "title": "Поясной поклон — слава моему Великому Господу"
+    },
+    "prayer_ruku_forgive": {
+      "title": "Поясной и земной поклон — слава, хвала, прости меня"
+    },
+    "prayer_ruku_holy": {
+      "title": "Поясной и земной поклон — Господь ангелов"
+    },
+    "prayer_ruku_bowed": {
+      "title": "Поясной поклон — Тебе я поклонился"
+    },
+    "prayer_rise_praise": {
+      "title": "Выпрямляясь — хвала обильная и благословенная"
+    },
+    "prayer_rise_fill": {
+      "title": "Выпрямляясь — хвала, наполняющая небеса"
+    },
+    "prayer_sujud_ala": {
+      "title": "Земной поклон — слава моему Высочайшему Господу"
+    },
+    "prayer_sujud_prostrated": {
+      "title": "Земной поклон — Тебе я пал ниц"
+    },
+    "prayer_sujud_all_sins": {
+      "title": "Земной поклон — прости мне все грехи"
+    },
+    "prayer_sujud_refuge": {
+      "title": "Земной поклон — прибегаю к Твоему довольству"
+    },
+    "prayer_sujud_dominion": {
+      "title": "Поклоны в ночном намазе"
+    },
+    "prayer_between": {
+      "title": "Между двумя земными поклонами"
+    },
+    "prayer_tashahhud": {
+      "title": "Ташаххуд"
+    },
+    "prayer_salawat": {
+      "title": "Благословение Пророку ﷺ"
+    },
+    "prayer_end_four": {
+      "title": "Перед саламом — защита от четырёх бед"
+    },
+    "prayer_end_wronged": {
+      "title": "Перед саламом — я был несправедлив к себе"
+    },
+    "prayer_end_before_after": {
+      "title": "Перед саламом — прежнее и последующее"
+    },
+    "prayer_end_unseen": {
+      "title": "В намазе — знанием Твоим о сокровенном"
+    },
+    "prayer_end_one": {
+      "title": "Перед саламом — Единственный, Самодостаточный"
+    },
+    "prayer_qunut": {
+      "title": "Кунут в витре"
+    },
+    "prayer_after_witr": {
+      "title": "После витра"
+    },
+    "afterPrayer_none_withholds": {
+      "title": "Никто не удержит того, что Ты даёшь"
+    },
+    "afterPrayer_sincere": {
+      "title": "Искренни перед Ним в религии"
+    },
+    "afterPrayer_help_me": {
+      "title": "Помоги мне поминать Тебя"
+    },
+    "afterPrayer_day_raised": {
+      "title": "Убереги меня от Твоего наказания"
+    },
+    "afterPrayer_miserliness": {
+      "title": "Защита от трусости и дряхлости"
+    },
+    "mosque_entering_refuge": {
+      "title": "Входя в мечеть — прибегаю к Великому Аллаху"
+    },
+    "mosque_walking_light": {
+      "title": "По дороге на намаз — дуа о свете"
+    },
+    "fasting_breaking": {
+      "title": "При разговении"
+    },
+    "fasting_host": {
+      "title": "За тех, кто угостил ифтаром"
+    },
+    "fasting_insulted": {
+      "title": "Если вас оскорбили во время поста"
+    },
+    "hajj_talbiyah": {
+      "title": "Тальбия"
+    },
+    "hajj_safa_marwah": {
+      "title": "На ас-Сафе и аль-Марве"
+    },
+    "people_sneezing": {
+      "title": "Чихание и ответы на него"
+    },
+    "people_anger": {
+      "title": "В гневе"
+    },
+    "people_loved_for_allah": {
+      "title": "Тому, кто любит вас ради Аллаха"
+    },
+    "people_for_host": {
+      "title": "Дуа гостя за хозяина"
+    },
+    "people_who_fed_me": {
+      "title": "За того, кто вас накормил"
+    },
+    "travel_farewell": {
+      "title": "Провожая путника"
+    },
+    "travel_farewell_taqwa": {
+      "title": "Путнику — да снабдит вас Аллах богобоязненностью"
+    },
+    "distress_debt": {
+      "title": "Об избавлении от долгов"
+    },
+    "distress_allah_my_lord": {
+      "title": "В беде — Аллах мой Господь"
+    },
+    "distress_yunus": {
+      "title": "Дуа Юнуса"
+    },
+    "distress_enemy": {
+      "title": "Против врага"
+    },
+    "distress_decree": {
+      "title": "Когда что-то не удалось"
+    },
+    "distress_doubts": {
+      "title": "Когда приходят сомнения в вере"
+    },
+    "family_intimacy": {
+      "title": "Перед близостью"
+    },
+    "family_newly_married": {
+      "title": "Для недавно женившегося"
+    },
+    "sickness_ask_healing": {
+      "title": "Об исцелении, у постели больного"
+    },
+    "sickness_longing_for_death": {
+      "title": "Когда от страданий желают смерти"
+    },
+    "sickness_near_death": {
+      "title": "Когда смерть близка"
+    },
+    "funeral_prayer_forgive": {
+      "title": "В погребальном намазе — прости его"
+    },
+    "funeral_prayer_living_dead": {
+      "title": "В погребальном намазе — наши живые и мёртвые"
+    },
+    "funeral_closing_eyes": {
+      "title": "Закрывая глаза умершему"
+    },
+    "funeral_lowering": {
+      "title": "Опуская умершего в могилу"
+    },
+    "funeral_calamity": {
+      "title": "При утрате — дай мне лучшее взамен"
+    },
+    "weather_asking_rain": {
+      "title": "Просьба о дожде"
+    },
+    "weather_too_much_rain": {
+      "title": "Когда дождя слишком много"
+    },
+    "forgiveness_all_wrongs": {
+      "title": "Прости мои ошибки и незнание"
+    },
+    "forgiveness_accept_repentance": {
+      "title": "Прости меня и прими моё покаяние"
+    },
+    "protection_knowledge_heart": {
+      "title": "Защита от бесполезного знания"
+    },
+    "protection_loss_of_favour": {
+      "title": "Защита от утраты Твоей милости"
+    },
+    "protection_what_i_did": {
+      "title": "Защита от зла содеянного"
+    },
+    "protection_bad_character": {
+      "title": "Защита от дурного нрава"
+    },
+    "protection_hearing_sight": {
+      "title": "Защита от зла слуха, зрения и языка"
+    },
+    "protection_poverty": {
+      "title": "Защита от бедности и несправедливости"
+    },
+    "protection_disbelief_poverty": {
+      "title": "Защита от неверия и бедности"
+    },
+    "protection_sudden_death": {
+      "title": "Защита от насильственной смерти"
+    },
+    "asking_set_right": {
+      "title": "Исправь мою религию, жизнь и вечность"
+    },
+    "asking_guidance_piety": {
+      "title": "Руководство, богобоязненность, целомудрие и достаток"
+    },
+    "asking_five_words": {
+      "title": "Прости меня, помилуй, наставь"
+    },
+    "asking_turner_of_hearts": {
+      "title": "Обращающий сердца"
+    },
+    "asking_guide_steady": {
+      "title": "Наставь меня и сделай прямым"
+    },
+    "asking_all_good": {
+      "title": "О всяком благе, близком и далёком"
+    },
+    "asking_help_me": {
+      "title": "Помоги мне и наставь моё сердце"
+    },
+    "asking_good_deeds": {
+      "title": "Творить добро и любить бедных"
+    },
+    "asking_submitted": {
+      "title": "Тебе я покорился"
+    },
+    "asking_greatest_name": {
+      "title": "Просьба именами Аллаха — Единственный"
+    },
+    "asking_bestower": {
+      "title": "Просьба именами Аллаха — Дарующий"
+    },
+    "asking_two_phrases": {
+      "title": "Две фразы, лёгкие для языка"
+    },
+    "food_forgot_name": {
+      "title": "Если забыл сказать «бисмиллях»"
+    },
+    "food_first_fruits": {
+      "title": "Увидев первые плоды"
+    }
   },
   "quran": {
     "meccan": "Мекканская",
