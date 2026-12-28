@@ -145,10 +145,25 @@ index 0fcccb3..9459b74 100644
          val size = childCount
          while (i < size) {
 diff --git a/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenStackHeaderConfig.kt b/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenStackHeaderConfig.kt
-index f9648bc..205f4e2 100644
+index f9648bc..b032963 100644
 --- a/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenStackHeaderConfig.kt
 +++ b/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenStackHeaderConfig.kt
-@@ -391,7 +391,29 @@ class ScreenStackHeaderConfig(
+@@ -167,8 +167,13 @@ class ScreenStackHeaderConfig(
+         // Assuming that there is nothing to the left of back button here, the content
+         // offset we're interested in in ShadowTree is the `left` of the subview left.
+         // In case it is not available we fallback to approximation.
++        // Mihrab: counted from the START edge. With the toolbar laid out right to
++        // left the "left" item is on the right, and its `left` is most of the
++        // bar's width: that was taken as padding, and the title got none.
+         val contentInsetStart =
+-            configSubviews.firstOrNull { it.type === ScreenStackHeaderSubview.Type.LEFT }?.left
++            configSubviews
++                .firstOrNull { it.type === ScreenStackHeaderSubview.Type.LEFT }
++                ?.let { if (toolbar.layoutDirection == LAYOUT_DIRECTION_RTL) toolbar.width - it.right else it.left }
+                 ?: contentInsetStartEstimation
+ 
+         val contentInsetEnd = toolbar.currentContentInsetEnd + toolbar.paddingEnd
+@@ -391,7 +396,29 @@ class ScreenStackHeaderConfig(
                  else -> {}
              }
              view.layoutParams = params
