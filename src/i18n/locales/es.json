@@ -1099,7 +1099,6 @@
       "quran": "Del Corán"
     },
     "allCategories": "Todas las súplicas",
-    "repeat": "Recitar ×{{count}}",
     "morning_01_ayat_kursi": {
       "title": "Ayat al-Kursi"
     },
@@ -1262,9 +1261,6 @@
     "distress_yaa_hayyu": {
       "title": "Invocar al Viviente"
     },
-    "distress_ayatkursi_intro": {
-      "title": "Ayat al-Kursi (protección al dormir)"
-    },
     "distress_dua_al_faraj": {
       "title": "Dua al-Faraj (alivio de la angustia y la tristeza)"
     },
@@ -1340,14 +1336,8 @@
     "forgiveness_rabbi_ighfir": {
       "title": "Volverse a Allah en arrepentimiento"
     },
-    "distress_grief": {
-      "title": "Para alivio de la tristeza y la ansiedad"
-    },
     "distress_difficulty": {
       "title": "Ante la dificultad"
-    },
-    "distress_rain": {
-      "title": "Cuando cae la lluvia"
     },
     "weather_during_rain": {
       "title": "Cuando comienza a llover"
@@ -2174,6 +2164,32 @@
     },
     "forgiveness_tawwab": {
       "title": "Pedir perdón al Viviente, el Sustentador"
+    },
+    "gradersDiffer": "los evaluadores difieren",
+    "showOnEvery": "Mostrar en cada dua",
+    "forNow": "Para este momento del día",
+    "part": {
+      "adhan": "El wudu y el adhan",
+      "night": "La oración nocturna y el witr",
+      "prophets": "Duas de los profetas",
+      "forgiveness": "Perdón y misericordia",
+      "firmness": "Paciencia y firmeza",
+      "rescue": "Refugio y salvación",
+      "both_lives": "Esta vida y la otra",
+      "love_fear": "Amor y temor de Allah",
+      "praise": "Alabanza y los nombres de Allah",
+      "leaving_home": "Al salir de casa",
+      "worry": "Preocupación, deudas y pobreza",
+      "character": "Fe y carácter",
+      "harm": "Enfermedad y daño",
+      "opening": "Al abrir la oración",
+      "bowing": "Inclinación",
+      "rising": "Al erguirse",
+      "prostrating": "Postración",
+      "salam": "Antes del salam",
+      "between": "Entre las dos postraciones",
+      "tashahhud": "El tashahhud",
+      "guidance": "Guía"
     }
   },
   "quran": {

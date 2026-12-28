@@ -800,17 +800,6 @@ export const DUAS: ReadonlyArray<Dua> = [
     source: 'Jami at-Tirmidhi 3524',
   },
   {
-    id: 'distress_ayatkursi_intro',
-    category: 'distress',
-    titleEn: 'Ayat al-Kursi (sleep protection)',
-    arabic:
-      'ٱللَّٰهُ لَا إِلَٰهَ إِلَّا هُوَ ٱلْحَيُّ ٱلْقَيُّومُ',
-    transliteration: 'Allāhu lā ilāha illā huwal-ḥayyul-qayyūm',
-    translation:
-      'Allah — there is no deity except Him, the Ever-Living, the Sustainer of all existence. (full ayah continues)',
-    source: 'Quran 2:255, Sahih al-Bukhari 2311 (recited at sleep)',
-  },
-  {
     id: 'distress_dua_al_faraj',
     category: 'distress',
     titleEn: 'Dua al-Faraj (relief from worry & sorrow)',
@@ -1154,18 +1143,6 @@ export const DUAS: ReadonlyArray<Dua> = [
   //  on the same screen.)
   // — Additional distress —
   {
-    id: 'distress_grief',
-    category: 'distress',
-    titleEn: 'For relief from grief and anxiety',
-    arabic:
-      'ٱللَّٰهُمَّ إِنِّي عَبْدُكَ، ٱبْنُ عَبْدِكَ، ٱبْنُ أَمَتِكَ، نَاصِيَتِي بِيَدِكَ، مَاضٍ فِيَّ حُكْمُكَ، عَدْلٌ فِيَّ قَضَاؤُكَ',
-    transliteration:
-      'Allāhumma innī ʿabduka, ibnu ʿabdika, ibnu amatika, nāṣiyatī bi-yadik, māḍin fīyya ḥukmuk, ʿadlun fīyya qaḍāʾuk',
-    translation:
-      'O Allah, I am Your servant, son of Your servant, son of Your female servant. My forelock is in Your hand. Your judgment over me is assured, and Your decree concerning me is just.',
-    source: 'Musnad Ahmad 3712',
-  },
-  {
     id: 'distress_difficulty',
     category: 'distress',
     titleEn: 'When in difficulty',
@@ -1176,15 +1153,6 @@ export const DUAS: ReadonlyArray<Dua> = [
     translation:
       'There is no god but Allah, the Mighty, the Forbearing. There is no god but Allah, Lord of the Mighty Throne. There is no god but Allah, Lord of the heavens, Lord of the earth and Lord of the Noble Throne.',
     source: 'Sahih al-Bukhari 6346',
-  },
-  {
-    id: 'distress_rain',
-    category: 'distress',
-    titleEn: 'When rain falls',
-    arabic: 'ٱللَّٰهُمَّ صَيِّبًا نَافِعًا',
-    transliteration: 'Allāhumma ṣayyiban nāfiʿā',
-    translation: 'O Allah, may it be a beneficial rain cloud.',
-    source: 'Sahih al-Bukhari 1032',
   },
   // — Weather —
   {

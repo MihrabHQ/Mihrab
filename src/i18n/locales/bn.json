@@ -1098,7 +1098,6 @@
       "quran": "কুরআন থেকে"
     },
     "allCategories": "সব দোয়া",
-    "repeat": "পড়ুন ×{{count}}",
     "morning_01_ayat_kursi": {
       "title": "আয়াতুল কুরসি"
     },
@@ -1261,9 +1260,6 @@
     "distress_yaa_hayyu": {
       "title": "হাইয়্যু-কাইয়্যুমকে আহ্বান"
     },
-    "distress_ayatkursi_intro": {
-      "title": "আয়াতুল কুরসি (নিদ্রা রক্ষা)"
-    },
     "distress_dua_al_faraj": {
       "title": "দু‘আয়ে ফরজ (দুশ্চিন্তা ও দুঃখ থেকে মুক্তি)"
     },
@@ -1339,14 +1335,8 @@
     "forgiveness_rabbi_ighfir": {
       "title": "আল্লাহর কাছে তওবা"
     },
-    "distress_grief": {
-      "title": "দুঃখ ও দুশ্চিন্তা থেকে মুক্তির জন্য"
-    },
     "distress_difficulty": {
       "title": "সংকটের সময়"
-    },
-    "distress_rain": {
-      "title": "বৃষ্টি নামার সময়"
     },
     "weather_during_rain": {
       "title": "বৃষ্টি শুরু হওয়ার সময়"
@@ -2173,6 +2163,32 @@
     },
     "forgiveness_tawwab": {
       "title": "তওবা করে আল্লাহর দিকে ফেরা"
+    },
+    "gradersDiffer": "মান নিয়ে মতভেদ",
+    "showOnEvery": "প্রতিটি দোয়ায় দেখান",
+    "forNow": "দিনের এই সময়ের জন্য",
+    "part": {
+      "adhan": "অজু ও আজান",
+      "night": "রাতের নামাজ ও বিতর",
+      "prophets": "নবীদের দোয়া",
+      "forgiveness": "ক্ষমা ও রহমত",
+      "firmness": "ধৈর্য ও দৃঢ়তা",
+      "rescue": "আশ্রয় ও মুক্তি",
+      "both_lives": "দুনিয়া ও আখিরাত",
+      "love_fear": "আল্লাহর ভালোবাসা ও ভয়",
+      "praise": "প্রশংসা ও আল্লাহর নাম",
+      "leaving_home": "ঘর থেকে বের হওয়ার সময়",
+      "worry": "দুশ্চিন্তা, ঋণ ও দারিদ্র্য",
+      "character": "ঈমান ও চরিত্র",
+      "harm": "রোগ ও ক্ষতি",
+      "opening": "নামাজের শুরু",
+      "bowing": "রুকু",
+      "rising": "রুকু থেকে উঠে",
+      "prostrating": "সিজদা",
+      "salam": "সালামের আগে",
+      "between": "দুই সিজদার মাঝে",
+      "tashahhud": "তাশাহহুদ",
+      "guidance": "হেদায়াত"
     }
   },
   "quran": {

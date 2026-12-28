@@ -128,7 +128,7 @@ describe('Duas', () => {
       src.indexOf('</CenteredColumn>'),
     );
     expect(bar).toMatch(
-      /categoryBarSideEnd\]\}>\s*\{showTranslit \|\| showTranslation \? <TextSizeStepper \/> : null\}/,
+      /categoryBarSideEnd\]\}>\s*<TextSizeStepper \/>/,
     );
     expect(src.match(/<TextSizeStepper/g) ?? []).toHaveLength(1);
     expect(src).not.toContain('categoryBarSpacer');

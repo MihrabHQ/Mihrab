@@ -1102,7 +1102,6 @@
       "quran": "من القرآن"
     },
     "allCategories": "كل الأدعية",
-    "repeat": "قراءة ×{{count}}",
     "morning_01_ayat_kursi": {
       "title": "آية الكرسي"
     },
@@ -1265,9 +1264,6 @@
     "distress_yaa_hayyu": {
       "title": "النداء يا حيُّ يا قيُّوم"
     },
-    "distress_ayatkursi_intro": {
-      "title": "آية الكرسي (حفظ النوم)"
-    },
     "distress_dua_al_faraj": {
       "title": "دعاء الفرج"
     },
@@ -1343,14 +1339,8 @@
     "forgiveness_rabbi_ighfir": {
       "title": "التوبة إلى الله"
     },
-    "distress_grief": {
-      "title": "لتفريج الهمّ والغمّ"
-    },
     "distress_difficulty": {
       "title": "عند الشدة"
-    },
-    "distress_rain": {
-      "title": "عند نزول المطر"
     },
     "weather_during_rain": {
       "title": "عند بدء نزول المطر"
@@ -2177,6 +2167,32 @@
     },
     "forgiveness_tawwab": {
       "title": "الاستغفار والتوبة إلى الله"
+    },
+    "gradersDiffer": "اختُلف في درجته",
+    "showOnEvery": "أظهر مع كل دعاء",
+    "forNow": "لهذا الوقت",
+    "part": {
+      "adhan": "الوضوء والأذان",
+      "night": "قيام الليل والوتر",
+      "prophets": "أدعية الأنبياء",
+      "forgiveness": "المغفرة والرحمة",
+      "firmness": "الصبر والثبات",
+      "rescue": "الاستعاذة والنجاة",
+      "both_lives": "الدنيا والآخرة",
+      "love_fear": "محبة الله وخشيته",
+      "praise": "الثناء وأسماء الله",
+      "leaving_home": "الخروج من المنزل",
+      "worry": "الهم والدين والفقر",
+      "character": "الإيمان والأخلاق",
+      "harm": "المرض والأذى",
+      "opening": "الاستفتاح",
+      "bowing": "في الركوع",
+      "rising": "الرفع من الركوع",
+      "prostrating": "في السجود",
+      "salam": "قبل السلام",
+      "between": "بين السجدتين",
+      "tashahhud": "التشهد",
+      "guidance": "الهداية"
     }
   },
   "quran": {

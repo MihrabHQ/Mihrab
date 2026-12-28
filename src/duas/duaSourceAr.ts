@@ -15,9 +15,10 @@ const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036fʿʾ’']
 /** In order: a longer piece before a shorter one it holds. */
 const PIECES: ReadonlyArray<readonly [string, string]> = [
   // What a card says of its hadith.
-  ['The Prophet ﷺ to Umar ibn Abi Salamah: "Say bismillah, eat with your right hand, and eat from what is closest to you" — ', 'قال النبي ﷺ لعمر بن أبي سلمة: «سمِّ الله، وكُل بيمينك، وكُل مما يليك» — '],
-  ['Whoever says this after eating, his past sins are forgiven — ', 'من قاله بعد الطعام غُفر له ما تقدم من ذنبه — '],
-  ['The Prophet ﷺ said this when the people of Taif rejected him (Sirat Ibn Hisham; al-Tabarani al-Kabir)', 'دعا به النبي ﷺ حين ردّه أهل الطائف (سيرة ابن هشام؛ الطبراني في الكبير)'],
+  ['The Prophet ﷺ to Umar ibn Abi Salamah: "Say bismillah, eat with your right hand, and eat from what is closest to you"', 'قال النبي ﷺ لعمر بن أبي سلمة: «سمِّ الله، وكُل بيمينك، وكُل مما يليك»'],
+  ['Whoever says this after eating, his past sins are forgiven', 'من قاله بعد الطعام غُفر له ما تقدم من ذنبه'],
+  ['The Prophet ﷺ said this when the people of Taif rejected him', 'دعا به النبي ﷺ حين ردّه أهل الطائف'],
+  ['Sirat Ibn Hisham; al-Tabarani al-Kabir', 'سيرة ابن هشام؛ الطبراني في الكبير'],
   ['Recite when setting off on a journey. On the return, say it again and add the next dua "Ayibun taibun abidun li-rabbina hamidun"', 'يقال عند الخروج للسفر، وعند الرجوع يعاد ويزاد فيه الدعاء التالي: «آيبون تائبون عابدون لربنا حامدون»'],
   ['Pray two rakahs of voluntary prayer, then make this dua and name your specific need in place of "this matter"', 'صلِّ ركعتين من غير الفريضة، ثم ادعُ به، وسمِّ حاجتك مكان «هذا الأمر»'],
   ['The best of what the Prophet ﷺ and the prophets before him said; the best dua is that of this day', 'خير ما قاله النبي ﷺ والنبيون من قبله، وخير الدعاء دعاء هذا اليوم'],

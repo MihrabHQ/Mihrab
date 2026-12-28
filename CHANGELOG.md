@@ -12,15 +12,22 @@ All notable changes to this project are documented here. The format is inspired 
 - **Headphones at the top of the muṣḥaf.** Where the verse-by-verse view is switched off, its place in the header is now a pair of headphones: they open what to hear of the page you are on. *This page* plays that page and stops, over the end of one surah into the next where the page holds both; or go on from its first ayah, choose a range, or hear the surah, with the repeats, the speed and the reciter in the same sheet. It was all in an ayah's sheet only. With the verse-by-verse view on (*Settings → Quran*), the header is as it was. The new texts in twelve languages await native review.
 
 ### Changed
+- **Duas: the long groups are divided.** *In the prayer* is in nine parts, from wudu and the adhan to the night prayer; *From the Quran*, *General* and *Protection* in four or five. A row under the group's name goes to each part and marks the one you are reading, and a title no longer repeats its heading. The headings in the twelve languages besides English await a native reader.
+- **Duas: choose once what every card shows.** *Show on every dua* at the top of a group turns the pronunciation or the translation on for all of them, and it is remembered; a card still opens either on its own.
+- **Duas: − A + sizes the Arabic too**, and is there in Arabic as well.
+- **Duas: a quieter card.** How a dua is said (“Said twice”, “Then ask for what you need”) stands above the Arabic and where it is from under it. Where graders disagree on its hadith the card says “graders differ”, and a tap names them. A dua said once has no counter, and “Recite ×3” no longer stands beside a counter that says 0 / 3.
+- **Duas: the adhkār of the hour come first.** After Fajr the page opens with the morning's, from ʿAṣr with the evening's and from ʿIshāʾ with those before sleep, by the prayer times on your device.
 - **The Quran page: a khatmah and hifz come first in the row that goes sideways, always.** With one of the two running, a recommendation stood before the other, and before the hifz to practise. The order is now the khatmah, hifz, then what is recommended now, whatever is running.
 - **The ayah of the day on the Quran page is a line of its own,** under that row and not a card in it: closed, its name and its reference; open, the whole passage. It is closed to begin with and stays as you leave it.
 
 ### Removed
+- **Three duas that stood twice, under *Distress***: the opening lines of the dua against worry and grief, the dua for rain (it is in *Weather*), and the first line of Āyat al-Kursī (it is whole in *Sleep*, *Morning* and *Evening*).
 - **Three duas whose hadith every grader the app cites calls weak**: for entering the home (*Protection*), “…and made us Muslims” after eating (*Food*), and “By Your Noble Face” before sleeping (*Sleep*).
 
 ### Fixed
 - **Duas: the words of the hadith each card names.** Seventeen cards gave a wording their hadith does not have, or stopped before its end: “I take You as witness” now has “there is no god but You”, the dua in difficulty its third line, the morning and evening “the dominion is Allah's” all of Muslim's words, and the dua against worry and grief all of its own, under its right name (it was called a shortened Sayyid al-Istighfar). Twenty more open their hadith, and those whose graders disagree say so.
 - **Duas: the source under a card** starts at the left in a left-to-right language, where one of two lines was set against the right edge, and its arrow no longer falls on a line of its own. In Arabic and Urdu the arrows of the duas point left, the way they lead, and on an iPhone and in the browser the words in the search field start at its right. A page in Arabic names the surahs, the books, the notes and the graders in Arabic, and three duas have a title in all thirteen languages that had one only in English.
+- **Android: the last line of a dua is whole.** A kasra under a deep letter in it was cut off at its foot.
 - **A group of duas opens at its first dua.** One opened from further down the list began several duas in, as far down as the list had been scrolled. Going back, the list is where you left it.
 - **The surah's name is at the top of the muṣḥaf on an Android phone set to Arabic or Urdu.** It was missing whenever the phone's own language was one of them, whatever language the app was in: the bar measured the room for it from the wrong side.
 

@@ -667,6 +667,8 @@ async function loadSettingsUncached(): Promise<PrayerAppSettings> {
   // Snapped, not merged: a value between rungs — an older ladder, a
   // hand-edited blob — would leave the stepper unable to say where it is.
   merged.readingTextScale = clampReadingScale(parsed.readingTextScale);
+  merged.duaShowPronunciation = parsed.duaShowPronunciation === true;
+  merged.duaShowTranslation = parsed.duaShowTranslation === true;
   // Issue #19. A typed guard rather than a presence check: this decides
   // whether the card prints a second clock time under every prayer, and a
   // truthy non-boolean from a hand-edited blob would turn it on silently.

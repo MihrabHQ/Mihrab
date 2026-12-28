@@ -1099,7 +1099,6 @@
       "quran": "Du Coran"
     },
     "allCategories": "Toutes les invocations",
-    "repeat": "Réciter ×{{count}}",
     "morning_01_ayat_kursi": {
       "title": "Âyat al-Kursî"
     },
@@ -1262,9 +1261,6 @@
     "distress_yaa_hayyu": {
       "title": "Invoquer le Vivant"
     },
-    "distress_ayatkursi_intro": {
-      "title": "Âyat al-Kursî (protection du sommeil)"
-    },
     "distress_dua_al_faraj": {
       "title": "Du'â al-Faraj (soulagement du souci et du chagrin)"
     },
@@ -1340,14 +1336,8 @@
     "forgiveness_rabbi_ighfir": {
       "title": "Se tourner vers Allah en repentir"
     },
-    "distress_grief": {
-      "title": "Pour soulager le chagrin et l’angoisse"
-    },
     "distress_difficulty": {
       "title": "En cas de difficulté"
-    },
-    "distress_rain": {
-      "title": "Quand la pluie tombe"
     },
     "weather_during_rain": {
       "title": "Au début de la pluie"
@@ -2174,6 +2164,32 @@
     },
     "forgiveness_tawwab": {
       "title": "Revenir à Allah avec repentir"
+    },
+    "gradersDiffer": "les avis divergent",
+    "showOnEvery": "Afficher sur chaque dua",
+    "forNow": "Pour ce moment de la journée",
+    "part": {
+      "adhan": "Les ablutions et l’adhan",
+      "night": "La prière de nuit et le witr",
+      "prophets": "Duas des prophètes",
+      "forgiveness": "Pardon et miséricorde",
+      "firmness": "Patience et fermeté",
+      "rescue": "Refuge et délivrance",
+      "both_lives": "Ce monde et l’au-delà",
+      "love_fear": "Amour et crainte d’Allah",
+      "praise": "Louange et noms d’Allah",
+      "leaving_home": "En sortant de chez soi",
+      "worry": "Soucis, dettes et pauvreté",
+      "character": "Foi et caractère",
+      "harm": "La maladie et le mal",
+      "opening": "Ouverture de la prière",
+      "bowing": "Inclinaison",
+      "rising": "En se redressant",
+      "prostrating": "Prosternation",
+      "salam": "Avant le salam",
+      "between": "Entre les deux prosternations",
+      "tashahhud": "Le tashahhud",
+      "guidance": "Guidance"
     }
   },
   "quran": {

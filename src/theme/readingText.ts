@@ -17,10 +17,11 @@
  *
  * ── WHAT IT DOES NOT TOUCH ────────────────────────────────────────────
  *
- * The Arabic. An āyah is typeset, not styled: `arabicTextStyle` hand-pairs
- * every size with a line height that keeps a fatḥa or a kasra cluster
- * unclipped, and the muṣḥaf page is a drawing with its own zoom. Neither
- * follows from a multiplier, so neither is offered one.
+ * The Quran's own Arabic. An āyah is typeset, not styled: `arabicTextStyle`
+ * hand-pairs every size with a line height that keeps a fatḥa or a kasra
+ * cluster unclipped, and the muṣḥaf page is a drawing with its own zoom.
+ * A dua's Arabic is a paragraph on a card, set at one size with twice the
+ * leading, and it does grow (`READING_BASE_DUA`): the leading grows with it.
  *
  * Nor the compact surfaces — the verse of the day, a search result — which
  * are glanced at inside fixed boxes with line clamps, nor the shared ayah
@@ -104,6 +105,12 @@ export const READING_BASE: ReadingTextStyle = {
  */
 export const READING_BASE_UNLEADED: ReadingTextStyle = {
   fontSize: TYPE.callout.fontSize,
+};
+
+/** A dua itself: its Arabic, with the leading its vowels need at every size. */
+export const READING_BASE_DUA: ReadingTextStyle = {
+  fontSize: TYPE.title2.fontSize,
+  lineHeight: 44,
 };
 
 /**

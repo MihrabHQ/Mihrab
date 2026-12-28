@@ -22,6 +22,7 @@ import {
   MAX_READING_SCALE,
   MIN_READING_SCALE,
   READING_BASE,
+  READING_BASE_DUA,
   READING_BASE_UNLEADED,
   READING_SCALES,
   readingTextStyle,
@@ -189,7 +190,16 @@ describe('the surfaces it reaches, and the ones it must not', () => {
     expect(src).toContain('readingText.style(READING_BASE)');
   });
 
-  it('leaves the Arabic alone', () => {
+  it('sizes a dua’s own Arabic, its leading with it', () => {
+    // A paragraph on a card, unlike an ayah: vowels unclipped at every size.
+    expect(read('screens', 'DuasScreen.tsx').match(/styles\.arabic, duaSize/g)).toHaveLength(2);
+    for (const rung of READING_SCALES) {
+      const { fontSize, lineHeight } = readingTextStyle(READING_BASE_DUA, rung);
+      expect(lineHeight! / fontSize).toBeCloseTo(2, 5);
+    }
+  });
+
+  it('leaves the Quran’s Arabic alone', () => {
     // An ayah is typeset, not styled: `arabicTextStyle` hand-pairs every
     // size with a line height that keeps a fatha or kasra cluster
     // unclipped, and none of that follows from a multiplier.
@@ -257,7 +267,7 @@ describe('where the size control is', () => {
   it('is in the duas bar, on the side the arrow is not', () => {
     const src = read('screens', 'DuasScreen.tsx');
     expect(src).toMatch(
-      /categoryBarSideEnd\]\}>\s*\{showTranslit \|\| showTranslation \? <TextSizeStepper \/> : null\}/,
+      /categoryBarSideEnd\]\}>\s*<TextSizeStepper \/>/,
     );
   });
 

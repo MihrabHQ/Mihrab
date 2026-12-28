@@ -1098,7 +1098,6 @@
       "quran": "Dari Al-Qur’an"
     },
     "allCategories": "Semua doa",
-    "repeat": "Baca ×{{count}}",
     "morning_01_ayat_kursi": {
       "title": "Ayat al-Kursi"
     },
@@ -1261,9 +1260,6 @@
     "distress_yaa_hayyu": {
       "title": "Memohon kepada Yang Maha Hidup"
     },
-    "distress_ayatkursi_intro": {
-      "title": "Ayat al-Kursi (perlindungan tidur)"
-    },
     "distress_dua_al_faraj": {
       "title": "Doa al-Faraj (pelega kegelisahan dan kesedihan)"
     },
@@ -1339,14 +1335,8 @@
     "forgiveness_rabbi_ighfir": {
       "title": "Bertaubat kepada Allah"
     },
-    "distress_grief": {
-      "title": "Untuk meringankan kesedihan dan kegelisahan"
-    },
     "distress_difficulty": {
       "title": "Ketika dalam kesulitan"
-    },
-    "distress_rain": {
-      "title": "Ketika hujan turun"
     },
     "weather_during_rain": {
       "title": "Saat hujan mulai turun"
@@ -2173,6 +2163,32 @@
     },
     "forgiveness_tawwab": {
       "title": "Bertobat kepada Allah"
+    },
+    "gradersDiffer": "penilaian berbeda",
+    "showOnEvery": "Tampilkan di setiap doa",
+    "forNow": "Untuk waktu ini",
+    "part": {
+      "adhan": "Wudu dan azan",
+      "night": "Salat malam dan witir",
+      "prophets": "Doa para nabi",
+      "forgiveness": "Ampunan dan rahmat",
+      "firmness": "Kesabaran dan keteguhan",
+      "rescue": "Perlindungan dan keselamatan",
+      "both_lives": "Dunia dan akhirat",
+      "love_fear": "Cinta dan takut kepada Allah",
+      "praise": "Pujian dan nama-nama Allah",
+      "leaving_home": "Keluar rumah",
+      "worry": "Kegelisahan, utang, dan kemiskinan",
+      "character": "Iman dan akhlak",
+      "harm": "Penyakit dan bahaya",
+      "opening": "Iftitah",
+      "bowing": "Rukuk",
+      "rising": "Iktidal",
+      "prostrating": "Sujud",
+      "salam": "Sebelum salam",
+      "between": "Di antara dua sujud",
+      "tashahhud": "Tasyahud",
+      "guidance": "Petunjuk"
     }
   },
   "quran": {

@@ -1098,7 +1098,6 @@
       "quran": "出自《古兰经》"
     },
     "allCategories": "全部祈祷文",
-    "repeat": "诵读 ×{{count}}",
     "morning_01_ayat_kursi": {
       "title": "宝座经文（Ayat al-Kursi）"
     },
@@ -1261,9 +1260,6 @@
     "distress_yaa_hayyu": {
       "title": "呼唤永生者"
     },
-    "distress_ayatkursi_intro": {
-      "title": "宝座经文（夜眠庇护）"
-    },
     "distress_dua_al_faraj": {
       "title": "解忧之祷 (Dua al-Faraj)"
     },
@@ -1339,14 +1335,8 @@
     "forgiveness_rabbi_ighfir": {
       "title": "向安拉忏悔"
     },
-    "distress_grief": {
-      "title": "为消除忧愁与不安"
-    },
     "distress_difficulty": {
       "title": "困境之时"
-    },
-    "distress_rain": {
-      "title": "降雨时"
     },
     "weather_during_rain": {
       "title": "雨初降时"
@@ -2173,6 +2163,32 @@
     },
     "forgiveness_tawwab": {
       "title": "向永生自立的主求饶恕"
+    },
+    "gradersDiffer": "评级不一",
+    "showOnEvery": "每则祈祷都显示",
+    "forNow": "适合此时",
+    "part": {
+      "adhan": "小净与宣礼",
+      "night": "夜间拜与奇数拜",
+      "prophets": "众先知的祈祷",
+      "forgiveness": "求恕与慈悯",
+      "firmness": "坚忍与稳固",
+      "rescue": "求护与得救",
+      "both_lives": "今世与后世",
+      "love_fear": "敬爱与敬畏安拉",
+      "praise": "赞颂与安拉的尊名",
+      "leaving_home": "出门时",
+      "worry": "忧虑、债务与贫困",
+      "character": "信仰与品德",
+      "harm": "疾病与伤害",
+      "opening": "礼拜开端",
+      "bowing": "鞠躬",
+      "rising": "鞠躬起身",
+      "prostrating": "叩头",
+      "salam": "出拜前",
+      "between": "两次叩头之间",
+      "tashahhud": "作证词（台舍胡德）",
+      "guidance": "引导"
     }
   },
   "quran": {

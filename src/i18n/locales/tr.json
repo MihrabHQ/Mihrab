@@ -1098,7 +1098,6 @@
       "quran": "Kur’an’dan"
     },
     "allCategories": "Tüm dualar",
-    "repeat": "Oku ×{{count}}",
     "morning_01_ayat_kursi": {
       "title": "Âyetü’l-Kürsî"
     },
@@ -1261,9 +1260,6 @@
     "distress_yaa_hayyu": {
       "title": "Hayy ve Kayyûm’a niyaz"
     },
-    "distress_ayatkursi_intro": {
-      "title": "Âyetü’l-Kürsî (uyku koruması)"
-    },
     "distress_dua_al_faraj": {
       "title": "Duâü’l-Ferec (kaygı ve hüzünden ferahlama)"
     },
@@ -1339,14 +1335,8 @@
     "forgiveness_rabbi_ighfir": {
       "title": "Allah’a tövbe ile yöneliş"
     },
-    "distress_grief": {
-      "title": "Tasa ve sıkıntının giderilmesi için"
-    },
     "distress_difficulty": {
       "title": "Zorluk anında"
-    },
-    "distress_rain": {
-      "title": "Yağmur yağdığında"
     },
     "weather_during_rain": {
       "title": "Yağmur başladığında"
@@ -2173,6 +2163,32 @@
     },
     "forgiveness_tawwab": {
       "title": "Allah’a tövbe ile yönelmek"
+    },
+    "gradersDiffer": "hükümler farklı",
+    "showOnEvery": "Her duada göster",
+    "forNow": "Günün bu vakti için",
+    "part": {
+      "adhan": "Abdest ve ezan",
+      "night": "Gece namazı ve vitir",
+      "prophets": "Peygamberlerin duaları",
+      "forgiveness": "Bağışlanma ve rahmet",
+      "firmness": "Sabır ve sebat",
+      "rescue": "Sığınma ve kurtuluş",
+      "both_lives": "Dünya ve ahiret",
+      "love_fear": "Allah sevgisi ve korkusu",
+      "praise": "Hamd ve Allah’ın isimleri",
+      "leaving_home": "Evden çıkarken",
+      "worry": "Sıkıntı, borç ve yoksulluk",
+      "character": "İman ve ahlak",
+      "harm": "Hastalık ve zarar",
+      "opening": "Namaza başlarken",
+      "bowing": "Rükû",
+      "rising": "Rükûdan doğrulunca",
+      "prostrating": "Secde",
+      "salam": "Selamdan önce",
+      "between": "İki secde arasında",
+      "tashahhud": "Teşehhüd",
+      "guidance": "Hidayet"
     }
   },
   "quran": {

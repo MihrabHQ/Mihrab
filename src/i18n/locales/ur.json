@@ -1098,7 +1098,6 @@
       "quran": "قرآن سے"
     },
     "allCategories": "تمام دعائیں",
-    "repeat": "پڑھیں ×{{count}}",
     "morning_01_ayat_kursi": {
       "title": "آیت الکرسی"
     },
@@ -1261,9 +1260,6 @@
     "distress_yaa_hayyu": {
       "title": "حیّ و قیّوم کو پکارنا"
     },
-    "distress_ayatkursi_intro": {
-      "title": "آیت الکرسی (نیند کی حفاظت)"
-    },
     "distress_dua_al_faraj": {
       "title": "دعاءِ فرج"
     },
@@ -1339,14 +1335,8 @@
     "forgiveness_rabbi_ighfir": {
       "title": "اللہ کی طرف توبہ"
     },
-    "distress_grief": {
-      "title": "غم اور پریشانی سے نجات کے لیے"
-    },
     "distress_difficulty": {
       "title": "مشکل کے وقت"
-    },
-    "distress_rain": {
-      "title": "بارش برسنے پر"
     },
     "weather_during_rain": {
       "title": "بارش کے شروع ہونے پر"
@@ -2173,6 +2163,32 @@
     },
     "forgiveness_tawwab": {
       "title": "توبہ کے ساتھ اللہ کی طرف رجوع"
+    },
+    "gradersDiffer": "درجے میں اختلاف",
+    "showOnEvery": "ہر دعا پر دکھائیں",
+    "forNow": "اس وقت کے لیے",
+    "part": {
+      "adhan": "وضو اور اذان",
+      "night": "تہجد اور وتر",
+      "prophets": "انبیاء کی دعائیں",
+      "forgiveness": "مغفرت اور رحمت",
+      "firmness": "صبر اور ثابت قدمی",
+      "rescue": "پناہ اور نجات",
+      "both_lives": "دنیا اور آخرت",
+      "love_fear": "اللہ کی محبت اور خشیت",
+      "praise": "حمد اور اللہ کے نام",
+      "leaving_home": "گھر سے نکلتے وقت",
+      "worry": "فکر، قرض اور تنگ دستی",
+      "character": "ایمان اور اخلاق",
+      "harm": "بیماری اور ضرر",
+      "opening": "نماز کا آغاز",
+      "bowing": "رکوع",
+      "rising": "رکوع سے اٹھ کر",
+      "prostrating": "سجدہ",
+      "salam": "سلام سے پہلے",
+      "between": "دو سجدوں کے درمیان",
+      "tashahhud": "تشہد",
+      "guidance": "ہدایت"
     }
   },
   "quran": {

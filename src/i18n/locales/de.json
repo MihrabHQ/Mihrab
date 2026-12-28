@@ -1098,7 +1098,6 @@
       "quran": "Aus dem Koran"
     },
     "allCategories": "Alle Duas",
-    "repeat": "Rezitieren ×{{count}}",
     "morning_01_ayat_kursi": {
       "title": "Âyat al-Kursî"
     },
@@ -1261,9 +1260,6 @@
     "distress_yaa_hayyu": {
       "title": "Den Ewig Lebenden anrufen"
     },
-    "distress_ayatkursi_intro": {
-      "title": "Âyat al-Kursî (Schutz im Schlaf)"
-    },
     "distress_dua_al_faraj": {
       "title": "Du’â al-Faraj (Erleichterung von Sorge und Kummer)"
     },
@@ -1339,14 +1335,8 @@
     "forgiveness_rabbi_ighfir": {
       "title": "Sich Allah in Reue zuwenden"
     },
-    "distress_grief": {
-      "title": "Für die Linderung von Kummer und Angst"
-    },
     "distress_difficulty": {
       "title": "Bei Schwierigkeiten"
-    },
-    "distress_rain": {
-      "title": "Wenn Regen fällt"
     },
     "weather_during_rain": {
       "title": "Wenn Regen einsetzt"
@@ -2173,6 +2163,32 @@
     },
     "forgiveness_tawwab": {
       "title": "Reuige Umkehr zu Allah"
+    },
+    "gradersDiffer": "Bewertungen weichen ab",
+    "showOnEvery": "Bei jedem Dua zeigen",
+    "forNow": "Für diese Tageszeit",
+    "part": {
+      "adhan": "Wudu und Adhan",
+      "night": "Nachtgebet und Witr",
+      "prophets": "Duas der Propheten",
+      "forgiveness": "Vergebung und Barmherzigkeit",
+      "firmness": "Geduld und Standhaftigkeit",
+      "rescue": "Zuflucht und Rettung",
+      "both_lives": "Diesseits und Jenseits",
+      "love_fear": "Liebe zu Allah und Ehrfurcht",
+      "praise": "Lobpreis und Allahs Namen",
+      "leaving_home": "Beim Verlassen des Hauses",
+      "worry": "Sorge, Schulden und Armut",
+      "character": "Glaube und Charakter",
+      "harm": "Krankheit und Schaden",
+      "opening": "Eröffnung",
+      "bowing": "Verbeugung",
+      "rising": "Aufrichten",
+      "prostrating": "Niederwerfung",
+      "salam": "Vor dem Salam",
+      "between": "Zwischen den beiden Niederwerfungen",
+      "tashahhud": "Der Taschahhud",
+      "guidance": "Rechtleitung"
     }
   },
   "quran": {

@@ -1098,7 +1098,6 @@
       "quran": "क़ुरआन से"
     },
     "allCategories": "सभी दुआएँ",
-    "repeat": "पढ़ें ×{{count}}",
     "morning_01_ayat_kursi": {
       "title": "आयतुल कुर्सी"
     },
@@ -1261,9 +1260,6 @@
     "distress_yaa_hayyu": {
       "title": "हय्य व क़य्यूम को पुकारना"
     },
-    "distress_ayatkursi_intro": {
-      "title": "आयतुल कुर्सी (नींद की हिफ़ाज़त)"
-    },
     "distress_dua_al_faraj": {
       "title": "दुआ-ए-फ़रज (चिंता व दुख से राहत)"
     },
@@ -1339,14 +1335,8 @@
     "forgiveness_rabbi_ighfir": {
       "title": "अल्लाह की ओर तौबा"
     },
-    "distress_grief": {
-      "title": "गम और चिंता से राहत के लिए"
-    },
     "distress_difficulty": {
       "title": "मुश्किल के समय"
-    },
-    "distress_rain": {
-      "title": "बारिश बरसते समय"
     },
     "weather_during_rain": {
       "title": "बारिश शुरू होने पर"
@@ -2173,6 +2163,32 @@
     },
     "forgiveness_tawwab": {
       "title": "तौबा के साथ अल्लाह की तरफ़ रुजू"
+    },
+    "gradersDiffer": "दर्जे पर मतभेद",
+    "showOnEvery": "हर दुआ पर दिखाएँ",
+    "forNow": "इस वक़्त के लिए",
+    "part": {
+      "adhan": "वुज़ू और अज़ान",
+      "night": "रात की नमाज़ और वित्र",
+      "prophets": "पैग़म्बरों की दुआएँ",
+      "forgiveness": "माफ़ी और रहमत",
+      "firmness": "सब्र और साबित-क़दमी",
+      "rescue": "पनाह और नजात",
+      "both_lives": "दुनिया और आख़िरत",
+      "love_fear": "अल्लाह की मुहब्बत और ख़ौफ़",
+      "praise": "हम्द और अल्लाह के नाम",
+      "leaving_home": "घर से निकलते समय",
+      "worry": "चिंता, क़र्ज़ और ग़रीबी",
+      "character": "ईमान और अख़लाक़",
+      "harm": "बीमारी और नुक़सान",
+      "opening": "नमाज़ की शुरुआत",
+      "bowing": "रुकू",
+      "rising": "रुकू से उठकर",
+      "prostrating": "सजदा",
+      "salam": "सलाम से पहले",
+      "between": "दो सजदों के बीच",
+      "tashahhud": "तशह्हुद",
+      "guidance": "मार्गदर्शन"
     }
   },
   "quran": {

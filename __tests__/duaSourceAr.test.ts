@@ -1,10 +1,16 @@
 /** A dua's source on a page in Arabic (`src/duas/duaSourceAr.ts`). */
 import { DUAS } from '../src/duas/duas';
 import { sourceInArabic } from '../src/duas/duaSourceAr';
+import { sourceParts } from '../src/duas/duaSourceParts';
 
 describe('the source of a dua in Arabic', () => {
   it('leaves no Latin letter in any source', () => {
-    const left = DUAS.map(d => [d.id, sourceInArabic(d.source)]).filter(([, s]) => /[A-Za-z]/.test(s));
+    // Whole, as it is shared, and in the parts a card shows.
+    const said = DUAS.flatMap(d => {
+      const { from, note, grades } = sourceParts(d.source);
+      return [d.source, from, note ?? '', grades ?? ''].map(s => [d.id, sourceInArabic(s)] as const);
+    });
+    const left = said.filter(([, s]) => /[A-Za-z]/.test(s));
     expect(left).toEqual([]);
   });
 

@@ -564,16 +564,19 @@ export type PrayerAppSettings = {
   quranVerseByVerseEnabled: boolean;
   /**
    * How big the reader's own long-form text is drawn: the Qur'an's
-   * translation and tafsir, and a dua's translation and pronunciation.
+   * translation and tafsir, and a dua: its Arabic, translation and pronunciation.
    * A MULTIPLIER on the shipped sizes, on top of the system font scale
    * rather than instead of it — see `theme/readingText.ts` for the ladder
-   * and for what is deliberately left out of it (the Arabic, the compact
+   * and for what is deliberately left out of it (the Quran's Arabic, the compact
    * cards, the shared image).
    *
    * Here and not in the Qur'an's own prefs blob because it covers the
    * duas too, and one pair of eyes should not have to set it twice.
    */
   readingTextScale: number;
+  /** Every dua's card shows how it is pronounced, and what it means, without being asked. */
+  duaShowPronunciation: boolean;
+  duaShowTranslation: boolean;
   /**
    * Day-before fasting reminder — task #98.
    *
@@ -1106,6 +1109,8 @@ export const DEFAULT_SETTINGS: PrayerAppSettings = {
   quranVerseByVerseEnabled: false,
   // 1 = the sizes the app has always drawn. See theme/readingText.ts.
   readingTextScale: DEFAULT_READING_SCALE,
+  duaShowPronunciation: false,
+  duaShowTranslation: false,
   fastingRemindersEnabled: false,
   // 8 PM by default — late enough to land after isha, early enough that
   // the user notices before sleeping.

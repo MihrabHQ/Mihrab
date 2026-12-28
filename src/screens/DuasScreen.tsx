@@ -1,7 +1,7 @@
 // hover-ok: list-row / settings-row / sheet pressables. Hover-state
 // treatment would visually noise these dense surfaces; the touch
 // feedback (pressed opacity / ripple) is the right affordance here.
-import { memo, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { memo, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, Fragment, type ReactNode } from 'react';
 import {
   Platform,
   Pressable,
@@ -34,6 +34,7 @@ import {
 import { cardEdgeStyle, inputChromeStyle } from '../theme/chrome';
 import {
   BackToTopButton,
+  Chip,
   Group,
   Row,
   SegmentedControl,
@@ -46,12 +47,17 @@ import { ShareDuaSheet } from '../duas/ShareDuaSheet';
 import { buildDuaIndex, searchDuas } from '../duas/duaSearch';
 import { duaSourceLink, verseOf } from '../duas/duaSource';
 import { sourceInArabic } from '../duas/duaSourceAr';
+import { sourceParts } from '../duas/duaSourceParts';
+import { partsOf, titleUnder, type DuaPart } from '../duas/duaParts';
+import { DuaPartsBar } from '../duas/DuaPartsBar';
+import { useAdhkarNow } from '../duas/adhkarNow';
+import { usePrayerSettingsOrDefaults } from '../context/PrayerSettingsContext';
 import { QuranMeaning } from '../duas/QuranMeaning';
 import { savedDuaIds, setDuaSaved } from '../hadith/hadithRecord';
 import { updateHadithRecord, useHadithRecord } from '../hadith/hadithStore';
 import { countKeyOf, partsDone, tapCount } from '../duas/duaCount';
 import { TYPE, arabicTextStyle } from '../theme/typography';
-import { READING_BASE, READING_BASE_UNLEADED } from '../theme/readingText';
+import { READING_BASE, READING_BASE_DUA, READING_BASE_UNLEADED } from '../theme/readingText';
 import { useReadingText } from '../hooks/useReadingText';
 import { foreignText, ownSideAlign } from '../i18n/foreignText';
 import { useLayoutRtl } from '../i18n/useLayoutRtl';
@@ -77,6 +83,9 @@ const RESULTS_MAX = 40;
 
 /** A surah of the three Quls as the card shows it, read from the muṣḥaf. */
 type SurahBody = { basmalah: string | null; arabic: string; translation: string };
+
+/** How near the top a part's heading is when the part is the one being read. */
+const PART_REACHED = 80;
 
 const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';
 const arabicNumber = (n: number) =>
@@ -175,6 +184,13 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
   const showTranslit = !isArabic;
   const showTranslation = !isArabic;
   /**
+   * What every card shows, chosen once and kept. An aid that is not on for
+   * every dua is a chip on each card, for the one dua it is wanted on.
+   */
+  const { settings, updateSettings } = usePrayerSettingsOrDefaults();
+  const sayAll = showTranslit && settings.duaShowPronunciation;
+  const meanAll = showTranslation && settings.duaShowTranslation;
+  /**
    * Both aids are Latin script, in every language the app speaks.
    *
    * The transliteration is Latin by definition — it is here FOR the
@@ -188,6 +204,10 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
    * today; asking the question properly keeps it right if a locale ever
    * gains its own translations.
    */
+  // Android cuts what hangs below the last line, and a kasra under a deep
+  // letter does (seen 2026-12-28, at every size): the room for it is padding.
+  const duaText = readingText.style(READING_BASE_DUA);
+  const duaSize = { ...duaText, paddingBottom: Math.round(duaText.fontSize / 3) };
   const latin = foreignText('en', i18n.language);
   // The right edge, in Arabic and Urdu too: a fixed `right` is mirrored there.
   const rtl = useLayoutRtl();
@@ -198,8 +218,10 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
   const folded = rtl ? '\u25C2' : '\u25B8';
   /** A page in Arabic names the books in Arabic; any other, as they are written. */
   const inArabic = i18n.language.startsWith('ar');
-  const sourceShown = (dua: Dua) =>
-    inArabic ? sourceInArabic(dua.source) : `${latin.open}${dua.source}${latin.close}`;
+  const sourceShown = (words: string) => {
+    if (inArabic) return sourceInArabic(words);
+    return `${latin.open}${words.charAt(0).toUpperCase()}${words.slice(1)}${latin.close}`;
+  };
   const sourceSide = inArabic ? { textAlign: arabicAlign } : latin.style;
   /**
    * WHICH CATEGORY, OR NONE — and none is where the screen opens.
@@ -277,11 +299,20 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
   const record = useHadithRecord();
   const saved = useMemo(() => savedDuaIds(record).flatMap(id => findDua(id) ?? []), [record]);
   const savedIds = useMemo(() => new Set(saved.map(d => d.id)), [saved]);
+  /** A long group in its parts, and the heading each part's first dua stands under. */
+  const parts = useMemo(() => (selected === null || selected === 'saved' ? null : partsOf(selected)), [selected]);
+  const headings = useMemo(() => {
+    const of = new Map<string, { id: DuaPart['id']; first: boolean }>();
+    for (const p of parts ?? []) p.duas.forEach((d, i) => of.set(d.id, { id: p.id, first: i === 0 }));
+    return of;
+  }, [parts]);
   const shown = useMemo<Dua[] | null>(() => {
     if (selected === 'saved') return saved;
+    if (parts) return parts.flatMap(p => p.duas);
     if (selected !== null) return duasByCategory(selected);
     return index ? searchDuas(asked, index).slice(0, RESULTS_MAX) : null;
-  }, [selected, saved, index, asked]);
+  }, [selected, parts, saved, index, asked]);
+  const adhkarNow = useAdhkarNow(selected === null);
   const onSave = useCallback((dua: Dua, on: boolean) => {
     void updateHadithRecord(r => setDuaSaved(r, dua.id, on, Date.now()));
   }, []);
@@ -306,13 +337,28 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
   useLayoutEffect(() => {
     scrollRef.current?.scrollTo({ y: selected === null ? indexY.current : 0, animated: false });
   }, [selected]);
+  /** Where each part begins in the list, and the one being read. */
+  const partY = useRef<Record<string, number>>({});
+  const [partAt, setPartAt] = useState('');
+  useEffect(() => {
+    partY.current = {};
+    setPartAt(parts?.[0]?.id ?? '');
+  }, [parts]);
+  const goToPart = useCallback((id: string) => {
+    const y = partY.current[id];
+    if (y !== undefined) scrollRef.current?.scrollTo({ y, animated: true });
+  }, []);
   const followBackToTop = backToTop.onScroll;
   const onScroll = useCallback(
     (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-      if (selected === null) indexY.current = e.nativeEvent.contentOffset.y;
+      const { y } = e.nativeEvent.contentOffset;
+      if (selected === null) indexY.current = y;
+      // The part whose heading has come up to a third of a card from the top.
+      const at = parts?.filter(p => (partY.current[p.id] ?? Infinity) <= y + PART_REACHED).pop();
+      if (at) setPartAt(at.id);
       followBackToTop(e);
     },
-    [selected, followBackToTop],
+    [selected, parts, followBackToTop],
   );
   /**
    * THE PAGE SAYS WHERE YOU ARE.
@@ -355,9 +401,8 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
    * times the scrolling it needed. The Arabic is the dua; the other two
    * are aids, and an aid you have to scroll past is not aiding.
    *
-   * Screen-lifetime state rather than a preference: which dua you need
-   * the pronunciation of is a question you answer per dua, not once
-   * forever, and it is one tap away.
+   * Screen-lifetime state: the one dua a reader wants the pronunciation
+   * of. What every card shows is a setting (`sayAll`, `meanAll`).
    */
   const [openParts, setOpenParts] = useState<Record<string, boolean>>({});
   /**
@@ -525,14 +570,19 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
                 It goes opposite the arrow because that side held nothing
                 but a spacer keeping the title centred, and a control is a
                 better use of the room than a gap.
-                Only where it changes something: an Arabic reader is shown
-                neither the pronunciation nor the meaning, so there is
-                nothing for it to size. The side keeps its width either
-                way, so the title stays centred on the page. */}
+                In Arabic too: it sizes the dua itself as well as the aids. */}
             <View style={[styles.categoryBarSide, styles.categoryBarSideEnd]}>
-              {showTranslit || showTranslation ? <TextSizeStepper /> : null}
+              <TextSizeStepper />
             </View>
           </View>
+          {parts ? (
+            <DuaPartsBar
+              parts={parts.map(p => ({ id: p.id, label: t(`duas.part.${p.id}`) }))}
+              current={partAt}
+              rtl={rtl}
+              onPick={goToPart}
+            />
+          ) : null}
         </CenteredColumn>
       ) : null}
       <ScrollView
@@ -599,6 +649,18 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
               ) : null}
             </View>
           ) : null}
+          {shown === null && adhkarNow ? (
+            <Group>
+              <Row
+                title={t(`duas.cat.${adhkarNow}`)}
+                subtitle={t('duas.forNow')}
+                accessibilityLabel={`${t(`duas.cat.${adhkarNow}`)}. ${t('duas.forNow')}`}
+                onPress={() => setSelected(adhkarNow)}
+                trailing={<Text style={[styles.categoryChevron, { color: palette.accentSolid }]}>{forward}</Text>}
+                testID="duas-now"
+              />
+            </Group>
+          ) : null}
           {shown === null && saved.length > 0 ? (
             <Group>
               <Row
@@ -612,6 +674,27 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
           ) : null}
           {shown?.length === 0 && (selected !== null || asked.trim().length > 1) ? (
             <Text style={[styles.none, { color: palette.muted }]}>{t('duas.noResults')}</Text>
+          ) : null}
+          {selected !== null && shown?.length && (showTranslit || showTranslation) ? (
+            <View style={styles.showRow}>
+              <Text style={[styles.showLabel, { color: palette.muted }]}>{t('duas.showOnEvery')}</Text>
+              <Chip
+                compact
+                label={t('duas.pronunciation', 'Pronunciation')}
+                selected={sayAll}
+                suggested
+                onPress={() => updateSettings({ duaShowPronunciation: !sayAll })}
+                testID="duas-show-say"
+              />
+              <Chip
+                compact
+                label={t('quran.viewToggleTranslation', 'Translation')}
+                selected={meanAll}
+                suggested
+                onPress={() => updateSettings({ duaShowTranslation: !meanAll })}
+                testID="duas-show-mean"
+              />
+            </View>
           ) : null}
           {shown === null
             ? /* ── THE INDEX ────────────────────────────────────────────
@@ -678,9 +761,29 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
                 const link = navigation?.navigate ? duaSourceLink(dua) : null;
                 // The Qur'an has a translation in the reader's own language; a hadith's words have our English.
                 const verse = i18n.language !== 'en' && dua.category === 'quran' ? verseOf(dua.source) : null;
+                const { from, note, grades } = sourceParts(dua.source);
+                const title = t(`duas.${dua.id}.title`, { defaultValue: dua.titleEn });
+                const heading = headings.get(dua.id);
+                const headed = heading ? t(`duas.part.${heading.id}`) : '';
+                const sayOpen = sayAll || (showTranslit && !!openParts[`${dua.id}|say`]);
+                const meanOpen = meanAll || (showTranslation && !!openParts[`${dua.id}|mean`]);
+                // Said once, there is nothing to count.
+                const counted = (dua.repeat ?? 0) > 1;
                 return (
+                <Fragment key={dua.id}>
+                {heading?.first ? (
+                  <Text
+                    accessibilityRole="header"
+                    onLayout={e => {
+                      partY.current[heading.id] = e.nativeEvent.layout.y;
+                    }}
+                    style={[styles.partTitle, { color: palette.text }]}
+                    maxFontSizeMultiplier={TITLE_BAND_MAX_FONT_SCALE}
+                  >
+                    {headed}
+                  </Text>
+                ) : null}
                 <View
-                  key={dua.id}
                   style={[
                     styles.card,
                     {
@@ -700,13 +803,13 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
                       maxFontSizeMultiplier={TITLE_BAND_MAX_FONT_SCALE}
                     >
                       {/* Per-dua localized title falls back to bundled English. */}
-                      {t(`duas.${dua.id}.title`, { defaultValue: dua.titleEn })}
+                      {heading ? titleUnder(headed, title, i18n.language) : title}
                     </Text>
                     <Pressable
                       accessibilityRole="button"
                       accessibilityState={{ selected: kept }}
                       accessibilityLabel={t(kept ? 'duas.unsave' : 'duas.save', {
-                        title: t(`duas.${dua.id}.title`, { defaultValue: dua.titleEn }),
+                        title,
                       })}
                       hitSlop={10}
                       onPress={() => onSave(dua, !kept)}
@@ -719,9 +822,7 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
                       accessibilityRole="button"
                       accessibilityLabel={t('duas.shareDua', {
                         defaultValue: 'Share {{title}}',
-                        title: t(`duas.${dua.id}.title`, {
-                          defaultValue: dua.titleEn,
-                        }),
+                        title,
                       })}
                       hitSlop={10}
                       onPress={() => onShare(dua)}
@@ -753,9 +854,7 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
                         </Text>
                       ) : null}
                       <SegmentedControl
-                        accessibilityLabel={t(`duas.${dua.id}.title`, {
-                          defaultValue: dua.titleEn,
-                        })}
+                        accessibilityLabel={title}
                         segments={dua.parts.map((part, i) => {
                           const surah = findSurah(part.surah);
                           const name = surah ? surahName(surah, i18n.language) : String(part.surah);
@@ -773,16 +872,20 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
                       />
                     </>
                   ) : null}
+                  {/* How it is said, before it is said. */}
+                  {note ? (
+                    <Text style={[styles.partNote, sourceSide, { color: palette.muted }]}>{sourceShown(note)}</Text>
+                  ) : null}
                   {part && body?.basmalah ? (
                     <Text
-                      style={[styles.arabic, styles.basmalah, { color: palette.text }]}
+                      style={[styles.arabic, duaSize, styles.basmalah, { color: palette.text }]}
                       accessibilityLabel={body.basmalah}
                     >
                       {body.basmalah}
                     </Text>
                   ) : null}
                   <Text
-                    style={[styles.arabic, { color: palette.text, textAlign: arabicAlign }]}
+                    style={[styles.arabic, duaSize, { color: palette.text, textAlign: arabicAlign }]}
                     accessibilityLabel={arabicShown}
                   >
                     {arabicShown}
@@ -792,13 +895,13 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
                 Pronunciation is a Latin transliteration for readers who
                 cannot read the Arabic line; both are hidden outright for
                 Arabic readers, who need neither. */}
-                  {showTranslit || showTranslation ? (
+                  {(showTranslit && !sayAll) || (showTranslation && !meanAll) ? (
                     <View style={styles.aidRow}>
-                      {showTranslit ? (
+                      {showTranslit && !sayAll ? (
                         <Pressable
                           accessibilityRole="button"
                           accessibilityState={{
-                            expanded: !!openParts[`${dua.id}|say`],
+                            expanded: sayOpen,
                           }}
                           onPress={() => togglePart(`${dua.id}|say`)}
                           style={[
@@ -812,18 +915,18 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
                               { color: palette.accentSolid },
                             ]}
                           >
-                            {`${openParts[`${dua.id}|say`] ? '▾' : folded} ${t(
+                            {`${sayOpen ? '▾' : folded} ${t(
                               'duas.pronunciation',
                               'Pronunciation',
                             )}`}
                           </Text>
                         </Pressable>
                       ) : null}
-                      {showTranslation ? (
+                      {showTranslation && !meanAll ? (
                         <Pressable
                           accessibilityRole="button"
                           accessibilityState={{
-                            expanded: !!openParts[`${dua.id}|mean`],
+                            expanded: meanOpen,
                           }}
                           onPress={() => togglePart(`${dua.id}|mean`)}
                           style={[
@@ -837,7 +940,7 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
                               { color: palette.accentSolid },
                             ]}
                           >
-                            {`${openParts[`${dua.id}|mean`] ? '▾' : folded} ${t(
+                            {`${meanOpen ? '▾' : folded} ${t(
                               'quran.viewToggleTranslation',
                               'Translation',
                             )}`}
@@ -846,7 +949,7 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
                       ) : null}
                     </View>
                   ) : null}
-                  {showTranslit && openParts[`${dua.id}|say`] ? (
+                  {sayOpen ? (
                     <Text
                       style={[
                         styles.translit,
@@ -861,13 +964,13 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
                       {latin.close}
                     </Text>
                   ) : null}
-                  {showTranslation && verse && openParts[`${dua.id}|mean`] ? (
+                  {verse && meanOpen ? (
                     <QuranMeaning
                       verse={verse}
                       english={dua.translation}
                       style={[styles.translation, readingText.style(READING_BASE), { color: palette.text }]}
                     />
-                  ) : showTranslation && openParts[`${dua.id}|mean`] ? (
+                  ) : meanOpen ? (
                     <Text
                       style={[
                         styles.translation,
@@ -891,7 +994,7 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
                       {latin.close}
                     </Text>
                   ) : null}
-                  {dua.repeat ? (
+                  {counted ? (
                     // Tap-to-count counter for duas with a recommended
                     // repetition (e.g. ×3, ×100). Mirrors the Tasbih pattern:
                     // big number + target, haptic on each tap, reset
@@ -961,11 +1064,6 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
                     </View>
                   ) : null}
                   <View style={styles.metaRow}>
-                    {dua.repeat ? (
-                      <Text style={[styles.meta, { color: palette.accent }]}>
-                        {t('duas.repeat', { count: dua.repeat })}
-                      </Text>
-                    ) : null}
                     {link ? (
                       <Pressable
                         accessibilityRole="link"
@@ -983,7 +1081,7 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
                         testID={`dua-source-${dua.id}`}
                       >
                         <Text style={[styles.meta, styles.source, sourceSide, { color: palette.accentSolid }]}>
-                          {sourceShown(dua)}
+                          {sourceShown(from)}
                         </Text>
                         <Text style={[styles.meta, { color: palette.accentSolid }]}>{forward}</Text>
                       </Pressable>
@@ -996,11 +1094,28 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
                           { color: palette.muted },
                         ]}
                       >
-                        {sourceShown(dua)}
+                        {sourceShown(from)}
                       </Text>
                     )}
+                    {grades ? (
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityState={{ expanded: !!openParts[`${dua.id}|grades`] }}
+                        onPress={() => togglePart(`${dua.id}|grades`)}
+                        hitSlop={10}
+                        testID={`dua-grades-${dua.id}`}
+                      >
+                        <Text style={[styles.meta, { color: palette.muted }]}>
+                          {`${openParts[`${dua.id}|grades`] ? '▾' : folded} ${t('duas.gradersDiffer')}`}
+                        </Text>
+                      </Pressable>
+                    ) : null}
                   </View>
+                  {grades && openParts[`${dua.id}|grades`] ? (
+                    <Text style={[styles.meta, sourceSide, { color: palette.muted }]}>{sourceShown(grades)}</Text>
+                  ) : null}
                 </View>
+                </Fragment>
                 );
               })}
         </CenteredColumn>
@@ -1114,6 +1229,9 @@ const styles = StyleSheet.create({
     paddingBottom: SPACING.sm,
   },
   stack: { gap: SPACING.md },
+  partTitle: { fontSize: TYPE.title3.fontSize, fontWeight: '500', paddingTop: SPACING.md, paddingHorizontal: SPACING.xs },
+  showRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: SPACING.xs },
+  showLabel: { fontSize: TYPE.label.fontSize, marginEnd: SPACING.xs },
   card: { borderRadius: RADIUS.lg, padding: SPACING.lg, gap: SPACING.sm },
   titleRow: {
     flexDirection: 'row',
@@ -1146,8 +1264,6 @@ const styles = StyleSheet.create({
    * why it read as loose and slightly wrong.
    */
   arabic: {
-    fontSize: TYPE.title2.fontSize,
-    lineHeight: 44,
     writingDirection: 'rtl',
     ...arabicTextStyle('quran'),
   },

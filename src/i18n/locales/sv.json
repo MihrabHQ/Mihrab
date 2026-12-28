@@ -1098,7 +1098,6 @@
       "quran": "Ur Koranen"
     },
     "allCategories": "Alla duor",
-    "repeat": "Recitera ×{{count}}",
     "morning_01_ayat_kursi": {
       "title": "Ayat al-Kursi"
     },
@@ -1261,9 +1260,6 @@
     "distress_yaa_hayyu": {
       "title": "Att åkalla den Evigt Levande"
     },
-    "distress_ayatkursi_intro": {
-      "title": "Ayat al-Kursi (skydd vid sömn)"
-    },
     "distress_dua_al_faraj": {
       "title": "Dua al-Faraj (lindring vid oro och sorg)"
     },
@@ -1339,14 +1335,8 @@
     "forgiveness_rabbi_ighfir": {
       "title": "Vända sig till Allah i ånger"
     },
-    "distress_grief": {
-      "title": "För lindring av sorg och ångest"
-    },
     "distress_difficulty": {
       "title": "Vid svårigheter"
-    },
-    "distress_rain": {
-      "title": "När regnet faller"
     },
     "weather_during_rain": {
       "title": "När regnet börjar falla"
@@ -2173,6 +2163,32 @@
     },
     "forgiveness_tawwab": {
       "title": "Att vända sig till Allah i ånger"
+    },
+    "gradersDiffer": "bedömarna är oense",
+    "showOnEvery": "Visa på varje dua",
+    "forNow": "För den här tiden på dagen",
+    "part": {
+      "adhan": "Wudu och adhan",
+      "night": "Nattbönen och witr",
+      "prophets": "Profeternas dua",
+      "forgiveness": "Förlåtelse och barmhärtighet",
+      "firmness": "Tålamod och fasthet",
+      "rescue": "Skydd och räddning",
+      "both_lives": "Detta liv och nästa",
+      "love_fear": "Kärlek till Allah och gudsfruktan",
+      "praise": "Lovprisning och Allahs namn",
+      "leaving_home": "När du går hemifrån",
+      "worry": "Oro, skuld och fattigdom",
+      "character": "Tro och karaktär",
+      "harm": "Sjukdom och skada",
+      "opening": "Bönens början",
+      "bowing": "Bugningen",
+      "rising": "Upp från bugningen",
+      "prostrating": "Nedfallandet",
+      "salam": "Före salam",
+      "between": "Mellan de två nedfallandena",
+      "tashahhud": "Tashahhud",
+      "guidance": "Vägledning"
     }
   },
   "quran": {

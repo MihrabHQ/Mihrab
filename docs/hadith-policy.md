@@ -171,7 +171,8 @@ them alone; the hadith library stays under the rule at the top of this page.
 - One is enough, whatever the others say. Most of the difference is a
   single grader: several duas that are said everywhere are ṣaḥīḥ to all
   the graders but one.
-- **Where they disagree, the card says so**, by name, in its source line.
+- **Where they disagree, the card says so**: “graders differ” stands beside
+  its source, and a tap names who said what.
 - A dua whose hadith every grader calls weak is left out, and so is one
   with no grade.
 - A card that cites something else (a verse, or a book the app has no
