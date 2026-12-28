@@ -1974,7 +1974,11 @@
     "tafsirPassage": "Tafsir der Verse {{from}}–{{to}}",
     "tafsirPassageAbove": "Der Tafsir der Verse {{from}}–{{to}} steht unter Vers {{from}}.",
     "riwayahUnprintedTitle": "Seiten stimmen evtl. nicht mit einem Druck überein",
-    "riwayahUnprintedBody": "Der Text dieses Mushaf stammt vom König-Fahd-Komplex, sein Herausgeber kennzeichnet ihn aber nicht als mit einer gedruckten Ausgabe übereinstimmend. Seiten und Zeilen können von einem gedruckten Exemplar abweichen."
+    "riwayahUnprintedBody": "Der Text dieses Mushaf stammt vom König-Fahd-Komplex, sein Herausgeber kennzeichnet ihn aber nicht als mit einer gedruckten Ausgabe übereinstimmend. Seiten und Zeilen können von einem gedruckten Exemplar abweichen.",
+    "listenToPage": "Diese Seite anhören",
+    "playModePage": "Diese Seite",
+    "playPageN": "Seite {{page}} abspielen",
+    "repeatPage": "Seite wiederholen"
   },
   "reading": {
     "textSize": "Schriftgröße",

@@ -1974,7 +1974,11 @@
     "tafsirPassage": "{{from}}–{{to}}. ayetlerin tefsiri",
     "tafsirPassageAbove": "{{from}}–{{to}}. ayetlerin tefsiri {{from}}. ayetin altındadır.",
     "riwayahUnprintedTitle": "Sayfalar basılı nüshayla aynı olmayabilir",
-    "riwayahUnprintedBody": "Bu mushafın metni Kral Fehd Kompleksi’ne aittir, ancak yayıncısı onu basılı bir nüshayla uyumlu olarak işaretlememiştir. Sayfaları ve satırları basılı nüshadan farklı olabilir."
+    "riwayahUnprintedBody": "Bu mushafın metni Kral Fehd Kompleksi’ne aittir, ancak yayıncısı onu basılı bir nüshayla uyumlu olarak işaretlememiştir. Sayfaları ve satırları basılı nüshadan farklı olabilir.",
+    "listenToPage": "Bu sayfayı dinle",
+    "playModePage": "Bu sayfa",
+    "playPageN": "{{page}}. sayfayı oynat",
+    "repeatPage": "Sayfayı tekrarla"
   },
   "reading": {
     "textSize": "Metin boyutu",

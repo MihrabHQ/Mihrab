@@ -72,6 +72,9 @@
     "src/quran/audio/MiniPlayer.tsx": {
       "'use no memo'": 1
     },
+    "src/quran/audio/PageListenSheet.tsx": {
+      "'use no memo'": 1
+    },
     "src/quran/audio/PagePlayer.tsx": {
       "'use no memo'": 2
     },

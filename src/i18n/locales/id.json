@@ -1974,7 +1974,11 @@
     "tafsirPassage": "Tafsir ayat {{from}}–{{to}}",
     "tafsirPassageAbove": "Tafsir ayat {{from}}–{{to}} ada di bawah ayat {{from}}.",
     "riwayahUnprintedTitle": "Halaman mungkin tidak sama dengan cetakan",
-    "riwayahUnprintedBody": "Teks mushaf ini berasal dari Kompleks Raja Fahd, tetapi penerbitnya tidak menandainya sesuai dengan edisi cetak. Halaman dan barisnya mungkin berbeda dari mushaf cetak."
+    "riwayahUnprintedBody": "Teks mushaf ini berasal dari Kompleks Raja Fahd, tetapi penerbitnya tidak menandainya sesuai dengan edisi cetak. Halaman dan barisnya mungkin berbeda dari mushaf cetak.",
+    "listenToPage": "Dengarkan halaman ini",
+    "playModePage": "Halaman ini",
+    "playPageN": "Putar halaman {{page}}",
+    "repeatPage": "Ulangi halaman"
   },
   "reading": {
     "textSize": "Ukuran teks",

@@ -89,7 +89,7 @@ const DELEGATES_TO_HOST: Record<string, string> = {
   'screens/hadith/LibraryShelf.tsx':
     'the shelf\'s search box, at the head of the Library — HadithScreen owns the ScrollView, and the box is above everything it narrows',
   'quran/audio/RecitationControls.tsx':
-    'mounted inside AyahActionSheet, which lifts for the keyboard',
+    'mounted inside AyahActionSheet and PageListenSheet, which lift for the keyboard',
 };
 
 describe('every text field is reachable with the keyboard open', () => {

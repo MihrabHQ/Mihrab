@@ -1974,7 +1974,11 @@
     "tafsirPassage": "Tafsir of ayahs {{from}}–{{to}}",
     "tafsirPassageAbove": "The tafsir of ayahs {{from}}–{{to}} is under ayah {{from}}.",
     "riwayahUnprintedTitle": "Pages may not match a print",
-    "riwayahUnprintedBody": "The text of this mushaf is the King Fahd Complex’s, but its publisher does not mark it as matching a printed edition. Its pages and lines may differ from a printed copy."
+    "riwayahUnprintedBody": "The text of this mushaf is the King Fahd Complex’s, but its publisher does not mark it as matching a printed edition. Its pages and lines may differ from a printed copy.",
+    "listenToPage": "Listen to this page",
+    "playModePage": "This page",
+    "playPageN": "Play page {{page}}",
+    "repeatPage": "Repeat the page"
   },
   "reading": {
     "textSize": "Text size",

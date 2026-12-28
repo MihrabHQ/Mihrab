@@ -1975,7 +1975,11 @@
     "tafsirPassage": "Tafsir des versets {{from}}–{{to}}",
     "tafsirPassageAbove": "Le tafsir des versets {{from}}–{{to}} est sous le verset {{from}}.",
     "riwayahUnprintedTitle": "Les pages peuvent ne pas correspondre à une édition imprimée",
-    "riwayahUnprintedBody": "Le texte de ce mushaf est celui du Complexe du Roi Fahd, mais son éditeur ne l’indique pas comme conforme à une édition imprimée. Ses pages et ses lignes peuvent différer d’un exemplaire imprimé."
+    "riwayahUnprintedBody": "Le texte de ce mushaf est celui du Complexe du Roi Fahd, mais son éditeur ne l’indique pas comme conforme à une édition imprimée. Ses pages et ses lignes peuvent différer d’un exemplaire imprimé.",
+    "listenToPage": "Écouter cette page",
+    "playModePage": "Cette page",
+    "playPageN": "Lire la page {{page}}",
+    "repeatPage": "Répéter la page"
   },
   "reading": {
     "textSize": "Taille du texte",

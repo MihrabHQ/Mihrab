@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format is inspired 
 
 ## [Unreleased]
 
+### Added
+- **Headphones at the top of the muṣḥaf.** Where the verse-by-verse view is switched off, its place in the header is now a pair of headphones: they open what to hear of the page you are on. *This page* plays that page and stops, over the end of one surah into the next where the page holds both; or go on from its first ayah, choose a range, or hear the surah, with the repeats, the speed and the reciter in the same sheet. It was all in an ayah's sheet only. With the verse-by-verse view on (*Settings → Quran*), the header is as it was. The new texts in twelve languages await native review.
+
+### Fixed
+- **The surah's name is at the top of the muṣḥaf on an Android phone set to Arabic or Urdu.** It was missing whenever the phone's own language was one of them, whatever language the app was in: the bar measured the room for it from the wrong side.
+
 ## [3.0.1] — 2026-12-28
 
 ### Added

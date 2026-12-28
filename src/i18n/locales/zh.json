@@ -1974,7 +1974,11 @@
     "tafsirPassage": "第 {{from}}–{{to}} 节的经注",
     "tafsirPassageAbove": "第 {{from}}–{{to}} 节的经注在第 {{from}} 节下方。",
     "riwayahUnprintedTitle": "页码可能与印刷版不一致",
-    "riwayahUnprintedBody": "本《古兰经》的文本出自法赫德国王印制厂，但发布方未标明其与印刷版一致。其页码和行可能与印刷版不同。"
+    "riwayahUnprintedBody": "本《古兰经》的文本出自法赫德国王印制厂，但发布方未标明其与印刷版一致。其页码和行可能与印刷版不同。",
+    "listenToPage": "收听本页",
+    "playModePage": "本页",
+    "playPageN": "播放第 {{page}} 页",
+    "repeatPage": "重复本页"
   },
   "reading": {
     "textSize": "文字大小",

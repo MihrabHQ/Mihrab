@@ -1975,7 +1975,11 @@
     "tafsirPassage": "Tafsir de las aleyas {{from}}–{{to}}",
     "tafsirPassageAbove": "El tafsir de las aleyas {{from}}–{{to}} está bajo la aleya {{from}}.",
     "riwayahUnprintedTitle": "Las páginas pueden no coincidir con una edición impresa",
-    "riwayahUnprintedBody": "El texto de este mushaf es del Complejo Rey Fahd, pero su editor no lo marca como coincidente con una edición impresa. Sus páginas y líneas pueden diferir de un ejemplar impreso."
+    "riwayahUnprintedBody": "El texto de este mushaf es del Complejo Rey Fahd, pero su editor no lo marca como coincidente con una edición impresa. Sus páginas y líneas pueden diferir de un ejemplar impreso.",
+    "listenToPage": "Escuchar esta página",
+    "playModePage": "Esta página",
+    "playPageN": "Reproducir la página {{page}}",
+    "repeatPage": "Repetir la página"
   },
   "reading": {
     "textSize": "Tamaño del texto",

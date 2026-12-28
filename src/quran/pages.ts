@@ -176,6 +176,20 @@ export function pageMetaIn(
   return pages.find(p => p.page === page);
 }
 
+/** A page's first āyah and its last, which may be in different surahs. */
+export function pageAyahSpan(
+  page: number,
+  riwayah: RiwayahId = DEFAULT_RIWAYAH,
+): { from: { surah: number; ayah: number }; to: { surah: number; ayah: number } } | null {
+  const meta = pageMetaIn(page, riwayah);
+  if (!meta) return null;
+  // `end` is where the next page begins; the last page has none.
+  const next = meta.end;
+  if (next && next.ayah > 1) return { from: meta.start, to: { surah: next.surah, ayah: next.ayah - 1 } };
+  const surah = next ? next.surah - 1 : 114;
+  return { from: meta.start, to: { surah, ayah: ayahCountForRiwayah(riwayah, surah) } };
+}
+
 /**
  * Where the verse list opens for a muṣḥaf page: the surah, and the āyah to
  * land on.

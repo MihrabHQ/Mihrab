@@ -1974,7 +1974,11 @@
     "tafsirPassage": "Tafsir till verserna {{from}}–{{to}}",
     "tafsirPassageAbove": "Tafsiren till verserna {{from}}–{{to}} står under vers {{from}}.",
     "riwayahUnprintedTitle": "Sidorna kanske inte stämmer med ett tryck",
-    "riwayahUnprintedBody": "Texten i denna mushaf är King Fahd-komplexets, men utgivaren anger inte att den stämmer med en tryckt utgåva. Sidor och rader kan skilja sig från ett tryckt exemplar."
+    "riwayahUnprintedBody": "Texten i denna mushaf är King Fahd-komplexets, men utgivaren anger inte att den stämmer med en tryckt utgåva. Sidor och rader kan skilja sig från ett tryckt exemplar.",
+    "listenToPage": "Lyssna på den här sidan",
+    "playModePage": "Den här sidan",
+    "playPageN": "Spela sida {{page}}",
+    "repeatPage": "Upprepa sidan"
   },
   "reading": {
     "textSize": "Textstorlek",

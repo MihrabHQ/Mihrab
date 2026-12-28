@@ -30,14 +30,17 @@ describe('the muṣḥaf header', () => {
     expect(left.indexOf('{backButton}</View>')).toBeLessThan(left.indexOf('{riwayahChip}'));
   });
 
-  it('puts the other reader on the right, where the headphones were, and the riwayah alone by the arrow', () => {
-    // The headphones left the muṣḥaf header: the recitation settings are in
-    // the ayah sheet and on the Tilawah tab. Verse by verse took their place.
+  it('puts the other reader on the right, and the headphones there when there is no other reader', () => {
+    // One place, one control: verse by verse where it is switched on, and
+    // where it is not the headphones, which open what to hear of this page
+    // (asked for 28 Dec 2026).
     expect(src).toContain('const viewChip = onToggleMode ? (');
     expect(left).not.toContain('{viewChip}');
     expect(right).toContain('{viewChip}');
-    expect(src).not.toContain('<TilawahIcon');
-    expect(src).not.toContain("t('quran.playbackSettings'");
+    const chip = src.slice(src.indexOf('const viewChip = onToggleMode ? ('), src.indexOf('navigation.setOptions({', src.indexOf('const viewChip')));
+    expect(chip).toMatch(/<TranslationIcon color=\{ink\}[\s\S]*\) : \([\s\S]*testID="reader-listen"[\s\S]*<TilawahIcon color=\{ink\} size=\{desktopSize\(22\)\}/);
+    // The page on screen, not the one the visit began on.
+    expect(src).toMatch(/onToggleMode \? null : \(\s*<PageListenSheet visible=\{listenOpen\} page=\{markPage\} opened=\{surahNumber\} riwayah=\{riwayah\}/);
   });
 
   it('keeps the page colour off the phone’s header: it is in the muṣḥaf picker there', () => {
@@ -70,6 +73,6 @@ describe('the muṣḥaf header', () => {
     expect(column).toContain('onPress={() => setRiwayahPickerVisible(true)}');
     expect(column.indexOf('<TabBackButton')).toBeLessThan(column.indexOf('<RiwayahIcon'));
     expect(column.indexOf('<RiwayahIcon')).toBeLessThan(column.indexOf('<TranslationIcon'));
-    expect(column).not.toContain('<TilawahIcon');
+    expect(column).toMatch(/<TranslationIcon color=\{columnInk\}[\s\S]*\) : \([\s\S]*<TilawahIcon color=\{columnInk\}/);
   });
 });

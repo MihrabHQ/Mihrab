@@ -10,7 +10,7 @@ import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-na
 import { useTranslation } from 'react-i18next';
 import { useAppPalette } from '../../hooks/useAppPalette';
 import { findSurah } from '../quran';
-import { ayahCountForRiwayah, findPageForAyah, pageMetaIn } from '../pages';
+import { ayahCountForRiwayah, findPageForAyah, pageAyahSpan, pageMetaIn } from '../pages';
 import { hydratePlayChoices, playChoiceFor, rememberPlayChoice } from './playChoice';
 import { startRangePick } from './rangePick';
 import { resolveRiwayah } from '../riwayat';
@@ -49,6 +49,11 @@ type Props = {
    * would then have to trim by hand.
    */
   ayah?: number;
+  /**
+   * Opened on a page of the muṣḥaf rather than on an āyah (PageListenSheet):
+   * `ayah` is then its first one, and the page itself is the first choice.
+   */
+  page?: number;
   /** Called right before playback starts (to dismiss the host sheet). */
   onStartPlayback?: () => void;
   /**
@@ -78,7 +83,7 @@ export function parseAyahRange(fromText: string, toText: string, ayahs: number):
  * buttons that each played something different and settings that applied
  * to only some of them.
  */
-export type PlayMode = 'here' | 'ayah' | 'range' | 'surah';
+export type PlayMode = 'page' | 'here' | 'ayah' | 'range' | 'surah';
 /** "This ayah", how many times. 0 is until stopped. */
 const AYAH_REPEATS = [1, 2, 3, 5, 0];
 
@@ -86,10 +91,12 @@ const RATES = [0.75, 1, 1.25, 1.5, 2];
 const PAUSE_FACTORS = [0, 0.5, 1, 2];
 const PLAY_MODES: PlayMode[] = ['here', 'ayah', 'range', 'surah'];
 const PLAY_MODES_NO_AYAH: PlayMode[] = ['range', 'surah'];
+const PLAY_MODES_PAGE: PlayMode[] = ['page', 'here', 'range', 'surah'];
 
 export function RecitationControls({
   surahNumber,
   ayah,
+  page,
   onStartPlayback,
   presetRange,
   showHideForReview = false,
@@ -192,7 +199,7 @@ export function RecitationControls({
   // it — carry on from here. Opened on a surah alone, only the two that
   // need no ayah are offered.
   const hasAyah = ayah != null && ayah >= 1;
-  const [mode, setMode] = useState<PlayMode>(hasAyah ? 'here' : 'surah');
+  const [mode, setMode] = useState<PlayMode>(page != null ? 'page' : hasAyah ? 'here' : 'surah');
   const shownMode: PlayMode = !hasAyah && (mode === 'here' || mode === 'ayah') ? 'surah' : mode;
   /** "This ayah", how many times — for this sheet only; the saved repeats are the range's. */
   const [ayahRepeat, setAyahRepeat] = useState(1);
@@ -245,14 +252,15 @@ export function RecitationControls({
       const last = playChoiceFor(surahNumber);
       if (!last || last.to > ayahs) return;
       if (tapped != null && (tapped < last.from || tapped > last.to)) return;
-      setMode('range');
+      // A page was asked for, and stays what Play plays; the range is there for the asking.
+      if (page == null) setMode('range');
       setFromText(String(last.from));
       setToText(String(last.to));
     });
     return () => {
       cancelled = true;
     };
-  }, [surahNumber, defaultFrom, defaultTo, tapped, ayahs]);
+  }, [surahNumber, defaultFrom, defaultTo, tapped, ayahs, page]);
 
   // Both ends were tapped on the page: that is the range, whatever was
   // remembered. After the reset above, so it is what is left standing.
@@ -398,7 +406,9 @@ export function RecitationControls({
   const range = parseAyahRange(fromText, toText, ayahs);
   const rangeRepeats = loopRange || prefs.repeat.range > 1 || prefs.repeat.eachAyah > 1;
   const repeatLabel =
-    shownMode === 'surah'
+    shownMode === 'page'
+      ? t('quran.repeatPage', 'Repeat the page')
+      : shownMode === 'surah'
       ? t('quran.repeatSurah', 'Repeat the surah')
       : t('quran.repeatRange', 'Repeat the range');
   const rangeTimes = loopRange ? 0 : prefs.repeat.range;
@@ -406,7 +416,9 @@ export function RecitationControls({
     shownMode === 'ayah' ? ayahRepeat > 1 : shownMode !== 'here' && rangeRepeats;
   const times = (n: number) => (n === 0 ? ' · ∞' : n > 1 ? ` · ${n}×` : '');
   const playLabel =
-    shownMode === 'here'
+    shownMode === 'page'
+      ? t('quran.playPageN', { defaultValue: 'Play page {{page}}', page }) + times(rangeTimes)
+      : shownMode === 'here'
       ? t('quran.playFromAyahN', { defaultValue: 'Play from ayah {{ayah}}', ayah })
       : shownMode === 'ayah'
         ? t('quran.playAyahN', { defaultValue: 'Play ayah {{ayah}}', ayah }) + times(ayahRepeat)
@@ -436,10 +448,12 @@ export function RecitationControls({
       return;
     }
     const { from, to } = shownMode === 'surah' ? { from: 1, to: ayahs } : range;
+    // A page runs from one surah into the next where it holds the end of one.
+    const whole = shownMode === 'page' && page != null ? pageAyahSpan(page, riwayahId) : null;
     if (shownMode === 'range') rememberPlayChoice(surahNumber, { mode: 'range', from, to });
     void playRange(
-      { surah: surahNumber, ayah: from },
-      { surah: surahNumber, ayah: to },
+      whole?.from ?? { surah: surahNumber, ayah: from },
+      whole?.to ?? { surah: surahNumber, ayah: to },
       loopRange
         ? {
             loop: true,
@@ -458,7 +472,7 @@ export function RecitationControls({
       {/* What to play: one choice, then one button. */}
       <View style={styles.chips}>
         <Segments
-          values={hasAyah ? PLAY_MODES : PLAY_MODES_NO_AYAH}
+          values={page != null ? PLAY_MODES_PAGE : hasAyah ? PLAY_MODES : PLAY_MODES_NO_AYAH}
           selected={shownMode}
           onSelect={m => {
             touched.current = true;
@@ -466,7 +480,9 @@ export function RecitationControls({
           }}
           accessibilityLabel={t('quran.playSection', 'Play')}
           format={m =>
-            m === 'here'
+            m === 'page'
+              ? t('quran.playModePage', 'This page')
+              : m === 'here'
               ? t('quran.playModeHere', 'From here')
               : m === 'ayah'
                 ? t('quran.playModeAyah', 'This ayah')
@@ -565,7 +581,7 @@ export function RecitationControls({
           {chipRow(AYAH_REPEATS, ayahRepeat, setAyahRepeat, v => (v === 0 ? '∞' : `${v}×`))}
         </>
       ) : null}
-      {shownMode === 'range' || shownMode === 'surah' ? (
+      {shownMode === 'range' || shownMode === 'surah' || shownMode === 'page' ? (
         <>
           {/* One to ten times, and one step past ten: until stopped. */}
           <View style={styles.row}>

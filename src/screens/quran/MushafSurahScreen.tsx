@@ -26,7 +26,8 @@ import {
 } from 'react-native';
 import { useWindowSize } from '../../responsive/windowSize';
 import { useTranslation } from 'react-i18next';
-import { RiwayahIcon } from '../../quran/audio/PlaybackIcons';
+import { RiwayahIcon, TilawahIcon } from '../../quran/audio/PlaybackIcons';
+import { PageListenSheet } from '../../quran/audio/PageListenSheet';
 import { TranslationIcon } from '../../theme/icons';
 import { desktopSize } from '../../responsive/desktop';
 import {
@@ -132,8 +133,8 @@ export function MushafSurahScreen({
   const ground = usePageGround(tone);
   const columnInk = toneIsDark(tone) ? '#f2f2f2' : '#1a1a1a'; // tokens-ok-line: the header's page ink
 
-  // Incrementing signal → the reader opens its unified sheet scrolled to
-  // the recitation section (the header "Audio" button).
+  /** The headphones' sheet: the recitation's options for the page on screen. */
+  const [listenOpen, setListenOpen] = useState(false);
   const [riwayahPickerVisible, setRiwayahPickerVisible] = useState(false);
 
   /**
@@ -557,14 +558,10 @@ export function MushafSurahScreen({
         <RiwayahIcon color={ink} size={desktopSize(22)} />
       </Pressable>
     );
-    // The other reader (verse by verse), on the right, where the
-    // headphones used to be: the recitation settings live in the ayah
-    // sheet's Play section and on the Tilawah tab, and one tap to the
-    // verse-by-verse view is used far more often from the page.
-    //
-    // Only when the verse-by-verse reader is switched on in Settings →
-    // Quran (or the visit is a Hifz review): a header control for a reader
-    // that is not there would be a button that does nothing.
+    // The other reader (verse by verse), on the right — when there is one:
+    // it is switched on in Settings → Quran, or the visit is a Hifz review.
+    // With none, its place is the headphones': what to hear of this page,
+    // which was otherwise only in an āyah's sheet.
     const viewChip = onToggleMode ? (
       <Pressable
         testID="reader-to-verses"
@@ -575,7 +572,17 @@ export function MushafSurahScreen({
         style={({ pressed }) => [{ paddingHorizontal: SPACING.xs }, pressed && riwayahPill.pressed]}>
         <TranslationIcon color={ink} size={desktopSize(22)} />
       </Pressable>
-    ) : null;
+    ) : (
+      <Pressable
+        testID="reader-listen"
+        accessibilityRole="button"
+        accessibilityLabel={t('quran.listenToPage', 'Listen to this page')}
+        onPress={() => setListenOpen(true)}
+        hitSlop={10}
+        style={({ pressed }) => [{ paddingHorizontal: SPACING.xs }, pressed && riwayahPill.pressed]}>
+        <TilawahIcon color={ink} size={desktopSize(22)} />
+      </Pressable>
+    );
     navigation.setOptions({
       // Beside a vertical bar the screen draws its own title and column.
       headerShown: !columnChrome,
@@ -929,12 +936,24 @@ export function MushafSurahScreen({
                   hitSlop={10}>
                   <TranslationIcon color={columnInk} size={22} />
                 </Pressable>
-              ) : null}
+              ) : (
+                <Pressable
+                  testID="reader-listen"
+                  accessibilityRole="button"
+                  accessibilityLabel={t('quran.listenToPage', 'Listen to this page')}
+                  onPress={() => setListenOpen(true)}
+                  hitSlop={10}>
+                  <TilawahIcon color={columnInk} size={22} />
+                </Pressable>
+              )}
               <MushafToneHeaderButton color={columnInk} size={18} />
             </View>
           </View>
         </>
       ) : null}
+      {onToggleMode ? null : (
+        <PageListenSheet visible={listenOpen} page={markPage} opened={surahNumber} riwayah={riwayah} onClose={() => setListenOpen(false)} />
+      )}
       {riwayahSheet}
       {riwayahNotice}
     </>
