@@ -71,6 +71,11 @@ export type HadithRecord = {
    * before there were notes reads as it did. Absent until one is written.
    */
   libraryNotes?: Record<string, Stamped<string>>;
+  /**
+   * Duas saved from the dua library, by the dua's id (`src/duas/duas.ts`): 1 saved, 0 taken back. Kept here
+   * for what this record already has: a time on every mark, a merge, sync and backup. Absent until one is saved.
+   */
+  duas?: Record<string, Stamped<0 | 1>>;
 };
 
 export const EMPTY_HADITH_RECORD: HadithRecord = { v: 1, items: {}, sets: {} };
@@ -179,6 +184,14 @@ export function coerceHadithRecord(raw: unknown): HadithRecord {
     }
     if (Object.keys(notes).length) out.libraryNotes = notes;
   }
+  if (r.duas && typeof r.duas === 'object' && !Array.isArray(r.duas)) {
+    const duas: Record<string, Stamped<0 | 1>> = {};
+    for (const [id, m] of Object.entries(r.duas as Record<string, unknown>)) {
+      const v = id && id.length <= MAX_ID ? stamp(m, bit) : undefined;
+      if (v) duas[id] = v;
+    }
+    if (Object.keys(duas).length) out.duas = duas;
+  }
   return out;
 }
 
@@ -240,6 +253,11 @@ export function mergeHadith(a: HadithRecord, b: HadithRecord): HadithRecord {
   if (noteKeys.length) {
     out.libraryNotes = {};
     for (const k of noteKeys) out.libraryNotes[k] = newer(a.libraryNotes?.[k], b.libraryNotes?.[k])!;
+  }
+  const duaIds = [...new Set([...Object.keys(a.duas ?? {}), ...Object.keys(b.duas ?? {})])].sort();
+  if (duaIds.length) {
+    out.duas = {};
+    for (const id of duaIds) out.duas[id] = newer(a.duas?.[id], b.duas?.[id])!;
   }
   return out;
 }
@@ -325,6 +343,18 @@ export function setLibraryNote(rec: HadithRecord, book: string, c: number, b: nu
     libraryNotes: { ...rec.libraryNotes, [key]: [words, at] },
   };
 }
+
+/** The duas saved, newest first. */
+export const savedDuaIds = (rec: HadithRecord): string[] =>
+  Object.entries(rec.duas ?? {})
+    .filter(([, m]) => m[0] === 1)
+    .sort((x, y) => y[1][1] - x[1][1] || (x[0] < y[0] ? -1 : 1))
+    .map(([id]) => id);
+
+export const setDuaSaved = (rec: HadithRecord, id: string, on: boolean, at: number): HadithRecord => ({
+  ...rec,
+  duas: { ...rec.duas, [id]: [on ? 1 : 0, at] },
+});
 
 /** The plan being followed, or null. */
 export const planOf = (rec: HadithRecord): ReadingPlan | null => (rec.plan && rec.plan[0] !== 0 ? rec.plan[0] : null);

@@ -236,3 +236,21 @@ describe('a reading plan’s day', () => {
     expect(P.planProgress(plan, [], R.EMPTY_HADITH_RECORD, at(1)).finished).toBe(false);
   });
 });
+
+describe('saved duas', () => {
+  const R = require('../src/hadith/hadithRecord') as typeof import('../src/hadith/hadithRecord');
+  it('merge by the newer mark, survive a read from disk, and list newest first', () => {
+    const here = R.setDuaSaved(R.setDuaSaved(R.EMPTY_HADITH_RECORD, 'prayer_qunut', true, 1), 'hajj_talbiyah', true, 5);
+    const there = R.setDuaSaved(R.EMPTY_HADITH_RECORD, 'prayer_qunut', false, 9);
+    const merged = R.mergeHadith(here, there);
+    expect(merged).toEqual(R.mergeHadith(there, here));
+    expect(R.savedDuaIds(merged)).toEqual(['hajj_talbiyah']);
+    expect(R.savedDuaIds(here)).toEqual(['hajj_talbiyah', 'prayer_qunut']);
+    expect(R.coerceHadithRecord(JSON.parse(JSON.stringify(merged)))).toEqual(merged);
+  });
+
+  it('leave a record without any as it was', () => {
+    expect('duas' in R.mergeHadith(R.EMPTY_HADITH_RECORD, R.EMPTY_HADITH_RECORD)).toBe(false);
+    expect('duas' in R.coerceHadithRecord({ v: 1, items: {}, sets: {}, duas: { x: 'no' } })).toBe(false);
+  });
+});

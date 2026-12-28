@@ -485,6 +485,18 @@ export const HADITH_DUAS: ReadonlyArray<Dua> = [
     source: 'Sunan Abi Dawud 2357',
   },
   {
+    id: 'fasting_mercy',
+    category: 'fasting',
+    titleEn: 'On breaking the fast — by Your mercy',
+    arabic:
+      'ٱللَّهُمَّ إِنِّي أَسْأَلُكَ بِرَحْمَتِكَ ٱلَّتِي وَسِعَتْ كُلَّ شَيْءٍ أَنْ تَغْفِرَ لِي',
+    transliteration:
+      'Allāhumma innī asʾaluka bi-raḥmatika-llatī wasiʿat kulla shayʾin an taghfira lī',
+    translation:
+      'O Allah, I ask You, by Your mercy that embraces all things, to forgive me.',
+    source: 'Sunan Ibn Majah 1753 — Said by Abdullah ibn Amr when he broke his fast. Graded ḥasan by Shuaib al-Arnaut and Zubair Ali Zai, weak by al-Albani and Muhammad Fuad Abd al-Baqi.',
+  },
+  {
     id: 'fasting_host',
     category: 'fasting',
     titleEn: 'For those who give you iftar',
@@ -531,6 +543,67 @@ export const HADITH_DUAS: ReadonlyArray<Dua> = [
     translation:
       'There is no god but Allah alone, with no partner. His is the dominion and His is the praise, and He is able to do all things. There is no god but Allah alone. He kept His promise, He helped His servant, and He alone defeated the confederates.',
     source: 'Sahih Muslim 1218 — Three times, making dua in between.',
+  },
+  {
+    id: 'hajj_arafah',
+    category: 'hajj',
+    titleEn: 'On the day of Arafah',
+    arabic:
+      'لَا إِلَٰهَ إِلَّا ٱللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ ٱلْمُلْكُ وَلَهُ ٱلْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',
+    transliteration:
+      'Lā ilāha illa-llāhu waḥdahu lā sharīka lah, lahu-l-mulku wa lahu-l-ḥamd, wa huwa ʿalā kulli shayʾin qadīr',
+    translation:
+      'There is no god but Allah alone, with no partner. His is the dominion and His is the praise, and He is able to do all things.',
+    source: 'Jami at-Tirmidhi 3585 — The best of what the Prophet ﷺ and the prophets before him said; the best dua is that of this day. Graded ḥasan by al-Albani and Ahmad Shakir, weak by Zubair Ali Zai.',
+  },
+  {
+    id: 'hajj_yemeni_corner',
+    category: 'hajj',
+    titleEn: 'Between the Yemeni corner and the Black Stone',
+    arabic:
+      'رَبَّنَا آتِنَا فِي ٱلدُّنْيَا حَسَنَةً وَفِي ٱلْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ ٱلنَّارِ',
+    transliteration:
+      'Rabbanā ātinā fī-d-dunyā ḥasanatan wa fī-l-ākhirati ḥasanatan wa qinā ʿadhāba-n-nār',
+    translation:
+      'Our Lord, give us good in this world and good in the hereafter, and shield us from the punishment of the Fire.',
+    source: 'Sunan Abi Dawud 1892',
+  },
+  {
+    id: 'hajj_black_stone',
+    category: 'hajj',
+    titleEn: 'At the Black Stone, each round',
+    arabic:
+      'ٱللَّهُ أَكْبَرُ',
+    transliteration:
+      'Allāhu akbar',
+    translation:
+      'Allah is the greatest.',
+    source: 'Sahih al-Bukhari 1613 — He pointed to it and said the takbir each time he came to it.',
+  },
+  {
+    id: 'hajj_stoning',
+    category: 'hajj',
+    titleEn: 'Stoning the jamarat',
+    arabic:
+      'ٱللَّهُ أَكْبَرُ',
+    transliteration:
+      'Allāhu akbar',
+    translation:
+      'Allah is the greatest.',
+    source: 'Sahih al-Bukhari 1750 — The takbir with each of the seven pebbles.',
+    repeat: 7,
+  },
+  {
+    id: 'hajj_sacrifice',
+    category: 'hajj',
+    titleEn: 'On slaughtering the sacrifice',
+    arabic:
+      'بِسْمِ ٱللَّهِ وَٱللَّهُ أَكْبَرُ',
+    transliteration:
+      'Bismi-llāhi wa-llāhu akbar',
+    translation:
+      'In the name of Allah, and Allah is the greatest.',
+    source: 'Jami at-Tirmidhi 1521 — Graded ṣaḥīḥ by al-Albani and Ahmad Shakir, weak by Zubair Ali Zai.',
   },
   {
     id: 'people_sneezing',

@@ -1094,7 +1094,8 @@
       "fasting": "Fasten",
       "hajj": "Hadsch und Umra",
       "people": "Mit anderen",
-      "asking": "Allgemein"
+      "asking": "Allgemein",
+      "quran": "Aus dem Koran"
     },
     "allCategories": "Alle Duas",
     "repeat": "Rezitieren ×{{count}}",
@@ -1785,7 +1786,148 @@
     },
     "food_milk": {
       "title": "Nach dem Trinken von Milch"
-    }
+    },
+    "fasting_mercy": {
+      "title": "Beim Fastenbrechen — bei Deiner Barmherzigkeit"
+    },
+    "hajj_arafah": {
+      "title": "Am Tag von Arafa"
+    },
+    "hajj_yemeni_corner": {
+      "title": "Zwischen jemenitischer Ecke und Schwarzem Stein"
+    },
+    "hajj_black_stone": {
+      "title": "Am Schwarzen Stein, bei jeder Runde"
+    },
+    "hajj_stoning": {
+      "title": "Beim Steinigen der Dschamarat"
+    },
+    "hajj_sacrifice": {
+      "title": "Beim Schlachten des Opfertiers"
+    },
+    "quran_2_127": {
+      "title": "Nimm dies von uns an"
+    },
+    "quran_2_128": {
+      "title": "Mach uns Dir ergeben"
+    },
+    "quran_2_250": {
+      "title": "Geduld und feste Füße"
+    },
+    "quran_2_286": {
+      "title": "Bürde uns nicht mehr auf, als wir tragen können"
+    },
+    "quran_3_16": {
+      "title": "Wir glauben, so vergib uns"
+    },
+    "quran_3_38": {
+      "title": "Zakariyyas Dua um gute Nachkommen"
+    },
+    "quran_3_53": {
+      "title": "Schreib uns unter die Zeugen"
+    },
+    "quran_3_147": {
+      "title": "Vergib unsere Sünden und Übertreibungen"
+    },
+    "quran_3_191_194": {
+      "title": "Beim Nachdenken über die Schöpfung"
+    },
+    "quran_7_47": {
+      "title": "Nicht bei den Ungerechten"
+    },
+    "quran_7_126": {
+      "title": "Geduld, und als Muslime zu sterben"
+    },
+    "quran_10_85_86": {
+      "title": "Rette uns vor Unterdrückern"
+    },
+    "quran_11_47": {
+      "title": "Nuhs Dua — Zuflucht vor Bitten ohne Wissen"
+    },
+    "quran_12_101": {
+      "title": "Yusufs Dua — lass mich als Muslim sterben"
+    },
+    "quran_14_40_41": {
+      "title": "Ibrahims Dua — das Gebet und meine Eltern"
+    },
+    "quran_17_80": {
+      "title": "Ein wahrhaftiger Eingang und Ausgang"
+    },
+    "quran_18_10": {
+      "title": "Die Leute der Höhle"
+    },
+    "quran_20_25_28": {
+      "title": "Musas Dua — weite mir die Brust"
+    },
+    "quran_21_83": {
+      "title": "Ayyubs Dua in der Not"
+    },
+    "quran_21_89": {
+      "title": "Zakariyyas Dua — lass mich nicht allein"
+    },
+    "quran_23_29": {
+      "title": "Ein gesegneter Ort zum Landen"
+    },
+    "quran_23_97_98": {
+      "title": "Zuflucht vor den Einflüsterungen der Teufel"
+    },
+    "quran_23_109": {
+      "title": "Vergib uns und erbarme Dich unser"
+    },
+    "quran_23_118": {
+      "title": "Vergib und erbarme Dich"
+    },
+    "quran_25_65": {
+      "title": "Wende die Strafe der Hölle von uns ab"
+    },
+    "quran_26_83_85": {
+      "title": "Ibrahims Dua — Weisheit und der Garten"
+    },
+    "quran_27_19": {
+      "title": "Sulaymans Dua — Dankbarkeit"
+    },
+    "quran_28_16": {
+      "title": "Musas Dua — ich habe mir selbst Unrecht getan"
+    },
+    "quran_28_21": {
+      "title": "Musas Dua — rette mich vor den Ungerechten"
+    },
+    "quran_28_24": {
+      "title": "Musas Dua — jedes Guten bedürftig"
+    },
+    "quran_29_30": {
+      "title": "Luts Dua — Hilfe gegen die Unheilstifter"
+    },
+    "quran_37_100": {
+      "title": "Ibrahims Dua um ein rechtschaffenes Kind"
+    },
+    "quran_40_7_9": {
+      "title": "Das Dua der Engel für die Gläubigen"
+    },
+    "quran_46_15": {
+      "title": "Mit vierzig — Dankbarkeit und gute Nachkommen"
+    },
+    "quran_59_10": {
+      "title": "Für die, die uns im Glauben vorausgingen"
+    },
+    "quran_60_4_5": {
+      "title": "Auf Dich vertrauen wir"
+    },
+    "quran_66_8": {
+      "title": "Vollende unser Licht"
+    },
+    "quran_66_11": {
+      "title": "Das Dua der Frau Pharaos — ein Haus bei Dir"
+    },
+    "quran_71_28": {
+      "title": "Nuhs Dua — Vergebung für die Gläubigen"
+    },
+    "searchPlaceholder": "Duas durchsuchen",
+    "noResults": "Kein Dua gefunden",
+    "saved": "Gespeichert",
+    "save": "{{title}} speichern",
+    "unsave": "{{title}} aus Gespeichert entfernen",
+    "openSource": "{{source}} öffnen"
   },
   "quran": {
     "meccan": "Mekkanisch",
@@ -2931,7 +3073,7 @@
       "quran": "Lesezeichen, markierte Ayat, Khatma-Pläne, zuletzt gelesen, Rezitator und Tafsir",
       "settings": "Darstellung, Berechnungsmethode, Benachrichtigungen und Widgets",
       "location": "Gespeicherte Orte und Koordinaten",
-      "hadith": "Gelesene Hadithe, Lesezeichen, deine Notizen und deine Stufe"
+      "hadith": "Gelesene Hadithe, Lesezeichen, deine Notizen, deine Stufe und gespeicherte Duas"
     },
     "count": {
       "prayers": "Gebete",

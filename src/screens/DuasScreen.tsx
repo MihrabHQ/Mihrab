@@ -1,13 +1,15 @@
 // hover-ok: list-row / settings-row / sheet pressables. Hover-state
 // treatment would visually noise these dense surfaces; the touch
 // feedback (pressed opacity / ripple) is the right affordance here.
-import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { memo, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
+  Platform,
   Pressable,
   ScrollView,
   Share,
   StyleSheet,
   Text,
+  TextInput,
   Vibration,
   View,
   type NativeScrollEvent,
@@ -24,11 +26,12 @@ import { TabBackButton } from '../navigation/TabBackButton';
 import {
   DUA_SECTIONS,
   duasByCategory,
+  findDua,
   isDuaCategory,
   type Dua,
   type DuaCategory,
 } from '../duas/duas';
-import { cardEdgeStyle } from '../theme/chrome';
+import { cardEdgeStyle, inputChromeStyle } from '../theme/chrome';
 import {
   BackToTopButton,
   Group,
@@ -37,9 +40,14 @@ import {
   TextSizeStepper,
   useBackToTop,
 } from '../components/ui';
-import { ShareIcon } from '../theme/icons';
+import { CloseIcon, SearchIcon, ShareIcon, StarIcon } from '../theme/icons';
 import { duaShareText, type DuaShareParts } from '../share/shareText';
 import { ShareDuaSheet } from '../duas/ShareDuaSheet';
+import { buildDuaIndex, searchDuas } from '../duas/duaSearch';
+import { duaSourceLink, verseOf } from '../duas/duaSource';
+import { QuranMeaning } from '../duas/QuranMeaning';
+import { savedDuaIds, setDuaSaved } from '../hadith/hadithRecord';
+import { updateHadithRecord, useHadithRecord } from '../hadith/hadithStore';
 import { countKeyOf, partsDone, tapCount } from '../duas/duaCount';
 import { TYPE, arabicTextStyle } from '../theme/typography';
 import { READING_BASE, READING_BASE_UNLEADED } from '../theme/readingText';
@@ -52,6 +60,7 @@ import {
 } from '../theme/textScale';
 import { useTabBarInset } from '../navigation/tabBarInset';
 import { useTabPageTop } from '../navigation/useTabPageTop';
+import { useKeyboardInset } from '../hooks/useKeyboardInset';
 import {
   hideTabBar,
   showTabBar,
@@ -60,6 +69,9 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { RADIUS, SPACING } from '../theme/tokens';
 import { findSurah, loadSurah } from '../quran/quran';
+
+/** Each result is a whole card: more than this is not what anyone reads through. */
+const RESULTS_MAX = 40;
 
 /** A surah of the three Quls as the card shows it, read from the muṣḥaf. */
 type SurahBody = { basmalah: string | null; arabic: string; translation: string };
@@ -124,6 +136,8 @@ type DuasScreenProps = {
   header?: ReactNode;
   navigation?: {
     setParams?: (params: { category?: string }) => void;
+    /** Where a source opens: its ayah in the muṣḥaf, its hadith in the reader. */
+    navigate?: (name: string, params: object) => void;
     /** Returns its own unsubscribe, which is what the effect cleans up. */
     addListener?: (event: 'focus', cb: () => void) => (() => void) | undefined;
   };
@@ -138,6 +152,8 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
   const readingText = useReadingText();
   const tabBarInset = useTabBarInset();
   const pageTop = useTabPageTop();
+  // Results run on under the keyboard while the field is open.
+  const keyboard = useKeyboardInset();
   // The bar gets out of the way while reading — see tabBarVisibility.ts.
   const tabBarScroll = useTabBarScroll();
   /**
@@ -187,7 +203,7 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
    * way everything else does — and a category name opens that category.
    */
   const linked = route?.params?.category;
-  const [selected, setSelected] = useState<DuaCategory | null>(
+  const [selected, setSelected] = useState<DuaCategory | 'saved' | null>(
     isDuaCategory(linked) ? linked : null,
   );
   /**
@@ -236,6 +252,27 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
     return navigation?.addListener?.('focus', hideTabBar);
   }, [selected, navigation]);
   const insets = useSafeAreaInsets();
+  /**
+   * WHAT THE PAGE HOLDS: the groups, or a list of duas — a group's, the
+   * reader's own, or what a search found. A search is of the whole library,
+   * from the index, and takes the groups' place while there is something in
+   * the field.
+   */
+  const [query, setQuery] = useState('');
+  const asked = useDeferredValue(query);
+  const searching = selected === null && query.trim().length > 0;
+  const index = useMemo(() => (searching ? buildDuaIndex((k, d) => t(k, d)) : null), [searching, t]);
+  const record = useHadithRecord();
+  const saved = useMemo(() => savedDuaIds(record).flatMap(id => findDua(id) ?? []), [record]);
+  const savedIds = useMemo(() => new Set(saved.map(d => d.id)), [saved]);
+  const shown = useMemo<Dua[] | null>(() => {
+    if (selected === 'saved') return saved;
+    if (selected !== null) return duasByCategory(selected);
+    return index ? searchDuas(asked, index).slice(0, RESULTS_MAX) : null;
+  }, [selected, saved, index, asked]);
+  const onSave = useCallback((dua: Dua, on: boolean) => {
+    void updateHadithRecord(r => setDuaSaved(r, dua.id, on, Date.now()));
+  }, []);
   // The long lists here: a category is up to a dozen duas, each three
   // renderings tall once opened. Same arrow as Tilāwah's surah list.
   const scrollToTop = useCallback(
@@ -283,7 +320,12 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
    * time is what back means everywhere else here.
    */
   useAndroidSubScreenBack(undefined, () => {
-    if (selected === null) return false;
+    if (selected === null) {
+      // A search is the page's own state too: back empties the field first.
+      if (!query) return false;
+      setQuery('');
+      return true;
+    }
     setSelected(null);
     return true;
   });
@@ -318,9 +360,8 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
   const [partSel, setPartSel] = useState<Record<string, number>>({});
   const [surahText, setSurahText] = useState<Record<number, SurahBody>>({});
   useEffect(() => {
-    if (selected === null) return;
     const wanted = new Set<number>();
-    for (const d of duasByCategory(selected)) {
+    for (const d of shown ?? []) {
       for (const part of d.parts ?? []) wanted.add(part.surah);
     }
     let live = true;
@@ -333,7 +374,7 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
     return () => {
       live = false;
     };
-  }, [selected]);
+  }, [shown]);
   const togglePart = useCallback((key: string) => {
     setOpenParts(prev => ({ ...prev, [key]: !prev[key] }));
   }, []);
@@ -461,7 +502,7 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
               minimumFontScale={0.75}
               maxFontSizeMultiplier={TITLE_BAND_MAX_FONT_SCALE}
             >
-              {t(`duas.cat.${selected}`)}
+              {selected === 'saved' ? t('duas.saved') : t(`duas.cat.${selected}`)}
             </Text>
             {/* THE FAR SIDE OF THE BAR, WHICH WAS EMPTY.
                 The size control used to sit under this title, at the top
@@ -495,10 +536,14 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
             // With the bar away the list runs to the screen's foot, so it
             // pads the home-indicator inset itself.
             paddingBottom:
-              selected !== null ? tabBarInset + insets.bottom : tabBarInset,
+              selected !== null
+                ? tabBarInset + insets.bottom
+                : Math.max(tabBarInset, keyboard + SPACING.lg),
           },
         ]}
         contentInsetAdjustmentBehavior="never"
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
       >
         {/* The gap lives HERE, not on the ScrollView's content container.
             `contentContainerStyle`'s gap separates the ScrollView's DIRECT
@@ -511,7 +556,49 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
             tablet or a Mac. Same fix as LogScreen; see duaCardSpacing. */}
         <CenteredColumn innerStyle={styles.stack} style={styles.stack}>
           {selected === null ? header : null}
-          {selected === null
+          {selected === null ? (
+            <View style={[styles.search, inputChromeStyle(palette), { backgroundColor: palette.card }]}>
+              <SearchIcon size={18} color={palette.mutedSolid} />
+              <TextInput
+                value={query}
+                onChangeText={setQuery}
+                placeholder={t('duas.searchPlaceholder')}
+                placeholderTextColor={palette.muted}
+                style={[styles.searchInput, { color: palette.text }]}
+                accessibilityLabel={t('duas.searchPlaceholder')}
+                returnKeyType="search"
+                autoCorrect={false}
+                clearButtonMode="while-editing"
+                testID="duas-search"
+              />
+              {Platform.OS !== 'ios' && query.length > 0 ? (
+                <Pressable
+                  onPress={() => setQuery('')}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('hadith.searchClear')}
+                  hitSlop={12}
+                  style={({ pressed }) => [styles.searchClear, { opacity: pressed ? 0.6 : 1 }]}
+                >
+                  <CloseIcon size={16} color={palette.mutedSolid} />
+                </Pressable>
+              ) : null}
+            </View>
+          ) : null}
+          {shown === null && saved.length > 0 ? (
+            <Group>
+              <Row
+                title={t('duas.saved')}
+                accessibilityLabel={t('duas.saved')}
+                onPress={() => setSelected('saved')}
+                value={String(saved.length)}
+                trailing={<Text style={[styles.categoryChevron, { color: palette.accentSolid }]}>{'\u203A'}</Text>}
+              />
+            </Group>
+          ) : null}
+          {shown?.length === 0 && (selected !== null || asked.trim().length > 1) ? (
+            <Text style={[styles.none, { color: palette.muted }]}>{t('duas.noResults')}</Text>
+          ) : null}
+          {shown === null
             ? /* ── THE INDEX ────────────────────────────────────────────
                Every category in five groups, each group one card
                with hairlines between its rows — the settings idiom this
@@ -558,7 +645,7 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
                   </Group>
                 </View>
               ))
-            : duasByCategory(selected).map(dua => {
+            : shown.map(dua => {
                 const partIndex = partSel[dua.id] ?? 0;
                 const part = dua.parts?.[partIndex];
                 const body = part ? surahText[part.surah] : undefined;
@@ -572,6 +659,10 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
                 const target = dua.repeat ?? 0;
                 const onCount = () => onTap(dua, partIndex);
                 const tabsDone = partsDone(dua, counts);
+                const kept = savedIds.has(dua.id);
+                const link = navigation?.navigate ? duaSourceLink(dua) : null;
+                // The Qur'an has a translation in the reader's own language; a hadith's words have our English.
+                const verse = i18n.language !== 'en' && dua.category === 'quran' ? verseOf(dua.source) : null;
                 return (
                 <View
                   key={dua.id}
@@ -596,6 +687,19 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
                       {/* Per-dua localized title falls back to bundled English. */}
                       {t(`duas.${dua.id}.title`, { defaultValue: dua.titleEn })}
                     </Text>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: kept }}
+                      accessibilityLabel={t(kept ? 'duas.unsave' : 'duas.save', {
+                        title: t(`duas.${dua.id}.title`, { defaultValue: dua.titleEn }),
+                      })}
+                      hitSlop={10}
+                      onPress={() => onSave(dua, !kept)}
+                      style={({ pressed }) => [styles.saveBtn, { opacity: pressed ? 0.6 : 1 }]}
+                      testID={`dua-save-${dua.id}`}
+                    >
+                      <StarIcon size={18} filled={kept} color={kept ? palette.accentSolid : palette.muted} />
+                    </Pressable>
                     <Pressable
                       accessibilityRole="button"
                       accessibilityLabel={t('duas.shareDua', {
@@ -741,7 +845,13 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
                       {latin.close}
                     </Text>
                   ) : null}
-                  {showTranslation && openParts[`${dua.id}|mean`] ? (
+                  {showTranslation && verse && openParts[`${dua.id}|mean`] ? (
+                    <QuranMeaning
+                      verse={verse}
+                      english={dua.translation}
+                      style={[styles.translation, readingText.style(READING_BASE), { color: palette.text }]}
+                    />
+                  ) : showTranslation && openParts[`${dua.id}|mean`] ? (
                     <Text
                       style={[
                         styles.translation,
@@ -840,15 +950,37 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
                         {t('duas.repeat', { count: dua.repeat })}
                       </Text>
                     ) : null}
-                    <Text
-                      style={[
-                        styles.meta,
-                        styles.source,
-                        { color: palette.muted },
-                      ]}
-                    >
-                      {dua.source}
-                    </Text>
+                    {link ? (
+                      <Pressable
+                        accessibilityRole="link"
+                        accessibilityLabel={t('duas.openSource', { source: dua.source })}
+                        hitSlop={10}
+                        onPress={() =>
+                          link.kind === 'ayah'
+                            ? navigation?.navigate?.('QuranSurah', {
+                                surahNumber: link.verse.surah,
+                                scrollToAyah: link.verse.from,
+                              })
+                            : navigation?.navigate?.('HadithReader', { id: link.id })
+                        }
+                        style={({ pressed }) => [styles.sourceLink, { opacity: pressed ? 0.6 : 1 }]}
+                        testID={`dua-source-${dua.id}`}
+                      >
+                        <Text style={[styles.meta, styles.source, { color: palette.accentSolid }]}>
+                          {`${dua.source} \u203A`}
+                        </Text>
+                      </Pressable>
+                    ) : (
+                      <Text
+                        style={[
+                          styles.meta,
+                          styles.source,
+                          { color: palette.muted },
+                        ]}
+                      >
+                        {dua.source}
+                      </Text>
+                    )}
                   </View>
                 </View>
                 );
@@ -979,7 +1111,8 @@ const styles = StyleSheet.create({
   // Pushed to the trailing edge, and `marginStart: 'auto'` rather than a
   // Spacer so a long title shrinks past it instead of pushing it off the
   // card. Never `Left`/`Right` — this screen is read in Arabic and Urdu.
-  shareBtn: { marginStart: 'auto', padding: 2 },
+  saveBtn: { marginStart: 'auto', padding: 2 },
+  shareBtn: { marginStart: SPACING.xs, padding: 2 },
   /**
    * The QURAN face, not the body one.
    *
@@ -1027,6 +1160,18 @@ const styles = StyleSheet.create({
   },
   meta: { fontSize: TYPE.label.fontSize },
   source: { flexShrink: 1, textAlign: 'right' },
+  sourceLink: { flexShrink: 1 },
+  search: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.sm,
+    paddingHorizontal: SPACING.md,
+    borderRadius: RADIUS.md,
+    minHeight: 44,
+  },
+  searchInput: { flex: 1, fontSize: TYPE.body.fontSize, paddingVertical: SPACING.sm },
+  searchClear: { padding: SPACING.xs },
+  none: { padding: SPACING.xl, textAlign: 'center', fontSize: TYPE.callout.fontSize },
   counterRow: {
     flexDirection: 'row',
     alignItems: 'center',

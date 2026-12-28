@@ -1094,7 +1094,8 @@
       "fasting": "Puasa",
       "hajj": "Haji dan umrah",
       "people": "Dengan sesama",
-      "asking": "Umum"
+      "asking": "Umum",
+      "quran": "Dari Al-Qur’an"
     },
     "allCategories": "Semua doa",
     "repeat": "Baca ×{{count}}",
@@ -1785,7 +1786,148 @@
     },
     "food_milk": {
       "title": "Setelah minum susu"
-    }
+    },
+    "fasting_mercy": {
+      "title": "Saat berbuka — dengan rahmat-Mu"
+    },
+    "hajj_arafah": {
+      "title": "Pada hari Arafah"
+    },
+    "hajj_yemeni_corner": {
+      "title": "Antara rukun Yamani dan Hajar Aswad"
+    },
+    "hajj_black_stone": {
+      "title": "Di Hajar Aswad, setiap putaran"
+    },
+    "hajj_stoning": {
+      "title": "Saat melempar jamrah"
+    },
+    "hajj_sacrifice": {
+      "title": "Saat menyembelih kurban"
+    },
+    "quran_2_127": {
+      "title": "Terimalah ini dari kami"
+    },
+    "quran_2_128": {
+      "title": "Jadikan kami berserah diri kepada-Mu"
+    },
+    "quran_2_250": {
+      "title": "Kesabaran dan keteguhan"
+    },
+    "quran_2_286": {
+      "title": "Jangan bebani kami melampaui kemampuan"
+    },
+    "quran_3_16": {
+      "title": "Kami beriman, maka ampunilah kami"
+    },
+    "quran_3_38": {
+      "title": "Doa Zakariya memohon keturunan yang baik"
+    },
+    "quran_3_53": {
+      "title": "Catatlah kami bersama para saksi"
+    },
+    "quran_3_147": {
+      "title": "Ampunilah dosa dan sikap berlebihan kami"
+    },
+    "quran_3_191_194": {
+      "title": "Saat merenungi penciptaan"
+    },
+    "quran_7_47": {
+      "title": "Jangan bersama orang-orang zalim"
+    },
+    "quran_7_126": {
+      "title": "Kesabaran dan wafat sebagai muslim"
+    },
+    "quran_10_85_86": {
+      "title": "Selamatkan kami dari kaum yang zalim"
+    },
+    "quran_11_47": {
+      "title": "Doa Nuh — berlindung dari meminta tanpa ilmu"
+    },
+    "quran_12_101": {
+      "title": "Doa Yusuf — wafatkan aku sebagai muslim"
+    },
+    "quran_14_40_41": {
+      "title": "Doa Ibrahim — salat dan kedua orang tuaku"
+    },
+    "quran_17_80": {
+      "title": "Masuk dan keluar dengan benar"
+    },
+    "quran_18_10": {
+      "title": "Para penghuni gua"
+    },
+    "quran_20_25_28": {
+      "title": "Doa Musa — lapangkanlah dadaku"
+    },
+    "quran_21_83": {
+      "title": "Doa Ayyub dalam kesusahan"
+    },
+    "quran_21_89": {
+      "title": "Doa Zakariya — jangan biarkan aku sendiri"
+    },
+    "quran_23_29": {
+      "title": "Tempat singgah yang diberkahi"
+    },
+    "quran_23_97_98": {
+      "title": "Berlindung dari bisikan setan"
+    },
+    "quran_23_109": {
+      "title": "Ampunilah dan rahmatilah kami"
+    },
+    "quran_23_118": {
+      "title": "Ampunilah dan rahmatilah"
+    },
+    "quran_25_65": {
+      "title": "Jauhkan azab Jahanam dari kami"
+    },
+    "quran_26_83_85": {
+      "title": "Doa Ibrahim — hikmah dan surga"
+    },
+    "quran_27_19": {
+      "title": "Doa Sulaiman — bersyukur"
+    },
+    "quran_28_16": {
+      "title": "Doa Musa — aku telah menzalimi diriku"
+    },
+    "quran_28_21": {
+      "title": "Doa Musa — selamatkan aku dari orang zalim"
+    },
+    "quran_28_24": {
+      "title": "Doa Musa — membutuhkan setiap kebaikan"
+    },
+    "quran_29_30": {
+      "title": "Doa Lut — pertolongan atas kaum perusak"
+    },
+    "quran_37_100": {
+      "title": "Doa Ibrahim memohon anak saleh"
+    },
+    "quran_40_7_9": {
+      "title": "Doa malaikat untuk orang beriman"
+    },
+    "quran_46_15": {
+      "title": "Usia empat puluh — syukur dan keturunan yang baik"
+    },
+    "quran_59_10": {
+      "title": "Untuk yang mendahului kami dalam iman"
+    },
+    "quran_60_4_5": {
+      "title": "Kepada-Mu kami bertawakal"
+    },
+    "quran_66_8": {
+      "title": "Sempurnakanlah cahaya kami"
+    },
+    "quran_66_11": {
+      "title": "Doa istri Firaun — rumah di sisi-Mu"
+    },
+    "quran_71_28": {
+      "title": "Doa Nuh — ampunan bagi orang beriman"
+    },
+    "searchPlaceholder": "Cari doa",
+    "noResults": "Doa tidak ditemukan",
+    "saved": "Tersimpan",
+    "save": "Simpan {{title}}",
+    "unsave": "Hapus {{title}} dari tersimpan",
+    "openSource": "Buka {{source}}"
   },
   "quran": {
     "meccan": "Makkiyah",
@@ -2931,7 +3073,7 @@
       "quran": "Penanda, ayat berbintang, rencana khatam, terakhir dibaca, qari, dan tafsir",
       "settings": "Tampilan, metode perhitungan, notifikasi, dan widget",
       "location": "Tempat tersimpan dan koordinat",
-      "hadith": "Hadis yang dibaca, penanda, catatan Anda, dan tingkat Anda"
+      "hadith": "Hadis yang dibaca, penanda, catatan Anda, tingkat Anda, dan doa tersimpan"
     },
     "count": {
       "prayers": "Salat",

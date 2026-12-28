@@ -156,7 +156,9 @@ describe('the duas quoted from the app’s hadith', () => {
 
   it('gives a category no text it already has', () => {
     for (const c of DUA_CATEGORIES) {
-      const said = duasByCategory(c).map(d => letters(d.arabic));
+      const said = duasByCategory(c).filter(d => d.category === c)
+        // The takbir at the Black Stone, and the seven at a jamrah.
+        .map(d => letters(d.arabic) + (d.repeat ?? ''));
       expect(new Set(said).size).toBe(said.length);
     }
   });

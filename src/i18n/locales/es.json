@@ -1095,7 +1095,8 @@
       "fasting": "Ayuno",
       "hajj": "Hajj y umrah",
       "people": "Con los demás",
-      "asking": "Generales"
+      "asking": "Generales",
+      "quran": "Del Corán"
     },
     "allCategories": "Todas las súplicas",
     "repeat": "Recitar ×{{count}}",
@@ -1786,7 +1787,148 @@
     },
     "food_milk": {
       "title": "Después de beber leche"
-    }
+    },
+    "fasting_mercy": {
+      "title": "Al romper el ayuno: por Tu misericordia"
+    },
+    "hajj_arafah": {
+      "title": "El día de Arafah"
+    },
+    "hajj_yemeni_corner": {
+      "title": "Entre la esquina yemení y la Piedra Negra"
+    },
+    "hajj_black_stone": {
+      "title": "En la Piedra Negra, en cada vuelta"
+    },
+    "hajj_stoning": {
+      "title": "Al lapidar las yamarat"
+    },
+    "hajj_sacrifice": {
+      "title": "Al sacrificar el animal"
+    },
+    "quran_2_127": {
+      "title": "Acepta esto de nosotros"
+    },
+    "quran_2_128": {
+      "title": "Haznos sumisos a Ti"
+    },
+    "quran_2_250": {
+      "title": "Paciencia y pies firmes"
+    },
+    "quran_2_286": {
+      "title": "No nos cargues más de lo que podemos"
+    },
+    "quran_3_16": {
+      "title": "Creemos, así que perdónanos"
+    },
+    "quran_3_38": {
+      "title": "Súplica de Zakariyya por buena descendencia"
+    },
+    "quran_3_53": {
+      "title": "Inscríbenos entre los testigos"
+    },
+    "quran_3_147": {
+      "title": "Perdona nuestros pecados y excesos"
+    },
+    "quran_3_191_194": {
+      "title": "Al reflexionar sobre la creación"
+    },
+    "quran_7_47": {
+      "title": "No con los injustos"
+    },
+    "quran_7_126": {
+      "title": "Paciencia, y morir como musulmanes"
+    },
+    "quran_10_85_86": {
+      "title": "Sálvanos de los opresores"
+    },
+    "quran_11_47": {
+      "title": "Súplica de Nuh: refugio de pedir sin saber"
+    },
+    "quran_12_101": {
+      "title": "Súplica de Yusuf: hazme morir musulmán"
+    },
+    "quran_14_40_41": {
+      "title": "Súplica de Ibrahim: la oración y mis padres"
+    },
+    "quran_17_80": {
+      "title": "Una entrada y una salida sinceras"
+    },
+    "quran_18_10": {
+      "title": "La gente de la cueva"
+    },
+    "quran_20_25_28": {
+      "title": "Súplica de Musa: abre mi pecho"
+    },
+    "quran_21_83": {
+      "title": "Súplica de Ayyub en la adversidad"
+    },
+    "quran_21_89": {
+      "title": "Súplica de Zakariyya: no me dejes solo"
+    },
+    "quran_23_29": {
+      "title": "Un lugar bendito donde llegar"
+    },
+    "quran_23_97_98": {
+      "title": "Refugio de las insinuaciones de los demonios"
+    },
+    "quran_23_109": {
+      "title": "Perdónanos y ten misericordia"
+    },
+    "quran_23_118": {
+      "title": "Perdona y ten misericordia"
+    },
+    "quran_25_65": {
+      "title": "Aparta de nosotros el castigo del Infierno"
+    },
+    "quran_26_83_85": {
+      "title": "Súplica de Ibrahim: sabiduría y el Jardín"
+    },
+    "quran_27_19": {
+      "title": "Súplica de Sulayman: gratitud"
+    },
+    "quran_28_16": {
+      "title": "Súplica de Musa: he sido injusto conmigo"
+    },
+    "quran_28_21": {
+      "title": "Súplica de Musa: sálvame de los injustos"
+    },
+    "quran_28_24": {
+      "title": "Súplica de Musa: necesitado de todo bien"
+    },
+    "quran_29_30": {
+      "title": "Súplica de Lut: ayuda contra los corruptores"
+    },
+    "quran_37_100": {
+      "title": "Súplica de Ibrahim por un hijo recto"
+    },
+    "quran_40_7_9": {
+      "title": "Súplica de los ángeles por los creyentes"
+    },
+    "quran_46_15": {
+      "title": "A los cuarenta: gratitud y buena descendencia"
+    },
+    "quran_59_10": {
+      "title": "Por quienes nos precedieron en la fe"
+    },
+    "quran_60_4_5": {
+      "title": "En Ti confiamos"
+    },
+    "quran_66_8": {
+      "title": "Completa nuestra luz"
+    },
+    "quran_66_11": {
+      "title": "Súplica de la mujer del Faraón: una casa junto a Ti"
+    },
+    "quran_71_28": {
+      "title": "Súplica de Nuh: perdón para los creyentes"
+    },
+    "searchPlaceholder": "Buscar súplicas",
+    "noResults": "No se encontró ninguna súplica",
+    "saved": "Guardadas",
+    "save": "Guardar {{title}}",
+    "unsave": "Quitar {{title}} de guardadas",
+    "openSource": "Abrir {{source}}"
   },
   "quran": {
     "meccan": "Mecana",
@@ -2932,7 +3074,7 @@
       "quran": "Marcadores, ayat destacadas, planes de khatmah, última lectura, recitador y tafsir",
       "settings": "Apariencia, método de cálculo, notificaciones y widgets",
       "location": "Lugares guardados y coordenadas",
-      "hadith": "Hadices leídos, marcadores, tus notas y tu nivel"
+      "hadith": "Hadices leídos, marcadores, tus notas, tu nivel y súplicas guardadas"
     },
     "count": {
       "prayers": "Oraciones",

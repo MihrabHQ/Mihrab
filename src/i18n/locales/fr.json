@@ -1095,7 +1095,8 @@
       "fasting": "Jeûne",
       "hajj": "Hajj et omra",
       "people": "Avec les autres",
-      "asking": "Générales"
+      "asking": "Générales",
+      "quran": "Du Coran"
     },
     "allCategories": "Toutes les invocations",
     "repeat": "Réciter ×{{count}}",
@@ -1786,7 +1787,148 @@
     },
     "food_milk": {
       "title": "Après avoir bu du lait"
-    }
+    },
+    "fasting_mercy": {
+      "title": "À la rupture du jeûne — par Ta miséricorde"
+    },
+    "hajj_arafah": {
+      "title": "Le jour d'Arafat"
+    },
+    "hajj_yemeni_corner": {
+      "title": "Entre l'angle yéménite et la Pierre noire"
+    },
+    "hajj_black_stone": {
+      "title": "À la Pierre noire, à chaque tour"
+    },
+    "hajj_stoning": {
+      "title": "En lapidant les jamarat"
+    },
+    "hajj_sacrifice": {
+      "title": "En égorgeant la bête du sacrifice"
+    },
+    "quran_2_127": {
+      "title": "Accepte ceci de nous"
+    },
+    "quran_2_128": {
+      "title": "Fais que nous Te soyons soumis"
+    },
+    "quran_2_250": {
+      "title": "Patience et pieds fermes"
+    },
+    "quran_2_286": {
+      "title": "Ne nous charge pas au-delà de nos forces"
+    },
+    "quran_3_16": {
+      "title": "Nous croyons, pardonne-nous"
+    },
+    "quran_3_38": {
+      "title": "Invocation de Zakariyya pour une bonne descendance"
+    },
+    "quran_3_53": {
+      "title": "Inscris-nous parmi les témoins"
+    },
+    "quran_3_147": {
+      "title": "Pardonne nos péchés et nos excès"
+    },
+    "quran_3_191_194": {
+      "title": "En méditant sur la création"
+    },
+    "quran_7_47": {
+      "title": "Pas avec les injustes"
+    },
+    "quran_7_126": {
+      "title": "Patience, et mourir musulmans"
+    },
+    "quran_10_85_86": {
+      "title": "Sauve-nous des oppresseurs"
+    },
+    "quran_11_47": {
+      "title": "Invocation de Nuh — refuge contre demander sans savoir"
+    },
+    "quran_12_101": {
+      "title": "Invocation de Yusuf — fais-moi mourir musulman"
+    },
+    "quran_14_40_41": {
+      "title": "Invocation d'Ibrahim — la prière et mes parents"
+    },
+    "quran_17_80": {
+      "title": "Une entrée et une sortie de vérité"
+    },
+    "quran_18_10": {
+      "title": "Les gens de la caverne"
+    },
+    "quran_20_25_28": {
+      "title": "Invocation de Musa — ouvre ma poitrine"
+    },
+    "quran_21_83": {
+      "title": "Invocation d'Ayyub dans l'épreuve"
+    },
+    "quran_21_89": {
+      "title": "Invocation de Zakariyya — ne me laisse pas seul"
+    },
+    "quran_23_29": {
+      "title": "Un lieu béni où débarquer"
+    },
+    "quran_23_97_98": {
+      "title": "Refuge contre les incitations des démons"
+    },
+    "quran_23_109": {
+      "title": "Pardonne-nous et fais-nous miséricorde"
+    },
+    "quran_23_118": {
+      "title": "Pardonne et fais miséricorde"
+    },
+    "quran_25_65": {
+      "title": "Écarte de nous le châtiment de l'Enfer"
+    },
+    "quran_26_83_85": {
+      "title": "Invocation d'Ibrahim — la sagesse et le Jardin"
+    },
+    "quran_27_19": {
+      "title": "Invocation de Sulayman — la gratitude"
+    },
+    "quran_28_16": {
+      "title": "Invocation de Musa — j'ai été injuste envers moi-même"
+    },
+    "quran_28_21": {
+      "title": "Invocation de Musa — sauve-moi des injustes"
+    },
+    "quran_28_24": {
+      "title": "Invocation de Musa — ayant besoin de tout bien"
+    },
+    "quran_29_30": {
+      "title": "Invocation de Lut — aide contre les corrupteurs"
+    },
+    "quran_37_100": {
+      "title": "Invocation d'Ibrahim pour un enfant vertueux"
+    },
+    "quran_40_7_9": {
+      "title": "Invocation des anges pour les croyants"
+    },
+    "quran_46_15": {
+      "title": "À quarante ans — gratitude et bonne descendance"
+    },
+    "quran_59_10": {
+      "title": "Pour ceux qui nous ont précédés dans la foi"
+    },
+    "quran_60_4_5": {
+      "title": "À Toi nous nous remettons"
+    },
+    "quran_66_8": {
+      "title": "Parfais notre lumière"
+    },
+    "quran_66_11": {
+      "title": "Invocation de la femme de Pharaon — une maison près de Toi"
+    },
+    "quran_71_28": {
+      "title": "Invocation de Nuh — pardon pour les croyants"
+    },
+    "searchPlaceholder": "Rechercher une invocation",
+    "noResults": "Aucune invocation trouvée",
+    "saved": "Enregistrées",
+    "save": "Enregistrer {{title}}",
+    "unsave": "Retirer {{title}} des enregistrées",
+    "openSource": "Ouvrir {{source}}"
   },
   "quran": {
     "meccan": "Mecquoise",
@@ -2932,7 +3074,7 @@
       "quran": "Signets, ayat favorites, plans de khatma, dernière lecture, récitateur et tafsir",
       "settings": "Apparence, méthode de calcul, notifications et widgets",
       "location": "Lieux enregistrés et coordonnées",
-      "hadith": "Hadiths lus, signets, vos notes et votre niveau"
+      "hadith": "Hadiths lus, signets, vos notes, votre niveau et invocations enregistrées"
     },
     "count": {
       "prayers": "Prières",

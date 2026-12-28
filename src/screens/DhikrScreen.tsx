@@ -32,6 +32,8 @@ type Props = {
   navigation?: {
     setParams?: (params: { view?: DhikrView; category?: string }) => void;
     addListener?: (event: 'focus', cb: () => void) => (() => void) | undefined;
+    /** A dua's source opens where it is: the muṣḥaf, or the hadith reader. */
+    navigate?: (name: string, params: object) => void;
   };
 };
 

@@ -217,7 +217,7 @@ as the OFL.txt accompanies the font file.
 
 ### Current state
 
-The bundled dua collection has two parts, and every entry names the
+The bundled dua collection has three parts, and every entry names the
 collection it is quoted from in its `source` field:
 
 - `src/duas/duas.ts`: the cards typed and checked one at a time.
@@ -226,8 +226,14 @@ collection it is quoted from in its `source` field:
   [hadith-policy.md](hadith-policy.md) (§5). `node
   scripts/hadith/check-duas.ts` checks every text, letter for letter,
   against the hadith it cites, and the grades of both parts.
+- `src/duas/quranDuas.ts` (#179): duas in the words of the Qur'an, copied
+  from the app's own muṣḥaf text; `__tests__/duaQuran.test.ts` holds each
+  to it, mark for mark.
 
-The English and the pronunciation are ours in both.
+`src/duas/duaHadith.json` names the row of the app's books each card's
+hadith is, for the card to open.
+
+The English and the pronunciation are ours in all three.
 
 ### Free dataset — multiple open-source mirrors
 

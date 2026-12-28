@@ -1094,7 +1094,8 @@
       "fasting": "Oruç",
       "hajj": "Hac ve umre",
       "people": "İnsanlarla",
-      "asking": "Genel"
+      "asking": "Genel",
+      "quran": "Kur’an’dan"
     },
     "allCategories": "Tüm dualar",
     "repeat": "Oku ×{{count}}",
@@ -1785,7 +1786,148 @@
     },
     "food_milk": {
       "title": "Süt içtikten sonra"
-    }
+    },
+    "fasting_mercy": {
+      "title": "İftar ederken — rahmetinle"
+    },
+    "hajj_arafah": {
+      "title": "Arefe günü"
+    },
+    "hajj_yemeni_corner": {
+      "title": "Rükn-i Yemânî ile Hacerülesved arasında"
+    },
+    "hajj_black_stone": {
+      "title": "Hacerülesved'de, her turda"
+    },
+    "hajj_stoning": {
+      "title": "Şeytan taşlarken"
+    },
+    "hajj_sacrifice": {
+      "title": "Kurban keserken"
+    },
+    "quran_2_127": {
+      "title": "Bunu bizden kabul et"
+    },
+    "quran_2_128": {
+      "title": "Bizi Sana teslim olanlardan kıl"
+    },
+    "quran_2_250": {
+      "title": "Sabır ve sağlam ayaklar"
+    },
+    "quran_2_286": {
+      "title": "Bize gücümüzü aşanı yükleme"
+    },
+    "quran_3_16": {
+      "title": "İnandık, bizi bağışla"
+    },
+    "quran_3_38": {
+      "title": "Zekeriya'nın hayırlı nesil duası"
+    },
+    "quran_3_53": {
+      "title": "Bizi şahitlerle beraber yaz"
+    },
+    "quran_3_147": {
+      "title": "Günahlarımızı ve aşırılıklarımızı bağışla"
+    },
+    "quran_3_191_194": {
+      "title": "Yaratılışı düşünürken"
+    },
+    "quran_7_47": {
+      "title": "Zalimlerle beraber kılma"
+    },
+    "quran_7_126": {
+      "title": "Sabır ve Müslüman olarak ölmek"
+    },
+    "quran_10_85_86": {
+      "title": "Bizi zalim kavimden kurtar"
+    },
+    "quran_11_47": {
+      "title": "Nuh'un duası — bilmeden istemekten sığınma"
+    },
+    "quran_12_101": {
+      "title": "Yusuf'un duası — canımı Müslüman olarak al"
+    },
+    "quran_14_40_41": {
+      "title": "İbrahim'in duası — namaz ve anne babam"
+    },
+    "quran_17_80": {
+      "title": "Doğrulukla giriş ve çıkış"
+    },
+    "quran_18_10": {
+      "title": "Mağara ehli"
+    },
+    "quran_20_25_28": {
+      "title": "Musa'nın duası — göğsümü aç"
+    },
+    "quran_21_83": {
+      "title": "Eyyub'un sıkıntıdaki duası"
+    },
+    "quran_21_89": {
+      "title": "Zekeriya'nın duası — beni yalnız bırakma"
+    },
+    "quran_23_29": {
+      "title": "Bereketli bir iniş yeri"
+    },
+    "quran_23_97_98": {
+      "title": "Şeytanların kışkırtmasından sığınma"
+    },
+    "quran_23_109": {
+      "title": "Bizi bağışla ve bize acı"
+    },
+    "quran_23_118": {
+      "title": "Bağışla ve merhamet et"
+    },
+    "quran_25_65": {
+      "title": "Cehennem azabını bizden uzaklaştır"
+    },
+    "quran_26_83_85": {
+      "title": "İbrahim'in duası — hikmet ve cennet"
+    },
+    "quran_27_19": {
+      "title": "Süleyman'ın duası — şükür"
+    },
+    "quran_28_16": {
+      "title": "Musa'nın duası — kendime zulmettim"
+    },
+    "quran_28_21": {
+      "title": "Musa'nın duası — beni zalimlerden kurtar"
+    },
+    "quran_28_24": {
+      "title": "Musa'nın duası — her hayra muhtacım"
+    },
+    "quran_29_30": {
+      "title": "Lut'un duası — bozgunculara karşı yardım"
+    },
+    "quran_37_100": {
+      "title": "İbrahim'in salih evlat duası"
+    },
+    "quran_40_7_9": {
+      "title": "Meleklerin müminlere duası"
+    },
+    "quran_46_15": {
+      "title": "Kırk yaşında — şükür ve salih nesil"
+    },
+    "quran_59_10": {
+      "title": "Bizden önce iman edenler için"
+    },
+    "quran_60_4_5": {
+      "title": "Sana dayandık"
+    },
+    "quran_66_8": {
+      "title": "Nurumuzu tamamla"
+    },
+    "quran_66_11": {
+      "title": "Firavun'un hanımının duası — katında bir ev"
+    },
+    "quran_71_28": {
+      "title": "Nuh'un duası — müminlere bağışlanma"
+    },
+    "searchPlaceholder": "Dualarda ara",
+    "noResults": "Dua bulunamadı",
+    "saved": "Kaydedilenler",
+    "save": "Kaydet: {{title}}",
+    "unsave": "Kaydedilenlerden çıkar: {{title}}",
+    "openSource": "Aç: {{source}}"
   },
   "quran": {
     "meccan": "Mekki",
@@ -2931,7 +3073,7 @@
       "quran": "Yer imleri, yıldızlı ayetler, hatim planları, kaldığınız yer, kari ve tefsir",
       "settings": "Görünüm, hesaplama yöntemi, bildirimler ve widget'lar",
       "location": "Kayıtlı yerler ve koordinatlar",
-      "hadith": "Okunan hadisler, yer imleri, notlarınız ve seviyeniz"
+      "hadith": "Okunan hadisler, yer imleri, notlarınız, seviyeniz ve kaydedilen dualar"
     },
     "count": {
       "prayers": "Namazlar",

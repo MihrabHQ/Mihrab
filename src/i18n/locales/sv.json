@@ -1094,7 +1094,8 @@
       "fasting": "Fasta",
       "hajj": "Hajj och umrah",
       "people": "Med andra",
-      "asking": "Allmänt"
+      "asking": "Allmänt",
+      "quran": "Ur Koranen"
     },
     "allCategories": "Alla duor",
     "repeat": "Recitera ×{{count}}",
@@ -1785,7 +1786,148 @@
     },
     "food_milk": {
       "title": "Efter att ha druckit mjölk"
-    }
+    },
+    "fasting_mercy": {
+      "title": "När fastan bryts — vid Din barmhärtighet"
+    },
+    "hajj_arafah": {
+      "title": "På Arafahdagen"
+    },
+    "hajj_yemeni_corner": {
+      "title": "Mellan jemenitiska hörnet och svarta stenen"
+    },
+    "hajj_black_stone": {
+      "title": "Vid svarta stenen, varje varv"
+    },
+    "hajj_stoning": {
+      "title": "När man stenar jamarat"
+    },
+    "hajj_sacrifice": {
+      "title": "När offerdjuret slaktas"
+    },
+    "quran_2_127": {
+      "title": "Ta emot detta av oss"
+    },
+    "quran_2_128": {
+      "title": "Låt oss underkasta oss Dig"
+    },
+    "quran_2_250": {
+      "title": "Tålamod och fasta fötter"
+    },
+    "quran_2_286": {
+      "title": "Lägg inte på oss mer än vi orkar"
+    },
+    "quran_3_16": {
+      "title": "Vi tror, så förlåt oss"
+    },
+    "quran_3_38": {
+      "title": "Zakariyyas dua om goda barn"
+    },
+    "quran_3_53": {
+      "title": "Skriv in oss bland vittnena"
+    },
+    "quran_3_147": {
+      "title": "Förlåt våra synder och överdrifter"
+    },
+    "quran_3_191_194": {
+      "title": "När man begrundar skapelsen"
+    },
+    "quran_7_47": {
+      "title": "Inte bland dem som gör orätt"
+    },
+    "quran_7_126": {
+      "title": "Tålamod, och att dö som muslimer"
+    },
+    "quran_10_85_86": {
+      "title": "Rädda oss från förtryckare"
+    },
+    "quran_11_47": {
+      "title": "Nuhs dua — skydd mot att be utan kunskap"
+    },
+    "quran_12_101": {
+      "title": "Yusufs dua — låt mig dö som muslim"
+    },
+    "quran_14_40_41": {
+      "title": "Ibrahims dua — bönen och mina föräldrar"
+    },
+    "quran_17_80": {
+      "title": "En sann ingång och en sann utgång"
+    },
+    "quran_18_10": {
+      "title": "Grottans folk"
+    },
+    "quran_20_25_28": {
+      "title": "Musas dua — öppna mitt bröst"
+    },
+    "quran_21_83": {
+      "title": "Ayyubs dua i nöden"
+    },
+    "quran_21_89": {
+      "title": "Zakariyyas dua — lämna mig inte ensam"
+    },
+    "quran_23_29": {
+      "title": "En välsignad plats att landa på"
+    },
+    "quran_23_97_98": {
+      "title": "Skydd mot djävlarnas ingivelser"
+    },
+    "quran_23_109": {
+      "title": "Förlåt oss och förbarma Dig"
+    },
+    "quran_23_118": {
+      "title": "Förlåt och förbarma Dig"
+    },
+    "quran_25_65": {
+      "title": "Vänd bort helvetets straff från oss"
+    },
+    "quran_26_83_85": {
+      "title": "Ibrahims dua — visdom och paradiset"
+    },
+    "quran_27_19": {
+      "title": "Sulaymans dua — tacksamhet"
+    },
+    "quran_28_16": {
+      "title": "Musas dua — jag har gjort orätt mot mig själv"
+    },
+    "quran_28_21": {
+      "title": "Musas dua — rädda mig från dem som gör orätt"
+    },
+    "quran_28_24": {
+      "title": "Musas dua — i behov av allt gott"
+    },
+    "quran_29_30": {
+      "title": "Luts dua — hjälp mot fördärvarna"
+    },
+    "quran_37_100": {
+      "title": "Ibrahims dua om ett rättfärdigt barn"
+    },
+    "quran_40_7_9": {
+      "title": "Änglarnas dua för de troende"
+    },
+    "quran_46_15": {
+      "title": "Vid fyrtio — tacksamhet och goda barn"
+    },
+    "quran_59_10": {
+      "title": "För dem som gick före oss i tron"
+    },
+    "quran_60_4_5": {
+      "title": "På Dig förlitar vi oss"
+    },
+    "quran_66_8": {
+      "title": "Fullkomna vårt ljus"
+    },
+    "quran_66_11": {
+      "title": "Faraos hustrus dua — ett hus nära Dig"
+    },
+    "quran_71_28": {
+      "title": "Nuhs dua — förlåtelse för de troende"
+    },
+    "searchPlaceholder": "Sök bland duor",
+    "noResults": "Ingen dua hittades",
+    "saved": "Sparade",
+    "save": "Spara {{title}}",
+    "unsave": "Ta bort {{title}} från sparade",
+    "openSource": "Öppna {{source}}"
   },
   "quran": {
     "meccan": "Meckansk",
@@ -2931,7 +3073,7 @@
       "quran": "Bokmärken, stjärnmärkta ayat, khatmah-planer, senast lästa, reciterare och tafsir",
       "settings": "Utseende, beräkningsmetod, aviseringar och widgetar",
       "location": "Sparade platser och koordinater",
-      "hadith": "Lästa hadither, bokmärken, dina anteckningar och din nivå"
+      "hadith": "Lästa hadither, bokmärken, dina anteckningar, din nivå och sparade duor"
     },
     "count": {
       "prayers": "Böner",

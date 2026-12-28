@@ -1094,7 +1094,8 @@
       "fasting": "Fasting",
       "hajj": "Hajj and umrah",
       "people": "With others",
-      "asking": "General"
+      "asking": "General",
+      "quran": "From the Quran"
     },
     "allCategories": "All duas",
     "repeat": "Recite ×{{count}}",
@@ -1785,7 +1786,148 @@
     },
     "food_milk": {
       "title": "After drinking milk"
-    }
+    },
+    "fasting_mercy": {
+      "title": "On breaking the fast — by Your mercy"
+    },
+    "hajj_arafah": {
+      "title": "On the day of Arafah"
+    },
+    "hajj_yemeni_corner": {
+      "title": "Between the Yemeni corner and the Black Stone"
+    },
+    "hajj_black_stone": {
+      "title": "At the Black Stone, each round"
+    },
+    "hajj_stoning": {
+      "title": "Stoning the jamarat"
+    },
+    "hajj_sacrifice": {
+      "title": "On slaughtering the sacrifice"
+    },
+    "quran_2_127": {
+      "title": "Accept this from us"
+    },
+    "quran_2_128": {
+      "title": "Make us submit to You"
+    },
+    "quran_2_250": {
+      "title": "Patience and firm feet"
+    },
+    "quran_2_286": {
+      "title": "Do not burden us beyond our strength"
+    },
+    "quran_3_16": {
+      "title": "We believe, so forgive us"
+    },
+    "quran_3_38": {
+      "title": "Zakariyya's dua for good offspring"
+    },
+    "quran_3_53": {
+      "title": "Write us among the witnesses"
+    },
+    "quran_3_147": {
+      "title": "Forgive our sins and our excesses"
+    },
+    "quran_3_191_194": {
+      "title": "On reflecting on creation"
+    },
+    "quran_7_47": {
+      "title": "Not with the wrongdoers"
+    },
+    "quran_7_126": {
+      "title": "Patience, and to die as Muslims"
+    },
+    "quran_10_85_86": {
+      "title": "Save us from an oppressive people"
+    },
+    "quran_11_47": {
+      "title": "Nuh's dua — refuge from asking without knowledge"
+    },
+    "quran_12_101": {
+      "title": "Yusuf's dua — take me as a Muslim"
+    },
+    "quran_14_40_41": {
+      "title": "Ibrahim's dua — the prayer, and my parents"
+    },
+    "quran_17_80": {
+      "title": "A truthful entrance and a truthful exit"
+    },
+    "quran_18_10": {
+      "title": "The people of the cave"
+    },
+    "quran_20_25_28": {
+      "title": "Musa's dua — open my chest"
+    },
+    "quran_21_83": {
+      "title": "Ayyub's dua in hardship"
+    },
+    "quran_21_89": {
+      "title": "Zakariyya's dua — do not leave me alone"
+    },
+    "quran_23_29": {
+      "title": "A blessed place to land"
+    },
+    "quran_23_97_98": {
+      "title": "Refuge from the promptings of the devils"
+    },
+    "quran_23_109": {
+      "title": "Forgive us and have mercy on us"
+    },
+    "quran_23_118": {
+      "title": "Forgive and have mercy"
+    },
+    "quran_25_65": {
+      "title": "Turn the punishment of Hell away from us"
+    },
+    "quran_26_83_85": {
+      "title": "Ibrahim's dua — wisdom and the Garden"
+    },
+    "quran_27_19": {
+      "title": "Sulayman's dua — thankfulness"
+    },
+    "quran_28_16": {
+      "title": "Musa's dua — I have wronged myself"
+    },
+    "quran_28_21": {
+      "title": "Musa's dua — save me from the wrongdoers"
+    },
+    "quran_28_24": {
+      "title": "Musa's dua — in need of any good"
+    },
+    "quran_29_30": {
+      "title": "Lut's dua — help against the corrupt"
+    },
+    "quran_37_100": {
+      "title": "Ibrahim's dua for a righteous child"
+    },
+    "quran_40_7_9": {
+      "title": "The angels' dua for the believers"
+    },
+    "quran_46_15": {
+      "title": "At forty — thankfulness and good offspring"
+    },
+    "quran_59_10": {
+      "title": "For those who came before us in faith"
+    },
+    "quran_60_4_5": {
+      "title": "On You we rely"
+    },
+    "quran_66_8": {
+      "title": "Complete our light for us"
+    },
+    "quran_66_11": {
+      "title": "The dua of Pharaoh's wife — a house near You"
+    },
+    "quran_71_28": {
+      "title": "Nuh's dua — forgiveness for the believers"
+    },
+    "searchPlaceholder": "Search duas",
+    "noResults": "No dua found",
+    "saved": "Saved",
+    "save": "Save {{title}}",
+    "unsave": "Remove {{title}} from saved",
+    "openSource": "Open {{source}}"
   },
   "quran": {
     "meccan": "Meccan",
@@ -2931,7 +3073,7 @@
       "quran": "Bookmarks, starred ayat, khatmah plans, last read, reciter and tafsir",
       "settings": "Appearance, calculation method, notifications and widgets",
       "location": "Saved places and coordinates",
-      "hadith": "Hadith read, bookmarks, your notes and your level"
+      "hadith": "Hadith read, bookmarks, your notes, your level and saved duas"
     },
     "count": {
       "prayers": "Prayers",

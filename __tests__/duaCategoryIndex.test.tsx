@@ -251,6 +251,56 @@ describe('a category opens, and back closes it', () => {
   });
 });
 
+describe('searching the library, and saving from it — #179', () => {
+  const field = (tree: ReturnType<typeof create>) => tree.root.findAll(n => n.props.testID === 'duas-search' && !!n.props.onChangeText)[0];
+  const byId = (tree: ReturnType<typeof create>, id: string) => tree.root.findAll(n => n.props.testID === id && !!n.props.onPress)[0];
+
+  it('shows the duas found in the groups’ place, and back gives the groups again', () => {
+    const tree = render();
+    act(() => field(tree).props.onChangeText('talbiyah'));
+    expect(texts(tree.root)).toContain('The talbiyah');
+    expect(texts(tree.root)).not.toContain('duas.cat.travel');
+    act(() => {
+      expect(mockIntercept!()).toBe(true);
+    });
+    expect(texts(tree.root)).toContain('duas.cat.travel');
+  });
+
+  it('says so when nothing is found', () => {
+    const tree = render();
+    act(() => field(tree).props.onChangeText('xylophone'));
+    expect(texts(tree.root)).toContain('duas.noResults');
+  });
+
+  it('keeps a saved dua at the top of the index, and lets it go again', async () => {
+    const tree = render();
+    expect(texts(tree.root)).not.toContain('duas.saved');
+    act(() => field(tree).props.onChangeText('talbiyah'));
+    await act(async () => byId(tree, 'dua-save-hajj_talbiyah').props.onPress());
+    act(() => field(tree).props.onChangeText(''));
+    expect(texts(tree.root)).toContain('duas.saved');
+    const row = tree.root.findAllByProps({ accessibilityRole: 'button' }).find(n => n.props.accessibilityLabel === 'duas.saved');
+    act(() => row!.props.onPress());
+    expect(texts(tree.root)).toContain('The talbiyah');
+    await act(async () => byId(tree, 'dua-save-hajj_talbiyah').props.onPress());
+    expect(texts(tree.root)).not.toContain('The talbiyah');
+  });
+
+  it('opens a source where it is: the ayah, or the hadith', () => {
+    const navigate = jest.fn();
+    let tree!: ReturnType<typeof create>;
+    act(() => {
+      tree = create(<DuasScreen navigation={{ navigate }} />);
+    });
+    act(() => field(tree).props.onChangeText('talbiyah'));
+    act(() => byId(tree, 'dua-source-hajj_talbiyah').props.onPress());
+    expect(navigate).toHaveBeenLastCalledWith('HadithReader', { id: expect.stringMatching(/^b:bukhari:/) });
+    act(() => field(tree).props.onChangeText('Quran 21:89'));
+    act(() => byId(tree, 'dua-source-quran_21_89').props.onPress());
+    expect(navigate).toHaveBeenLastCalledWith('QuranSurah', { surahNumber: 21, scrollToAyah: 89 });
+  });
+});
+
 describe('a reminder opens its own category — issue #39', () => {
   const renderLinked = (category?: string) => {
     const setParams = jest.fn();

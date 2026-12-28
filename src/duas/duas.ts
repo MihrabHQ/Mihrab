@@ -11,6 +11,7 @@
  * be taken: docs/data-sources.md.
  */
 import { HADITH_DUAS } from './hadithDuas';
+import { QURAN_DUAS } from './quranDuas';
 
 export type DuaCategory =
   | 'morning'
@@ -38,6 +39,7 @@ export type DuaCategory =
   | 'knowledge'
   | 'protection'
   | 'guidance'
+  | 'quran'
   | 'asking';
 
 export type Dua = {
@@ -1628,6 +1630,8 @@ export const DUAS: ReadonlyArray<Dua> = [
   // — Quoted from the hadith the app serves (#179), after the cards above
   //   in every category they share.
   ...HADITH_DUAS,
+  // — In the words of the Qur'an (#179).
+  ...QURAN_DUAS,
 ] as const;
 
 /**
@@ -1668,6 +1672,7 @@ export const DUA_CATEGORIES: DuaCategory[] = [
   'knowledge',
   'protection',
   'guidance',
+  'quran',
   'asking',
 ];
 
@@ -1723,7 +1728,7 @@ export const DUA_SECTIONS: ReadonlyArray<DuaSection> = [
   },
   {
     id: 'asking',
-    categories: ['gratitude', 'family', 'knowledge', 'protection', 'guidance', 'asking'],
+    categories: ['gratitude', 'family', 'knowledge', 'protection', 'guidance', 'quran', 'asking'],
   },
 ];
 
@@ -1751,8 +1756,35 @@ export function isDuaCategory(value: unknown): value is DuaCategory {
   );
 }
 
+/**
+ * Duas shown in a second group besides their own, where a reader would look
+ * for them as well. After the group's own, and one card, not a copy.
+ */
+const ALSO_IN: Partial<Record<DuaCategory, readonly string[]>> = {
+  fasting: ['forgiveness_laylat_al_qadr', 'weather_new_moon'],
+  hajj: ['travel_returning'],
+  eid: ['hajj_sacrifice'],
+  quran: [
+    'guidance_rabbana_atina',
+    'guidance_against_being_misled',
+    'forgiveness_rabbi_ighfir',
+    'family_for_offspring',
+    'family_for_parents',
+    'knowledge_seeking',
+  ],
+};
+
 export function duasByCategory(category: DuaCategory): Dua[] {
-  return DUAS.filter(d => d.category === category);
+  const also = ALSO_IN[category] ?? [];
+  return [
+    ...DUAS.filter(d => d.category === category),
+    ...also.flatMap(id => DUAS.find(d => d.id === id) ?? []),
+  ];
+}
+
+/** Every group a dua is shown in, its own first. */
+export function categoriesOf(dua: Dua): DuaCategory[] {
+  return [dua.category, ...DUA_CATEGORIES.filter(c => ALSO_IN[c]?.includes(dua.id))];
 }
 
 export function findDua(id: string): Dua | undefined {
