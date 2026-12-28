@@ -37,5 +37,5 @@ export function duaSourceLink(dua: Pick<Dua, 'id' | 'source'>): DuaSourceLink | 
   if (verse) return { kind: 'ayah', verse };
   const id = (DUA_HADITH as Record<string, string>)[dua.id];
   if (!id) return null;
-  return { kind: 'hadith', id, cited: CITED[id.split(':')[1]]?.exec(dua.source)?.[0] ?? '' };
+  return { kind: 'hadith', id, cited: CITED[id.split(':')[1] ?? '']?.exec(dua.source)?.[0] ?? '' };
 }
