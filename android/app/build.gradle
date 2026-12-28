@@ -267,8 +267,8 @@ android {
         applicationId "com.prayer_times"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 366
-        versionName "3.0.0"
+        versionCode 370
+        versionName "3.0.1"
         // Hardware memory tagging (ARM MTE) for the app's native heap:
         // see the note on `memtagMode` in AndroidManifest.xml.
         // `-PmemtagMode=sync` makes a build that faults AT the bad access,

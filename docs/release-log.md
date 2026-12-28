@@ -1688,3 +1688,13 @@ were never in a release were found; and What's new was looked at in Arabic
 before the cut, which found lines beginning with a Latin word laid out the
 wrong way. The release was cut from a second clone, with the `python3` that
 has `certifi` first on the PATH, which 2.47.0 had missed.
+
+## 3.0.1 (370) — 2026-12-28
+
+Ran clean on the first attempt.
+
+Changed the release cycle itself:
+
+  - `scripts/release/preflight.ts`
+
+**Lesson:** _(unfilled)_
