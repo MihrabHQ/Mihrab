@@ -1931,7 +1931,250 @@
     "saved": "المحفوظة",
     "save": "احفظ {{title}}",
     "unsave": "أزل {{title}} من المحفوظة",
-    "openSource": "افتح {{source}}"
+    "openSource": "افتح {{source}}",
+    "prayer_adhan_maghrib": {
+      "title": "عند أذان المغرب"
+    },
+    "prayer_open_character": {
+      "title": "الاستفتاح: اهدني لأحسن الأخلاق"
+    },
+    "prayer_open_refuge": {
+      "title": "قبل القراءة: الاستعاذة من الشيطان"
+    },
+    "prayer_night_begin": {
+      "title": "افتتاح قيام الليل: اغفر لي واهدني"
+    },
+    "prayer_sujud_praise": {
+      "title": "في الركوع أو السجود: سبحانك وبحمدك"
+    },
+    "prayer_rise_purify": {
+      "title": "الرفع من الركوع: اللهم طهرني"
+    },
+    "prayer_sujud_hidden_open": {
+      "title": "في السجود: ما أسررت وما أعلنت"
+    },
+    "prayer_sujud_recitation_reward": {
+      "title": "سجود التلاوة: اكتب لي بها أجرًا"
+    },
+    "prayer_between_mercy": {
+      "title": "بين السجدتين: اللهم اغفر لي وارحمني"
+    },
+    "prayer_salawat_wives": {
+      "title": "الصلاة على النبي ﷺ وأزواجه وذريته"
+    },
+    "prayer_end_sin_debt": {
+      "title": "قبل السلام: من المأثم والمغرم"
+    },
+    "prayer_end_firmness": {
+      "title": "في الصلاة: الثبات والقلب السليم"
+    },
+    "prayer_end_garden": {
+      "title": "قبل السلام: الجنة والنجاة من النار"
+    },
+    "afterPrayer_fire_seven": {
+      "title": "بعد الفجر والمغرب: أجرني من النار"
+    },
+    "afterPrayer_set_right": {
+      "title": "أصلح لي ديني ودنياي"
+    },
+    "mosque_entering_bismillah": {
+      "title": "دخول المسجد: بسم الله والسلام على رسول الله"
+    },
+    "mosque_leaving_protect": {
+      "title": "الخروج من المسجد: اعصمني من الشيطان"
+    },
+    "mosque_imams": {
+      "title": "للأئمة والمؤذنين"
+    },
+    "hajj_talbiyah_more": {
+      "title": "التلبية: زيادة ابن عمر"
+    },
+    "hajj_condition": {
+      "title": "الاشتراط في الإحرام"
+    },
+    "hajj_sincere": {
+      "title": "حجة لا رياء فيها ولا سمعة"
+    },
+    "hajj_safa_islam": {
+      "title": "على الصفا: الثبات على الإسلام"
+    },
+    "hajj_sacrifice_full": {
+      "title": "قبل ذبح الأضحية: وجهت وجهي"
+    },
+    "people_make_firm": {
+      "title": "لغيرك: اللهم ثبته واجعله هاديًا مهديًا"
+    },
+    "people_lender": {
+      "title": "عند قضاء الدين"
+    },
+    "people_charity": {
+      "title": "لمن أتى بزكاته"
+    },
+    "people_judge": {
+      "title": "لمن يقضي بين الناس"
+    },
+    "people_speech": {
+      "title": "خطبة الحاجة"
+    },
+    "people_leaders": {
+      "title": "لمن ولي أمر الأمة وعليه"
+    },
+    "people_good_company": {
+      "title": "جليس صالح"
+    },
+    "travel_companion": {
+      "title": "للسفر: اللهم اصحبنا في سفرنا"
+    },
+    "travel_mounted": {
+      "title": "عند الاستواء على المركوب: ظلمت نفسي"
+    },
+    "travel_for_traveller": {
+      "title": "للمسافر: اطو له الأرض"
+    },
+    "travel_night_stop": {
+      "title": "إذا أقبل الليل في السفر"
+    },
+    "travel_dawn": {
+      "title": "في السفر عند السحر"
+    },
+    "travel_leaving_behind": {
+      "title": "دعاء المسافر للمقيم"
+    },
+    "distress_battle": {
+      "title": "عند لقاء العدو: أنت عضدي"
+    },
+    "distress_clouds": {
+      "title": "على العدو: مجري السحاب"
+    },
+    "family_child_plenty": {
+      "title": "للولد: أكثر ماله وولده وبارك له"
+    },
+    "family_married_blessing": {
+      "title": "للزوجين: اللهم بارك لهم"
+    },
+    "sickness_ruqyah_jibril": {
+      "title": "رقية جبريل"
+    },
+    "sickness_ruqyah_cure": {
+      "title": "الرقية: من كل داء يشفيك"
+    },
+    "sickness_our_earth": {
+      "title": "الرقية: تربة أرضنا"
+    },
+    "sickness_heal_servant": {
+      "title": "للمريض: اللهم اشف عبدك"
+    },
+    "sickness_throes": {
+      "title": "في سكرات الموت"
+    },
+    "sickness_wipe_away": {
+      "title": "امسح الباس رب الناس"
+    },
+    "funeral_good_outcome": {
+      "title": "عند الوفاة: أعقبني منه عقبى حسنة"
+    },
+    "funeral_her_lord": {
+      "title": "في صلاة الجنازة: أنت ربها"
+    },
+    "funeral_in_your_care": {
+      "title": "في صلاة الجنازة: في ذمتك وحبل جوارك"
+    },
+    "funeral_your_servant": {
+      "title": "في صلاة الجنازة: إنه عبدك"
+    },
+    "funeral_child": {
+      "title": "في صلاة الجنازة على الصبي"
+    },
+    "funeral_graves_mercy": {
+      "title": "زيارة القبور: يرحم الله المستقدمين والمستأخرين"
+    },
+    "weather_rain_helpful": {
+      "title": "الاستسقاء: غيثًا مغيثًا"
+    },
+    "weather_rain_sermon": {
+      "title": "الاستسقاء: أنت الغني ونحن الفقراء"
+    },
+    "weather_rain_servants": {
+      "title": "الاستسقاء: اسق عبادك وبهائمك"
+    },
+    "weather_cloud": {
+      "title": "عند رؤية السحاب مقبلًا"
+    },
+    "forgiveness_glory_often": {
+      "title": "سبحانك وبحمدك أستغفرك وأتوب إليك"
+    },
+    "protection_going_out": {
+      "title": "عند الخروج: أن أضل أو أظلم"
+    },
+    "protection_overpowered": {
+      "title": "من غلبة الدين والعدو"
+    },
+    "protection_laziness_sin": {
+      "title": "من الكسل والمأثم والفتن"
+    },
+    "protection_jibril_fire": {
+      "title": "رب جبرائيل: من حر النار"
+    },
+    "protection_prayer_benefit": {
+      "title": "من صلاة لا تنفع"
+    },
+    "protection_disbelief_debt": {
+      "title": "من الكفر والدين"
+    },
+    "asking_right_mind": {
+      "title": "اللهم ألهمني رشدي"
+    },
+    "asking_join_hearts": {
+      "title": "اللهم ألف بين قلوبنا"
+    },
+    "asking_wellbeing": {
+      "title": "المعافاة في الدنيا والآخرة"
+    },
+    "asking_rejoice": {
+      "title": "إذا أحسنوا استبشروا وإذا أساءوا استغفروا"
+    },
+    "asking_poor": {
+      "title": "مع المساكين"
+    },
+    "asking_martyrdom": {
+      "title": "دعاء عمر: ارزقني شهادة في سبيلك"
+    },
+    "asking_glory_count": {
+      "title": "سبحان الله عدد ما خلق"
+    },
+    "asking_ten_words": {
+      "title": "كلمات علمها النبي ﷺ رجلًا"
+    },
+    "asking_early_hours": {
+      "title": "البركة في البكور"
+    },
+    "food_better": {
+      "title": "عند الطعام: وأطعمنا خيرًا منه"
+    },
+    "food_sufficed": {
+      "title": "بعد الطعام: الذي كفانا وأروانا"
+    },
+    "sleep_side": {
+      "title": "عند الاضطجاع: وأخسئ شيطاني"
+    },
+    "sleep_sufficed": {
+      "title": "عند الاضطجاع: الذي كفاني وآواني"
+    },
+    "sleep_waking_night": {
+      "title": "عند الاستيقاظ ليلًا: لا تزغ قلبي"
+    },
+    "sleep_waking_restored": {
+      "title": "عند الاستيقاظ: رد علي روحي"
+    },
+    "knowledge_understand_religion": {
+      "title": "لطالب العلم: اللهم فقهه في الدين"
+    },
+    "knowledge_teach_book": {
+      "title": "لطالب العلم: اللهم علمه الكتاب"
+    },
+    "garment_wear_out": {
+      "title": "لمن لبس جديدًا: أبلي وأخلقي"
+    }
   },
   "quran": {
     "meccan": "مكية",

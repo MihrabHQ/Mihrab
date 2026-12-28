@@ -1927,7 +1927,250 @@
     "saved": "Saved",
     "save": "Save {{title}}",
     "unsave": "Remove {{title}} from saved",
-    "openSource": "Open {{source}}"
+    "openSource": "Open {{source}}",
+    "prayer_adhan_maghrib": {
+      "title": "At the adhan of Maghrib"
+    },
+    "prayer_open_character": {
+      "title": "Opening the prayer — guide me to the best character"
+    },
+    "prayer_open_refuge": {
+      "title": "Before reciting — refuge from Shaytan"
+    },
+    "prayer_night_begin": {
+      "title": "Beginning the night prayer — guide me and provide for me"
+    },
+    "prayer_sujud_praise": {
+      "title": "Bowing or prostrating — glory and praise"
+    },
+    "prayer_rise_purify": {
+      "title": "Rising from bowing — purify me"
+    },
+    "prayer_sujud_hidden_open": {
+      "title": "Prostrating — what I hid and what I showed"
+    },
+    "prayer_sujud_recitation_reward": {
+      "title": "The prostration of recitation — write me a reward"
+    },
+    "prayer_between_mercy": {
+      "title": "Between the two prostrations — have mercy on me"
+    },
+    "prayer_salawat_wives": {
+      "title": "Blessings upon the Prophet ﷺ, his wives and his descendants"
+    },
+    "prayer_end_sin_debt": {
+      "title": "Before the salam — refuge from sin and debt"
+    },
+    "prayer_end_firmness": {
+      "title": "In the prayer — firmness and a sound heart"
+    },
+    "prayer_end_garden": {
+      "title": "Before the salam — the Garden, and refuge from the Fire"
+    },
+    "afterPrayer_fire_seven": {
+      "title": "After Fajr and Maghrib — save me from the Fire"
+    },
+    "afterPrayer_set_right": {
+      "title": "Set right my religion and my life"
+    },
+    "mosque_entering_bismillah": {
+      "title": "Entering the mosque — forgive me and open Your mercy"
+    },
+    "mosque_leaving_protect": {
+      "title": "Leaving the mosque — protect me from Shaytan"
+    },
+    "mosque_imams": {
+      "title": "For the imams and the muezzins"
+    },
+    "hajj_talbiyah_more": {
+      "title": "The talbiyah — words Ibn Umar added"
+    },
+    "hajj_condition": {
+      "title": "Entering ihram, if you fear being held back"
+    },
+    "hajj_sincere": {
+      "title": "For a hajj without show"
+    },
+    "hajj_safa_islam": {
+      "title": "On Safa — keep me in Islam"
+    },
+    "hajj_sacrifice_full": {
+      "title": "Before slaughtering the sacrifice"
+    },
+    "people_make_firm": {
+      "title": "For someone — make him firm and guided"
+    },
+    "people_lender": {
+      "title": "When you repay a loan"
+    },
+    "people_charity": {
+      "title": "For someone who gives their zakat"
+    },
+    "people_judge": {
+      "title": "For someone who must judge between people"
+    },
+    "people_speech": {
+      "title": "Opening a speech — the words of need"
+    },
+    "people_leaders": {
+      "title": "For and against those in charge"
+    },
+    "people_good_company": {
+      "title": "For a good companion to sit with"
+    },
+    "travel_companion": {
+      "title": "For a journey — be with us on our way"
+    },
+    "travel_mounted": {
+      "title": "Once mounted — I have wronged myself"
+    },
+    "travel_for_traveller": {
+      "title": "For a traveller — make the way short"
+    },
+    "travel_night_stop": {
+      "title": "When night falls on a journey"
+    },
+    "travel_dawn": {
+      "title": "At dawn on a journey"
+    },
+    "travel_leaving_behind": {
+      "title": "To those you leave behind"
+    },
+    "distress_battle": {
+      "title": "Facing an enemy — You are my strength"
+    },
+    "distress_clouds": {
+      "title": "Against an enemy — Mover of the clouds"
+    },
+    "family_child_plenty": {
+      "title": "For a child — wealth, children and blessing"
+    },
+    "family_married_blessing": {
+      "title": "For a newly married couple"
+    },
+    "sickness_ruqyah_jibril": {
+      "title": "Ruqyah — the words of Jibril"
+    },
+    "sickness_ruqyah_cure": {
+      "title": "Ruqyah — may He cure you of every illness"
+    },
+    "sickness_our_earth": {
+      "title": "Ruqyah — for a sore or a wound"
+    },
+    "sickness_heal_servant": {
+      "title": "For a sick person — heal Your servant"
+    },
+    "sickness_throes": {
+      "title": "In the throes of death"
+    },
+    "sickness_wipe_away": {
+      "title": "Take away the harm"
+    },
+    "funeral_good_outcome": {
+      "title": "When someone dies — and give me something good after"
+    },
+    "funeral_her_lord": {
+      "title": "In the funeral prayer — You are her Lord"
+    },
+    "funeral_in_your_care": {
+      "title": "In the funeral prayer — in Your care"
+    },
+    "funeral_your_servant": {
+      "title": "In the funeral prayer — he is Your servant"
+    },
+    "funeral_child": {
+      "title": "In the funeral prayer for a child"
+    },
+    "funeral_graves_mercy": {
+      "title": "Visiting the graves — mercy on those gone and those to come"
+    },
+    "weather_rain_helpful": {
+      "title": "Asking for rain — rain that helps"
+    },
+    "weather_rain_sermon": {
+      "title": "Asking for rain — You are the Rich, we are the poor"
+    },
+    "weather_rain_servants": {
+      "title": "Asking for rain — for Your servants and animals"
+    },
+    "weather_cloud": {
+      "title": "On seeing a cloud approach"
+    },
+    "forgiveness_glory_often": {
+      "title": "Glory, praise and asking forgiveness"
+    },
+    "protection_going_out": {
+      "title": "Going out — from straying and from wronging"
+    },
+    "protection_overpowered": {
+      "title": "Refuge from being overcome by debt or an enemy"
+    },
+    "protection_laziness_sin": {
+      "title": "Refuge from laziness, sin and every trial"
+    },
+    "protection_jibril_fire": {
+      "title": "Lord of Jibril — refuge from the Fire"
+    },
+    "protection_prayer_benefit": {
+      "title": "Refuge from a prayer that brings no benefit"
+    },
+    "protection_disbelief_debt": {
+      "title": "Refuge from disbelief and debt"
+    },
+    "asking_right_mind": {
+      "title": "Inspire me to what is right"
+    },
+    "asking_join_hearts": {
+      "title": "Join our hearts"
+    },
+    "asking_wellbeing": {
+      "title": "To be kept well in both worlds"
+    },
+    "asking_rejoice": {
+      "title": "Glad of the good, sorry for the bad"
+    },
+    "asking_poor": {
+      "title": "With the poor"
+    },
+    "asking_martyrdom": {
+      "title": "A dua of Umar — for martyrdom"
+    },
+    "asking_glory_count": {
+      "title": "Glory by the number of all He creates"
+    },
+    "asking_ten_words": {
+      "title": "Words the Prophet ﷺ taught a man to say"
+    },
+    "asking_early_hours": {
+      "title": "Blessing in the early hours"
+    },
+    "food_better": {
+      "title": "On eating — feed us with better than it"
+    },
+    "food_sufficed": {
+      "title": "After eating — He has sufficed us and quenched our thirst"
+    },
+    "sleep_side": {
+      "title": "On lying down — drive away my shaytan"
+    },
+    "sleep_sufficed": {
+      "title": "On lying down — praise for enough and for shelter"
+    },
+    "sleep_waking_night": {
+      "title": "Waking in the night — do not let my heart stray"
+    },
+    "sleep_waking_restored": {
+      "title": "On waking — He gave me back my soul"
+    },
+    "knowledge_understand_religion": {
+      "title": "For a learner — understanding of the religion"
+    },
+    "knowledge_teach_book": {
+      "title": "For a learner — teach him the Book"
+    },
+    "garment_wear_out": {
+      "title": "To a child in new clothes"
+    }
   },
   "quran": {
     "meccan": "Meccan",

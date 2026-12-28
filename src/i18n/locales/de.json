@@ -1927,7 +1927,250 @@
     "saved": "Gespeichert",
     "save": "{{title}} speichern",
     "unsave": "{{title}} aus Gespeichert entfernen",
-    "openSource": "{{source}} öffnen"
+    "openSource": "{{source}} öffnen",
+    "prayer_adhan_maghrib": {
+      "title": "Beim Adhan zum Maghrib"
+    },
+    "prayer_open_character": {
+      "title": "Eröffnung — leite mich zum besten Charakter"
+    },
+    "prayer_open_refuge": {
+      "title": "Vor der Rezitation — Zuflucht vor dem Schaitan"
+    },
+    "prayer_night_begin": {
+      "title": "Beginn des Nachtgebets — leite mich und versorge mich"
+    },
+    "prayer_sujud_praise": {
+      "title": "Verbeugung oder Niederwerfung — Preis und Lob"
+    },
+    "prayer_rise_purify": {
+      "title": "Aufrichten — reinige mich"
+    },
+    "prayer_sujud_hidden_open": {
+      "title": "Niederwerfung — was ich verbarg und was ich zeigte"
+    },
+    "prayer_sujud_recitation_reward": {
+      "title": "Niederwerfung der Rezitation — schreibe mir Lohn gut"
+    },
+    "prayer_between_mercy": {
+      "title": "Zwischen den Niederwerfungen — erbarme Dich meiner"
+    },
+    "prayer_salawat_wives": {
+      "title": "Segenswünsche für den Propheten ﷺ, seine Frauen und Nachkommen"
+    },
+    "prayer_end_sin_debt": {
+      "title": "Vor dem Salam — Zuflucht vor Sünde und Schulden"
+    },
+    "prayer_end_firmness": {
+      "title": "Im Gebet — Festigkeit und ein heiles Herz"
+    },
+    "prayer_end_garden": {
+      "title": "Vor dem Salam — das Paradies und Zuflucht vor dem Feuer"
+    },
+    "afterPrayer_fire_seven": {
+      "title": "Nach Fadschr und Maghrib — rette mich vor dem Feuer"
+    },
+    "afterPrayer_set_right": {
+      "title": "Bringe meine Religion und mein Leben in Ordnung"
+    },
+    "mosque_entering_bismillah": {
+      "title": "Beim Betreten der Moschee — vergib mir und öffne Deine Barmherzigkeit"
+    },
+    "mosque_leaving_protect": {
+      "title": "Beim Verlassen der Moschee — schütze mich vor dem Schaitan"
+    },
+    "mosque_imams": {
+      "title": "Für die Imame und Muezzine"
+    },
+    "hajj_talbiyah_more": {
+      "title": "Die Talbiya — Ibn Umars Zusatz"
+    },
+    "hajj_condition": {
+      "title": "Beim Ihram, wenn man ein Hindernis fürchtet"
+    },
+    "hajj_sincere": {
+      "title": "Für einen Hadsch ohne Augendienerei"
+    },
+    "hajj_safa_islam": {
+      "title": "Auf Safa — bewahre mich im Islam"
+    },
+    "hajj_sacrifice_full": {
+      "title": "Vor dem Schlachten des Opfertiers"
+    },
+    "people_make_firm": {
+      "title": "Für jemanden — mache ihn fest und rechtgeleitet"
+    },
+    "people_lender": {
+      "title": "Beim Zurückzahlen eines Darlehens"
+    },
+    "people_charity": {
+      "title": "Für jemanden, der seine Zakat gibt"
+    },
+    "people_judge": {
+      "title": "Für jemanden, der richten muss"
+    },
+    "people_speech": {
+      "title": "Zu Beginn einer Rede — Chutbat al-Hadscha"
+    },
+    "people_leaders": {
+      "title": "Für und gegen die Verantwortlichen"
+    },
+    "people_good_company": {
+      "title": "Um einen guten Gefährten"
+    },
+    "travel_companion": {
+      "title": "Für eine Reise — begleite uns"
+    },
+    "travel_mounted": {
+      "title": "Wenn man aufgesessen ist — ich habe mir Unrecht getan"
+    },
+    "travel_for_traveller": {
+      "title": "Für einen Reisenden — mache den Weg kurz"
+    },
+    "travel_night_stop": {
+      "title": "Wenn auf der Reise die Nacht hereinbricht"
+    },
+    "travel_dawn": {
+      "title": "Auf Reisen zur Morgendämmerung"
+    },
+    "travel_leaving_behind": {
+      "title": "An die, die man zurücklässt"
+    },
+    "distress_battle": {
+      "title": "Vor einem Feind — Du bist meine Stärke"
+    },
+    "distress_clouds": {
+      "title": "Gegen einen Feind — der die Wolken treibt"
+    },
+    "family_child_plenty": {
+      "title": "Für ein Kind — Wohlstand, Kinder und Segen"
+    },
+    "family_married_blessing": {
+      "title": "Für ein frisch verheiratetes Paar"
+    },
+    "sickness_ruqyah_jibril": {
+      "title": "Ruqya — die Worte Dschibrils"
+    },
+    "sickness_ruqyah_cure": {
+      "title": "Ruqya — Er heile dich von jeder Krankheit"
+    },
+    "sickness_our_earth": {
+      "title": "Ruqya — bei einer Wunde"
+    },
+    "sickness_heal_servant": {
+      "title": "Für einen Kranken — heile Deinen Diener"
+    },
+    "sickness_throes": {
+      "title": "In der Todesnot"
+    },
+    "sickness_wipe_away": {
+      "title": "Nimm das Leid fort"
+    },
+    "funeral_good_outcome": {
+      "title": "Wenn jemand stirbt — und gib mir Gutes danach"
+    },
+    "funeral_her_lord": {
+      "title": "Im Totengebet — Du bist ihr Herr"
+    },
+    "funeral_in_your_care": {
+      "title": "Im Totengebet — in Deiner Obhut"
+    },
+    "funeral_your_servant": {
+      "title": "Im Totengebet — er ist Dein Diener"
+    },
+    "funeral_child": {
+      "title": "Im Totengebet für ein Kind"
+    },
+    "funeral_graves_mercy": {
+      "title": "An den Gräbern — Erbarmen mit den Früheren und den Späteren"
+    },
+    "weather_rain_helpful": {
+      "title": "Bitte um Regen — Regen, der hilft"
+    },
+    "weather_rain_sermon": {
+      "title": "Bitte um Regen — Du bist der Reiche, wir sind die Armen"
+    },
+    "weather_rain_servants": {
+      "title": "Bitte um Regen — für Deine Diener und Tiere"
+    },
+    "weather_cloud": {
+      "title": "Beim Anblick einer nahenden Wolke"
+    },
+    "forgiveness_glory_often": {
+      "title": "Preis, Lob und Bitte um Vergebung"
+    },
+    "protection_going_out": {
+      "title": "Beim Hinausgehen — vor Irrweg und Unrecht"
+    },
+    "protection_overpowered": {
+      "title": "Zuflucht vor drückenden Schulden und Feinden"
+    },
+    "protection_laziness_sin": {
+      "title": "Zuflucht vor Trägheit, Sünde und jeder Prüfung"
+    },
+    "protection_jibril_fire": {
+      "title": "Herr von Dschibril — Zuflucht vor dem Feuer"
+    },
+    "protection_prayer_benefit": {
+      "title": "Zuflucht vor einem Gebet ohne Nutzen"
+    },
+    "protection_disbelief_debt": {
+      "title": "Zuflucht vor Unglauben und Schulden"
+    },
+    "asking_right_mind": {
+      "title": "Gib mir das Rechte ein"
+    },
+    "asking_join_hearts": {
+      "title": "Verbinde unsere Herzen"
+    },
+    "asking_wellbeing": {
+      "title": "Wohlergehen in beiden Welten"
+    },
+    "asking_rejoice": {
+      "title": "Froh über das Gute, reuig über das Schlechte"
+    },
+    "asking_poor": {
+      "title": "Unter den Armen"
+    },
+    "asking_martyrdom": {
+      "title": "Dua von Umar — um das Martyrium"
+    },
+    "asking_glory_count": {
+      "title": "Preis nach der Zahl all dessen, was Er erschafft"
+    },
+    "asking_ten_words": {
+      "title": "Worte, die der Prophet ﷺ einen Mann lehrte"
+    },
+    "asking_early_hours": {
+      "title": "Segen in den frühen Stunden"
+    },
+    "food_better": {
+      "title": "Beim Essen — speise uns mit Besserem"
+    },
+    "food_sufficed": {
+      "title": "Nach dem Essen — Er gab uns genug und stillte den Durst"
+    },
+    "sleep_side": {
+      "title": "Beim Hinlegen — vertreibe meinen Schaitan"
+    },
+    "sleep_sufficed": {
+      "title": "Beim Hinlegen — Lob für Genüge und Obdach"
+    },
+    "sleep_waking_night": {
+      "title": "Beim Aufwachen in der Nacht — lass mein Herz nicht abirren"
+    },
+    "sleep_waking_restored": {
+      "title": "Beim Aufwachen — Er gab mir meine Seele zurück"
+    },
+    "knowledge_understand_religion": {
+      "title": "Für einen Lernenden — Verständnis der Religion"
+    },
+    "knowledge_teach_book": {
+      "title": "Für einen Lernenden — lehre ihn das Buch"
+    },
+    "garment_wear_out": {
+      "title": "An ein Kind in neuer Kleidung"
+    }
   },
   "quran": {
     "meccan": "Mekkanisch",

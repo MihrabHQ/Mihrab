@@ -1939,7 +1939,250 @@
     "saved": "Сохранённые",
     "save": "Сохранить: {{title}}",
     "unsave": "Убрать из сохранённых: {{title}}",
-    "openSource": "Открыть {{source}}"
+    "openSource": "Открыть {{source}}",
+    "prayer_adhan_maghrib": {
+      "title": "При азане на магриб"
+    },
+    "prayer_open_character": {
+      "title": "Начало намаза — веди меня к лучшему нраву"
+    },
+    "prayer_open_refuge": {
+      "title": "Перед чтением — защита от шайтана"
+    },
+    "prayer_night_begin": {
+      "title": "Начиная ночной намаз — веди меня и дай мне удел"
+    },
+    "prayer_sujud_praise": {
+      "title": "Поясной или земной поклон — слава и хвала"
+    },
+    "prayer_rise_purify": {
+      "title": "Выпрямляясь — очисти меня"
+    },
+    "prayer_sujud_hidden_open": {
+      "title": "Земной поклон — что я скрыл и что явил"
+    },
+    "prayer_sujud_recitation_reward": {
+      "title": "Земной поклон при чтении — запиши мне награду"
+    },
+    "prayer_between_mercy": {
+      "title": "Между двумя земными поклонами — помилуй меня"
+    },
+    "prayer_salawat_wives": {
+      "title": "Благословение Пророку ﷺ, его жёнам и потомству"
+    },
+    "prayer_end_sin_debt": {
+      "title": "Перед саламом — защита от греха и долга"
+    },
+    "prayer_end_firmness": {
+      "title": "В намазе — стойкость и чистое сердце"
+    },
+    "prayer_end_garden": {
+      "title": "Перед саламом — Рай и защита от Огня"
+    },
+    "afterPrayer_fire_seven": {
+      "title": "После фаджра и магриба — спаси меня от Огня"
+    },
+    "afterPrayer_set_right": {
+      "title": "Исправь мою религию и мою жизнь"
+    },
+    "mosque_entering_bismillah": {
+      "title": "Входя в мечеть — прости меня и открой Свою милость"
+    },
+    "mosque_leaving_protect": {
+      "title": "Выходя из мечети — защити меня от шайтана"
+    },
+    "mosque_imams": {
+      "title": "За имамов и муэдзинов"
+    },
+    "hajj_talbiyah_more": {
+      "title": "Тальбия — добавление Ибн Умара"
+    },
+    "hajj_condition": {
+      "title": "Вступая в ихрам, если боишься преграды"
+    },
+    "hajj_sincere": {
+      "title": "О хадже без показного"
+    },
+    "hajj_safa_islam": {
+      "title": "На ас-Сафе — сохрани меня в исламе"
+    },
+    "hajj_sacrifice_full": {
+      "title": "Перед закалыванием жертвы"
+    },
+    "people_make_firm": {
+      "title": "За кого-то — укрепи его и веди верным путём"
+    },
+    "people_lender": {
+      "title": "Возвращая долг"
+    },
+    "people_charity": {
+      "title": "За того, кто отдаёт закят"
+    },
+    "people_judge": {
+      "title": "За того, кто судит между людьми"
+    },
+    "people_speech": {
+      "title": "Начиная речь — хутбат аль-хаджа"
+    },
+    "people_leaders": {
+      "title": "За тех, кто правит мягко, и против жестоких"
+    },
+    "people_good_company": {
+      "title": "О праведном собеседнике"
+    },
+    "travel_companion": {
+      "title": "В путь — будь с нами в дороге"
+    },
+    "travel_mounted": {
+      "title": "Сев верхом — я был несправедлив к себе"
+    },
+    "travel_for_traveller": {
+      "title": "За путника — сократи ему путь"
+    },
+    "travel_night_stop": {
+      "title": "Когда в пути наступает ночь"
+    },
+    "travel_dawn": {
+      "title": "На рассвете в пути"
+    },
+    "travel_leaving_behind": {
+      "title": "Тем, кого оставляешь дома"
+    },
+    "distress_battle": {
+      "title": "Перед врагом — Ты моя сила"
+    },
+    "distress_clouds": {
+      "title": "Против врага — Движущий облака"
+    },
+    "family_child_plenty": {
+      "title": "За ребёнка — достаток, дети и благословение"
+    },
+    "family_married_blessing": {
+      "title": "За молодожёнов"
+    },
+    "sickness_ruqyah_jibril": {
+      "title": "Рукья — слова Джибриля"
+    },
+    "sickness_ruqyah_cure": {
+      "title": "Рукья — да исцелит Он тебя от всякой болезни"
+    },
+    "sickness_our_earth": {
+      "title": "Рукья — при язве или ране"
+    },
+    "sickness_heal_servant": {
+      "title": "За больного — исцели Твоего раба"
+    },
+    "sickness_throes": {
+      "title": "В предсмертных муках"
+    },
+    "sickness_wipe_away": {
+      "title": "Удали недуг"
+    },
+    "funeral_good_outcome": {
+      "title": "Когда кто-то умер — и дай мне благо после него"
+    },
+    "funeral_her_lord": {
+      "title": "В погребальном намазе — Ты её Господь"
+    },
+    "funeral_in_your_care": {
+      "title": "В погребальном намазе — под Твоей защитой"
+    },
+    "funeral_your_servant": {
+      "title": "В погребальном намазе — он Твой раб"
+    },
+    "funeral_child": {
+      "title": "В погребальном намазе по ребёнку"
+    },
+    "funeral_graves_mercy": {
+      "title": "Посещая могилы — милость ушедшим и идущим следом"
+    },
+    "weather_rain_helpful": {
+      "title": "Просьба о дожде — дождь, что поможет"
+    },
+    "weather_rain_sermon": {
+      "title": "Просьба о дожде — Ты Богатый, а мы бедные"
+    },
+    "weather_rain_servants": {
+      "title": "Просьба о дожде — для Твоих рабов и животных"
+    },
+    "weather_cloud": {
+      "title": "Увидев приближающееся облако"
+    },
+    "forgiveness_glory_often": {
+      "title": "Слава, хвала и просьба о прощении"
+    },
+    "protection_going_out": {
+      "title": "Выходя — от заблуждения и несправедливости"
+    },
+    "protection_overpowered": {
+      "title": "Защита от бремени долга и власти врага"
+    },
+    "protection_laziness_sin": {
+      "title": "Защита от лени, греха и искушений"
+    },
+    "protection_jibril_fire": {
+      "title": "Господь Джибриля — защита от Огня"
+    },
+    "protection_prayer_benefit": {
+      "title": "Защита от намаза, не приносящего пользы"
+    },
+    "protection_disbelief_debt": {
+      "title": "Защита от неверия и долга"
+    },
+    "asking_right_mind": {
+      "title": "Внуши мне верное"
+    },
+    "asking_join_hearts": {
+      "title": "Соедини наши сердца"
+    },
+    "asking_wellbeing": {
+      "title": "Благополучие в обоих мирах"
+    },
+    "asking_rejoice": {
+      "title": "Радоваться благому, каяться в дурном"
+    },
+    "asking_poor": {
+      "title": "Вместе с бедными"
+    },
+    "asking_martyrdom": {
+      "title": "Дуа Умара — о мученичестве"
+    },
+    "asking_glory_count": {
+      "title": "Слава по числу всего, что Он творит"
+    },
+    "asking_ten_words": {
+      "title": "Слова, которым Пророк ﷺ научил человека"
+    },
+    "asking_early_hours": {
+      "title": "Благословение ранних часов"
+    },
+    "food_better": {
+      "title": "За едой — накорми нас лучшим, чем это"
+    },
+    "food_sufficed": {
+      "title": "После еды — Он дал нам вдоволь и утолил жажду"
+    },
+    "sleep_side": {
+      "title": "Ложась — прогони моего шайтана"
+    },
+    "sleep_sufficed": {
+      "title": "Ложась — хвала за достаток и кров"
+    },
+    "sleep_waking_night": {
+      "title": "Проснувшись ночью — не дай сердцу уклониться"
+    },
+    "sleep_waking_restored": {
+      "title": "Проснувшись — Он вернул мне душу"
+    },
+    "knowledge_understand_religion": {
+      "title": "За учащегося — понимание религии"
+    },
+    "knowledge_teach_book": {
+      "title": "За учащегося — научи его Писанию"
+    },
+    "garment_wear_out": {
+      "title": "Ребёнку в новой одежде"
+    }
   },
   "quran": {
     "meccan": "Мекканская",

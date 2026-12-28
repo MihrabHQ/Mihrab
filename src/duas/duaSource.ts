@@ -30,6 +30,7 @@ const CITED: Readonly<Record<string, RegExp>> = {
   tirmidhi: /Jami at-Tirmidhi \d+/,
   nasai: /Sunan an-Nasai \d+/,
   ibnmajah: /Sunan Ibn Majah \d+/,
+  malik: /Muwatta Malik \d+/,
 };
 
 export function duaSourceLink(dua: Pick<Dua, 'id' | 'source'>): DuaSourceLink | null {

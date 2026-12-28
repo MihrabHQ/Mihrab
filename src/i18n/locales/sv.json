@@ -1927,7 +1927,250 @@
     "saved": "Sparade",
     "save": "Spara {{title}}",
     "unsave": "Ta bort {{title}} från sparade",
-    "openSource": "Öppna {{source}}"
+    "openSource": "Öppna {{source}}",
+    "prayer_adhan_maghrib": {
+      "title": "Vid böneutropet till maghrib"
+    },
+    "prayer_open_character": {
+      "title": "Bönens början — led mig till den bästa karaktären"
+    },
+    "prayer_open_refuge": {
+      "title": "Före recitationen — skydd mot Shaytan"
+    },
+    "prayer_night_begin": {
+      "title": "Nattbönens början — led mig och försörj mig"
+    },
+    "prayer_sujud_praise": {
+      "title": "Bugning eller nedfallande — ära och lov"
+    },
+    "prayer_rise_purify": {
+      "title": "Upp från bugningen — rena mig"
+    },
+    "prayer_sujud_hidden_open": {
+      "title": "Nedfallandet — det jag dolde och det jag visade"
+    },
+    "prayer_sujud_recitation_reward": {
+      "title": "Recitationens nedfallande — skriv mig en belöning"
+    },
+    "prayer_between_mercy": {
+      "title": "Mellan de två nedfallandena — förbarma Dig över mig"
+    },
+    "prayer_salawat_wives": {
+      "title": "Välsignelser över Profeten ﷺ, hans hustrur och ättlingar"
+    },
+    "prayer_end_sin_debt": {
+      "title": "Före salam — skydd mot synd och skuld"
+    },
+    "prayer_end_firmness": {
+      "title": "I bönen — fasthet och ett friskt hjärta"
+    },
+    "prayer_end_garden": {
+      "title": "Före salam — paradiset, och skydd mot Elden"
+    },
+    "afterPrayer_fire_seven": {
+      "title": "Efter fajr och maghrib — rädda mig från Elden"
+    },
+    "afterPrayer_set_right": {
+      "title": "Rätta till min religion och mitt liv"
+    },
+    "mosque_entering_bismillah": {
+      "title": "In i moskén — förlåt mig och öppna Din barmhärtighet"
+    },
+    "mosque_leaving_protect": {
+      "title": "Ut ur moskén — skydda mig mot Shaytan"
+    },
+    "mosque_imams": {
+      "title": "För imamer och böneutropare"
+    },
+    "hajj_talbiyah_more": {
+      "title": "Talbiyah — Ibn Umars tillägg"
+    },
+    "hajj_condition": {
+      "title": "Vid ihram, om man fruktar att hindras"
+    },
+    "hajj_sincere": {
+      "title": "Om en hajj utan att synas"
+    },
+    "hajj_safa_islam": {
+      "title": "På Safa — bevara mig i islam"
+    },
+    "hajj_sacrifice_full": {
+      "title": "Innan offerdjuret slaktas"
+    },
+    "people_make_firm": {
+      "title": "För någon — gör honom fast och vägledd"
+    },
+    "people_lender": {
+      "title": "När man betalar tillbaka ett lån"
+    },
+    "people_charity": {
+      "title": "För den som ger sin zakat"
+    },
+    "people_judge": {
+      "title": "För den som ska döma mellan människor"
+    },
+    "people_speech": {
+      "title": "När man inleder ett tal — khutbat al-haja"
+    },
+    "people_leaders": {
+      "title": "För och emot dem som styr"
+    },
+    "people_good_company": {
+      "title": "Om en god människa att sitta med"
+    },
+    "travel_companion": {
+      "title": "För en resa — var med oss på vägen"
+    },
+    "travel_mounted": {
+      "title": "När man satt sig till rätta — jag har gjort orätt mot mig själv"
+    },
+    "travel_for_traveller": {
+      "title": "För en resenär — gör vägen kort"
+    },
+    "travel_night_stop": {
+      "title": "När natten faller på resan"
+    },
+    "travel_dawn": {
+      "title": "I gryningen på en resa"
+    },
+    "travel_leaving_behind": {
+      "title": "Till dem man lämnar hemma"
+    },
+    "distress_battle": {
+      "title": "Inför en fiende — Du är min styrka"
+    },
+    "distress_clouds": {
+      "title": "Mot en fiende — Du som driver molnen"
+    },
+    "family_child_plenty": {
+      "title": "För ett barn — rikedom, barn och välsignelse"
+    },
+    "family_married_blessing": {
+      "title": "För ett nygift par"
+    },
+    "sickness_ruqyah_jibril": {
+      "title": "Ruqyah — Jibrils ord"
+    },
+    "sickness_ruqyah_cure": {
+      "title": "Ruqyah — må Han bota dig från varje sjukdom"
+    },
+    "sickness_our_earth": {
+      "title": "Ruqyah — för ett sår"
+    },
+    "sickness_heal_servant": {
+      "title": "För en sjuk — bota Din tjänare"
+    },
+    "sickness_throes": {
+      "title": "I dödens vånda"
+    },
+    "sickness_wipe_away": {
+      "title": "Ta bort det onda"
+    },
+    "funeral_good_outcome": {
+      "title": "När någon dör — och ge mig något gott efter"
+    },
+    "funeral_her_lord": {
+      "title": "I begravningsbönen — Du är hennes Herre"
+    },
+    "funeral_in_your_care": {
+      "title": "I begravningsbönen — i Ditt beskydd"
+    },
+    "funeral_your_servant": {
+      "title": "I begravningsbönen — han är Din tjänare"
+    },
+    "funeral_child": {
+      "title": "I begravningsbönen för ett barn"
+    },
+    "funeral_graves_mercy": {
+      "title": "Vid gravarna — barmhärtighet över de gångna och de kommande"
+    },
+    "weather_rain_helpful": {
+      "title": "Att be om regn — regn som hjälper"
+    },
+    "weather_rain_sermon": {
+      "title": "Att be om regn — Du är den Rike, vi är de fattiga"
+    },
+    "weather_rain_servants": {
+      "title": "Att be om regn — för Dina tjänare och djur"
+    },
+    "weather_cloud": {
+      "title": "När man ser ett moln närma sig"
+    },
+    "forgiveness_glory_often": {
+      "title": "Ära, lov och bön om förlåtelse"
+    },
+    "protection_going_out": {
+      "title": "På väg ut — mot att gå vilse och att göra orätt"
+    },
+    "protection_overpowered": {
+      "title": "Skydd mot att övermannas av skuld eller fiende"
+    },
+    "protection_laziness_sin": {
+      "title": "Skydd mot lättja, synd och varje prövning"
+    },
+    "protection_jibril_fire": {
+      "title": "Jibrils Herre — skydd mot Elden"
+    },
+    "protection_prayer_benefit": {
+      "title": "Skydd mot en bön som inte gagnar"
+    },
+    "protection_disbelief_debt": {
+      "title": "Skydd mot otro och skuld"
+    },
+    "asking_right_mind": {
+      "title": "Ingiv mig det rätta"
+    },
+    "asking_join_hearts": {
+      "title": "Förena våra hjärtan"
+    },
+    "asking_wellbeing": {
+      "title": "Välbefinnande i båda världarna"
+    },
+    "asking_rejoice": {
+      "title": "Glad över det goda, ångerfull över det onda"
+    },
+    "asking_poor": {
+      "title": "Bland de fattiga"
+    },
+    "asking_martyrdom": {
+      "title": "Umars dua — om martyrskap"
+    },
+    "asking_glory_count": {
+      "title": "Ära till antalet av allt Han skapar"
+    },
+    "asking_ten_words": {
+      "title": "Ord som Profeten ﷺ lärde en man att säga"
+    },
+    "asking_early_hours": {
+      "title": "Välsignelse i de tidiga timmarna"
+    },
+    "food_better": {
+      "title": "När man äter — ge oss något ännu bättre"
+    },
+    "food_sufficed": {
+      "title": "Efter maten — Han har gett oss nog och släckt vår törst"
+    },
+    "sleep_side": {
+      "title": "När man lägger sig — driv bort min shaytan"
+    },
+    "sleep_sufficed": {
+      "title": "När man lägger sig — lov för nog och för skydd"
+    },
+    "sleep_waking_night": {
+      "title": "Vaken om natten — låt inte mitt hjärta vika av"
+    },
+    "sleep_waking_restored": {
+      "title": "När man vaknar — Han gav mig min själ åter"
+    },
+    "knowledge_understand_religion": {
+      "title": "För den som lär sig — förståelse av religionen"
+    },
+    "knowledge_teach_book": {
+      "title": "För den som lär sig — lär honom Skriften"
+    },
+    "garment_wear_out": {
+      "title": "Till ett barn i nya kläder"
+    }
   },
   "quran": {
     "meccan": "Meckansk",

@@ -1927,7 +1927,250 @@
     "saved": "सहेजी गई",
     "save": "{{title}} सहेजें",
     "unsave": "{{title}} को सहेजी गई से हटाएँ",
-    "openSource": "{{source}} खोलें"
+    "openSource": "{{source}} खोलें",
+    "prayer_adhan_maghrib": {
+      "title": "मग़रिब की अज़ान पर"
+    },
+    "prayer_open_character": {
+      "title": "नमाज़ की शुरुआत — बेहतरीन अख़लाक़ की हिदायत दे"
+    },
+    "prayer_open_refuge": {
+      "title": "क़िरात से पहले — शैतान से पनाह"
+    },
+    "prayer_night_begin": {
+      "title": "रात की नमाज़ की शुरुआत — मुझे हिदायत और रिज़्क़ दे"
+    },
+    "prayer_sujud_praise": {
+      "title": "रुकू या सजदा — तस्बीह और हम्द"
+    },
+    "prayer_rise_purify": {
+      "title": "रुकू से उठकर — मुझे पाक कर"
+    },
+    "prayer_sujud_hidden_open": {
+      "title": "सजदा — जो छिपाया और जो ज़ाहिर किया"
+    },
+    "prayer_sujud_recitation_reward": {
+      "title": "सजदा-ए-तिलावत — मेरे लिए अज्र लिख दे"
+    },
+    "prayer_between_mercy": {
+      "title": "दो सजदों के बीच — मुझ पर रहम कर"
+    },
+    "prayer_salawat_wives": {
+      "title": "नबी ﷺ, उनकी बीवियों और औलाद पर दुरूद"
+    },
+    "prayer_end_sin_debt": {
+      "title": "सलाम से पहले — गुनाह और क़र्ज़ से पनाह"
+    },
+    "prayer_end_firmness": {
+      "title": "नमाज़ में — साबित-क़दमी और सलीम दिल"
+    },
+    "prayer_end_garden": {
+      "title": "सलाम से पहले — जन्नत, और आग से पनाह"
+    },
+    "afterPrayer_fire_seven": {
+      "title": "फ़ज्र और मग़रिब के बाद — मुझे आग से बचा"
+    },
+    "afterPrayer_set_right": {
+      "title": "मेरा दीन और मेरी दुनिया सँवार दे"
+    },
+    "mosque_entering_bismillah": {
+      "title": "मस्जिद में दाख़िल होते हुए — माफ़ कर और रहमत खोल"
+    },
+    "mosque_leaving_protect": {
+      "title": "मस्जिद से निकलते हुए — मुझे शैतान से बचा"
+    },
+    "mosque_imams": {
+      "title": "इमामों और मुअज़्ज़िनों के लिए"
+    },
+    "hajj_talbiyah_more": {
+      "title": "तलबिया — इब्न उमर का इज़ाफ़ा"
+    },
+    "hajj_condition": {
+      "title": "एहराम में, अगर रुकावट का डर हो"
+    },
+    "hajj_sincere": {
+      "title": "दिखावे से पाक हज के लिए"
+    },
+    "hajj_safa_islam": {
+      "title": "सफ़ा पर — मुझे इस्लाम पर क़ायम रख"
+    },
+    "hajj_sacrifice_full": {
+      "title": "क़ुरबानी ज़बह करने से पहले"
+    },
+    "people_make_firm": {
+      "title": "किसी के लिए — उसे साबित-क़दम और हिदायत-याफ़्ता बना"
+    },
+    "people_lender": {
+      "title": "क़र्ज़ लौटाते समय"
+    },
+    "people_charity": {
+      "title": "ज़कात देने वाले के लिए"
+    },
+    "people_judge": {
+      "title": "लोगों में फ़ैसला करने वाले के लिए"
+    },
+    "people_speech": {
+      "title": "ख़िताब की शुरुआत — ख़ुतबा-ए-हाजत"
+    },
+    "people_leaders": {
+      "title": "हुक्मरानों के हक़ में और ख़िलाफ़"
+    },
+    "people_good_company": {
+      "title": "नेक हमनशीं के लिए"
+    },
+    "travel_companion": {
+      "title": "सफ़र के लिए — राह में हमारे साथ हो"
+    },
+    "travel_mounted": {
+      "title": "सवारी पर बैठकर — मैंने ख़ुद पर ज़ुल्म किया"
+    },
+    "travel_for_traveller": {
+      "title": "मुसाफ़िर के लिए — रास्ता छोटा कर दे"
+    },
+    "travel_night_stop": {
+      "title": "सफ़र में रात होने पर"
+    },
+    "travel_dawn": {
+      "title": "सफ़र में सहर के वक़्त"
+    },
+    "travel_leaving_behind": {
+      "title": "पीछे रहने वालों के लिए"
+    },
+    "distress_battle": {
+      "title": "दुश्मन के सामने — तू मेरी ताक़त है"
+    },
+    "distress_clouds": {
+      "title": "दुश्मन के ख़िलाफ़ — बादल चलाने वाले"
+    },
+    "family_child_plenty": {
+      "title": "बच्चे के लिए — माल, औलाद और बरकत"
+    },
+    "family_married_blessing": {
+      "title": "नए शादीशुदा जोड़े के लिए"
+    },
+    "sickness_ruqyah_jibril": {
+      "title": "रुक़्या — जिब्रील के अल्फ़ाज़"
+    },
+    "sickness_ruqyah_cure": {
+      "title": "रुक़्या — हर बीमारी से शिफ़ा दे"
+    },
+    "sickness_our_earth": {
+      "title": "रुक़्या — ज़ख़्म के लिए"
+    },
+    "sickness_heal_servant": {
+      "title": "बीमार के लिए — अपने बंदे को शिफ़ा दे"
+    },
+    "sickness_throes": {
+      "title": "मौत की सख़्तियों में"
+    },
+    "sickness_wipe_away": {
+      "title": "तकलीफ़ दूर कर दे"
+    },
+    "funeral_good_outcome": {
+      "title": "वफ़ात पर — मुझे अच्छा बदला दे"
+    },
+    "funeral_her_lord": {
+      "title": "जनाज़े की नमाज़ — तू उसका रब है"
+    },
+    "funeral_in_your_care": {
+      "title": "जनाज़े की नमाज़ — तेरी अमान में"
+    },
+    "funeral_your_servant": {
+      "title": "जनाज़े की नमाज़ — यह तेरा बंदा है"
+    },
+    "funeral_child": {
+      "title": "बच्चे के जनाज़े की नमाज़ में"
+    },
+    "funeral_graves_mercy": {
+      "title": "क़ब्रों की ज़ियारत — अगलों और पिछलों पर रहमत"
+    },
+    "weather_rain_helpful": {
+      "title": "बारिश की दुआ — मदद करने वाली बारिश"
+    },
+    "weather_rain_sermon": {
+      "title": "बारिश की दुआ — तू ग़नी है, हम फ़क़ीर"
+    },
+    "weather_rain_servants": {
+      "title": "बारिश की दुआ — तेरे बंदों और जानवरों के लिए"
+    },
+    "weather_cloud": {
+      "title": "बादल आता देखकर"
+    },
+    "forgiveness_glory_often": {
+      "title": "तस्बीह, हम्द और इस्तिग़फ़ार"
+    },
+    "protection_going_out": {
+      "title": "बाहर निकलते हुए — गुमराही और ज़ुल्म से"
+    },
+    "protection_overpowered": {
+      "title": "क़र्ज़ और दुश्मन के ग़लबे से पनाह"
+    },
+    "protection_laziness_sin": {
+      "title": "सुस्ती, गुनाह और हर फ़ितने से पनाह"
+    },
+    "protection_jibril_fire": {
+      "title": "जिब्रील के रब — आग से पनाह"
+    },
+    "protection_prayer_benefit": {
+      "title": "बेफ़ायदा नमाज़ से पनाह"
+    },
+    "protection_disbelief_debt": {
+      "title": "कुफ़्र और क़र्ज़ से पनाह"
+    },
+    "asking_right_mind": {
+      "title": "मुझे भलाई का इल्हाम कर"
+    },
+    "asking_join_hearts": {
+      "title": "हमारे दिल जोड़ दे"
+    },
+    "asking_wellbeing": {
+      "title": "दुनिया और आख़िरत में आफ़ियत"
+    },
+    "asking_rejoice": {
+      "title": "नेकी पर ख़ुश, बुराई पर इस्तिग़फ़ार"
+    },
+    "asking_poor": {
+      "title": "मिसकीनों के साथ"
+    },
+    "asking_martyrdom": {
+      "title": "उमर की दुआ — शहादत के लिए"
+    },
+    "asking_glory_count": {
+      "title": "उसकी सारी मख़लूक़ की गिनती भर तस्बीह"
+    },
+    "asking_ten_words": {
+      "title": "वे कलिमे जो नबी ﷺ ने एक शख़्स को सिखाए"
+    },
+    "asking_early_hours": {
+      "title": "सुबह-सवेरे की बरकत"
+    },
+    "food_better": {
+      "title": "खाने पर — इससे बेहतर खिला"
+    },
+    "food_sufficed": {
+      "title": "खाने के बाद — जिसने काफ़ी दिया और सैराब किया"
+    },
+    "sleep_side": {
+      "title": "लेटते हुए — मेरे शैतान को दूर कर"
+    },
+    "sleep_sufficed": {
+      "title": "लेटते हुए — किफ़ायत और पनाह पर हम्द"
+    },
+    "sleep_waking_night": {
+      "title": "रात को जागने पर — मेरा दिल टेढ़ा न कर"
+    },
+    "sleep_waking_restored": {
+      "title": "जागने पर — मेरी रूह लौटा दी"
+    },
+    "knowledge_understand_religion": {
+      "title": "तालिब-ए-इल्म के लिए — दीन की समझ"
+    },
+    "knowledge_teach_book": {
+      "title": "तालिब-ए-इल्म के लिए — उसे किताब सिखा दे"
+    },
+    "garment_wear_out": {
+      "title": "नए कपड़े पहने बच्चे को"
+    }
   },
   "quran": {
     "meccan": "मक्की",

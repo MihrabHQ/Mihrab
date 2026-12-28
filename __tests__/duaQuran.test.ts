@@ -55,7 +55,7 @@ describe('where a source opens', () => {
     expect(duaSourceLink(findDua('prayer_open_distance')!)).toEqual({ kind: 'hadith', id: 'b:bukhari:701', cited: 'Sahih al-Bukhari 744' });
     for (const [id, link] of Object.entries(DUA_HADITH)) {
       expect(findDua(id)).toBeTruthy();
-      expect(link).toMatch(/^b:(bukhari|muslim|abudawud|tirmidhi|nasai|ibnmajah):\d+$/);
+      expect(link).toMatch(/^b:(bukhari|muslim|abudawud|tirmidhi|nasai|ibnmajah|malik):\d+$/);
     }
   });
 

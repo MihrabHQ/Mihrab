@@ -1927,7 +1927,250 @@
     "saved": "محفوظ",
     "save": "{{title}} محفوظ کریں",
     "unsave": "{{title}} کو محفوظ سے ہٹائیں",
-    "openSource": "{{source}} کھولیں"
+    "openSource": "{{source}} کھولیں",
+    "prayer_adhan_maghrib": {
+      "title": "مغرب کی اذان پر"
+    },
+    "prayer_open_character": {
+      "title": "نماز کا آغاز — بہترین اخلاق کی ہدایت دے"
+    },
+    "prayer_open_refuge": {
+      "title": "قراءت سے پہلے — شیطان سے پناہ"
+    },
+    "prayer_night_begin": {
+      "title": "تہجد کا آغاز — مجھے ہدایت اور رزق دے"
+    },
+    "prayer_sujud_praise": {
+      "title": "رکوع یا سجدہ — تسبیح اور حمد"
+    },
+    "prayer_rise_purify": {
+      "title": "رکوع سے اٹھ کر — مجھے پاک کر دے"
+    },
+    "prayer_sujud_hidden_open": {
+      "title": "سجدہ — جو چھپایا اور جو ظاہر کیا"
+    },
+    "prayer_sujud_recitation_reward": {
+      "title": "سجدۂ تلاوت — میرے لیے اجر لکھ دے"
+    },
+    "prayer_between_mercy": {
+      "title": "دو سجدوں کے درمیان — مجھ پر رحم فرما"
+    },
+    "prayer_salawat_wives": {
+      "title": "نبی ﷺ، ازواج اور اولاد پر درود"
+    },
+    "prayer_end_sin_debt": {
+      "title": "سلام سے پہلے — گناہ اور قرض سے پناہ"
+    },
+    "prayer_end_firmness": {
+      "title": "نماز میں — ثابت قدمی اور قلبِ سلیم"
+    },
+    "prayer_end_garden": {
+      "title": "سلام سے پہلے — جنت، اور آگ سے پناہ"
+    },
+    "afterPrayer_fire_seven": {
+      "title": "فجر اور مغرب کے بعد — مجھے آگ سے بچا"
+    },
+    "afterPrayer_set_right": {
+      "title": "میرا دین اور میری دنیا سنوار دے"
+    },
+    "mosque_entering_bismillah": {
+      "title": "مسجد میں داخلہ — بخش دے اور رحمت کھول دے"
+    },
+    "mosque_leaving_protect": {
+      "title": "مسجد سے نکلتے ہوئے — مجھے شیطان سے بچا"
+    },
+    "mosque_imams": {
+      "title": "اماموں اور مؤذنوں کے لیے"
+    },
+    "hajj_talbiyah_more": {
+      "title": "تلبیہ — ابن عمر کا اضافہ"
+    },
+    "hajj_condition": {
+      "title": "احرام میں، اگر رکاوٹ کا ڈر ہو"
+    },
+    "hajj_sincere": {
+      "title": "ریا سے پاک حج کے لیے"
+    },
+    "hajj_safa_islam": {
+      "title": "صفا پر — مجھے اسلام پر قائم رکھ"
+    },
+    "hajj_sacrifice_full": {
+      "title": "قربانی ذبح کرنے سے پہلے"
+    },
+    "people_make_firm": {
+      "title": "کسی کے لیے — اسے ثابت قدم اور ہدایت یافتہ بنا"
+    },
+    "people_lender": {
+      "title": "قرض لوٹاتے وقت"
+    },
+    "people_charity": {
+      "title": "زکوٰۃ دینے والے کے لیے"
+    },
+    "people_judge": {
+      "title": "لوگوں میں فیصلہ کرنے والے کے لیے"
+    },
+    "people_speech": {
+      "title": "خطاب کا آغاز — خطبۂ حاجت"
+    },
+    "people_leaders": {
+      "title": "حکمرانوں کے حق میں اور خلاف"
+    },
+    "people_good_company": {
+      "title": "نیک ہم نشین کے لیے"
+    },
+    "travel_companion": {
+      "title": "سفر کے لیے — سفر میں ہمارا ساتھی ہو"
+    },
+    "travel_mounted": {
+      "title": "سواری پر بیٹھ کر — میں نے خود پر ظلم کیا"
+    },
+    "travel_for_traveller": {
+      "title": "مسافر کے لیے — راستہ مختصر کر دے"
+    },
+    "travel_night_stop": {
+      "title": "سفر میں رات ہونے پر"
+    },
+    "travel_dawn": {
+      "title": "سفر میں سحر کے وقت"
+    },
+    "travel_leaving_behind": {
+      "title": "پیچھے رہ جانے والوں کے لیے"
+    },
+    "distress_battle": {
+      "title": "دشمن کے سامنے — تو میرا بازو ہے"
+    },
+    "distress_clouds": {
+      "title": "دشمن کے خلاف — بادل چلانے والے"
+    },
+    "family_child_plenty": {
+      "title": "بچے کے لیے — مال، اولاد اور برکت"
+    },
+    "family_married_blessing": {
+      "title": "نئے شادی شدہ جوڑے کے لیے"
+    },
+    "sickness_ruqyah_jibril": {
+      "title": "رقیہ — جبریل کے کلمات"
+    },
+    "sickness_ruqyah_cure": {
+      "title": "رقیہ — ہر بیماری سے شفا دے"
+    },
+    "sickness_our_earth": {
+      "title": "رقیہ — زخم کے لیے"
+    },
+    "sickness_heal_servant": {
+      "title": "مریض کے لیے — اپنے بندے کو شفا دے"
+    },
+    "sickness_throes": {
+      "title": "سکرات الموت میں"
+    },
+    "sickness_wipe_away": {
+      "title": "تکلیف دور کر دے"
+    },
+    "funeral_good_outcome": {
+      "title": "وفات پر — مجھے اچھا بدل دے"
+    },
+    "funeral_her_lord": {
+      "title": "نماز جنازہ — تو اس کا رب ہے"
+    },
+    "funeral_in_your_care": {
+      "title": "نماز جنازہ — تیری امان میں"
+    },
+    "funeral_your_servant": {
+      "title": "نماز جنازہ — یہ تیرا بندہ ہے"
+    },
+    "funeral_child": {
+      "title": "بچے کی نماز جنازہ میں"
+    },
+    "funeral_graves_mercy": {
+      "title": "قبروں کی زیارت — پہلوں اور پچھلوں پر رحمت"
+    },
+    "weather_rain_helpful": {
+      "title": "بارش کی دعا — مدد کرنے والی بارش"
+    },
+    "weather_rain_sermon": {
+      "title": "بارش کی دعا — تو غنی ہے، ہم فقیر"
+    },
+    "weather_rain_servants": {
+      "title": "بارش کی دعا — تیرے بندوں اور جانوروں کے لیے"
+    },
+    "weather_cloud": {
+      "title": "بادل آتا دیکھ کر"
+    },
+    "forgiveness_glory_often": {
+      "title": "تسبیح، حمد اور استغفار"
+    },
+    "protection_going_out": {
+      "title": "باہر نکلتے ہوئے — گمراہی اور ظلم سے"
+    },
+    "protection_overpowered": {
+      "title": "قرض اور دشمن کے غلبے سے پناہ"
+    },
+    "protection_laziness_sin": {
+      "title": "سستی، گناہ اور ہر فتنے سے پناہ"
+    },
+    "protection_jibril_fire": {
+      "title": "جبریل کے رب — آگ سے پناہ"
+    },
+    "protection_prayer_benefit": {
+      "title": "بے فائدہ نماز سے پناہ"
+    },
+    "protection_disbelief_debt": {
+      "title": "کفر اور قرض سے پناہ"
+    },
+    "asking_right_mind": {
+      "title": "مجھے بھلائی الہام کر"
+    },
+    "asking_join_hearts": {
+      "title": "ہمارے دل جوڑ دے"
+    },
+    "asking_wellbeing": {
+      "title": "دنیا اور آخرت میں عافیت"
+    },
+    "asking_rejoice": {
+      "title": "نیکی پر خوش، برائی پر استغفار"
+    },
+    "asking_poor": {
+      "title": "مسکینوں کے ساتھ"
+    },
+    "asking_martyrdom": {
+      "title": "عمر کی دعا — شہادت کے لیے"
+    },
+    "asking_glory_count": {
+      "title": "اس کی تمام مخلوق کی تعداد بھر تسبیح"
+    },
+    "asking_ten_words": {
+      "title": "وہ کلمات جو نبی ﷺ نے ایک شخص کو سکھائے"
+    },
+    "asking_early_hours": {
+      "title": "صبح سویرے کی برکت"
+    },
+    "food_better": {
+      "title": "کھانے پر — اس سے بہتر کھلا"
+    },
+    "food_sufficed": {
+      "title": "کھانے کے بعد — جس نے کافی دیا اور سیراب کیا"
+    },
+    "sleep_side": {
+      "title": "لیٹتے ہوئے — میرے شیطان کو دور کر"
+    },
+    "sleep_sufficed": {
+      "title": "لیٹتے ہوئے — کفایت اور پناہ پر حمد"
+    },
+    "sleep_waking_night": {
+      "title": "رات کو جاگنے پر — میرا دل ٹیڑھا نہ کر"
+    },
+    "sleep_waking_restored": {
+      "title": "جاگنے پر — میری روح لوٹا دی"
+    },
+    "knowledge_understand_religion": {
+      "title": "طالب علم کے لیے — دین کی سمجھ"
+    },
+    "knowledge_teach_book": {
+      "title": "طالب علم کے لیے — اسے کتاب سکھا دے"
+    },
+    "garment_wear_out": {
+      "title": "نئے کپڑے پہنے بچے کو"
+    }
   },
   "quran": {
     "meccan": "مکی",

@@ -1927,7 +1927,250 @@
     "saved": "সংরক্ষিত",
     "save": "{{title}} সংরক্ষণ করুন",
     "unsave": "সংরক্ষিত থেকে {{title}} সরান",
-    "openSource": "{{source}} খুলুন"
+    "openSource": "{{source}} খুলুন",
+    "prayer_adhan_maghrib": {
+      "title": "মাগরিবের আজানের সময়"
+    },
+    "prayer_open_character": {
+      "title": "নামাজের শুরু — সর্বোত্তম চরিত্রের পথ দেখান"
+    },
+    "prayer_open_refuge": {
+      "title": "কিরাতের আগে — শয়তান থেকে আশ্রয়"
+    },
+    "prayer_night_begin": {
+      "title": "রাতের নামাজের শুরু — আমাকে হেদায়েত ও রিজিক দিন"
+    },
+    "prayer_sujud_praise": {
+      "title": "রুকু বা সিজদা — তাসবিহ ও প্রশংসা"
+    },
+    "prayer_rise_purify": {
+      "title": "রুকু থেকে উঠে — আমাকে পবিত্র করুন"
+    },
+    "prayer_sujud_hidden_open": {
+      "title": "সিজদা — যা গোপন করেছি ও যা প্রকাশ করেছি"
+    },
+    "prayer_sujud_recitation_reward": {
+      "title": "তিলাওয়াতের সিজদা — আমার জন্য সওয়াব লিখুন"
+    },
+    "prayer_between_mercy": {
+      "title": "দুই সিজদার মাঝে — আমার প্রতি দয়া করুন"
+    },
+    "prayer_salawat_wives": {
+      "title": "নবী ﷺ, তাঁর স্ত্রী ও বংশধরের ওপর দরুদ"
+    },
+    "prayer_end_sin_debt": {
+      "title": "সালামের আগে — গুনাহ ও ঋণ থেকে আশ্রয়"
+    },
+    "prayer_end_firmness": {
+      "title": "নামাজে — দৃঢ়তা ও সুস্থ হৃদয়"
+    },
+    "prayer_end_garden": {
+      "title": "সালামের আগে — জান্নাত, ও আগুন থেকে আশ্রয়"
+    },
+    "afterPrayer_fire_seven": {
+      "title": "ফজর ও মাগরিবের পর — আমাকে আগুন থেকে বাঁচান"
+    },
+    "afterPrayer_set_right": {
+      "title": "আমার দীন ও দুনিয়া ঠিক করে দিন"
+    },
+    "mosque_entering_bismillah": {
+      "title": "মসজিদে ঢুকতে — ক্ষমা করুন ও রহমত খুলে দিন"
+    },
+    "mosque_leaving_protect": {
+      "title": "মসজিদ থেকে বেরোতে — আমাকে শয়তান থেকে রক্ষা করুন"
+    },
+    "mosque_imams": {
+      "title": "ইমাম ও মুয়াজ্জিনদের জন্য"
+    },
+    "hajj_talbiyah_more": {
+      "title": "তালবিয়া — ইবনে উমরের সংযোজন"
+    },
+    "hajj_condition": {
+      "title": "ইহরামে, বাধার আশঙ্কা থাকলে"
+    },
+    "hajj_sincere": {
+      "title": "লোকদেখানো-মুক্ত হজের জন্য"
+    },
+    "hajj_safa_islam": {
+      "title": "সাফায় — আমাকে ইসলামে অবিচল রাখুন"
+    },
+    "hajj_sacrifice_full": {
+      "title": "কোরবানি জবাইয়ের আগে"
+    },
+    "people_make_firm": {
+      "title": "কারও জন্য — তাকে দৃঢ় ও হেদায়েতপ্রাপ্ত করুন"
+    },
+    "people_lender": {
+      "title": "ঋণ শোধের সময়"
+    },
+    "people_charity": {
+      "title": "জাকাতদাতার জন্য"
+    },
+    "people_judge": {
+      "title": "মানুষের মাঝে বিচারকারীর জন্য"
+    },
+    "people_speech": {
+      "title": "বক্তব্যের শুরু — খুতবাতুল হাজা"
+    },
+    "people_leaders": {
+      "title": "শাসকদের পক্ষে ও বিপক্ষে"
+    },
+    "people_good_company": {
+      "title": "সৎ সঙ্গীর জন্য"
+    },
+    "travel_companion": {
+      "title": "সফরের জন্য — পথে আমাদের সঙ্গী হোন"
+    },
+    "travel_mounted": {
+      "title": "বাহনে বসে — নিজের ওপর জুলুম করেছি"
+    },
+    "travel_for_traveller": {
+      "title": "মুসাফিরের জন্য — পথ সংক্ষিপ্ত করে দিন"
+    },
+    "travel_night_stop": {
+      "title": "সফরে রাত নামলে"
+    },
+    "travel_dawn": {
+      "title": "সফরে সাহরির সময়"
+    },
+    "travel_leaving_behind": {
+      "title": "যাদের রেখে যাচ্ছেন তাদের জন্য"
+    },
+    "distress_battle": {
+      "title": "শত্রুর মুখোমুখি — আপনিই আমার শক্তি"
+    },
+    "distress_clouds": {
+      "title": "শত্রুর বিরুদ্ধে — মেঘ চালনাকারী"
+    },
+    "family_child_plenty": {
+      "title": "সন্তানের জন্য — সম্পদ, সন্তান ও বরকত"
+    },
+    "family_married_blessing": {
+      "title": "নবদম্পতির জন্য"
+    },
+    "sickness_ruqyah_jibril": {
+      "title": "রুকইয়া — জিবরিলের বাক্য"
+    },
+    "sickness_ruqyah_cure": {
+      "title": "রুকইয়া — সব রোগ থেকে আরোগ্য দিন"
+    },
+    "sickness_our_earth": {
+      "title": "রুকইয়া — ক্ষতের জন্য"
+    },
+    "sickness_heal_servant": {
+      "title": "রোগীর জন্য — আপনার বান্দাকে আরোগ্য দিন"
+    },
+    "sickness_throes": {
+      "title": "মৃত্যুযন্ত্রণায়"
+    },
+    "sickness_wipe_away": {
+      "title": "কষ্ট দূর করে দিন"
+    },
+    "funeral_good_outcome": {
+      "title": "কারও মৃত্যুতে — আমাকে উত্তম প্রতিদান দিন"
+    },
+    "funeral_her_lord": {
+      "title": "জানাজার নামাজে — আপনি তার রব"
+    },
+    "funeral_in_your_care": {
+      "title": "জানাজার নামাজে — আপনার জিম্মায়"
+    },
+    "funeral_your_servant": {
+      "title": "জানাজার নামাজে — সে আপনার বান্দা"
+    },
+    "funeral_child": {
+      "title": "শিশুর জানাজার নামাজে"
+    },
+    "funeral_graves_mercy": {
+      "title": "কবর জিয়ারত — পূর্ববর্তী ও পরবর্তীদের প্রতি রহমত"
+    },
+    "weather_rain_helpful": {
+      "title": "বৃষ্টির দোয়া — উপকারী বৃষ্টি"
+    },
+    "weather_rain_sermon": {
+      "title": "বৃষ্টির দোয়া — আপনি ধনী, আমরা নিঃস্ব"
+    },
+    "weather_rain_servants": {
+      "title": "বৃষ্টির দোয়া — আপনার বান্দা ও প্রাণীদের জন্য"
+    },
+    "weather_cloud": {
+      "title": "মেঘ আসতে দেখে"
+    },
+    "forgiveness_glory_often": {
+      "title": "তাসবিহ, প্রশংসা ও ইস্তিগফার"
+    },
+    "protection_going_out": {
+      "title": "বাইরে যেতে — পথভ্রষ্টতা ও জুলুম থেকে"
+    },
+    "protection_overpowered": {
+      "title": "ঋণ ও শত্রুর প্রাবল্য থেকে আশ্রয়"
+    },
+    "protection_laziness_sin": {
+      "title": "অলসতা, গুনাহ ও সব ফিতনা থেকে আশ্রয়"
+    },
+    "protection_jibril_fire": {
+      "title": "জিবরিলের রব — আগুন থেকে আশ্রয়"
+    },
+    "protection_prayer_benefit": {
+      "title": "উপকারহীন নামাজ থেকে আশ্রয়"
+    },
+    "protection_disbelief_debt": {
+      "title": "কুফর ও ঋণ থেকে আশ্রয়"
+    },
+    "asking_right_mind": {
+      "title": "আমাকে সঠিক পথের প্রেরণা দিন"
+    },
+    "asking_join_hearts": {
+      "title": "আমাদের হৃদয় জুড়ে দিন"
+    },
+    "asking_wellbeing": {
+      "title": "দুনিয়া ও আখিরাতে নিরাপত্তা"
+    },
+    "asking_rejoice": {
+      "title": "সৎকাজে আনন্দিত, মন্দে ক্ষমাপ্রার্থী"
+    },
+    "asking_poor": {
+      "title": "মিসকিনদের সঙ্গে"
+    },
+    "asking_martyrdom": {
+      "title": "উমরের দোয়া — শাহাদাতের জন্য"
+    },
+    "asking_glory_count": {
+      "title": "তাঁর সব সৃষ্টির সংখ্যায় তাসবিহ"
+    },
+    "asking_ten_words": {
+      "title": "নবী ﷺ এক ব্যক্তিকে যে বাক্য শেখালেন"
+    },
+    "asking_early_hours": {
+      "title": "ভোরের সময়ে বরকত"
+    },
+    "food_better": {
+      "title": "খাওয়ার সময় — এর চেয়ে উত্তম খাওয়ান"
+    },
+    "food_sufficed": {
+      "title": "খাওয়ার পর — যিনি যথেষ্ট দিলেন ও তৃষ্ণা মেটালেন"
+    },
+    "sleep_side": {
+      "title": "শোয়ার সময় — আমার শয়তানকে তাড়িয়ে দিন"
+    },
+    "sleep_sufficed": {
+      "title": "শোয়ার সময় — প্রাচুর্য ও আশ্রয়ের জন্য প্রশংসা"
+    },
+    "sleep_waking_night": {
+      "title": "রাতে জেগে — আমার হৃদয় বাঁকা করবেন না"
+    },
+    "sleep_waking_restored": {
+      "title": "জেগে উঠে — আমার রুহ ফিরিয়ে দিলেন"
+    },
+    "knowledge_understand_religion": {
+      "title": "শিক্ষার্থীর জন্য — দীনের বুঝ"
+    },
+    "knowledge_teach_book": {
+      "title": "শিক্ষার্থীর জন্য — তাকে কিতাব শেখান"
+    },
+    "garment_wear_out": {
+      "title": "নতুন পোশাক পরা শিশুকে"
+    }
   },
   "quran": {
     "meccan": "মাক্কী",

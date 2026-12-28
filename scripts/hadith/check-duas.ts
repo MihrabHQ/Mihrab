@@ -8,7 +8,7 @@
  *   1. Every text quoted from hadith (`src/duas/hadithDuas.ts`) stands,
  *      letter for letter, in one hadith of the collection its `source` names
  *      (Open-Hadith-Data, the text the app's books are made from).
- *   2. Every dua that cites a numbered hadith of the four Sunan, and
+ *   2. Every dua that cites a numbered hadith of the four Sunan or the Muwaṭṭaʾ, and
  *      nothing of al-Bukhārī or Muslim, has one that a grader calls ṣaḥīḥ or
  *      ḥasan; and where another calls it weak, its `source` says so.
  *
@@ -31,12 +31,14 @@ const BOOKS: [RegExp, string][] = [
   [/^Jami at-Tirmidhi /, 'tirmidhi'],
   [/^Sunan an-Nasai /, 'nasai'],
   [/^Sunan Ibn Majah /, 'ibnmajah'],
+  [/^Muwatta Malik /, 'malik'],
 ];
-const SUNAN: [RegExp, string][] = [
+const GRADED: [RegExp, string][] = [
   [/Abi Dawud (\d+)(?!\/|\d)/, 'abudawud'],
   [/Tirmidhi (\d+)(?!\/|\d)/, 'tirmidhi'],
   [/Nasai (\d+)(?!\/|\d)/, 'nasai'],
   [/Ibn Majah (\d+)(?!\/|\d)/, 'ibnmajah'],
+  [/Muwatta Malik (\d+)(?!\/|\d)/, 'malik'],
 ];
 /** Said in turns in their hadith, with a narrator's words between. */
 const IN_TURNS = new Set(['people_sneezing', 'travel_farewell_taqwa']);
@@ -124,7 +126,7 @@ const cards = ['duas.ts', 'hadithDuas.ts'].flatMap(file => {
 let graded = 0;
 for (const { id, source } of cards) {
   if (/Bukhari|Sahih Muslim/.test(source)) continue;
-  const cited = SUNAN.flatMap(([name, book]) => {
+  const cited = GRADED.flatMap(([name, book]) => {
     const m = name.exec(source);
     return m ? [verdictsOf(book, Number(m[1]))] : [];
   });

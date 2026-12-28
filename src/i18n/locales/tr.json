@@ -1927,7 +1927,250 @@
     "saved": "Kaydedilenler",
     "save": "Kaydet: {{title}}",
     "unsave": "Kaydedilenlerden çıkar: {{title}}",
-    "openSource": "Aç: {{source}}"
+    "openSource": "Aç: {{source}}",
+    "prayer_adhan_maghrib": {
+      "title": "Akşam ezanında"
+    },
+    "prayer_open_character": {
+      "title": "Namaza başlarken — beni en güzel ahlaka ilet"
+    },
+    "prayer_open_refuge": {
+      "title": "Kıraatten önce — şeytandan sığınma"
+    },
+    "prayer_night_begin": {
+      "title": "Gece namazına başlarken — bana hidayet ve rızık ver"
+    },
+    "prayer_sujud_praise": {
+      "title": "Rükûda veya secdede — tesbih ve hamd"
+    },
+    "prayer_rise_purify": {
+      "title": "Rükûdan doğrulunca — beni arındır"
+    },
+    "prayer_sujud_hidden_open": {
+      "title": "Secde — gizlediğim ve açığa vurduğum"
+    },
+    "prayer_sujud_recitation_reward": {
+      "title": "Tilavet secdesi — bana ecir yaz"
+    },
+    "prayer_between_mercy": {
+      "title": "İki secde arasında — bana merhamet et"
+    },
+    "prayer_salawat_wives": {
+      "title": "Peygamber'e ﷺ, eşlerine ve soyuna salavat"
+    },
+    "prayer_end_sin_debt": {
+      "title": "Selamdan önce — günahtan ve borçtan sığınma"
+    },
+    "prayer_end_firmness": {
+      "title": "Namazda — sebat ve selim bir kalp"
+    },
+    "prayer_end_garden": {
+      "title": "Selamdan önce — cennet, ve ateşten sığınma"
+    },
+    "afterPrayer_fire_seven": {
+      "title": "Sabah ve akşamdan sonra — beni ateşten koru"
+    },
+    "afterPrayer_set_right": {
+      "title": "Dinimi ve dünyamı düzelt"
+    },
+    "mosque_entering_bismillah": {
+      "title": "Mescide girerken — beni bağışla, rahmetini aç"
+    },
+    "mosque_leaving_protect": {
+      "title": "Mescitten çıkarken — beni şeytandan koru"
+    },
+    "mosque_imams": {
+      "title": "İmamlar ve müezzinler için"
+    },
+    "hajj_talbiyah_more": {
+      "title": "Telbiye — İbn Ömer'in ilavesi"
+    },
+    "hajj_condition": {
+      "title": "İhrama girerken, engellenme korkusu varsa"
+    },
+    "hajj_sincere": {
+      "title": "Gösterişsiz bir hac için"
+    },
+    "hajj_safa_islam": {
+      "title": "Safa'da — beni İslam üzere tut"
+    },
+    "hajj_sacrifice_full": {
+      "title": "Kurban kesmeden önce"
+    },
+    "people_make_firm": {
+      "title": "Biri için — onu sabit ve hidayet üzere kıl"
+    },
+    "people_lender": {
+      "title": "Borç öderken"
+    },
+    "people_charity": {
+      "title": "Zekâtını veren için"
+    },
+    "people_judge": {
+      "title": "İnsanlar arasında hükmedecek kişi için"
+    },
+    "people_speech": {
+      "title": "Konuşmaya başlarken — hutbetü'l-hâce"
+    },
+    "people_leaders": {
+      "title": "Yönetenlerin lehine ve aleyhine"
+    },
+    "people_good_company": {
+      "title": "Salih bir arkadaş için"
+    },
+    "travel_companion": {
+      "title": "Yolculuk için — yolumuzda bizimle ol"
+    },
+    "travel_mounted": {
+      "title": "Bineğe yerleşince — kendime zulmettim"
+    },
+    "travel_for_traveller": {
+      "title": "Yolcu için — ona yolu kısalt"
+    },
+    "travel_night_stop": {
+      "title": "Yolculukta gece olunca"
+    },
+    "travel_dawn": {
+      "title": "Yolculukta seher vakti"
+    },
+    "travel_leaving_behind": {
+      "title": "Geride bıraktıklarına"
+    },
+    "distress_battle": {
+      "title": "Düşman karşısında — gücüm Sensin"
+    },
+    "distress_clouds": {
+      "title": "Düşmana karşı — bulutları yürüten"
+    },
+    "family_child_plenty": {
+      "title": "Çocuk için — mal, evlat ve bereket"
+    },
+    "family_married_blessing": {
+      "title": "Yeni evli çift için"
+    },
+    "sickness_ruqyah_jibril": {
+      "title": "Rukye — Cebrail'in sözleri"
+    },
+    "sickness_ruqyah_cure": {
+      "title": "Rukye — seni her hastalıktan iyileştirsin"
+    },
+    "sickness_our_earth": {
+      "title": "Rukye — yara için"
+    },
+    "sickness_heal_servant": {
+      "title": "Hasta için — kuluna şifa ver"
+    },
+    "sickness_throes": {
+      "title": "Ölüm sekeratında"
+    },
+    "sickness_wipe_away": {
+      "title": "Bu sıkıntıyı gider"
+    },
+    "funeral_good_outcome": {
+      "title": "Biri vefat edince — bana güzel bir karşılık ver"
+    },
+    "funeral_her_lord": {
+      "title": "Cenaze namazında — onun Rabbi Sensin"
+    },
+    "funeral_in_your_care": {
+      "title": "Cenaze namazında — Senin himayende"
+    },
+    "funeral_your_servant": {
+      "title": "Cenaze namazında — o Senin kulundur"
+    },
+    "funeral_child": {
+      "title": "Çocuk cenazesi namazında"
+    },
+    "funeral_graves_mercy": {
+      "title": "Kabir ziyareti — önden gidenlere ve geride kalanlara rahmet"
+    },
+    "weather_rain_helpful": {
+      "title": "Yağmur isterken — imdada yetişen yağmur"
+    },
+    "weather_rain_sermon": {
+      "title": "Yağmur isterken — Sen zenginsin, biz yoksuluz"
+    },
+    "weather_rain_servants": {
+      "title": "Yağmur isterken — kulların ve hayvanların için"
+    },
+    "weather_cloud": {
+      "title": "Yaklaşan bir bulut görünce"
+    },
+    "forgiveness_glory_often": {
+      "title": "Tesbih, hamd ve istiğfar"
+    },
+    "protection_going_out": {
+      "title": "Dışarı çıkarken — sapmaktan ve zulmetmekten"
+    },
+    "protection_overpowered": {
+      "title": "Borcun ve düşmanın galebesinden sığınma"
+    },
+    "protection_laziness_sin": {
+      "title": "Tembellikten, günahtan ve fitnelerden sığınma"
+    },
+    "protection_jibril_fire": {
+      "title": "Cebrail'in Rabbi — ateşten sığınma"
+    },
+    "protection_prayer_benefit": {
+      "title": "Fayda vermeyen namazdan sığınma"
+    },
+    "protection_disbelief_debt": {
+      "title": "Küfürden ve borçtan sığınma"
+    },
+    "asking_right_mind": {
+      "title": "Bana doğruyu ilham et"
+    },
+    "asking_join_hearts": {
+      "title": "Kalplerimizi birleştir"
+    },
+    "asking_wellbeing": {
+      "title": "Dünyada ve ahirette afiyet"
+    },
+    "asking_rejoice": {
+      "title": "İyilikte sevinen, kötülükte bağışlanma dileyen"
+    },
+    "asking_poor": {
+      "title": "Yoksullarla birlikte"
+    },
+    "asking_martyrdom": {
+      "title": "Ömer'in duası — şehitlik için"
+    },
+    "asking_glory_count": {
+      "title": "Yarattıklarının sayısınca tesbih"
+    },
+    "asking_ten_words": {
+      "title": "Peygamber'in ﷺ bir adama öğrettiği sözler"
+    },
+    "asking_early_hours": {
+      "title": "Sabahın erken saatlerinde bereket"
+    },
+    "food_better": {
+      "title": "Yemek yerken — bize daha hayırlısını yedir"
+    },
+    "food_sufficed": {
+      "title": "Yemekten sonra — bize yetiren ve bizi kandıran"
+    },
+    "sleep_side": {
+      "title": "Yatarken — şeytanımı uzaklaştır"
+    },
+    "sleep_sufficed": {
+      "title": "Yatarken — yeten ve barındırana hamd"
+    },
+    "sleep_waking_night": {
+      "title": "Gece uyanınca — kalbimi saptırma"
+    },
+    "sleep_waking_restored": {
+      "title": "Uyanınca — ruhumu geri verdi"
+    },
+    "knowledge_understand_religion": {
+      "title": "İlim öğrenen için — dinde anlayış"
+    },
+    "knowledge_teach_book": {
+      "title": "İlim öğrenen için — ona Kitab'ı öğret"
+    },
+    "garment_wear_out": {
+      "title": "Yeni elbise giyen çocuğa"
+    }
   },
   "quran": {
     "meccan": "Mekki",

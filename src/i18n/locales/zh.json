@@ -1927,7 +1927,250 @@
     "saved": "已保存",
     "save": "保存{{title}}",
     "unsave": "从已保存中移除{{title}}",
-    "openSource": "打开{{source}}"
+    "openSource": "打开{{source}}",
+    "prayer_adhan_maghrib": {
+      "title": "昏礼宣礼时"
+    },
+    "prayer_open_character": {
+      "title": "礼拜开端——引导我至最好的品性"
+    },
+    "prayer_open_refuge": {
+      "title": "诵读之前——求庇护免于恶魔"
+    },
+    "prayer_night_begin": {
+      "title": "夜间拜开始——求引导与给养"
+    },
+    "prayer_sujud_praise": {
+      "title": "鞠躬或叩头——赞颂超绝"
+    },
+    "prayer_rise_purify": {
+      "title": "鞠躬起身——求你洁净我"
+    },
+    "prayer_sujud_hidden_open": {
+      "title": "叩头——我所隐藏与所公开的"
+    },
+    "prayer_sujud_recitation_reward": {
+      "title": "诵读叩头——为我记下报酬"
+    },
+    "prayer_between_mercy": {
+      "title": "两次叩头之间——求你怜悯我"
+    },
+    "prayer_salawat_wives": {
+      "title": "赞圣 ﷺ 及其妻室与后裔"
+    },
+    "prayer_end_sin_debt": {
+      "title": "出拜前——求庇护免于罪过与债务"
+    },
+    "prayer_end_firmness": {
+      "title": "拜中——求坚定与健全的心"
+    },
+    "prayer_end_garden": {
+      "title": "出拜前——求天园，免火狱"
+    },
+    "afterPrayer_fire_seven": {
+      "title": "晨礼与昏礼后——求你救我脱离火狱"
+    },
+    "afterPrayer_set_right": {
+      "title": "求你端正我的宗教与今生"
+    },
+    "mosque_entering_bismillah": {
+      "title": "进清真寺——求饶恕，开慈悯之门"
+    },
+    "mosque_leaving_protect": {
+      "title": "出清真寺——求你护我免于恶魔"
+    },
+    "mosque_imams": {
+      "title": "为众伊玛目与宣礼员"
+    },
+    "hajj_talbiyah_more": {
+      "title": "应召词——伊本·欧麦尔所加"
+    },
+    "hajj_condition": {
+      "title": "受戒时若担心受阻"
+    },
+    "hajj_sincere": {
+      "title": "求无沽名钓誉的朝觐"
+    },
+    "hajj_safa_islam": {
+      "title": "在赛法——使我坚守伊斯兰"
+    },
+    "hajj_sacrifice_full": {
+      "title": "宰牲之前"
+    },
+    "people_make_firm": {
+      "title": "为他人——使他坚定并得正道"
+    },
+    "people_lender": {
+      "title": "归还借款时"
+    },
+    "people_charity": {
+      "title": "为交纳天课者"
+    },
+    "people_judge": {
+      "title": "为裁决众人者"
+    },
+    "people_speech": {
+      "title": "讲话开端——需求演讲词"
+    },
+    "people_leaders": {
+      "title": "为宽厚或严苛的执政者"
+    },
+    "people_good_company": {
+      "title": "求善良的伴侣"
+    },
+    "travel_companion": {
+      "title": "旅行——求你与我们同行"
+    },
+    "travel_mounted": {
+      "title": "乘坐之后——我亏负了自己"
+    },
+    "travel_for_traveller": {
+      "title": "为旅行者——求你缩短路程"
+    },
+    "travel_night_stop": {
+      "title": "旅途中夜幕降临时"
+    },
+    "travel_dawn": {
+      "title": "旅途中黎明时"
+    },
+    "travel_leaving_behind": {
+      "title": "对留在家中的人说"
+    },
+    "distress_battle": {
+      "title": "面对敌人——你是我的力量"
+    },
+    "distress_clouds": {
+      "title": "抵御敌人——驱动云彩的主"
+    },
+    "family_child_plenty": {
+      "title": "为孩子——求财富、子嗣与吉庆"
+    },
+    "family_married_blessing": {
+      "title": "为新婚夫妇"
+    },
+    "sickness_ruqyah_jibril": {
+      "title": "禳灾词——吉卜利勒的话"
+    },
+    "sickness_ruqyah_cure": {
+      "title": "禳灾词——愿他治愈你一切疾病"
+    },
+    "sickness_our_earth": {
+      "title": "禳灾词——为疮或伤口"
+    },
+    "sickness_heal_servant": {
+      "title": "为病人——求你治愈你的仆人"
+    },
+    "sickness_throes": {
+      "title": "弥留之际"
+    },
+    "sickness_wipe_away": {
+      "title": "求你消除病患"
+    },
+    "funeral_good_outcome": {
+      "title": "有人去世时——赐我美好的后果"
+    },
+    "funeral_her_lord": {
+      "title": "殡礼中——你是她的主"
+    },
+    "funeral_in_your_care": {
+      "title": "殡礼中——在你的庇护之下"
+    },
+    "funeral_your_servant": {
+      "title": "殡礼中——他是你的仆人"
+    },
+    "funeral_child": {
+      "title": "为孩童举行的殡礼中"
+    },
+    "funeral_graves_mercy": {
+      "title": "探访坟墓——求慈悯先行者与后来者"
+    },
+    "weather_rain_helpful": {
+      "title": "求雨——解救的雨"
+    },
+    "weather_rain_sermon": {
+      "title": "求雨——你是富有的，我们是贫穷的"
+    },
+    "weather_rain_servants": {
+      "title": "求雨——为你的仆人与牲畜"
+    },
+    "weather_cloud": {
+      "title": "见云来临时"
+    },
+    "forgiveness_glory_often": {
+      "title": "赞颂超绝并求饶恕"
+    },
+    "protection_going_out": {
+      "title": "外出时——免于迷误与亏人"
+    },
+    "protection_overpowered": {
+      "title": "求庇护免于债务与敌人的压制"
+    },
+    "protection_laziness_sin": {
+      "title": "求庇护免于懒惰、罪过与一切考验"
+    },
+    "protection_jibril_fire": {
+      "title": "吉卜利勒的主——求庇护免于火狱"
+    },
+    "protection_prayer_benefit": {
+      "title": "求庇护免于无益的礼拜"
+    },
+    "protection_disbelief_debt": {
+      "title": "求庇护免于不信与债务"
+    },
+    "asking_right_mind": {
+      "title": "求你启示我正道"
+    },
+    "asking_join_hearts": {
+      "title": "求你团结我们的心"
+    },
+    "asking_wellbeing": {
+      "title": "求两世平安"
+    },
+    "asking_rejoice": {
+      "title": "行善则喜，作恶则悔"
+    },
+    "asking_poor": {
+      "title": "与穷人同在"
+    },
+    "asking_martyrdom": {
+      "title": "欧麦尔的祈祷——求殉道"
+    },
+    "asking_glory_count": {
+      "title": "以他所造万物之数赞颂"
+    },
+    "asking_ten_words": {
+      "title": "先知 ﷺ 教一人念的话"
+    },
+    "asking_early_hours": {
+      "title": "清晨时分的吉庆"
+    },
+    "food_better": {
+      "title": "进食时——赐我们更好的食物"
+    },
+    "food_sufficed": {
+      "title": "饭后——他使我们饱足解渴"
+    },
+    "sleep_side": {
+      "title": "躺下时——求你驱走我的恶魔"
+    },
+    "sleep_sufficed": {
+      "title": "躺下时——赞颂他的供给与庇护"
+    },
+    "sleep_waking_night": {
+      "title": "夜间醒来——勿使我心偏离"
+    },
+    "sleep_waking_restored": {
+      "title": "醒来时——他归还我的灵魂"
+    },
+    "knowledge_understand_religion": {
+      "title": "为求学者——理解宗教"
+    },
+    "knowledge_teach_book": {
+      "title": "为求学者——教他经典"
+    },
+    "garment_wear_out": {
+      "title": "对穿新衣的孩子说"
+    }
   },
   "quran": {
     "meccan": "麦加",

@@ -1927,7 +1927,250 @@
     "saved": "Tersimpan",
     "save": "Simpan {{title}}",
     "unsave": "Hapus {{title}} dari tersimpan",
-    "openSource": "Buka {{source}}"
+    "openSource": "Buka {{source}}",
+    "prayer_adhan_maghrib": {
+      "title": "Saat azan Magrib"
+    },
+    "prayer_open_character": {
+      "title": "Iftitah — tunjukilah aku akhlak terbaik"
+    },
+    "prayer_open_refuge": {
+      "title": "Sebelum membaca — berlindung dari setan"
+    },
+    "prayer_night_begin": {
+      "title": "Memulai salat malam — tunjukilah dan berilah aku rezeki"
+    },
+    "prayer_sujud_praise": {
+      "title": "Rukuk atau sujud — tasbih dan tahmid"
+    },
+    "prayer_rise_purify": {
+      "title": "Iktidal — sucikanlah aku"
+    },
+    "prayer_sujud_hidden_open": {
+      "title": "Sujud — yang kurahasiakan dan yang kutampakkan"
+    },
+    "prayer_sujud_recitation_reward": {
+      "title": "Sujud tilawah — catatlah pahala bagiku"
+    },
+    "prayer_between_mercy": {
+      "title": "Di antara dua sujud — rahmatilah aku"
+    },
+    "prayer_salawat_wives": {
+      "title": "Selawat atas Nabi ﷺ, istri dan keturunannya"
+    },
+    "prayer_end_sin_debt": {
+      "title": "Sebelum salam — berlindung dari dosa dan utang"
+    },
+    "prayer_end_firmness": {
+      "title": "Dalam salat — keteguhan dan hati yang bersih"
+    },
+    "prayer_end_garden": {
+      "title": "Sebelum salam — surga dan perlindungan dari neraka"
+    },
+    "afterPrayer_fire_seven": {
+      "title": "Setelah Subuh dan Magrib — lindungi aku dari neraka"
+    },
+    "afterPrayer_set_right": {
+      "title": "Perbaikilah agama dan duniaku"
+    },
+    "mosque_entering_bismillah": {
+      "title": "Masuk masjid — ampunilah aku dan bukalah rahmat-Mu"
+    },
+    "mosque_leaving_protect": {
+      "title": "Keluar masjid — lindungi aku dari setan"
+    },
+    "mosque_imams": {
+      "title": "Untuk para imam dan muazin"
+    },
+    "hajj_talbiyah_more": {
+      "title": "Talbiyah — tambahan Ibnu Umar"
+    },
+    "hajj_condition": {
+      "title": "Saat ihram, jika khawatir terhalang"
+    },
+    "hajj_sincere": {
+      "title": "Haji tanpa riya"
+    },
+    "hajj_safa_islam": {
+      "title": "Di Safa — tetapkanlah aku dalam Islam"
+    },
+    "hajj_sacrifice_full": {
+      "title": "Sebelum menyembelih kurban"
+    },
+    "people_make_firm": {
+      "title": "Untuk seseorang — teguhkan dan tunjukilah dia"
+    },
+    "people_lender": {
+      "title": "Saat melunasi utang"
+    },
+    "people_charity": {
+      "title": "Untuk orang yang menunaikan zakat"
+    },
+    "people_judge": {
+      "title": "Untuk orang yang mengadili"
+    },
+    "people_speech": {
+      "title": "Membuka pidato — khutbatul hajah"
+    },
+    "people_leaders": {
+      "title": "Bagi para pemimpin yang lembut dan yang keras"
+    },
+    "people_good_company": {
+      "title": "Memohon teman duduk yang saleh"
+    },
+    "travel_companion": {
+      "title": "Untuk perjalanan — sertailah kami"
+    },
+    "travel_mounted": {
+      "title": "Setelah di atas kendaraan — aku telah menzalimi diriku"
+    },
+    "travel_for_traveller": {
+      "title": "Untuk musafir — dekatkanlah jarak baginya"
+    },
+    "travel_night_stop": {
+      "title": "Saat malam tiba di perjalanan"
+    },
+    "travel_dawn": {
+      "title": "Menjelang subuh di perjalanan"
+    },
+    "travel_leaving_behind": {
+      "title": "Kepada yang ditinggalkan"
+    },
+    "distress_battle": {
+      "title": "Saat berhadapan dengan musuh — Engkau kekuatanku"
+    },
+    "distress_clouds": {
+      "title": "Menghadapi musuh — Penggerak awan"
+    },
+    "family_child_plenty": {
+      "title": "Untuk anak — harta, keturunan, dan berkah"
+    },
+    "family_married_blessing": {
+      "title": "Untuk pasangan pengantin baru"
+    },
+    "sickness_ruqyah_jibril": {
+      "title": "Rukiah — ucapan Jibril"
+    },
+    "sickness_ruqyah_cure": {
+      "title": "Rukiah — semoga Dia menyembuhkanmu dari segala penyakit"
+    },
+    "sickness_our_earth": {
+      "title": "Rukiah — untuk luka"
+    },
+    "sickness_heal_servant": {
+      "title": "Untuk orang sakit — sembuhkanlah hamba-Mu"
+    },
+    "sickness_throes": {
+      "title": "Saat sakaratul maut"
+    },
+    "sickness_wipe_away": {
+      "title": "Hilangkanlah penyakit ini"
+    },
+    "funeral_good_outcome": {
+      "title": "Saat seseorang wafat — gantilah dengan kebaikan"
+    },
+    "funeral_her_lord": {
+      "title": "Salat jenazah — Engkaulah Tuhannya"
+    },
+    "funeral_in_your_care": {
+      "title": "Salat jenazah — dalam jaminan-Mu"
+    },
+    "funeral_your_servant": {
+      "title": "Salat jenazah — dia hamba-Mu"
+    },
+    "funeral_child": {
+      "title": "Salat jenazah untuk anak"
+    },
+    "funeral_graves_mercy": {
+      "title": "Ziarah kubur — rahmat bagi yang mendahului dan yang menyusul"
+    },
+    "weather_rain_helpful": {
+      "title": "Memohon hujan — hujan yang menolong"
+    },
+    "weather_rain_sermon": {
+      "title": "Memohon hujan — Engkau Mahakaya, kami yang fakir"
+    },
+    "weather_rain_servants": {
+      "title": "Memohon hujan — bagi hamba dan hewan-Mu"
+    },
+    "weather_cloud": {
+      "title": "Saat melihat awan mendekat"
+    },
+    "forgiveness_glory_often": {
+      "title": "Tasbih, tahmid, dan istigfar"
+    },
+    "protection_going_out": {
+      "title": "Saat keluar — dari kesesatan dan kezaliman"
+    },
+    "protection_overpowered": {
+      "title": "Berlindung dari lilitan utang dan musuh"
+    },
+    "protection_laziness_sin": {
+      "title": "Berlindung dari kemalasan, dosa, dan segala fitnah"
+    },
+    "protection_jibril_fire": {
+      "title": "Tuhan Jibril — berlindung dari neraka"
+    },
+    "protection_prayer_benefit": {
+      "title": "Berlindung dari salat yang tidak bermanfaat"
+    },
+    "protection_disbelief_debt": {
+      "title": "Berlindung dari kekufuran dan utang"
+    },
+    "asking_right_mind": {
+      "title": "Ilhamkanlah kepadaku petunjuk yang benar"
+    },
+    "asking_join_hearts": {
+      "title": "Satukanlah hati kami"
+    },
+    "asking_wellbeing": {
+      "title": "Keselamatan di dunia dan akhirat"
+    },
+    "asking_rejoice": {
+      "title": "Gembira saat berbuat baik, istigfar saat berbuat buruk"
+    },
+    "asking_poor": {
+      "title": "Bersama orang-orang miskin"
+    },
+    "asking_martyrdom": {
+      "title": "Doa Umar — memohon mati syahid"
+    },
+    "asking_glory_count": {
+      "title": "Tasbih sebanyak segala ciptaan-Nya"
+    },
+    "asking_ten_words": {
+      "title": "Kalimat yang diajarkan Nabi ﷺ kepada seseorang"
+    },
+    "asking_early_hours": {
+      "title": "Berkah di waktu pagi"
+    },
+    "food_better": {
+      "title": "Saat makan — berilah kami yang lebih baik"
+    },
+    "food_sufficed": {
+      "title": "Setelah makan — Dia mencukupi dan memberi kami minum"
+    },
+    "sleep_side": {
+      "title": "Saat berbaring — usirlah setanku"
+    },
+    "sleep_sufficed": {
+      "title": "Saat berbaring — pujian atas kecukupan dan naungan"
+    },
+    "sleep_waking_night": {
+      "title": "Terbangun di malam hari — jangan sesatkan hatiku"
+    },
+    "sleep_waking_restored": {
+      "title": "Saat bangun — Dia mengembalikan ruhku"
+    },
+    "knowledge_understand_religion": {
+      "title": "Untuk penuntut ilmu — pemahaman agama"
+    },
+    "knowledge_teach_book": {
+      "title": "Untuk penuntut ilmu — ajarilah dia Al-Kitab"
+    },
+    "garment_wear_out": {
+      "title": "Kepada anak yang memakai baju baru"
+    }
   },
   "quran": {
     "meccan": "Makkiyah",

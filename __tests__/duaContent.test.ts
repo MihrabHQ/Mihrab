@@ -136,10 +136,10 @@ describe('the duas quoted from the app’s hadith', () => {
       .replace(/[أإآٱ]/g, 'ا')
       .replace(/[^\u0621-\u064a]/g, '');
 
-  it('names one of the six collections and a number in it', () => {
+  it('names one of the seven collections and a number in it', () => {
     for (const d of HADITH_DUAS) {
       expect(d.source).toMatch(
-        /^(Sahih al-Bukhari|Sahih Muslim|Sunan Abi Dawud|Jami at-Tirmidhi|Sunan an-Nasai|Sunan Ibn Majah) \d+( — .+)?$/,
+        /^(Sahih al-Bukhari|Sahih Muslim|Sunan Abi Dawud|Jami at-Tirmidhi|Sunan an-Nasai|Sunan Ibn Majah|Muwatta Malik) \d+( — .+)?$/,
       );
     }
   });
