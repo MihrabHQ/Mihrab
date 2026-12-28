@@ -1,0 +1,20 @@
+diff --git a/node_modules/whatwg-fetch/dist/fetch.umd.js b/node_modules/whatwg-fetch/dist/fetch.umd.js
+index 7a0d852..55d52ad 100644
+--- a/node_modules/whatwg-fetch/dist/fetch.umd.js
++++ b/node_modules/whatwg-fetch/dist/fetch.umd.js
+@@ -558,7 +558,14 @@
+         options.url = 'responseURL' in xhr ? xhr.responseURL : options.headers.get('X-Request-URL');
+         var body = 'response' in xhr ? xhr.response : xhr.responseText;
+         setTimeout(function() {
+-          resolve(new Response(body, options));
++          // Mihrab: a status outside 200-599 makes Response throw here, in a
++          // timer, where no caller can catch it and the app closes. It is a
++          // failed request.
++          try {
++            resolve(new Response(body, options));
++          } catch (e) {
++            reject(new TypeError('Network request failed'));
++          }
+         }, 0);
+       };
+ 
