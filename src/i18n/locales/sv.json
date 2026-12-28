@@ -1243,9 +1243,6 @@
     "food_after_min_ghayri_hawlin": {
       "title": "Efter måltid — utan min makt eller kraft"
     },
-    "food_after_atamana_wa_saqana": {
-      "title": "Efter måltid — Han matade och släckte vår törst och gjorde oss till muslimer"
-    },
     "food_after_atama_wa_saqa_makhraj": {
       "title": "Efter måltid — gav oss mat, dryck och en ren utgång"
     },
@@ -1308,9 +1305,6 @@
     },
     "sleep_taamat_long": {
       "title": "När man vaknar uppskärrad eller från en mardröm"
-    },
-    "sleep_wajhik_alkarim": {
-      "title": "Vid Ditt ädla ansikte och Dina fullkomliga ord"
     },
     "sleep_anta_rabbi": {
       "title": "Du är min Herre — ingen olycka når mig"
@@ -1424,7 +1418,7 @@
       "title": "Att avsluta en samling (kaffârat al-majlis)"
     },
     "protection_morning_evening": {
-      "title": "Förkortad Sayyid al-Istighfar (×3 morgon & kväll)"
+      "title": "Skydd mot oro, sorg och skuld"
     },
     "protection_evil_eye": {
       "title": "Mot det onda ögat"
@@ -2170,6 +2164,15 @@
     },
     "garment_wear_out": {
       "title": "Till ett barn i nya kläder"
+    },
+    "afterPrayer_la_ilaha_illa_allah_completion": {
+      "title": "Tahlil efter 33×3 — fullbordar 100"
+    },
+    "sleep_nightmare": {
+      "title": "När man vaknar förskräckt eller av en mardröm"
+    },
+    "forgiveness_tawwab": {
+      "title": "Att vända sig till Allah i ånger"
     }
   },
   "quran": {

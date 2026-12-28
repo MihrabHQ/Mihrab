@@ -45,6 +45,7 @@ import { duaShareText, type DuaShareParts } from '../share/shareText';
 import { ShareDuaSheet } from '../duas/ShareDuaSheet';
 import { buildDuaIndex, searchDuas } from '../duas/duaSearch';
 import { duaSourceLink, verseOf } from '../duas/duaSource';
+import { sourceInArabic } from '../duas/duaSourceAr';
 import { QuranMeaning } from '../duas/QuranMeaning';
 import { savedDuaIds, setDuaSaved } from '../hadith/hadithRecord';
 import { updateHadithRecord, useHadithRecord } from '../hadith/hadithStore';
@@ -69,6 +70,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { RADIUS, SPACING } from '../theme/tokens';
 import { findSurah, loadSurah } from '../quran/quran';
+import { surahName } from '../quran/surahName';
 
 /** Each result is a whole card: more than this is not what anyone reads through. */
 const RESULTS_MAX = 40;
@@ -188,7 +190,17 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
    */
   const latin = foreignText('en', i18n.language);
   // The right edge, in Arabic and Urdu too: a fixed `right` is mirrored there.
-  const arabicAlign = ownSideAlign(true, useLayoutRtl());
+  const rtl = useLayoutRtl();
+  const arabicAlign = ownSideAlign(true, rtl);
+  // Forward is to the left on a mirrored page. A lone sign is not turned by
+  // the text around it; the mark before it keeps any platform from doing so.
+  const forward = rtl ? '\u200E\u2039' : '\u203A';
+  const folded = rtl ? '\u25C2' : '\u25B8';
+  /** A page in Arabic names the books in Arabic; any other, as they are written. */
+  const inArabic = i18n.language.startsWith('ar');
+  const sourceShown = (dua: Dua) =>
+    inArabic ? sourceInArabic(dua.source) : `${latin.open}${dua.source}${latin.close}`;
+  const sourceSide = inArabic ? { textAlign: arabicAlign } : latin.style;
   /**
    * WHICH CATEGORY, OR NONE — and none is where the screen opens.
    *
@@ -401,9 +413,9 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
    * dua to their mother is sending it in Turkish, not in the bundled
    * English that happens to be the fallback.
    *
-   * The Arabic, the transliteration and the source are the dua's own and
-   * are not translated — the first two because they are the dua, the
-   * third because a citation is a reference, not prose.
+   * The Arabic and the transliteration are the dua's own and are not
+   * translated. The source is a citation: only a page in Arabic, where
+   * its books have their own names, writes it otherwise.
    */
   const send = useCallback(
     async (dua: Dua, parts: DuaShareParts) => {
@@ -417,7 +429,7 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
               translation: t(`duas.${dua.id}.translation`, {
                 defaultValue: dua.translation,
               }),
-              source: dua.source,
+              source: inArabic ? sourceInArabic(dua.source) : dua.source,
             },
             parts,
           ),
@@ -426,7 +438,7 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
         /* the sheet was dismissed */
       }
     },
-    [t],
+    [t, inArabic],
   );
 
   /**
@@ -564,7 +576,10 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
                 onChangeText={setQuery}
                 placeholder={t('duas.searchPlaceholder')}
                 placeholderTextColor={palette.muted}
-                style={[styles.searchInput, { color: palette.text }]}
+                // An iPhone and a browser set a field from the left on a mirrored
+                // page; in both `right` is the right (seen 2026-12-28). Android
+                // follows the page by itself.
+                style={[styles.searchInput, { color: palette.text }, rtl && Platform.OS !== 'android' && styles.searchInputRtl]}
                 accessibilityLabel={t('duas.searchPlaceholder')}
                 returnKeyType="search"
                 autoCorrect={false}
@@ -591,7 +606,7 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
                 accessibilityLabel={t('duas.saved')}
                 onPress={() => setSelected('saved')}
                 value={String(saved.length)}
-                trailing={<Text style={[styles.categoryChevron, { color: palette.accentSolid }]}>{'\u203A'}</Text>}
+                trailing={<Text style={[styles.categoryChevron, { color: palette.accentSolid }]}>{forward}</Text>}
               />
             </Group>
           ) : null}
@@ -636,7 +651,7 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
                                 { color: palette.accentSolid },
                               ]}
                             >
-                              {'\u203A'}
+                              {forward}
                             </Text>
                           }
                         />
@@ -742,7 +757,8 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
                           defaultValue: dua.titleEn,
                         })}
                         segments={dua.parts.map((part, i) => {
-                          const name = findSurah(part.surah)?.romanized ?? String(part.surah);
+                          const surah = findSurah(part.surah);
+                          const name = surah ? surahName(surah, i18n.language) : String(part.surah);
                           const done = tabsDone[i];
                           return {
                             key: String(i),
@@ -796,7 +812,7 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
                               { color: palette.accentSolid },
                             ]}
                           >
-                            {`${openParts[`${dua.id}|say`] ? '▾' : '▸'} ${t(
+                            {`${openParts[`${dua.id}|say`] ? '▾' : folded} ${t(
                               'duas.pronunciation',
                               'Pronunciation',
                             )}`}
@@ -821,7 +837,7 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
                               { color: palette.accentSolid },
                             ]}
                           >
-                            {`${openParts[`${dua.id}|mean`] ? '▾' : '▸'} ${t(
+                            {`${openParts[`${dua.id}|mean`] ? '▾' : folded} ${t(
                               'quran.viewToggleTranslation',
                               'Translation',
                             )}`}
@@ -966,19 +982,21 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
                         style={({ pressed }) => [styles.sourceLink, { opacity: pressed ? 0.6 : 1 }]}
                         testID={`dua-source-${dua.id}`}
                       >
-                        <Text style={[styles.meta, styles.source, { color: palette.accentSolid }]}>
-                          {`${dua.source} \u203A`}
+                        <Text style={[styles.meta, styles.source, sourceSide, { color: palette.accentSolid }]}>
+                          {sourceShown(dua)}
                         </Text>
+                        <Text style={[styles.meta, { color: palette.accentSolid }]}>{forward}</Text>
                       </Pressable>
                     ) : (
                       <Text
                         style={[
                           styles.meta,
                           styles.source,
+                          sourceSide,
                           { color: palette.muted },
                         ]}
                       >
-                        {dua.source}
+                        {sourceShown(dua)}
                       </Text>
                     )}
                   </View>
@@ -1159,8 +1177,8 @@ const styles = StyleSheet.create({
     marginTop: SPACING.xs,
   },
   meta: { fontSize: TYPE.label.fontSize },
-  source: { flexShrink: 1, textAlign: 'right' },
-  sourceLink: { flexShrink: 1 },
+  source: { flexShrink: 1 },
+  sourceLink: { flexShrink: 1, flexDirection: 'row', alignItems: 'flex-end', gap: SPACING.xs },
   search: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1170,6 +1188,7 @@ const styles = StyleSheet.create({
     minHeight: 44,
   },
   searchInput: { flex: 1, fontSize: TYPE.body.fontSize, paddingVertical: SPACING.sm },
+  searchInputRtl: { textAlign: 'right' },
   searchClear: { padding: SPACING.xs },
   none: { padding: SPACING.xl, textAlign: 'center', fontSize: TYPE.callout.fontSize },
   counterRow: {
@@ -1180,6 +1199,8 @@ const styles = StyleSheet.create({
   },
   counterBtn: {
     flex: 1,
+    // "0 / 3" is read from the left in every language.
+    direction: 'ltr',
     flexDirection: 'row',
     alignItems: 'baseline',
     justifyContent: 'center',

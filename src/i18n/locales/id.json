@@ -1243,9 +1243,6 @@
     "food_after_min_ghayri_hawlin": {
       "title": "Setelah makan — tanpa daya dan kekuatan dariku"
     },
-    "food_after_atamana_wa_saqana": {
-      "title": "Setelah makan — yang memberi makan, minum, dan menjadikan kami muslim"
-    },
     "food_after_atama_wa_saqa_makhraj": {
       "title": "Setelah makan — memberi makan, minum, dan menjadikan jalan keluarnya"
     },
@@ -1308,9 +1305,6 @@
     },
     "sleep_taamat_long": {
       "title": "Saat bangun terkejut atau dari mimpi buruk"
-    },
-    "sleep_wajhik_alkarim": {
-      "title": "Demi wajah-Mu yang mulia dan kalimat-kalimat-Mu yang sempurna"
     },
     "sleep_anta_rabbi": {
       "title": "Engkau Tuhanku — tiada bencana yang menimpaku"
@@ -1424,7 +1418,7 @@
       "title": "Penutup majelis (kaffaratul majlis)"
     },
     "protection_morning_evening": {
-      "title": "Sayyidul Istighfar singkat (×3 pagi & petang)"
+      "title": "Berlindung dari kegelisahan, kesedihan, dan utang"
     },
     "protection_evil_eye": {
       "title": "Dari ‘ain (mata jahat)"
@@ -2170,6 +2164,15 @@
     },
     "garment_wear_out": {
       "title": "Kepada anak yang memakai baju baru"
+    },
+    "afterPrayer_la_ilaha_illa_allah_completion": {
+      "title": "Tahlil setelah 33×3 — menggenapkan 100"
+    },
+    "sleep_nightmare": {
+      "title": "Saat terbangun kaget atau karena mimpi buruk"
+    },
+    "forgiveness_tawwab": {
+      "title": "Bertobat kepada Allah"
     }
   },
   "quran": {

@@ -1243,9 +1243,6 @@
     "food_after_min_ghayri_hawlin": {
       "title": "کھانے کے بعد — میری طاقت و قوت کے بغیر"
     },
-    "food_after_atamana_wa_saqana": {
-      "title": "کھانے کے بعد — جس نے کھلایا، پلایا اور ہمیں مسلمان بنایا"
-    },
     "food_after_atama_wa_saqa_makhraj": {
       "title": "کھانے کے بعد — جس نے کھلایا، پلایا اور باہر نکلنے کا راستہ بنایا"
     },
@@ -1308,9 +1305,6 @@
     },
     "sleep_taamat_long": {
       "title": "گھبراہٹ یا برے خواب سے بیدار ہونے پر"
-    },
-    "sleep_wajhik_alkarim": {
-      "title": "تیرے کریم چہرے اور تیرے کامل کلمات کا واسطہ"
     },
     "sleep_anta_rabbi": {
       "title": "تو میرا رب ہے — کوئی مصیبت مجھ تک نہیں پہنچے گی"
@@ -1424,7 +1418,7 @@
       "title": "کفّارۃ المجلس"
     },
     "protection_morning_evening": {
-      "title": "سیّد الاستغفار مختصر (×3 صبح و شام)"
+      "title": "فکر، غم اور قرض سے پناہ"
     },
     "protection_evil_eye": {
       "title": "نظر بد سے بچاؤ"
@@ -2170,6 +2164,15 @@
     },
     "garment_wear_out": {
       "title": "نئے کپڑے پہنے بچے کو"
+    },
+    "afterPrayer_la_ilaha_illa_allah_completion": {
+      "title": "33×3 کے بعد تہلیل — سو پورے کرنے کے لیے"
+    },
+    "sleep_nightmare": {
+      "title": "نیند میں گھبرا کر یا ڈراؤنے خواب سے جاگنے پر"
+    },
+    "forgiveness_tawwab": {
+      "title": "توبہ کے ساتھ اللہ کی طرف رجوع"
     }
   },
   "quran": {

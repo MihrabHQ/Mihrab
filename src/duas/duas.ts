@@ -130,7 +130,7 @@ export const DUAS: ReadonlyArray<Dua> = [
       'Qul huwa-llāhu aḥad · Qul aʿūdhu bi-rabbi-l-falaq · Qul aʿūdhu bi-rabbi-n-nās',
     translation:
       'Recite Surah al-Ikhlas, al-Falaq, and an-Nas, three times each.',
-    source: 'Jami at-Tirmidhi',
+    source: 'Sunan Abi Dawud 5082, Jami at-Tirmidhi 3575',
     repeat: 3,
     parts: THREE_QULS,
     countEach: true,
@@ -157,7 +157,8 @@ export const DUAS: ReadonlyArray<Dua> = [
       'Raḍītu billāhi rabbā, wa bi-l-Islāmi dīnā, wa bi-Muḥammadin ﷺ nabiyyā',
     translation:
       'I am pleased with Allah as Lord, with Islam as my religion, and with Muhammad ﷺ as my Prophet.',
-    source: 'Narrated by the authors of the Sunan',
+    source:
+      'Jami at-Tirmidhi 3389 — Graded ḥasan by Bashar Awad Maarouf and Zubair Ali Zai, weak by al-Albani and Ahmad Shakir.',
   },
   {
     id: 'morning_05_ilm_nafi',
@@ -169,7 +170,8 @@ export const DUAS: ReadonlyArray<Dua> = [
       'Allāhumma innī asʾaluka ʿilman nāfiʿan, wa rizqan ṭayyiban, wa ʿamalan mutaqabbalan',
     translation:
       'O Allah, I ask You for beneficial knowledge, good provision, and accepted deeds.',
-    source: 'Narrated by Ibn Mājah',
+    source:
+      'Sunan Ibn Majah 925 — Said after the Fajr prayer. Graded ṣaḥīḥ by al-Albani and Muhammad Fuad Abd al-Baqi, weak by Zubair Ali Zai.',
   },
   {
     id: 'morning_06_bika_asbahna',
@@ -181,7 +183,7 @@ export const DUAS: ReadonlyArray<Dua> = [
       'Allāhumma bika aṣbaḥnā, wa bika amsaynā, wa bika naḥyā, wa bika namūt, wa ilayka-n-nushūr',
     translation:
       'O Allah, by You we enter the morning and by You we enter the evening, by You we live and by You we die, and to You is the resurrection.',
-    source: 'Narrated by the authors of the Sunan except an-Nasāʾī',
+    source: 'Sunan Abi Dawud 5068',
   },
   {
     id: 'morning_07_la_ilaha_illa_allah',
@@ -212,36 +214,37 @@ export const DUAS: ReadonlyArray<Dua> = [
     category: 'morning',
     titleEn: 'Sayyid al-Istighfar (master supplication of forgiveness)',
     arabic:
-      'ٱللَّهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَىٰ عَهْدِكَ وَوَعْدِكَ مَا ٱسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي، فَٱغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ ٱلذُّنُوبَ إِلَّا أَنْتَ',
+      'ٱللَّهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَىٰ عَهْدِكَ وَوَعْدِكَ مَا ٱسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ لَكَ بِذَنْبِي، فَٱغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ ٱلذُّنُوبَ إِلَّا أَنْتَ',
     transliteration:
-      'Allāhumma anta Rabbī lā ilāha illā anta, khalaqtanī wa anā ʿabduk, wa anā ʿalā ʿahdika wa waʿdika ma-staṭaʿt, aʿūdhu bika min sharri mā ṣanaʿt, abūʾu laka bi-niʿmatika ʿalayya, wa abūʾu bi-dhanbī, fa-ghfir lī, fa-innahu lā yaghfiru-dh-dhunūba illā ant',
+      'Allāhumma anta Rabbī lā ilāha illā anta, khalaqtanī wa anā ʿabduk, wa anā ʿalā ʿahdika wa waʿdika ma-staṭaʿt, aʿūdhu bika min sharri mā ṣanaʿt, abūʾu laka bi-niʿmatika ʿalayya, wa abūʾu laka bi-dhanbī, fa-ghfir lī, fa-innahu lā yaghfiru-dh-dhunūba illā ant',
     translation:
       'O Allah, You are my Lord — there is no god but You. You created me and I am Your servant. I uphold Your covenant and Your promise as best I can. I seek refuge in You from the evil of what I have done. I acknowledge Your favour upon me, and I acknowledge my sin — so forgive me, for none forgives sins except You.',
-    source: 'Narrated by al-Bukhārī',
+    source: 'Sahih al-Bukhari 6306',
   },
   {
     id: 'morning_10_fatir_as_samawat',
     category: 'morning',
     titleEn: 'Originator of the heavens and the earth',
     arabic:
-      'ٱللَّهُمَّ فَاطِرَ ٱلسَّمَاوَاتِ وَٱلْأَرْضِ، عَالِمَ ٱلْغَيْبِ وَٱلشَّهَادَةِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي، وَمِنْ شَرِّ ٱلشَّيْطَانِ وَشِرْكِهِ، وَأَنْ أَقْتَرِفَ عَلَىٰ نَفْسِي سُوءًا أَوْ أَجُرَّهُ إِلَىٰ مُسْلِمٍ',
+      'ٱللَّهُمَّ فَاطِرَ ٱلسَّمَاوَاتِ وَٱلْأَرْضِ، عَالِمَ ٱلْغَيْبِ وَٱلشَّهَادَةِ، لَا إِلَٰهَ إِلَّا أَنْتَ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي، وَمِنْ شَرِّ ٱلشَّيْطَانِ وَشِرْكِهِ، وَأَنْ أَقْتَرِفَ عَلَىٰ نَفْسِي سُوءًا أَوْ أَجُرَّهُ إِلَىٰ مُسْلِمٍ',
     transliteration:
-      'Allāhumma fāṭira-s-samāwāti wa-l-arḍ, ʿālima-l-ghaybi wa-sh-shahādah, rabba kulli shayʾin wa malīkahu, ashhadu an lā ilāha illā ant, aʿūdhu bika min sharri nafsī, wa min sharri-sh-shayṭāni wa shirkih, wa an aqtarifa ʿalā nafsī sūʾan aw ajurrahu ilā muslim',
+      'Allāhumma fāṭira-s-samāwāti wa-l-arḍ, ʿālima-l-ghaybi wa-sh-shahādah, lā ilāha illā ant, rabba kulli shayʾin wa malīkah, aʿūdhu bika min sharri nafsī, wa min sharri-sh-shayṭāni wa shirkih, wa an aqtarifa ʿalā nafsī sūʾan aw ajurrahu ilā muslim',
     translation:
-      'O Allah, Originator of the heavens and the earth, Knower of the seen and unseen, Lord of every thing and its Sovereign — I bear witness that there is no god but You. I seek refuge in You from the evil of my own self and from the evil of Satan and his polytheism, and from committing wrong against myself or bringing it upon a Muslim.',
-    source: 'Narrated by at-Tirmidhī',
+      'O Allah, Originator of the heavens and the earth, Knower of the unseen and the seen, there is no god but You, Lord and Sovereign of every thing. I seek refuge in You from the evil of my own self, from the evil of Satan and what he calls to of setting up partners with You, and from doing wrong to myself or bringing it upon a Muslim.',
+    source: 'Jami at-Tirmidhi 3529',
   },
   {
     id: 'morning_11_asbahna_walmulku_lillah',
     category: 'morning',
     titleEn: 'We and the dominion have entered the morning for Allah',
     arabic:
-      'أَصْبَحْنَا وَأَصْبَحَ ٱلْمُلْكُ لِلَّهِ، وَٱلْحَمْدُ لِلَّهِ، وَلَا إِلَٰهَ إِلَّا ٱللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ ٱلْمُلْكُ وَلَهُ ٱلْحَمْدُ، وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ، أَسْأَلُكَ خَيْرَ مَا فِي هَٰذَا ٱلْيَوْمِ، وَخَيْرَ مَا بَعْدَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ هَٰذَا ٱلْيَوْمِ، وَشَرِّ مَا بَعْدَهُ، وَأَعُوذُ بِكَ مِنَ ٱلْكَسَلِ وَسُوءِ ٱلْكِبَرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ ٱلنَّارِ وَعَذَابِ ٱلْقَبْرِ',
+      'أَصْبَحْنَا وَأَصْبَحَ ٱلْمُلْكُ لِلَّهِ، وَٱلْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا ٱللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ ٱلْمُلْكُ وَلَهُ ٱلْحَمْدُ، وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَٰذَا ٱلْيَوْمِ وَخَيْرَ مَا بَعْدَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَٰذَا ٱلْيَوْمِ وَشَرِّ مَا بَعْدَهُ، رَبِّ أَعُوذُ بِكَ مِنَ ٱلْكَسَلِ وَسُوءِ ٱلْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي ٱلنَّارِ وَعَذَابٍ فِي ٱلْقَبْرِ',
     transliteration:
-      'Aṣbaḥnā wa aṣbaḥa-l-mulku lillāh, wa-l-ḥamdu lillāh, wa lā ilāha illa-llāhu waḥdahu lā sharīka lah, lahu-l-mulku wa lahu-l-ḥamd, wa huwa ʿalā kulli shayʾin qadīr. Asʾaluka khayra mā fī hādhā-l-yawm, wa khayra mā baʿdah, wa aʿūdhu bika min sharri hādhā-l-yawm, wa sharri mā baʿdah, wa aʿūdhu bika mina-l-kasali wa sūʾi-l-kibar, wa aʿūdhu bika min ʿadhābi-n-nāri wa ʿadhābi-l-qabr',
+      'Aṣbaḥnā wa aṣbaḥa-l-mulku lillāh, wa-l-ḥamdu lillāh, lā ilāha illa-llāhu waḥdahu lā sharīka lah, lahu-l-mulku wa lahu-l-ḥamd, wa huwa ʿalā kulli shayʾin qadīr, rabbi asʾaluka khayra mā fī hādhā-l-yawmi wa khayra mā baʿdah, wa aʿūdhu bika min sharri mā fī hādhā-l-yawmi wa sharri mā baʿdah, rabbi aʿūdhu bika mina-l-kasali wa sūʾi-l-kibar, rabbi aʿūdhu bika min ʿadhābin fī-n-nāri wa ʿadhābin fī-l-qabr',
     translation:
-      'We have entered the morning, and to Allah belongs all dominion. Praise is for Allah. There is no god but Allah alone, with no partner. To Him belongs the dominion and to Him belongs all praise, and He is over all things capable. I ask You for the good of this day and the good of what follows it, and I seek refuge in You from the evil of this day and the evil of what follows it. I seek refuge in You from laziness and the evil of old age, and from the punishment of the Fire and the punishment of the grave.',
-    source: 'Narrated by Muslim',
+      'We have entered the morning, and to Allah belongs all dominion. Praise is for Allah. There is no god but Allah alone, with no partner. To Him belongs the dominion and to Him belongs all praise, and He is over all things capable. My Lord, I ask You for the good of what is in this day and the good of what follows it, and I seek refuge in You from the evil of what is in this day and the evil of what follows it. My Lord, I seek refuge in You from laziness and the evil of old age. My Lord, I seek refuge in You from punishment in the Fire and punishment in the grave.',
+    source:
+      'Sahih Muslim 2723 — The evening dua, said in the morning too.',
   },
   {
     id: 'morning_12_afw_wa_afiya',
@@ -253,7 +256,7 @@ export const DUAS: ReadonlyArray<Dua> = [
       'Allāhumma innī asʾaluka-l-ʿafwa wa-l-ʿāfiyata fī-d-dunyā wa-l-ākhirah, Allāhumma innī asʾaluka-l-ʿafwa wa-l-ʿāfiyata fī dīnī wa dunyāya wa ahlī wa mālī, Allāhumma-stur ʿawrātī, wa āmin rawʿātī, wa-ḥfaẓnī min bayni yadayya, wa min khalfī, wa ʿan yamīnī, wa ʿan shimālī, wa min fawqī, wa aʿūdhu bika an ughtāla min taḥtī',
     translation:
       'O Allah, I ask You for pardon and well-being in this world and the next. O Allah, I ask You for pardon and well-being in my religion, my worldly affairs, my family, and my wealth. O Allah, conceal my faults, ease my fears, and protect me from before me, behind me, on my right, on my left, and from above me. I seek refuge in You from being snatched away from below me.',
-    source: 'Narrated by Abū Dāwūd and Ibn Mājah',
+    source: 'Sunan Ibn Majah 3871',
   },
   {
     id: 'morning_13_bismillah_la_yadurr',
@@ -265,7 +268,7 @@ export const DUAS: ReadonlyArray<Dua> = [
       'Bismillāhi-lladhī lā yaḍurru maʿasmihi shayʾun fī-l-arḍi wa lā fī-s-samāʾ, wa huwa-s-samīʿu-l-ʿalīm',
     translation:
       'In the name of Allah, with whose name nothing on earth or in the heaven can cause harm — and He is the All-Hearing, the All-Knowing.',
-    source: 'Narrated by the authors of the Sunan except an-Nasāʾī',
+    source: 'Sunan Abi Dawud 5088, Jami at-Tirmidhi 3388',
     repeat: 3,
   },
   {
@@ -278,7 +281,7 @@ export const DUAS: ReadonlyArray<Dua> = [
       'Subḥāna-llāhi ʿadada khalqih, subḥāna-llāhi riḍā nafsih, subḥāna-llāhi zinata ʿarshih, subḥāna-llāhi midāda kalimātih',
     translation:
       'Glory be to Allah, equal to the number of His creation; Glory be to Allah, equal to His pleasure with Himself; Glory be to Allah, equal to the weight of His Throne; Glory be to Allah, equal to the ink of His words.',
-    source: 'Narrated by Muslim',
+    source: 'Sahih Muslim 2726',
     repeat: 3,
   },
   {
@@ -291,7 +294,8 @@ export const DUAS: ReadonlyArray<Dua> = [
       'Allāhumma ʿāfinī fī badanī, Allāhumma ʿāfinī fī samʿī, Allāhumma ʿāfinī fī baṣarī, lā ilāha illā ant, Allāhumma innī aʿūdhu bika mina-l-kufri wa-l-faqr, Allāhumma innī aʿūdhu bika min ʿadhābi-l-qabr, lā ilāha illā ant',
     translation:
       'O Allah, grant me well-being in my body. O Allah, grant me well-being in my hearing. O Allah, grant me well-being in my sight. There is no god but You. O Allah, I seek refuge in You from disbelief and from poverty. O Allah, I seek refuge in You from the punishment of the grave. There is no god but You.',
-    source: 'Narrated by Abū Dāwūd',
+    source:
+      'Sunan Abi Dawud 5090 — Graded ḥasan by al-Albani and Muhyi al-Din Abd al-Hamid, weak by Zubair Ali Zai.',
     repeat: 3,
   },
   {
@@ -304,7 +308,8 @@ export const DUAS: ReadonlyArray<Dua> = [
       'Ḥasbiya-llāhu lā ilāha illā huwa ʿalayhi tawakkaltu wa huwa rabbu-l-ʿarshi-l-ʿaẓīm',
     translation:
       'Allah suffices me; there is no god but He. Upon Him I rely, and He is the Lord of the Mighty Throne.',
-    source: 'Quran 9:129 — narrated by Abū Dāwūd',
+    source:
+      'Quran 9:129 — seven times: Sunan Abi Dawud 5081. Graded ḥasan by Zubair Ali Zai, fabricated by al-Albani and Muhyi al-Din Abd al-Hamid.',
     repeat: 7,
   },
   {
@@ -312,12 +317,13 @@ export const DUAS: ReadonlyArray<Dua> = [
     category: 'morning',
     titleEn: 'I take You as witness this morning',
     arabic:
-      'ٱللَّهُمَّ إِنِّي أَصْبَحْتُ، أُشْهِدُكَ وَأُشْهِدُ حَمَلَةَ عَرْشِكَ وَمَلَائِكَتَكَ وَجَمِيعَ خَلْقِكَ أَنَّكَ أَنْتَ ٱللَّهُ، وَحْدَكَ لَا شَرِيكَ لَكَ، وَأَنَّ مُحَمَّدًا عَبْدُكَ وَرَسُولُكَ',
+      'ٱللَّهُمَّ إِنِّي أَصْبَحْتُ، أُشْهِدُكَ وَأُشْهِدُ حَمَلَةَ عَرْشِكَ وَمَلَائِكَتَكَ وَجَمِيعَ خَلْقِكَ أَنَّكَ أَنْتَ ٱللَّهُ، لَا إِلَٰهَ إِلَّا أَنْتَ، وَحْدَكَ لَا شَرِيكَ لَكَ، وَأَنَّ مُحَمَّدًا عَبْدُكَ وَرَسُولُكَ',
     transliteration:
-      'Allāhumma innī aṣbaḥt, ushhiduka wa ushhidu ḥamalata ʿarshika wa malāʾikataka wa jamīʿa khalqika annaka anta-llāh, waḥdaka lā sharīka lak, wa anna Muḥammadan ʿabduka wa rasūluk',
+      'Allāhumma innī aṣbaḥt, ushhiduka wa ushhidu ḥamalata ʿarshika wa malāʾikataka wa jamīʿa khalqika annaka anta-llāh, lā ilāha illā ant, waḥdaka lā sharīka lak, wa anna Muḥammadan ʿabduka wa rasūluk',
     translation:
-      "O Allah, I have entered the morning and I take You as witness, and I take Your throne-bearers, Your angels, and all of Your creation as witnesses, that You are Allah, alone with no partner, and that Muhammad is Your servant and Messenger.",
-    source: 'Narrated by Abū Dāwūd and at-Tirmidhī',
+      "O Allah, I have entered the morning and I take You as witness, and I take Your throne-bearers, Your angels, and all of Your creation as witnesses, that You are Allah, there is no god but You, alone, with no partner, and that Muhammad is Your servant and Messenger.",
+    source:
+      'Sunan Abi Dawud 5078 — and 5069 for the four times. Graded ḥasan by Shuaib al-Arnaut and Zubair Ali Zai, weak by al-Albani and Muhyi al-Din Abd al-Hamid.',
     repeat: 4,
   },
   {
@@ -343,7 +349,7 @@ export const DUAS: ReadonlyArray<Dua> = [
       'Subḥāna-llāhi wa bi-ḥamdih — or — Subḥāna-llāhi-l-ʿaẓīmi wa bi-ḥamdih',
     translation:
       'Glory be to Allah and praise be to Him — or — Glory be to Allah the Magnificent and praise be to Him. (One hundred times or more.)',
-    source: 'Narrated by Muslim',
+    source: 'Sahih Muslim 2692',
     repeat: 100,
   },
   {
@@ -382,7 +388,7 @@ export const DUAS: ReadonlyArray<Dua> = [
     transliteration:
       'Allāhu lā ilāha illā huwa-l-ḥayyu-l-qayyūm, lā taʾkhudhuhu sinatun wa lā nawm, lahu mā fī-s-samāwāti wa mā fī-l-arḍ, man dhā-lladhī yashfaʿu ʿindahu illā bi-idhnih, yaʿlamu mā bayna aydīhim wa mā khalfahum, wa lā yuḥīṭūna bi-shayʾin min ʿilmihi illā bi-mā shāʾ, wasiʿa kursiyyuhu-s-samāwāti wa-l-arḍ, wa lā yaʾūduhu ḥifẓuhumā, wa huwa-l-ʿaliyyu-l-ʿaẓīm',
     translation:
-      'Allah — there is no god but He, the Ever-Living, the Self-Sustaining. (See morning Ayat al-Kursi for full translation.)',
+      'Allah — there is no god but He, the Ever-Living, the Self-Sustaining. Neither slumber nor sleep overtakes Him. To Him belongs whatever is in the heavens and whatever is on earth. Who is it that can intercede with Him except by His permission? He knows what is before them and what is behind them, and they encompass nothing of His knowledge except what He wills. His Throne extends over the heavens and the earth, and their preservation tires Him not, and He is the Most High, the Most Great.',
     source: 'Quran 2:255 — narrated by al-Ḥākim and Ibn Ḥibbān',
   },
   {
@@ -395,7 +401,7 @@ export const DUAS: ReadonlyArray<Dua> = [
       'Qul huwa-llāhu aḥad · Qul aʿūdhu bi-rabbi-l-falaq · Qul aʿūdhu bi-rabbi-n-nās',
     translation:
       'Recite Surah al-Ikhlas, al-Falaq, and an-Nas, three times each.',
-    source: 'Jami at-Tirmidhī',
+    source: 'Sunan Abi Dawud 5082, Jami at-Tirmidhi 3575',
     repeat: 3,
     parts: THREE_QULS,
     countEach: true,
@@ -422,7 +428,8 @@ export const DUAS: ReadonlyArray<Dua> = [
       'Raḍītu billāhi rabbā, wa bi-l-Islāmi dīnā, wa bi-Muḥammadin ﷺ nabiyyā',
     translation:
       'I am pleased with Allah as Lord, with Islam as my religion, and with Muhammad ﷺ as my Prophet.',
-    source: 'Narrated by the authors of the Sunan',
+    source:
+      'Jami at-Tirmidhi 3389 — Graded ḥasan by Bashar Awad Maarouf and Zubair Ali Zai, weak by al-Albani and Ahmad Shakir.',
   },
   {
     id: 'evening_05_bika_amsayna',
@@ -434,7 +441,7 @@ export const DUAS: ReadonlyArray<Dua> = [
       'Allāhumma bika amsaynā, wa bika aṣbaḥnā, wa bika naḥyā, wa bika namūt, wa ilayka-l-maṣīr',
     translation:
       'O Allah, by You we enter the evening and by You we enter the morning, by You we live and by You we die, and to You is the final return.',
-    source: 'Narrated by the authors of the Sunan except an-Nasāʾī',
+    source: 'Jami at-Tirmidhi 3391',
   },
   {
     id: 'evening_06_la_ilaha_illa_allah',
@@ -465,36 +472,36 @@ export const DUAS: ReadonlyArray<Dua> = [
     category: 'evening',
     titleEn: 'Sayyid al-Istighfar (master supplication of forgiveness)',
     arabic:
-      'ٱللَّهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَىٰ عَهْدِكَ وَوَعْدِكَ مَا ٱسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي، فَٱغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ ٱلذُّنُوبَ إِلَّا أَنْتَ',
+      'ٱللَّهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَىٰ عَهْدِكَ وَوَعْدِكَ مَا ٱسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ لَكَ بِذَنْبِي، فَٱغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ ٱلذُّنُوبَ إِلَّا أَنْتَ',
     transliteration:
-      'Allāhumma anta Rabbī lā ilāha illā anta, khalaqtanī wa anā ʿabduk, wa anā ʿalā ʿahdika wa waʿdika ma-staṭaʿt, aʿūdhu bika min sharri mā ṣanaʿt, abūʾu laka bi-niʿmatika ʿalayya, wa abūʾu bi-dhanbī, fa-ghfir lī, fa-innahu lā yaghfiru-dh-dhunūba illā ant',
+      'Allāhumma anta Rabbī lā ilāha illā anta, khalaqtanī wa anā ʿabduk, wa anā ʿalā ʿahdika wa waʿdika ma-staṭaʿt, aʿūdhu bika min sharri mā ṣanaʿt, abūʾu laka bi-niʿmatika ʿalayya, wa abūʾu laka bi-dhanbī, fa-ghfir lī, fa-innahu lā yaghfiru-dh-dhunūba illā ant',
     translation:
       'O Allah, You are my Lord — there is no god but You. You created me and I am Your servant. I uphold Your covenant and Your promise as best I can. I seek refuge in You from the evil of what I have done. I acknowledge Your favour upon me, and I acknowledge my sin — so forgive me, for none forgives sins except You.',
-    source: 'Narrated by al-Bukhārī',
+    source: 'Sahih al-Bukhari 6306',
   },
   {
     id: 'evening_09_fatir_as_samawat',
     category: 'evening',
     titleEn: 'Originator of the heavens and the earth',
     arabic:
-      'ٱللَّهُمَّ فَاطِرَ ٱلسَّمَاوَاتِ وَٱلْأَرْضِ، عَالِمَ ٱلْغَيْبِ وَٱلشَّهَادَةِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي، وَمِنْ شَرِّ ٱلشَّيْطَانِ وَشِرْكِهِ، وَأَنْ أَقْتَرِفَ عَلَىٰ نَفْسِي سُوءًا أَوْ أَجُرَّهُ إِلَىٰ مُسْلِمٍ',
+      'ٱللَّهُمَّ فَاطِرَ ٱلسَّمَاوَاتِ وَٱلْأَرْضِ، عَالِمَ ٱلْغَيْبِ وَٱلشَّهَادَةِ، لَا إِلَٰهَ إِلَّا أَنْتَ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي، وَمِنْ شَرِّ ٱلشَّيْطَانِ وَشِرْكِهِ، وَأَنْ أَقْتَرِفَ عَلَىٰ نَفْسِي سُوءًا أَوْ أَجُرَّهُ إِلَىٰ مُسْلِمٍ',
     transliteration:
-      'Allāhumma fāṭira-s-samāwāti wa-l-arḍ, ʿālima-l-ghaybi wa-sh-shahādah, rabba kulli shayʾin wa malīkahu, ashhadu an lā ilāha illā ant, aʿūdhu bika min sharri nafsī, wa min sharri-sh-shayṭāni wa shirkih, wa an aqtarifa ʿalā nafsī sūʾan aw ajurrahu ilā muslim',
+      'Allāhumma fāṭira-s-samāwāti wa-l-arḍ, ʿālima-l-ghaybi wa-sh-shahādah, lā ilāha illā ant, rabba kulli shayʾin wa malīkah, aʿūdhu bika min sharri nafsī, wa min sharri-sh-shayṭāni wa shirkih, wa an aqtarifa ʿalā nafsī sūʾan aw ajurrahu ilā muslim',
     translation:
-      'O Allah, Originator of the heavens and the earth, Knower of the seen and unseen, Lord of every thing and its Sovereign — I bear witness that there is no god but You. I seek refuge in You from the evil of my own self and from the evil of Satan and his polytheism, and from committing wrong against myself or bringing it upon a Muslim.',
-    source: 'Narrated by at-Tirmidhī',
+      'O Allah, Originator of the heavens and the earth, Knower of the unseen and the seen, there is no god but You, Lord and Sovereign of every thing. I seek refuge in You from the evil of my own self, from the evil of Satan and what he calls to of setting up partners with You, and from doing wrong to myself or bringing it upon a Muslim.',
+    source: 'Jami at-Tirmidhi 3529',
   },
   {
     id: 'evening_10_amsayna_walmulku_lillah',
     category: 'evening',
     titleEn: 'We and the dominion have entered the evening for Allah',
     arabic:
-      'أَمْسَيْنَا وَأَمْسَى ٱلْمُلْكُ لِلَّهِ، وَٱلْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا ٱللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، ٱللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ خَيْرِ مَا فِي هَٰذِهِ ٱللَّيْلَةِ، وَخَيْرِ مَا بَعْدَهَا، ٱللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ شَرِّ هَٰذِهِ ٱللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا، ٱللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ ٱلْكَسَلِ وَسُوءِ ٱلْكِبَرِ، وَأَعُوذُ بِكَ مِنْ عَذَابٍ فِي ٱلنَّارِ وَعَذَابٍ فِي ٱلْقَبْرِ',
+      'أَمْسَيْنَا وَأَمْسَى ٱلْمُلْكُ لِلَّهِ، وَٱلْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا ٱللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ ٱلْمُلْكُ وَلَهُ ٱلْحَمْدُ، وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَٰذِهِ ٱللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَٰذِهِ ٱللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا، رَبِّ أَعُوذُ بِكَ مِنَ ٱلْكَسَلِ وَسُوءِ ٱلْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي ٱلنَّارِ وَعَذَابٍ فِي ٱلْقَبْرِ',
     transliteration:
-      'Amsaynā wa amsa-l-mulku lillāh, wa-l-ḥamdu lillāh, lā ilāha illa-llāhu waḥdahu lā sharīka lah. Allāhumma innī asʾaluka min khayri mā fī hādhihi-l-laylah, wa khayri mā baʿdahā. Allāhumma innī aʿūdhu bika min sharri hādhihi-l-laylah wa sharri mā baʿdahā. Allāhumma innī aʿūdhu bika mina-l-kasali wa sūʾi-l-kibar, wa aʿūdhu bika min ʿadhābin fī-n-nāri wa ʿadhābin fī-l-qabr',
+      'Amsaynā wa amsa-l-mulku lillāh, wa-l-ḥamdu lillāh, lā ilāha illa-llāhu waḥdahu lā sharīka lah, lahu-l-mulku wa lahu-l-ḥamd, wa huwa ʿalā kulli shayʾin qadīr, rabbi asʾaluka khayra mā fī hādhihi-l-laylati wa khayra mā baʿdahā, wa aʿūdhu bika min sharri mā fī hādhihi-l-laylati wa sharri mā baʿdahā, rabbi aʿūdhu bika mina-l-kasali wa sūʾi-l-kibar, rabbi aʿūdhu bika min ʿadhābin fī-n-nāri wa ʿadhābin fī-l-qabr',
     translation:
-      'We have entered the evening, and to Allah belongs all dominion. Praise is for Allah. There is no god but Allah alone, with no partner. O Allah, I ask You for the good of this night and the good of what follows it. O Allah, I seek refuge in You from the evil of this night and the evil of what follows it. O Allah, I seek refuge in You from laziness and the evil of old age, and I seek refuge in You from punishment in the Fire and punishment in the grave.',
-    source: 'Narrated by Muslim',
+      'We have entered the evening, and to Allah belongs all dominion. Praise is for Allah. There is no god but Allah alone, with no partner. To Him belongs the dominion and to Him belongs all praise, and He is over all things capable. My Lord, I ask You for the good of what is in this night and the good of what follows it, and I seek refuge in You from the evil of what is in this night and the evil of what follows it. My Lord, I seek refuge in You from laziness and the evil of old age. My Lord, I seek refuge in You from punishment in the Fire and punishment in the grave.',
+    source: 'Sahih Muslim 2723',
   },
   {
     id: 'evening_11_afw_wa_afiya',
@@ -506,7 +513,7 @@ export const DUAS: ReadonlyArray<Dua> = [
       'Allāhumma innī asʾaluka-l-ʿafwa wa-l-ʿāfiyata fī-d-dunyā wa-l-ākhirah, Allāhumma innī asʾaluka-l-ʿafwa wa-l-ʿāfiyata fī dīnī wa dunyāya wa ahlī wa mālī, Allāhumma-stur ʿawrātī, wa āmin rawʿātī, wa-ḥfaẓnī min bayni yadayya, wa min khalfī, wa ʿan yamīnī, wa ʿan shimālī, wa min fawqī, wa aʿūdhu bika an ughtāla min taḥtī',
     translation:
       'O Allah, I ask You for pardon and well-being in this world and the next. O Allah, I ask You for pardon and well-being in my religion, my worldly affairs, my family, and my wealth. O Allah, conceal my faults, ease my fears, and protect me from before me, behind me, on my right, on my left, and from above me. I seek refuge in You from being snatched away from below me.',
-    source: 'Narrated by Abū Dāwūd and Ibn Mājah',
+    source: 'Sunan Ibn Majah 3871',
   },
   {
     id: 'evening_12_bismillah_la_yadurr',
@@ -518,7 +525,7 @@ export const DUAS: ReadonlyArray<Dua> = [
       'Bismillāhi-lladhī lā yaḍurru maʿasmihi shayʾun fī-l-arḍi wa lā fī-s-samāʾ, wa huwa-s-samīʿu-l-ʿalīm',
     translation:
       'In the name of Allah, with whose name nothing on earth or in the heaven can cause harm — and He is the All-Hearing, the All-Knowing.',
-    source: 'Narrated by the authors of the Sunan except an-Nasāʾī',
+    source: 'Sunan Abi Dawud 5088, Jami at-Tirmidhi 3388',
     repeat: 3,
   },
   {
@@ -531,7 +538,7 @@ export const DUAS: ReadonlyArray<Dua> = [
       'Aʿūdhu bi-kalimāti-llāhi-t-tāmmāti min sharri mā khalaq',
     translation:
       'I seek refuge in the perfect words of Allah from the evil of what He has created.',
-    source: 'Narrated by Muslim',
+    source: 'Sahih Muslim 2709',
     repeat: 3,
   },
   {
@@ -544,7 +551,8 @@ export const DUAS: ReadonlyArray<Dua> = [
       'Allāhumma ʿāfinī fī badanī, Allāhumma ʿāfinī fī samʿī, Allāhumma ʿāfinī fī baṣarī, lā ilāha illā ant, Allāhumma innī aʿūdhu bika mina-l-kufri wa-l-faqr, Allāhumma innī aʿūdhu bika min ʿadhābi-l-qabr, lā ilāha illā ant',
     translation:
       'O Allah, grant me well-being in my body. O Allah, grant me well-being in my hearing. O Allah, grant me well-being in my sight. There is no god but You. O Allah, I seek refuge in You from disbelief and from poverty. O Allah, I seek refuge in You from the punishment of the grave. There is no god but You.',
-    source: 'Narrated by Abū Dāwūd',
+    source:
+      'Sunan Abi Dawud 5090 — Graded ḥasan by al-Albani and Muhyi al-Din Abd al-Hamid, weak by Zubair Ali Zai.',
     repeat: 3,
   },
   {
@@ -557,7 +565,8 @@ export const DUAS: ReadonlyArray<Dua> = [
       'Ḥasbiya-llāhu lā ilāha illā huwa ʿalayhi tawakkaltu wa huwa rabbu-l-ʿarshi-l-ʿaẓīm',
     translation:
       'Allah suffices me; there is no god but He. Upon Him I rely, and He is the Lord of the Mighty Throne.',
-    source: 'Quran 9:129 — narrated by Abū Dāwūd',
+    source:
+      'Quran 9:129 — seven times: Sunan Abi Dawud 5081. Graded ḥasan by Zubair Ali Zai, fabricated by al-Albani and Muhyi al-Din Abd al-Hamid.',
     repeat: 7,
   },
   {
@@ -565,12 +574,13 @@ export const DUAS: ReadonlyArray<Dua> = [
     category: 'evening',
     titleEn: 'I take You as witness this evening',
     arabic:
-      'ٱللَّهُمَّ إِنِّي أَمْسَيْتُ، أُشْهِدُكَ وَأُشْهِدُ حَمَلَةَ عَرْشِكَ وَمَلَائِكَتَكَ وَجَمِيعَ خَلْقِكَ أَنَّكَ أَنْتَ ٱللَّهُ، وَحْدَكَ لَا شَرِيكَ لَكَ، وَأَنَّ مُحَمَّدًا عَبْدُكَ وَرَسُولُكَ',
+      'ٱللَّهُمَّ إِنِّي أَمْسَيْتُ، أُشْهِدُكَ وَأُشْهِدُ حَمَلَةَ عَرْشِكَ وَمَلَائِكَتَكَ وَجَمِيعَ خَلْقِكَ أَنَّكَ أَنْتَ ٱللَّهُ، لَا إِلَٰهَ إِلَّا أَنْتَ، وَحْدَكَ لَا شَرِيكَ لَكَ، وَأَنَّ مُحَمَّدًا عَبْدُكَ وَرَسُولُكَ',
     transliteration:
-      'Allāhumma innī amsayt, ushhiduka wa ushhidu ḥamalata ʿarshika wa malāʾikataka wa jamīʿa khalqika annaka anta-llāh, waḥdaka lā sharīka lak, wa anna Muḥammadan ʿabduka wa rasūluk',
+      'Allāhumma innī amsayt, ushhiduka wa ushhidu ḥamalata ʿarshika wa malāʾikataka wa jamīʿa khalqika annaka anta-llāh, lā ilāha illā ant, waḥdaka lā sharīka lak, wa anna Muḥammadan ʿabduka wa rasūluk',
     translation:
-      "O Allah, I have entered the evening and I take You as witness, and I take Your throne-bearers, Your angels, and all of Your creation as witnesses, that You are Allah, alone with no partner, and that Muhammad is Your servant and Messenger.",
-    source: 'Narrated by Abū Dāwūd and at-Tirmidhī',
+      "O Allah, I have entered the evening and I take You as witness, and I take Your throne-bearers, Your angels, and all of Your creation as witnesses, that You are Allah, there is no god but You, alone, with no partner, and that Muhammad is Your servant and Messenger.",
+    source:
+      'Sunan Abi Dawud 5078 — and 5069 for the four times. Graded ḥasan by Shuaib al-Arnaut and Zubair Ali Zai, weak by al-Albani and Muhyi al-Din Abd al-Hamid.',
     repeat: 4,
   },
   {
@@ -596,7 +606,7 @@ export const DUAS: ReadonlyArray<Dua> = [
       'Subḥāna-llāhi wa bi-ḥamdih — or — Subḥāna-llāhi-l-ʿaẓīmi wa bi-ḥamdih',
     translation:
       'Glory be to Allah and praise be to Him — or — Glory be to Allah the Magnificent and praise be to Him. (One hundred times or more.)',
-    source: 'Narrated by Muslim',
+    source: 'Sahih Muslim 2692',
     repeat: 100,
   },
   {
@@ -680,7 +690,7 @@ export const DUAS: ReadonlyArray<Dua> = [
       'Qul huwa-llāhu aḥad · Qul aʿūdhu bi-rabbi-l-falaq · Qul aʿūdhu bi-rabbi-n-nās',
     translation:
       'Recite the three Quls after every prescribed prayer (three times after Fajr and Maghrib).',
-    source: 'Sunan Abī Dāwūd 1523, Jāmiʿ at-Tirmidhī 2903',
+    source: 'Sunan Abi Dawud 1523, Jami at-Tirmidhi 2903',
     repeat: 1,
     parts: THREE_QULS,
     countEach: true,
@@ -723,19 +733,7 @@ export const DUAS: ReadonlyArray<Dua> = [
     translation:
       'All praise is for Allah who fed me this and provided it for me, without any might or power from myself.',
     source:
-      'Whoever says this after eating, his past sins are forgiven — Sunan Abī Dāwūd 4023, Jāmiʿ at-Tirmidhī 3458.',
-  },
-  {
-    id: 'food_after_atamana_wa_saqana',
-    category: 'food',
-    titleEn: 'After eating — fed and quenched and made us Muslims',
-    arabic:
-      'ٱلْحَمْدُ لِلَّهِ ٱلَّذِي أَطْعَمَنَا وَسَقَانَا وَجَعَلَنَا مُسْلِمِينَ',
-    transliteration:
-      'Al-ḥamdu lillāhi-lladhī aṭʿamanā wa saqānā wa jaʿalanā muslimīn',
-    translation:
-      'All praise is for Allah who has fed us and given us drink and made us Muslims.',
-    source: 'Sunan Abī Dāwūd 3850, Jāmiʿ at-Tirmidhī 3457',
+      'Whoever says this after eating, his past sins are forgiven — Sunan Abi Dawud 4023, Jami at-Tirmidhi 3458.',
   },
   {
     id: 'food_after_atama_wa_saqa_makhraj',
@@ -747,7 +745,7 @@ export const DUAS: ReadonlyArray<Dua> = [
       'Al-ḥamdu lillāhi-lladhī aṭʿama wa saqā, wa sawwaghahu, wa jaʿala lahu makhrajan',
     translation:
       'All praise is for Allah who fed and gave drink, made it easy to swallow, and provided a way out for it.',
-    source: 'Sunan Abī Dāwūd 3851',
+    source: 'Sunan Abi Dawud 3851',
   },
   {
     id: 'food_after_atamana_wa_kafana',
@@ -766,11 +764,11 @@ export const DUAS: ReadonlyArray<Dua> = [
     category: 'food',
     titleEn: 'After eating — much, good, blessed praise',
     arabic:
-      'ٱلْحَمْدُ لِلَّهِ حَمْدًا كَثِيرًا طَيِّبًا مُبَارَكًا فِيهِ، غَيْرَ مَكْفِيٍّ وَلَا مَكْفُورٍ وَلَا مُوَدَّعٍ وَلَا مُسْتَغْنًى عَنْهُ رَبَّنَا',
+      'ٱلْحَمْدُ لِلَّهِ كَثِيرًا طَيِّبًا مُبَارَكًا فِيهِ، غَيْرَ مَكْفِيٍّ وَلَا مُوَدَّعٍ وَلَا مُسْتَغْنًى عَنْهُ، رَبَّنَا',
     transliteration:
-      'Al-ḥamdu lillāhi ḥamdan kathīran ṭayyiban mubārakan fīh, ghayra makfiyyin wa lā makfūrin wa lā muwaddaʿin wa lā mustaghnan ʿanhu rabbanā',
+      'Al-ḥamdu lillāhi kathīran ṭayyiban mubārakan fīh, ghayra makfiyyin wa lā muwaddaʿin wa lā mustaghnan ʿanh, rabbanā',
     translation:
-      'All praise is for Allah — abundant, good, blessed praise — not insufficient, not denied, not bidden farewell to, never to be dispensed with, our Lord.',
+      'Praise be to Allah, much, good and blessed praise: a favour we cannot repay, cannot take leave of and cannot do without, our Lord.',
     source: 'Sahih al-Bukhari 5458',
   },
   // — Distress —
@@ -986,31 +984,20 @@ export const DUAS: ReadonlyArray<Dua> = [
       "Aʿūdhu bi-kalimāti-llāhi-t-tāmmāti-llatī lā yujāwizuhunna barrun wa lā fājir, min sharri mā khalaqa wa dharaʾa wa baraʾ, wa min sharri mā yanzilu mina-s-samāʾ, wa min sharri mā yaʿruju fīhā, wa min sharri mā dharaʾa fī-l-arḍ, wa min sharri mā yakhruju minhā, wa min sharri fitani-l-layli wa-n-nahār, wa min sharri kulli ṭāriqin illā ṭāriqan yaṭruqu bi-khayrin, yā raḥmān.",
     translation:
       "I seek refuge in Allah's perfect words, which neither the righteous nor the wicked can transgress, from every evil He has created, brought into being, and originated; from every evil that descends from the sky and ascends into it, and every evil sown in the earth and emerging from it; from the trials of night and day, and from every visitor at night except one who comes with good — O Most Merciful.",
-    source: 'Musnad Aḥmad 3:419',
+    source: 'Musnad Ahmad 3:419',
   },
   {
     id: 'sleep_nightmare',
     category: 'sleep',
-    titleEn: 'On waking startled or from a nightmare',
+    titleEn: "When frightened in one's sleep",
     arabic:
       'أَعُوذُ بِكَلِمَاتِ ٱللَّهِ ٱلتَّامَّاتِ مِنْ غَضَبِهِ وَعِقَابِهِ وَشَرِّ عِبَادِهِ، وَمِنْ هَمَزَاتِ ٱلشَّيَاطِينِ وَأَنْ يَحْضُرُونِ',
     transliteration:
       'Aʿūdhu bi-kalimāti-llāhi-t-tāmmāti min ghaḍabihi wa ʿiqābihi wa sharri ʿibādih, wa min hamazāti-sh-shayāṭīni wa an yaḥḍurūn',
     translation:
       "I seek refuge in Allah's perfect words from His anger, from His punishment, from the evil of His servants, and from the whisperings of devils and their presence. (Said when startled in sleep — it will not harm you.)",
-    source: 'Jāmiʿ at-Tirmidhī 3528, Sunan Abī Dāwūd 3893',
-  },
-  {
-    id: 'sleep_wajhik_alkarim',
-    category: 'sleep',
-    titleEn: 'By Your Noble Face and Your perfect words',
-    arabic:
-      'ٱللَّهُمَّ إِنِّي أَعُوذُ بِوَجْهِكَ ٱلْكَرِيمِ، وَكَلِمَاتِكَ ٱلتَّامَّةِ، مِنْ شَرِّ مَا أَنْتَ آخِذٌ بِنَاصِيَتِهِ. ٱللَّهُمَّ أَنْتَ تَكْشِفُ ٱلْمَغْرَمَ وَٱلْمَأْثَمَ. ٱللَّهُمَّ لَا يُهْزَمُ جُنْدُكَ، وَلَا يُخْلَفُ وَعْدُكَ، وَلَا يَنْفَعُ ذَا ٱلْجَدِّ مِنْكَ ٱلْجَدُّ، سُبْحَانَكَ وَبِحَمْدِكَ',
-    transliteration:
-      'Allāhumma innī aʿūdhu bi-wajhika-l-karīm, wa kalimātika-t-tāmmah, min sharri mā anta ākhidhun bi-nāṣiyatih. Allāhumma anta takshifu-l-maghrama wa-l-maʾtham. Allāhumma lā yuhzamu junduk, wa lā yukhlafu waʿduk, wa lā yanfaʿu dhā-l-jaddi minka-l-jadd, subḥānaka wa bi-ḥamdik.',
-    translation:
-      'O Allah, I seek refuge by Your Noble Face and Your perfect words from the evil of every creature whose forelock You hold. O Allah, You relieve debt and sin… nothing avails the rich against You, glory and praise be to You.',
-    source: 'Sunan Abī Dāwūd 5052',
+    source:
+      'Jami at-Tirmidhi 3528, Sunan Abi Dawud 3893 — Graded ḥasan by al-Albani and two others, weak by Zubair Ali Zai.',
   },
   {
     id: 'sleep_anta_rabbi',
@@ -1139,7 +1126,7 @@ export const DUAS: ReadonlyArray<Dua> = [
   {
     id: 'forgiveness_tawwab',
     category: 'forgiveness',
-    titleEn: 'Turning to Allah in repentance',
+    titleEn: 'Forgiveness from the Ever-Living, the Sustainer',
     arabic: 'أَسْتَغْفِرُ ٱللَّٰهَ ٱلْعَظِيمَ ٱلَّذِي لَا إِلَٰهَ إِلَّا هُوَ ٱلْحَيُّ ٱلْقَيُّومُ وَأَتُوبُ إِلَيْهِ',
     transliteration:
       'Astaghfirullāha-l-ʿaẓīm alladhī lā ilāha illā huwa-l-ḥayyu-l-qayyūm wa atūbu ilayh',
@@ -1156,7 +1143,7 @@ export const DUAS: ReadonlyArray<Dua> = [
     arabic: 'ٱللَّٰهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ ٱلْعَفْوَ فَٱعْفُ عَنِّي',
     transliteration: 'Allāhumma innaka ʿafuwwun tuḥibbu-l-ʿafwa faʿfu ʿannī',
     translation: 'O Allah, You are Pardoning and love to pardon, so pardon me.',
-    source: 'Jamiʿ at-Tirmidhi 3513; Sunan Ibn Majah 3850 — Graded ṣaḥīḥ by al-Albani and Ahmad Shakir, weak by Zubair Ali Zai.',
+    source: 'Jami at-Tirmidhi 3513; Sunan Ibn Majah 3850 — Graded ṣaḥīḥ by al-Albani and Ahmad Shakir, weak by Zubair Ali Zai.',
   },
   // (Morning + evening adhkar live at the top of the file in their
   //  prescribed order — see the head of DUAS for the full lists.)
@@ -1182,11 +1169,12 @@ export const DUAS: ReadonlyArray<Dua> = [
     id: 'distress_difficulty',
     category: 'distress',
     titleEn: 'When in difficulty',
-    arabic: 'لَا إِلَٰهَ إِلَّا ٱللَّٰهُ ٱلْعَظِيمُ ٱلْحَلِيمُ، لَا إِلَٰهَ إِلَّا ٱللَّٰهُ رَبُّ ٱلْعَرْشِ ٱلْعَظِيمِ',
+    arabic:
+      'لَا إِلَٰهَ إِلَّا ٱللَّٰهُ ٱلْعَظِيمُ ٱلْحَلِيمُ، لَا إِلَٰهَ إِلَّا ٱللَّٰهُ رَبُّ ٱلْعَرْشِ ٱلْعَظِيمِ، لَا إِلَٰهَ إِلَّا ٱللَّٰهُ رَبُّ ٱلسَّمَاوَاتِ وَرَبُّ ٱلْأَرْضِ وَرَبُّ ٱلْعَرْشِ ٱلْكَرِيمِ',
     transliteration:
-      'Lā ilāha illa-llāhu-l-ʿaẓīmu-l-ḥalīm, lā ilāha illa-llāhu rabbu-l-ʿarshil-ʿaẓīm',
+      'Lā ilāha illa-llāhu-l-ʿaẓīmu-l-ḥalīm, lā ilāha illa-llāhu rabbu-l-ʿarshi-l-ʿaẓīm, lā ilāha illa-llāhu rabbu-s-samāwāti wa rabbu-l-arḍi wa rabbu-l-ʿarshi-l-karīm',
     translation:
-      'There is no god but Allah, the Mighty, the Forbearing. There is no god but Allah, Lord of the Mighty Throne.',
+      'There is no god but Allah, the Mighty, the Forbearing. There is no god but Allah, Lord of the Mighty Throne. There is no god but Allah, Lord of the heavens, Lord of the earth and Lord of the Noble Throne.',
     source: 'Sahih al-Bukhari 6346',
   },
   {
@@ -1301,12 +1289,12 @@ export const DUAS: ReadonlyArray<Dua> = [
     category: 'sickness',
     titleEn: 'Prayer for a sick person',
     arabic:
-      'ٱللَّٰهُمَّ رَبَّ ٱلنَّاسِ، أَذْهِبِ ٱلْبَأْسَ، ٱشْفِ، أَنْتَ ٱلشَّافِي، لَا شِفَاءَ إِلَّا شِفَاؤُكَ، شِفَاءً لَا يُغَادِرُ سَقَمًا',
+      'ٱللَّٰهُمَّ رَبَّ ٱلنَّاسِ، أَذْهِبِ ٱلْبَأْسَ، ٱشْفِهِ وَأَنْتَ ٱلشَّافِي، لَا شِفَاءَ إِلَّا شِفَاؤُكَ، شِفَاءً لَا يُغَادِرُ سَقَمًا',
     transliteration:
-      'Allāhumma rabba-n-nās, adhhibi-l-baʾs, ishfi, anta-sh-shāfī, lā shifāʾa illā shifāʾuk, shifāʾan lā yughādiru saqamā',
+      'Allāhumma rabba-n-nās, adhhibi-l-baʾs, ishfihi wa anta-sh-shāfī, lā shifāʾa illā shifāʾuk, shifāʾan lā yughādiru saqamā',
     translation:
-      'O Allah, Lord of mankind, remove the harm, heal — You are the Healer; there is no cure but Yours — a cure that leaves no illness behind.',
-    source: 'Sahih al-Bukhari 5675',
+      'O Allah, Lord of mankind, take away the harm and heal him; You are the Healer. There is no healing but Yours — a healing that leaves no illness behind.',
+    source: 'Sahih al-Bukhari 5743',
   },
   {
     id: 'sickness_when_in_pain',
@@ -1347,12 +1335,12 @@ export const DUAS: ReadonlyArray<Dua> = [
     category: 'funeral',
     titleEn: 'Entering a graveyard',
     arabic:
-      'ٱلسَّلَامُ عَلَيْكُمْ أَهْلَ ٱلدِّيَارِ مِنَ ٱلْمُؤْمِنِينَ وَٱلْمُسْلِمِينَ، وَإِنَّا إِنْ شَاءَ ٱللَّٰهُ بِكُمْ لَلَاحِقُونَ',
+      'ٱلسَّلَامُ عَلَيْكُمْ أَهْلَ ٱلدِّيَارِ مِنَ ٱلْمُؤْمِنِينَ وَٱلْمُسْلِمِينَ، وَإِنَّا إِنْ شَاءَ ٱللَّٰهُ لَلَاحِقُونَ، أَسْأَلُ ٱللَّٰهَ لَنَا وَلَكُمُ ٱلْعَافِيَةَ',
     transliteration:
-      'As-salāmu ʿalaykum ahla-d-diyāri mina-l-muʾminīna wal-muslimīn, wa innā in shāʾa-llāhu bikum la-lāḥiqūn',
+      'As-salāmu ʿalaykum ahla-d-diyāri mina-l-muʾminīna wa-l-muslimīn, wa innā in shāʾa-llāhu la-lāḥiqūn, asʾalu-llāha lanā wa lakumu-l-ʿāfiyah',
     translation:
-      'Peace be upon you, dwellers of these abodes from among the believers and Muslims. We will, Allah willing, be joining you.',
-    source: 'Sahih Muslim 974',
+      'Peace be upon you, people of these dwellings, believers and Muslims. If Allah wills, we shall join you. I ask Allah to keep us and you well.',
+    source: 'Sahih Muslim 975',
   },
   // — Eid —
   {
@@ -1438,11 +1426,11 @@ export const DUAS: ReadonlyArray<Dua> = [
     category: 'knowledge',
     titleEn: 'For understanding',
     arabic:
-      'ٱللَّٰهُمَّ ٱنْفَعْنِي بِمَا عَلَّمْتَنِي، وَعَلِّمْنِي مَا يَنْفَعُنِي، وَزِدْنِي عِلْمًا',
+      'ٱللَّٰهُمَّ ٱنْفَعْنِي بِمَا عَلَّمْتَنِي، وَعَلِّمْنِي مَا يَنْفَعُنِي، وَزِدْنِي عِلْمًا، وَٱلْحَمْدُ لِلَّٰهِ عَلَىٰ كُلِّ حَالٍ',
     transliteration:
-      'Allāhumma-nfaʿnī bimā ʿallamtanī, wa ʿallimnī mā yanfaʿunī, wa zidnī ʿilmā',
+      'Allāhumma-nfaʿnī bimā ʿallamtanī, wa ʿallimnī mā yanfaʿunī, wa zidnī ʿilmā, wa-l-ḥamdu lillāhi ʿalā kulli ḥāl',
     translation:
-      'O Allah, benefit me by what You have taught me, teach me what benefits me, and increase me in knowledge.',
+      'O Allah, benefit me by what You have taught me, teach me what benefits me, and increase me in knowledge. Praise be to Allah in every state.',
     source: 'Sunan Ibn Majah 251, Jami at-Tirmidhi 3599 — Graded ṣaḥīḥ by al-Albani and Ahmad Shakir, weak by Zubair Ali Zai.',
   },
   {
@@ -1461,10 +1449,13 @@ export const DUAS: ReadonlyArray<Dua> = [
   {
     id: 'protection_morning_evening',
     category: 'protection',
-    titleEn: 'Sayyid al-Istighfar shortened (×3 mornings & evenings)',
-    arabic: 'ٱللَّٰهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ ٱلْهَمِّ وَٱلْحَزَنِ',
-    transliteration: 'Allāhumma innī aʿūdhu bika mina-l-hammi wal-ḥazan',
-    translation: 'O Allah, I seek refuge in You from grief and sadness.',
+    titleEn: 'Refuge from worry, grief and debt',
+    arabic:
+      'ٱللَّٰهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ ٱلْهَمِّ وَٱلْحَزَنِ، وَٱلْعَجْزِ وَٱلْكَسَلِ، وَٱلْبُخْلِ وَٱلْجُبْنِ، وَضَلَعِ ٱلدَّيْنِ وَغَلَبَةِ ٱلرِّجَالِ',
+    transliteration:
+      'Allāhumma innī aʿūdhu bika mina-l-hammi wa-l-ḥazan, wa-l-ʿajzi wa-l-kasal, wa-l-bukhli wa-l-jubn, wa ḍalaʿi-d-dayni wa ghalabati-r-rijāl',
+    translation:
+      'O Allah, I seek refuge in You from worry and grief, from helplessness and laziness, from miserliness and cowardice, from the burden of debt and from being overpowered by men.',
     source: 'Sahih al-Bukhari 6363',
   },
   {
@@ -1571,7 +1562,7 @@ export const DUAS: ReadonlyArray<Dua> = [
     translation:
       'In the name of Allah. O Allah, I seek refuge with You from the male and female devils.',
     source:
-      'Sahih al-Bukhari 1/45 · Sahih Muslim 1/283 — the opening bismillah from Saʿid ibn Mansur, see Fath al-Bari 1/244',
+      'Sahih al-Bukhari 142, Sahih Muslim 375 — the opening bismillah from Saʿid ibn Mansur, see Fath al-Bari 1/244',
   },
   {
     id: 'lavatory_02_leaving',
@@ -1581,7 +1572,7 @@ export const DUAS: ReadonlyArray<Dua> = [
     transliteration: 'Ghufrānak.',
     translation: 'I ask You for Your forgiveness.',
     source:
-      'Sunan Abi Dawud, at-Tirmidhi and Ibn Majah — an-Nasa’i in ʿAmal al-Yawm wa-l-Layla',
+      'Sunan Abi Dawud 30, Jami at-Tirmidhi 7, Sunan Ibn Majah 300',
   },
   {
     id: 'garment_01_dressing',
@@ -1593,8 +1584,7 @@ export const DUAS: ReadonlyArray<Dua> = [
       'Al-ḥamdu li-llāhi-lladhī kasānī hādhā-th-thawba wa razaqanīhi min ghayri ḥawlin minnī wa lā quwwah.',
     translation:
       'Praise be to Allah, who has clothed me with this garment and provided it for me, with no strength or power of my own.',
-    source:
-      'Sunan Abi Dawud, at-Tirmidhi and Ibn Majah — see Irwa’ al-Ghalil 7/47',
+    source: 'Sunan Abi Dawud 4023',
   },
   {
     id: 'garment_02_new',
@@ -1606,7 +1596,7 @@ export const DUAS: ReadonlyArray<Dua> = [
       'Allāhumma laka-l-ḥamdu anta kasawtanīh, asʾaluka min khayrihi wa khayri mā ṣuniʿa lah, wa aʿūdhu bika min sharrihi wa sharri mā ṣuniʿa lah.',
     translation:
       'O Allah, Yours is the praise — You have clothed me with it. I ask You for its good and the good of what it was made for, and I seek refuge with You from its evil and the evil of what it was made for.',
-    source: 'Sunan Abi Dawud · Jami at-Tirmidhi · al-Baghawi',
+    source: 'Sunan Abi Dawud 4020',
   },
   {
     id: 'garment_03_for_someone_new',
@@ -1615,7 +1605,8 @@ export const DUAS: ReadonlyArray<Dua> = [
     arabic: 'ٱلْبَسْ جَدِيدًا، وَعِشْ حَمِيدًا، وَمُتْ شَهِيدًا',
     transliteration: 'Ilbas jadīdan, wa ʿish ḥamīdan, wa mut shahīdan.',
     translation: 'Wear it anew, live a praiseworthy life, and die a martyr.',
-    source: 'Sunan Ibn Majah 2/1178 — see Sahih Ibn Majah 2/275',
+    source:
+      'Sunan Ibn Majah 3558 — Graded ṣaḥīḥ by al-Albani and Muhammad Fuad Abd al-Baqi, weak by Zubair Ali Zai.',
   },
   {
     id: 'garment_04_undressing',

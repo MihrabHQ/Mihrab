@@ -1243,9 +1243,6 @@
     "food_after_min_ghayri_hawlin": {
       "title": "Yemekten sonra — benden bir güç ve kuvvet olmaksızın"
     },
-    "food_after_atamana_wa_saqana": {
-      "title": "Yemekten sonra — bize yedirip içiren ve bizi Müslüman kılan"
-    },
     "food_after_atama_wa_saqa_makhraj": {
       "title": "Yemekten sonra — yediren, içiren ve onun için çıkış sağlayan"
     },
@@ -1308,9 +1305,6 @@
     },
     "sleep_taamat_long": {
       "title": "Korkuyla ya da kâbusla uyandığında"
-    },
-    "sleep_wajhik_alkarim": {
-      "title": "Senin Kerîm Yüzün ve tam kelimelerin hakkı için"
     },
     "sleep_anta_rabbi": {
       "title": "Sen Rabbimsin — bana bir musibet erişmez"
@@ -1424,7 +1418,7 @@
       "title": "Meclis kefâreti"
     },
     "protection_morning_evening": {
-      "title": "Kısa Seyyidü’l-İstiğfâr (×3 sabah-akşam)"
+      "title": "Kaygıdan, kederden ve borçtan sığınma"
     },
     "protection_evil_eye": {
       "title": "Nazara karşı"
@@ -2170,6 +2164,15 @@
     },
     "garment_wear_out": {
       "title": "Yeni elbise giyen çocuğa"
+    },
+    "afterPrayer_la_ilaha_illa_allah_completion": {
+      "title": "33×3 sonrası tehlil — 100’ü tamamlar"
+    },
+    "sleep_nightmare": {
+      "title": "Korkuyla veya kâbustan uyanınca"
+    },
+    "forgiveness_tawwab": {
+      "title": "Allah’a tövbe ile yönelmek"
     }
   },
   "quran": {

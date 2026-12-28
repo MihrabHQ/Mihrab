@@ -1243,9 +1243,6 @@
     "food_after_min_ghayri_hawlin": {
       "title": "খাবারের পর — আমার শক্তি ও সামর্থ্য ছাড়া"
     },
-    "food_after_atamana_wa_saqana": {
-      "title": "খাবারের পর — যিনি খাইয়েছেন, পান করিয়েছেন ও আমাদের মুসলিম করেছেন"
-    },
     "food_after_atama_wa_saqa_makhraj": {
       "title": "খাবারের পর — খাওয়ালেন, পান করালেন, এবং সহজ পথে বের করে দিলেন"
     },
@@ -1308,9 +1305,6 @@
     },
     "sleep_taamat_long": {
       "title": "আতঙ্ক বা দুঃস্বপ্ন থেকে জাগার সময়"
-    },
-    "sleep_wajhik_alkarim": {
-      "title": "তোমার মহান চেহারা ও পূর্ণ কালিমার ওসিলায়"
     },
     "sleep_anta_rabbi": {
       "title": "তুমি আমার রব — কোনো বিপদ আমাকে স্পর্শ করবে না"
@@ -1424,7 +1418,7 @@
       "title": "মাজলিস কাফফারা"
     },
     "protection_morning_evening": {
-      "title": "সাইয়িদুল ইসতিগফার সংক্ষিপ্ত (×৩ সকাল ও সন্ধ্যায়)"
+      "title": "দুশ্চিন্তা, দুঃখ ও ঋণ থেকে আশ্রয়"
     },
     "protection_evil_eye": {
       "title": "কুদৃষ্টি থেকে রক্ষা"
@@ -2170,6 +2164,15 @@
     },
     "garment_wear_out": {
       "title": "নতুন পোশাক পরা শিশুকে"
+    },
+    "afterPrayer_la_ilaha_illa_allah_completion": {
+      "title": "৩৩×৩-এর পর তাহলিল — একশ পূর্ণ করে"
+    },
+    "sleep_nightmare": {
+      "title": "ভয় পেয়ে বা দুঃস্বপ্নে জেগে উঠলে"
+    },
+    "forgiveness_tawwab": {
+      "title": "তওবা করে আল্লাহর দিকে ফেরা"
     }
   },
   "quran": {

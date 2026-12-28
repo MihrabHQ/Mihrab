@@ -1243,9 +1243,6 @@
     "food_after_min_ghayri_hawlin": {
       "title": "餐后 — 非凭我的力量与能力"
     },
-    "food_after_atamana_wa_saqana": {
-      "title": "餐后 — 主赐我饮食并使我成为穆斯林"
-    },
     "food_after_atama_wa_saqa_makhraj": {
       "title": "餐后 — 主赐饮食，并使之有出处"
     },
@@ -1308,9 +1305,6 @@
     },
     "sleep_taamat_long": {
       "title": "惊醒或噩梦后"
-    },
-    "sleep_wajhik_alkarim": {
-      "title": "凭你尊贵的颜面与至全的尊词"
     },
     "sleep_anta_rabbi": {
       "title": "你是我的主 — 灾难不会临到我"
@@ -1424,7 +1418,7 @@
       "title": "会议收束（kaffarat al-majlis）"
     },
     "protection_morning_evening": {
-      "title": "求恕之主简短版（×3 晨夜）"
+      "title": "求庇护免于忧虑、悲伤与债务"
     },
     "protection_evil_eye": {
       "title": "防恶眼之祷"
@@ -2170,6 +2164,15 @@
     },
     "garment_wear_out": {
       "title": "对穿新衣的孩子说"
+    },
+    "afterPrayer_la_ilaha_illa_allah_completion": {
+      "title": "33×3之后的清真言——凑足一百"
+    },
+    "sleep_nightmare": {
+      "title": "惊醒或噩梦醒来时"
+    },
+    "forgiveness_tawwab": {
+      "title": "向永生自立的主求饶恕"
     }
   },
   "quran": {

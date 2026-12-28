@@ -1243,9 +1243,6 @@
     "food_after_min_ghayri_hawlin": {
       "title": "खाने के बाद — मेरी शक्ति या सामर्थ्य के बिना"
     },
-    "food_after_atamana_wa_saqana": {
-      "title": "खाने के बाद — जिसने खिलाया, पिलाया और हमें मुसलमान बनाया"
-    },
     "food_after_atama_wa_saqa_makhraj": {
       "title": "खाने के बाद — खिलाया, पिलाया और निष्कासन का मार्ग बनाया"
     },
@@ -1308,9 +1305,6 @@
     },
     "sleep_taamat_long": {
       "title": "घबराहट या बुरे ख्वाब से जागने पर"
-    },
-    "sleep_wajhik_alkarim": {
-      "title": "तेरे करीम चेहरे और तेरे कामिल कलिमों के वसीले से"
     },
     "sleep_anta_rabbi": {
       "title": "तू मेरा रब है — कोई आफ़त मुझ तक न पहुँचेगी"
@@ -1424,7 +1418,7 @@
       "title": "मजलिस की कफ़्फ़ारत"
     },
     "protection_morning_evening": {
-      "title": "सय्यिदुल इस्तिग़फार संक्षेप (×3 सुबह व शाम)"
+      "title": "फ़िक्र, ग़म और क़र्ज़ से पनाह"
     },
     "protection_evil_eye": {
       "title": "नज़र-ए-बद से बचाव"
@@ -2170,6 +2164,15 @@
     },
     "garment_wear_out": {
       "title": "नए कपड़े पहने बच्चे को"
+    },
+    "afterPrayer_la_ilaha_illa_allah_completion": {
+      "title": "33×3 के बाद तहलील — सौ पूरे करने के लिए"
+    },
+    "sleep_nightmare": {
+      "title": "नींद में घबराकर या डरावने ख़्वाब से जागने पर"
+    },
+    "forgiveness_tawwab": {
+      "title": "तौबा के साथ अल्लाह की तरफ़ रुजू"
     }
   },
   "quran": {

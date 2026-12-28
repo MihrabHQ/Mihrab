@@ -134,7 +134,7 @@ for (const { id, source } of cards) {
   graded++;
   const sound = cited.filter(v => v.includes('sound'));
   if (!sound.length) wrong.push(`${id}: no grader calls "${source}" sound`);
-  else if (sound.every(v => v.includes('weak')) && !/weak by/.test(source)) {
+  else if (sound.every(v => v.includes('weak')) && !/(weak|fabricated) by/.test(source)) {
     wrong.push(`${id}: graders disagree on "${source}", and the card does not say so`);
   }
 }

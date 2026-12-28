@@ -1247,9 +1247,6 @@
     "food_after_min_ghayri_hawlin": {
       "title": "بعد الأكل — من غير حول مني ولا قوة"
     },
-    "food_after_atamana_wa_saqana": {
-      "title": "بعد الأكل — أطعمنا وسقانا وجعلنا مسلمين"
-    },
     "food_after_atama_wa_saqa_makhraj": {
       "title": "بعد الأكل — أطعمنا وسقانا وجعل له مَخرجًا"
     },
@@ -1312,9 +1309,6 @@
     },
     "sleep_taamat_long": {
       "title": "عند الفزع أو الكابوس"
-    },
-    "sleep_wajhik_alkarim": {
-      "title": "بوجهك الكريم وكلماتك التامّة"
     },
     "sleep_anta_rabbi": {
       "title": "أنت ربّي — لا تصيبني مصيبة"
@@ -1428,7 +1422,7 @@
       "title": "كفّارة المجلس"
     },
     "protection_morning_evening": {
-      "title": "سيّد الاستغفار المختصر (×3 صباحًا ومساءً)"
+      "title": "من الهمّ والحزن وضلع الدَّين"
     },
     "protection_evil_eye": {
       "title": "الوقاية من العين"
@@ -2174,6 +2168,15 @@
     },
     "garment_wear_out": {
       "title": "لمن لبس جديدًا: أبلي وأخلقي"
+    },
+    "afterPrayer_la_ilaha_illa_allah_completion": {
+      "title": "التهليل بعد 33×3 تمام المئة"
+    },
+    "sleep_nightmare": {
+      "title": "عند الفزع في النوم"
+    },
+    "forgiveness_tawwab": {
+      "title": "الاستغفار والتوبة إلى الله"
     }
   },
   "quran": {

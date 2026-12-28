@@ -1244,9 +1244,6 @@
     "food_after_min_ghayri_hawlin": {
       "title": "Après le repas — sans force ni puissance de ma part"
     },
-    "food_after_atamana_wa_saqana": {
-      "title": "Après le repas — Il nous a nourris, désaltérés et faits musulmans"
-    },
     "food_after_atama_wa_saqa_makhraj": {
       "title": "Après le repas — nourris, désaltérés, avec une issue saine"
     },
@@ -1309,9 +1306,6 @@
     },
     "sleep_taamat_long": {
       "title": "Au réveil en sursaut ou après un cauchemar"
-    },
-    "sleep_wajhik_alkarim": {
-      "title": "Par Ta Noble Face et Tes paroles parfaites"
     },
     "sleep_anta_rabbi": {
       "title": "Tu es mon Seigneur — aucune calamité ne m'atteindra"
@@ -1425,7 +1419,7 @@
       "title": "Clôture d'une assemblée (kaffârat al-majlis)"
     },
     "protection_morning_evening": {
-      "title": "Sayyid al-Istighfâr abrégé (×3 matin et soir)"
+      "title": "Refuge contre les soucis, la tristesse et la dette"
     },
     "protection_evil_eye": {
       "title": "Contre le mauvais œil"
@@ -2171,6 +2165,15 @@
     },
     "garment_wear_out": {
       "title": "À un enfant en vêtement neuf"
+    },
+    "afterPrayer_la_ilaha_illa_allah_completion": {
+      "title": "Tahlil après les 33×3 — complète les 100"
+    },
+    "sleep_nightmare": {
+      "title": "Quand on prend peur dans son sommeil"
+    },
+    "forgiveness_tawwab": {
+      "title": "Revenir à Allah avec repentir"
     }
   },
   "quran": {

@@ -1255,9 +1255,6 @@
     "food_after_min_ghayri_hawlin": {
       "title": "После еды — без моей силы и мощи"
     },
-    "food_after_atamana_wa_saqana": {
-      "title": "После еды — Тот, Кто накормил, напоил и сделал нас мусульманами"
-    },
     "food_after_atama_wa_saqa_makhraj": {
       "title": "После еды — накормил, напоил и устроил исход"
     },
@@ -1320,9 +1317,6 @@
     },
     "sleep_taamat_long": {
       "title": "При пробуждении в страхе или после кошмара"
-    },
-    "sleep_wajhik_alkarim": {
-      "title": "Твоим благородным Ликом и совершенными словами"
     },
     "sleep_anta_rabbi": {
       "title": "Ты — мой Господь — не постигнет меня беда"
@@ -1436,7 +1430,7 @@
       "title": "Завершение собрания (кяффарат аль-маджлис)"
     },
     "protection_morning_evening": {
-      "title": "Краткий Саййид аль-Истигфар (×3 утром и вечером)"
+      "title": "Защита от тревоги, печали и долга"
     },
     "protection_evil_eye": {
       "title": "От сглаза"
@@ -2182,6 +2176,15 @@
     },
     "garment_wear_out": {
       "title": "Ребёнку в новой одежде"
+    },
+    "afterPrayer_la_ilaha_illa_allah_completion": {
+      "title": "Тахлиль после 33×3 — завершает сотню"
+    },
+    "sleep_nightmare": {
+      "title": "Проснувшись в испуге или от кошмара"
+    },
+    "forgiveness_tawwab": {
+      "title": "Прошу прощения у Живого, Вседержителя"
     }
   },
   "quran": {

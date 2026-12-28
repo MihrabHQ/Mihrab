@@ -1259,12 +1259,12 @@ export const HADITH_DUAS: ReadonlyArray<Dua> = [
     category: 'family',
     titleEn: 'For a newly married husband',
     arabic:
-      'ٱللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَهَا وَخَيْرَ مَا جَبَلْتَهَا عَلَيْهِ',
+      'ٱللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَهَا وَخَيْرَ مَا جَبَلْتَهَا عَلَيْهِ، وَأَعُوذُ بِكَ مِنْ شَرِّهَا، وَمِنْ شَرِّ مَا جَبَلْتَهَا عَلَيْهِ',
     transliteration:
-      'Allāhumma innī asʾaluka khayrahā wa khayra mā jabaltahā ʿalayh',
+      'Allāhumma innī asʾaluka khayrahā wa khayra mā jabaltahā ʿalayh, wa aʿūdhu bika min sharrihā, wa min sharri mā jabaltahā ʿalayh',
     translation:
-      'O Allah, I ask You for the good in her and the good You have made part of her nature.',
-    source: 'Sunan Abi Dawud 2160 — The hadith goes on to seek refuge from the opposite.',
+      'O Allah, I ask You for the good in her and the good You have made part of her nature, and I seek refuge in You from the evil in her and the evil You have made part of her nature.',
+    source: 'Sunan Abi Dawud 2160',
   },
   {
     id: 'family_child_plenty',
@@ -1934,11 +1934,11 @@ export const HADITH_DUAS: ReadonlyArray<Dua> = [
     category: 'asking',
     titleEn: 'Help me, and guide my heart',
     arabic:
-      'رَبِّ أَعِنِّي وَلَا تُعِنْ عَلَيَّ، وَٱنْصُرْنِي وَلَا تَنْصُرْ عَلَيَّ، وَٱمْكُرْ لِي وَلَا تَمْكُرْ عَلَيَّ، وَٱهْدِنِي وَيَسِّرْ هُدَايَ إِلَيَّ، وَٱنْصُرْنِي عَلَى مَنْ بَغَى عَلَيَّ، ٱللَّهُمَّ ٱجْعَلْنِي لَكَ شَاكِرًا لَكَ ذَاكِرًا لَكَ رَاهِبًا لَكَ مِطْوَاعًا إِلَيْكَ مُخْبِتًا أَوْ مُنِيبًا، رَبِّ تَقَبَّلْ تَوْبَتِي وَٱغْسِلْ حَوْبَتِي وَأَجِبْ دَعْوَتِي وَثَبِّتْ حُجَّتِي وَٱهْدِ قَلْبِي',
+      'رَبِّ أَعِنِّي وَلَا تُعِنْ عَلَيَّ، وَٱنْصُرْنِي وَلَا تَنْصُرْ عَلَيَّ، وَٱمْكُرْ لِي وَلَا تَمْكُرْ عَلَيَّ، وَٱهْدِنِي وَيَسِّرْ هُدَايَ إِلَيَّ، وَٱنْصُرْنِي عَلَى مَنْ بَغَى عَلَيَّ، ٱللَّهُمَّ ٱجْعَلْنِي لَكَ شَاكِرًا لَكَ ذَاكِرًا لَكَ رَاهِبًا لَكَ مِطْوَاعًا إِلَيْكَ مُخْبِتًا أَوْ مُنِيبًا، رَبِّ تَقَبَّلْ تَوْبَتِي وَٱغْسِلْ حَوْبَتِي وَأَجِبْ دَعْوَتِي وَثَبِّتْ حُجَّتِي وَٱهْدِ قَلْبِي وَسَدِّدْ لِسَانِي وَٱسْلُلْ سَخِيمَةَ قَلْبِي',
     transliteration:
-      'Rabbi aʿinnī wa lā tuʿin ʿalayy, wa-nṣurnī wa lā tanṣur ʿalayy, wa-mkur lī wa lā tamkur ʿalayy, wa-hdinī wa yassir hudāya ilayy, wa-nṣurnī ʿalā man baghā ʿalayy, Allāhumma-jʿalnī laka shākiran laka dhākiran laka rāhiban laka miṭwāʿan ilayka mukhbitan aw munībā, rabbi taqabbal tawbatī wa-ghsil ḥawbatī wa ajib daʿwatī wa thabbit ḥujjatī wa-hdi qalbī',
+      'Rabbi aʿinnī wa lā tuʿin ʿalayy, wa-nṣurnī wa lā tanṣur ʿalayy, wa-mkur lī wa lā tamkur ʿalayy, wa-hdinī wa yassir hudāya ilayy, wa-nṣurnī ʿalā man baghā ʿalayy, Allāhumma-jʿalnī laka shākiran laka dhākiran laka rāhiban laka miṭwāʿan ilayka mukhbitan aw munībā, rabbi taqabbal tawbatī wa-ghsil ḥawbatī wa ajib daʿwatī wa thabbit ḥujjatī wa-hdi qalbī wa saddid lisānī wa-slul sakhīmata qalbī',
     translation:
-      'My Lord, help me and do not help others against me; support me and do not support others against me; plan for me and do not plan against me. Guide me and make guidance easy for me, and support me against whoever wrongs me. O Allah, make me grateful to You, mindful of You, fearful of You, obedient to You, and humble before You, or turning to You. My Lord, accept my repentance, wash away my sin, answer my dua, make my argument firm and guide my heart.',
+      'My Lord, help me and do not help others against me; support me and do not support others against me; plan for me and do not plan against me. Guide me and make guidance easy for me, and support me against whoever wrongs me. O Allah, make me grateful to You, mindful of You, fearful of You, obedient to You, and humble before You, or turning to You. My Lord, accept my repentance, wash away my sin, answer my dua, make my argument firm, guide my heart, make my tongue true and draw the rancour out of my heart.',
     source: 'Sunan Abi Dawud 1510',
   },
   {
@@ -1946,12 +1946,12 @@ export const HADITH_DUAS: ReadonlyArray<Dua> = [
     category: 'asking',
     titleEn: 'To do good and love the poor',
     arabic:
-      'ٱللَّهُمَّ إِنِّي أَسْأَلُكَ فِعْلَ ٱلْخَيْرَاتِ، وَتَرْكَ ٱلْمُنْكَرَاتِ، وَحُبَّ ٱلْمَسَاكِينِ',
+      'ٱللَّهُمَّ إِنِّي أَسْأَلُكَ فِعْلَ ٱلْخَيْرَاتِ، وَتَرْكَ ٱلْمُنْكَرَاتِ، وَحُبَّ ٱلْمَسَاكِينِ، وَأَنْ تَغْفِرَ لِي وَتَرْحَمَنِي، وَإِذَا أَرَدْتَ فِتْنَةَ قَوْمٍ فَتَوَفَّنِي غَيْرَ مَفْتُونٍ',
     transliteration:
-      'Allāhumma innī asʾaluka fiʿla-l-khayrāt, wa tarka-l-munkarāt, wa ḥubba-l-masākīn',
+      'Allāhumma innī asʾaluka fiʿla-l-khayrāt, wa tarka-l-munkarāt, wa ḥubba-l-masākīn, wa an taghfira lī wa tarḥamanī, wa idhā aradta fitnata qawmin fa tawaffanī ghayra maftūn',
     translation:
-      'O Allah, I ask You that I may do good deeds, leave what is wrong and love the poor.',
-    source: 'Jami at-Tirmidhi 3233',
+      'O Allah, I ask You that I may do good deeds, leave what is wrong and love the poor, and that You forgive me and have mercy on me. And when You will a trial for a people, take my soul untried.',
+    source: 'Jami at-Tirmidhi 3235',
   },
   {
     id: 'asking_your_love',

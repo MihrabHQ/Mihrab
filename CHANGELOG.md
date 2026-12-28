@@ -16,9 +16,11 @@ All notable changes to this project are documented here. The format is inspired 
 - **The ayah of the day on the Quran page is a line of its own,** under that row and not a card in it: closed, its name and its reference; open, the whole passage. It is closed to begin with and stays as you leave it.
 
 ### Removed
-- **The dua for entering the home** (*Protection*). Every grader the app cites calls its hadith weak.
+- **Three duas whose hadith every grader the app cites calls weak**: for entering the home (*Protection*), “…and made us Muslims” after eating (*Food*), and “By Your Noble Face” before sleeping (*Sleep*).
 
 ### Fixed
+- **Duas: the words of the hadith each card names.** Seventeen cards gave a wording their hadith does not have, or stopped before its end: “I take You as witness” now has “there is no god but You”, the dua in difficulty its third line, the morning and evening “the dominion is Allah's” all of Muslim's words, and the dua against worry and grief all of its own, under its right name (it was called a shortened Sayyid al-Istighfar). Twenty more open their hadith, and those whose graders disagree say so.
+- **Duas: the source under a card** starts at the left in a left-to-right language, where one of two lines was set against the right edge, and its arrow no longer falls on a line of its own. In Arabic and Urdu the arrows of the duas point left, the way they lead, and on an iPhone and in the browser the words in the search field start at its right. A page in Arabic names the surahs, the books, the notes and the graders in Arabic, and three duas have a title in all thirteen languages that had one only in English.
 - **A group of duas opens at its first dua.** One opened from further down the list began several duas in, as far down as the list had been scrolled. Going back, the list is where you left it.
 - **The surah's name is at the top of the muṣḥaf on an Android phone set to Arabic or Urdu.** It was missing whenever the phone's own language was one of them, whatever language the app was in: the bar measured the room for it from the wrong side.
 
