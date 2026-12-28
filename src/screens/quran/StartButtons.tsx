@@ -1,5 +1,5 @@
 /**
- * What has not been begun: a khatmah, and hifz. Cards of the shelf
+ * What has not been begun: a khatmah, and hifz. The first cards of the shelf
  * (`QuranShelf`), one of them once the other runs, none when both do.
  *
  * Starting a khatmah is a sheet over the tab (`StartKhatmahSheet`); it is

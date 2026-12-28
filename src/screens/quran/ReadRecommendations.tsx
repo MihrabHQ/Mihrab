@@ -1,14 +1,14 @@
 /**
- * What to read now, and what of the hifz to practise before it is due, as
+ * What of the hifz to practise before it is due, then what to read now, as
  * cards of the Qur'an tab's shelf (`QuranShelf`), each one tap from open:
- *
- *   ✦ Recommended now            what the sunnah attaches to the hour
- *   Al-Kahf                      (`readSuggestions`), with Al-Kahf and
- *   reason…                      Al-Mulk always there
  *
  *   ♥ Practise before it's due   today's portions not yet done, then
  *   An-Naba                      tomorrow's and the day after's, four at
  *   Tomorrow                     most (`practiseAhead`)
+ *
+ *   ✦ Recommended now            what the sunnah attaches to the hour
+ *   Al-Kahf                      (`readSuggestions`), with Al-Kahf and
+ *   reason…                      Al-Mulk always there
  *
  * They were two headings above the surah list that opened and closed: a tap
  * to see what was in one, and two rows on the way to the list every time.
@@ -70,23 +70,6 @@ function ReadRecommendationsImpl({ width, onRead, onPractise }: Props) {
   const practising = t('hifz.practiseAhead', "Practise before it's due");
   return (
     <>
-      {suggestions.map(s => {
-        const title = titleOf(s);
-        const reason = t(s.reasonKey, s.reasonDefault);
-        return (
-          <ShelfTile
-            key={s.id}
-            testID={`read-now-${s.id}`}
-            width={width}
-            icon={<SparkIcon color={String(palette.accentSolid)} size={11} />}
-            kicker={reading}
-            title={title}
-            text={reason}
-            label={`${reading}: ${title} — ${reason}`}
-            onPress={() => onRead(s.surah, s.ayah)}
-          />
-        );
-      })}
       {practise.map(run => {
         const due = hifzDueLabel(hifzRunSoonest(run), today, t);
         const sub = run.portions.some(isWeak) ? `${due} · ${t('hifz.neededHelpLast', 'needed help last time')}` : due;
@@ -103,6 +86,23 @@ function ReadRecommendationsImpl({ width, onRead, onPractise }: Props) {
             text={sub}
             label={`${practising}: ${title} — ${sub}`}
             onPress={() => onPractise(run)}
+          />
+        );
+      })}
+      {suggestions.map(s => {
+        const title = titleOf(s);
+        const reason = t(s.reasonKey, s.reasonDefault);
+        return (
+          <ShelfTile
+            key={s.id}
+            testID={`read-now-${s.id}`}
+            width={width}
+            icon={<SparkIcon color={String(palette.accentSolid)} size={11} />}
+            kicker={reading}
+            title={title}
+            text={reason}
+            label={`${reading}: ${title} — ${reason}`}
+            onPress={() => onRead(s.surah, s.ayah)}
           />
         );
       })}

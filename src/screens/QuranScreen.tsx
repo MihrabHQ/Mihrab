@@ -9,9 +9,10 @@
  * Arabic text (diacritic-insensitive) and the active translation.
  * Above the tabs, always in this order: what today asks for (`TodayCard`:
  * the khatmah's portion, the revision), the doors back into the book, the
- * listening row, and a shelf that goes sideways (`QuranShelf`: the ayah of
- * the day, recommendations, what has not been begun). What sits under each verse is chosen in Settings →
- * Quran and on any āyah.
+ * listening row, a shelf that goes sideways (`QuranShelf`: the khatmah and
+ * hifz not begun, hifz to practise, recommendations), and the ayah of the
+ * day, one line until it is opened. What sits under each verse is chosen in
+ * Settings → Quran and on any āyah.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigation, useScrollToTop } from '@react-navigation/native';
@@ -445,7 +446,6 @@ function QuranScreenPage() {
       />
       <TilawahRow />
       <QuranShelf
-        riwayah={listRiwayah}
         onRead={(surah, ayah) => openSurah(surah, ayah > 1 ? ayah : undefined)}
         // What is due today is its revision, from this door as from any:
         // only what is still ahead of its day is practice.
@@ -454,7 +454,7 @@ function QuranScreenPage() {
           reviewPortions(navigation, run.portions, !run.portions.some(p => overdueBy(p, today) >= 0));
         }}
       />
-      {/* Opened from the shelf, whole, until it is closed again. */}
+      {/* One line, and the whole passage once opened: as it was left. */}
       <AyahOfDay riwayah={listRiwayah} />
 
       {/* Search (QR-22), BEHIND its glyph.

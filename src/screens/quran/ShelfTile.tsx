@@ -4,7 +4,7 @@
  */
 // hover-ok: a card's own pressable, as the cards it sits among.
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAppPalette } from '../../hooks/useAppPalette';
 import { cardEdgeStyle } from '../../theme/chrome';
 import { RADIUS, SPACING } from '../../theme/tokens';
@@ -13,10 +13,8 @@ import { TYPE } from '../../theme/typography';
 export function ShelfTile({
   icon,
   kicker,
-  aside,
   title,
   text,
-  textStyle,
   textLines = 1,
   width,
   label,
@@ -26,11 +24,8 @@ export function ShelfTile({
   icon?: ReactNode;
   /** What kind of thing this is. */
   kicker?: string;
-  /** Beside it, at the end: a reference. */
-  aside?: string;
   title?: string;
   text?: string;
-  textStyle?: StyleProp<TextStyle>;
   textLines?: number;
   width: number;
   label: string;
@@ -55,11 +50,6 @@ export function ShelfTile({
           <Text style={[styles.kicker, { color: palette.muted }]} numberOfLines={1}>
             {kicker}
           </Text>
-          {aside ? (
-            <Text style={[styles.aside, { color: palette.accentSolid }]} numberOfLines={1}>
-              {aside}
-            </Text>
-          ) : null}
         </View>
       ) : null}
       {title ? (
@@ -72,7 +62,7 @@ export function ShelfTile({
       ) : null}
       {text ? (
         <Text
-          style={[styles.text, { color: title ? palette.muted : palette.text }, textStyle]}
+          style={[styles.text, { color: title ? palette.muted : palette.text }]}
           numberOfLines={textLines}>
           {text}
         </Text>
@@ -91,7 +81,6 @@ const styles = StyleSheet.create({
   },
   head: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   kicker: { flexShrink: 1, flexGrow: 1, minWidth: 0, fontSize: TYPE.caption.fontSize },
-  aside: { flexShrink: 1, fontSize: TYPE.caption.fontSize, fontWeight: '500' },
   title: { flex: 1, minWidth: 0, fontSize: TYPE.callout.fontSize, fontWeight: '500' },
   text: { fontSize: TYPE.footnote.fontSize, lineHeight: 19 },
   pressed: { opacity: 0.6 },

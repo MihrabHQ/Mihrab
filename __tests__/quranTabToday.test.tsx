@@ -59,7 +59,7 @@ jest.mock('react-native-safe-area-context', () => ({
 
 import { StartButtons } from '../src/screens/quran/StartButtons';
 import { TodayCard } from '../src/screens/quran/TodayCard';
-import { shelfWidths } from '../src/screens/quran/QuranShelf';
+import { QuranShelf, shelfTileWidth } from '../src/screens/quran/QuranShelf';
 import { dockUntilFor } from '../src/screens/quran/useQuranTabTop';
 import { finishKhatmahPortion, startKhatmah } from '../src/quran/khatmahActions';
 import { dayOf, markSurah } from '../src/quran/hifz';
@@ -152,6 +152,32 @@ describe('today, in every state', () => {
   });
 });
 
+describe('the shelf', () => {
+  // Asked for 28 Dec 2026: with one of the two running, a recommendation came
+  // before the other, and before the hifz to practise.
+  it.each([
+    ['none', 'none', ['khatmah', 'hifz', 'read']],
+    ['none', 'due', ['khatmah', 'practise', 'read']],
+    ['none', 'done', ['khatmah', 'practise', 'read']],
+    ['running', 'none', ['hifz', 'read']],
+    ['running', 'due', ['practise', 'read']],
+    ['running', 'done', ['practise', 'read']],
+    ['done', 'none', ['hifz', 'read']],
+    ['done', 'done', ['practise', 'read']],
+  ] as const)('khatmah %s, hifz %s: khatmah and hifz first, always', (k, h, order) => {
+    act(() => {
+      khatmah[k]();
+      hifz[h]();
+    });
+    const shelf = render(<QuranShelf onRead={jest.fn()} onPractise={jest.fn()} />).root;
+    const cards = shelf
+      .findAll(n => typeof n.props.onPress === 'function' && typeof n.props.accessibilityLabel === 'string')
+      .map(n => String(n.props.accessibilityLabel))
+      .map(l => (l === 'Start a khatmah' ? 'khatmah' : l.startsWith('Start hifz') ? 'hifz' : l.startsWith('Practise') ? 'practise' : l.startsWith('Recommended') ? 'read' : l));
+    expect(cards.filter((c, i) => c !== cards[i - 1])).toEqual(order);
+  });
+});
+
 describe('the khatmah row', () => {
   it('opens the plan at its page, and its ✓ finishes the day', () => {
     act(() => startKhatmah(30, { page: 200, riwayah: 'hafs' }));
@@ -200,9 +226,7 @@ describe('the way to the surahs', () => {
 
   it('never fills the row with one card of the shelf: the next one shows', () => {
     for (const window of [320, 360, 393, 430, 700, 1200]) {
-      const { tile, wide } = shelfWidths(window);
-      expect(wide).toBeLessThan(window - 48);
-      expect(tile).toBeLessThan(wide);
+      expect(shelfTileWidth(window)).toBeLessThan(window - 48);
     }
   });
 });
