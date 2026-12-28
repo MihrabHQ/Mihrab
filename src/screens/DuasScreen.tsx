@@ -961,7 +961,7 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
                                 surahNumber: link.verse.surah,
                                 scrollToAyah: link.verse.from,
                               })
-                            : navigation?.navigate?.('HadithReader', { id: link.id })
+                            : navigation?.navigate?.('HadithReader', { id: link.id, cited: link.cited || undefined })
                         }
                         style={({ pressed }) => [styles.sourceLink, { opacity: pressed ? 0.6 : 1 }]}
                         testID={`dua-source-${dua.id}`}

@@ -188,11 +188,11 @@ export const HADITH_DUAS: ReadonlyArray<Dua> = [
     category: 'prayer',
     titleEn: 'Rising from bowing — praise that fills the heavens',
     arabic:
-      'رَبَّنَا لَكَ ٱلْحَمْدُ، مِلْءُ ٱلسَّمَاوَاتِ وَمِلْءُ ٱلْأَرْضِ وَمِلْءُ مَا شِئْتَ مِنْ شَيْءٍ بَعْدُ، أَهْلَ ٱلثَّنَاءِ وَٱلْمَجْدِ، لَا مَانِعَ لِمَا أَعْطَيْتَ، وَلَا مُعْطِيَ لِمَا مَنَعْتَ، وَلَا يَنْفَعُ ذَا ٱلْجَدِّ مِنْكَ ٱلْجَدُّ',
+      'رَبَّنَا لَكَ ٱلْحَمْدُ، مِلْءُ ٱلسَّمَاوَاتِ وَٱلْأَرْضِ وَمِلْءُ مَا شِئْتَ مِنْ شَيْءٍ بَعْدُ، أَهْلَ ٱلثَّنَاءِ وَٱلْمَجْدِ، أَحَقُّ مَا قَالَ ٱلْعَبْدُ، وَكُلُّنَا لَكَ عَبْدٌ، ٱللَّهُمَّ لَا مَانِعَ لِمَا أَعْطَيْتَ، وَلَا مُعْطِيَ لِمَا مَنَعْتَ، وَلَا يَنْفَعُ ذَا ٱلْجَدِّ مِنْكَ ٱلْجَدُّ',
     transliteration:
-      'Rabbanā laka-l-ḥamd, milʾu-s-samāwāti wa milʾu-l-arḍi wa milʾu mā shiʾta min shayʾin baʿd, ahla-th-thanāʾi wa-l-majd, lā māniʿa li-mā aʿṭayt, wa lā muʿṭiya li-mā manaʿt, wa lā yanfaʿu dhā-l-jaddi minka-l-jadd',
+      'Rabbanā laka-l-ḥamd, milʾu-s-samāwāti wa-l-arḍi wa milʾu mā shiʾta min shayʾin baʿd, ahla-th-thanāʾi wa-l-majd, aḥaqqu mā qāla-l-ʿabd, wa kullunā laka ʿabd, Allāhumma lā māniʿa li-mā aʿṭayt, wa lā muʿṭiya li-mā manaʿt, wa lā yanfaʿu dhā-l-jaddi minka-l-jadd',
     translation:
-      'Our Lord, praise is Yours, filling the heavens, filling the earth and filling whatever else You will. You are worthy of praise and glory. None can withhold what You give, none can give what You withhold, and the wealth of the wealthy is of no avail to him against You.',
+      'Our Lord, praise is Yours, filling the heavens and the earth and filling whatever else You will. You are worthy of praise and glory. It is the truest thing a servant can say, and we are all Your servants: O Allah, none can withhold what You give, none can give what You withhold, and the wealth of the wealthy is of no avail to him against You.',
     source: 'Sahih Muslim 477',
   },
   {
@@ -393,9 +393,9 @@ export const HADITH_DUAS: ReadonlyArray<Dua> = [
     category: 'afterPrayer',
     titleEn: 'None can withhold what You give',
     arabic:
-      'لَا إِلَٰهَ إِلَّا ٱللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ ٱلْمُلْكُ وَلَهُ ٱلْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، ٱللَّهُمَّ، لَا مَانِعَ لِمَا أَعْطَيْتَ، وَلَا مُعْطِيَ لِمَا مَنَعْتَ، وَلَا يَنْفَعُ ذَا ٱلْجَدِّ مِنْكَ ٱلْجَدُّ',
+      'لَا إِلَٰهَ إِلَّا ٱللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ ٱلْمُلْكُ وَلَهُ ٱلْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، ٱللَّهُمَّ لَا مَانِعَ لِمَا أَعْطَيْتَ، وَلَا مُعْطِيَ لِمَا مَنَعْتَ، وَلَا يَنْفَعُ ذَا ٱلْجَدِّ مِنْكَ ٱلْجَدُّ',
     transliteration:
-      'Lā ilāha illa-llāhu waḥdahu lā sharīka lah, lahu-l-mulku wa lahu-l-ḥamd, wa huwa ʿalā kulli shayʾin qadīr, Allāhumma, lā māniʿa li-mā aʿṭayt, wa lā muʿṭiya li-mā manaʿt, wa lā yanfaʿu dhā-l-jaddi minka-l-jadd',
+      'Lā ilāha illa-llāhu waḥdahu lā sharīka lah, lahu-l-mulku wa lahu-l-ḥamd, wa huwa ʿalā kulli shayʾin qadīr, Allāhumma lā māniʿa li-mā aʿṭayt, wa lā muʿṭiya li-mā manaʿt, wa lā yanfaʿu dhā-l-jaddi minka-l-jadd',
     translation:
       'There is no god but Allah alone, with no partner. His is the dominion and His is the praise, and He is able to do all things. O Allah, none can withhold what You give, none can give what You withhold, and the wealth of the wealthy is of no avail to him against You.',
     source: 'Sahih al-Bukhari 844',
@@ -1237,9 +1237,9 @@ export const HADITH_DUAS: ReadonlyArray<Dua> = [
     category: 'asking',
     titleEn: 'Asking by Allah\'s names — the One, the Eternal',
     arabic:
-      'ٱللَّهُمَّ إِنِّي أَسْأَلُكَ أَنِّي أَشْهَدُ، أَنَّكَ أَنْتَ ٱللَّهُ، لَا إِلَٰهَ إِلَّا أَنْتَ ٱلْأَحَدُ ٱلصَّمَدُ ٱلَّذِي لَمْ يَلِدْ وَلَمْ يُولَدْ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ',
+      'ٱللَّهُمَّ إِنِّي أَسْأَلُكَ أَنِّي أَشْهَدُ أَنَّكَ أَنْتَ ٱللَّهُ، لَا إِلَٰهَ إِلَّا أَنْتَ ٱلْأَحَدُ ٱلصَّمَدُ ٱلَّذِي لَمْ يَلِدْ وَلَمْ يُولَدْ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ',
     transliteration:
-      'Allāhumma innī asʾaluka annī ashhad, annaka anta-llāh, lā ilāha illā anta-l-aḥadu-ṣ-ṣamadu-lladhī lam yalid wa lam yūlad wa lam yakun lahu kufuwan aḥad',
+      'Allāhumma innī asʾaluka annī ashhadu annaka anta-llāh, lā ilāha illā anta-l-aḥadu-ṣ-ṣamadu-lladhī lam yalid wa lam yūlad wa lam yakun lahu kufuwan aḥad',
     translation:
       'O Allah, I ask You, bearing witness that You are Allah, there is no god but You, the One, the Eternal, who did not beget and was not begotten and to whom none is equal.',
     source: 'Sunan Abi Dawud 1493 — Then ask for what you need.',

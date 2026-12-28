@@ -216,7 +216,8 @@ function HadithReaderScreenPage() {
   const at = ids.indexOf(id);
   const prev = at > 0 ? ids[at - 1] : null;
   const next = at >= 0 && at < ids.length - 1 ? ids[at + 1] : null;
-  const go = (to: string) => navigation.setParams({ id: to, list });
+  // The next hadith is not the one that was cited.
+  const go = (to: string) => navigation.setParams({ id: to, list, cited: undefined });
 
   /**
    * Sharing (2026-12-16): one Share in the bar, offering the text or a
@@ -423,6 +424,11 @@ function HadithReaderScreenPage() {
             >
               {item ? (
                 <Column style={styles.page} maxWidth={sideBySide ? PAIR_MAX_WIDTH : undefined}>
+                  {params.cited && item.number != null && !params.cited.endsWith(` ${item.number}`) ? (
+                    <Text style={[styles.position, { color: palette.muted }]} testID="hadith-cited">
+                      {t('hadith.citedAs', { ref: params.cited, n: item.number })}
+                    </Text>
+                  ) : null}
                   {position ? (
                     <Text style={[styles.position, tabularNumeralStyle, { color: palette.muted }]} testID="hadith-position">
                       {position}

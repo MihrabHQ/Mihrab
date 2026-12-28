@@ -137,7 +137,8 @@ export type RootStackParamList = {
   Backup: undefined;
   Fasting: undefined;
   /** One hadith, read: `id` is the entry, `list` the set it was opened from. */
-  HadithReader: { id: string; list?: string };
+  /** `cited`: how the page it was opened from cites it, where our edition numbers it otherwise. */
+  HadithReader: { id: string; list?: string; cited?: string };
   /** A topic, a set or a book of hadith, listed. */
   /** `all`: a topic's every hadith in one list, past its page of sub-topics. */
   HadithList: { list: string; all?: boolean };

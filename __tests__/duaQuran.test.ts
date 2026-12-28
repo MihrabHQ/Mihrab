@@ -52,10 +52,17 @@ describe('where a source opens', () => {
   });
 
   it('opens a hadith by its row, never by the number on the card', () => {
-    expect(duaSourceLink(findDua('prayer_open_distance')!)).toEqual({ kind: 'hadith', id: 'b:bukhari:701' });
+    expect(duaSourceLink(findDua('prayer_open_distance')!)).toEqual({ kind: 'hadith', id: 'b:bukhari:701', cited: 'Sahih al-Bukhari 744' });
     for (const [id, link] of Object.entries(DUA_HADITH)) {
       expect(findDua(id)).toBeTruthy();
       expect(link).toMatch(/^b:(bukhari|muslim|abudawud|tirmidhi|nasai|ibnmajah):\d+$/);
+    }
+  });
+
+  it('says how the card cites it, for the page whose edition numbers it otherwise', () => {
+    for (const d of DUAS) {
+      const link = duaSourceLink(d);
+      if (link?.kind === 'hadith') expect(d.source).toContain(link.cited || 'never');
     }
   });
 

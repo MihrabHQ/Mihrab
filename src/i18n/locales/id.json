@@ -4022,7 +4022,8 @@
       "jami": "Syarah Ibnu Rajab (Arab)"
     },
     "shareTextHelp": "Hadis, terjemahan, dan sumbernya",
-    "shareImageHelp": "Kartu berisi hadis"
+    "shareImageHelp": "Kartu berisi hadis",
+    "citedAs": "Dikutip sebagai {{ref}}. Dalam edisi ini bernomor {{n}}."
   },
   "crash": {
     "offerTitle": "Mihrab tertutup secara tidak terduga",

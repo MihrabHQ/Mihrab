@@ -14,7 +14,7 @@ import type { Dua } from './duas';
 import DUA_HADITH from './duaHadith.json';
 
 export type DuaVerse = { surah: number; from: number; to: number };
-export type DuaSourceLink = { kind: 'ayah'; verse: DuaVerse } | { kind: 'hadith'; id: string };
+export type DuaSourceLink = { kind: 'ayah'; verse: DuaVerse } | { kind: 'hadith'; id: string; cited: string };
 
 /** The ayahs a source opens with: "Quran 3:191–194". */
 export function verseOf(source: string): DuaVerse | null {
@@ -22,9 +22,20 @@ export function verseOf(source: string): DuaVerse | null {
   return m ? { surah: Number(m[1]), from: Number(m[2]), to: Number(m[3] ?? m[2]) } : null;
 }
 
+/** What a source calls the hadith of one book: "Jami at-Tirmidhi 3426". */
+const CITED: Readonly<Record<string, RegExp>> = {
+  bukhari: /Sahih al-Bukhari \d+/,
+  muslim: /Sahih Muslim \d+/,
+  abudawud: /Sunan Abi Dawud \d+/,
+  tirmidhi: /Jami at-Tirmidhi \d+/,
+  nasai: /Sunan an-Nasai \d+/,
+  ibnmajah: /Sunan Ibn Majah \d+/,
+};
+
 export function duaSourceLink(dua: Pick<Dua, 'id' | 'source'>): DuaSourceLink | null {
   const verse = verseOf(dua.source);
   if (verse) return { kind: 'ayah', verse };
   const id = (DUA_HADITH as Record<string, string>)[dua.id];
-  return id ? { kind: 'hadith', id } : null;
+  if (!id) return null;
+  return { kind: 'hadith', id, cited: CITED[id.split(':')[1]]?.exec(dua.source)?.[0] ?? '' };
 }

@@ -294,7 +294,7 @@ describe('searching the library, and saving from it — #179', () => {
     });
     act(() => field(tree).props.onChangeText('talbiyah'));
     act(() => byId(tree, 'dua-source-hajj_talbiyah').props.onPress());
-    expect(navigate).toHaveBeenLastCalledWith('HadithReader', { id: expect.stringMatching(/^b:bukhari:/) });
+    expect(navigate).toHaveBeenLastCalledWith('HadithReader', { id: expect.stringMatching(/^b:bukhari:/), cited: 'Sahih al-Bukhari 1549' });
     act(() => field(tree).props.onChangeText('Quran 21:89'));
     act(() => byId(tree, 'dua-source-quran_21_89').props.onPress());
     expect(navigate).toHaveBeenLastCalledWith('QuranSurah', { surahNumber: 21, scrollToAyah: 89 });

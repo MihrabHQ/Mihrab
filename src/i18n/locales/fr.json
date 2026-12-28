@@ -4023,7 +4023,8 @@
       "jami": "Commentaire d'Ibn Rajab (arabe)"
     },
     "shareTextHelp": "Le hadith, sa traduction et sa source",
-    "shareImageHelp": "Une carte avec le hadith"
+    "shareImageHelp": "Une carte avec le hadith",
+    "citedAs": "Cité comme {{ref}}. Cette édition lui donne le numéro {{n}}."
   },
   "crash": {
     "offerTitle": "Mihrab s’est fermé de façon inattendue",

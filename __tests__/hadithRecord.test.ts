@@ -249,6 +249,16 @@ describe('saved duas', () => {
     expect(R.coerceHadithRecord(JSON.parse(JSON.stringify(merged)))).toEqual(merged);
   });
 
+  it('go to another device in a backup, and a mark taken back there stays back', () => {
+    const S = require('../src/sync/snapshot') as typeof import('../src/sync/snapshot');
+    const one = R.setDuaSaved(R.setDuaSaved(R.EMPTY_HADITH_RECORD, 'prayer_qunut', true, 1), 'quran_2_127', true, 2);
+    const file = S.buildSnapshot({ ...S.emptyData(), hadith: one }, S.DEFAULT_SELECTION, '2026-12-28T00:00:00.000Z');
+    const read = S.readSnapshot(JSON.parse(JSON.stringify(file))).data.hadith!;
+    const two = R.setDuaSaved(R.mergeHadith(R.EMPTY_HADITH_RECORD, read), 'prayer_qunut', false, 3);
+    expect(R.savedDuaIds(two)).toEqual(['quran_2_127']);
+    expect(R.savedDuaIds(R.mergeHadith(one, two))).toEqual(['quran_2_127']);
+  });
+
   it('leave a record without any as it was', () => {
     expect('duas' in R.mergeHadith(R.EMPTY_HADITH_RECORD, R.EMPTY_HADITH_RECORD)).toBe(false);
     expect('duas' in R.coerceHadithRecord({ v: 1, items: {}, sets: {}, duas: { x: 'no' } })).toBe(false);

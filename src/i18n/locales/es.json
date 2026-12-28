@@ -4023,7 +4023,8 @@
       "jami": "Comentario de Ibn Rayab (árabe)"
     },
     "shareTextHelp": "El hadiz, su traducción y su fuente",
-    "shareImageHelp": "Una tarjeta con el hadiz"
+    "shareImageHelp": "Una tarjeta con el hadiz",
+    "citedAs": "Se cita como {{ref}}. En esta edición es el número {{n}}."
   },
   "crash": {
     "offerTitle": "Mihrab se cerró inesperadamente",

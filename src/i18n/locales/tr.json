@@ -4022,7 +4022,8 @@
       "jami": "İbn Receb'in şerhi (Arapça)"
     },
     "shareTextHelp": "Hadis, çevirisi ve kaynağı",
-    "shareImageHelp": "Hadisin yer aldığı bir kart"
+    "shareImageHelp": "Hadisin yer aldığı bir kart",
+    "citedAs": "{{ref}} olarak anılır. Bu baskıda numarası {{n}}."
   },
   "crash": {
     "offerTitle": "Mihrab beklenmedik şekilde kapandı",

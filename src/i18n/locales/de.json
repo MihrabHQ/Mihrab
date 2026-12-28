@@ -4022,7 +4022,8 @@
       "jami": "Ibn Rajabs Kommentar (Arabisch)"
     },
     "shareTextHelp": "Der Hadith, seine Übersetzung und seine Quelle",
-    "shareImageHelp": "Eine Karte mit dem Hadith"
+    "shareImageHelp": "Eine Karte mit dem Hadith",
+    "citedAs": "Zitiert als {{ref}}. In dieser Ausgabe hat er die Nummer {{n}}."
   },
   "crash": {
     "offerTitle": "Mihrab wurde unerwartet beendet",
