@@ -1697,4 +1697,19 @@ Changed the release cycle itself:
 
   - `scripts/release/preflight.ts`
 
-**Lesson:** _(unfilled)_
+**Lesson:** a release to mend 3.0.0, withdrawn from both stores in review the
+evening it was cut. Two faults had gone out with it, both only in Arabic and
+Urdu on Android: the muṣḥaf was blank when the *phone's own* language was one
+of them, and the month could open with its times under other columns' names.
+3.0.0 had been looked at in Arabic, but by changing the app's language on an
+English phone, and by opening each page from a fresh start. The first fault
+needs the phone's language set and the app started anew; the second needs the
+month opened from inside the running app, several times, as it came one time
+in three. So before a cut: an emulator whose system language is Arabic, the
+app stopped and started, and each page opened both ways and more than once.
+Both now have a test (`listLayoutLtr`, `monthColumnsUnderTheirNames`).
+Withdrawing: on Google Play by hand, in the publishing overview ("Remove
+changes"), as the API can do neither that nor put an older build back; in App
+Store Connect the submission is cancelled and the same version given the new
+number. The checks took two hours, not one: GitHub had no Mac free for the
+iPhone job. `gh run rerun <run> --failed` runs only that job again.
