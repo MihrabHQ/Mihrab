@@ -112,18 +112,15 @@ async function onboard(d: any) {
   await front(d);
   await d.page.waitForTimeout(3000);
   await d.click(/^Continue$/);
-  await d.click(/^Search or enter coordinates$/);
+  await d.click(/^Search for your place$/);
   await d.page.locator('input').first().fill('Stockholm');
-  // The results come from OpenStreetMap over the network, and a CI runner
-  // waits on it anywhere from a moment to many seconds: a fixed 2.5 s
-  // looked before they had come, and the device never got past
-  // onboarding (A's screenshot showed the result there by the end).
-  const city = /^Stockholm, Stockholm Municipality$/;
+  // The app's own list of places answers while it is typed, with no network.
+  const city = /^Stockholm$/;
   await d.page
     .getByText(city)
     .first()
-    .waitFor({ state: 'visible', timeout: 45_000 })
-    .catch(() => d.say('no search result after 45 s'));
+    .waitFor({ state: 'visible', timeout: 15_000 })
+    .catch(() => d.say('no place in the list after 15 s'));
   await d.click(city, 2500);
   for (let i = 0; i < 10; i++) {
     if (!(await d.click(/^(Continue|Next|Skip|Not now|Get started|Done|Maybe later|Start)$/))) break;
@@ -134,10 +131,11 @@ async function onboard(d: any) {
 // Settings → Devices, the pairing page (its own section since it moved
 // out of About). Settings is behind Today's cog since the Hadith tab took
 // its place in the bar: a button with a label and no text, so it is found
-// by its test id, from Today.
+// by its test id, from Today. A wide window has it at the foot of the bar at
+// its side, on every page.
 async function openSync(d: any) {
   await front(d);
-  const cog = () => d.page.getByTestId('today-settings').first();
+  const cog = () => d.page.getByTestId(/^(side|today)-settings$/).first();
   if (!(await cog().isVisible().catch(() => false))) {
     const tab = d.page.getByRole('tab', { name: /Today/ }).first();
     if (await tab.count()) await tab.click();

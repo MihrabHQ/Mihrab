@@ -166,7 +166,9 @@ async function check(engine: string) {
       .catch(() => failures.push('the page did not keep itself'));
 
     const TABS = ['Today', 'Quran', 'Hadith', 'Dhikr', 'Log'];
-    const tab: any = (name: string) => page.getByText(new RegExp(`^${name}$`)).last();
+    // The bar at the window's side, or along its foot in a narrow one: the page
+    // has headings of the same names.
+    const tab: any = (name: string) => page.getByRole('tab', { name, exact: true }).first();
     if (!(await tab('Hadith').count())) failures.push('the welcome did not end on Today');
     const round = async (what: string) => {
       for (const name of TABS) {

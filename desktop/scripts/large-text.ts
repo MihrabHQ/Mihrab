@@ -71,7 +71,7 @@ const MEANT: { page: RegExp; what: RegExp; why: string }[] = [
   { page: /^\/quran/, what: /^surah-\d/, why: 'a row of the surah list: one height for all, the whole of it in its label' },
   { page: /^\/month/, what: /Midnight|Third|Mitternacht|Drittel|منتصف|الثلث/, why: 'the columns past the edge: they follow the finger, and the edge fades to say so' },
   { page: /^\/$/, what: /khatmah|Khatma|reading|lesen|ختم|قراءة/i, why: 'the two half doors shrink their word to fit, which a browser does not do' },
-  { page: /duas\/morning|tajweed|tilawah/, what: /^ ?(Morning|Morgen|الصباح|Reading the colours|Al-Fatihah|الفاتحة)$/, why: 'the title shrinks to fit, which a browser does not do' },
+  { page: /duas\/morning|tajweed|tilawah/, what: /^ ?(Morning|Morgen|الصباح|Reading the colours|Die Farben lesen|Al-Fatihah|الفاتحة)$/, why: 'the title shrinks to fit, which a browser does not do' },
   { page: /^\/log/, what: /\d{4}-\d\d-\d\d/, why: 'the month over the graph, wider than its column and drawn over the next' },
 ];
 

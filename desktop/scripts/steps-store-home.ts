@@ -27,11 +27,11 @@ export default async ({ page, shot, log }: any) => {
   await page.waitForTimeout(5000);
   await click(/^Close$/);
   if (await click(/^Continue$/)) {
-    await click(/^Search or enter coordinates$/);
+    await click(/^Search for your place$/);
     await page.locator('input').first().fill('Casablanca');
     await page.waitForTimeout(3000);
     await shot('store-search');
-    await click(/^Casablanca, Pachalik/, 2500);
+    await click(/^Casablanca$/, 2500);
     for (let i = 0; i < 10; i++) {
       if (!(await click(/^(Continue|Next|Skip|Not now|Get started|Done|Maybe later|Start)$/))) break;
     }

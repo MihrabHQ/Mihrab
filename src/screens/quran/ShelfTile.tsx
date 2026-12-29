@@ -55,7 +55,8 @@ export function ShelfTile({
       {title ? (
         <View style={styles.head}>
           {kicker ? null : icon}
-          <Text style={[styles.title, { color: palette.text }]} numberOfLines={2}>
+          {/* Three: the three last surahs named together, at twice the text size. */}
+          <Text style={[styles.title, { color: palette.text }]} numberOfLines={3}>
             {title}
           </Text>
         </View>

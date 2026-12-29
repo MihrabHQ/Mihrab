@@ -10,13 +10,13 @@ export default async ({ page, shot, log }: any) => {
   };
   await page.waitForTimeout(3000);
   await click(/^Continue$/);
-  await click(/^Search or enter coordinates$/);
+  await click(/^Search for your place$/);
   await shot('03-search');
   const input = page.locator('input').first();
   await input.fill('Stockholm');
   await page.waitForTimeout(2500);
   await shot('04-search-results');
-  await click(/^Stockholm, Stockholm Municipality$/, 2500);
+  await click(/^Stockholm$/, 2500);
   await shot('05-after-city');
   for (let i = 6; i < 16; i++) {
     const ok =

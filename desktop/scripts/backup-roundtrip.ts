@@ -73,10 +73,10 @@ async function open(name: string) {
 async function onboard(d: { app?: playwrightCore.ElectronApplication; page: any; say?: (...a: any[]) => void; click: any; text?: () => Promise<string>; }) {
   await d.page.waitForTimeout(3000);
   await d.click(/^Continue$/);
-  await d.click(/^Search or enter coordinates$/);
+  await d.click(/^Search for your place$/);
   await d.page.locator('input').first().fill('Stockholm');
   await d.page.waitForTimeout(2500);
-  await d.click(/^Stockholm, Stockholm Municipality$/, 2500);
+  await d.click(/^Stockholm$/, 2500);
   for (let i = 0; i < 10; i++) {
     if (!(await d.click(/^(Continue|Next|Skip|Not now|Get started|Done|Maybe later|Start)$/))) break;
   }
@@ -85,8 +85,9 @@ async function onboard(d: { app?: playwrightCore.ElectronApplication; page: any;
 
 // Settings is behind Today's cog since the Hadith tab took its place in the
 // bar: a button with a label and no text, found by its test id, from Today.
-async function openSettings(d: { page: { getByTestId: (arg0: string) => { (): any; new(): any; first: { (): any; new(): any; }; }; getByRole: (arg0: string, arg1: { name: RegExp; }) => { (): any; new(): any; first: { (): any; new(): any; }; }; waitForTimeout: (arg0: number) => any; }; say: (arg0: string) => any; }) {
-  const cog = () => d.page.getByTestId('today-settings').first();
+// A wide window has it at the foot of the bar at its side, on every page.
+async function openSettings(d: { page: { getByTestId: (arg0: string | RegExp) => { (): any; new(): any; first: { (): any; new(): any; }; }; getByRole: (arg0: string, arg1: { name: RegExp; }) => { (): any; new(): any; first: { (): any; new(): any; }; }; waitForTimeout: (arg0: number) => any; }; say: (arg0: string) => any; }) {
+  const cog = () => d.page.getByTestId(/^(side|today)-settings$/).first();
   if (!(await cog().isVisible().catch(() => false))) {
     const tab = d.page.getByRole('tab', { name: /Today/ }).first();
     if (await tab.count()) await tab.click();

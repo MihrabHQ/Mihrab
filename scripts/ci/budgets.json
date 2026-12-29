@@ -184,12 +184,12 @@
   }
  },
  "web": {
-  "bytes": 1145097,
-  "why": "Tilawah on Today, and the month beside the day",
+  "bytes": 1229775,
+  "why": "The duas added for #179, whose texts are in the first piece",
   "parts": {
-   "app pieces": 1093887,
+   "app pieces": 1177615,
    "data/…": 37572,
-   "./…": 13638
+   "./…": 14588
   }
  },
  "apk": {
