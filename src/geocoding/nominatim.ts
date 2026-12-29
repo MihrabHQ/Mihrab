@@ -254,6 +254,13 @@ export const REVERSE_LOOKUP_DECIMALS = 2;
 export const coarseForLookup = (degrees: number): string =>
   degrees.toFixed(REVERSE_LOOKUP_DECIMALS);
 
+function firstNonEmptyString(...values: unknown[]): string {
+  for (const v of values) {
+    if (typeof v === 'string' && v.trim()) return v;
+  }
+  return '';
+}
+
 async function reverseNominatim(
   latitude: number,
   longitude: number,
@@ -274,38 +281,38 @@ async function reverseNominatim(
         'Accept-Language': localityLanguages(),
       },
     },
-    { maxAttempts: 2, baseDelayMs: 600, timeoutMs: 6000 },
+    { maxAttempts: 2, baseDelayMs: 400, timeoutMs: 4000 },
   );
   if (!res.ok) {
     throw new Error(`Reverse geocode failed (${res.status})`);
   }
   const json = (await res.json()) as {
     address?: {
-      city?: string;
-      town?: string;
-      village?: string;
-      municipality?: string;
-      county?: string;
-      state?: string;
-      country_code?: string;
-    };
-  };
-  const addr = json.address;
-  if (!addr) {
+      city?: unknown;
+      town?: unknown;
+      village?: unknown;
+      municipality?: unknown;
+      county?: unknown;
+      state?: unknown;
+      country_code?: unknown;
+    } | null;
+  } | null;
+  const addr = json && typeof json === 'object' ? json.address : null;
+  if (!addr || typeof addr !== 'object') {
     throw new Error('Reverse geocode returned no address.');
   }
-  const city =
-    addr.city ||
-    addr.town ||
-    addr.village ||
-    addr.municipality ||
-    addr.county ||
-    addr.state ||
-    '';
-  if (!city.trim()) {
+  const city = firstNonEmptyString(
+    addr.city,
+    addr.town,
+    addr.village,
+    addr.municipality,
+    addr.county,
+    addr.state,
+  );
+  if (!city) {
     throw new Error('Could not determine a city name for this location.');
   }
-  const countryCode = (addr.country_code || '').toUpperCase();
+  const countryCode = firstNonEmptyString(addr.country_code).toUpperCase();
   return { city: cleanLocalityName(city), countryCode };
 }
 
@@ -331,28 +338,31 @@ async function reversePhoton(
         Accept: 'application/json',
       },
     },
-    { maxAttempts: 2, baseDelayMs: 500, timeoutMs: 6000 },
+    { maxAttempts: 2, baseDelayMs: 400, timeoutMs: 4000 },
   );
   if (!res.ok) {
     throw new Error(`Photon reverse geocode failed (${res.status})`);
   }
-  const json = (await res.json()) as { features?: PhotonFeature[] };
-  const props = Array.isArray(json?.features) ? json.features[0]?.properties : undefined;
-  if (!props) {
+  const json = (await res.json()) as { features?: PhotonFeature[] } | null;
+  const first = json && typeof json === 'object' && Array.isArray(json.features)
+    ? json.features[0]
+    : undefined;
+  const props = first && typeof first === 'object' ? first.properties : undefined;
+  if (!props || typeof props !== 'object') {
     throw new Error('Photon reverse geocode returned no address.');
   }
-  const city =
-    props.city ||
-    props.locality ||
-    props.district ||
-    props.name ||
-    props.county ||
-    props.state ||
-    '';
-  if (!city.trim()) {
+  const city = firstNonEmptyString(
+    props.city,
+    props.locality,
+    props.district,
+    props.name,
+    props.county,
+    props.state,
+  );
+  if (!city) {
     throw new Error('Could not determine a city name from Photon.');
   }
-  const countryCode = (props.countrycode || '').toUpperCase();
+  const countryCode = firstNonEmptyString(props.countrycode).toUpperCase();
   return { city: cleanLocalityName(city), countryCode };
 }
 
@@ -366,9 +376,9 @@ function reverseOffline(latitude: number, longitude: number): ReverseLocality | 
   try {
     const { nearestDiyanetPlace } = require('../providers/diyanetMethod') as typeof import('../providers/diyanetMethod');
     const place = nearestDiyanetPlace(latitude, longitude);
-    if (!place?.name?.trim()) return null;
+    if (!place || typeof place.name !== 'string' || !place.name.trim()) return null;
     const { countryAt } = require('../utils/countryAt') as typeof import('../utils/countryAt');
-    const countryCode = (countryAt(latitude, longitude) ?? '').toUpperCase();
+    const countryCode = firstNonEmptyString(countryAt(latitude, longitude)).toUpperCase();
     return { city: cleanLocalityName(place.name), countryCode };
   } catch {
     return null;
@@ -384,6 +394,9 @@ export async function reverseLocality(
   latitude: number,
   longitude: number,
 ): Promise<ReverseLocality> {
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+    throw new Error('Invalid coordinates for reverse geocode.');
+  }
   let nominatimError: unknown;
   try {
     return await reverseNominatim(latitude, longitude);
