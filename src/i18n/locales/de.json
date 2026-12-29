@@ -59,7 +59,7 @@
     "save": "Speichern"
   },
   "home": {
-    "tilawahOpen": "Tilawa auf dieser Seite",
+    "tilawahOpen": "Tilawah auf dieser Seite",
     "tilawahBack": "Zurück zu den Gebetszeiten",
     "tilawahShuffleNew": "Neu gemischt starten",
     "tilawahQueue": "Warteschlange",
@@ -103,7 +103,7 @@
     },
     "readItIn": "In {{surah}} lesen",
     "continueAt": "Weiterlesen · {{surah}} {{ref}}",
-    "khatmahDay": "Khatma Tag {{day}} von {{total}}",
+    "khatmahDay": "Khatmah Tag {{day}} von {{total}}",
     "khatmahDaysToGo": "noch {{count}} Tage",
     "pagesLeftToday": "heute noch {{count}} Seiten",
     "pageNumber": "Seite {{page}}",
@@ -169,10 +169,10 @@
     "monthsStored": "gespeicherte Monate: {{count}}",
     "dayOfWeek": "Tag",
     "date": "Datum",
-    "hijri": "Hijri",
+    "hijri": "Hidschri",
     "gregorian": "Gregorianisch",
     "prayerTimes": "Gebetszeiten",
-    "daruriLegend": "Die kleine Zeile unter Fadschr, Asr und Ischa zeigt, wann deren erste (bevorzugte) Zeit endet. Zuhrs endet mit dem Beginn von Asr und Maghribs mit dem Beginn von Ischa — diese beiden sind also die Spalten selbst. Die von Fadschr und Asr sind ungefähr.",
+    "daruriLegend": "Die kleine Zeile unter Fajr, Asr und Isha zeigt, wann deren erste (bevorzugte) Zeit endet. Die von Dhuhr endet mit dem Beginn von Asr und Maghribs mit dem Beginn von Isha — diese beiden sind also die Spalten selbst. Die von Fajr und Asr sind ungefähr.",
     "calculatedOnPhone": "heute auf dem Telefon berechnet",
     "sunriseShort": "Aufgang"
   },
@@ -187,7 +187,7 @@
     "sheetLanguage": "Sprache des Blatts",
     "exportImage": "Bild teilen",
     "exportPdf": "PDF teilen (A4)",
-    "pitch": "Kostenlos und werbefrei. Gebetszeiten, Qibla, der Koran mit Rezitation und Übersetzung, und ein Khatma-Tracker.",
+    "pitch": "Kostenlos und werbefrei. Gebetszeiten, Qibla, der Koran mit Rezitation und Übersetzung, und ein Khatmah-Tracker.",
     "progressCapture": "Blatt wird gezeichnet …",
     "progressPdf": "PDF wird erstellt … {{percent}} %",
     "progressOpening": "Teilen-Menü wird geöffnet …"
@@ -227,8 +227,8 @@
     "pureBlackHelp": "Echtschwarzer Hintergrund im Dunkelmodus für OLED-Displays.",
     "launchAnimation": "Startanimation",
     "launchAnimationHelp": "Beim Öffnen der App laufen der Countdown und der Fortschrittsbalken vom Beginn der aktuellen Gebetszeit bis jetzt. Ausgeschaltet öffnet sich die App so schnell wie möglich direkt auf der aktuellen Zeit.",
-    "tilawahOnToday": "Tilawa auf Heute",
-    "tilawahOnTodayHelp": "Kopfhörer auf der Seite Heute, die sie zum Tilawa-Player umdrehen: der Rezitator, die Tasten und was als Nächstes kommt. Erneut antippen oder einen anderen Tab öffnen, um die Gebetszeiten zu sehen.",
+    "tilawahOnToday": "Tilawah auf Heute",
+    "tilawahOnTodayHelp": "Kopfhörer auf der Seite Heute, die sie zum Tilawah-Player umdrehen: der Rezitator, die Tasten und was als Nächstes kommt. Erneut antippen oder einen anderen Tab öffnen, um die Gebetszeiten zu sehen.",
     "dataSource": "Datenquelle",
     "provider": "Anbieter von Gebetszeiten",
     "providerAutoLine": "Automatisch · {{label}}",
@@ -253,8 +253,8 @@
     "hanafiAsrOnlyPublished": "Diese Quelle veröffentlicht eine Asr-Zeit, die hanafitische (zwei Schattenlängen); der schafiitische Asr wird nicht angezeigt.",
     "notifications": "Benachrichtigungen",
     "prayerAlerts": "Gebetsalarme",
-    "prayerAlertsHelp": "Für die fünf täglichen Gebete, Fadschr bis Ischa.",
-    "prayerAlertsHelpAndroid": "Für die fünf täglichen Gebete, Fadschr bis Ischa. Für Hinweise auf die Minute kann Android dich bitten, genaue Wecker zu erlauben.",
+    "prayerAlertsHelp": "Für die fünf täglichen Gebete, Fajr bis Isha.",
+    "prayerAlertsHelpAndroid": "Für die fünf täglichen Gebete, Fajr bis Isha. Für Hinweise auf die Minute kann Android dich bitten, genaue Wecker zu erlauben.",
     "prePrayerReminder": "Voraberinnerung",
     "prePrayerReminderHelp": "Optionale zweite Benachrichtigung vor jedem Gebet.",
     "prePrayerReminderModalTitle": "Minuten vor dem Gebet",
@@ -407,16 +407,16 @@
     "additionalTimesBlurb": "Sonnenaufgang, Mitternacht und die Nachtdrittel",
     "additionalTimesFooter": "Diese erscheinen neben den Benachrichtigungen auch in der Gebetstabelle, im Widget und in der Live-Aktivität und verwenden den Standardton statt des Adhans.",
     "dailyReminders": "Tägliche Erinnerungen",
-    "dailyRemindersBlurb": "Täglich ein Vers, die heutige Khatma-Portion, Al-Kahf und Al-Mulk",
+    "dailyRemindersBlurb": "Täglich ein Vers, die heutige Khatmah-Portion, Al-Kahf und Al-Mulk",
     "logSection": "Protokoll",
     "sunriseTime": "Sonnenaufgang",
     "sunriseTimeHelp": "Sonnenaufgang in der Gebetstabelle, in Benachrichtigungen, im Widget und in der Live-Aktivität anzeigen.",
     "islamicMidnight": "Islamische Mitternacht",
-    "islamicMidnightHelp": "Der Mittelpunkt der Nacht zwischen Maghrib und Fadschr.",
+    "islamicMidnightHelp": "Der Mittelpunkt der Nacht zwischen Maghrib und Fajr.",
     "lastThird": "Letztes Drittel der Nacht",
     "lastThirdHelp": "Der Beginn des letzten Drittels der Nacht — die Zeit für Qiyam al-Lail.",
     "firstThird": "Erstes Drittel der Nacht",
-    "firstThirdHelp": "Das Ende des ersten Nachtdrittels — nach malikitischer Rechnung verlässt das Ischa-Gebet dann sein bevorzugtes Zeitfenster.",
+    "firstThirdHelp": "Das Ende des ersten Nachtdrittels — nach malikitischer Rechnung verlässt das Isha-Gebet dann sein bevorzugtes Zeitfenster.",
     "malikiSecondTimes": "Malikitische Zweitzeiten",
     "malikiSecondTimesHelp": "Jedes Gebet erhält auf der Heute-Karte eine Zeile, die sagt, wann seine bevorzugte Zeit (ikhtiyari) endet und seine späte Zeit (daruri) beginnt. Auf deinem Gerät aus deinen Koordinaten berechnet, unabhängig davon, woher deine Zeiten stammen. Nutzt für Asr den 1:1-Schatten unabhängig von deiner Madhhab-Einstellung, denn das ist die malikitische Grenze.",
     "malikiSecondTimesHanafiWarning": "Hinweis: Das sind malikitische Grenzen, aber dein Asr steht auf hanafitisch, das einen anderen Schatten verwendet. Zuhrs erste Zeit endet etwa eine halbe Stunde vor dem darunter angezeigten Asr. Schalte hanafitisches Asr aus, wenn die Karte zu sich selbst passen soll.",
@@ -428,7 +428,7 @@
     "malikiAlertsLead": "Wie viel Vorwarnung",
     "malikiAlertsLeadTitle": "Vor dem Ende der ersten Zeit warnen",
     "malikiAlertsAtTime": "Wenn sie endet",
-    "malikiSecondTimesModelled": "Die Grenzen von Fadschr und Asr sind das Verblassen der Sterne und das Gelbwerden der Sonne — ein Winkel als Ersatz für etwas, das das Auge beurteilt. Sie sind als ungefähr gekennzeichnet. Wo die Sonne nicht aufgeht, nicht untergeht oder den Winkel nie erreicht, wird nichts angezeigt statt einer Vermutung.",
+    "malikiSecondTimesModelled": "Die Grenzen von Fajr und Asr sind das Verblassen der Sterne und das Gelbwerden der Sonne — ein Winkel als Ersatz für etwas, das das Auge beurteilt. Sie sind als ungefähr gekennzeichnet. Wo die Sonne nicht aufgeht, nicht untergeht oder den Winkel nie erreicht, wird nichts angezeigt statt einer Vermutung.",
     "accent_rose": "Rosé",
     "accent_violet": "Violett",
     "laDesignMarkers": "Markierungen",
@@ -517,7 +517,7 @@
     "malikiAlertsSilent": "Stille Benachrichtigungen",
     "malikiAlertsSilentHelp": "Sie kommen ohne Ton und ohne Vibration.",
     "malikiSilentChannel": "Zweite Zeiten (still)",
-    "surahRemindersChannel": "Sura-Erinnerungen",
+    "surahRemindersChannel": "Suren-Erinnerungen",
     "madhab": "Rechtsschule",
     "madhab_hanafi": "Hanafitisch",
     "madhab_maliki": "Malikitisch",
@@ -574,21 +574,21 @@
     "silenceJumuahTime": "Uhrzeit der Dschumua",
     "helpMihrab": "Mihrab unterstützen",
     "helpMihrabBlurb": "Bewerten, weitererzählen, einen Monat Gebetszeiten teilen.",
-    "calcHiddenNamazvakti": "Türkiye Takvimi hat eine eigene Methode (Fadschr 19°, Ischa 17°, mit Temkin), daher ist die Methodenliste ausgeblendet. Nur die hanafitische Asr-Wahl gilt.",
+    "calcHiddenNamazvakti": "Türkiye Takvimi hat eine eigene Methode (Fajr 19°, Isha 17°, mit Temkin), daher ist die Methodenliste ausgeblendet. Nur die hanafitische Asr-Wahl gilt.",
     "calcHiddenPublished": "Diese Quelle veröffentlicht einen eigenen Zeitplan, daher ist die Methodenliste ausgeblendet.",
     "providerNamazvaktiNoCity": "namazvakti.com hat keine Zeiten für eine Stadt in deiner Nähe, daher wird die Methode des Kalenders stattdessen auf dem Telefon berechnet – meist auf ein, zwei Minuten genau wie auf der Website.",
-    "customAnglesHelp": "Der Winkel der Sonne unter dem Horizont bei Fadschr und bei Ischa, in Grad – was eine Moschee als „wir verwenden 16° und 14°“ angibt. Zwischen 10 und 24.",
-    "customFajrAngle": "Fadschr-Winkel",
-    "customIshaAngle": "Ischa-Winkel",
+    "customAnglesHelp": "Der Winkel der Sonne unter dem Horizont bei Fajr und bei Isha, in Grad – was eine Moschee als „wir verwenden 16° und 14°“ angibt. Zwischen 10 und 24.",
+    "customFajrAngle": "Fajr-Winkel",
+    "customIshaAngle": "Isha-Winkel",
     "highLatitudeRule": "Sommernächte im Norden",
-    "highLatitudeRuleHelp": "Nördlich von etwa 48° sinkt die Sonne in Sommernächten nicht tief genug, um Fadschr und Ischa zu bestimmen; dann gilt eine Regel. Online und auf dem Telefon wird dieselbe Regel verwendet.",
+    "highLatitudeRuleHelp": "Nördlich von etwa 48° sinkt die Sonne in Sommernächten nicht tief genug, um Fajr und Isha zu bestimmen; dann gilt eine Regel. Online und auf dem Telefon wird dieselbe Regel verwendet.",
     "highLatitude": {
       "angle_based": "Winkelbasiert",
       "angle_basedHelp": "Die Nacht wird nach den Winkeln der Methode geteilt. Standard bei AlAdhan und in der App.",
       "middle_of_night": "Mitte der Nacht",
-      "middle_of_nightHelp": "Ischa spätestens zur Mitte der Nacht, Fadschr frühestens dann.",
+      "middle_of_nightHelp": "Isha spätestens zur Mitte der Nacht, Fajr frühestens dann.",
       "seventh_of_night": "Siebtel der Nacht",
-      "seventh_of_nightHelp": "Ischa nach dem ersten Siebtel der Nacht, Fadschr beim letzten."
+      "seventh_of_nightHelp": "Isha nach dem ersten Siebtel der Nacht, Fajr beim letzten."
     },
     "providerTableFallback": "{{picked}} hat für heute keine veröffentlichten Zeiten, daher wird seine eigene Methode auf dem Telefon berechnet, bis die Tabelle den Tag wieder abdeckt.",
     "minimalUi": "Minimal",
@@ -699,9 +699,9 @@
     "androidAutoUnknownSources": "Von F-Droid oder GitHub installiert? Tippe in den Android-Auto-Einstellungen auf dem Telefon zehnmal auf die Versionsnummer, öffne im Menü die Entwicklereinstellungen und aktiviere „Unbekannte Quellen“.",
     "androidAutoNextPrayer": "Nächstes Gebet anzeigen",
     "androidAutoNextPrayerHelp": "Eine Zeile oben in Tilawah im Auto mit dem nächsten Gebet und seiner Zeit.",
-    "ishraq": "Ischraq",
+    "ishraq": "Ishraq",
     "ishraqHelp": "Ab wann das Gebet nach Sonnenaufgang verrichtet werden kann: sobald die Sonne eine Speerlänge gestiegen ist.",
-    "ishraqRule": "Ischraq beginnt",
+    "ishraqRule": "Ishraq beginnt",
     "ishraqRule_altitude5": "Sonne 5° über dem Horizont",
     "ishraqRule_altitude5Source": "Das in der Türkei verwendete Maß. Die späteste der drei, und sie richtet sich nach deinem Breitengrad.",
     "ishraqRule_minutes": "{{minutes}} Minuten nach Sonnenaufgang",
@@ -780,7 +780,7 @@
     },
     "namazvakti": {
       "name": "Türkiye Takvimi (namazvakti.com)",
-      "desc": "Der vorsichtige türkische Kalender — Fadschr bei 19°, Ischa bei 17°, ein Sicherheitszuschlag (Temkin) auf jede Zeit — so wie namazvakti.com ihn für die nächstgelegene seiner Städte weltweit veröffentlicht."
+      "desc": "Der vorsichtige türkische Kalender — Fajr bei 19°, Isha bei 17°, ein Sicherheitszuschlag (Temkin) auf jede Zeit — so wie namazvakti.com ihn für die nächstgelegene seiner Städte weltweit veröffentlicht."
     },
     "diyanet": {
       "name": "Diyanet",
@@ -828,7 +828,7 @@
     },
     "dumrt": {
       "name": "Tatarstan",
-      "desc": "Der Zeitplan der Geistlichen Verwaltung der Muslime Tatarstans, auf deinem Gerät nach ihrer eigenen Methode berechnet, für die Stadt oder den Bezirkssitz ihrer Liste, der dir am nächsten liegt – er stimmt auf die Minute mit den veröffentlichten Zeiten überein. Fajr ist die Morgendämmerung (das Ende des Sahur) und Dhuhr der Sonnenhöchststand; ihr einziger Asr ist der hanafitische."
+      "desc": "Der Zeitplan der Geistlichen Verwaltung der Muslime Tatarstans, auf deinem Gerät nach ihrer eigenen Methode berechnet, für die Stadt oder den Bezirkssitz ihrer Liste, der dir am nächsten liegt – er stimmt auf die Minute mit den veröffentlichten Zeiten überein. Fajr ist die Morgendämmerung (das Ende des Suhur) und Dhuhr der Sonnenhöchststand; ihr einziger Asr ist der hanafitische."
     },
     "cdum": {
       "name": "Russland (Zentrales Muftiat)",
@@ -876,23 +876,23 @@
     },
     "tehran": {
       "name": "Iran (Institut für Geophysik, Teheran)",
-      "desc": "Die Gebetszeiten des Instituts für Geophysik der Universität Teheran, auf deinem Gerät nach dessen eigener Methode berechnet – in den Provinzhauptstädten stimmen sie auf die Minute mit den veröffentlichten Tabellen des Instituts überein. Asr und Ischa, die in den Tabellen nicht stehen, werden nach derselben Methode berechnet."
+      "desc": "Die Gebetszeiten des Instituts für Geophysik der Universität Teheran, auf deinem Gerät nach dessen eigener Methode berechnet – in den Provinzhauptstädten stimmen sie auf die Minute mit den veröffentlichten Tabellen des Instituts überein. Asr und Isha, die in den Tabellen nicht stehen, werden nach derselben Methode berechnet."
     },
     "wifaq": {
       "name": "Vereinigtes Königreich (Wifaqul Ulama)",
-      "desc": "Die Gebetszeitentabellen, die Wifaqul Ulama (Britain) für rund achtzig Orte herausgibt, auf deinem Gerät nach dessen eigener Methode berechnet – Fadschr bei 18°, Ischa bei 15° oder einem Siebtel der Nacht – und auf die Minute mit der veröffentlichten Tabelle übereinstimmend. Beide Asr-Zeiten sind über die Einstellung für das hanafitische Asr verfügbar."
+      "desc": "Die Gebetszeitentabellen, die Wifaqul Ulama (Britain) für rund achtzig Orte herausgibt, auf deinem Gerät nach dessen eigener Methode berechnet – Fajr bei 18°, Isha bei 15° oder einem Siebtel der Nacht – und auf die Minute mit der veröffentlichten Tabelle übereinstimmend. Beide Asr-Zeiten sind über die Einstellung für das hanafitische Asr verfügbar."
     },
     "tunisia": {
       "name": "Tunesien (Institut National de la Météorologie)",
-      "desc": "Die Gebetszeiten, die Tunesiens Nationales Institut für Meteorologie für jede Delegation des Landes angibt, auf deinem Gerät nach dessen eigener Methode berechnet – Fadschr und Ischa bei 18°, Maghrib zwei Minuten nach Sonnenuntergang – und auf die Minute mit den veröffentlichten Zeiten übereinstimmend. Das Institut gibt keinen Sonnenaufgang an; der angezeigte stammt aus der Methode."
+      "desc": "Die Gebetszeiten, die Tunesiens Nationales Institut für Meteorologie für jede Delegation des Landes angibt, auf deinem Gerät nach dessen eigener Methode berechnet – Fajr und Isha bei 18°, Maghrib zwei Minuten nach Sonnenuntergang – und auf die Minute mit den veröffentlichten Zeiten übereinstimmend. Das Institut gibt keinen Sonnenaufgang an; der angezeigte stammt aus der Methode."
     },
     "saudi": {
       "name": "Saudi-Arabien (Umm-al-Qura-Kalender)",
-      "desc": "Die Gebetszeiten des offiziellen Umm-al-Qura-Kalenders Saudi-Arabiens, auf deinem Gerät nach seiner eigenen Methode berechnet – Fadschr bei 18,5°, Ischa neunzig Minuten nach Maghrib und im Ramadan zwei Stunden – und für die 173 Städte des Kalenders auf die Minute genau. Anderswo im Land dieselbe Methode für deinen Standort."
+      "desc": "Die Gebetszeiten des offiziellen Umm-al-Qura-Kalenders Saudi-Arabiens, auf deinem Gerät nach seiner eigenen Methode berechnet – Fajr bei 18,5°, Isha neunzig Minuten nach Maghrib und im Ramadan zwei Stunden – und für die 173 Städte des Kalenders auf die Minute genau. Anderswo im Land dieselbe Methode für deinen Standort."
     },
     "norway": {
       "name": "Norwegen (Islamsk Råd Norge)",
-      "desc": "Die Gebetszeiten, die der Kalender von Islamsk Råd Norge für jede Kommune angibt, auf deinem Gerät nach seiner eigenen Methode berechnet – Fadschr bei 16° und Ischa am Ende der roten Dämmerung im Süden, in den hellen Nächten des Nordens Zeiten nahe Mitternacht – und auf die Minute wie veröffentlicht. Der Kalender hat einen eigenen Asr."
+      "desc": "Die Gebetszeiten, die der Kalender von Islamsk Råd Norge für jede Kommune angibt, auf deinem Gerät nach seiner eigenen Methode berechnet – Fajr bei 16° und Isha am Ende der roten Dämmerung im Süden, in den hellen Nächten des Nordens Zeiten nahe Mitternacht – und auf die Minute wie veröffentlicht. Der Kalender hat einen eigenen Asr."
     },
     "maldives": {
       "name": "Malediven (Ministerium für islamische Angelegenheiten)",
@@ -908,7 +908,7 @@
     },
     "oman": {
       "name": "Oman (Ministerium für Stiftungen und religiöse Angelegenheiten)",
-      "desc": "Die Gebetszeiten, die Omans Ministerium für Stiftungen und religiöse Angelegenheiten für 86 Orte veröffentlicht, auf deinem Gerät nach der eigenen Methode des Ministeriums berechnet — Fadschr und Ischa bei 18°, Dhuhr, Asr und Maghrib fünf Minuten nach dem Zeitpunkt — und auf die Minute gleich den veröffentlichten Zeiten. Anderswo im Land dieselbe Methode für deinen Standort."
+      "desc": "Die Gebetszeiten, die Omans Ministerium für Stiftungen und religiöse Angelegenheiten für 86 Orte veröffentlicht, auf deinem Gerät nach der eigenen Methode des Ministeriums berechnet — Fajr und Isha bei 18°, Dhuhr, Asr und Maghrib fünf Minuten nach dem Zeitpunkt — und auf die Minute gleich den veröffentlichten Zeiten. Anderswo im Land dieselbe Methode für deinen Standort."
     }
   },
   "compass": {
@@ -981,7 +981,7 @@
     "Jumuah": "Dschumua",
     "firstTimeShort": "1. bis {{time}}",
     "secondTimeShort": "2. bis {{time}}",
-    "Ishraq": "Ischraq",
+    "Ishraq": "Ishraq",
     "Ishraq_abbr": "Ischr"
   },
   "placeSearch": {
@@ -1957,7 +1957,7 @@
       "title": "Vor dem Salam — das Paradies und Zuflucht vor dem Feuer"
     },
     "afterPrayer_fire_seven": {
-      "title": "Nach Fadschr und Maghrib — rette mich vor dem Feuer"
+      "title": "Nach Fajr und Maghrib — rette mich vor dem Feuer"
     },
     "afterPrayer_set_right": {
       "title": "Bringe meine Religion und mein Leben in Ordnung"
@@ -2263,17 +2263,17 @@
     "hideModeActive": "Auswendiglern-Modus: {{what}} ausgeblendet — tippe auf eine Ayah zum Anzeigen",
     "loading": "Wird geladen…",
     "continueReading": "Weiterlesen",
-    "continueKhatmah": "Khatma fortsetzen",
+    "continueKhatmah": "Khatmah fortsetzen",
     "readingPin": "Ab hier weiterlesen",
     "readingPinned": "Weiterlesen beginnt hier",
     "readingMarkerLabel": "Lesen",
-    "khatmahMarkerLabel": "Khatma",
-    "khatmah": "Khatma",
+    "khatmahMarkerLabel": "Khatmah",
+    "khatmah": "Khatmah",
     "khatmahDaysLeft": "Noch {{count}} Tage Lesung",
     "khatmahDaysLeft_one": "Noch {{count}} Tag Lesung",
     "khatmahProgress": "{{read}} / {{total}} Seiten · heute: {{today}}",
     "khatmahBehind": "{{count}} aufzuholen",
-    "startKhatmah": "Khatma starten",
+    "startKhatmah": "Khatmah starten",
     "khatmahDays": "{{count}} Tage",
     "searchPlaceholder": "Suren, Ayat, Übersetzung suchen…",
     "tabSurah": "Suren",
@@ -2412,7 +2412,7 @@
     "audioDownloadDoneBody": "Der ganze Koran in dieser Stimme liegt auf diesem Gerät. Er spielt jetzt ohne Verbindung.",
     "audioDownloadIncompleteTitle": "Die Rezitation wurde nicht fertig",
     "audioDownloadIncompleteBody": "{{count}} Verse fehlen noch. Starte erneut, dann geht es dort weiter, wo es aufgehört hat.",
-    "listenTitle": "Tilawa",
+    "listenTitle": "Tilawah",
     "tilawahDoorSub": "Den Koran hören",
     "tilawahBlurb": "Rezitation des Korans — sie läuft bei ausgeschaltetem Bildschirm weiter und funktioniert nach dem Herunterladen auch ohne Verbindung.",
     "tilawahContinue": "Dort weiter, wo du gelesen hast",
@@ -2475,7 +2475,7 @@
     "riwayahIndopak": "IndoPak",
     "riwayahPickerTitle": "Lesart",
     "riwayahSettingsTitle": "Lesart",
-    "riwayahSettingsHelp": "Welchen Mushaf der Leser zeichnet. Hafs ist eingebaut; die übrigen Lesarten und Drucke werden einmal heruntergeladen und lassen sich wieder entfernen. Deine Stelle, deine Lesezeichen und deine Khatma werden in Versen gespeichert und wandern daher mit.",
+    "riwayahSettingsHelp": "Welchen Mushaf der Leser zeichnet. Hafs ist eingebaut; die übrigen Lesarten und Drucke werden einmal heruntergeladen und lassen sich wieder entfernen. Deine Stelle, deine Lesezeichen und deine Khatmah werden in Versen gespeichert und wandern daher mit.",
     "riwayahManage": "Lesarten hinzufügen oder entfernen",
     "riwayahOnDevice": "{{count}} auf diesem Gerät",
     "riwayahPickerOpen": "Lesart: {{name}}. Zum Wechseln tippen.",
@@ -2514,7 +2514,7 @@
     "screenTitle": "Beim Lesen",
     "keepAwake": "Bildschirm anlassen",
     "whileYouReadBlurb": "Bildschirm an, Seiten umblättern, Lesesperre",
-    "khatmahBookmarksTitle": "Khatma und Lesezeichen",
+    "khatmahBookmarksTitle": "Khatmah und Lesezeichen",
     "khatmahBookmarksBlurb": "Tempo, wann ein Tag beginnt, neue Lesezeichen",
     "volumeKeysTitle": "Seiten umblättern",
     "volumeKeys": "Mit den Lautstärketasten umblättern",
@@ -2570,9 +2570,9 @@
     "khatmahSetLength": "Dauer festlegen",
     "khatmahPacingDateHelp": "Bis {{date}} — was übrig ist, wird jeden Morgen neu eingeteilt. Verschiebe das Datum oder kehre zu einer Anzahl Tage zurück.",
     "khatmahPacingDaysHelp": "Eine Dauer statt eines Datums — die Portionen warten auf dich. Ändere sie, oder schließe stattdessen bis zu einem Datum ab.",
-    "khatmahPacingSettingsTitle": "Khatma",
-    "khatmahPacingHelp": "Eine Khatma wird entweder nach einer Dauer eingeteilt — die Portionen warten auf dich — oder nach einem Datum, das den Rest auf die verbleibenden Tage neu verteilt. Du kannst jederzeit zwischen beiden wechseln; nichts von dem, was du gelesen hast, ändert sich dabei.",
-    "khatmahPacingNone": "Starte eine Khatma im Koran-Tab, dann lässt sich hier ändern, wie sie eingeteilt wird — eine Anzahl Tage oder ein Datum, bis zu dem sie fertig sein soll.",
+    "khatmahPacingSettingsTitle": "Khatmah",
+    "khatmahPacingHelp": "Eine Khatmah wird entweder nach einer Dauer eingeteilt — die Portionen warten auf dich — oder nach einem Datum, das den Rest auf die verbleibenden Tage neu verteilt. Du kannst jederzeit zwischen beiden wechseln; nichts von dem, was du gelesen hast, ändert sich dabei.",
+    "khatmahPacingNone": "Starte eine Khatmah im Koran-Tab, dann lässt sich hier ändern, wie sie eingeteilt wird — eine Anzahl Tage oder ein Datum, bis zu dem sie fertig sein soll.",
     "khatmahDays_one": "{{count}} Tag",
     "downloadStoppedTitle": "Download angehalten",
     "downloadStoppedBodyAyahs": "{{done}} von {{total}} Versen bleiben erhalten. Zum Fortsetzen tippen, oder es geht im WLAN von selbst weiter.",
@@ -2632,8 +2632,8 @@
       "baqarahEnd": "Nachts rezitiert genügen sie dem, der sie rezitiert",
       "baqarahEndTitle": "al-Baqara, die letzten zwei Verse",
       "muawwidhat": "Morgens und abends und vor dem Schlafen",
-      "muawwidhatTitle": "al-Ichlas, al-Falaq und an-Nas",
-      "fridayFajr": "Im Fadschr am Freitag rezitiert",
+      "muawwidhatTitle": "al-Ikhlas, al-Falaq und an-Nas",
+      "fridayFajr": "Im Fajr am Freitag rezitiert",
       "baqarah": "Der Satan verlässt ein Haus, in dem sie rezitiert wird"
     },
     "riwayahDownloading": "{{name}} wird heruntergeladen",
@@ -2725,7 +2725,7 @@
       "on-time": "Pünktlich",
       "late": "Verspätet",
       "missed": "Verpasst",
-      "qadha": "Nachgeholt (Qadha)"
+      "qadha": "Nachgeholt (Qada)"
     },
     "statusShort": {
       "on-time": "Pünktlich",
@@ -3345,7 +3345,7 @@
       "sunnah": "Sunnah, Witr und Qiyam al-Layl",
       "fasting": "Gefastete Tage und ihre Absichten",
       "dhikr": "Abgeschlossene Tasbih-Runden",
-      "quran": "Lesezeichen, markierte Ayat, Khatma-Pläne, zuletzt gelesen, Rezitator und Tafsir",
+      "quran": "Lesezeichen, markierte Ayat, Khatmah-Pläne, zuletzt gelesen, Rezitator und Tafsir",
       "settings": "Darstellung, Berechnungsmethode, Benachrichtigungen und Widgets",
       "location": "Gespeicherte Orte und Koordinaten",
       "hadith": "Gelesene Hadithe, Lesezeichen, deine Notizen, deine Stufe und gespeicherte Duas"
@@ -3356,7 +3356,7 @@
       "dhikr": "Dhikr-Tage",
       "sunnah": "Sunnah-Tage",
       "bookmarks": "Lesezeichen",
-      "khatmah": "Khatma-Pläne",
+      "khatmah": "Khatmah-Pläne",
       "hadith": "Gelesene Hadithe"
     },
     "settingsRowHint": "Ein weiteres Gerät koppeln",
@@ -3472,7 +3472,7 @@
     "nothingOwedA11y": "Keine offenen Gebete"
   },
   "surahReminders": {
-    "groupTitle": "Sura-Erinnerungen",
+    "groupTitle": "Suren-Erinnerungen",
     "kahf": "Sure Al-Kahf am Freitag",
     "kahfHelp": "Einmal pro Woche, freitags, zur gewählten Zeit.",
     "kahfTitle": "Al-Kahf",
@@ -3532,7 +3532,7 @@
     "settingsBlurb": "Buchstaben nach ihrer Regel einfärben und lernen, was jede Farbe von dir verlangt",
     "toggle": "Mushaf nach Tadschwid-Regel einfärben",
     "toggleHelp": "Die Buchstaben werden in den Farben des König-Fahd-Komplexes getönt: Grau wird nicht gesprochen, Grün ist nasal, Rot wird gedehnt, Hellblau prallt. Zum Lernen einschalten; die schlichte Tinte ist einen Tipp entfernt.",
-    "warshNote": "Die Tajweed-Farben werden im Hafs- und im Warsh-Mushaf gezeichnet. Wechsle zu einem von beiden, um sie zu sehen.",
+    "warshNote": "Die Tadschwid-Farben werden im Hafs- und im Warsh-Mushaf gezeichnet. Wechsle zu einem von beiden, um sie zu sehen.",
     "deviceNote": "Das Android dieses Telefons kann die Farben in den Buchstaben des Mushaf nicht darstellen. Dafür ist Android 10 oder neuer nötig.",
     "guideLink": "So liest man die Farben",
     "guideTitle": "Die Farben lesen",
@@ -4604,7 +4604,7 @@
     "couldNotStart": "Das Zuhören konnte nicht starten.",
     "firstTitle": "Rezitiere laut, und Mihrab folgt dir",
     "firstPrivate": "Deine Stimme verlässt dieses Telefon nie, und nichts wird aufgenommen.",
-    "firstLimits": "Es hört Wörter, keine Vokale oder Tajwid, und es hört, wer am nächsten ist.",
+    "firstLimits": "Es hört Wörter, keine Vokale oder Tadschwid, und es hört, wer am nächsten ist.",
     "download": "Herunterladen",
     "firstSize": "{{mb}} MB, einmalig",
     "noSound": "Vom Mikrofon kommt kein Ton.",

@@ -191,7 +191,7 @@
           "cap": "Mushaf — tajwidfärger, det reciterade ordet upplyst"
         },
         "ayah": {
-          "alt": "En versens panel på fliken Tajwid: varje regel i versen, vad den kräver av dig, och orden den gäller — vart och ett ett tryck från att höras.",
+          "alt": "En versens panel på fliken Tajweed: varje regel i versen, vad den kräver av dig, och orden den gäller — vart och ett ett tryck från att höras.",
           "cap": "Varje tajwidregel, förklarad"
         },
         "mushaf-dark": {
@@ -2045,9 +2045,9 @@
     "dir": "ltr",
     "path": "/de/",
     "title": "Mihrab: Begleiter für Muslime — Gebetszeiten, Koran, Duas",
-    "description": "Mihrab ist der tägliche Begleiter für Muslime: Gebetszeiten und Adhan, der Medina-Mushaf mit Rezitation, Tajwid-Farben und Wortvorleser, Duas, Tasbih und ein Gebetstagebuch. Quelloffen, ohne Werbung, ohne Konto — für Android, iPhone, iPad und Mac.",
+    "description": "Mihrab ist der tägliche Begleiter für Muslime: Gebetszeiten und Adhan, der Medina-Mushaf mit Rezitation, Tadschwid-Farben und Wortvorleser, Duas, Tasbih und ein Gebetstagebuch. Quelloffen, ohne Werbung, ohne Konto — für Android, iPhone, iPad und Mac.",
     "h1": "Für jedes Gebet – und alles dazwischen.",
-    "sub": "Mihrab ist ein ruhiger Begleiter durch den Tag eines Muslims: Gebetszeiten und Adhan, der Medina-Mushaf mit Rezitation, Tajwid-Farben und einem Wortvorleser, und die Duas und das Gedenken dazwischen — ohne Konto, ohne Werbung, ohne Analytik. Sobald Ihr Standort gesetzt ist, funktioniert der Tag auch ohne Netz.",
+    "sub": "Mihrab ist ein ruhiger Begleiter durch den Tag eines Muslims: Gebetszeiten und Adhan, der Medina-Mushaf mit Rezitation, Tadschwid-Farben und einem Wortvorleser, und die Duas und das Gedenken dazwischen — ohne Konto, ohne Werbung, ohne Analytik. Sobald Ihr Standort gesetzt ist, funktioniert der Tag auch ohne Netz.",
     "chips": [
       "Keine Werbung, kein Tracking, kein Konto",
       "Funktioniert ohne Netz",
@@ -2094,7 +2094,7 @@
         },
         {
           "h3": "Lesen und hören",
-          "p": "Der vollständige Medina-Mushaf in vier Riwayat, mit Tajwid-Farben für Hafs und Warsh und einem Wortvorleser: ein Wort gedrückt halten, und genau dieses Wort wird vorgelesen. 59 Rezitatoren (auch in Warsh, Qalun und Schu'ba), Tilawa Sure für Sure bei ausgeschaltetem Bildschirm, Tafsir, Übersetzungen und ein Khatma-Plan. Die Tilawa merkt sich, wo Sie waren, und schlägt vor, was die Sunna zu dieser Stunde empfiehlt. Dazu der 15-zeilige IndoPak-Druck als zweite Art, Hafs zu lesen. Wortstudium: Bedeutung, Wurzel und Grammatik jedes Wortes."
+          "p": "Der vollständige Medina-Mushaf in vier Riwayat, mit Tadschwid-Farben für Hafs und Warsh und einem Wortvorleser: ein Wort gedrückt halten, und genau dieses Wort wird vorgelesen. 59 Rezitatoren (auch in Warsh, Qalun und Schu'ba), Tilawah Sure für Sure bei ausgeschaltetem Bildschirm, Tafsir, Übersetzungen und ein Khatmah-Plan. Die Tilawah merkt sich, wo Sie waren, und schlägt vor, was die Sunna zu dieser Stunde empfiehlt. Dazu der 15-zeilige IndoPak-Druck als zweite Art, Hafs zu lesen. Wortstudium: Bedeutung, Wurzel und Grammatik jedes Wortes."
         },
         {
           "h3": "Auswendig lernen",
@@ -2215,12 +2215,12 @@
           "cap": "Malikitische Zweitzeiten"
         },
         "home-dark": {
-          "alt": "Dieselbe Startseite in der Nacht: der Mond in seiner Phase zwischen den Sternen, alle Gebete des Tages abgehakt, der Countdown läuft auf Fadschr zu.",
+          "alt": "Dieselbe Startseite in der Nacht: der Mond in seiner Phase zwischen den Sternen, alle Gebete des Tages abgehakt, der Countdown läuft auf Fajr zu.",
           "cap": "Start, in der Nacht"
         },
         "tilawah": {
           "alt": "Tilawah spielt al-Mulk: Rezitator, Wiedergabesteuerung, Tempo, Sleeptimer und Zufallswiedergabe, darunter eine lebende Mushaf-Seite, auf der das rezitierte Wort leuchtet.",
-          "cap": "Tilawa — anmachen und laufen lassen"
+          "cap": "Tilawah — anmachen und laufen lassen"
         },
         "tilawah-suggest": {
           "alt": "Tilawah wartet auf eine Wahl: dort weitermachen, wo du warst, mischen oder eine der Suren, die die Sunna zu dieser Stunde empfiehlt — an einem Freitagmorgen al-Kahf, as-Sadschda, al-Insan und al-Baqara.",
@@ -2231,19 +2231,19 @@
           "cap": "Rezitatoren — und was offline da ist"
         },
         "mushaf": {
-          "alt": "Der Mushaf in Tajwid-Farben während der Rezitation: jeder Buchstabe in der Farbe seiner Regel, das rezitierte Wort leuchtet auf der Seite, darunter der Player.",
-          "cap": "Mushaf — Tajwid-Farben, das rezitierte Wort hervorgehoben"
+          "alt": "Der Mushaf in Tadschwid-Farben während der Rezitation: jeder Buchstabe in der Farbe seiner Regel, das rezitierte Wort leuchtet auf der Seite, darunter der Player.",
+          "cap": "Mushaf — Tadschwid-Farben, das rezitierte Wort hervorgehoben"
         },
         "ayah": {
-          "alt": "Das Panel einer Aya im Tab Tajwid: jede Regel der Aya, was sie verlangt, und die Wörter, auf die sie fällt — jedes mit einem Tippen zu hören.",
-          "cap": "Jede Tajwid-Regel, erklärt"
+          "alt": "Das Panel einer Ayah im Tab Tadschwid: jede Regel der Ayah, was sie verlangt, und die Wörter, auf die sie fällt — jedes mit einem Tippen zu hören.",
+          "cap": "Jede Tadschwid-Regel, erklärt"
         },
         "mushaf-dark": {
           "alt": "Der Leser im Nachtmodus.",
           "cap": "Mushaf, nachts"
         },
         "memorize": {
-          "alt": "Das Rezitationspanel: Rezitator, Tempo, jede Aya wiederholen, den Abschnitt wiederholen, Pause zwischen den Wiederholungen und das Ausblenden von Arabisch oder Übersetzung beim Wiederholen.",
+          "alt": "Das Rezitationspanel: Rezitator, Tempo, jede Ayah wiederholen, den Abschnitt wiederholen, Pause zwischen den Wiederholungen und das Ausblenden von Arabisch oder Übersetzung beim Wiederholen.",
           "cap": "Wiederholen, pausieren, ausblenden — zum Auswendiglernen"
         },
         "hifz": {
@@ -2251,7 +2251,7 @@
           "cap": "Hifz: was heute wiederkommt"
         },
         "quran": {
-          "alt": "Der Quran-Tab: die Khatma oder das Lesen fortsetzen, der heutige Teil, die Tilawah-Zeile, oft gelesene Suren und jede Sure mit ihrem Namen in der Kalligrafie des Mushaf.",
+          "alt": "Der Quran-Tab: die Khatmah oder das Lesen fortsetzen, der heutige Teil, die Tilawah-Zeile, oft gelesene Suren und jede Sure mit ihrem Namen in der Kalligrafie des Mushaf.",
           "cap": "Khatmah und wo du warst"
         },
         "qibla": {
@@ -2287,7 +2287,7 @@
           "cap": "Widgets und die Live-Aktivität"
         },
         "widgets-android": {
-          "alt": "Ein Android-Startbildschirm mit Mihrab-Widgets: die sechs Zeiten des Tages, eine Zeile zum Eintragen jedes Gebets mit einem Tippen, das nächste Gebet mit Countdown, das Hidschri-Datum und der heutige Abschnitt der Khatma.",
+          "alt": "Ein Android-Startbildschirm mit Mihrab-Widgets: die sechs Zeiten des Tages, eine Zeile zum Eintragen jedes Gebets mit einem Tippen, das nächste Gebet mit Countdown, das Hidschri-Datum und der heutige Abschnitt der Khatmah.",
           "cap": "Android-Widgets — die Zeiten des Tages und Eintragen vom Startbildschirm"
         }
       },
@@ -2297,7 +2297,7 @@
       },
       "fans": {
         "alerts": {
-          "alt": "Fünf Vollbild-Gebetsalarme aufgefächert wie ein Kartenblatt, jeder in den Farben seiner Stunde im Thema Himmel: Fadschr im Marineblau und Rosa der Dämmerung, Dhuhr im Mittagsblau, Asr im Bernstein des späten Nachmittags vorn, Maghrib in Violett über dem Rot des Sonnenuntergangs, Ischa im tiefen Blau der Nacht – jeder mit den Tasten Stopp, Schlummern und Gebet eintragen.",
+          "alt": "Fünf Vollbild-Gebetsalarme aufgefächert wie ein Kartenblatt, jeder in den Farben seiner Stunde im Thema Himmel: Fajr im Marineblau und Rosa der Dämmerung, Dhuhr im Mittagsblau, Asr im Bernstein des späten Nachmittags vorn, Maghrib in Violett über dem Rot des Sonnenuntergangs, Isha im tiefen Blau der Nacht – jeder mit den Tasten Stopp, Schlummern und Gebet eintragen.",
           "cap": "Bei gesperrtem Telefon kann ein Gebetsalarm den ganzen Bildschirm einnehmen, wie ein Wecker. Im Thema Himmel trägt jeder seine Stunde – Fadschrs Dämmerung, Dhuhrs Blau, Asrs Bernstein, Maghribs Sonnenuntergang, Ischas Nacht – mit Stopp, Schlummern und Gebet eintragen griffbereit."
         },
         "themes": {
@@ -2454,7 +2454,7 @@
           "h3": "So funktioniert es",
           "items": [
             "Wähle **Diyanet** als Quelle oder lass die automatische Erkennung für deinen Ort arbeiten.",
-            "Medina-Mushaf mit Tajwid-Farben, deutscher Übersetzung (Bubenheim), authentischen Hadithen, Duas und Gebetstagebuch.",
+            "Medina-Mushaf mit Tadschwid-Farben, deutscher Übersetzung (Bubenheim), authentischen Hadithen, Duas und Gebetstagebuch.",
             "Quelloffen (AGPL-3.0), ohne Konto, ohne Werbung und ohne Google Play Services auf Android."
           ]
         }
@@ -2508,7 +2508,7 @@
     },
     "features": {
       "eyebrow": "Fonctions",
-      "h2": "Un compagnon, du Fajr à l'Isha",
+      "h2": "Un compagnon, du Fajr à l'Icha",
       "cards": [
         {
           "h3": "Prier",
@@ -2516,7 +2516,7 @@
         },
         {
           "h3": "Lire et écouter",
-          "p": "Le mushaf de Médine complet en quatre riwayat, avec les couleurs du tajwid pour Hafs et Warsh et un lecteur de mots : maintenez un mot et c'est ce mot seul qui est lu. 59 récitateurs (y compris en Warsh, Qaloun et Chou'ba), la Tilawa sourate après sourate écran éteint, tafsir, traductions et plan de khatma. La Tilawa garde votre place et propose ce que la sunna recommande à cette heure. Et l’impression IndoPak de 15 lignes, une seconde façon de lire Hafs. Étude des mots : le sens, la racine et la grammaire de chaque mot."
+          "p": "Le mushaf de Médine complet en quatre riwayat, avec les couleurs du tajwid pour Hafs et Warsh et un lecteur de mots : maintenez un mot et c'est ce mot seul qui est lu. 59 récitateurs (y compris en Warsh, Qaloun et Chou'ba), la Tilawah sourate après sourate écran éteint, tafsir, traductions et plan de khatmah. La Tilawah garde votre place et propose ce que la sunna recommande à cette heure. Et l’impression IndoPak de 15 lignes, une seconde façon de lire Hafs. Étude des mots : le sens, la racine et la grammaire de chaque mot."
         },
         {
           "h3": "Mémoriser",
@@ -2642,7 +2642,7 @@
         },
         "tilawah": {
           "alt": "La Tilawah joue al-Mulk : le récitateur, les commandes, la vitesse, la minuterie et la lecture aléatoire, avec dessous une page de mushaf vivante où le mot récité s’allume.",
-          "cap": "Tilawa — on lance, et ça continue"
+          "cap": "Tilawah — on lance, et ça continue"
         },
         "tilawah-suggest": {
           "alt": "La Tilawah attend un choix : reprendre là où vous étiez, lecture aléatoire, ou l’une des sourates que la sunna recommande à cette heure — un vendredi matin al-Kahf, as-Sajda, al-Insân et al-Baqara.",
@@ -2673,8 +2673,8 @@
           "cap": "Hifz : ce qui revient aujourd’hui"
         },
         "quran": {
-          "alt": "L’onglet Coran : reprendre la khatma ou la lecture, la portion du jour, la ligne Tilawah, les sourates souvent lues, et chaque sourate nommée dans la calligraphie du mushaf.",
-          "cap": "Khatma et où vous en étiez"
+          "alt": "L’onglet Coran : reprendre la khatmah ou la lecture, la portion du jour, la ligne Tilawah, les sourates souvent lues, et chaque sourate nommée dans la calligraphie du mushaf.",
+          "cap": "Khatmah et où vous en étiez"
         },
         "qibla": {
           "alt": "Boussole qibla : le cap, la force du signal et une vérification par le soleil.",
@@ -2709,7 +2709,7 @@
           "cap": "Widgets et activité en direct"
         },
         "widgets-android": {
-          "alt": "Un écran d’accueil Android avec les widgets Mihrab : les six heures du jour, une ligne pour noter chaque prière d’un toucher, la prochaine prière avec son compte à rebours, la date de l’hégire et la portion du jour de la khatma.",
+          "alt": "Un écran d’accueil Android avec les widgets Mihrab : les six heures du jour, une ligne pour noter chaque prière d’un toucher, la prochaine prière avec son compte à rebours, la date de l’hégire et la portion du jour de la khatmah.",
           "cap": "Widgets Android — les heures du jour, et noter depuis l’accueil"
         }
       },
@@ -2719,8 +2719,8 @@
       },
       "fans": {
         "alerts": {
-          "alt": "Cinq alertes de prière plein écran en éventail comme une main de cartes, chacune aux couleurs de son heure sous le thème Ciel : Fajr dans le bleu marine et le rose de l’aube, Dhuhr dans le bleu de midi, Asr dans l’ambre de la fin d’après-midi devant, Maghrib en violet sur le rouge du couchant, Isha dans le bleu profond de la nuit – chacune avec les boutons Arrêter, Répéter et Consigner la prière.",
-          "cap": "Téléphone verrouillé, une alerte de prière peut occuper tout l’écran, comme un réveil. Sous le thème Ciel chacune porte son heure – l’aube de Fajr, le bleu de Dhuhr, l’ambre d’Asr, le couchant de Maghrib, la nuit d’Isha – avec Arrêter, Répéter et Consigner la prière à portée de main."
+          "alt": "Cinq alertes de prière plein écran en éventail comme une main de cartes, chacune aux couleurs de son heure sous le thème Ciel : Fajr dans le bleu marine et le rose de l’aube, Dhuhr dans le bleu de midi, Asr dans l’ambre de la fin d’après-midi devant, Maghrib en violet sur le rouge du couchant, Icha dans le bleu profond de la nuit – chacune avec les boutons Arrêter, Répéter et Consigner la prière.",
+          "cap": "Téléphone verrouillé, une alerte de prière peut occuper tout l’écran, comme un réveil. Sous le thème Ciel chacune porte son heure – l’aube de Fajr, le bleu de Dhuhr, l’ambre d’Asr, le couchant de Maghrib, la nuit d’Icha – avec Arrêter, Répéter et Consigner la prière à portée de main."
         },
         "themes": {
           "alt": "Cinq écrans d’accueil en éventail, à la même minute avant Maghrib, un par apparence : Clair, Sombre, le thème Ciel en couleurs réalistes au premier plan, le Ciel en couleurs vives, et Sombre avec le thème de couleur vert.",
@@ -2933,7 +2933,7 @@
         "link": "Abrir Mihrab Web",
         "h2": "Pruébala ahora — sin instalar nada",
         "note": "Tus ajustes y marcadores se quedan en este navegador. Añádela a la pantalla de inicio para tenerla a mano.",
-        "alt": "Mihrab Web en un navegador: la página Hoy con la cuenta atrás hasta el Magrib bajo un cielo de atardecer, y los horarios de oración del día."
+        "alt": "Mihrab Web en un navegador: la página Hoy con la cuenta atrás hasta el Maghrib bajo un cielo de atardecer, y los horarios de oración del día."
       }
     },
     "features": {
@@ -2946,7 +2946,7 @@
         },
         {
           "h3": "Leer y escuchar",
-          "p": "El mushaf de Medina completo en cuatro riwayat, con colores de tajwid para Hafs y Warsh y un lector de palabras: mantén pulsada una palabra y se lee esa palabra sola. 59 recitadores (también en Warsh, Qalun y Shu'ba), Tilawa sura tras sura con la pantalla apagada, tafsir, traducciones y un plan de jatma. La Tilawa recuerda dónde lo dejaste y sugiere lo que la sunna recomienda a esa hora. Y la impresión IndoPak de 15 líneas, una segunda forma de leer Hafs. Estudio de palabras: el significado, la raíz y la gramática de cada palabra."
+          "p": "El mushaf de Medina completo en cuatro riwayat, con colores de tajwid para Hafs y Warsh y un lector de palabras: mantén pulsada una palabra y se lee esa palabra sola. 59 recitadores (también en Warsh, Qalun y Shu'ba), Tilawah sura tras sura con la pantalla apagada, tafsir, traducciones y un plan de jatma. La Tilawah recuerda dónde lo dejaste y sugiere lo que la sunna recomienda a esa hora. Y la impresión IndoPak de 15 líneas, una segunda forma de leer Hafs. Estudio de palabras: el significado, la raíz y la gramática de cada palabra."
         },
         {
           "h3": "Memorizar",
@@ -3153,7 +3153,7 @@
           "cap": "Con el teléfono bloqueado, una alerta de oración puede ocupar toda la pantalla, como un despertador. Bajo el tema Cielo cada una viste su hora (el alba de Fajr, el azul de Dhuhr, el ámbar de Asr, el ocaso de Maghrib, la noche de Isha) con Detener, Posponer y Registrar oración a mano."
         },
         "themes": {
-          "alt": "Cinco pantallas de inicio en abanico, en el mismo minuto antes del Magrib, una por aspecto: Claro, Oscuro, el tema Cielo en colores realistas al frente, el Cielo en colores vivos y Oscuro con el tema de color verde.",
+          "alt": "Cinco pantallas de inicio en abanico, en el mismo minuto antes del Maghrib, una por aspecto: Claro, Oscuro, el tema Cielo en colores realistas al frente, el Cielo en colores vivos y Oscuro con el tema de color verde.",
           "cap": "Una app, cinco aspectos. Claro, Oscuro y el tema de color verde mantienen la página sencilla; el tema Cielo la pinta con el cielo sobre la cuenta atrás, en colores realistas o vivos."
         },
         "minimal": {
@@ -3183,7 +3183,7 @@
       "eyebrow": "Precisión",
       "h2": "Al minuto impreso",
       "lede": [
-        "La mayoría de las aplicaciones de oración calculan los horarios con un método general y quedan a un minuto o más del calendario que sigue tu mezquita. Al final del Fajr, en el Magrib y al empezar un día de ayuno, ese minuto es el que cuenta.",
+        "La mayoría de las aplicaciones de oración calculan los horarios con un método general y quedan a un minuto o más del calendario que sigue tu mezquita. Al final del Fajr, en el Maghrib y al empezar un día de ayuno, ese minuto es el que cuenta.",
         "Por eso Mihrab reproduce el método propio de cada autoridad — sus ángulos, márgenes y redondeo —, lo calcula en tu teléfono y comprueba cada horario con el calendario publicado: cada lugar, cada día. Un método solo se usa cuando ningún horario se desvía."
       ],
       "cards": [

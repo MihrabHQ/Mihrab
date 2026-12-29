@@ -172,7 +172,7 @@
     "hijri": "Hijri",
     "gregorian": "gregoriano",
     "prayerTimes": "Horarios de oración",
-    "daruriLegend": "La línea pequeña bajo Fayr, Asr e Isha indica cuándo acaba el primer tiempo (preferido) de cada una. El de Zuhr acaba cuando empieza Asr y el de Magrib cuando empieza Isha, así que esos dos son las columnas mismas. Los de Fayr y Asr son aproximados.",
+    "daruriLegend": "La línea pequeña bajo Fajr, Asr e Isha indica cuándo acaba el primer tiempo (preferido) de cada una. El de Dhuhr acaba cuando empieza Asr y el de Maghrib cuando empieza Isha, así que esos dos son las columnas mismas. Los de Fajr y Asr son aproximados.",
     "calculatedOnPhone": "hoy calculado en el teléfono",
     "sunriseShort": "Amanecer"
   },
@@ -408,7 +408,7 @@
     "additionalTimesBlurb": "El amanecer, la medianoche y los tercios de la noche",
     "additionalTimesFooter": "Además de en las notificaciones, aparecen en la tabla de oraciones, el widget y la Actividad en vivo, y usan el sonido predeterminado en lugar del adhan.",
     "dailyReminders": "Recordatorios diarios",
-    "dailyRemindersBlurb": "Una aleya al día, la porción de la khatma de hoy, Al-Kahf y Al-Mulk",
+    "dailyRemindersBlurb": "Una aleya al día, la porción de la khatmah de hoy, Al-Kahf y Al-Mulk",
     "logSection": "Registro",
     "sunriseTime": "Amanecer",
     "sunriseTimeHelp": "Mostrar el amanecer en la tabla de oraciones, las notificaciones, el widget y la Live Activity.",
@@ -420,7 +420,7 @@
     "firstThirdHelp": "El final del primer tercio de la noche: según el cálculo maliki, cuando el Isha sale de su intervalo preferido.",
     "malikiSecondTimes": "Segundos tiempos malikíes",
     "malikiSecondTimesHelp": "Cada oración recibe una línea en la tarjeta de Hoy que indica cuándo se cierra su tiempo preferido (ijtiyari) y cuándo empieza su tiempo tardío (daruri). Se calcula en tu dispositivo a partir de tus coordenadas, sea cual sea la fuente de tus horarios. Usa la sombra 1:1 para Asr con independencia de tu ajuste de madhab, porque ese es el límite malikí.",
-    "malikiSecondTimesHanafiWarning": "Aviso: estos son límites malikíes, pero tu Asr está en hanafí, que usa otra sombra. El primer tiempo de Zuhr terminará una media hora antes del Asr que aparece debajo. Desactiva el Asr hanafí si quieres que la tarjeta concuerde consigo misma.",
+    "malikiSecondTimesHanafiWarning": "Aviso: estos son límites malikíes, pero tu Asr está en hanafí, que usa otra sombra. El primer tiempo de Dhuhr terminará una media hora antes del Asr que aparece debajo. Desactiva el Asr hanafí si quieres que la tarjeta concuerde consigo misma.",
     "malikiSecondTimesSource": "De Al-Murshid al-Muin (Ibn Ashir), según se recoge en The Guiding Helper, canto 11.",
     "malikiAlerts": "Avisarme",
     "malikiAlertsHelp": "Desactivado para todas las oraciones al principio. Elige solo aquellas de las que quieras enterarte: cinco avisos más al día es como una aplicación te enseña a ignorarla. Requiere las notificaciones activadas.",
@@ -429,7 +429,7 @@
     "malikiAlertsLead": "Cuánta antelación",
     "malikiAlertsLeadTitle": "Avisarme antes de que acabe el primer tiempo",
     "malikiAlertsAtTime": "Cuando acabe",
-    "malikiSecondTimesModelled": "Los límites de Fayr y Asr son la desaparición de las estrellas y el amarilleo del sol: un ángulo que sustituye a algo que juzga el ojo. Se marcan como aproximados. Donde el sol no sale, no se pone o nunca alcanza el ángulo no se muestra nada en lugar de una suposición.",
+    "malikiSecondTimesModelled": "Los límites de Fajr y Asr son la desaparición de las estrellas y el amarilleo del sol: un ángulo que sustituye a algo que juzga el ojo. Se marcan como aproximados. Donde el sol no sale, no se pone o nunca alcanza el ángulo no se muestra nada en lugar de una suposición.",
     "accent_rose": "Rosa",
     "accent_violet": "Violeta",
     "laDesignMarkers": "Marcadores",
@@ -514,7 +514,7 @@
     "malikiEndAlerts": "Y cuando el tiempo termina",
     "malikiEndAlertsHelp": "Una segunda notificación en el momento en que la oración pasa a ser qada. A esa hora exacta, nunca antes.",
     "malikiHideMatching": "Ocultar el segundo tiempo cuando coincide con la siguiente oración",
-    "malikiHideMatchingHelp": "El primer tiempo de Dhuhr llega hasta Asr y el de Magreb hasta Isha, así que la línea bajo ellos repite la hora de la siguiente oración. Activado: se omite donde ambos coinciden.",
+    "malikiHideMatchingHelp": "El primer tiempo de Dhuhr llega hasta Asr y el de Maghrib hasta Isha, así que la línea bajo ellos repite la hora de la siguiente oración. Activado: se omite donde ambos coinciden.",
     "malikiAlertsSilent": "Notificaciones silenciosas",
     "malikiAlertsSilentHelp": "Llegan sin sonido ni vibración.",
     "malikiSilentChannel": "Segundos tiempos (en silencio)",
@@ -678,13 +678,13 @@
     "ramadanAskNotify": "Preguntas de Ramadán",
     "ramadanAskNotifyHelp": "La noche antes de Ramadán y la noche del día 29. Solo si las notificaciones ya están permitidas.",
     "ramadanFastLogAlert": "Registrar el ayuno del día",
-    "ramadanFastLogAlertHelp": "Tras el magrib de un día de Ramadán sin ayuno registrado, con los botones Ayunado y No ayunado.",
+    "ramadanFastLogAlertHelp": "Tras el maghrib de un día de Ramadán sin ayuno registrado, con los botones Ayunado y No ayunado.",
     "ramadanSuhoorAlert": "Suhur",
     "ramadanSuhoorAlertHelp": "Antes del imsak cada día de Ramadán.",
     "ramadanSuhoorLead": "Antes del imsak",
     "ramadanSuhoorLeadValue": "{{minutes}} min antes del imsak",
     "ramadanOddNightAlert": "Noches impares",
-    "ramadanOddNightAlertHelp": "Al magrib antes de cada noche impar de las diez últimas.",
+    "ramadanOddNightAlertHelp": "Al maghrib antes de cada noche impar de las diez últimas.",
     "fastMakeUpReminder": "Ayunos por recuperar",
     "fastMakeUpReminderHelp": "Añade la cifra al recordatorio de lunes y jueves, y un aviso 30 días antes de Ramadán.",
     "announcementAuthority": "Seguir el anuncio de",
@@ -693,8 +693,8 @@
     "announcementAutoWith": "Automático ({{name}})",
     "announcementNone": "Ninguno, pregúntame",
     "ramadanDateAnnounced": "{{date}} · anunciado por {{name}}",
-    "hijriFromMaghrib": "Cambiar la fecha en el Magreb",
-    "hijriFromMaghribHelp": "El día de la Hégira comienza al ponerse el sol. Activado: la fecha de la Hégira en la pantalla Hoy, en los widgets y en la actividad en directo pasa al día siguiente en el Magreb. Desactivado: cambia a medianoche. La tabla del mes, el registro y los recordatorios de ayuno conservan la fecha propia de cada día, y las noches de Ramadán empiezan en el Magreb en ambos casos.",
+    "hijriFromMaghrib": "Cambiar la fecha en el Maghrib",
+    "hijriFromMaghribHelp": "El día de la Hégira comienza al ponerse el sol. Activado: la fecha de la Hégira en la pantalla Hoy, en los widgets y en la actividad en directo pasa al día siguiente en el Maghrib. Desactivado: cambia a medianoche. La tabla del mes, el registro y los recordatorios de ayuno conservan la fecha propia de cada día, y las noches de Ramadán empiezan en el Maghrib en ambos casos.",
     "androidAutoTitle": "Android Auto",
     "androidAutoHelp": "Tilawah está entre las aplicaciones multimedia de tu coche: continúa donde lo dejaste, elige una sura, un juz o un recitador, o pídelo por voz («Reproduce la sura Yasin»). Nada suena hasta que lo eliges.",
     "androidAutoUnknownSources": "¿Instalada desde F-Droid o GitHub? En los ajustes de Android Auto del teléfono, toca diez veces el número de versión, abre Ajustes de desarrollador en el menú y activa «Fuentes desconocidas».",
@@ -889,7 +889,7 @@
     },
     "saudi": {
       "name": "Arabia Saudí (calendario Umm al-Qura)",
-      "desc": "Los horarios de oración del calendario oficial Umm al-Qura de Arabia Saudí, calculados en tu dispositivo con su propio método —Fajr a 18,5°, Isha noventa minutos después del Magrib y dos horas en Ramadán— y que coinciden al minuto con los del calendario para sus 173 ciudades. En el resto del país, el mismo método para donde estés."
+      "desc": "Los horarios de oración del calendario oficial Umm al-Qura de Arabia Saudí, calculados en tu dispositivo con su propio método —Fajr a 18,5°, Isha noventa minutos después del Maghrib y dos horas en Ramadán— y que coinciden al minuto con los del calendario para sus 173 ciudades. En el resto del país, el mismo método para donde estés."
     },
     "norway": {
       "name": "Noruega (Islamsk Råd Norge)",
@@ -955,17 +955,17 @@
     "fromNorthLabel": "desde el norte"
   },
   "prayer": {
-    "Fajr": "Fayr",
+    "Fajr": "Fajr",
     "Sunrise": "Amanecer",
     "Dhuhr": "Dhuhr",
     "Asr": "Asr",
-    "Maghrib": "Magreb",
+    "Maghrib": "Maghrib",
     "Isha": "Isha",
-    "Fajr_abbr": "Fayr",
+    "Fajr_abbr": "Fajr",
     "Sunrise_abbr": "Aman",
     "Dhuhr_abbr": "Dhuhr",
     "Asr_abbr": "Asr",
-    "Maghrib_abbr": "Magr",
+    "Maghrib_abbr": "Magh",
     "Isha_abbr": "Isha",
     "Midnight": "Medianoche islámica",
     "Midnight_abbr": "Med",
@@ -1919,7 +1919,7 @@
     "unsave": "Quitar {{title}} de guardadas",
     "openSource": "Abrir {{source}}",
     "prayer_adhan_maghrib": {
-      "title": "En el adhan del Magrib"
+      "title": "En el adhan del Maghrib"
     },
     "prayer_open_character": {
       "title": "Al abrir la oración: guíame al mejor carácter"
@@ -1958,7 +1958,7 @@
       "title": "Antes del salam: el Jardín y refugio del Fuego"
     },
     "afterPrayer_fire_seven": {
-      "title": "Tras el Fayr y el Magrib: sálvame del Fuego"
+      "title": "Tras el Fajr y el Maghrib: sálvame del Fuego"
     },
     "afterPrayer_set_right": {
       "title": "Corrige mi religión y mi vida"
@@ -2627,7 +2627,7 @@
       "suggested": "Recomendado ahora"
     },
     "suggest": {
-      "kahf": "Sunnah del viernes, desde el magrib del jueves",
+      "kahf": "Sunnah del viernes, desde el maghrib del jueves",
       "mulk": "El Profeta ﷺ la recitaba cada noche antes de dormir",
       "sajdahNight": "Junto con Al-Mulk, antes de dormir",
       "baqarahEnd": "Recitadas de noche, le bastan a quien las recita",
@@ -2726,7 +2726,7 @@
       "on-time": "A tiempo",
       "late": "Tarde",
       "missed": "Perdida",
-      "qadha": "Recuperada (qadha)"
+      "qadha": "Recuperada (qada)"
     },
     "statusShort": {
       "on-time": "A tiempo",
@@ -2816,7 +2816,7 @@
     "oddNightSought": "Laylat al-Qadr se busca en las noches impares de las diez últimas.",
     "oddNightDua": "Dua",
     "oddAskTitle": "Se acercan las diez últimas noches",
-    "oddAskBody": "¿Quieres un recordatorio en el Magreb antes de cada noche impar? En ellas se busca Laylat al-Qadr.",
+    "oddAskBody": "¿Quieres un recordatorio en el Maghrib antes de cada noche impar? En ellas se busca Laylat al-Qadr.",
     "oddAskYes": "Sí, recuérdamelo",
     "oddAskNo": "No, gracias",
     "channelName": "Ramadán",

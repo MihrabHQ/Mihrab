@@ -144,8 +144,8 @@
     <string name="widget_since_adhan_format">%1$s seit %2$s</string>
     <string name="widget_logged_line">%1$d von %2$d heute eingetragen</string>
     <!-- ── Hijri Date ────────────────────────────────────────────────── -->
-    <string name="widget_name_hijri">Mihrab · Hijri-Datum</string>
-    <string name="widget_description_hijri">Das heutige Hijri-Datum und wie weit der nächste Monat entfernt ist. 2×1, skalierbar.</string>
+    <string name="widget_name_hijri">Mihrab · Hidschri-Datum</string>
+    <string name="widget_description_hijri">Das heutige Hidschri-Datum und wie weit der nächste Monat entfernt ist. 2×1, skalierbar.</string>
     <string name="widget_hijri_day_month">%1$d %2$s</string>
     <string name="widget_hijri_next">NÄCHSTE</string>
     <string name="widget_hijri_in_days">%1$s · %2$dT</string>
@@ -176,7 +176,7 @@
     <string name="widget_reading_start_tail">Kein Plan nötig — einfach öffnen und loslegen.</string>
     <string name="widget_reading_start_side_title">SEITEN</string>
     <string name="widget_reading_start_side_note">im gesamten Koran</string>
-    <string name="widget_hijri_title">HIJRI</string>
+    <string name="widget_hijri_title">HIDSCHRI</string>
     <string name="widget_title_prayer_times">Gebetszeiten</string>
     <string name="widget_practice_weeks_title">PRAXIS \u00b7 LETZTE %1$d WOCHEN</string>
     <string name="widget_seasonal_eid">EID</string>
@@ -189,14 +189,14 @@
     <string name="widget_intent_log_prayer">Gebet eintragen</string>
     <string name="widget_intent_refresh">Widget aktualisieren</string>
     <string name="widget_intent_tasbih">Dhikr zählen</string>
-    <string name="widget_intent_tilawah">Tilawa vom Startbildschirm abspielen</string>
+    <string name="widget_intent_tilawah">Tilawah vom Startbildschirm abspielen</string>
     <string name="widget_ios_description_prayer_times">Die heutigen Gebetszeiten, einschließlich Sonnenaufgang. Nach Isha zeigt es die Zeiten von morgen.</string>
-    <string name="widget_ios_description_hijri">Das heutige Hijri-Datum. Auf dem Sperrbildschirm, mit dem nächsten Gebet.</string>
+    <string name="widget_ios_description_hijri">Das heutige Hidschri-Datum. Auf dem Sperrbildschirm, mit dem nächsten Gebet.</string>
     <string name="widget_ios_description_log">Gebet antippen, um es pünktlich einzutragen. Innerhalb einer Minute erneut antippen, um es rückgängig zu machen.</string>
     <string name="widget_ios_description_reading">Wo du aufgehört hast, und was das heutige Khatmah-Pensum vorsieht.</string>
     <string name="widget_ios_description_streak">Deine pünktliche Serie und die letzten zehn Wochen des Praxisdiagramms.</string>
     <string name="widget_ios_description_tasbih">Dhikr zählen, ohne die App zu öffnen.</string>
-    <string name="widget_ios_description_tilawah">Tilawa vom Startbildschirm abspielen.</string>
+    <string name="widget_ios_description_tilawah">Tilawah vom Startbildschirm abspielen.</string>
     <string name="widget_reading_no_bookmarks">Noch keine Lesezeichen</string>
     <string name="widget_reading_page_today">Seite %1$d \u00b7 %2$d/%3$d heute</string>
     <string name="widget_streak_inline">Serie %1$dT</string>
@@ -211,9 +211,9 @@
     <string name="widget_configure_since_adhan_off">Aus</string>
     <string name="widget_configure_since_adhan_minutes">%1$d Min.</string>
     <!-- The Tilawah widget (TilawahGlanceWidget) -->
-    <string name="widget_name_tilawah">Mihrab · Tilawa</string>
-    <string name="widget_description_tilawah">Tilawa vom Startbildschirm abspielen. 4×2.</string>
-    <string name="widget_tilawah_title">Tilawa</string>
+    <string name="widget_name_tilawah">Mihrab · Tilawah</string>
+    <string name="widget_description_tilawah">Tilawah vom Startbildschirm abspielen. 4×2.</string>
+    <string name="widget_tilawah_title">Tilawah</string>
     <string name="widget_tilawah_empty">Zum Zuhören auf Abspielen tippen</string>
     <string name="widget_tilawah_play">Abspielen</string>
     <string name="widget_tilawah_pause">Pause</string>

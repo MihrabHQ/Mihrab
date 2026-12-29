@@ -419,7 +419,7 @@
     "firstThirdHelp": "The end of the first third of the night — in the Maliki reckoning, where Isha leaves its preferred window.",
     "malikiSecondTimes": "Maliki second times",
     "malikiSecondTimesHelp": "Each prayer gets a line on the Today card saying when its preferred time (ikhtiyari) closes and its late time (daruri) begins. Computed on your device from your coordinates, whichever source your times come from. Uses the 1:1 shadow for Asr regardless of your madhab setting, because that is the Maliki boundary.",
-    "malikiSecondTimesHanafiWarning": "Heads up: these are Maliki boundaries, but your Asr is set to Hanafi, which uses a different shadow. Zuhr's first time will end about half an hour before the Asr shown below it. Turn off Hanafi Asr if you want the card to agree with itself.",
+    "malikiSecondTimesHanafiWarning": "Heads up: these are Maliki boundaries, but your Asr is set to Hanafi, which uses a different shadow. Dhuhr's first time will end about half an hour before the Asr shown below it. Turn off Hanafi Asr if you want the card to agree with itself.",
     "malikiSecondTimesSource": "From Al-Murshid al-Muin (Ibn Ashir), as rendered in The Guiding Helper, Song 11.",
     "malikiAlerts": "Notify me",
     "malikiAlertsHelp": "Off for every prayer to begin with. Pick only the ones you want to be told about — five more alerts a day is how an app teaches you to ignore it. Needs notifications turned on.",
@@ -828,7 +828,7 @@
     },
     "dumrt": {
       "name": "Tatarstan",
-      "desc": "The timetable of the Spiritual Administration of Muslims of Tatarstan, calculated on your device by its own method for the town or district seat nearest you in its list — it matches the published times to the minute. Fajr is the dawn (the end of sahur) and Dhuhr the sun’s zenith; its one Asr is the Hanafi one."
+      "desc": "The timetable of the Spiritual Administration of Muslims of Tatarstan, calculated on your device by its own method for the town or district seat nearest you in its list — it matches the published times to the minute. Fajr is the dawn (the end of suhoor) and Dhuhr the sun’s zenith; its one Asr is the Hanafi one."
     },
     "cdum": {
       "name": "Russia (Central Muftiate)",
@@ -2669,7 +2669,7 @@
     "voiceHint": "The mushaf is {{page}}; {{name}} recites {{voice}}. Hear it in {{page}}:",
     "voiceHintDismiss": "Keep this voice",
     "transliteration": "Transliteration",
-    "transliterationSub": "The ayah in Latin letters, under the Arabic. A help while learning to read: it cannot show tajwid, and the Quran is recited from the Arabic.",
+    "transliterationSub": "The ayah in Latin letters, under the Arabic. A help while learning to read: it cannot show tajweed, and the Quran is recited from the Arabic.",
     "transliterationHafsOnly": "It spells the Hafs reading, so it is shown with Hafs only, not with {{riwayah}}.",
     "transliterationDownloading": "Downloading · {{pct}}%",
     "transliterationGet": "Read online for now. Download for offline · {{size}}",
@@ -2725,7 +2725,7 @@
       "on-time": "On time",
       "late": "Late",
       "missed": "Missed",
-      "qadha": "Make-up (Qadha)"
+      "qadha": "Make-up (Qada)"
     },
     "statusShort": {
       "on-time": "On time",
@@ -4604,7 +4604,7 @@
     "couldNotStart": "Listening could not start.",
     "firstTitle": "Recite aloud and Mihrab follows you",
     "firstPrivate": "Your voice never leaves this phone, and nothing is recorded.",
-    "firstLimits": "It hears words, not vowels or tajwid, and it hears whoever is nearest.",
+    "firstLimits": "It hears words, not vowels or tajweed, and it hears whoever is nearest.",
     "download": "Download",
     "firstSize": "{{mb}} MB, once",
     "noSound": "No sound is coming from the microphone.",

@@ -63,6 +63,21 @@ it('ayah and sunnah have one spelling in every language in Latin letters', () =>
   }
 });
 
+it('a prayer and a khatmah are called in the texts what they are called in the lists', () => {
+  const other: { [lang: string]: RegExp } = {
+    en: /\b(zuhr|sahur|tajwid|qadha)\b/i,
+    sv: /\b(khatma|kibla\w*|suhur|sahur|zuhr)\b/i,
+    de: /\b(fadschr|ischa|khatma|tilawa|tajwid|zuhr)\b/i,
+    fr: /\b(isha|khatma|tilawa|zuhr|suhur|doua|maghreb)\b/i,
+    es: /\b(fayr|magrib|magreb|khatma|tilawa|zuhr)\b/i,
+    id: /\b(maghrib|hijriyah)\b/i,
+  };
+  for (const [lang, wrong] of Object.entries(other)) {
+    const said = texts(lang).filter(([, v]) => wrong.test(v.replace(/\{\{.*?\}\}/g, '')));
+    expect(said.map(([k, v]) => `${lang} ${k}: ${v}`)).toEqual([]);
+  }
+});
+
 it('Urdu, Arabic and the rest count in 0–9', () => {
   for (const lang of LOCALES) {
     expect(texts(lang).filter(([, v]) => /[٠-٩۰-۹০-৯०-९]/.test(v)).map(([k]) => `${lang} ${k}`)).toEqual([]);

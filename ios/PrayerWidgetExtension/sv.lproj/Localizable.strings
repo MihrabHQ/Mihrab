@@ -30,10 +30,10 @@
 "widget_streak_grid_description" = "Aktivitetsgraf";
 "widget_placeholder_open_app" = "Öppna Mihrab";
 "widget_name_reading" = "Mihrab · Fortsätt läsa";
-"widget_description_reading" = "Var du slutade, och vad dagens khatma-portion kräver. 4×1, storleken kan ändras.";
+"widget_description_reading" = "Var du slutade, och vad dagens khatmah-portion kräver. 4×1, storleken kan ändras.";
 "widget_reading_continue" = "FORTSÄTT";
 "widget_reading_play" = "Spela upp härifrån";
-"widget_reading_khatmah_day" = "KHATMA · DAG %1$d/%2$d";
+"widget_reading_khatmah_day" = "KHATMAH · DAG %1$d/%2$d";
 "widget_reading_position" = "Sida %1$d · Juz %2$d";
 "widget_reading_progress" = "%1$d av %2$d · %3$d%% läst";
 "widget_reading_today_portion" = "DAGENS PORTION";
@@ -52,7 +52,7 @@
 "widget_tasbih_next" = "Nästa ›";
 "widget_preview_days" = "dagar";
 "widget_preview_streak_second" = "Bäst 31 · 2 av 5 idag · Sunnah 68%";
-"widget_preview_reading_header" = "KHATMA · DAG 14/30";
+"widget_preview_reading_header" = "KHATMAH · DAG 14/30";
 "widget_preview_reading_surah" = "Al-Baqarah";
 "widget_preview_reading_position" = "Sida 47 · Juz 3";
 "widget_preview_reading_progress" = "47 av 604 · 8% läst";
@@ -82,7 +82,7 @@
 "widget_in_label" = "om";
 "widget_reading_header_start" = "KORANEN";
 "widget_reading_start_title" = "Börja läsa";
-"widget_reading_start_note" = "Börja var du vill, eller påbörja en khatma.";
+"widget_reading_start_note" = "Börja var du vill, eller påbörja en khatmah.";
 "widget_reading_start_note_undownloaded" = "Översättningen är redo att läsas nu.";
 "widget_reading_start_tail" = "Ingen plan behövs — öppna och börja.";
 "widget_reading_start_side_title" = "SIDOR";
@@ -104,7 +104,7 @@
 "widget_ios_description_prayer_times" = "Dagens tider, inklusive soluppgång. Efter Isha visas morgondagens tider.";
 "widget_ios_description_hijri" = "Dagens hijridatum. På låsskärmen, tillsammans med nästa bön.";
 "widget_ios_description_log" = "Tryck på en bön för att logga den i tid. Tryck igen inom en minut för att ångra.";
-"widget_ios_description_reading" = "Var du slutade, och vad dagens khatma-portion kräver.";
+"widget_ios_description_reading" = "Var du slutade, och vad dagens khatmah-portion kräver.";
 "widget_ios_description_streak" = "Din räcka i tid och de senaste tio veckorna i aktivitetsgrafen.";
 "widget_ios_description_tasbih" = "Räkna dhikr utan att öppna appen.";
 "widget_ios_description_tilawah" = "Spela tilawah från hemskärmen.";

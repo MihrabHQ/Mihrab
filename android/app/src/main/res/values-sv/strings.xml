@@ -82,10 +82,10 @@
 
     <!-- ── Continue Reading ─────────────────────────────────────────── -->
     <string name="widget_name_reading">Mihrab · Fortsätt läsa</string>
-    <string name="widget_description_reading">Var du slutade, och vad dagens khatma-portion kräver. 4×1, storleken kan ändras.</string>
+    <string name="widget_description_reading">Var du slutade, och vad dagens khatmah-portion kräver. 4×1, storleken kan ändras.</string>
     <string name="widget_reading_continue">FORTSÄTT</string>
     <string name="widget_reading_play">Spela upp härifrån</string>
-    <string name="widget_reading_khatmah_day">KHATMA · DAG %1$d/%2$d</string>
+    <string name="widget_reading_khatmah_day">KHATMAH · DAG %1$d/%2$d</string>
     <string name="widget_reading_position">Sida %1$d · Juz %2$d</string>
     <string name="widget_reading_progress">%1$d av %2$d · %3$d%% läst</string>
     <string name="widget_reading_today_portion">DAGENS PORTION</string>
@@ -134,7 +134,7 @@
          preview layout can show. Representative, not live. -->
     <string name="widget_preview_days">dagar</string>
     <string name="widget_preview_streak_second">Bäst 31 · 2 av 5 idag · Sunnah 68%</string>
-    <string name="widget_preview_reading_header">KHATMA · DAG 14/30</string>
+    <string name="widget_preview_reading_header">KHATMAH · DAG 14/30</string>
     <string name="widget_preview_reading_surah">Al-Baqarah</string>
     <string name="widget_preview_reading_position">Sida 47 · Juz 3</string>
     <string name="widget_preview_reading_progress">47 av 604 · 8% läst</string>
@@ -181,7 +181,7 @@
     <!-- The Continue Reading widget before anything has been read. -->
     <string name="widget_reading_header_start">KORANEN</string>
     <string name="widget_reading_start_title">Börja läsa</string>
-    <string name="widget_reading_start_note">Börja var du vill, eller påbörja en khatma.</string>
+    <string name="widget_reading_start_note">Börja var du vill, eller påbörja en khatmah.</string>
     <string name="widget_reading_start_note_undownloaded">Översättningen är redo att läsas nu.</string>
     <string name="widget_reading_start_tail">Ingen plan behövs — öppna och börja.</string>
     <string name="widget_reading_start_side_title">SIDOR</string>
@@ -203,7 +203,7 @@
     <string name="widget_ios_description_prayer_times">Dagens tider, inklusive soluppgång. Efter Isha visas morgondagens tider.</string>
     <string name="widget_ios_description_hijri">Dagens hijridatum. På låsskärmen, tillsammans med nästa bön.</string>
     <string name="widget_ios_description_log">Tryck på en bön för att logga den i tid. Tryck igen inom en minut för att ångra.</string>
-    <string name="widget_ios_description_reading">Var du slutade, och vad dagens khatma-portion kräver.</string>
+    <string name="widget_ios_description_reading">Var du slutade, och vad dagens khatmah-portion kräver.</string>
     <string name="widget_ios_description_streak">Din räcka i tid och de senaste tio veckorna i aktivitetsgrafen.</string>
     <string name="widget_ios_description_tasbih">Räkna dhikr utan att öppna appen.</string>
     <string name="widget_ios_description_tilawah">Spela tilawah från hemskärmen.</string>
