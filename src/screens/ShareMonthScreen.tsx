@@ -14,6 +14,8 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { CenteredColumn } from '../responsive/CenteredColumn';
+import { SHEET_MAX_WIDTH } from '../responsive/sheetSides';
 import { useWindowSize } from '../responsive/windowSize';
 import { PinchGestureHandler, State } from 'react-native-gesture-handler';
 import Share from 'react-native-share';
@@ -172,6 +174,18 @@ export function ShareMonthScreen({ route, navigation, embedded }: Props & { navi
   const lastScale = useRef(initialScale);
   /** What the page is scrolled over: the sheet as drawn, not its full size, which left a blank page under it. */
   const [drawn, setDrawn] = useState(initialScale);
+
+  // A window made wider or narrower: the sheet fits it again, unless it was pinched to a size of its own.
+  const fitted = useRef(initialScale);
+  useEffect(() => {
+    if (fitted.current === initialScale) return;
+    const own = lastScale.current !== fitted.current;
+    fitted.current = initialScale;
+    if (own) return;
+    lastScale.current = initialScale;
+    baseScale.setValue(initialScale);
+    setDrawn(initialScale);
+  }, [initialScale, baseScale]);
 
   const onPinchGestureEvent = Animated.event(
     [{ nativeEvent: { scale: pinchScale } }],
@@ -518,6 +532,7 @@ export function ShareMonthScreen({ route, navigation, embedded }: Props & { navi
           styles.footer,
           { borderTopColor: palette.border, backgroundColor: palette.bg, paddingBottom: footerBottom },
         ]}>
+        <CenteredColumn maxWidth={SHEET_MAX_WIDTH}>
         {/* The sheet's language, chosen per export rather than in
             Settings: the app is for the sender, the sheet is for whoever
             reads it on the wall. */}
@@ -624,6 +639,7 @@ export function ShareMonthScreen({ route, navigation, embedded }: Props & { navi
             )}
           </TouchableOpacity>
         </View>
+        </CenteredColumn>
       </View>
 
       <LanguageModal

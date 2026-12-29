@@ -22,6 +22,7 @@
  */
 import { memo, useCallback, useMemo, useRef, useState } from 'react';
 import {
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -39,7 +40,7 @@ import { useLayoutRtl } from '../i18n/useLayoutRtl';
 import { SPACING } from '../theme/tokens';
 import { TYPE } from '../theme/typography';
 import { monthLabelFor, STRIP_PRAYERS, type StripDay, type StripStatus } from './stripRecord';
-import { maxOffset, todayOffset } from './heatmapScroll';
+import { fromLeft, maxOffset, todayOffset } from './heatmapScroll';
 import { useHistoryScroll } from './useHistoryScroll';
 import { nextWindow, openingWindow, weekIsDrawn, weeksOnShow, type StripWindow } from './stripWindow';
 import { solidColor } from '../theme/appPalette';
@@ -206,7 +207,7 @@ function PracticeStripImpl({ days: given, selectedKey, emphasise, onSelectDay, o
   const note = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
     seen.current = {
-      offset: contentOffset.x,
+      offset: fromLeft(contentOffset.x, maxOffset(contentSize.width, layoutMeasurement.width), rtl, Platform.OS === 'web'),
       viewport: layoutMeasurement.width,
       content: contentSize.width,
       measured: true,
@@ -341,7 +342,9 @@ function PracticeStripImpl({ days: given, selectedKey, emphasise, onSelectDay, o
                     <Text
                       style={[styles.monthText, namePlace(w * 7 + d), { color: palette.muted }]}
                       maxFontSizeMultiplier={ROW_LABEL_MAX_FONT_SCALE}
-                      numberOfLines={1}>
+                      numberOfLines={1}
+                      // A browser holds a line to its parent's width, and this one runs past its column.
+                      ellipsizeMode={Platform.OS === 'web' ? 'clip' : undefined}>
                       {monthLabelFor(day.key, i18n.language)}
                     </Text>
                   ) : null}

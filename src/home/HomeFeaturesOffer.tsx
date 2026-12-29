@@ -37,7 +37,7 @@ import { useAppPalette } from '../hooks/useAppPalette';
 import { hasSilenceAccess, prayerSilenceAvailable, requestSilenceAccess } from '../native/PrayerSilence';
 import { useFullScreenAlarmSwitch } from '../notifications/useFullScreenAlarmSwitch';
 import { nativeInstallMs } from '../journal/installDate';
-import { isMacCatalyst } from '../responsive/breakpoints';
+import { isDesktop } from '../responsive/breakpoints';
 import { ResponsiveModal } from '../responsive/ResponsiveModal';
 import { RADIUS, SPACING } from '../theme/tokens';
 import { typeStyle } from '../theme/typography';
@@ -160,7 +160,7 @@ export function HomeFeaturesOffer({ ready }: { ready: boolean }) {
   });
 
   const silenceAvailable = Platform.OS === 'android' && prayerSilenceAvailable;
-  const liveActivityAvailable = !isMacCatalyst;
+  const liveActivityAvailable = !isDesktop;
 
   useEffect(() => {
     if (!ready) return undefined;

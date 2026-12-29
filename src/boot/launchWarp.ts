@@ -32,6 +32,7 @@
  * own moment, as before.
  */
 import { useEffect, useReducer } from 'react';
+import { Platform } from 'react-native';
 import {
   heroStateShown,
   hideRequestedAt,
@@ -279,11 +280,16 @@ const HOLD = 'hero-run';
  * at once. It runs now all the same, from the interval's start to now
  * (TodayCard, `ownStart`): the run is the hero's, not the picture's; the
  * picture only hides the first paint when there is one to show.
+ *
+ * Not in Electron or a browser. There is never a picture there, and the
+ * busiest second of the launch comes first: the whole interval ("3 h 17 m"
+ * for a prayer an hour off) stood bare for two seconds, read as the time
+ * left. The hero is live from its first frame there.
  */
 function decide(reduceMotion: boolean, ownAt: number | null | undefined): void {
   if (run !== undefined) return;
   const start = claimLaunchWarp();
-  const at = start?.at ?? ownAt;
+  const at = start?.at ?? (Platform.OS === 'web' ? null : ownAt);
   if (at == null || reduceMotion) {
     run = null;
     return;

@@ -18,6 +18,16 @@
       body { display: flex; flex-direction: column; overflow: hidden;
         font: 13px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
       #root { flex: 1; display: flex; min-height: 0; }
+      /* Thin and in grey on every page, light or dark: the system's own was a white strip down a dark one. */
+      * { scrollbar-width: thin; scrollbar-color: rgba(128, 128, 128, 0.55) transparent; }
+      /* What answers a press answers the pointer first: a veil over its own ground, light or dark. */
+      @media (hover: hover) {
+        :is([role="button"], [role="tab"], [role="radio"], [role="link"], [role="checkbox"], [role="menuitem"]):not([aria-disabled="true"]):hover {
+          background-image: linear-gradient(rgba(128, 128, 128, 0.12), rgba(128, 128, 128, 0.12));
+        }
+      }
+      /* A sheet's own frame takes the focus when it opens; that is not a place to show a ring. */
+      [tabindex="-1"]:focus { outline: none; }
       #loading { margin: auto; color: #f2e8d5; }
     </style>
   </head>

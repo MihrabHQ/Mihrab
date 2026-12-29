@@ -127,6 +127,9 @@ export function spreadGeometryFits(
   return g != null && g.pageWidth === pageWidth && g.paired === paired;
 }
 
+/** The widest the gap between two facing pages gets. */
+export const GUTTER_MAX = 56;
+
 /**
  * The size of one page in a column, and the margin around a spread of two.
  *
@@ -142,25 +145,30 @@ export function spreadGeometryFits(
  *
  * So the slack is divided into THREE equal parts — outer, gutter, outer —
  * and each page is placed against its own share rather than centred in a
- * box.
+ * box. The gutter stops growing at GUTTER_MAX: on a wide window a third of
+ * the slack put the two pages of one spread a page's width apart, and they
+ * read as two books. What it leaves goes to the outer margins.
+ *
+ * `margin` is the outer one, `inner` a page's half of the gutter.
  */
 export function spreadColumn(
   availH: number,
   colW: number,
   spread: boolean,
-): { pageW: number; pageH: number; margin: number } {
+): { pageW: number; pageH: number; margin: number; inner: number } {
   let pageW = colW - H_PADDING * 2;
   let pageH = pageW / PAGE_ASPECT;
   if (pageH > availH) {
     pageH = availH;
     pageW = pageH * PAGE_ASPECT;
   }
-  // Three equal gaps across the pair; a single page keeps the two it has.
-  // `margin` is the outer one, and the gutter is the same.
-  const margin = spread
-    ? Math.max(H_PADDING, (colW * 2 - pageW * 2) / 3)
-    : Math.max(H_PADDING, (colW - pageW) / 2);
-  return { pageW, pageH, margin };
+  if (!spread) {
+    const margin = Math.max(H_PADDING, (colW - pageW) / 2);
+    return { pageW, pageH, margin, inner: margin };
+  }
+  const third = Math.max(H_PADDING, (colW * 2 - pageW * 2) / 3);
+  const inner = Math.min(third, GUTTER_MAX) / 2;
+  return { pageW, pageH, margin: Math.max(third, colW - pageW - inner), inner };
 }
 
 /** The spread's geometry, once it has stopped changing. */

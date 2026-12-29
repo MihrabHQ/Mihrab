@@ -19,6 +19,7 @@ import {
   H_PADDING,
   HEADER_RESERVE,
   PAGE_ASPECT,
+  GUTTER_MAX,
   spreadColumn,
   spreadGeometry,
   spreadGeometryFits,
@@ -145,9 +146,17 @@ describe('spreadColumn', () => {
 
   it('divides a spread’s slack into three equal gaps', () => {
     // Height-capped, so there is slack to divide: outer, gutter, outer.
-    const colW = 800;
-    const { pageW, margin } = spreadColumn(600, colW, true);
+    const colW = 420;
+    const { pageW, margin, inner } = spreadColumn(600, colW, true);
     expect(margin).toBeCloseTo((colW * 2 - pageW * 2) / 3, 6);
+    expect(inner).toBeCloseTo(margin / 2, 6);
+  });
+
+  it('keeps the two pages together on a wide window', () => {
+    const colW = 1200;
+    const { pageW, margin, inner } = spreadColumn(600, colW, true);
+    expect(inner * 2).toBe(GUTTER_MAX);
+    expect(margin + pageW + inner).toBeCloseTo(colW, 6);
   });
 
   it('centres a single page in its column', () => {

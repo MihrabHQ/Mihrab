@@ -15,9 +15,11 @@ import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
   type ScrollViewInstance,
+  type TextInputInstance,
 } from 'react-native';
 import { useScrollToTop } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
+import { useKeyAction } from '../navigation/useKeyAction';
 import { useAppPalette } from '../hooks/useAppPalette';
 import { useBreakpoint } from '../responsive/breakpoints';
 import { CenteredColumn } from '../responsive/CenteredColumn';
@@ -292,6 +294,9 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
    * the field.
    */
   const [query, setQuery] = useState('');
+  const searchField = useRef<TextInputInstance>(null);
+  const toSearch = useCallback(() => searchField.current?.focus(), []);
+  useKeyAction('find', toSearch);
   const asked = useDeferredValue(query);
   const searching = selected === null && query.trim().length > 0;
   const index = useMemo(() => (searching ? buildDuaIndex((k, d) => t(k, d)) : null), [searching, t]);
@@ -621,6 +626,7 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
             <View style={[styles.search, inputChromeStyle(palette), { backgroundColor: palette.card }]}>
               <SearchIcon size={18} color={palette.mutedSolid} />
               <TextInput
+                ref={searchField}
                 value={query}
                 onChangeText={setQuery}
                 placeholder={t('duas.searchPlaceholder')}

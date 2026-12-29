@@ -128,7 +128,7 @@
     "trackLabelHorizon": "Horisont",
     "timezoneShiftNotice": "Klockan har ställts om här ({{from}} → {{to}}). Bönetiderna har uppdaterats.",
     "zoneDataStaleNotice": "Telefonens tidszonsdata har fortfarande Marocko på GMT+1, som Marocko lämnade i september 2026, så telefonens klocka – och tiderna här, som skrivs på den – går en timme före ministeriets. En programuppdatering av telefonen rättar till det. Tills dess: ställ in tidszonen för hand på GMT (Datum och tid → automatisk tidszon av): klockan visar rätt och appen skriver ministeriets tider.",
-    "zoneDataStaleFixedNotice": "Telefonens tidszonsdata är inaktuella: klockan där du är har stått på {{offset}} året runt sedan {{since}}, och telefonen vet inte om det, så dess klocka – och tiderna här, som skrivs på den – går {{minutes}} minuter fel. En programuppdatering av telefonen rättar till det. Tills dess: stäng av automatisk tidszon (Datum och tid) och välj en zon på {{offset}}, så visar klockan och tiderna rätt.",
+    "zoneDataStaleFixedNotice": "Enhetens tidszonsdata är inaktuella: klockan där du är har stått på {{offset}} året runt sedan {{since}}, och enheten vet inte om det, så dess klocka – och tiderna här, som skrivs på den – går {{minutes}} minuter fel. En programuppdatering av enheten rättar till det. Tills dess: stäng av automatisk tidszon (Datum och tid) och välj en zon på {{offset}}, så visar klockan och tiderna rätt.",
     "pullToRefresh": "Dra nedåt för att uppdatera",
     "pullRelease": "Släpp för att uppdatera",
     "pullRefreshing": "Uppdaterar dina bönetider…",
@@ -144,7 +144,7 @@
     "apiErrorTitle": "Kunde inte ladda tider",
     "coordLat": "Latitud måste vara mellan -90 och 90.",
     "coordLng": "Longitud måste vara mellan -180 och 180.",
-    "gpsPermission": "Tillåt plats i telefonens inställningar, eller sök efter din plats nedan.",
+    "gpsPermission": "Tillåt plats i enhetens inställningar, eller sök efter din plats nedan.",
     "gpsRead": "Kunde inte läsa GPS-position.",
     "gpsRequest": "Kunde inte begära plats.",
     "locationOff": "Platstjänster är avstängda på den här enheten. Slå på dem, eller ange din plats nedan.",
@@ -173,7 +173,7 @@
     "gregorian": "Gregoriansk",
     "prayerTimes": "Bönetider",
     "daruriLegend": "Den lilla raden under Fajr, Asr och Isha är när respektive böns första (föredragna) tid går ut. Dhuhrs går ut när Asr börjar och Maghribs när Isha börjar, så de två är kolumnerna själva. Fajrs och Asrs är ungefärliga.",
-    "calculatedOnPhone": "i dag beräknat i telefonen",
+    "calculatedOnPhone": "i dag beräknat på enheten",
     "sunriseShort": "Soluppg."
   },
   "share": {
@@ -214,7 +214,7 @@
     "heroLookSky": "Målad",
     "heroLookTrack": "Bana",
     "heroLookHelp": "Målad visar solen och månen på himlen. Bana ritar bandet som ett diagram: horisonten som en linje, solens bana i dag (månens om natten) i skala där du är, och en ring där den står vid nästa bön.",
-    "themeHelp": "System följer telefonens ljusa eller mörka läge. Med Systemfärger på tar appen telefonens egna färger, även Material You på Android.",
+    "themeHelp": "System följer enhetens ljusa eller mörka läge. Med Systemfärger på tar appen enhetens egna färger, även Material You på Android.",
     "clockFormat": "Tidsformat",
     "clockFormatAuto": "Automatiskt",
     "clockFormat12": "12-timmars",
@@ -234,12 +234,12 @@
     "providerAutoLine": "Automatiskt · {{label}}",
     "providerAutoHelp": "Där ett land publicerar en egen tidtabell – Sverige, Marocko, Algeriet, Singapore, Malaysia – hämtas bönetiderna därifrån; annars från AlAdhan. Välj en källa nedan för att låsa en leverantör.",
     "zoneDataStale": "Telefonens tidszonsdata är inaktuella: de har fortfarande Marocko på GMT+1, som Marocko lämnade i september 2026, så telefonens klocka och tiderna som skrivs på den går en timme före. En programuppdatering av telefonen rättar till det; tills dess, ställ in tidszonen för hand på GMT (Datum och tid → automatisk tidszon av).",
-    "zoneDataStaleFixed": "Telefonens tidszonsdata är inaktuella: klockan där du är har stått på {{offset}} året runt sedan {{since}}, och telefonen vet inte om det, så dess klocka och tiderna som skrivs på den går {{minutes}} minuter fel. En programuppdatering av telefonen rättar till det; tills dess, stäng av automatisk tidszon (Datum och tid) och välj en zon på {{offset}}.",
+    "zoneDataStaleFixed": "Enhetens tidszonsdata är inaktuella: klockan där du är har stått på {{offset}} året runt sedan {{since}}, och enheten vet inte om det, så dess klocka och tiderna som skrivs på den går {{minutes}} minuter fel. En programuppdatering av enheten rättar till det; tills dess, stäng av automatisk tidszon (Datum och tid) och välj en zon på {{offset}}.",
     "providerOverridden": "{{picked}} har inga tider för där du är, så {{used}} svarar i stället.",
     "location": "Plats",
     "automatic": "Automatisk",
     "manual": "Manuell",
-    "automaticLocationHelp": "Följer telefonen: varje gång du öppnar Mihrab tar den reda på var du är och flyttar dina bönetider, aviseringar och widgetar dit. Hittar den dig inte markeras platsen med ”Inte uppdaterad” och tiderna ligger kvar på den senast hittade platsen.",
+    "automaticLocationHelp": "Följer enheten: varje gång du öppnar Mihrab tar den reda på var du är och flyttar dina bönetider, aviseringar och widgetar dit. Hittar den dig inte markeras platsen med ”Inte uppdaterad” och tiderna ligger kvar på den senast hittade platsen.",
     "latPlaceholder": "Latitud",
     "lngPlaceholder": "Longitud",
     "applyCoords": "Använd koordinater",
@@ -462,8 +462,8 @@
     "laBlockedAction": "Slå på",
     "laBlockedHelp": "Android visar kortet som en vanlig avisering: ingen bricka i statusfältet och inget på Always-on-skärmen. Slå på Liveuppdateringar för Mihrab i systemets inställningar.",
     "locationRefusedTitle": "Plats är av för Mihrab",
-    "locationRefusedHelp": "Tiderna ligger kvar på den senast funna platsen. Tillåt plats för Mihrab i telefonens inställningar, eller välj Manuell ovan.",
-    "alertsRefusedHelp": "Telefonen visar inte Mihrabs aviseringar, så ingen böneavisering når dig. Tillåt dem i dess inställningar.",
+    "locationRefusedHelp": "Tiderna ligger kvar på den senast funna platsen. Tillåt plats för Mihrab i enhetens inställningar, eller välj Manuell ovan.",
+    "alertsRefusedHelp": "Enheten visar inte Mihrabs aviseringar, så ingen böneavisering når dig. Tillåt dem i dess inställningar.",
     "laNoNotifTitle": "Aviseringar är av för Mihrab",
     "laNoNotifHelp": "Android låter inte Mihrab visa kortet alls. Tillåt aviseringar för Mihrab i systemets inställningar.",
     "resetTitle": "Återställ appen?",
@@ -481,7 +481,7 @@
     "methodUpdatesHelpFdroid": "Detta hämtar kod från Mihrabs arkiv på GitHub som F-Droid varken har byggt eller granskat. Det är avstängt tills du slår på det.",
     "prayerSounds": "Bönljud",
     "prayerSoundsBlurb": "Adhan, standardavisering eller tyst för varje bön, varje dag eller per veckodag",
-    "prayerSoundsFooter": "Välj hur varje bön aviserar sig. Det är samma val som knappen vid varje bön på startskärmen, så en ändring i det ena ändrar det andra. Varken Android eller iOS låter en app ställa in olika volym per avisering, så volymen följer din telefon.",
+    "prayerSoundsFooter": "Välj hur varje bön aviserar sig. Det är samma val som knappen vid varje bön på startskärmen, så en ändring i det ena ändrar det andra. Varken Android eller iOS låter en app ställa in olika volym per avisering, så volymen följer din enhet.",
     "prayerSoundsExtrasFooter": "Soluppgång och nattens tider kan vara en avisering eller tysta. Adhan är bara för de fem bönerna. De här raderna visas när tiden är påslagen under ”Ytterligare tider”.",
     "alertModeAdhan": "Adhan",
     "adhanUnused": "Används inte än: ingen bön är inställd på adhan.",
@@ -576,12 +576,12 @@
     "helpMihrabBlurb": "Betygsätt appen, berätta om den, dela en månads bönetider.",
     "calcHiddenNamazvakti": "Türkiye Takvimi har en egen metod (Fajr 19°, Isha 17°, med temkin), så metodlistan döljs. Bara valet av hanafitisk Asr gäller.",
     "calcHiddenPublished": "Den här källan publicerar en egen tidtabell, så metodlistan döljs.",
-    "providerNamazvaktiNoCity": "namazvakti.com har inga tider för någon stad nära dig, så kalenderns metod räknas ut i telefonen i stället – oftast inom en eller två minuter från sajten.",
+    "providerNamazvaktiNoCity": "namazvakti.com har inga tider för någon stad nära dig, så kalenderns metod räknas ut på enheten i stället – oftast inom en eller två minuter från sajten.",
     "customAnglesHelp": "Solens vinkel under horisonten vid fajr och vid isha, i grader – det en moské anger som ”vi använder 16° och 14°”. Mellan 10 och 24.",
     "customFajrAngle": "Fajr-vinkel",
     "customIshaAngle": "Isha-vinkel",
     "highLatitudeRule": "Sommarnätter i norr",
-    "highLatitudeRuleHelp": "Norr om ungefär 48° sjunker solen inte tillräckligt djupt under sommarnätterna för att fajr och isha ska kunna bestämmas, och en regel träder in. Samma regel används online och i telefonen.",
+    "highLatitudeRuleHelp": "Norr om ungefär 48° sjunker solen inte tillräckligt djupt under sommarnätterna för att fajr och isha ska kunna bestämmas, och en regel träder in. Samma regel används online och på enheten.",
     "highLatitude": {
       "angle_based": "Vinkelbaserad",
       "angle_basedHelp": "Natten delas efter metodens egna vinklar. AlAdhans standard, och appens.",
@@ -590,7 +590,7 @@
       "seventh_of_night": "En sjundedel av natten",
       "seventh_of_nightHelp": "Isha efter nattens första sjundedel, fajr vid den sista."
     },
-    "providerTableFallback": "{{picked}} har inga publicerade tider för i dag, så dess egen metod räknas ut i telefonen tills tabellen täcker dagen igen.",
+    "providerTableFallback": "{{picked}} har inga publicerade tider för i dag, så dess egen metod räknas ut på enheten tills tabellen täcker dagen igen.",
     "minimalUi": "Minimal",
     "minimalUiHelp": "En sak per skärm. Idag behåller nedräkningen; svep uppåt för dagens tider. De andra flikarna behåller det var och en är till för.",
     "minimalTabIcons": "Ikoner i stället för prickar",
@@ -753,7 +753,7 @@
     "bestHere": "Passar där du är",
     "outOfRegion": "Inga tider för där du är — {{fallback}} skulle användas i stället.",
     "footer": "Landspecifika källor använder officiella eller nationella bönetabeller där vi integrerar dem. Fler regioner kan läggas till över tid.",
-    "namazvaktiNoCity": "Inga tider för någon stad nära dig – kalenderns metod skulle räknas ut i telefonen i stället.",
+    "namazvaktiNoCity": "Inga tider för någon stad nära dig – kalenderns metod skulle räknas ut på enheten i stället.",
     "diyanetOwn": "Diyanet listar ingen plats nära dig — det här är dess metod för din egen plats.",
     "forLocation": "För {{place}}. Var och en av dina platser behåller sin egen källa."
   },
@@ -763,7 +763,7 @@
       "name": "AlAdhan"
     },
     "local_adhan": {
-      "desc": "Beräknas på din telefon med Batoul Adhan — ingen nätverks-API.",
+      "desc": "Beräknas på din enhet med Batoul Adhan — ingen nätverks-API.",
       "name": "På enheten (Adhan JS)"
     },
     "islamiska_forbundet": {
@@ -772,11 +772,11 @@
     },
     "habous": {
       "name": "Marocko",
-      "desc": "Ministeriet för Habous och islamiska frågors metod, beräknad i telefonen för närmaste listade marockanska stad — den stämmer på minuten med ministeriets publicerade tider."
+      "desc": "Ministeriet för Habous och islamiska frågors metod, beräknad på enheten för närmaste listade marockanska stad — den stämmer på minuten med ministeriets publicerade tider."
     },
     "marw": {
       "name": "Algeriet",
-      "desc": "Ministeriet för religiösa frågor och wakfs metod, beräknad i telefonen för närmaste listade algeriska stad — den stämmer på minuten med ministeriets publicerade tider."
+      "desc": "Ministeriet för religiösa frågor och wakfs metod, beräknad på enheten för närmaste listade algeriska stad — den stämmer på minuten med ministeriets publicerade tider."
     },
     "namazvakti": {
       "name": "Türkiye Takvimi (namazvakti.com)",
@@ -784,15 +784,15 @@
     },
     "diyanet": {
       "name": "Diyanet",
-      "desc": "Diyanets världsomspännande metod (Bönetidskongressen 2021), beräknad i telefonen för din egen plats — stämmer med Diyanets publicerade tabeller på minuten."
+      "desc": "Diyanets världsomspännande metod (Bönetidskongressen 2021), beräknad på enheten för din egen plats — stämmer med Diyanets publicerade tabeller på minuten."
     },
     "igmg": {
       "name": "IGMG",
-      "desc": "Bönekalendern från Islamische Gemeinschaft Millî Görüş: Diyanets tabeller, så som IGMG publicerar dem för sina orter – uträknade på telefonen med Diyanets metod för närmaste listade ort."
+      "desc": "Bönekalendern från Islamische Gemeinschaft Millî Görüş: Diyanets tabeller, så som IGMG publicerar dem för sina orter – uträknade på enheten med Diyanets metod för närmaste listade ort."
     },
     "iggo": {
       "name": "IGGÖ",
-      "desc": "Islamische Glaubensgemeinschaft in Österreichs gemensamma bönetider för dess nio städer, som är Diyanets tabeller på minuten – beräknade på din telefon med Diyanets metod för den närmaste av de nio."
+      "desc": "Islamische Glaubensgemeinschaft in Österreichs gemensamma bönetider för dess nio städer, som är Diyanets tabeller på minuten – beräknade på din enhet med Diyanets metod för den närmaste av de nio."
     },
     "muis": {
       "name": "Singapore",
@@ -804,7 +804,7 @@
     },
     "kemenag": {
       "name": "Indonesien",
-      "desc": "Religionsministeriets (Kemenag) metod, beräknad i telefonen för ditt län eller din stad — den stämmer på minuten med ministeriets publicerade tidtabell."
+      "desc": "Religionsministeriets (Kemenag) metod, beräknad på enheten för ditt län eller din stad — den stämmer på minuten med ministeriets publicerade tidtabell."
     },
     "london": {
       "name": "London",
@@ -1030,7 +1030,7 @@
     "empty": "Lägg till sparade platser så kan du växla snabbt mellan dem.",
     "add": "Lägg till ny plats",
     "useAuto": "Min plats",
-    "notUpdatedHelp": "Din position kunde inte hittas just nu, så tiderna gäller fortfarande den senast hittade platsen. Kontrollera att plats är påslaget för telefonen och för Mihrab, och försök sedan igen.",
+    "notUpdatedHelp": "Din position kunde inte hittas just nu, så tiderna gäller fortfarande den senast hittade platsen. Kontrollera att plats är påslaget för enheten och för Mihrab, och försök sedan igen.",
     "addPrompt": "Namnge platsen",
     "addPlaceholder": "Hem, Jobb, Resa…",
     "cancel": "Avbryt",
@@ -1068,6 +1068,7 @@
     "setPosition": "Omgång {{index}} av {{total}}",
     "ofTarget": "av {{target}}",
     "tapAnywhere": "Tryck var som helst",
+    "clickOrSpace": "Klicka eller tryck på mellanslag",
     "upNext": "Härnäst",
     "resetSet": "Nollställ omgång",
     "skip": "Hoppa över"
@@ -2280,6 +2281,7 @@
     "tabJuz": "Juz",
     "tabBookmarks": "Bokmärken",
     "searchResults": "{{count}} ayah-träffar",
+    "searchResultsFirst": "De första {{count}} ayah-träffarna",
     "noBookmarks": "Inga bokmärken än — tryck på en ayah medan du läser för att bokmärka eller stjärnmärka den.",
     "starred": "Stjärnmärkta",
     "shareAsImage": "Dela som bild",
@@ -2535,7 +2537,7 @@
     "touchLockedHintButtons": "Sidan är låst: volymknapparna bläddrar.",
     "touchLockExplain": "Sidan är låst: den bläddrar eller rullar inte bort under handen, men ett tryck på ett ord öppnar fortfarande dess ayah.",
     "touchLockExplainFreeze": "Sidan är låst och svarar bara på ett långt tryck.",
-    "keepAwakeHelp": "Håller skärmen tänd så länge en sura, mushafen eller Tilawah är öppen, och släpper så fort du lämnar — att följa verserna medan recitationen spelas kräver alltså inte att du rör skärmen. Telefonens egen skärmtimeout lämnas orörd.",
+    "keepAwakeHelp": "Håller skärmen tänd så länge en sura, mushafen eller Tilawah är öppen, och släpper så fort du lämnar — att följa verserna medan recitationen spelas kräver alltså inte att du rör skärmen. Enhetens egen skärmtimeout lämnas orörd.",
     "khatmahBehindPages": "{{count}} sidor efter",
     "khatmahStartAgain": "Fortsätt från sida {{page}} och bli klar {{date}}",
     "khatmahStartAgainHelp": "Sidorna du missade räknas inte emot dig",
@@ -2879,9 +2881,9 @@
     },
     "alerts": {
       "title": "Avisera dig vid bönetiderna?",
-      "body": "En avisering när varje bön går in — med adhan, eller telefonens egen ton. Bara på den här enheten.",
+      "body": "En avisering när varje bön går in — med adhan, eller enhetens egen ton. Bara på den här enheten.",
       "cta": "Ja, avisera mig",
-      "denied": "Din telefon blockerar aviseringar från Mihrab. Du kan slå på dem senare i Inställningar → Aviseringar.",
+      "denied": "Din enhet blockerar aviseringar från Mihrab. Du kan slå på dem senare i Inställningar → Aviseringar.",
       "adhan": "Adhan",
       "adhanMore": "Fler adhaner finns i Inställningar",
       "preReminder": "Påminn mig innan",
@@ -3188,7 +3190,7 @@
     "marwWindow": "Ministeriet publicerar ett hijriår i taget, som en uppdatering av sin egen app. Fönstret räcker till årets slut och förnyas när nästa år kommer, runt juni.",
     "sourceNamazvakti": "namazvakti.com",
     "serverNamazvakti": "Türkiye Takvimi · namazvakti.com",
-    "namazvaktiIndex": "Ett register över städerna som sajten listar, inte över tider: telefonen hittar sin närmaste stad här och hämtar stadens år från sajten.",
+    "namazvaktiIndex": "Ett register över städerna som sajten listar, inte över tider: enheten hittar sin närmaste stad här och hämtar stadens år från sajten.",
     "citiesPlaced": "{{located}} av {{listed}} städer placerade",
     "nearestCity": "Din stad",
     "yearFetched": "Året hämtat",
@@ -4770,22 +4772,22 @@
     "photoOfferBody": "Fotot kommer med {{count}} andra ({{size}}), nedladdade från Mihrabs eget GitHub. Du kan ta bort dem under Inställningar → Nedladdningar.",
     "shapeTooLong": "För lång för {{shapes}}.",
     "splitAyat": "För lång för ett kort i alla format, så den delas på två kort, mellan verserna.",
-    "hadithNotHere": "Den här hadithen finns inte på telefonen på ditt hadithspråk. Ladda ner den under fliken Hadith och gör sedan kortet.",
+    "hadithNotHere": "Den här hadithen finns inte på enheten på ditt hadithspråk. Ladda ner den under fliken Hadith och gör sedan kortet.",
     "textNotHere": "Texten till kortet kunde inte läsas in.",
     "tooLongWithTranslation": "För lång för en bild med översättningen, i alla format. Utan den får den plats.",
     "tooLongForImage": "För lång för en bild i alla format. Du kan dela orden som text.",
     "withoutTranslation": "Utan översättningen",
     "withoutTafsir": "Utan tafsiren",
     "shareAsText": "Dela som text",
-    "translationNone": "Din översättning har inget för de här verserna på telefonen än. Läs dem en gång i Koranen med internetanslutning, eller välj en annan översättning.",
-    "translationPartial": "Din översättning saknar några av de här verserna på telefonen, så ingen visas hellre än en del av den. Läs dem en gång i Koranen med internetanslutning.",
+    "translationNone": "Din översättning har inget för de här verserna på enheten än. Läs dem en gång i Koranen med internetanslutning, eller välj en annan översättning.",
+    "translationPartial": "Din översättning saknar några av de här verserna på enheten, så ingen visas hellre än en del av den. Läs dem en gång i Koranen med internetanslutning.",
     "hadithNoTranslation": "Den här hadithen har ingen översättning på ditt hadithspråk, så kortet visar arabiskan.",
-    "tafsirNone": "{{edition}} har ingen kommentar till de här verserna på telefonen. Välj en annan, eller läs dem en gång i Koranen med internetanslutning.",
+    "tafsirNone": "{{edition}} har ingen kommentar till de här verserna på enheten. Välj en annan, eller läs dem en gång i Koranen med internetanslutning.",
     "explanationNone": "Den här hadithens kort har ingen förklaring: den är för lång för ett kort, eller finns inte på ditt hadithspråk.",
     "videoNoTafsir": "Videor visar verserna och översättningen; tafsiren är för stillbildskort.",
     "textLanguage": "Översättningens språk",
     "catAll": "Alla",
-    "hadithLangNotHere": "Hadither på {{language}} finns inte på den här telefonen än. Ladda ned dem för att göra kortet på det språket."
+    "hadithLangNotHere": "Hadither på {{language}} finns inte på den här enheten än. Ladda ned dem för att göra kortet på det språket."
   },
   "instagramOffer": {
     "titleNews": "Mihrab finns nu på Instagram",

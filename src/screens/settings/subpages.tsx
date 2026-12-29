@@ -8,6 +8,7 @@
  */
 import type { ComponentType } from 'react';
 import { Platform, type ColorValue } from 'react-native';
+import { isMacCatalyst } from '../../responsive/breakpoints';
 import type { RootStackParamList } from '../../navigation/types';
 import {
   AboutIcon,
@@ -179,10 +180,10 @@ const ALL_SUBPAGES: readonly SettingsSubpage[] = [
     // Phones, tablets and the Mac. Windows and Linux have no widgets.
     platforms: ['ios', 'android'],
     // The Live Activity is here too, and the name says so: under plain
-    // "Widgets" it was somewhere nobody looked.
-    titleKey: 'settings.sectionWidgetsLive',
+    // "Widgets" it was somewhere nobody looked. A Mac has the widgets alone.
+    titleKey: isMacCatalyst ? 'settings.sectionWidgets' : 'settings.sectionWidgetsLive',
     // iOS's widgets have only the one setting: say that, not Android's list.
-    blurbKey: Platform.OS === 'ios' ? 'settings.sectionWidgetsLiveBlurbIos' : 'settings.sectionWidgetsLiveBlurb',
+    blurbKey: isMacCatalyst ? 'settings.sectionWidgetsBlurbIos' : Platform.OS === 'ios' ? 'settings.sectionWidgetsLiveBlurbIos' : 'settings.sectionWidgetsLiveBlurb',
     Icon: WidgetsIcon,
     getComponent: () => (require('./pages/WidgetsSettingsScreen') as typeof import('./pages/WidgetsSettingsScreen')).WidgetsSettingsScreen,
   },

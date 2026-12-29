@@ -15,11 +15,12 @@
  * other.
  */
 import { useEffect, useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { SegmentedControl } from '../components/ui/SegmentedControl';
 import { showTabBar } from '../navigation/tabBarVisibility';
 import type { DhikrView } from '../navigation/types';
+import { CenteredColumn } from '../responsive/CenteredColumn';
 import { SPACING } from '../theme/tokens';
 import { DuasScreen } from './DuasScreen';
 import { TasbihScreen } from './TasbihScreen';
@@ -75,7 +76,8 @@ function DhikrScreenPage({ route, navigation }: Props = {}) {
     [t],
   );
   const switcher = (
-    <View style={styles.switcher}>
+    // One width over both pages, so it stays where it is as they change.
+    <CenteredColumn style={styles.switcher}>
       <SegmentedControl
         segments={segments}
         value={view}
@@ -83,7 +85,7 @@ function DhikrScreenPage({ route, navigation }: Props = {}) {
         accessibilityLabel={t('nav.dhikr')}
         testID="dhikr-switcher"
       />
-    </View>
+    </CenteredColumn>
   );
 
   return view === 'tasbih' ? (

@@ -266,6 +266,14 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     self.window = window
     app.window = window
+    #if targetEnvironment(macCatalyst)
+    // Smaller than this and the pages do not fit: Tasbih's ring lay over its
+    // words and a sheet's title under the window's own buttons.
+    (scene as? UIWindowScene)?.sizeRestrictions?.minimumSize = MacWindow.smallest
+    // The app's theme from its first frame. The window began in the system's,
+    // and a dark theme on a light Mac opened with a flash of cream.
+    window.overrideUserInterfaceStyle = MacWindow.lastStyle
+    #endif
 
     // `Linking.getInitialURL()` reads the launching link from the launch
     // options, as it always has — so that is where it is put.
@@ -351,6 +359,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
   /** Still on screen: the moment to keep it for the next launch's first frame. */
   func sceneWillResignActive(_ scene: UIScene) {
     LaunchSnapshotStore.shared.capture(window)
+    #if targetEnvironment(macCatalyst)
+    if let window { MacWindow.lastStyle = window.overrideUserInterfaceStyle }
+    #endif
   }
 
   func sceneDidEnterBackground(_ scene: UIScene) {
@@ -361,6 +372,20 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     LiveActivityRefresher.scheduleRefresh()
   }
 }
+
+#if targetEnvironment(macCatalyst)
+/** What a Mac window is opened with. */
+enum MacWindow {
+  /// In the app's own points, which the Mac draws at about three quarters.
+  static let smallest = CGSize(width: 900, height: 720)
+  private static let styleKey = "MihrabMacWindowStyle"
+  /// The theme the window wore when it was last left: light, dark, or the system's.
+  static var lastStyle: UIUserInterfaceStyle {
+    get { UIUserInterfaceStyle(rawValue: UserDefaults.standard.integer(forKey: styleKey)) ?? .unspecified }
+    set { UserDefaults.standard.set(newValue.rawValue, forKey: styleKey) }
+  }
+}
+#endif
 
 /**
  The root view controller React Native would make — a plain

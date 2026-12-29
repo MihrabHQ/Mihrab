@@ -35,6 +35,7 @@ import { GestureDetector } from 'react-native-gesture-handler';
 import { useReduceMotion } from '../hooks/useReduceMotion';
 import { useKeyboardInset } from '../hooks/useKeyboardInset';
 import { useKeyboardAwareScroll } from '../hooks/useKeyboardAwareScroll';
+import { useKeyAction } from '../navigation/useKeyAction';
 import { useAppPalette } from '../hooks/useAppPalette';
 import { SegmentedControl } from '../components/ui';
 import { ChoiceSheet } from '../components/ui/ChoiceSheet';
@@ -59,7 +60,7 @@ import {
   setHomeBookmark,
   toggleStar,
 } from '../quran/readerMarks';
-import { type QuranSearchResult } from '../quran/search';
+import { SEARCH_LIMIT, type QuranSearchResult } from '../quran/search';
 import { isolate, spacedRoot } from '../quran/wordStudy/labels';
 import { SyncHint } from './sync/SyncHint';
 import { cardEdgeStyle } from '../theme/chrome';
@@ -302,6 +303,12 @@ function QuranScreenPage() {
       offset: Math.max(0, topH - tabsRowH - TOP_END - pageTop),
       animated: !reduceMotion,
     });
+  const openSearch = useCallback(() => {
+    setSearchOpen(true);
+    // The cards above go, so the field is the first thing on the page.
+    pageRefs.current[tab]?.scrollToOffset({ offset: 0, animated: false });
+  }, [tab, pageRefs]);
+  useKeyAction('find', openSearch);
   // The rest of what the page can do, behind one button.
   const [moreOpen, setMoreOpen] = useState(false);
   const sync = useSyncNow();
@@ -402,11 +409,7 @@ function QuranScreenPage() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('quran.searchPlaceholder', 'Search surahs, ayahs, translation…')}
-          onPress={() => {
-            setSearchOpen(true);
-            // The cards above go, so the field is the first thing on the page.
-            pageRefs.current[tab]?.scrollToOffset({ offset: 0, animated: false });
-          }}
+          onPress={openSearch}
           style={[styles.pageJumpBtn, { backgroundColor: palette.card, ...cardEdgeStyle(palette) }]}>
           <SearchIcon size={20} color={palette.accentSolid} />
         </Pressable>
@@ -570,7 +573,9 @@ function QuranScreenPage() {
       {results != null && results.length > 0 ? (
         <View style={styles.resultsWrap}>
           <Text style={[styles.resultsLabel, { color: palette.muted }]}>
-            {t('quran.searchResults', { count: results.length })}
+            {results.length >= SEARCH_LIMIT
+              ? t('quran.searchResultsFirst', { count: results.length, defaultValue: 'The first {{count}} ayahs that match' })
+              : t('quran.searchResults', { count: results.length })}
           </Text>
           {results.map(r => (
             <Pressable

@@ -64,6 +64,7 @@ import {
   SIDEBAR_WIDTH,
   sidebarShown,
 } from './MushafIndexSidebar';
+import { MushafIndexOver } from './MushafIndexOver';
 import { MushafPageScrubber } from './MushafPageScrubber';
 import { PageBarPill, PageBarStrip } from './recite/pageBar';
 import { PagePlayer, PagePlayerNotice } from './audio/PagePlayer';
@@ -112,7 +113,7 @@ type ColumnProps = {
   /** The column's page size and margin, or null while the geometry does
    *  not yet belong to the list on screen — the chrome draws, the page
    *  waits. */
-  fit: { pageW: number; pageH: number; margin: number } | null;
+  fit: { pageW: number; pageH: number; margin: number; inner: number } | null;
   navPad: number;
   isFullscreen: boolean;
   tone: MushafTone;
@@ -173,19 +174,20 @@ const SpreadColumn = React.memo(function SpreadColumn({
   // the badge in the fullscreen band is the way to unlock once the
   // header has gone.
   const onTap = onToggleFullscreen;
-  // Outer edge gets the full margin, the gutter side gets half of one —
-  // the two halves together make a gutter equal to the outer margins.
+  // Outer edge gets the full margin, the gutter side its half of the gutter
+  // (spreadColumn).
   // rtl-safe: physical left/right on purpose. A muṣḥaf's spread is
   // physically ordered — page 1 is the rightmost sheet — and the list
   // itself is pinned `direction: 'ltr'` for the same reason (see
   // `listWrap`). Start/End here would mirror the gutter into the outer
   // margin in Arabic and Urdu.
   const margin = fit?.margin ?? 0;
+  const inner = fit?.inner ?? 0;
   const pad =
     side === 'left'
-      ? { paddingLeft: margin, paddingRight: margin / 2 } // rtl-safe: physical, like the pager itself — see above.
+      ? { paddingLeft: margin, paddingRight: inner } // rtl-safe: physical, like the pager itself — see above.
       : side === 'right'
-        ? { paddingLeft: margin / 2, paddingRight: margin } // rtl-safe: physical, like the pager itself — see above.
+        ? { paddingLeft: inner, paddingRight: margin } // rtl-safe: physical, like the pager itself — see above.
         : { paddingHorizontal: margin };
   return (
     <View style={[styles.column, { width: colW }]}>
@@ -286,7 +288,7 @@ export const MushafSpreadReader = React.memo(function MushafSpreadReader(
   // cannot see change — volumeKeysAvailable() (Dimensions.get)
   // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
   'use no memo';
-  const { isFullscreen, onToggleFullscreen, veil } = props;
+  const { isFullscreen, onToggleFullscreen, veil, indexOpen, onIndexClose } = props;
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
@@ -886,6 +888,16 @@ export const MushafSpreadReader = React.memo(function MushafSpreadReader(
       </View>
       </View>
 
+      {indexOpen && onIndexClose && !showSidebar && !isFullscreen ? (
+        <MushafIndexOver
+          currentPage={currentPage}
+          riwayah={riwayah}
+          topInset={Math.max(navPad, insets.top)}
+          onSelectPage={core.jumpToPage}
+          onClose={onIndexClose}
+        />
+      ) : null}
+
       {/* The fullscreen veil, over the sidebar and the rail too: they go with
           the chrome — see `fullscreenVeil.ts`. */}
       {veil ? (
@@ -979,8 +991,7 @@ const styles = StyleSheet.create({
   lean: { flex: 1 },
   item: { height: '100%' },
   spreadRow: { flexDirection: 'row' },
-  // Centred in the middle gap, which the three-way split above makes
-  // exactly as wide as the margins at the window's edges.
+  // Centred in the gap between the pages (spreadColumn).
   gutter: {
     position: 'absolute',
     top: '18%',

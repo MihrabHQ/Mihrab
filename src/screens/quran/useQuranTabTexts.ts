@@ -30,7 +30,7 @@ export function useQuranTabTexts({
       return;
     }
     searchTimer.current = setTimeout(() => {
-      void searchQuran(q, edition, 50).then(setResults);
+      void searchQuran(q, edition).then(setResults);
     }, 300);
     return () => {
       if (searchTimer.current) clearTimeout(searchTimer.current);

@@ -149,7 +149,8 @@ function QiblaChipImpl({ bearing, onPress, ink, pill, sky, column = false }: Qib
         accessible
         accessibilityRole="text"
         accessibilityLabel={label}
-        style={[styles.chip, skin, pill || (ink && sky) ? styles.pill : null, column && styles.chipColumn]}>
+        // Nothing to press (a computer has no compass): no button's ground under it.
+        style={[styles.chip, column ? skin : styles.plain, column && styles.chipColumn]}>
         {face}
       </View>
     );
@@ -188,6 +189,7 @@ const styles = StyleSheet.create({
     paddingVertical: SPACING.sm,
     borderRadius: RADIUS.full,
   },
+  plain: { borderColor: 'transparent' },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -128,7 +128,7 @@
     "trackLabelHorizon": "Ufuk",
     "timezoneShiftNotice": "Buradaki saatler değişti ({{from}} → {{to}}). Namaz vakitleri yenilendi.",
     "zoneDataStaleNotice": "Telefonunuzun saat dilimi verileri Fas'ı hâlâ Fas'ın Eylül 2026'da bıraktığı GMT+1'de tutuyor; bu yüzden telefonun saati — ve ona göre yazılan buradaki vakitler — bakanlığın vakitlerinden bir saat ileride. Telefonun yazılım güncellemesi bunu düzeltir. O zamana kadar saat dilimini elle GMT'ye ayarlayın (Tarih ve saat → otomatik saat dilimi kapalı): saat doğru gösterir, uygulama bakanlığın vakitlerini yazar.",
-    "zoneDataStaleFixedNotice": "Telefonunuzun saat dilimi verileri güncel değil: bulunduğunuz yerde saat {{since}} yılından beri yıl boyunca {{offset}}, ancak telefonunuz bunu bilmiyor; bu yüzden saati — ve ona göre yazılan buradaki vakitler — {{minutes}} dakika kayık. Telefonun yazılım güncellemesi bunu düzeltir. O zamana kadar otomatik saat dilimini kapatın (Tarih ve saat) ve {{offset}} olan bir dilim seçin: saat ve vakitler doğru görünür.",
+    "zoneDataStaleFixedNotice": "Cihazınızın saat dilimi verileri güncel değil: bulunduğunuz yerde saat {{since}} yılından beri yıl boyunca {{offset}}, ancak cihazınız bunu bilmiyor; bu yüzden saati — ve ona göre yazılan buradaki vakitler — {{minutes}} dakika kayık. Cihazın yazılım güncellemesi bunu düzeltir. O zamana kadar otomatik saat dilimini kapatın (Tarih ve saat) ve {{offset}} olan bir dilim seçin: saat ve vakitler doğru görünür.",
     "pullToRefresh": "Yenilemek için aşağı çekin",
     "pullRelease": "Yenilemek için bırakın",
     "pullRefreshing": "Namaz vakitleriniz yenileniyor…",
@@ -144,7 +144,7 @@
     "apiErrorTitle": "Süreler yüklenemedi",
     "coordLat": "Enlem -90 ile 90 arasında olmalıdır.",
     "coordLng": "Boylam -180 ile 180 arasında olmalıdır.",
-    "gpsPermission": "Telefonun ayarlarından konuma izin verin ya da aşağıdan yerinizi arayın.",
+    "gpsPermission": "Cihazın ayarlarından konuma izin verin ya da aşağıdan yerinizi arayın.",
     "gpsRead": "GPS konumu okunamadı.",
     "gpsRequest": "Konum isteğinde bulunulamadı.",
     "locationOff": "Bu cihazda konum kapalı. Konumu açın veya yerinizi aşağıya girin.",
@@ -173,7 +173,7 @@
     "gregorian": "Gregoryen",
     "prayerTimes": "Namaz Vakitleri",
     "daruriLegend": "Sabah, ikindi ve yatsının altındaki küçük satır, her birinin ilk (tercih edilen) vaktinin ne zaman bittiğini gösterir. Öğlenin vakti ikindi girince, akşamınki yatsı girince biter; o ikisi zaten bu sütunların kendisidir. Sabah ve ikindininkiler yaklaşıktır.",
-    "calculatedOnPhone": "bugün telefonda hesaplandı",
+    "calculatedOnPhone": "bugün cihazda hesaplandı",
     "sunriseShort": "Güneş"
   },
   "share": {
@@ -214,7 +214,7 @@
     "heroLookSky": "Boyalı",
     "heroLookTrack": "İz",
     "heroLookHelp": "Boyalı, güneşi ve ayı gökyüzünde gösterir. İz, şeridi bir çizelge olarak çizer: ufuk bir çizgi, bugün güneşin yolu (gece ayın) bulunduğun yere göre ölçekli ve bir sonraki namazda olacağı yerde bir halka.",
-    "themeHelp": "Sistem, telefonunuzun açık veya koyu modunu izler. Sistem renkleri açıkken uygulama telefonunuzun renklerini alır; Android’de Material You dahil.",
+    "themeHelp": "Sistem, cihazınızın açık veya koyu modunu izler. Sistem renkleri açıkken uygulama cihazınızın renklerini alır; Android’de Material You dahil.",
     "clockFormat": "Saat biçimi",
     "clockFormatAuto": "Otomatik",
     "clockFormat12": "12 saat",
@@ -234,12 +234,12 @@
     "providerAutoLine": "Otomatik · {{label}}",
     "providerAutoHelp": "Kendi vakit cetvelini yayımlayan ülkelerde — İsveç, Fas, Cezayir, Singapur, Malezya — vakitler oradan gelir; başka yerlerde AlAdhan’dan. Tek bir sağlayıcıya sabitlemek için aşağıdan bir kaynak seçin.",
     "zoneDataStale": "Telefonunuzun saat dilimi verileri güncel değil: Fas'ı hâlâ Fas'ın Eylül 2026'da bıraktığı GMT+1'de tutuyor; telefonun saati ve ona göre yazılan vakitler bir saat ileride. Telefonun yazılım güncellemesi bunu düzeltir; o zamana kadar saat dilimini elle GMT'ye ayarlayın (Tarih ve saat → otomatik saat dilimi kapalı).",
-    "zoneDataStaleFixed": "Telefonunuzun saat dilimi verileri güncel değil: bulunduğunuz yerde saat {{since}} yılından beri yıl boyunca {{offset}}, ancak telefon bunu bilmiyor; telefonun saati ve ona göre yazılan vakitler {{minutes}} dakika kayık. Telefonun yazılım güncellemesi bunu düzeltir; o zamana kadar otomatik saat dilimini kapatın (Tarih ve saat) ve {{offset}} olan bir dilim seçin.",
+    "zoneDataStaleFixed": "Cihazınızın saat dilimi verileri güncel değil: bulunduğunuz yerde saat {{since}} yılından beri yıl boyunca {{offset}}, ancak cihaz bunu bilmiyor; cihazın saati ve ona göre yazılan vakitler {{minutes}} dakika kayık. Cihazın yazılım güncellemesi bunu düzeltir; o zamana kadar otomatik saat dilimini kapatın (Tarih ve saat) ve {{offset}} olan bir dilim seçin.",
     "providerOverridden": "{{picked}} bulunduğun yer için vakit vermiyor, bu yüzden {{used}} kullanılıyor.",
     "location": "Konum",
     "automatic": "Otomatik",
     "manual": "Elle",
-    "automaticLocationHelp": "Telefonunuzu izler: Mihrab her açıldığında nerede olduğunuzu bulur ve namaz vakitlerinizi, uyarılarınızı ve widget’larınızı oraya taşır. Sizi bulamazsa yerin yanında “Güncellenmedi” yazar ve vakitler son bulunan yerde kalır.",
+    "automaticLocationHelp": "Cihazınızı izler: Mihrab her açıldığında nerede olduğunuzu bulur ve namaz vakitlerinizi, uyarılarınızı ve widget’larınızı oraya taşır. Sizi bulamazsa yerin yanında “Güncellenmedi” yazar ve vakitler son bulunan yerde kalır.",
     "latPlaceholder": "Enlem",
     "lngPlaceholder": "Boylam",
     "applyCoords": "Koordinatları uygula",
@@ -462,8 +462,8 @@
     "laBlockedAction": "Aç",
     "laBlockedHelp": "Android kartı sıradan bir bildirim olarak gösteriyor: durum çubuğunda çip yok, her zaman açık ekranda da bir şey yok. Sistem ayarlarından Mihrab için Canlı Güncellemeleri açın.",
     "locationRefusedTitle": "Konum Mihrab için kapalı",
-    "locationRefusedHelp": "Vakitler bulunan son yerde kalır. Telefonun ayarlarında Mihrab’a konum izni verin ya da yukarıdan Manuel’i seçin.",
-    "alertsRefusedHelp": "Telefon Mihrab’ın bildirimlerini göstermiyor, bu yüzden hiçbir namaz uyarısı size ulaşamaz. Ayarlarından izin verin.",
+    "locationRefusedHelp": "Vakitler bulunan son yerde kalır. Cihazın ayarlarında Mihrab’a konum izni verin ya da yukarıdan Manuel’i seçin.",
+    "alertsRefusedHelp": "Cihaz Mihrab’ın bildirimlerini göstermiyor, bu yüzden hiçbir namaz uyarısı size ulaşamaz. Ayarlarından izin verin.",
     "laNoNotifTitle": "Mihrab için bildirimler kapalı",
     "laNoNotifHelp": "Android, Mihrab'ın kartı göstermesine hiç izin vermiyor. Sistem ayarlarından Mihrab için bildirimlere izin verin.",
     "resetTitle": "Uygulama sıfırlansın mı?",
@@ -481,7 +481,7 @@
     "methodUpdatesHelpFdroid": "Bu, Mihrab'ın GitHub'daki deposundan F-Droid'in derlemediği ve denetlemediği kodu indirir. Siz açana kadar kapalı kalır.",
     "prayerSounds": "Namaz sesleri",
     "prayerSoundsBlurb": "Her namaz için ezan, varsayılan uyarı veya sessiz; her gün ya da haftanın gününe göre",
-    "prayerSoundsFooter": "Her namazın sizi nasıl uyaracağını seçin. Bu, ana ekrandaki her namazın düğmesiyle aynı seçimdir; birini değiştirmek diğerini de değiştirir. Ne Android ne de iOS, uygulamaların bildirim başına farklı ses düzeyi ayarlamasına izin verir; bu yüzden ses düzeyi telefonunuzu izler.",
+    "prayerSoundsFooter": "Her namazın sizi nasıl uyaracağını seçin. Bu, ana ekrandaki her namazın düğmesiyle aynı seçimdir; birini değiştirmek diğerini de değiştirir. Ne Android ne de iOS, uygulamaların bildirim başına farklı ses düzeyi ayarlamasına izin verir; bu yüzden ses düzeyi cihazınızı izler.",
     "prayerSoundsExtrasFooter": "Güneş doğuşu ve gece vakitleri bildirim veya sessiz olabilir. Ezan yalnızca beş vakit namaz içindir. Bu satırlar, vakit “Ek vakitler” altında açıkken görünür.",
     "alertModeAdhan": "Ezan",
     "adhanUnused": "Henüz kullanılmıyor: hiçbir vakit ezana ayarlı değil.",
@@ -576,12 +576,12 @@
     "helpMihrabBlurb": "Değerlendir, başkalarına anlat, bir aylık namaz vakitlerini paylaş.",
     "calcHiddenNamazvakti": "Türkiye Takvimi kendi yöntemini kullanır (İmsak 19°, Yatsı 17°, temkinli), bu yüzden yöntem listesi gizlidir. Yalnızca Hanefi ikindi seçimi geçerlidir.",
     "calcHiddenPublished": "Bu kaynak kendi vakit cetvelini yayımlar, bu yüzden yöntem listesi gizlidir.",
-    "providerNamazvaktiNoCity": "namazvakti.com’da yakınınızdaki bir şehir için vakit yok; bu yüzden takvimin yöntemi telefonda hesaplanıyor — genellikle sitedekinden bir iki dakika farkla.",
+    "providerNamazvaktiNoCity": "namazvakti.com’da yakınınızdaki bir şehir için vakit yok; bu yüzden takvimin yöntemi cihazda hesaplanıyor — genellikle sitedekinden bir iki dakika farkla.",
     "customAnglesHelp": "İmsak ve yatsıda güneşin ufkun altındaki açısı, derece olarak — caminin “16° ve 14° kullanıyoruz” diye bildirdiği değer. 10 ile 24 arasında.",
     "customFajrAngle": "İmsak açısı",
     "customIshaAngle": "Yatsı açısı",
     "highLatitudeRule": "Kuzeyde yaz geceleri",
-    "highLatitudeRuleHelp": "Yaklaşık 48° kuzeyinde yaz gecelerinde güneş imsak ve yatsının bulunacağı kadar alçalmaz; yerine bir kural uygulanır. Çevrimiçi ve telefonda aynı kural kullanılır.",
+    "highLatitudeRuleHelp": "Yaklaşık 48° kuzeyinde yaz gecelerinde güneş imsak ve yatsının bulunacağı kadar alçalmaz; yerine bir kural uygulanır. Çevrimiçi ve cihazda aynı kural kullanılır.",
     "highLatitude": {
       "angle_based": "Açıya göre",
       "angle_basedHelp": "Gece, yöntemin kendi açılarına göre bölünür. AlAdhan’ın ve uygulamanın varsayılanı.",
@@ -590,7 +590,7 @@
       "seventh_of_night": "Gecenin yedide biri",
       "seventh_of_nightHelp": "Yatsı gecenin ilk yedide birinden sonra, imsak son yedide birinde."
     },
-    "providerTableFallback": "{{picked}} için bugün yayımlanmış vakit yok; cetvel bugünü yeniden kapsayana kadar kendi yöntemi telefonda hesaplanır.",
+    "providerTableFallback": "{{picked}} için bugün yayımlanmış vakit yok; cetvel bugünü yeniden kapsayana kadar kendi yöntemi cihazda hesaplanır.",
     "minimalUi": "Sade",
     "minimalUiHelp": "Her ekranda tek bir şey. Bugün geri sayımı tutar; günün vakitleri için yukarı kaydırın. Diğer sekmeler ne için varsa onu tutar.",
     "minimalTabIcons": "Noktalar yerine simgeler",
@@ -753,7 +753,7 @@
     "bestHere": "Bulunduğun yere uygun",
     "outOfRegion": "Bulunduğun yer için vakit yok — onun yerine {{fallback}} kullanılır.",
     "footer": "Ülkeye özgü kaynaklar, entegre ettiğimiz resmi veya ulusal dua tablolarını kullanır. Zamanla daha fazla bölge eklenebilir.",
-    "namazvaktiNoCity": "Yakınınızdaki bir şehir için vakit yok — takvimin yöntemi telefonda hesaplanır.",
+    "namazvaktiNoCity": "Yakınınızdaki bir şehir için vakit yok — takvimin yöntemi cihazda hesaplanır.",
     "diyanetOwn": "Diyanet yakınınızda bir yer listelemiyor — bu, kendi konumunuz için onun yöntemidir.",
     "forLocation": "{{place}} için. Konumlarınızın her biri kendi kaynağını korur."
   },
@@ -763,7 +763,7 @@
       "name": "AlAdhan"
     },
     "local_adhan": {
-      "desc": "Telefonunuzda Batoul Adhan ile hesaplanır — ağ API’si gerekmez.",
+      "desc": "Cihazınızda Batoul Adhan ile hesaplanır — ağ API’si gerekmez.",
       "name": "Cihazda (Adhan JS)"
     },
     "islamiska_forbundet": {
@@ -772,11 +772,11 @@
     },
     "habous": {
       "name": "Fas",
-      "desc": "Habous ve İslami İşler Bakanlığı'nın yöntemi, telefonunuzda listedeki en yakın Fas şehri için hesaplanır — bakanlığın yayımladığı vakitlerle dakikası dakikasına uyar."
+      "desc": "Habous ve İslami İşler Bakanlığı'nın yöntemi, cihazınızda listedeki en yakın Fas şehri için hesaplanır — bakanlığın yayımladığı vakitlerle dakikası dakikasına uyar."
     },
     "marw": {
       "name": "Cezayir",
-      "desc": "Din İşleri ve Vakıflar Bakanlığı'nın yöntemi, telefonunuzda listedeki en yakın Cezayir şehri için hesaplanır — bakanlığın yayımladığı vakitlerle dakikası dakikasına uyar."
+      "desc": "Din İşleri ve Vakıflar Bakanlığı'nın yöntemi, cihazınızda listedeki en yakın Cezayir şehri için hesaplanır — bakanlığın yayımladığı vakitlerle dakikası dakikasına uyar."
     },
     "namazvakti": {
       "name": "Türkiye Takvimi (namazvakti.com)",
@@ -784,15 +784,15 @@
     },
     "diyanet": {
       "name": "Diyanet",
-      "desc": "Diyanet İşleri Başkanlığı’nın dünya geneli yöntemi (2021 Uluslararası Namaz Vakitleri Kongresi), telefonunuzda kendi konumunuz için hesaplanır — Diyanet’in yayımladığı takvimlerle dakikası dakikasına uyar."
+      "desc": "Diyanet İşleri Başkanlığı’nın dünya geneli yöntemi (2021 Uluslararası Namaz Vakitleri Kongresi), cihazınızda kendi konumunuz için hesaplanır — Diyanet’in yayımladığı takvimlerle dakikası dakikasına uyar."
     },
     "igmg": {
       "name": "IGMG",
-      "desc": "Islamische Gemeinschaft Millî Görüş’ün namaz takvimi: IGMG’nin şehirleri için yayımladığı haliyle Diyanet’in cetvelleri — telefonunuzda, listedeki en yakın yer için Diyanet’in yöntemiyle hesaplanır."
+      "desc": "Islamische Gemeinschaft Millî Görüş’ün namaz takvimi: IGMG’nin şehirleri için yayımladığı haliyle Diyanet’in cetvelleri — cihazınızda, listedeki en yakın yer için Diyanet’in yöntemiyle hesaplanır."
     },
     "iggo": {
       "name": "IGGÖ",
-      "desc": "Avusturya İslam Cemaati'nin (IGGÖ) dokuz şehri için ortak namaz vakitleri; dakikası dakikasına Diyanet'in tablolarıdır — telefonunuzda Diyanet'in yöntemiyle dokuz şehirden en yakını için hesaplanır."
+      "desc": "Avusturya İslam Cemaati'nin (IGGÖ) dokuz şehri için ortak namaz vakitleri; dakikası dakikasına Diyanet'in tablolarıdır — cihazınızda Diyanet'in yöntemiyle dokuz şehirden en yakını için hesaplanır."
     },
     "muis": {
       "name": "Singapur",
@@ -804,7 +804,7 @@
     },
     "kemenag": {
       "name": "Endonezya",
-      "desc": "Din İşleri Bakanlığı'nın (Kemenag) yöntemi, telefonunuzda bölgeniz veya şehriniz için hesaplanır — bakanlığın yayımladığı takvimle dakikası dakikasına uyar."
+      "desc": "Din İşleri Bakanlığı'nın (Kemenag) yöntemi, cihazınızda bölgeniz veya şehriniz için hesaplanır — bakanlığın yayımladığı takvimle dakikası dakikasına uyar."
     },
     "london": {
       "name": "Londra",
@@ -1030,7 +1030,7 @@
     "empty": "Aralarında hızlıca geçiş yapabilmek için kayıtlı konumlar ekleyin.",
     "add": "Yeni konum ekle",
     "useAuto": "Konumum",
-    "notUpdatedHelp": "Konumunuz şu anda bulunamadı; bu vakitler hâlâ son bulunan yer için. Konumun telefonunuzda ve Mihrab için açık olduğunu kontrol edip yeniden deneyin.",
+    "notUpdatedHelp": "Konumunuz şu anda bulunamadı; bu vakitler hâlâ son bulunan yer için. Konumun cihazınızda ve Mihrab için açık olduğunu kontrol edip yeniden deneyin.",
     "addPrompt": "Bu konuma bir ad verin",
     "addPlaceholder": "Ev, İş, Seyahat…",
     "cancel": "Vazgeç",
@@ -1068,6 +1068,7 @@
     "setPosition": "{{total}} setten {{index}}.",
     "ofTarget": "/ {{target}}",
     "tapAnywhere": "Herhangi bir yere dokun",
+    "clickOrSpace": "Tıklayın veya boşluk tuşuna basın",
     "upNext": "Sırada",
     "resetSet": "Seti sıfırla",
     "skip": "Atla"
@@ -2280,6 +2281,7 @@
     "tabJuz": "Cüzler",
     "tabBookmarks": "Yer imleri",
     "searchResults": "{{count}} ayet eşleşti",
+    "searchResultsFirst": "Eşleşen ilk {{count}} ayet",
     "noBookmarks": "Henüz yer imi yok — okurken herhangi bir ayete dokunarak yer imi ekleyin veya yıldızlayın.",
     "starred": "Yıldızlı",
     "shareAsImage": "Görsel olarak paylaş",
@@ -2535,7 +2537,7 @@
     "touchLockedHintButtons": "Sayfa kilitli: ses düğmeleri çevirir.",
     "touchLockExplain": "Sayfa kilitli: elinizin altında çevrilmez ya da kaymaz, ama bir kelimeye dokunmak yine de ayetini açar.",
     "touchLockExplainFreeze": "Sayfa kilitli ve yalnızca basılı tutmaya yanıt verir.",
-    "keepAwakeHelp": "Bir sure, mushaf veya Tilavet açıkken ekranı açık tutar, ayrıldığınız anda bırakır — böylece tilavet çalarken ayetleri takip etmek için ekrana dokunmanız gerekmez. Telefonunuzun kendi ekran kapanma süresi değiştirilmez.",
+    "keepAwakeHelp": "Bir sure, mushaf veya Tilavet açıkken ekranı açık tutar, ayrıldığınız anda bırakır — böylece tilavet çalarken ayetleri takip etmek için ekrana dokunmanız gerekmez. Cihazınızın kendi ekran kapanma süresi değiştirilmez.",
     "khatmahBehindPages": "{{count}} sayfa geride",
     "khatmahStartAgain": "{{page}}. sayfadan devam et, {{date}} tarihinde bitir",
     "khatmahStartAgainHelp": "Kaçırdığın sayfalar aleyhine sayılmaz",
@@ -2879,9 +2881,9 @@
     },
     "alerts": {
       "title": "Namaz vakitlerinde bildirim gönderelim mi?",
-      "body": "Her namaz vakti girdiğinde bir bildirim — ezanla ya da telefonunuzun kendi sesiyle. Yalnızca bu cihazda.",
+      "body": "Her namaz vakti girdiğinde bir bildirim — ezanla ya da cihazınızın kendi sesiyle. Yalnızca bu cihazda.",
       "cta": "Evet, bildir",
-      "denied": "Telefonunuz Mihrab bildirimlerini engelliyor. Daha sonra Ayarlar → Bildirimler’den açabilirsiniz.",
+      "denied": "Cihazınız Mihrab bildirimlerini engelliyor. Daha sonra Ayarlar → Bildirimler’den açabilirsiniz.",
       "adhan": "Ezan",
       "adhanMore": "Daha fazla ezan Ayarlar’da",
       "preReminder": "Önceden hatırlat",
@@ -3188,7 +3190,7 @@
     "marwWindow": "Bakanlık her seferinde bir hicri yılı, kendi uygulamasının güncellemesi olarak yayımlar. Bu pencere o yılın sonuna kadar uzanır ve bir sonraki yıl yayımlandığında, Haziran civarında, yenilenir.",
     "sourceNamazvakti": "namazvakti.com",
     "serverNamazvakti": "Türkiye Takvimi · namazvakti.com",
-    "namazvaktiIndex": "Vakitlerin değil, sitenin listelediği şehirlerin dizini: telefon en yakın şehrini burada bulur ve o şehrin yılını siteden indirir.",
+    "namazvaktiIndex": "Vakitlerin değil, sitenin listelediği şehirlerin dizini: cihaz en yakın şehrini burada bulur ve o şehrin yılını siteden indirir.",
     "citiesPlaced": "{{listed}} şehrin {{located}} tanesi konumlandı",
     "nearestCity": "Şehriniz",
     "yearFetched": "Yıl indirildi",
@@ -4770,22 +4772,22 @@
     "photoOfferBody": "Bu fotoğraf {{count}} fotoğrafla birlikte ({{size}}) Mihrab’ın kendi GitHub’ından indirilir. Ayarlar → İndirilenler’den silebilirsiniz.",
     "shapeTooLong": "{{shapes}} için fazla uzun.",
     "splitAyat": "Hiçbir biçimde tek karta sığmıyor; ayetler arasından bölünerek iki karta yerleştirildi.",
-    "hadithNotHere": "Bu hadis, hadis dilinizde telefonda yok. Hadis sekmesinden indirin, sonra kartı oluşturun.",
+    "hadithNotHere": "Bu hadis, hadis dilinizde cihazda yok. Hadis sekmesinden indirin, sonra kartı oluşturun.",
     "textNotHere": "Bu kartın metni yüklenemedi.",
     "tooLongWithTranslation": "Mealiyle hiçbir biçimde resme sığmıyor. Mealsiz sığıyor.",
     "tooLongForImage": "Hiçbir biçimde resme sığmıyor. Metni yazı olarak paylaşabilirsiniz.",
     "withoutTranslation": "Mealsiz",
     "withoutTafsir": "Tefsirsiz",
     "shareAsText": "Metin olarak paylaş",
-    "translationNone": "Mealinizde bu ayetler telefonda henüz yok. Kuran’da internet bağlantısıyla bir kez okuyun ya da başka bir meal seçin.",
-    "translationPartial": "Mealinizde bu ayetlerin bazıları telefonda eksik; bir kısmını göstermek yerine hiç gösterilmiyor. Kuran’da internet bağlantısıyla bir kez okuyun.",
+    "translationNone": "Mealinizde bu ayetler cihazda henüz yok. Kuran’da internet bağlantısıyla bir kez okuyun ya da başka bir meal seçin.",
+    "translationPartial": "Mealinizde bu ayetlerin bazıları cihazda eksik; bir kısmını göstermek yerine hiç gösterilmiyor. Kuran’da internet bağlantısıyla bir kez okuyun.",
     "hadithNoTranslation": "Bu hadisin hadis dilinizde çevirisi yok; kart Arapçasını gösterir.",
-    "tafsirNone": "{{edition}} bu ayetler için telefonda tefsir içermiyor. Başka birini seçin ya da Kuran’da internet bağlantısıyla bir kez okuyun.",
+    "tafsirNone": "{{edition}} bu ayetler için cihazda tefsir içermiyor. Başka birini seçin ya da Kuran’da internet bağlantısıyla bir kez okuyun.",
     "explanationNone": "Bu hadisin kartında açıklama yok: karta sığmayacak kadar uzun ya da hadis dilinizde bulunmuyor.",
     "videoNoTafsir": "Videolarda ayetler ve meal gösterilir; tefsir sabit kartlar içindir.",
     "textLanguage": "Çevirinin dili",
     "catAll": "Tümü",
-    "hadithLangNotHere": "{{language}} dilindeki hadisler henüz bu telefonda yok. Kartı o dilde yapmak için indirin."
+    "hadithLangNotHere": "{{language}} dilindeki hadisler henüz bu cihazda yok. Kartı o dilde yapmak için indirin."
   },
   "instagramOffer": {
     "titleNews": "Mihrab artık Instagram'da",

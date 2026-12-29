@@ -24,6 +24,19 @@
  * the component asks rather than assumes.
  */
 
+/**
+ * A browser is the exception: a row laid out right to left counts down from
+ * nought at its right edge. These two turn its number into the one from the
+ * left edge that everything here is written for, and back. Read as it came,
+ * the Log's graph in Arabic drew the weeks of another place, or none.
+ */
+export function fromLeft(x: number, max: number, rtl: boolean, web: boolean): number {
+  return rtl && web ? x + max : x;
+}
+export function toScroller(offset: number, max: number, rtl: boolean, web: boolean): number {
+  return rtl && web ? offset - max : offset;
+}
+
 /** Furthest the view can be scrolled; 0 when the content fits. */
 export function maxOffset(contentWidth: number, viewportWidth: number): number {
   const room = contentWidth - viewportWidth;

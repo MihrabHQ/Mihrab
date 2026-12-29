@@ -27,7 +27,7 @@
 
 import * as React from 'react';
 import type { ColorValue } from 'react-native';
-import Svg, { Circle, Path } from 'react-native-svg';
+import Svg, { Circle, G, Path } from 'react-native-svg';
 import { useLayoutRtl } from '../i18n/useLayoutRtl';
 
 /**
@@ -681,6 +681,20 @@ export function MoreIcon({ size = 24, color }: IconProps) {
       <Circle cx={5} cy={12} r={2} fill={color} />
       <Circle cx={12} cy={12} r={2} fill={color} />
       <Circle cx={19} cy={12} r={2} fill={color} />
+    </Svg>
+  );
+}
+
+/** Lines with a point before each: a list to choose from. */
+export function ListIcon({ size = 24, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      {[6, 12, 18].map(y => (
+        <G key={y}>
+          <Circle cx={4.5} cy={y} r={1.5} fill={color} />
+          <Path d={`M9 ${y}h11`} stroke={color} strokeWidth={2} strokeLinecap="round" />
+        </G>
+      ))}
     </Svg>
   );
 }

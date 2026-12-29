@@ -238,7 +238,7 @@ describe('wiring', () => {
   it('runs every time but under Reduce Motion, and holds the picture back meanwhile', () => {
     const warp = read('src/boot/launchWarp.ts');
     // No picture is no reason not to run: the interval's own start does.
-    expect(warp).toMatch(/const at = start\?\.at \?\? ownAt;\s*if \(at == null \|\| reduceMotion\) \{\s*run = null;/);
+    expect(warp).toMatch(/const at = start\?\.at \?\? \(Platform\.OS === 'web' \? null : ownAt\);\s*if \(at == null \|\| reduceMotion\) \{\s*run = null;/);
     expect(warp).toMatch(/holdLaunchSnapshot\(HOLD, true\)/);
     expect(warp).toMatch(/holdLaunchSnapshot\(HOLD, false\)/);
     expect(card).toMatch(/useLaunchWarp\(reduceMotion \|\| !launchRunWanted, !posed, rail\?\.from\.at\.getTime\(\) \?\? null\)/);

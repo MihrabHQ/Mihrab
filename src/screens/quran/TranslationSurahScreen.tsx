@@ -192,6 +192,9 @@ export type Props = {
 
 const VIEWABILITY = { itemVisiblePercentThreshold: 60 };
 
+/** On a wide window the two languages stay side by side to the eye: stretched across it, one stood at each edge. */
+const READER_COLUMN = { width: '100%', maxWidth: 840, alignSelf: 'center' } as const;
+
 export function TranslationSurahScreen({
   surah,
   surahNumber,
@@ -491,6 +494,8 @@ export function TranslationSurahScreen({
             flexDirection: 'row',
             gap: desktopSize(14),
             alignItems: 'center',
+            // A phone's bar has a margin of its own; a browser's has none.
+            ...(Platform.OS === 'web' ? { marginEnd: SPACING.md } : null),
           }}>
           {reciteOn ? (
             <ReciteHeaderButton
@@ -1473,6 +1478,7 @@ export function TranslationSurahScreen({
           }
           contentContainerStyle={[
             styles.scroll,
+            READER_COLUMN,
             // Under review the bar sits over the foot of the list; the last
             // ayah of the portion has to be able to scroll clear of it.
             { paddingBottom: insets.bottom + 24 + (hifzReview ? REVIEW_BAR_ROOM : 0) + (recite.active || recite.resumeAyah != null || memorise.place ? RECITE_BAR_ROOM : 0) },

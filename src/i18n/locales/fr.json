@@ -128,7 +128,7 @@
     "trackLabelHorizon": "Horizon",
     "timezoneShiftNotice": "Ici, l’heure locale a changé ({{from}} → {{to}}). Les horaires de prière ont été actualisés.",
     "zoneDataStaleNotice": "Les données de fuseau horaire de votre téléphone placent encore le Maroc à GMT+1, que le Maroc a quitté en septembre 2026 : l'horloge du téléphone — et les horaires ici, écrits sur elle — avancent d'une heure sur ceux du ministère. Une mise à jour logicielle du téléphone corrige cela. En attendant, réglez le fuseau horaire à la main sur GMT (Date et heure → fuseau automatique désactivé) : l'horloge est juste et l'app écrit les horaires du ministère.",
-    "zoneDataStaleFixedNotice": "Les données de fuseau horaire de votre téléphone sont obsolètes : là où vous êtes, l'heure reste à {{offset}} toute l'année depuis {{since}}, et votre téléphone l'ignore ; son horloge — et les horaires d'ici, écrits sur elle — sont décalés de {{minutes}} minutes. Une mise à jour logicielle du téléphone corrige cela. En attendant, désactivez le fuseau horaire automatique (Date et heure) et choisissez un fuseau à {{offset}} : l'horloge et les horaires sont alors justes.",
+    "zoneDataStaleFixedNotice": "Les données de fuseau horaire de votre appareil sont obsolètes : là où vous êtes, l'heure reste à {{offset}} toute l'année depuis {{since}}, et votre appareil l'ignore ; son horloge — et les horaires d'ici, écrits sur elle — sont décalés de {{minutes}} minutes. Une mise à jour logicielle de l’appareil corrige cela. En attendant, désactivez le fuseau horaire automatique (Date et heure) et choisissez un fuseau à {{offset}} : l'horloge et les horaires sont alors justes.",
     "pullToRefresh": "Tirez vers le bas pour actualiser",
     "pullRelease": "Relâchez pour actualiser",
     "pullRefreshing": "Actualisation de vos heures de prière…",
@@ -144,7 +144,7 @@
     "apiErrorTitle": "Impossible de charger les temps",
     "coordLat": "La latitude doit être comprise entre -90 et 90.",
     "coordLng": "La longitude doit être comprise entre -180 et 180.",
-    "gpsPermission": "Autorisez la position dans les réglages du téléphone, ou recherchez votre lieu ci-dessous.",
+    "gpsPermission": "Autorisez la position dans les réglages de l’appareil, ou recherchez votre lieu ci-dessous.",
     "gpsRead": "Impossible de lire la position GPS.",
     "gpsRequest": "Impossible de demander l'emplacement.",
     "locationOff": "La localisation est désactivée sur cet appareil. Activez-la, ou saisissez votre lieu ci-dessous.",
@@ -173,7 +173,7 @@
     "gregorian": "grégorien",
     "prayerTimes": "Horaires de prière",
     "daruriLegend": "La petite ligne sous Fajr, Asr et Icha indique quand se termine le premier temps (préféré) de chacune. Celui de Dhuhr se termine quand Asr commence et celui de Maghrib quand Icha commence : ces deux-là sont donc les colonnes elles-mêmes. Ceux de Fajr et Asr sont approximatifs.",
-    "calculatedOnPhone": "aujourd’hui calculé sur le téléphone",
+    "calculatedOnPhone": "aujourd’hui calculé sur l’appareil",
     "sunriseShort": "Lever"
   },
   "share": {
@@ -214,7 +214,7 @@
     "heroLookSky": "Peinte",
     "heroLookTrack": "Trajectoire",
     "heroLookHelp": "Peinte montre le soleil et la lune dans le ciel. Trajectoire dessine la bande comme un graphique : l'horizon en une ligne, la trajectoire du soleil d'aujourd'hui (celle de la lune la nuit) à l'échelle là où vous êtes, et un anneau là où il sera à la prochaine prière.",
-    "themeHelp": "« Système » suit le mode clair ou sombre du téléphone. Avec les couleurs du système, l’app prend celles du téléphone, Material You compris sur Android.",
+    "themeHelp": "« Système » suit le mode clair ou sombre de l’appareil. Avec les couleurs du système, l’app prend celles de l’appareil, Material You compris sur Android.",
     "clockFormat": "Format de l'heure",
     "clockFormatAuto": "Automatique",
     "clockFormat12": "12 heures",
@@ -234,12 +234,12 @@
     "providerAutoLine": "Automatique · {{label}}",
     "providerAutoHelp": "Là où un pays publie ses propres horaires — Suède, Maroc, Algérie, Singapour, Malaisie — ils en proviennent ; ailleurs, d’AlAdhan. Choisissez une source ci-dessous pour fixer un fournisseur.",
     "zoneDataStale": "Les données de fuseau horaire de votre téléphone sont obsolètes : elles placent encore le Maroc à GMT+1, que le Maroc a quitté en septembre 2026 ; l'horloge du téléphone et les horaires écrits sur elle avancent d'une heure. Une mise à jour logicielle du téléphone corrige cela ; en attendant, réglez le fuseau horaire à la main sur GMT (Date et heure → fuseau automatique désactivé).",
-    "zoneDataStaleFixed": "Les données de fuseau horaire de votre téléphone sont obsolètes : là où vous êtes, l'heure reste à {{offset}} toute l'année depuis {{since}}, et le téléphone l'ignore ; son horloge et les horaires écrits sur elle sont décalés de {{minutes}} minutes. Une mise à jour logicielle du téléphone corrige cela ; en attendant, désactivez le fuseau horaire automatique (Date et heure) et choisissez un fuseau à {{offset}}.",
+    "zoneDataStaleFixed": "Les données de fuseau horaire de votre appareil sont obsolètes : là où vous êtes, l'heure reste à {{offset}} toute l'année depuis {{since}}, et l’appareil l'ignore ; son horloge et les horaires écrits sur elle sont décalés de {{minutes}} minutes. Une mise à jour logicielle de l’appareil corrige cela ; en attendant, désactivez le fuseau horaire automatique (Date et heure) et choisissez un fuseau à {{offset}}.",
     "providerOverridden": "{{picked}} n'a pas d'horaires pour votre position, c'est donc {{used}} qui répond.",
     "location": "Emplacement",
     "automatic": "Automatique",
     "manual": "Manuel",
-    "automaticLocationHelp": "Suit votre téléphone : à chaque ouverture, Mihrab cherche où vous êtes et y déplace vos horaires de prière, vos alertes et vos widgets. S’il ne vous trouve pas, le lieu porte la mention « Non actualisé » et les horaires restent ceux du dernier lieu trouvé.",
+    "automaticLocationHelp": "Suit votre appareil : à chaque ouverture, Mihrab cherche où vous êtes et y déplace vos horaires de prière, vos alertes et vos widgets. S’il ne vous trouve pas, le lieu porte la mention « Non actualisé » et les horaires restent ceux du dernier lieu trouvé.",
     "latPlaceholder": "Latitude",
     "lngPlaceholder": "Longitude",
     "applyCoords": "Appliquer les coordonnées",
@@ -463,8 +463,8 @@
     "laBlockedAction": "Activer",
     "laBlockedHelp": "Android affiche la carte comme une notification ordinaire : pas de pastille dans la barre d’état, rien sur l’écran toujours actif. Activez les mises à jour en direct pour Mihrab dans les réglages du système.",
     "locationRefusedTitle": "La position est désactivée pour Mihrab",
-    "locationRefusedHelp": "Vos horaires restent sur le dernier lieu trouvé. Autorisez la position pour Mihrab dans les réglages du téléphone, ou choisissez Manuel ci-dessus.",
-    "alertsRefusedHelp": "Le téléphone n’affiche pas les notifications de Mihrab : aucune alerte de prière ne peut vous parvenir. Autorisez-les dans ses réglages.",
+    "locationRefusedHelp": "Vos horaires restent sur le dernier lieu trouvé. Autorisez la position pour Mihrab dans les réglages de l’appareil, ou choisissez Manuel ci-dessus.",
+    "alertsRefusedHelp": "L’appareil n’affiche pas les notifications de Mihrab : aucune alerte de prière ne peut vous parvenir. Autorisez-les dans ses réglages.",
     "laNoNotifTitle": "Les notifications sont désactivées pour Mihrab",
     "laNoNotifHelp": "Android ne laisse pas Mihrab afficher la carte. Autorisez les notifications de Mihrab dans les réglages du système.",
     "resetTitle": "Réinitialiser l’application ?",
@@ -482,7 +482,7 @@
     "methodUpdatesHelpFdroid": "Cela télécharge du code depuis le dépôt de Mihrab sur GitHub, que F-Droid n'a ni compilé ni vérifié. Cela reste désactivé tant que vous ne l'activez pas.",
     "prayerSounds": "Sons des prières",
     "prayerSoundsBlurb": "Adhan, alerte par défaut ou silence pour chaque prière, tous les jours ou selon le jour de la semaine",
-    "prayerSoundsFooter": "Choisissez comment chaque prière s'annonce. C'est le même choix que le bouton de chaque prière sur l'écran d'accueil : modifier l'un modifie l'autre. Ni Android ni iOS ne permettent à une application de régler un volume différent par notification ; le volume suit donc celui de votre téléphone.",
+    "prayerSoundsFooter": "Choisissez comment chaque prière s'annonce. C'est le même choix que le bouton de chaque prière sur l'écran d'accueil : modifier l'un modifie l'autre. Ni Android ni iOS ne permettent à une application de régler un volume différent par notification ; le volume suit donc celui de votre appareil.",
     "prayerSoundsExtrasFooter": "Le lever du soleil et les moments de la nuit peuvent être une alerte ou silencieux. L'adhan est réservé aux cinq prières. Ces lignes apparaissent lorsque l'heure est activée dans « Heures supplémentaires ».",
     "alertModeAdhan": "Adhan",
     "adhanUnused": "Pas encore utilisé : aucune prière n’est réglée sur l’adhan.",
@@ -577,12 +577,12 @@
     "helpMihrabBlurb": "Évaluez-la, parlez-en, partagez un mois d’horaires de prière.",
     "calcHiddenNamazvakti": "Türkiye Takvimi a sa propre méthode (Fajr 19°, Icha 17°, avec temkin) : la liste des méthodes est masquée. Seul le choix de l’Asr hanafite s’applique.",
     "calcHiddenPublished": "Cette source publie ses propres horaires : la liste des méthodes est masquée.",
-    "providerNamazvaktiNoCity": "namazvakti.com n’a pas d’horaires pour une ville proche de vous : la méthode du calendrier est donc calculée sur le téléphone, en général à une ou deux minutes du site.",
+    "providerNamazvaktiNoCity": "namazvakti.com n’a pas d’horaires pour une ville proche de vous : la méthode du calendrier est donc calculée sur l’appareil, en général à une ou deux minutes du site.",
     "customAnglesHelp": "L’angle du soleil sous l’horizon au Fajr et à l’Icha, en degrés — ce qu’une mosquée annonce comme « nous utilisons 16° et 14° ». Entre 10 et 24.",
     "customFajrAngle": "Angle du Fajr",
     "customIshaAngle": "Angle de l’Icha",
     "highLatitudeRule": "Nuits d’été dans le Nord",
-    "highLatitudeRuleHelp": "Au nord d’environ 48°, le soleil ne descend pas assez bas les nuits d’été pour déterminer le Fajr et l’Icha ; une règle s’applique alors. La même règle est utilisée en ligne et sur le téléphone.",
+    "highLatitudeRuleHelp": "Au nord d’environ 48°, le soleil ne descend pas assez bas les nuits d’été pour déterminer le Fajr et l’Icha ; une règle s’applique alors. La même règle est utilisée en ligne et sur l’appareil.",
     "highLatitude": {
       "angle_based": "Selon l’angle",
       "angle_basedHelp": "La nuit est divisée selon les angles de la méthode. Valeur par défaut d’AlAdhan et de l’app.",
@@ -591,7 +591,7 @@
       "seventh_of_night": "Septième de la nuit",
       "seventh_of_nightHelp": "L’Icha après le premier septième de la nuit, le Fajr au dernier."
     },
-    "providerTableFallback": "{{picked}} n’a pas d’horaires publiés pour aujourd’hui : sa propre méthode est calculée sur le téléphone jusqu’à ce que la table couvre à nouveau ce jour.",
+    "providerTableFallback": "{{picked}} n’a pas d’horaires publiés pour aujourd’hui : sa propre méthode est calculée sur l’appareil jusqu’à ce que la table couvre à nouveau ce jour.",
     "minimalUi": "Minimal",
     "minimalUiHelp": "Une chose par écran. Aujourd’hui garde le compte à rebours ; balayez vers le haut pour les horaires du jour. Les autres onglets gardent ce pour quoi ils sont faits.",
     "minimalTabIcons": "Icônes au lieu de points",
@@ -754,7 +754,7 @@
     "bestHere": "Convient à votre position",
     "outOfRegion": "Aucun horaire pour votre position — {{fallback}} serait utilisé à la place.",
     "footer": "Les sources spécifiques aux pays utilisent des tables de prière officielles ou nationales où nous les intégrons. D'autres régions pourraient être ajoutées au fil du temps.",
-    "namazvaktiNoCity": "Pas d’horaires pour une ville proche de vous — la méthode du calendrier serait calculée sur le téléphone.",
+    "namazvaktiNoCity": "Pas d’horaires pour une ville proche de vous — la méthode du calendrier serait calculée sur l’appareil.",
     "diyanetOwn": "La Diyanet ne répertorie aucun lieu près de vous — voici sa méthode pour votre propre position.",
     "forLocation": "Pour {{place}}. Chacun de vos lieux garde sa propre source."
   },
@@ -764,7 +764,7 @@
       "name": "AlAdhan"
     },
     "local_adhan": {
-      "desc": "Calculé sur votre téléphone avec Batoul Adhan — sans API réseau.",
+      "desc": "Calculé sur votre appareil avec Batoul Adhan — sans API réseau.",
       "name": "Sur l'appareil (Adhan JS)"
     },
     "islamiska_forbundet": {
@@ -773,11 +773,11 @@
     },
     "habous": {
       "name": "Maroc",
-      "desc": "La méthode du ministère des Habous et des Affaires islamiques, calculée sur votre téléphone pour la ville marocaine listée la plus proche — elle correspond à la minute près aux horaires publiés par le ministère."
+      "desc": "La méthode du ministère des Habous et des Affaires islamiques, calculée sur votre appareil pour la ville marocaine listée la plus proche — elle correspond à la minute près aux horaires publiés par le ministère."
     },
     "marw": {
       "name": "Algérie",
-      "desc": "La méthode du ministère des Affaires religieuses et des Wakfs, calculée sur votre téléphone pour la ville algérienne listée la plus proche — elle correspond à la minute près aux horaires publiés par le ministère."
+      "desc": "La méthode du ministère des Affaires religieuses et des Wakfs, calculée sur votre appareil pour la ville algérienne listée la plus proche — elle correspond à la minute près aux horaires publiés par le ministère."
     },
     "namazvakti": {
       "name": "Türkiye Takvimi (namazvakti.com)",
@@ -785,15 +785,15 @@
     },
     "diyanet": {
       "name": "Diyanet",
-      "desc": "La méthode mondiale de la Diyanet (Congrès des horaires de prière de 2021), calculée sur votre téléphone pour votre position — elle correspond à la minute près aux tableaux publiés par la Diyanet."
+      "desc": "La méthode mondiale de la Diyanet (Congrès des horaires de prière de 2021), calculée sur votre appareil pour votre position — elle correspond à la minute près aux tableaux publiés par la Diyanet."
     },
     "igmg": {
       "name": "IGMG",
-      "desc": "Le calendrier de prière de l’Islamische Gemeinschaft Millî Görüş : les tables de la Diyanet, telles que l’IGMG les publie pour ses villes — calculées sur votre téléphone selon la méthode de la Diyanet pour le lieu répertorié le plus proche."
+      "desc": "Le calendrier de prière de l’Islamische Gemeinschaft Millî Görüş : les tables de la Diyanet, telles que l’IGMG les publie pour ses villes — calculées sur votre appareil selon la méthode de la Diyanet pour le lieu répertorié le plus proche."
     },
     "iggo": {
       "name": "IGGÖ",
-      "desc": "Les heures de prière unifiées de l’Islamische Glaubensgemeinschaft in Österreich pour ses neuf villes, qui sont à la minute près les tables de la Diyanet — calculées sur votre téléphone selon la méthode de la Diyanet pour la plus proche des neuf."
+      "desc": "Les heures de prière unifiées de l’Islamische Glaubensgemeinschaft in Österreich pour ses neuf villes, qui sont à la minute près les tables de la Diyanet — calculées sur votre appareil selon la méthode de la Diyanet pour la plus proche des neuf."
     },
     "muis": {
       "name": "Singapour",
@@ -805,7 +805,7 @@
     },
     "kemenag": {
       "name": "Indonésie",
-      "desc": "La méthode du ministère des Affaires religieuses (Kemenag), calculée sur votre téléphone pour votre régence ou ville — elle correspond à la minute près au calendrier publié par le ministère."
+      "desc": "La méthode du ministère des Affaires religieuses (Kemenag), calculée sur votre appareil pour votre régence ou ville — elle correspond à la minute près au calendrier publié par le ministère."
     },
     "london": {
       "name": "Londres",
@@ -1031,7 +1031,7 @@
     "empty": "Ajoutez des lieux pour pouvoir basculer rapidement entre eux.",
     "add": "Ajouter un lieu",
     "useAuto": "Ma position",
-    "notUpdatedHelp": "Votre position n’a pas pu être trouvée pour l’instant ; ces horaires sont donc encore ceux du dernier lieu trouvé. Vérifiez que la localisation est activée pour votre téléphone et pour Mihrab, puis réessayez.",
+    "notUpdatedHelp": "Votre position n’a pas pu être trouvée pour l’instant ; ces horaires sont donc encore ceux du dernier lieu trouvé. Vérifiez que la localisation est activée pour votre appareil et pour Mihrab, puis réessayez.",
     "addPrompt": "Nommer ce lieu",
     "addPlaceholder": "Maison, Travail, Voyage…",
     "cancel": "Annuler",
@@ -1069,6 +1069,7 @@
     "setPosition": "Série {{index}} sur {{total}}",
     "ofTarget": "sur {{target}}",
     "tapAnywhere": "Touchez n’importe où",
+    "clickOrSpace": "Cliquez ou appuyez sur Espace",
     "upNext": "Ensuite",
     "resetSet": "Réinitialiser la série",
     "skip": "Passer"
@@ -2281,6 +2282,7 @@
     "tabJuz": "Juz",
     "tabBookmarks": "Signets",
     "searchResults": "{{count}} versets correspondants",
+    "searchResultsFirst": "Les {{count}} premiers versets correspondants",
     "noBookmarks": "Aucun signet pour l'instant — touchez un verset pendant la lecture pour lui ajouter un signet ou une étoile.",
     "starred": "Favoris",
     "shareAsImage": "Partager en image",
@@ -2536,7 +2538,7 @@
     "touchLockedHintButtons": "La page est verrouillée : les boutons de volume la tournent.",
     "touchLockExplain": "La page est verrouillée : elle ne tournera pas et ne défilera pas sous la main, mais un appui sur un mot ouvre toujours son verset.",
     "touchLockExplainFreeze": "La page est verrouillée et ne répond qu'à un appui long.",
-    "keepAwakeHelp": "Garde l’écran allumé tant qu’une sourate, le mushaf ou Tilawah est ouvert, et le relâche dès que vous quittez — suivre les versets pendant la récitation ne demande donc pas de toucher l’écran. La mise en veille de votre téléphone reste inchangée.",
+    "keepAwakeHelp": "Garde l’écran allumé tant qu’une sourate, le mushaf ou Tilawah est ouvert, et le relâche dès que vous quittez — suivre les versets pendant la récitation ne demande donc pas de toucher l’écran. La mise en veille de votre appareil reste inchangée.",
     "khatmahBehindPages": "{{count}} pages de retard",
     "khatmahStartAgain": "Reprendre à la page {{page}} et finir le {{date}}",
     "khatmahStartAgainHelp": "Les pages manquées ne te sont pas comptées",
@@ -2880,9 +2882,9 @@
     },
     "alerts": {
       "title": "Vous notifier aux heures de prière ?",
-      "body": "Une notification à l’entrée de chaque prière — avec l’adhan, ou la sonnerie de votre téléphone. Sur cet appareil uniquement.",
+      "body": "Une notification à l’entrée de chaque prière — avec l’adhan, ou la sonnerie de votre appareil. Sur cet appareil uniquement.",
       "cta": "Oui, notifiez-moi",
-      "denied": "Votre téléphone bloque les notifications de Mihrab. Vous pourrez les activer plus tard dans Réglages → Notifications.",
+      "denied": "Votre appareil bloque les notifications de Mihrab. Vous pourrez les activer plus tard dans Réglages → Notifications.",
       "adhan": "Adhan",
       "adhanMore": "Plus d’adhans dans les Réglages",
       "preReminder": "Me rappeler avant",
@@ -3189,7 +3191,7 @@
     "marwWindow": "Le ministère publie une année hégirienne à la fois, sous forme de mise à jour de sa propre application. Cette fenêtre court jusqu’à la fin de cette année et se renouvelle à la parution de la suivante, vers juin.",
     "sourceNamazvakti": "namazvakti.com",
     "serverNamazvakti": "Türkiye Takvimi · namazvakti.com",
-    "namazvaktiIndex": "Un index des villes que liste le site, pas des horaires : le téléphone y trouve sa ville la plus proche et télécharge son année depuis le site.",
+    "namazvaktiIndex": "Un index des villes que liste le site, pas des horaires : l’appareil y trouve sa ville la plus proche et télécharge son année depuis le site.",
     "citiesPlaced": "{{located}} villes placées sur {{listed}}",
     "nearestCity": "Votre ville",
     "yearFetched": "Année téléchargée",
@@ -4773,22 +4775,22 @@
     "photoOfferBody": "Cette photo est livrée avec {{count}} autres ({{size}}), téléchargées depuis le GitHub de Mihrab. Vous pouvez les supprimer dans Réglages → Téléchargements.",
     "shapeTooLong": "Trop long pour {{shapes}}.",
     "splitAyat": "Trop long pour une seule carte quel que soit le format : il tient sur deux cartes, coupé entre les versets.",
-    "hadithNotHere": "Ce hadith n’est pas sur le téléphone dans votre langue des hadiths. Téléchargez-le dans l’onglet Hadith, puis créez la carte.",
+    "hadithNotHere": "Ce hadith n’est pas sur l’appareil dans votre langue des hadiths. Téléchargez-le dans l’onglet Hadith, puis créez la carte.",
     "textNotHere": "Le texte de cette carte n’a pas pu être chargé.",
     "tooLongWithTranslation": "Avec la traduction, trop long pour une image, quel que soit le format. Sans elle, cela tient.",
     "tooLongForImage": "Trop long pour une image, quel que soit le format. Vous pouvez partager le texte.",
     "withoutTranslation": "Sans la traduction",
     "withoutTafsir": "Sans le tafsir",
     "shareAsText": "Partager en texte",
-    "translationNone": "Votre traduction n’a encore rien pour ces versets sur ce téléphone. Lisez-les une fois dans le Coran avec une connexion internet, ou choisissez une autre traduction.",
-    "translationPartial": "Il manque à votre traduction certains de ces versets sur ce téléphone ; plutôt qu’une partie, aucune n’est affichée. Lisez-les une fois dans le Coran avec une connexion internet.",
+    "translationNone": "Votre traduction n’a encore rien pour ces versets sur cet appareil. Lisez-les une fois dans le Coran avec une connexion internet, ou choisissez une autre traduction.",
+    "translationPartial": "Il manque à votre traduction certains de ces versets sur cet appareil ; plutôt qu’une partie, aucune n’est affichée. Lisez-les une fois dans le Coran avec une connexion internet.",
     "hadithNoTranslation": "Ce hadith n’a pas de traduction dans votre langue des hadiths : la carte montre l’arabe.",
-    "tafsirNone": "{{edition}} n’a pas de commentaire pour ces versets sur ce téléphone. Choisissez-en un autre, ou lisez-les une fois dans le Coran avec une connexion internet.",
+    "tafsirNone": "{{edition}} n’a pas de commentaire pour ces versets sur cet appareil. Choisissez-en un autre, ou lisez-les une fois dans le Coran avec une connexion internet.",
     "explanationNone": "La carte de ce hadith n’a pas d’explication : elle est trop longue pour une carte, ou absente dans votre langue des hadiths.",
     "videoNoTafsir": "Les vidéos montrent les versets et la traduction ; le tafsir est pour les cartes fixes.",
     "textLanguage": "Langue de la traduction",
     "catAll": "Tous",
-    "hadithLangNotHere": "Les hadiths en {{language}} ne sont pas encore sur ce téléphone. Téléchargez-les pour créer la carte dans cette langue."
+    "hadithLangNotHere": "Les hadiths en {{language}} ne sont pas encore sur cet appareil. Téléchargez-les pour créer la carte dans cette langue."
   },
   "instagramOffer": {
     "titleNews": "Mihrab est maintenant sur Instagram",

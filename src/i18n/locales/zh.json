@@ -128,7 +128,7 @@
     "trackLabelHorizon": "地平线",
     "timezoneShiftNotice": "本地时间已调整（{{from}} → {{to}}）。礼拜时间已刷新。",
     "zoneDataStaleNotice": "手机的时区数据仍把摩洛哥列为 GMT+1，而摩洛哥已于 2026 年 9 月改为 GMT，因此手机的时钟——以及此处按它写出的时间——比宗教事务部的时间早一小时。手机的软件更新可以修正。在此之前，请手动把时区设为 GMT（日期和时间 → 关闭自动时区）：时钟将显示正确，应用也会写出宗教事务部的时间。",
-    "zoneDataStaleFixedNotice": "手机的时区数据已过时：你所在的地方自 {{since}} 年起全年固定为 {{offset}}，但手机并不知道，因此它的时钟——以及这里按它写出的时间——相差 {{minutes}} 分钟。手机的软件更新可以修正。在此之前，请关闭自动时区（日期和时间），并选择一个 {{offset}} 的时区：时钟和时间就会正确。",
+    "zoneDataStaleFixedNotice": "设备的时区数据已过时：你所在的地方自 {{since}} 年起全年固定为 {{offset}}，但设备并不知道，因此它的时钟——以及这里按它写出的时间——相差 {{minutes}} 分钟。设备的软件更新可以修正。在此之前，请关闭自动时区（日期和时间），并选择一个 {{offset}} 的时区：时钟和时间就会正确。",
     "pullToRefresh": "下拉刷新",
     "pullRelease": "松开刷新",
     "pullRefreshing": "正在刷新您的礼拜时间…",
@@ -144,7 +144,7 @@
     "apiErrorTitle": "无法加载时间",
     "coordLat": "纬度必须介于 -90 到 90 之间。",
     "coordLng": "经度必须介于 -180 到 180 之间。",
-    "gpsPermission": "请在手机设置中允许定位，或在下方搜索您的地点。",
+    "gpsPermission": "请在设备设置中允许定位，或在下方搜索您的地点。",
     "gpsRead": "无法读取 GPS 位置。",
     "gpsRequest": "无法请求位置。",
     "locationOff": "此设备的定位已关闭。请开启定位，或在下方输入你的地点。",
@@ -173,7 +173,7 @@
     "gregorian": "公历",
     "prayerTimes": "礼拜时间",
     "daruriLegend": "晨礼、晡礼、宵礼下方的小字，是各自首选时段结束的时刻。晌礼在晡礼开始时结束、昏礼在宵礼开始时结束，因此这两者就是那两列本身。晨礼与晡礼的为近似值。",
-    "calculatedOnPhone": "今天由手机计算",
+    "calculatedOnPhone": "今天由设备计算",
     "sunriseShort": "日出"
   },
   "share": {
@@ -214,7 +214,7 @@
     "heroLookSky": "绘制",
     "heroLookTrack": "轨迹",
     "heroLookHelp": "「绘制」在天空中显示太阳和月亮。「轨迹」把这条带画成图表：地平线为一条线，今天太阳的轨迹（夜间为月亮的）按你所在位置的比例绘制，并在下一次礼拜时它所在的位置画一个圆环。",
-    "themeHelp": "“系统”跟随手机的浅色或深色模式。开启系统颜色后，应用使用手机自己的颜色，包括 Android 上的 Material You。",
+    "themeHelp": "“系统”跟随设备的浅色或深色模式。开启系统颜色后，应用使用设备自己的颜色，包括 Android 上的 Material You。",
     "clockFormat": "时间格式",
     "clockFormatAuto": "自动",
     "clockFormat12": "12 小时制",
@@ -234,12 +234,12 @@
     "providerAutoLine": "自动·{{label}}",
     "providerAutoHelp": "在发布本国时间表的国家（瑞典、摩洛哥、阿尔及利亚、新加坡、马来西亚），时间来自该表；其他地区来自 AlAdhan。在下方选择一个来源以固定提供方。",
     "zoneDataStale": "手机的时区数据已过时：仍把摩洛哥列为 GMT+1，而摩洛哥已于 2026 年 9 月改为 GMT，因此手机的时钟和按它写出的时间早了一小时。手机的软件更新可以修正；在此之前，请手动把时区设为 GMT（日期和时间 → 关闭自动时区）。",
-    "zoneDataStaleFixed": "手机的时区数据已过时：你所在的地方自 {{since}} 年起全年固定为 {{offset}}，但手机并不知道，因此它的时钟和按它写出的时间相差 {{minutes}} 分钟。手机的软件更新可以修正；在此之前，请关闭自动时区（日期和时间），并选择一个 {{offset}} 的时区。",
+    "zoneDataStaleFixed": "设备的时区数据已过时：你所在的地方自 {{since}} 年起全年固定为 {{offset}}，但设备并不知道，因此它的时钟和按它写出的时间相差 {{minutes}} 分钟。设备的软件更新可以修正；在此之前，请关闭自动时区（日期和时间），并选择一个 {{offset}} 的时区。",
     "providerOverridden": "{{picked}} 没有你所在位置的时间，因此改由 {{used}} 提供。",
     "location": "地点",
     "automatic": "自动",
     "manual": "手动",
-    "automaticLocationHelp": "跟随您的手机：每次打开 Mihrab 时，它都会查找您所在的位置，并把礼拜时间、提醒和小组件切换到那里。如果找不到您，地点旁会标注“未更新”，时间则保持为上次找到的地点。",
+    "automaticLocationHelp": "跟随您的设备：每次打开 Mihrab 时，它都会查找您所在的位置，并把礼拜时间、提醒和小组件切换到那里。如果找不到您，地点旁会标注“未更新”，时间则保持为上次找到的地点。",
     "latPlaceholder": "纬度",
     "lngPlaceholder": "经度",
     "applyCoords": "应用坐标",
@@ -462,8 +462,8 @@
     "laBlockedAction": "开启",
     "laBlockedHelp": "Android 正把卡片显示为普通通知：状态栏没有胶囊，息屏显示上也没有内容。请在系统设置中为 Mihrab 开启实时更新。",
     "locationRefusedTitle": "Mihrab 的定位已关闭",
-    "locationRefusedHelp": "时间会停留在上次找到的地点。请在手机设置中允许 Mihrab 使用定位，或在上方选择手动。",
-    "alertsRefusedHelp": "手机没有显示 Mihrab 的通知，因此礼拜提醒无法送达。请在手机设置中允许通知。",
+    "locationRefusedHelp": "时间会停留在上次找到的地点。请在设备设置中允许 Mihrab 使用定位，或在上方选择手动。",
+    "alertsRefusedHelp": "设备没有显示 Mihrab 的通知，因此礼拜提醒无法送达。请在设备设置中允许通知。",
     "laNoNotifTitle": "Mihrab 的通知已关闭",
     "laNoNotifHelp": "Android 完全不允许 Mihrab 显示卡片。请在系统设置中允许 Mihrab 发送通知。",
     "resetTitle": "重置应用？",
@@ -481,7 +481,7 @@
     "methodUpdatesHelpFdroid": "这会从 Mihrab 在 GitHub 上的代码库下载未经 F-Droid 构建或检查的代码。在你开启之前，它保持关闭。",
     "prayerSounds": "礼拜提示音",
     "prayerSoundsBlurb": "为每次礼拜选择宣礼、默认提醒或静音，可每天相同或按星期设置",
-    "prayerSoundsFooter": "选择每次礼拜如何提醒你。这与主屏幕上每次礼拜旁按钮的选择相同，修改其中一处另一处也会随之改变。Android 和 iOS 都不允许应用为每条通知单独设置音量，因此音量由手机设置决定。",
+    "prayerSoundsFooter": "选择每次礼拜如何提醒你。这与主屏幕上每次礼拜旁按钮的选择相同，修改其中一处另一处也会随之改变。Android 和 iOS 都不允许应用为每条通知单独设置音量，因此音量由设备设置决定。",
     "prayerSoundsExtrasFooter": "日出和夜间时刻可设为提醒或静音，宣礼仅用于五次礼拜。当“附加时间”中开启了相应时间时，这些行才会显示。",
     "alertModeAdhan": "宣礼",
     "adhanUnused": "尚未使用：没有礼拜设为宣礼。",
@@ -576,12 +576,12 @@
     "helpMihrabBlurb": "评分、告诉他人、分享一个月的礼拜时间。",
     "calcHiddenNamazvakti": "Türkiye Takvimi 有自己的算法（晨礼 19°、宵礼 17°，含 temkin 安全余量），因此隐藏算法列表。仅哈乃斐派晡礼选项适用。",
     "calcHiddenPublished": "此来源发布自己的时间表，因此隐藏算法列表。",
-    "providerNamazvaktiNoCity": "namazvakti.com 没有您附近城市的时间，因此改在手机上按该历法的方法计算——通常与网站相差一两分钟以内。",
+    "providerNamazvaktiNoCity": "namazvakti.com 没有您附近城市的时间，因此改在设备上按该历法的方法计算——通常与网站相差一两分钟以内。",
     "customAnglesHelp": "晨礼和宵礼时太阳在地平线以下的角度（度）——即清真寺所说的“我们采用 16° 和 14°”。介于 10 和 24 之间。",
     "customFajrAngle": "晨礼角度",
     "customIshaAngle": "宵礼角度",
     "highLatitudeRule": "北方的夏夜",
-    "highLatitudeRuleHelp": "在约北纬 48° 以北，夏夜太阳下沉不够深，无法求得晨礼和宵礼时间，此时改用一条规则。在线与手机计算使用同一规则。",
+    "highLatitudeRuleHelp": "在约北纬 48° 以北，夏夜太阳下沉不够深，无法求得晨礼和宵礼时间，此时改用一条规则。在线与设备计算使用同一规则。",
     "highLatitude": {
       "angle_based": "按角度",
       "angle_basedHelp": "按该算法自身的角度比例划分夜晚。AlAdhan 与本应用的默认值。",
@@ -590,7 +590,7 @@
       "seventh_of_night": "夜之七分之一",
       "seventh_of_nightHelp": "宵礼在夜的第一个七分之一之后，晨礼在最后一个七分之一。"
     },
-    "providerTableFallback": "{{picked}} 没有今天的已发布时间，因此在时间表再次覆盖今天之前，改在手机上按其自身方法计算。",
+    "providerTableFallback": "{{picked}} 没有今天的已发布时间，因此在时间表再次覆盖今天之前，改在设备上按其自身方法计算。",
     "minimalUi": "极简",
     "minimalUiHelp": "每个页面只留一样。「今天」保留倒计时，向上滑动查看当天礼拜时间。其他标签页只保留各自的主要功能。",
     "minimalTabIcons": "用图标代替圆点",
@@ -753,7 +753,7 @@
     "bestHere": "适合你所在的位置",
     "outOfRegion": "没有你所在位置的时间——将改用 {{fallback}}。",
     "footer": "有官方或国家礼拜时间表的国家使用该表。以后可能会添加更多地区。",
-    "namazvaktiNoCity": "没有您附近城市的时间——将改在手机上按该历法的方法计算。",
+    "namazvaktiNoCity": "没有您附近城市的时间——将改在设备上按该历法的方法计算。",
     "diyanetOwn": "Diyanet 在您附近没有列出地点——这是其方法为您所在位置计算的时间。",
     "forLocation": "适用于{{place}}。您的每个地点各自保留自己的来源。"
   },
@@ -763,7 +763,7 @@
       "name": "AlAdhan"
     },
     "local_adhan": {
-      "desc": "在您的手机上使用 Batoul Adhan 计算 — 无需联网 API。",
+      "desc": "在您的设备上使用 Batoul Adhan 计算 — 无需联网 API。",
       "name": "本机计算 (Adhan JS)"
     },
     "islamiska_forbundet": {
@@ -772,11 +772,11 @@
     },
     "habous": {
       "name": "摩洛哥",
-      "desc": "摩洛哥宗教基金与伊斯兰事务部的算法，在您的手机上为列表中最近的摩洛哥城市计算——与该部公布的时间精确到分钟一致。"
+      "desc": "摩洛哥宗教基金与伊斯兰事务部的算法，在您的设备上为列表中最近的摩洛哥城市计算——与该部公布的时间精确到分钟一致。"
     },
     "marw": {
       "name": "阿尔及利亚",
-      "desc": "阿尔及利亚宗教事务与宗教基金部的算法，在您的手机上为列表中最近的阿尔及利亚城市计算——与该部公布的时间精确到分钟一致。"
+      "desc": "阿尔及利亚宗教事务与宗教基金部的算法，在您的设备上为列表中最近的阿尔及利亚城市计算——与该部公布的时间精确到分钟一致。"
     },
     "namazvakti": {
       "name": "Türkiye Takvimi (namazvakti.com)",
@@ -784,15 +784,15 @@
     },
     "diyanet": {
       "name": "Diyanet",
-      "desc": "土耳其宗教事务局（Diyanet）的全球方法（2021年礼拜时间大会），在手机上按您的位置计算——与 Diyanet 公布的时间表精确到分钟一致。"
+      "desc": "土耳其宗教事务局（Diyanet）的全球方法（2021年礼拜时间大会），在设备上按您的位置计算——与 Diyanet 公布的时间表精确到分钟一致。"
     },
     "igmg": {
       "name": "IGMG",
-      "desc": "Islamische Gemeinschaft Millî Görüş（IGMG）的礼拜时间表：即 Diyanet 的时间表，由 IGMG 为其各城市发布——在您的手机上按 Diyanet 的方法为最近的所列地点计算。"
+      "desc": "Islamische Gemeinschaft Millî Görüş（IGMG）的礼拜时间表：即 Diyanet 的时间表，由 IGMG 为其各城市发布——在您的设备上按 Diyanet 的方法为最近的所列地点计算。"
     },
     "iggo": {
       "name": "IGGÖ",
-      "desc": "奥地利伊斯兰宗教团体（IGGÖ）为其九座城市发布的统一礼拜时间，逐分钟即迪亚内特的时间表——按迪亚内特的方法在您的手机上为九座城市中最近的一座计算。"
+      "desc": "奥地利伊斯兰宗教团体（IGGÖ）为其九座城市发布的统一礼拜时间，逐分钟即迪亚内特的时间表——按迪亚内特的方法在您的设备上为九座城市中最近的一座计算。"
     },
     "muis": {
       "name": "新加坡",
@@ -804,7 +804,7 @@
     },
     "kemenag": {
       "name": "印度尼西亚",
-      "desc": "印度尼西亚宗教部（Kemenag）的算法，在您的手机上为您所在的县或市计算——与该部公布的时间表精确到分钟一致。"
+      "desc": "印度尼西亚宗教部（Kemenag）的算法，在您的设备上为您所在的县或市计算——与该部公布的时间表精确到分钟一致。"
     },
     "london": {
       "name": "伦敦",
@@ -1030,7 +1030,7 @@
     "empty": "添加常用地点，方便在它们之间快速切换。",
     "add": "添加新位置",
     "useAuto": "我的位置",
-    "notUpdatedHelp": "暂时无法找到您的位置，因此这些时间仍是上次找到的地点的。请确认手机的定位已开启并已允许 Mihrab 使用，然后重试。",
+    "notUpdatedHelp": "暂时无法找到您的位置，因此这些时间仍是上次找到的地点的。请确认设备的定位已开启并已允许 Mihrab 使用，然后重试。",
     "addPrompt": "为这个地点起个名字",
     "addPlaceholder": "家、公司、旅途……",
     "cancel": "取消",
@@ -1068,6 +1068,7 @@
     "setPosition": "第 {{index}} 组 / 共 {{total}} 组",
     "ofTarget": "/ {{target}}",
     "tapAnywhere": "点按任意位置",
+    "clickOrSpace": "点击，或按空格键",
     "upNext": "接下来",
     "resetSet": "重置本组",
     "skip": "跳过"
@@ -2280,6 +2281,7 @@
     "tabJuz": "卷",
     "tabBookmarks": "书签",
     "searchResults": "找到 {{count}} 节",
+    "searchResultsFirst": "前 {{count}} 节匹配经文",
     "noBookmarks": "暂无书签 — 阅读时点按任意经文即可添加书签或星标。",
     "starred": "已加星标",
     "shareAsImage": "以图片分享",
@@ -2535,7 +2537,7 @@
     "touchLockedHintButtons": "页面已锁定：音量键可翻页。",
     "touchLockExplain": "页面已锁定：它不会在手下翻页或滚动，但点按一个词仍会打开它的经文。",
     "touchLockExplainFreeze": "页面已锁定，只响应长按。",
-    "keepAwakeHelp": "在打开苏拉、穆斯哈夫或诵读页面期间保持屏幕常亮，离开后立即释放——这样在诵读播放时跟读经文就不必反复触碰屏幕。您手机自身的屏幕超时设置不受影响。",
+    "keepAwakeHelp": "在打开苏拉、穆斯哈夫或诵读页面期间保持屏幕常亮，离开后立即释放——这样在诵读播放时跟读经文就不必反复触碰屏幕。您设备自身的屏幕超时设置不受影响。",
     "khatmahBehindPages": "落后 {{count}} 页",
     "khatmahStartAgain": "从第 {{page}} 页继续，{{date}}读完",
     "khatmahStartAgainHelp": "错过的页数不会算作落后",
@@ -2879,9 +2881,9 @@
     },
     "alerts": {
       "title": "在礼拜时间通知你吗？",
-      "body": "每次礼拜时间到时发送一条通知——伴随宣礼声，或你手机自带的提示音。仅限本设备。",
+      "body": "每次礼拜时间到时发送一条通知——伴随宣礼声，或你设备自带的提示音。仅限本设备。",
       "cta": "好，通知我",
-      "denied": "你的手机已阻止 Mihrab 的通知。稍后可在「设置 → 通知」中开启。",
+      "denied": "你的设备已阻止 Mihrab 的通知。稍后可在「设置 → 通知」中开启。",
       "adhan": "宣礼",
       "adhanMore": "更多宣礼声见设置",
       "preReminder": "提前提醒",
@@ -3188,7 +3190,7 @@
     "marwWindow": "该部每次发布一个希吉来年，作为其官方应用的更新。这一区间持续到该年年底，并在下一年发布时（约在六月）更新。",
     "sourceNamazvakti": "namazvakti.com",
     "serverNamazvakti": "Türkiye Takvimi · namazvakti.com",
-    "namazvaktiIndex": "这是该网站所列城市的索引，而非时间：手机在此找到最近的城市，再从网站下载该城市全年的时间。",
+    "namazvaktiIndex": "这是该网站所列城市的索引，而非时间：设备在此找到最近的城市，再从网站下载该城市全年的时间。",
     "citiesPlaced": "已定位 {{located}} / {{listed}} 个城市",
     "nearestCity": "您的城市",
     "yearFetched": "年度数据下载于",
@@ -4770,22 +4772,22 @@
     "photoOfferBody": "此照片与另外 {{count}} 张（{{size}}）一起从 Mihrab 自己的 GitHub 下载。可在 设置 → 下载 中删除。",
     "shapeTooLong": "内容过长，无法放入 {{shapes}}。",
     "splitAyat": "任何尺寸都放不进一张卡片，因此在经文之间分成两张卡片。",
-    "hadithNotHere": "此圣训尚未以您的圣训语言下载到手机。请在“圣训”标签页下载后再制作卡片。",
+    "hadithNotHere": "此圣训尚未以您的圣训语言下载到设备。请在“圣训”标签页下载后再制作卡片。",
     "textNotHere": "无法加载此卡片的文字。",
     "tooLongWithTranslation": "带译文时任何尺寸都放不进图片；不带译文则可以。",
     "tooLongForImage": "任何尺寸都放不进图片，可以以文字形式分享。",
     "withoutTranslation": "不带译文",
     "withoutTafsir": "不带经注",
     "shareAsText": "以文字分享",
-    "translationNone": "手机上您的译本暂时没有这些经文。请联网在古兰经中阅读一次，或选择其他译本。",
-    "translationPartial": "手机上您的译本缺少其中部分经文，因此不显示，而不是只显示一部分。请联网在古兰经中阅读一次。",
+    "translationNone": "设备上您的译本暂时没有这些经文。请联网在古兰经中阅读一次，或选择其他译本。",
+    "translationPartial": "设备上您的译本缺少其中部分经文，因此不显示，而不是只显示一部分。请联网在古兰经中阅读一次。",
     "hadithNoTranslation": "此圣训没有您所选圣训语言的译文，因此卡片显示阿拉伯原文。",
-    "tafsirNone": "手机上的{{edition}}没有这些经文的注释。请选择其他经注，或联网在古兰经中阅读一次。",
+    "tafsirNone": "设备上的{{edition}}没有这些经文的注释。请选择其他经注，或联网在古兰经中阅读一次。",
     "explanationNone": "此圣训卡片没有解释：解释过长放不进卡片，或您的圣训语言中没有。",
     "videoNoTafsir": "视频显示经文和译文；经注仅用于静态卡片。",
     "textLanguage": "译文语言",
     "catAll": "全部",
-    "hadithLangNotHere": "此手机上还没有{{language}}的圣训。下载后即可用该语言制作卡片。"
+    "hadithLangNotHere": "此设备上还没有{{language}}的圣训。下载后即可用该语言制作卡片。"
   },
   "instagramOffer": {
     "titleNews": "Mihrab 现已入驻 Instagram",

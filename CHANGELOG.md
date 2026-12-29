@@ -12,6 +12,11 @@ All notable changes to this project are documented here. The format is inspired 
 - **Headphones at the top of the mushaf.** Where the verse-by-verse view is switched off, its place in the header is now a pair of headphones: they open what to hear of the page you are on. *This page* plays that page and stops, over the end of one surah into the next where the page holds both; or go on from its first ayah, choose a range, or hear the surah, with the repeats, the speed and the reciter in the same sheet. It was all in an ayah's sheet only. With the verse-by-verse view on (*Settings → Quran*), the header is as it was. The new texts in twelve languages await native review.
 
 ### Changed
+- **Windows, Linux, the browser and the Mac: mouse and keyboard.** What can be pressed shows it under the pointer. Page Up and Down, Home, End and the arrows scroll a page as soon as it opens; Ctrl+F (⌘F) opens the search on *Quran*, *Hadith* and *Duas*; Space and Enter count in *Tasbih*. A row of cards moves when it is dragged with the mouse, where letting go opened the card.
+- **Wide windows: sheets keep to the middle.** A list of languages ran the whole width of the screen. A surah read as text keeps to a column, and the mushaf's two pages stand together as one book. On tablets too.
+- **Small windows: the mushaf's index is a button in its header,** with the surahs, juz and bookmarks, where there is no room for it beside the page. In a low window *Today* puts the countdown beside the day's times, so all five are in sight.
+- **Mac: the window has a smallest size,** and opens in the app's own theme from its first moment.
+- **"Your phone" is "your device" in the texts a computer shows too,** in all languages.
 - **After a break in a khatmah, a way on and not a debt.** Where the row said "462 pages behind" it now says where you carry on from and when you would finish, and a tap paces it from today. A memorised portion more than a week late is *due today*, without the count of days.
 - **Log: nothing looks chosen before you choose.** "On time" was tinted on every prayer not logged yet. With large text the four answers stand two to a row.
 - **App icons: this phone's own style comes first,** and the other phones' further down. The one in use has a tick.
@@ -40,6 +45,12 @@ All notable changes to this project are documented here. The format is inspired 
 - **Three duas whose hadith every grader the app cites calls weak**: for entering the home (*Protection*), “…and made us Muslims” after eating (*Food*), and “By Your Noble Face” before sleeping (*Sleep*).
 
 ### Fixed
+- **Windows, Linux and the browser: Today starts on the right countdown.** For about two seconds after the start it showed the whole time between two prayers (3 h 17 m where 1 h 5 m was left) and then ran down to the true one.
+- **Windows, Linux and the browser in Arabic and Urdu: the Log's graph is whole.** It was half empty, or empty. The figures stand over their words, the back arrow points the way back, and a scroll bar no longer lies over the times of Isha in *Month*.
+- **Windows and Linux: the clock is the computer's.** In English on a computer set to a 24-hour clock, times had AM and PM. If your prayer times change from 12-hour to 24-hour here, that is why; *Settings › Appearance & language › Time format* still decides it for good.
+- **Windows, Linux and the browser, smaller things:** the surah's name no longer lies under the buttons in a narrow window; the month's columns stand under their names beside a scroll bar; a switch that is on has its own colour; the month over the Log's graph is written out; no ring round the window when a sheet opens; *Live activity*, which a computer does not have, is no longer offered.
+- **Quran search says "The first 50"** where a word is in more ayahs than it lists, instead of giving 50 as the number.
+- **In Arabic and Urdu, the mushaf's index and Tilawah's suggestions name the surahs in Arabic.** They led with the Latin names.
 - **Large text on a small phone, page by page.** What Settings' pages hold, the recommendations on the Quran page, the surahs to mark in Hifz, the month's source and the Log's lines are written out instead of cut; the tabs at the foot of the Quran page no longer cover half of it; Tasbih scrolls from a slightly larger text on; and a notice keeps its words, with its answer under them, where only the answer had room.
 - **Bengali and Hindi on the iPhone: the tops of the letters are no longer cut off on Today** (মাগরিব was read মাগারব). The date there uses the digits 0–9 as the rest does.
 - **A link to the month's shareable page opens it.** It opened the table.

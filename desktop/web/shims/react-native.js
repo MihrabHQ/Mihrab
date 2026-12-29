@@ -172,13 +172,19 @@ export const BackHandler = {
 import React from 'react';
 
 const FlatStyle = RNW.StyleSheet;
+/** The direction the page around a text is laid out in (see Text below). */
+const LaidOut = React.createContext('ltr');
 export const View = React.forwardRef(function View(/** @type {any} */ props, ref) {
   const style = props.style;
   if (style != null) {
     const flat = FlatStyle.flatten(style);
     if (flat && (flat.direction === 'rtl' || flat.direction === 'ltr')) {
       const { direction, ...rest } = flat;
-      return React.createElement(RNW.View, { ...props, style: rest, dir: props.dir ?? direction, ref });
+      return React.createElement(
+        LaidOut.Provider,
+        { value: direction },
+        React.createElement(RNW.View, { ...props, style: rest, dir: props.dir ?? direction, ref }),
+      );
     }
     if (flat && flat.direction != null) {
       const { direction: _unused, ...rest } = flat;
@@ -229,11 +235,22 @@ export const Animated = {
  * happens: an explicit width is the width, and clip clips.
  */
 const TEXT_CLIP = { maxWidth: 'none', textOverflow: 'clip' };
+/**
+ * In a page laid out right to left a phone starts every text at the right,
+ * whatever it says. A browser starts each at the side of its own first
+ * letter, and a number or a Latin name went to the left: the Log's figures
+ * stood away from the words under them.
+ */
+const FROM_RIGHT = { textAlign: 'right' };
 export const Text = React.forwardRef(function Text(/** @type {any} */ props, ref) {
-  if (props.ellipsizeMode === 'clip') {
-    return React.createElement(RNW.Text, { ...props, ref, style: [props.style, TEXT_CLIP] });
+  const rtl = React.useContext(LaidOut) === 'rtl';
+  let style = props.style;
+  if (rtl) {
+    const flat = FlatStyle.flatten(style);
+    if (flat?.textAlign == null || flat.textAlign === 'auto') style = [style, FROM_RIGHT];
   }
-  return React.createElement(RNW.Text, { ...props, ref });
+  if (props.ellipsizeMode === 'clip') style = [style, TEXT_CLIP];
+  return React.createElement(RNW.Text, { ...props, ref, style });
 });
 Text.displayName = 'Text';
 
@@ -264,3 +281,8 @@ export class FlatList extends /** @type {any} */ (RNW.FlatList) {
     if (super.componentWillUnmount) super.componentWillUnmount();
   }
 }
+
+/** A switch that is on keeps the thumb it was given: react-native-web's own is teal whatever the track. */
+export const Switch = React.forwardRef(function Switch(/** @type {any} */ props, ref) {
+  return React.createElement(RNW.Switch, { activeThumbColor: props.thumbColor ?? '#FFFFFF', ...props, ref });
+});

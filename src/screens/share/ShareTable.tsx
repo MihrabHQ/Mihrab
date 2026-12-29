@@ -2,7 +2,7 @@
 // contract (share-image must render identically regardless of in-app
 // theme; donations section uses platform brand colors).
 import { memo, useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import type { TFunction } from 'i18next';
 import type { MonthDayEntry } from '../../prayer/loadMonthPrayerTimes';
 import { TABLE_COLUMNS, OPTIONAL_TIME_KEYS } from '../../types/prayer';
@@ -148,7 +148,7 @@ function ShareTableImpl({ rows, locale, t, rtl, hour12 }: Props) {
               <Text
                 numberOfLines={1}
                 adjustsFontSizeToFit
-                style={[styles.headerText, { color: HEADER_ACCENT }]}>
+                style={[styles.headerText, styles.headerTextFit, { color: HEADER_ACCENT }]}>
                 {t('month.gregorian', 'Greg.')}
               </Text>
             </View>
@@ -372,6 +372,8 @@ const styles = StyleSheet.create({
   // "1 Dhul-Qa'dah" beside a Gregorian day's two figures.
   cellHijri: { flex: 1.6, paddingHorizontal: 3 },
   headerText: { fontSize: 10, fontWeight: '500', textAlign: 'center' },
+  // A browser does not shrink a line to its room (`adjustsFontSizeToFit`): set small enough there for the longest word.
+  headerTextFit: Platform.OS === 'web' ? { fontSize: 8, marginHorizontal: -4 } : {},
   headerTextQuiet: { fontSize: 9, fontWeight: '400', textAlign: 'center' },
   cellText: { fontSize: 9.5, textAlign: 'center' },
   cellTextSalah: { fontSize: 11, fontWeight: '400', textAlign: 'center' },

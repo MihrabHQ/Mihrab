@@ -22,6 +22,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useAppPalette } from '../../hooks/useAppPalette';
 import { SURAHS } from '../../quran/quran';
+import { surahName } from '../../quran/surahName';
 import type { ListenProgress } from '../../quran/audio/listenProgress';
 import {
   listenSuggestions,
@@ -31,8 +32,9 @@ import { PlayIcon, ShuffleIcon, SparkIcon } from '../../quran/audio/PlaybackIcon
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
 
-function surahName(n: number): string {
-  return SURAHS.find(s => s.number === n)?.romanized ?? String(n);
+function nameOf(n: number, language: string): string {
+  const surah = SURAHS.find(s => s.number === n);
+  return surah ? surahName(surah, language) : String(n);
 }
 
 function ListenAgainPanelImpl({
@@ -50,7 +52,7 @@ function ListenAgainPanelImpl({
   onShuffle: () => void;
   onSuggestion: (s: ListenSuggestion) => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { palette } = useAppPalette();
   // Worked out when the panel is drawn: it is drawn when someone arrives
   // at an idle player, which is the moment the hour matters.
@@ -69,7 +71,7 @@ function ListenAgainPanelImpl({
             accessibilityRole="button"
             accessibilityLabel={`${t('quran.listenAgain.resume', {
               defaultValue: 'Continue {{surah}}',
-              surah: surahName(progress.surah),
+              surah: nameOf(progress.surah, i18n.language),
             })} — ${t('quran.listenAgain.resumeSub', {
               defaultValue: 'From ayah {{ayah}}, where you stopped listening',
               ayah: progress.ayah,
@@ -86,7 +88,7 @@ function ListenAgainPanelImpl({
               numberOfLines={1}>
               {t('quran.listenAgain.resume', {
                 defaultValue: 'Continue {{surah}}',
-                surah: surahName(progress.surah),
+                surah: nameOf(progress.surah, i18n.language),
               })}
             </Text>
             <Text
@@ -126,7 +128,7 @@ function ListenAgainPanelImpl({
       </View>
       <View style={styles.grid}>
         {suggestions.map(s => {
-          const title = s.titleKey ? t(s.titleKey, s.titleDefault ?? '') : surahName(s.surah);
+          const title = s.titleKey ? t(s.titleKey, s.titleDefault ?? '') : nameOf(s.surah, i18n.language);
           const reason = t(s.reasonKey, s.reasonDefault);
           return (
             <Pressable

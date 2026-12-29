@@ -13,6 +13,8 @@ describe('the wide page', () => {
     [600, 700, 0, 2, false],
     [900, 700, 1, 2, false],
     [1280, 690, 2, 3, false],
+    [760, 500, 0, 2, true],
+    [600, 500, 0, 2, false],
     [1000, 380, 0, 2, true],
     [1400, 380, 0, 3, true],
   ])('at %d by %d', (w, h, sides, below, beside) => {

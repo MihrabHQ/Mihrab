@@ -35,6 +35,7 @@ import { useFontScale } from '../../hooks/useFontScale';
 import { useLayoutRtl } from '../../i18n/useLayoutRtl';
 import { KeepsSideways } from '../../navigation/KeepsSideways';
 import { isMacCatalyst } from '../../responsive/breakpoints';
+import { scrollBarRoom } from '../../responsive/scrollBar';
 import type { MonthDayEntry } from '../../prayer/loadMonthPrayerTimes';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { typeStyle } from '../../theme/typography';
@@ -248,8 +249,10 @@ function MonthTableImpl({
   const readerScale = Math.max(1, useFontScale());
   const fontScale = Math.min(MAX_FONT_SCALE, readerScale);
   const hijriVersion = useHijriCalendarVersion();
-  const [width, setWidth] = useState(guess);
-  const onLayout = useCallback((e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width)), []);
+  // Where the table is the page, its rows are beside a scroll bar and its headings are not: both keep clear of it.
+  const bar = page ? scrollBarRoom() : 0;
+  const [width, setWidth] = useState(guess - bar);
+  const onLayout = useCallback((e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width) - bar), [bar]);
 
   const labels = useMemo(() => COLUMNS.map(key => t(`prayer.${key}`)), [t]);
   const shortLabels = useMemo(() => COLUMNS.map(key => (key === 'Sunrise' ? t('month.sunriseShort') : t(`prayer.${key}`))), [t]);

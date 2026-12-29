@@ -41,7 +41,7 @@ import { currentDeviceClass, type DeviceClass } from '../responsive/deviceClass'
 import { usePagingKeySuspension } from './useKeyPaging';
 import { RADIUS, SPACING } from '../theme/tokens';
 import { solidColor } from '../theme/appPalette';
-import { surahMeaning } from './surahName';
+import { surahMeaning, surahName, usesArabicScript } from './surahName';
 import { useRenderClock } from '../hooks/useRenderClock';
 
 /**
@@ -118,7 +118,9 @@ function MushafIndexSidebarImpl({
   // The time as of this render, as a value the React Compiler sees change
   // (hooks/useRenderClock.ts): the clock read here directly is kept stale.
   const clock = useRenderClock();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  // In Arabic and Urdu the Arabic name is the name, and is not said twice.
+  const arabicFirst = usesArabicScript(i18n.language);
   const { palette } = useAppPalette();
   const quran = useQuranState();
   const [tab, setTab] = useState<Tab>('surah');
@@ -191,7 +193,7 @@ function MushafIndexSidebarImpl({
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ selected: reading }}
-        accessibilityLabel={`${item.number}. ${item.romanized}`}
+        accessibilityLabel={`${item.number}. ${surahName(item, i18n.language)}`}
         onPress={() => onSelectPage(item.page)}
         style={[
           styles.row,
@@ -204,16 +206,18 @@ function MushafIndexSidebarImpl({
         </Text>
         <View style={styles.rowBody}>
           <Text style={[styles.rowTitle, { color: palette.text }]} numberOfLines={1}>
-            {item.romanized}
+            {surahName(item, i18n.language)}
           </Text>
           <Text style={[styles.rowMeta, { color: palette.muted }]} numberOfLines={1}>
             {`${t(`quran.${item.type}`, item.type)} · ${item.ayahCount}`}
             {reading ? ` · ${t('quran.reading', 'reading')}` : ''}
           </Text>
         </View>
-        <Text style={[styles.rowArabic, { color: palette.text }]} numberOfLines={1}>
-          {item.arabic}
-        </Text>
+        {arabicFirst ? null : (
+          <Text style={[styles.rowArabic, { color: palette.text }]} numberOfLines={1}>
+            {item.arabic}
+          </Text>
+        )}
       </Pressable>
     );
   };

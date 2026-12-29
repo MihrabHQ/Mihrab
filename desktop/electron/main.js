@@ -213,6 +213,29 @@ function debugHooks(w) {
   }
 }
 
+/**
+ * The clock the computer shows. Windows keeps a time format the reader can
+ * change apart from the region ("HH:mm", "h:mm tt"), asked for as the app
+ * starts and here before the page asks; Linux has LC_TIME.
+ */
+let clock24;
+if (process.platform === 'win32') {
+  require('child_process').execFile(
+    'reg',
+    ['query', 'HKCU\\Control Panel\\International', '/v', 'sShortTime'],
+    { windowsHide: true, timeout: 3000 },
+    (err, out) => {
+      const format = err ? null : /sShortTime\s+REG_SZ\s+(.+)/.exec(String(out))?.[1];
+      if (format) clock24 = /H/.test(format);
+    },
+  );
+}
+function clockLocale() {
+  const env = process.platform === 'linux' && (process.env.LC_ALL || process.env.LC_TIME || process.env.LANG);
+  const named = env && /^([a-z]{2,3})[_-]([A-Z]{2})/.exec(env);
+  return named ? `${named[1]}-${named[2]}` : app.getSystemLocale();
+}
+
 function registerIpc() {
   fsIpc.register();
   notifications.register(() => win);
@@ -225,6 +248,8 @@ function registerIpc() {
     arch: process.arch,
     locale: app.getLocale(),
     preferredLanguages: app.getPreferredSystemLanguages(),
+    clock24,
+    clockLocale: clockLocale(),
     name: app.getName(),
     hostname: require('os').hostname().replace(/\.local$/, ''),
   });

@@ -30,11 +30,19 @@ import { TabBackButton } from './TabBackButton';
  * Tilawah had it on the left, Settings and the duas on the right. Where the
  * two directions differ, ours stands in the toolbar's far slot; where they
  * agree, the toolbar's own is right already.
+ *
+ * In Electron and the browser the header is drawn by React Navigation, which
+ * mirrors it with the page but pointed its arrow by the computer's direction:
+ * in Arabic it stood on the right and pointed left. There the button is ours
+ * in either direction, the one every other page has.
  */
 export function trailingBackOptions(
   navigation: { goBack(): void },
   rtl: boolean,
 ): NativeStackNavigationOptions {
+  if (Platform.OS === 'web') {
+    return { headerBackVisible: false, headerLeft: () => <TabBackButton onPress={() => navigation.goBack()} /> };
+  }
   const ours = Platform.OS === 'ios' ? rtl : Platform.OS === 'android' && rtl !== I18nManager.isRTL;
   if (!ours) return {};
   return {

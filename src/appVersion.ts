@@ -8,13 +8,14 @@ export type InstalledAppVersion = {
 function fromNative(): InstalledAppVersion {
   return {
     versionName: AppVersionModule?.versionName?.trim() || 'unknown',
-    buildNumber: AppVersionModule?.buildNumber?.trim() || 'unknown',
+    // Windows, Linux and the browser have the version alone.
+    buildNumber: AppVersionModule?.buildNumber?.trim() ?? '',
   };
 }
 
 export function getInstalledAppVersionLabel(): string {
   const v = fromNative();
-  return `${v.versionName} (${v.buildNumber})`;
+  return v.buildNumber ? `${v.versionName} (${v.buildNumber})` : v.versionName;
 }
 
 /**

@@ -128,7 +128,7 @@
     "trackLabelHorizon": "Cakrawala",
     "timezoneShiftNotice": "Waktu setempat telah berubah ({{from}} → {{to}}). Waktu salat sudah diperbarui.",
     "zoneDataStaleNotice": "Data zona waktu ponselmu masih menempatkan Maroko di GMT+1, yang ditinggalkan Maroko pada September 2026, sehingga jam ponsel — dan waktu di sini, yang ditulis menurutnya — satu jam lebih cepat dari waktu kementerian. Pembaruan perangkat lunak ponsel memperbaikinya. Sementara itu, atur zona waktu secara manual ke GMT (Tanggal & waktu → zona waktu otomatis nonaktif): jam menjadi benar dan aplikasi menulis waktu kementerian.",
-    "zoneDataStaleFixedNotice": "Data zona waktu ponselmu sudah usang: di tempatmu, jam tetap di {{offset}} sepanjang tahun sejak {{since}}, dan ponselmu tidak mengetahuinya, sehingga jamnya — dan waktu di sini, yang ditulis menurutnya — meleset {{minutes}} menit. Pembaruan perangkat lunak ponsel memperbaikinya. Sementara itu, matikan zona waktu otomatis (Tanggal & waktu) dan pilih zona di {{offset}}: jam dan waktunya pun tepat.",
+    "zoneDataStaleFixedNotice": "Data zona waktu perangkatmu sudah usang: di tempatmu, jam tetap di {{offset}} sepanjang tahun sejak {{since}}, dan perangkatmu tidak mengetahuinya, sehingga jamnya — dan waktu di sini, yang ditulis menurutnya — meleset {{minutes}} menit. Pembaruan sistem perangkat memperbaikinya. Sementara itu, matikan zona waktu otomatis (Tanggal & waktu) dan pilih zona di {{offset}}: jam dan waktunya pun tepat.",
     "pullToRefresh": "Tarik ke bawah untuk menyegarkan",
     "pullRelease": "Lepaskan untuk menyegarkan",
     "pullRefreshing": "Memperbarui waktu salat Anda…",
@@ -144,7 +144,7 @@
     "apiErrorTitle": "Tidak dapat memuat waktu",
     "coordLat": "Lintang harus antara -90 dan 90.",
     "coordLng": "Garis bujur harus antara -180 dan 180.",
-    "gpsPermission": "Izinkan lokasi di setelan ponsel, atau cari tempat Anda di bawah.",
+    "gpsPermission": "Izinkan lokasi di setelan perangkat, atau cari tempat Anda di bawah.",
     "gpsRead": "Tidak dapat membaca posisi GPS.",
     "gpsRequest": "Tidak dapat meminta lokasi.",
     "locationOff": "Lokasi dimatikan di perangkat ini. Nyalakan, atau masukkan tempat Anda di bawah.",
@@ -173,7 +173,7 @@
     "gregorian": "Gregorian",
     "prayerTimes": "Waktu Salat",
     "daruriLegend": "Baris kecil di bawah Subuh, Asar, dan Isya adalah kapan waktu pertama (pilihan) masing-masing berakhir. Zuhur berakhir saat Asar masuk dan Magrib saat Isya masuk, jadi keduanya adalah kolom itu sendiri. Milik Subuh dan Asar bersifat perkiraan.",
-    "calculatedOnPhone": "hari ini dihitung di ponsel",
+    "calculatedOnPhone": "hari ini dihitung di perangkat",
     "sunriseShort": "Terbit"
   },
   "share": {
@@ -214,7 +214,7 @@
     "heroLookSky": "Dilukis",
     "heroLookTrack": "Lintasan",
     "heroLookHelp": "Dilukis menampilkan matahari dan bulan di langit. Lintasan menggambar pita sebagai grafik: cakrawala sebagai garis, lintasan matahari hari ini (bulan pada malam hari) sesuai skala di tempat Anda, dan cincin di tempat ia berada pada salat berikutnya.",
-    "themeHelp": "Sistem mengikuti mode terang atau gelap ponsel. Dengan warna sistem aktif, aplikasi memakai warna ponsel Anda, termasuk Material You di Android.",
+    "themeHelp": "Sistem mengikuti mode terang atau gelap perangkat. Dengan warna sistem aktif, aplikasi memakai warna perangkat Anda, termasuk Material You di Android.",
     "clockFormat": "Format waktu",
     "clockFormatAuto": "Otomatis",
     "clockFormat12": "12 jam",
@@ -234,12 +234,12 @@
     "providerAutoLine": "Otomatis · {{label}}",
     "providerAutoHelp": "Di negara yang menerbitkan jadwalnya sendiri — Swedia, Maroko, Aljazair, Singapura, Malaysia — jadwal diambil dari sana; di tempat lain dari AlAdhan. Pilih sumber di bawah untuk mengunci satu penyedia.",
     "zoneDataStale": "Data zona waktu ponselmu sudah usang: masih menempatkan Maroko di GMT+1, yang ditinggalkan Maroko pada September 2026, sehingga jam ponsel dan waktu yang ditulis menurutnya satu jam lebih cepat. Pembaruan perangkat lunak ponsel memperbaikinya; sementara itu, atur zona waktu secara manual ke GMT (Tanggal & waktu → zona waktu otomatis nonaktif).",
-    "zoneDataStaleFixed": "Data zona waktu ponselmu sudah usang: di tempatmu, jam tetap di {{offset}} sepanjang tahun sejak {{since}}, dan ponsel tidak mengetahuinya, sehingga jamnya dan waktu yang ditulis menurutnya meleset {{minutes}} menit. Pembaruan perangkat lunak ponsel memperbaikinya; sementara itu, matikan zona waktu otomatis (Tanggal & waktu) dan pilih zona di {{offset}}.",
+    "zoneDataStaleFixed": "Data zona waktu perangkatmu sudah usang: di tempatmu, jam tetap di {{offset}} sepanjang tahun sejak {{since}}, dan perangkat tidak mengetahuinya, sehingga jamnya dan waktu yang ditulis menurutnya meleset {{minutes}} menit. Pembaruan sistem perangkat memperbaikinya; sementara itu, matikan zona waktu otomatis (Tanggal & waktu) dan pilih zona di {{offset}}.",
     "providerOverridden": "{{picked}} tidak punya jadwal untuk lokasi Anda, jadi {{used}} yang dipakai.",
     "location": "Lokasi",
     "automatic": "Otomatis",
     "manual": "Manual",
-    "automaticLocationHelp": "Mengikuti ponsel Anda: setiap kali dibuka, Mihrab mencari tempat Anda berada dan memindahkan waktu salat, pengingat, dan widget ke sana. Jika Anda tidak ditemukan, tempat itu ditandai “Belum diperbarui” dan waktu tetap pada tempat terakhir yang ditemukan.",
+    "automaticLocationHelp": "Mengikuti perangkat Anda: setiap kali dibuka, Mihrab mencari tempat Anda berada dan memindahkan waktu salat, pengingat, dan widget ke sana. Jika Anda tidak ditemukan, tempat itu ditandai “Belum diperbarui” dan waktu tetap pada tempat terakhir yang ditemukan.",
     "latPlaceholder": "Lintang",
     "lngPlaceholder": "Garis bujur",
     "applyCoords": "Terapkan koordinat",
@@ -462,8 +462,8 @@
     "laBlockedAction": "Aktifkan",
     "laBlockedHelp": "Android menampilkan kartu sebagai notifikasi biasa: tanpa chip di bilah status dan tanpa apa pun di layar selalu aktif. Aktifkan Pembaruan Langsung untuk Mihrab di setelan sistem.",
     "locationRefusedTitle": "Lokasi nonaktif untuk Mihrab",
-    "locationRefusedHelp": "Waktu tetap mengikuti tempat terakhir yang ditemukan. Izinkan lokasi untuk Mihrab di setelan ponsel, atau pilih Manual di atas.",
-    "alertsRefusedHelp": "Ponsel tidak menampilkan notifikasi Mihrab, jadi tidak ada pengingat salat yang bisa sampai. Izinkan di setelannya.",
+    "locationRefusedHelp": "Waktu tetap mengikuti tempat terakhir yang ditemukan. Izinkan lokasi untuk Mihrab di setelan perangkat, atau pilih Manual di atas.",
+    "alertsRefusedHelp": "Perangkat tidak menampilkan notifikasi Mihrab, jadi tidak ada pengingat salat yang bisa sampai. Izinkan di setelannya.",
     "laNoNotifTitle": "Notifikasi nonaktif untuk Mihrab",
     "laNoNotifHelp": "Android sama sekali tidak mengizinkan Mihrab menampilkan kartu. Izinkan notifikasi untuk Mihrab di setelan sistem.",
     "resetTitle": "Setel ulang aplikasi?",
@@ -481,7 +481,7 @@
     "methodUpdatesHelpFdroid": "Ini mengunduh kode dari repositori Mihrab di GitHub yang tidak dibangun atau diperiksa oleh F-Droid. Tetap mati sampai Anda menyalakannya.",
     "prayerSounds": "Suara salat",
     "prayerSoundsBlurb": "Azan, pemberitahuan biasa, atau senyap untuk tiap salat, setiap hari atau per hari dalam sepekan",
-    "prayerSoundsFooter": "Pilih bagaimana tiap salat memberi tahu Anda. Ini pilihan yang sama dengan tombol di tiap salat pada layar utama, jadi mengubah yang satu mengubah yang lain. Android maupun iOS tidak mengizinkan aplikasi mengatur volume berbeda per notifikasi, jadi volume mengikuti pengaturan ponsel Anda.",
+    "prayerSoundsFooter": "Pilih bagaimana tiap salat memberi tahu Anda. Ini pilihan yang sama dengan tombol di tiap salat pada layar utama, jadi mengubah yang satu mengubah yang lain. Android maupun iOS tidak mengizinkan aplikasi mengatur volume berbeda per notifikasi, jadi volume mengikuti pengaturan perangkat Anda.",
     "prayerSoundsExtrasFooter": "Matahari terbit dan waktu malam bisa berupa notifikasi atau senyap. Azan hanya untuk lima salat. Baris ini muncul saat waktunya diaktifkan di “Waktu tambahan”.",
     "alertModeAdhan": "Azan",
     "adhanUnused": "Belum dipakai: tidak ada salat yang disetel ke azan.",
@@ -576,12 +576,12 @@
     "helpMihrabBlurb": "Beri nilai, ceritakan kepada orang lain, bagikan jadwal salat sebulan.",
     "calcHiddenNamazvakti": "Türkiye Takvimi punya metodenya sendiri (Subuh 19°, Isya 17°, dengan temkin), jadi daftar metode disembunyikan. Hanya pilihan Asar Hanafi yang berlaku.",
     "calcHiddenPublished": "Sumber ini menerbitkan jadwalnya sendiri, jadi daftar metode disembunyikan.",
-    "providerNamazvaktiNoCity": "namazvakti.com tidak punya jadwal untuk kota di dekat Anda, jadi metode kalendernya dihitung di ponsel — biasanya selisih satu atau dua menit dari situsnya.",
+    "providerNamazvaktiNoCity": "namazvakti.com tidak punya jadwal untuk kota di dekat Anda, jadi metode kalendernya dihitung di perangkat — biasanya selisih satu atau dua menit dari situsnya.",
     "customAnglesHelp": "Sudut matahari di bawah ufuk saat Subuh dan Isya, dalam derajat — seperti pengumuman masjid “kami memakai 16° dan 14°”. Antara 10 dan 24.",
     "customFajrAngle": "Sudut Subuh",
     "customIshaAngle": "Sudut Isya",
     "highLatitudeRule": "Malam musim panas di utara",
-    "highLatitudeRuleHelp": "Di utara sekitar 48° matahari tidak turun cukup jauh pada malam musim panas untuk menentukan Subuh dan Isya, sehingga sebuah aturan menggantikannya. Aturan yang sama dipakai daring dan di ponsel.",
+    "highLatitudeRuleHelp": "Di utara sekitar 48° matahari tidak turun cukup jauh pada malam musim panas untuk menentukan Subuh dan Isya, sehingga sebuah aturan menggantikannya. Aturan yang sama dipakai daring dan di perangkat.",
     "highLatitude": {
       "angle_based": "Berdasarkan sudut",
       "angle_basedHelp": "Malam dibagi menurut sudut metode itu sendiri. Bawaan AlAdhan dan aplikasi.",
@@ -590,7 +590,7 @@
       "seventh_of_night": "Sepertujuh malam",
       "seventh_of_nightHelp": "Isya setelah sepertujuh pertama malam, Subuh pada sepertujuh terakhir."
     },
-    "providerTableFallback": "{{picked}} tidak punya jadwal terbitan untuk hari ini, jadi metodenya sendiri dihitung di ponsel sampai tabelnya mencakup hari ini lagi.",
+    "providerTableFallback": "{{picked}} tidak punya jadwal terbitan untuk hari ini, jadi metodenya sendiri dihitung di perangkat sampai tabelnya mencakup hari ini lagi.",
     "minimalUi": "Minimal",
     "minimalUiHelp": "Satu hal per layar. Hari Ini menyimpan hitung mundur; geser ke atas untuk melihat waktu hari ini. Tab lain menyimpan fungsi masing-masing.",
     "minimalTabIcons": "Ikon, bukan titik",
@@ -753,7 +753,7 @@
     "bestHere": "Cocok dengan lokasi Anda",
     "outOfRegion": "Tidak ada jadwal untuk lokasi Anda — {{fallback}} akan dipakai sebagai gantinya.",
     "footer": "Untuk negara yang memiliki jadwal salat resmi atau nasional, jadwal itu yang dipakai. Wilayah lain dapat ditambahkan nanti.",
-    "namazvaktiNoCity": "Tidak ada jadwal untuk kota di dekat Anda — metode kalendernya akan dihitung di ponsel.",
+    "namazvaktiNoCity": "Tidak ada jadwal untuk kota di dekat Anda — metode kalendernya akan dihitung di perangkat.",
     "diyanetOwn": "Diyanet tidak mencantumkan tempat di dekat Anda — ini metodenya untuk lokasi Anda sendiri.",
     "forLocation": "Untuk {{place}}. Setiap lokasi Anda menyimpan sumbernya sendiri."
   },
@@ -763,7 +763,7 @@
       "name": "AlAdhan"
     },
     "local_adhan": {
-      "desc": "Dihitung di ponselmu dengan Batoul Adhan — tanpa API jaringan.",
+      "desc": "Dihitung di perangkatmu dengan Batoul Adhan — tanpa API jaringan.",
       "name": "Di perangkat (Adhan JS)"
     },
     "islamiska_forbundet": {
@@ -772,11 +772,11 @@
     },
     "habous": {
       "name": "Maroko",
-      "desc": "Metode Kementerian Habous dan Urusan Islam, dihitung di ponsel Anda untuk kota Maroko terdekat dalam daftar — sama persis hingga menit dengan waktu yang diterbitkan kementerian."
+      "desc": "Metode Kementerian Habous dan Urusan Islam, dihitung di perangkat Anda untuk kota Maroko terdekat dalam daftar — sama persis hingga menit dengan waktu yang diterbitkan kementerian."
     },
     "marw": {
       "name": "Aljazair",
-      "desc": "Metode Kementerian Urusan Agama dan Wakaf, dihitung di ponsel Anda untuk kota Aljazair terdekat dalam daftar — sama persis hingga menit dengan waktu yang diterbitkan kementerian."
+      "desc": "Metode Kementerian Urusan Agama dan Wakaf, dihitung di perangkat Anda untuk kota Aljazair terdekat dalam daftar — sama persis hingga menit dengan waktu yang diterbitkan kementerian."
     },
     "namazvakti": {
       "name": "Türkiye Takvimi (namazvakti.com)",
@@ -784,15 +784,15 @@
     },
     "diyanet": {
       "name": "Diyanet",
-      "desc": "Metode Diyanet untuk seluruh dunia (Kongres Waktu Salat 2021), dihitung di ponsel Anda untuk lokasi Anda — sesuai dengan tabel terbitan Diyanet hingga menitnya."
+      "desc": "Metode Diyanet untuk seluruh dunia (Kongres Waktu Salat 2021), dihitung di perangkat Anda untuk lokasi Anda — sesuai dengan tabel terbitan Diyanet hingga menitnya."
     },
     "igmg": {
       "name": "IGMG",
-      "desc": "Kalender salat Islamische Gemeinschaft Millî Görüş: tabel Diyanet, sebagaimana diterbitkan IGMG untuk kota-kotanya — dihitung di ponsel Anda dengan metode Diyanet untuk tempat terdaftar terdekat."
+      "desc": "Kalender salat Islamische Gemeinschaft Millî Görüş: tabel Diyanet, sebagaimana diterbitkan IGMG untuk kota-kotanya — dihitung di perangkat Anda dengan metode Diyanet untuk tempat terdaftar terdekat."
     },
     "iggo": {
       "name": "IGGÖ",
-      "desc": "Waktu salat terpadu Islamische Glaubensgemeinschaft in Österreich untuk sembilan kotanya, yang hingga menit adalah tabel Diyanet — dihitung di ponsel Anda dengan metode Diyanet untuk yang terdekat dari kesembilan kota itu."
+      "desc": "Waktu salat terpadu Islamische Glaubensgemeinschaft in Österreich untuk sembilan kotanya, yang hingga menit adalah tabel Diyanet — dihitung di perangkat Anda dengan metode Diyanet untuk yang terdekat dari kesembilan kota itu."
     },
     "muis": {
       "name": "Singapura",
@@ -804,7 +804,7 @@
     },
     "kemenag": {
       "name": "Indonesia",
-      "desc": "Metode Kementerian Agama (Kemenag), dihitung di ponsel Anda untuk kabupaten atau kota Anda — sama persis hingga menit dengan jadwal yang diterbitkan Kemenag."
+      "desc": "Metode Kementerian Agama (Kemenag), dihitung di perangkat Anda untuk kabupaten atau kota Anda — sama persis hingga menit dengan jadwal yang diterbitkan Kemenag."
     },
     "london": {
       "name": "London",
@@ -1030,7 +1030,7 @@
     "empty": "Tambahkan lokasi tersimpan agar Anda bisa berpindah di antaranya dengan cepat.",
     "add": "Tambah lokasi baru",
     "useAuto": "Lokasi saya",
-    "notUpdatedHelp": "Posisi Anda belum dapat ditemukan saat ini, jadi waktu ini masih untuk tempat terakhir yang ditemukan. Pastikan lokasi aktif untuk ponsel Anda dan untuk Mihrab, lalu coba lagi.",
+    "notUpdatedHelp": "Posisi Anda belum dapat ditemukan saat ini, jadi waktu ini masih untuk tempat terakhir yang ditemukan. Pastikan lokasi aktif untuk perangkat Anda dan untuk Mihrab, lalu coba lagi.",
     "addPrompt": "Beri nama lokasi ini",
     "addPlaceholder": "Rumah, Kantor, Perjalanan…",
     "cancel": "Batal",
@@ -1068,6 +1068,7 @@
     "setPosition": "Set {{index}} dari {{total}}",
     "ofTarget": "dari {{target}}",
     "tapAnywhere": "Ketuk di mana saja",
+    "clickOrSpace": "Klik, atau tekan Spasi",
     "upNext": "Berikutnya",
     "resetSet": "Atur ulang set",
     "skip": "Lewati"
@@ -2280,6 +2281,7 @@
     "tabJuz": "Juz",
     "tabBookmarks": "Penanda",
     "searchResults": "{{count}} ayat ditemukan",
+    "searchResultsFirst": "{{count}} ayat pertama yang ditemukan",
     "noBookmarks": "Belum ada penanda — ketuk ayat mana pun saat membaca untuk menandai atau membintanginya.",
     "starred": "Berbintang",
     "shareAsImage": "Bagikan sebagai gambar",
@@ -2535,7 +2537,7 @@
     "touchLockedHintButtons": "Halaman terkunci: tombol volume membaliknya.",
     "touchLockExplain": "Halaman terkunci: tidak akan berpindah atau bergeser di bawah tangan, tetapi ketukan pada sebuah kata tetap membuka ayatnya.",
     "touchLockExplainFreeze": "Halaman terkunci dan hanya menjawab tekan dan tahan.",
-    "keepAwakeHelp": "Menjaga layar tetap menyala selama surah, mushaf, atau Tilawah terbuka, dan melepaskannya begitu Anda keluar — sehingga mengikuti ayat sambil mendengarkan bacaan tidak perlu menyentuh layar. Batas waktu layar ponsel Anda tidak diubah.",
+    "keepAwakeHelp": "Menjaga layar tetap menyala selama surah, mushaf, atau Tilawah terbuka, dan melepaskannya begitu Anda keluar — sehingga mengikuti ayat sambil mendengarkan bacaan tidak perlu menyentuh layar. Batas waktu layar perangkat Anda tidak diubah.",
     "khatmahBehindPages": "tertinggal {{count}} halaman",
     "khatmahStartAgain": "Lanjut dari halaman {{page}}, selesai pada {{date}}",
     "khatmahStartAgainHelp": "Halaman yang terlewat tidak dihitung sebagai utang",
@@ -2879,9 +2881,9 @@
     },
     "alerts": {
       "title": "Beri tahu Anda saat waktu salat?",
-      "body": "Notifikasi saat setiap waktu salat masuk — dengan azan, atau nada ponsel Anda sendiri. Hanya di perangkat ini.",
+      "body": "Notifikasi saat setiap waktu salat masuk — dengan azan, atau nada perangkat Anda sendiri. Hanya di perangkat ini.",
       "cta": "Ya, beri tahu saya",
-      "denied": "Ponsel Anda memblokir notifikasi dari Mihrab. Anda dapat mengaktifkannya nanti di Pengaturan → Notifikasi.",
+      "denied": "Perangkat Anda memblokir notifikasi dari Mihrab. Anda dapat mengaktifkannya nanti di Pengaturan → Notifikasi.",
       "adhan": "Azan",
       "adhanMore": "Azan lainnya ada di Pengaturan",
       "preReminder": "Ingatkan sebelumnya",
@@ -3188,7 +3190,7 @@
     "marwWindow": "Kementerian menerbitkan satu tahun Hijriah sekaligus, sebagai pembaruan aplikasinya sendiri. Jendela ini berlaku sampai akhir tahun itu dan diperbarui saat tahun berikutnya terbit, sekitar Juni.",
     "sourceNamazvakti": "namazvakti.com",
     "serverNamazvakti": "Türkiye Takvimi · namazvakti.com",
-    "namazvaktiIndex": "Indeks kota yang dicantumkan situs, bukan jadwal: ponsel mencari kota terdekatnya di sini lalu mengambil jadwal setahun kota itu dari situs.",
+    "namazvaktiIndex": "Indeks kota yang dicantumkan situs, bukan jadwal: perangkat mencari kota terdekatnya di sini lalu mengambil jadwal setahun kota itu dari situs.",
     "citiesPlaced": "{{located}} dari {{listed}} kota sudah dipetakan",
     "nearestCity": "Kota Anda",
     "yearFetched": "Tahun diunduh",
@@ -4770,22 +4772,22 @@
     "photoOfferBody": "Foto ini datang bersama {{count}} foto lain ({{size}}), diunduh dari GitHub milik Mihrab. Anda dapat menghapusnya di Pengaturan → Unduhan.",
     "shapeTooLong": "Terlalu panjang untuk {{shapes}}.",
     "splitAyat": "Terlalu panjang untuk satu kartu dalam bentuk apa pun, jadi dibagi menjadi dua kartu di antara ayat.",
-    "hadithNotHere": "Hadis ini belum ada di ponsel dalam bahasa hadis Anda. Unduh di tab Hadis, lalu buat kartunya.",
+    "hadithNotHere": "Hadis ini belum ada di perangkat dalam bahasa hadis Anda. Unduh di tab Hadis, lalu buat kartunya.",
     "textNotHere": "Teks untuk kartu ini tidak dapat dimuat.",
     "tooLongWithTranslation": "Terlalu panjang untuk gambar beserta terjemahannya, dalam bentuk apa pun. Tanpa terjemahan, muat.",
     "tooLongForImage": "Terlalu panjang untuk gambar dalam bentuk apa pun. Anda dapat membagikannya sebagai teks.",
     "withoutTranslation": "Tanpa terjemahan",
     "withoutTafsir": "Tanpa tafsir",
     "shareAsText": "Bagikan sebagai teks",
-    "translationNone": "Terjemahan Anda belum punya apa pun untuk ayat-ayat ini di ponsel. Baca sekali di Al-Qur’an dengan koneksi internet, atau pilih terjemahan lain.",
-    "translationPartial": "Terjemahan Anda kehilangan sebagian ayat ini di ponsel, jadi tidak ditampilkan daripada hanya sebagian. Baca sekali di Al-Qur’an dengan koneksi internet.",
+    "translationNone": "Terjemahan Anda belum punya apa pun untuk ayat-ayat ini di perangkat. Baca sekali di Al-Qur’an dengan koneksi internet, atau pilih terjemahan lain.",
+    "translationPartial": "Terjemahan Anda kehilangan sebagian ayat ini di perangkat, jadi tidak ditampilkan daripada hanya sebagian. Baca sekali di Al-Qur’an dengan koneksi internet.",
     "hadithNoTranslation": "Hadis ini tidak punya terjemahan dalam bahasa hadis Anda, jadi kartu menampilkan teks Arabnya.",
-    "tafsirNone": "{{edition}} tidak punya tafsir untuk ayat-ayat ini di ponsel. Pilih yang lain, atau baca sekali di Al-Qur’an dengan koneksi internet.",
+    "tafsirNone": "{{edition}} tidak punya tafsir untuk ayat-ayat ini di perangkat. Pilih yang lain, atau baca sekali di Al-Qur’an dengan koneksi internet.",
     "explanationNone": "Kartu hadis ini tidak punya penjelasan: terlalu panjang untuk kartu, atau tidak ada dalam bahasa hadis Anda.",
     "videoNoTafsir": "Video menampilkan ayat dan terjemahan; tafsir untuk kartu gambar.",
     "textLanguage": "Bahasa terjemahan",
     "catAll": "Semua",
-    "hadithLangNotHere": "Hadis dalam {{language}} belum ada di ponsel ini. Unduh untuk membuat kartu dalam bahasa itu."
+    "hadithLangNotHere": "Hadis dalam {{language}} belum ada di perangkat ini. Unduh untuk membuat kartu dalam bahasa itu."
   },
   "instagramOffer": {
     "titleNews": "Mihrab kini ada di Instagram",

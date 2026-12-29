@@ -88,6 +88,9 @@ export function ensureSearchCorpus(): Promise<CorpusEntry[]> {
   return building;
 }
 
+/** As many as a search answers with: a word that is in more is said to be. */
+export const SEARCH_LIMIT = 50;
+
 /**
  * Search Arabic (normalized) and the active translation edition.
  * Returns up to `limit` results, Arabic matches first in mushaf order.
@@ -95,7 +98,7 @@ export function ensureSearchCorpus(): Promise<CorpusEntry[]> {
 export async function searchQuran(
   query: string,
   edition: QuranTranslationId,
-  limit = 50,
+  limit = SEARCH_LIMIT,
 ): Promise<QuranSearchResult[]> {
   const q = query.trim();
   if (q.length < 2) return [];

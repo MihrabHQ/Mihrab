@@ -15,13 +15,16 @@
  * the two should converge on this hook.
  */
 import { useEffect, useRef } from 'react';
+import { Platform } from 'react-native';
 import type {
   LayoutChangeEvent,
   NativeScrollEvent,
   NativeSyntheticEvent,
   ScrollViewInstance,
 } from 'react-native';
-import { maxOffset, offsetAfterGrowth, shouldLoadOlder, todayOffset } from './heatmapScroll';
+import { fromLeft, maxOffset, offsetAfterGrowth, shouldLoadOlder, todayOffset, toScroller } from './heatmapScroll';
+
+const WEB = Platform.OS === 'web';
 
 /** How many times the record may grow only because it still fits the card. */
 const GROWTH_ASKS = 3;
@@ -53,8 +56,11 @@ export function useHistoryScroll({
   const restingOffset = (content = contentWidth.current, view = viewportWidth.current) =>
     todayOffset(rtl, maxOffset(content, view));
 
+  const go = (x: number, content = contentWidth.current, view = viewportWidth.current) =>
+    scrollRef.current?.scrollTo({ x: toScroller(x, maxOffset(content, view), rtl, WEB), animated: false });
+
   const parkOnToday = () => {
-    const apply = () => scrollRef.current?.scrollTo({ x: restingOffset(), animated: false });
+    const apply = () => go(restingOffset());
     apply();
     for (const delay of [0, 120]) {
       timers.current.push(
@@ -99,10 +105,7 @@ export function useHistoryScroll({
     const added = columns - drawn.current;
     drawn.current = columns;
     if (added > 0 && asking.current) {
-      scrollRef.current?.scrollTo({
-        x: offsetAfterGrowth(rtl, offset.current, added, columnWidth),
-        animated: false,
-      });
+      go(offsetAfterGrowth(rtl, offset.current, added, columnWidth));
       asking.current = false;
       return;
     }
@@ -131,13 +134,14 @@ export function useHistoryScroll({
   };
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
-    offset.current = contentOffset.x;
+    const x = fromLeft(contentOffset.x, maxOffset(contentSize.width, layoutMeasurement.width), rtl, WEB);
+    offset.current = x;
     contentWidth.current = contentSize.width;
     viewportWidth.current = layoutMeasurement.width;
     if (parked.current && !touched.current) {
       const want = restingOffset(contentSize.width, layoutMeasurement.width);
-      if (Math.abs(contentOffset.x - want) > columnWidth) {
-        scrollRef.current?.scrollTo({ x: want, animated: false });
+      if (Math.abs(x - want) > columnWidth) {
+        go(want, contentSize.width, layoutMeasurement.width);
         return;
       }
     }
@@ -145,7 +149,7 @@ export function useHistoryScroll({
     if (
       !shouldLoadOlder({
         rtl,
-        offset: contentOffset.x,
+        offset: x,
         contentWidth: contentSize.width,
         viewportWidth: layoutMeasurement.width,
         columnWidth,

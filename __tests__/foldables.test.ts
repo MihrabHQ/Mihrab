@@ -59,18 +59,17 @@ describe('the hinge, read as a posture', () => {
 
 describe('bottom sheets on a wide Android screen', () => {
   it('are unchanged on iOS and on a phone', () => {
-    expect(sheetSides({ android: false, width: 1000, rtl: false, book: null })).toEqual({ left: 0, right: 0 });
-    expect(sheetSides({ android: true, width: 411, rtl: false, book: null })).toEqual({ left: 0, right: 0 });
+    expect(sheetSides({ width: 411, rtl: false, book: null })).toEqual({ left: 0, right: 0 });
   });
   it('keep a phone width in the middle of a wide one', () => {
-    const s = sheetSides({ android: true, width: 852, rtl: false, book: null });
+    const s = sheetSides({ width: 852, rtl: false, book: null });
     expect(852 - s.left - s.right).toBe(SHEET_MAX_WIDTH);
     expect(s.left).toBe(s.right);
   });
   it('keep to one page of a book', () => {
     const book = { left: 425, right: 427 };
-    expect(sheetSides({ android: true, width: 852, rtl: false, book })).toEqual({ left: 0, right: 427 });
-    expect(sheetSides({ android: true, width: 852, rtl: true, book })).toEqual({ left: 427, right: 0 });
+    expect(sheetSides({ width: 852, rtl: false, book })).toEqual({ left: 0, right: 427 });
+    expect(sheetSides({ width: 852, rtl: true, book })).toEqual({ left: 427, right: 0 });
   });
 });
 

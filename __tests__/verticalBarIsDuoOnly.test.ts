@@ -108,7 +108,7 @@ describe('the vertical bar is the iPhone Duo’s alone', () => {
   });
 
   it('keeps every sheet and dialog clear of the bar, and nothing else moves', () => {
-    const base = { android: false, width: 430, rtl: false, book: null };
+    const base = { width: 430, rtl: false, book: null };
     // No bar: iOS sheets run edge to edge, as they always have.
     expect(sheetSides(base)).toEqual({ left: 0, right: 0 });
     expect(sheetSides({ ...base, bar: null })).toEqual({ left: 0, right: 0 });
@@ -116,7 +116,7 @@ describe('the vertical bar is the iPhone Duo’s alone', () => {
     expect(sheetSides({ ...base, bar: { side: 'right', width: 74 } })).toEqual({ left: 0, right: 74 });
     expect(sheetSides({ ...base, bar: { side: 'left', width: 74 } })).toEqual({ left: 74, right: 0 });
     // Android's wide-window rule is untouched.
-    expect(sheetSides({ android: true, width: 900, rtl: false, book: null })).toEqual({ left: 130, right: 130 });
+    expect(sheetSides({ width: 900, rtl: false, book: null })).toEqual({ left: 130, right: 130 });
   });
 
   it('gives the centred dialogs the bar too', () => {

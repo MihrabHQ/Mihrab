@@ -128,7 +128,7 @@
     "trackLabelHorizon": "Horizont",
     "timezoneShiftNotice": "Hier wurden die Uhren umgestellt ({{from}} → {{to}}). Die Gebetszeiten wurden aktualisiert.",
     "zoneDataStaleNotice": "Die Zeitzonendaten deines Telefons führen Marokko noch unter GMT+1, das Marokko im September 2026 verlassen hat; die Uhr des Telefons – und die Zeiten hier, die auf ihr geschrieben sind – gehen eine Stunde vor denen des Ministeriums. Ein Software-Update des Telefons behebt das. Bis dahin: Zeitzone von Hand auf GMT stellen (Datum & Uhrzeit → automatische Zeitzone aus): die Uhr geht richtig und die App schreibt die Zeiten des Ministeriums.",
-    "zoneDataStaleFixedNotice": "Die Zeitzonendaten deines Telefons sind veraltet: Die Uhr, wo du bist, steht seit {{since}} das ganze Jahr auf {{offset}}, und dein Telefon weiß das nicht. Darum gehen seine Uhr – und die Zeiten hier, die darauf geschrieben werden – {{minutes}} Minuten falsch. Ein Software-Update des Telefons behebt das. Bis dahin die automatische Zeitzone ausschalten (Datum & Uhrzeit) und eine Zone mit {{offset}} wählen: Dann stimmen Uhr und Zeiten.",
+    "zoneDataStaleFixedNotice": "Die Zeitzonendaten deines Geräts sind veraltet: Die Uhr, wo du bist, steht seit {{since}} das ganze Jahr auf {{offset}}, und dein Gerät weiß das nicht. Darum gehen seine Uhr – und die Zeiten hier, die darauf geschrieben werden – {{minutes}} Minuten falsch. Ein Software-Update des Geräts behebt das. Bis dahin die automatische Zeitzone ausschalten (Datum & Uhrzeit) und eine Zone mit {{offset}} wählen: Dann stimmen Uhr und Zeiten.",
     "pullToRefresh": "Zum Aktualisieren nach unten ziehen",
     "pullRelease": "Zum Aktualisieren loslassen",
     "pullRefreshing": "Gebetszeiten werden aktualisiert…",
@@ -144,7 +144,7 @@
     "apiErrorTitle": "Zeiten konnten nicht geladen werden",
     "coordLat": "Der Breitengrad muss zwischen -90 und 90 liegen.",
     "coordLng": "Der Längengrad muss zwischen -180 und 180 liegen.",
-    "gpsPermission": "Erlaube den Standort in den Einstellungen des Telefons oder suche deinen Ort unten.",
+    "gpsPermission": "Erlaube den Standort in den Einstellungen des Geräts oder suche deinen Ort unten.",
     "gpsRead": "Die GPS-Position konnte nicht gelesen werden.",
     "gpsRequest": "Der Standort konnte nicht angefordert werden.",
     "locationOff": "Der Standort ist auf diesem Gerät ausgeschaltet. Schalte ihn ein oder gib deinen Ort unten ein.",
@@ -173,7 +173,7 @@
     "gregorian": "Gregorianisch",
     "prayerTimes": "Gebetszeiten",
     "daruriLegend": "Die kleine Zeile unter Fajr, Asr und Isha zeigt, wann deren erste (bevorzugte) Zeit endet. Die von Dhuhr endet mit dem Beginn von Asr und Maghribs mit dem Beginn von Isha — diese beiden sind also die Spalten selbst. Die von Fajr und Asr sind ungefähr.",
-    "calculatedOnPhone": "heute auf dem Telefon berechnet",
+    "calculatedOnPhone": "heute auf dem Gerät berechnet",
     "sunriseShort": "Aufgang"
   },
   "share": {
@@ -214,7 +214,7 @@
     "heroLookSky": "Gemalt",
     "heroLookTrack": "Bahn",
     "heroLookHelp": "Gemalt zeigt Sonne und Mond am Himmel. Bahn zeichnet das Band als Diagramm: den Horizont als Linie, die heutige Bahn der Sonne (nachts die des Mondes) maßstabsgetreu für deinen Ort und einen Ring dort, wo sie beim nächsten Gebet steht.",
-    "themeHelp": "„System“ folgt dem hellen oder dunklen Modus deines Telefons. Mit Systemfarben nimmt die App die Farben deines Telefons an, auf Android auch Material You.",
+    "themeHelp": "„System“ folgt dem hellen oder dunklen Modus deines Geräts. Mit Systemfarben nimmt die App die Farben deines Geräts an, auf Android auch Material You.",
     "clockFormat": "Zeitformat",
     "clockFormatAuto": "Automatisch",
     "clockFormat12": "12 Stunden",
@@ -234,12 +234,12 @@
     "providerAutoLine": "Automatisch · {{label}}",
     "providerAutoHelp": "Wo ein Land einen eigenen Zeitplan veröffentlicht – Schweden, Marokko, Algerien, Singapur, Malaysia –, kommen die Gebetszeiten von dort; sonst von AlAdhan. Wähle unten eine Quelle, um bei ihr zu bleiben.",
     "zoneDataStale": "Die Zeitzonendaten deines Telefons sind veraltet: Sie führen Marokko noch unter GMT+1, das Marokko im September 2026 verlassen hat; die Uhr des Telefons und die darauf geschriebenen Zeiten gehen eine Stunde vor. Ein Software-Update des Telefons behebt das; bis dahin die Zeitzone von Hand auf GMT stellen (Datum & Uhrzeit → automatische Zeitzone aus).",
-    "zoneDataStaleFixed": "Die Zeitzonendaten deines Telefons sind veraltet: Die Uhr, wo du bist, steht seit {{since}} das ganze Jahr auf {{offset}}, und das Telefon weiß das nicht; seine Uhr und die darauf geschriebenen Zeiten gehen {{minutes}} Minuten falsch. Ein Software-Update des Telefons behebt das; bis dahin die automatische Zeitzone ausschalten (Datum & Uhrzeit) und eine Zone mit {{offset}} wählen.",
+    "zoneDataStaleFixed": "Die Zeitzonendaten deines Geräts sind veraltet: Die Uhr, wo du bist, steht seit {{since}} das ganze Jahr auf {{offset}}, und das Gerät weiß das nicht; seine Uhr und die darauf geschriebenen Zeiten gehen {{minutes}} Minuten falsch. Ein Software-Update des Geräts behebt das; bis dahin die automatische Zeitzone ausschalten (Datum & Uhrzeit) und eine Zone mit {{offset}} wählen.",
     "providerOverridden": "{{picked}} hat keine Zeiten für deinen Standort, deshalb antwortet {{used}}.",
     "location": "Standort",
     "automatic": "Automatisch",
     "manual": "Manuell",
-    "automaticLocationHelp": "Folgt deinem Telefon: Bei jedem Öffnen stellt Mihrab fest, wo du bist, und stellt Gebetszeiten, Hinweise und Widgets auf diesen Ort um. Wirst du nicht gefunden, steht beim Ort „Nicht aktualisiert“ und die Zeiten bleiben beim zuletzt gefundenen Ort.",
+    "automaticLocationHelp": "Folgt deinem Gerät: Bei jedem Öffnen stellt Mihrab fest, wo du bist, und stellt Gebetszeiten, Hinweise und Widgets auf diesen Ort um. Wirst du nicht gefunden, steht beim Ort „Nicht aktualisiert“ und die Zeiten bleiben beim zuletzt gefundenen Ort.",
     "latPlaceholder": "Breite",
     "lngPlaceholder": "Länge",
     "applyCoords": "Koordinaten anwenden",
@@ -462,8 +462,8 @@
     "laBlockedAction": "Einschalten",
     "laBlockedHelp": "Android zeigt die Karte als gewöhnliche Benachrichtigung: kein Chip in der Statusleiste, nichts auf dem Always-on-Display. Schalte Live-Updates für Mihrab in den Systemeinstellungen ein.",
     "locationRefusedTitle": "Der Standort ist für Mihrab aus",
-    "locationRefusedHelp": "Die Zeiten bleiben beim zuletzt gefundenen Ort. Erlaube Mihrab den Standort in den Einstellungen des Telefons oder wähle oben Manuell.",
-    "alertsRefusedHelp": "Das Telefon zeigt keine Benachrichtigungen von Mihrab, daher erreicht dich kein Gebetshinweis. Erlaube sie in seinen Einstellungen.",
+    "locationRefusedHelp": "Die Zeiten bleiben beim zuletzt gefundenen Ort. Erlaube Mihrab den Standort in den Einstellungen des Geräts oder wähle oben Manuell.",
+    "alertsRefusedHelp": "Das Gerät zeigt keine Benachrichtigungen von Mihrab, daher erreicht dich kein Gebetshinweis. Erlaube sie in seinen Einstellungen.",
     "laNoNotifTitle": "Benachrichtigungen sind für Mihrab aus",
     "laNoNotifHelp": "Android lässt Mihrab die Karte gar nicht anzeigen. Erlaube Benachrichtigungen für Mihrab in den Systemeinstellungen.",
     "resetTitle": "App zurücksetzen?",
@@ -481,7 +481,7 @@
     "methodUpdatesHelpFdroid": "Dabei wird Code aus Mihrabs Repository auf GitHub geladen, den F-Droid weder gebaut noch geprüft hat. Es bleibt aus, bis du es einschaltest.",
     "prayerSounds": "Gebetstöne",
     "prayerSoundsBlurb": "Adhan, Standardhinweis oder stumm für jedes Gebet, täglich oder nach Wochentag",
-    "prayerSoundsFooter": "Wähle, wie sich jedes Gebet bemerkbar macht. Es ist dieselbe Auswahl wie die Schaltfläche an jedem Gebet auf dem Startbildschirm; eine Änderung wirkt auf beide. Weder Android noch iOS erlauben Apps eine eigene Lautstärke pro Benachrichtigung, daher richtet sich die Lautstärke nach deinem Telefon.",
+    "prayerSoundsFooter": "Wähle, wie sich jedes Gebet bemerkbar macht. Es ist dieselbe Auswahl wie die Schaltfläche an jedem Gebet auf dem Startbildschirm; eine Änderung wirkt auf beide. Weder Android noch iOS erlauben Apps eine eigene Lautstärke pro Benachrichtigung, daher richtet sich die Lautstärke nach deinem Gerät.",
     "prayerSoundsExtrasFooter": "Sonnenaufgang und die Nachtzeiten können ein Hinweiston oder lautlos sein. Der Adhan ist nur für die fünf Gebete. Diese Zeilen erscheinen, wenn die Zeit unter „Zusätzliche Zeiten“ aktiviert ist.",
     "alertModeAdhan": "Adhan",
     "adhanUnused": "Noch nicht verwendet: Kein Gebet ist auf Adhan gestellt.",
@@ -576,12 +576,12 @@
     "helpMihrabBlurb": "Bewerten, weitererzählen, einen Monat Gebetszeiten teilen.",
     "calcHiddenNamazvakti": "Türkiye Takvimi hat eine eigene Methode (Fajr 19°, Isha 17°, mit Temkin), daher ist die Methodenliste ausgeblendet. Nur die hanafitische Asr-Wahl gilt.",
     "calcHiddenPublished": "Diese Quelle veröffentlicht einen eigenen Zeitplan, daher ist die Methodenliste ausgeblendet.",
-    "providerNamazvaktiNoCity": "namazvakti.com hat keine Zeiten für eine Stadt in deiner Nähe, daher wird die Methode des Kalenders stattdessen auf dem Telefon berechnet – meist auf ein, zwei Minuten genau wie auf der Website.",
+    "providerNamazvaktiNoCity": "namazvakti.com hat keine Zeiten für eine Stadt in deiner Nähe, daher wird die Methode des Kalenders stattdessen auf dem Gerät berechnet – meist auf ein, zwei Minuten genau wie auf der Website.",
     "customAnglesHelp": "Der Winkel der Sonne unter dem Horizont bei Fajr und bei Isha, in Grad – was eine Moschee als „wir verwenden 16° und 14°“ angibt. Zwischen 10 und 24.",
     "customFajrAngle": "Fajr-Winkel",
     "customIshaAngle": "Isha-Winkel",
     "highLatitudeRule": "Sommernächte im Norden",
-    "highLatitudeRuleHelp": "Nördlich von etwa 48° sinkt die Sonne in Sommernächten nicht tief genug, um Fajr und Isha zu bestimmen; dann gilt eine Regel. Online und auf dem Telefon wird dieselbe Regel verwendet.",
+    "highLatitudeRuleHelp": "Nördlich von etwa 48° sinkt die Sonne in Sommernächten nicht tief genug, um Fajr und Isha zu bestimmen; dann gilt eine Regel. Online und auf dem Gerät wird dieselbe Regel verwendet.",
     "highLatitude": {
       "angle_based": "Winkelbasiert",
       "angle_basedHelp": "Die Nacht wird nach den Winkeln der Methode geteilt. Standard bei AlAdhan und in der App.",
@@ -590,7 +590,7 @@
       "seventh_of_night": "Siebtel der Nacht",
       "seventh_of_nightHelp": "Isha nach dem ersten Siebtel der Nacht, Fajr beim letzten."
     },
-    "providerTableFallback": "{{picked}} hat für heute keine veröffentlichten Zeiten, daher wird seine eigene Methode auf dem Telefon berechnet, bis die Tabelle den Tag wieder abdeckt.",
+    "providerTableFallback": "{{picked}} hat für heute keine veröffentlichten Zeiten, daher wird seine eigene Methode auf dem Gerät berechnet, bis die Tabelle den Tag wieder abdeckt.",
     "minimalUi": "Minimal",
     "minimalUiHelp": "Eine Sache pro Bildschirm. Heute behält den Countdown; nach oben wischen zeigt die Zeiten des Tages. Die anderen Tabs behalten, wofür sie da sind.",
     "minimalTabIcons": "Symbole statt Punkte",
@@ -695,7 +695,7 @@
     "hijriFromMaghrib": "Datum zum Maghrib wechseln",
     "hijriFromMaghribHelp": "Der Hidschri-Tag beginnt bei Sonnenuntergang. Ein: Das Hidschri-Datum auf dem Heute-Bildschirm, in den Widgets und in der Live-Aktivität wechselt zum Maghrib auf den nächsten Tag. Aus: Es wechselt um Mitternacht. Monatstabelle, Protokoll und Fastenerinnerungen behalten das Datum des jeweiligen Tages, und die Nächte des Ramadan beginnen in beiden Fällen zum Maghrib.",
     "androidAutoTitle": "Android Auto",
-    "androidAutoHelp": "Tilawah gehört zu den Medien-Apps in deinem Auto: dort weiterhören, wo du aufgehört hast, eine Sure, einen Dschuz oder einen Rezitator wählen oder per Sprache fragen („Spiele Sure Yasin“). Nichts wird abgespielt, bevor du es wählst.",
+    "androidAutoHelp": "Tilawah gehört zu den Medien-Apps in deinem Auto: dort weiterhören, wo du aufgehört hast, eine Sure, einen Juz oder einen Rezitator wählen oder per Sprache fragen („Spiele Sure Yasin“). Nichts wird abgespielt, bevor du es wählst.",
     "androidAutoUnknownSources": "Von F-Droid oder GitHub installiert? Tippe in den Android-Auto-Einstellungen auf dem Telefon zehnmal auf die Versionsnummer, öffne im Menü die Entwicklereinstellungen und aktiviere „Unbekannte Quellen“.",
     "androidAutoNextPrayer": "Nächstes Gebet anzeigen",
     "androidAutoNextPrayerHelp": "Eine Zeile oben in Tilawah im Auto mit dem nächsten Gebet und seiner Zeit.",
@@ -753,7 +753,7 @@
     "bestHere": "Passt zu deinem Standort",
     "outOfRegion": "Keine Zeiten für deinen Standort — stattdessen würde {{fallback}} verwendet.",
     "footer": "Länderspezifische Quellen verwenden offizielle oder nationale Gebetstabellen, sofern wir sie integrieren. Im Laufe der Zeit können weitere Regionen hinzugefügt werden.",
-    "namazvaktiNoCity": "Keine Zeiten für eine Stadt in deiner Nähe – die Methode des Kalenders würde stattdessen auf dem Telefon berechnet.",
+    "namazvaktiNoCity": "Keine Zeiten für eine Stadt in deiner Nähe – die Methode des Kalenders würde stattdessen auf dem Gerät berechnet.",
     "diyanetOwn": "Die Diyanet führt keinen Ort in deiner Nähe — dies ist ihre Methode für deinen eigenen Standort.",
     "forLocation": "Für {{place}}. Jeder deiner Orte behält seine eigene Quelle."
   },
@@ -763,7 +763,7 @@
       "name": "AlAdhan"
     },
     "local_adhan": {
-      "desc": "Berechnet auf deinem Telefon mit Batoul Adhan — ohne Netzwerk-API.",
+      "desc": "Berechnet auf deinem Gerät mit Batoul Adhan — ohne Netzwerk-API.",
       "name": "Auf dem Gerät (Adhan JS)"
     },
     "islamiska_forbundet": {
@@ -772,11 +772,11 @@
     },
     "habous": {
       "name": "Marokko",
-      "desc": "Die Methode des Ministeriums für Habous und islamische Angelegenheiten, auf deinem Telefon für die nächstgelegene gelistete marokkanische Stadt berechnet — sie stimmt minutengenau mit den veröffentlichten Zeiten des Ministeriums überein."
+      "desc": "Die Methode des Ministeriums für Habous und islamische Angelegenheiten, auf deinem Gerät für die nächstgelegene gelistete marokkanische Stadt berechnet — sie stimmt minutengenau mit den veröffentlichten Zeiten des Ministeriums überein."
     },
     "marw": {
       "name": "Algerien",
-      "desc": "Die Methode des Ministeriums für religiöse Angelegenheiten und Wakfs, auf deinem Telefon für die nächstgelegene gelistete algerische Stadt berechnet — sie stimmt minutengenau mit den veröffentlichten Zeiten des Ministeriums überein."
+      "desc": "Die Methode des Ministeriums für religiöse Angelegenheiten und Wakfs, auf deinem Gerät für die nächstgelegene gelistete algerische Stadt berechnet — sie stimmt minutengenau mit den veröffentlichten Zeiten des Ministeriums überein."
     },
     "namazvakti": {
       "name": "Türkiye Takvimi (namazvakti.com)",
@@ -784,15 +784,15 @@
     },
     "diyanet": {
       "name": "Diyanet",
-      "desc": "Die weltweite Methode der Diyanet (Gebetszeitenkongress 2021), auf deinem Handy für deinen Standort berechnet — stimmt minutengenau mit den veröffentlichten Tabellen der Diyanet überein."
+      "desc": "Die weltweite Methode der Diyanet (Gebetszeitenkongress 2021), auf deinem Gerät für deinen Standort berechnet — stimmt minutengenau mit den veröffentlichten Tabellen der Diyanet überein."
     },
     "igmg": {
       "name": "IGMG",
-      "desc": "Der Gebetskalender der Islamischen Gemeinschaft Millî Görüş: Diyanets Tabellen, wie die IGMG sie für ihre Orte veröffentlicht – auf dem Telefon nach Diyanets Methode für den nächstgelegenen gelisteten Ort berechnet."
+      "desc": "Der Gebetskalender der Islamischen Gemeinschaft Millî Görüş: Diyanets Tabellen, wie die IGMG sie für ihre Orte veröffentlicht – auf dem Gerät nach Diyanets Methode für den nächstgelegenen gelisteten Ort berechnet."
     },
     "iggo": {
       "name": "IGGÖ",
-      "desc": "Die einheitlichen Gebetszeiten der Islamischen Glaubensgemeinschaft in Österreich für ihre neun Städte, die auf die Minute Diyanets Tabellen sind – auf deinem Handy nach Diyanets Methode für die nächstgelegene der neun berechnet."
+      "desc": "Die einheitlichen Gebetszeiten der Islamischen Glaubensgemeinschaft in Österreich für ihre neun Städte, die auf die Minute Diyanets Tabellen sind – auf deinem Gerät nach Diyanets Methode für die nächstgelegene der neun berechnet."
     },
     "muis": {
       "name": "Singapur",
@@ -804,7 +804,7 @@
     },
     "kemenag": {
       "name": "Indonesien",
-      "desc": "Die Methode des Religionsministeriums (Kemenag), auf deinem Telefon für deinen Regierungsbezirk oder deine Stadt berechnet — sie stimmt minutengenau mit dem veröffentlichten Zeitplan des Ministeriums überein."
+      "desc": "Die Methode des Religionsministeriums (Kemenag), auf deinem Gerät für deinen Regierungsbezirk oder deine Stadt berechnet — sie stimmt minutengenau mit dem veröffentlichten Zeitplan des Ministeriums überein."
     },
     "london": {
       "name": "London",
@@ -1030,7 +1030,7 @@
     "empty": "Speichere Orte, um schnell zwischen ihnen zu wechseln.",
     "add": "Neuen Ort hinzufügen",
     "useAuto": "Mein Standort",
-    "notUpdatedHelp": "Dein Standort konnte gerade nicht gefunden werden; diese Zeiten gelten daher noch für den zuletzt gefundenen Ort. Prüfe, ob der Standort für dein Telefon und für Mihrab eingeschaltet ist, und versuche es dann erneut.",
+    "notUpdatedHelp": "Dein Standort konnte gerade nicht gefunden werden; diese Zeiten gelten daher noch für den zuletzt gefundenen Ort. Prüfe, ob der Standort für dein Gerät und für Mihrab eingeschaltet ist, und versuche es dann erneut.",
     "addPrompt": "Diesen Ort benennen",
     "addPlaceholder": "Zuhause, Arbeit, Reise…",
     "cancel": "Abbrechen",
@@ -1068,6 +1068,7 @@
     "setPosition": "Satz {{index}} von {{total}}",
     "ofTarget": "von {{target}}",
     "tapAnywhere": "Irgendwo tippen",
+    "clickOrSpace": "Klicken oder Leertaste drücken",
     "upNext": "Als Nächstes",
     "resetSet": "Satz zurücksetzen",
     "skip": "Überspringen"
@@ -2280,6 +2281,7 @@
     "tabJuz": "Juz",
     "tabBookmarks": "Lesezeichen",
     "searchResults": "{{count}} Ayah-Treffer",
+    "searchResultsFirst": "Die ersten {{count}} Ayah-Treffer",
     "noBookmarks": "Noch keine Lesezeichen — tippe beim Lesen auf eine Ayah, um sie zu markieren oder mit einem Stern zu versehen.",
     "starred": "Mit Stern",
     "shareAsImage": "Als Bild teilen",
@@ -2535,7 +2537,7 @@
     "touchLockedHintButtons": "Die Seite ist gesperrt: die Lautstärketasten blättern.",
     "touchLockExplain": "Die Seite ist gesperrt: sie blättert oder scrollt nicht unter der Hand weg, aber ein Tippen auf ein Wort öffnet weiterhin seine Ayah.",
     "touchLockExplainFreeze": "Die Seite ist gesperrt und reagiert nur auf langes Drücken.",
-    "keepAwakeHelp": "Hält den Bildschirm an, solange eine Sure, der Mushaf oder Tilawah geöffnet ist, und gibt ihn frei, sobald du die Ansicht verlässt — den Versen bei laufender Rezitation zu folgen erfordert also kein Tippen auf den Bildschirm. Die Bildschirmsperre deines Telefons bleibt unverändert.",
+    "keepAwakeHelp": "Hält den Bildschirm an, solange eine Sure, der Mushaf oder Tilawah geöffnet ist, und gibt ihn frei, sobald du die Ansicht verlässt — den Versen bei laufender Rezitation zu folgen erfordert also kein Tippen auf den Bildschirm. Die Bildschirmsperre deines Geräts bleibt unverändert.",
     "khatmahBehindPages": "{{count}} Seiten im Rückstand",
     "khatmahStartAgain": "Ab Seite {{page}} weiterlesen und am {{date}} fertig werden",
     "khatmahStartAgainHelp": "Die verpassten Seiten werden dir nicht angerechnet",
@@ -2879,9 +2881,9 @@
     },
     "alerts": {
       "title": "Zu den Gebetszeiten benachrichtigen?",
-      "body": "Eine Mitteilung, wenn jedes Gebet beginnt – mit dem Adhan oder dem eigenen Ton deines Telefons. Nur auf diesem Gerät.",
+      "body": "Eine Mitteilung, wenn jedes Gebet beginnt – mit dem Adhan oder dem eigenen Ton deines Geräts. Nur auf diesem Gerät.",
       "cta": "Ja, benachrichtigen",
-      "denied": "Dein Telefon blockiert Mitteilungen von Mihrab. Du kannst sie später unter Einstellungen → Mitteilungen aktivieren.",
+      "denied": "Dein Gerät blockiert Mitteilungen von Mihrab. Du kannst sie später unter Einstellungen → Mitteilungen aktivieren.",
       "adhan": "Adhan",
       "adhanMore": "Weitere Adhans in den Einstellungen",
       "preReminder": "Vorher erinnern",
@@ -3188,7 +3190,7 @@
     "marwWindow": "Das Ministerium veröffentlicht jeweils ein Hidschri-Jahr, als Update seiner eigenen App. Dieses Fenster reicht bis zum Ende dieses Jahres und wird erneuert, wenn das nächste erscheint, etwa im Juni.",
     "sourceNamazvakti": "namazvakti.com",
     "serverNamazvakti": "Türkiye Takvimi · namazvakti.com",
-    "namazvaktiIndex": "Ein Verzeichnis der Städte, die die Website führt, nicht der Zeiten: Das Telefon findet hier seine nächste Stadt und lädt deren Jahr von der Website.",
+    "namazvaktiIndex": "Ein Verzeichnis der Städte, die die Website führt, nicht der Zeiten: Das Gerät findet hier seine nächste Stadt und lädt deren Jahr von der Website.",
     "citiesPlaced": "{{located}} von {{listed}} Städten verortet",
     "nearestCity": "Deine Stadt",
     "yearFetched": "Jahr geladen",
@@ -3232,7 +3234,7 @@
     "backfillConfirm": "Ausfüllen",
     "backfillNothingTitle": "Nichts auszufüllen",
     "backfillNothingBody": "Jeder Tag vor heute ist bereits erfasst.",
-    "openLogFromHome": "Log öffnen",
+    "openLogFromHome": "Protokoll öffnen",
     "swipeHint": "Wischen, um den Tag zu wechseln",
     "backfillUnreadable": "Dein Log konnte gerade nicht gelesen werden, daher wurde nichts geändert. Bitte versuche es erneut.",
     "backfillRefusedTitle": "Nichts wurde geändert",
@@ -3769,7 +3771,7 @@
     "known": "Auswendig",
     "add": "Hinzufügen, was du kannst",
     "addHint": "Tippe auf die Suren, die du auswendig kannst. Halte eine gedrückt, um einen Teil zu markieren — oder im Leser hat jede Ayah „Bis hier auswendig gelernt“.",
-    "juz": "Dschuz {{number}}",
+    "juz": "Juz {{number}}",
     "capTitle": "Alles mindestens rezitieren alle",
     "capDays": "{{count}} Tage",
     "budgetTitle": "Wiederholung pro Tag",
@@ -3879,7 +3881,7 @@
     "behind": "Du bist {{pages}} Seiten im Rückstand.",
     "restartHelp": "Ein Neustart des Zyklus ordnet ab morgen alles der Reihe nach an. Nichts wird als rezitiert markiert.",
     "restart": "Zyklus neu beginnen",
-    "byJuz": "Nach Dschuz",
+    "byJuz": "Nach Juz",
     "paused": "Die Wiederholung ist pausiert. Nichts wird verlangt, nichts gerät in Rückstand.",
     "pausedShort": "Pausiert",
     "resume": "Fortsetzen",
@@ -4357,7 +4359,7 @@
     "scopeChange": "Befreit von: {{scope}}",
     "rowStart": "Einen Zeitraum ab {{prayer}} beginnen, in dem die Gebete entfallen",
     "rowOpen": "{{prayer}} liegt in einem Zeitraum, in dem die Gebete entfallen. Öffnen",
-    "checkInTitle": "Log",
+    "checkInTitle": "Protokoll",
     "checkInBody": "Eine Einstellung in deinem Log ist noch an. Tippen, um sie zu prüfen.",
     "slot": "{{day}}, {{prayer}}",
     "fastsTitle": "Zu den nachzuholenden Fastentagen hinzufügen?",
@@ -4770,22 +4772,22 @@
     "photoOfferBody": "Dieses Foto kommt mit {{count}} weiteren ({{size}}), geladen von Mihrabs eigenem GitHub. Du kannst sie unter Einstellungen → Downloads löschen.",
     "shapeTooLong": "Zu lang für {{shapes}}.",
     "splitAyat": "In keinem Format passt es auf eine Karte, daher steht es auf zwei Karten, zwischen den Versen geteilt.",
-    "hadithNotHere": "Dieser Hadith ist in deiner Hadith-Sprache nicht auf dem Telefon. Lade ihn im Tab Hadith herunter und erstelle dann die Karte.",
+    "hadithNotHere": "Dieser Hadith ist in deiner Hadith-Sprache nicht auf dem Gerät. Lade ihn im Tab Hadith herunter und erstelle dann die Karte.",
     "textNotHere": "Der Text für diese Karte konnte nicht geladen werden.",
     "tooLongWithTranslation": "Mit der Übersetzung in keinem Format zu einer Grafik zu machen. Ohne sie passt es.",
     "tooLongForImage": "In keinem Format passt es auf eine Grafik. Du kannst den Text teilen.",
     "withoutTranslation": "Ohne Übersetzung",
     "withoutTafsir": "Ohne Tafsir",
     "shareAsText": "Als Text teilen",
-    "translationNone": "Deine Übersetzung hat für diese Verse auf dem Telefon noch nichts. Lies sie einmal mit Internetverbindung im Koran oder wähle eine andere Übersetzung.",
-    "translationPartial": "Deiner Übersetzung fehlen auf dem Telefon einige dieser Verse; statt eines Teils wird keine gezeigt. Lies sie einmal mit Internetverbindung im Koran.",
+    "translationNone": "Deine Übersetzung hat für diese Verse auf dem Gerät noch nichts. Lies sie einmal mit Internetverbindung im Koran oder wähle eine andere Übersetzung.",
+    "translationPartial": "Deiner Übersetzung fehlen auf dem Gerät einige dieser Verse; statt eines Teils wird keine gezeigt. Lies sie einmal mit Internetverbindung im Koran.",
     "hadithNoTranslation": "Dieser Hadith hat keine Übersetzung in deiner Hadith-Sprache, daher zeigt die Karte das Arabische.",
-    "tafsirNone": "{{edition}} hat auf dem Telefon keinen Kommentar zu diesen Versen. Wähle einen anderen oder lies sie einmal mit Internetverbindung im Koran.",
+    "tafsirNone": "{{edition}} hat auf dem Gerät keinen Kommentar zu diesen Versen. Wähle einen anderen oder lies sie einmal mit Internetverbindung im Koran.",
     "explanationNone": "Die Karte dieses Hadith hat keine Erklärung: Sie ist zu lang für eine Karte oder nicht in deiner Hadith-Sprache vorhanden.",
     "videoNoTafsir": "Videos zeigen die Verse und die Übersetzung; der Tafsir ist für Standbildkarten.",
     "textLanguage": "Sprache der Übersetzung",
     "catAll": "Alle",
-    "hadithLangNotHere": "Hadithe auf {{language}} sind noch nicht auf diesem Telefon. Lade sie herunter, um die Karte in dieser Sprache zu erstellen."
+    "hadithLangNotHere": "Hadithe auf {{language}} sind noch nicht auf diesem Gerät. Lade sie herunter, um die Karte in dieser Sprache zu erstellen."
   },
   "instagramOffer": {
     "titleNews": "Mihrab ist jetzt auf Instagram",

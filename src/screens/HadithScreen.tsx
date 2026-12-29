@@ -62,12 +62,14 @@ import {
   TextInput,
   View,
   type ScrollViewInstance,
+  type TextInputInstance,
 } from 'react-native';
 import { useFocusEffect, useNavigation, useScrollToTop } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import AsyncStorage from '../storage/appStorage';
 import { Chip, Group, Row, SegmentedControl } from '../components/ui';
+import { useKeyAction } from '../navigation/useKeyAction';
 import { useAppPalette } from '../hooks/useAppPalette';
 import { useTabBarInset } from '../navigation/tabBarInset';
 import { useTabPageTop } from '../navigation/useTabPageTop';
@@ -197,6 +199,9 @@ function HadithScreenPage() {
   }, []);
 
   const [query, setQuery] = useState('');
+  const searchField = useRef<TextInputInstance>(null);
+  const toSearch = useCallback(() => searchField.current?.focus(), []);
+  useKeyAction('find', toSearch);
   const searching = query.trim().length >= 2;
   // What was looked for before, offered while the field is open and empty.
   const [fieldOpen, setFieldOpen] = useState(false);
@@ -266,6 +271,7 @@ function HadithScreenPage() {
           <View style={[styles.search, inputChromeStyle(palette), { backgroundColor: palette.card }]}>
             <SearchIcon size={18} color={palette.mutedSolid} />
             <TextInput
+              ref={searchField}
               value={query}
               onChangeText={setQuery}
               onFocus={() => setFieldOpen(true)}

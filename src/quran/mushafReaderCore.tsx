@@ -106,6 +106,12 @@ export type MushafReaderProps = {
    */
   onPageChange?: (page: number) => void;
   /**
+   * The index laid over the page's edge, where the window has no room to keep
+   * it beside the page: opened from the header, closed by a choice.
+   */
+  indexOpen?: boolean;
+  onIndexClose?: () => void;
+  /**
    * Where the reader on screen publishes its own page turn.
    *
    * The keyboard is bound ONCE, in `MushafReader` — the gate in front of

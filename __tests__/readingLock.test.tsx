@@ -183,7 +183,7 @@ describe('the readers', () => {
       /<MushafLockButton[\s\S]{0,400}onLock=\{\(\) => setLock\(true\)\}[\s\S]{0,100}onUnlock=\{\(\) => setLock\(false\)\}/,
     );
     expect(read('src/screens/quran/MushafSurahScreen.tsx')).toMatch(
-      /\{deviceClass !== 'phone' \? \(\s*<MushafLockHeaderButton/,
+      /\{deviceClass !== 'phone' && !tight \? \(\s*<MushafLockHeaderButton/,
     );
   });
 

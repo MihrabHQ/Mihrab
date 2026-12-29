@@ -13,7 +13,7 @@ import {
 import { useWindowSize } from '../responsive/windowSize';
 import { useTranslation } from 'react-i18next';
 import { useAppPalette } from '../hooks/useAppPalette';
-import { useBreakpoint } from '../responsive/breakpoints';
+import { desktopLayout, useBreakpoint } from '../responsive/breakpoints';
 import { useAndroidSubScreenBack } from '../navigation/useAndroidSubScreenBack';
 import {
   adjacentPresetId,
@@ -36,6 +36,7 @@ import {
   tabularNumeralStyle,
 } from '../theme/textScale';
 import { useTabBarInset } from '../navigation/tabBarInset';
+import { useKeyAction } from '../navigation/useKeyAction';
 import { useTabPageTop } from '../navigation/useTabPageTop';
 import { useFoldPosture } from '../native/FoldPosture';
 import { RADIUS, SPACING } from '../theme/tokens';
@@ -169,6 +170,8 @@ export function TasbihScreen({ header }: { header?: ReactNode } = {}) {
     }
   }, []);
 
+  useKeyAction('count', onIncrement);
+
   const onResetCurrent = useCallback(() => {
     resetTasbih();
   }, []);
@@ -209,7 +212,7 @@ export function TasbihScreen({ header }: { header?: ReactNode } = {}) {
 
   const hint = (
     <Text style={[styles.hint, { color: palette.muted }]}>
-      {t('tasbih.tapAnywhere')}
+      {desktopLayout ? t('tasbih.clickOrSpace', 'Click, or press Space') : t('tasbih.tapAnywhere')}
     </Text>
   );
 

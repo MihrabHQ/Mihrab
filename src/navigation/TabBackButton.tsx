@@ -160,7 +160,7 @@ export function TabBackButton({
           — the arrow would simply not be there. */}
       <BackArrow
         color={color ?? palette.textSolid}
-        rtl={inNativeHeader ? I18nManager.isRTL : appRtl}
+        rtl={inNativeHeader && Platform.OS !== 'web' ? I18nManager.isRTL : appRtl}
         chevron={chevron}
       />
     </Pressable>

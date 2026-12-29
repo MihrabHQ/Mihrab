@@ -23,6 +23,8 @@ export const WIDE_MAX_WIDTH = 1440;
 const ONE_SIDE_FROM = 720;
 const TWO_SIDES_FROM = 1120;
 const PAIRED_FROM = 560;
+/** From this width the sky and the times fit beside each other. */
+const BESIDE_FROM = 600;
 /** Shorter than this the sky goes beside the times. */
 const LOW_UNDER = 560;
 /** The page's own height at its full width, for the zoom. */
@@ -60,7 +62,7 @@ export function widePage(windowWidth: number, pageHeight: number): WidePage {
     inner > WIDE_MAX_WIDTH
       ? Math.max(1, Math.min(MAX_SCALE, inner / WIDE_MAX_WIDTH, pageHeight / FULL_HEIGHT))
       : 1;
-  const beside = width >= ONE_SIDE_FROM && pageHeight < LOW_UNDER;
+  const beside = width >= BESIDE_FROM && pageHeight < LOW_UNDER;
   const sides = beside || width < ONE_SIDE_FROM ? 0 : width < TWO_SIDES_FROM ? 1 : 2;
   const below = width >= TWO_SIDES_FROM ? 3 : width >= PAIRED_FROM ? 2 : 1;
   return { width, gutter, gap, scale, beside, sides, below, room: pageHeight / scale - gap * 2 };

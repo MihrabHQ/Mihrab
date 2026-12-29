@@ -44,7 +44,7 @@ describe('the muṣḥaf header', () => {
   });
 
   it('keeps the page colour off the phone’s header: it is in the muṣḥaf picker there', () => {
-    expect(right).toContain("{deviceClass !== 'phone' ? <MushafToneHeaderButton color={ink} size={desktopSize(18)} /> : null}");
+    expect(right).toContain("{deviceClass !== 'phone' && !tight ? <MushafToneHeaderButton color={ink} size={desktopSize(18)} /> : null}");
     const picker = readFileSync(path.join(__dirname, '..', 'src', 'quran', 'RiwayahPicker.tsx'), 'utf8');
     expect(picker).toContain("const TONES: readonly MushafToneChoice[] = ['paper', 'sepia', 'night', 'auto'];");
     expect(picker).toContain('onPress={() => setQuranPrefs(prefsForTone(tone))}');

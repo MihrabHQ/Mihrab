@@ -14,6 +14,7 @@ import './fonts';
 import './network';
 import { MushafFont } from './mushafFont';
 import { MihrabKeyCommands } from './keys';
+import './pointer';
 import {
   AdhanPlayer,
   AppVersion,

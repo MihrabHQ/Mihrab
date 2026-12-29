@@ -28,7 +28,7 @@ import { useWindowSize } from '../../responsive/windowSize';
 import { useTranslation } from 'react-i18next';
 import { RiwayahIcon, TilawahIcon } from '../../quran/audio/PlaybackIcons';
 import { PageListenSheet } from '../../quran/audio/PageListenSheet';
-import { TranslationIcon } from '../../theme/icons';
+import { ListIcon, TranslationIcon } from '../../theme/icons';
 import { desktopSize } from '../../responsive/desktop';
 import {
   MushafLockHeaderButton,
@@ -264,6 +264,9 @@ export function MushafSurahScreen({
    * only the last one is worth a rebuild.
    */
   const win = useWindowSize();
+  /** The index over the page, where there is no room for it beside. */
+  const [indexOpen, setIndexOpen] = useState(false);
+  const closeIndex = useCallback(() => setIndexOpen(false), []);
   const headerW = useSettledMeasure(Math.round(win.width));
   const headerH = useSettledMeasure(Math.round(win.height));
 
@@ -346,10 +349,19 @@ export function MushafSurahScreen({
     const sidebarUp = sidebarShown(headerW, deviceClass);
     const isRtl = isRtlLanguage(i18n.language);
     const titleShift = sidebarUp ? (isRtl ? -1 : 1) * (SIDEBAR_WIDTH / 2) : 0;
+    const webSpread = Platform.OS === 'web' && deviceClass !== 'phone';
+    /**
+     * A narrow window carries what a phone's bar does. The lock and the page's
+     * colour are for a wider one (the colour is in the muṣḥaf picker too), and
+     * the name keeps to what the buttons leave: it lay under them.
+     */
+    const tight = webSpread && headerW < TIGHT_HEADER;
+    const titleRoom = webSpread && !sidebarUp ? { maxWidth: Math.max(0, headerW - 2 * (tight ? 146 : 210)) } : null;
     const headerTitleRow = {
       flexDirection: 'row' as const,
       alignItems: 'center' as const,
       gap: desktopSize(6),
+      ...titleRoom,
       ...(titleShift !== 0 ? { transform: [{ translateX: titleShift }] } : null),
     };
     /**
@@ -388,7 +400,6 @@ export function MushafSurahScreen({
      * the window under the back button, the page runs under the title —
      * and the controls sit in capsules (`webGlass` below). Same here.
      */
-    const webSpread = Platform.OS === 'web' && deviceClass !== 'phone';
     const barChrome = webSpread
       ? {
           headerTransparent: true,
@@ -559,6 +570,21 @@ export function MushafSurahScreen({
         <RiwayahIcon color={ink} size={desktopSize(22)} />
       </Pressable>
     );
+    // A window with no room for the index beside the page opens it over the
+    // page instead: without this the only ways to another surah were the page
+    // number at the foot and back to the list.
+    const indexButton =
+      deviceClass !== 'phone' && !sidebarUp ? (
+        <Pressable
+          testID="reader-index"
+          accessibilityRole="button"
+          accessibilityLabel={t('quran.searchSurahOrPage', 'Search surah or page')}
+          onPress={() => setIndexOpen(open => !open)}
+          hitSlop={8}
+          style={({ pressed }) => [{ paddingHorizontal: SPACING.xs }, pressed && riwayahPill.pressed]}>
+          <ListIcon color={ink} size={desktopSize(22)} />
+        </Pressable>
+      ) : null;
     // The other reader (verse by verse), on the right — when there is one:
     // it is switched on in Settings → Quran, or the visit is a Hifz review.
     // With none, its place is the headphones': what to hear of this page,
@@ -631,8 +657,9 @@ export function MushafSurahScreen({
                   numberOfLines={1}
                   maxFontSizeMultiplier={TABULAR_MAX_FONT_SCALE}
                   style={{
+                    flexShrink: 1,
                     color: ink,
-                    fontSize: TYPE.headline.fontSize,
+                    fontSize: tight ? TYPE.footnote.fontSize : TYPE.headline.fontSize,
                     fontWeight: '400',
                     writingDirection: isArabic ? 'rtl' : 'ltr',
                   }}>
@@ -667,6 +694,7 @@ export function MushafSurahScreen({
               <View style={{ width: Math.max(0, SIDEBAR_WIDTH - WEB_RIWAYAH_PAST_INDEX) }} />
             ) : null}
             {riwayahChip}
+            {indexButton}
           </View>
         ) : (
         <View
@@ -678,6 +706,7 @@ export function MushafSurahScreen({
           ]}>
           {backButton}
           {riwayahChip}
+          {indexButton}
         </View>
       ),
       /**
@@ -751,7 +780,7 @@ export function MushafSurahScreen({
               held upright has no page bar to carry it, and the Mac's
               sidebar comes and goes with the window. The phone's lock
               sits in its bar, under the thumb. */}
-          {deviceClass !== 'phone' ? (
+          {deviceClass !== 'phone' && !tight ? (
             <MushafLockHeaderButton color={ink} size={desktopSize(18)} />
           ) : null}
           {/* The page's colour: here on the spread reader, which has the
@@ -759,7 +788,7 @@ export function MushafSurahScreen({
               one tap behind the riwayah's button — it is changed a few
               times a year, and the phone's bar is for what is used every
               sitting. */}
-          {deviceClass !== 'phone' ? <MushafToneHeaderButton color={ink} size={desktopSize(18)} /> : null}
+          {deviceClass !== 'phone' && !tight ? <MushafToneHeaderButton color={ink} size={desktopSize(18)} /> : null}
           {/* Fullscreen, on the spread reader: the phone's sits in its
               page bar, and the iPad and the Mac had no button for it at
               all — only the page's margins and header strip. */}
@@ -850,6 +879,8 @@ export function MushafSurahScreen({
         veil={veil}
         onTitleChange={handleReaderTitleChange}
         onPageChange={handleReaderPageChange}
+        indexOpen={indexOpen}
+        onIndexClose={closeIndex}
       />
       {reciteOn ? (
         <MushafReciteBar
@@ -969,6 +1000,9 @@ export function MushafSurahScreen({
  * items — so the pill lands at the page's leading edge (measured on the Mac).
  */
 const RIWAYAH_PAST_INDEX = desktopSize(50);
+
+/** Under this a browser's or Electron's header leaves out what a phone's does. */
+const TIGHT_HEADER = 560;
 
 const columnStyles = StyleSheet.create({
   title: {

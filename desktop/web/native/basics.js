@@ -63,10 +63,17 @@ export const MihrabClipboard = {
   },
 };
 
-/** Whether the OS clock shows 24-hour time, read from its own formatter. */
+/**
+ * Whether the computer's clock shows 24-hour time. Asked of the computer where
+ * it says (Windows' own time format, Linux's LC_TIME), then of its region: the
+ * page's language is not it — English on a computer set to Sweden read
+ * "11:55 AM" beside a clock at 11:55. A browser has the language alone.
+ */
 function reads24Hour() {
+  const said = info().clock24;
+  if (typeof said === 'boolean') return said;
   try {
-    const parts = new Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions();
+    const parts = new Intl.DateTimeFormat(info().clockLocale || undefined, { hour: 'numeric' }).resolvedOptions();
     if (typeof parts.hourCycle === 'string') return parts.hourCycle === 'h23' || parts.hourCycle === 'h24';
     return parts.hour12 === false;
   } catch {
