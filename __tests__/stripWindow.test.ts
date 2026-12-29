@@ -92,8 +92,8 @@ describe('the strip', () => {
   const strip = readFileSync(join(__dirname, '..', 'src/practice/PracticeStrip.tsx'), 'utf8');
 
   it('draws a blank of a week\'s width for a week not on show, so the row is as long as it was', () => {
-    expect(strip).toMatch(/if \(!weekIsDrawn\(drawn, w, weekCount\)\) \{[\s\S]{0,200}styles\.blankWeek/);
-    expect(strip).toMatch(/blankWeek: \{ width: WEEK \}/);
+    expect(strip).toMatch(/if \(!weekIsDrawn\(drawn, w, weekCount\)\) \{[\s\S]{0,200}sized\.blankWeek/);
+    expect(strip).toMatch(/blankWeek: \{ width: WEEK \* scale \}/);
     expect(strip).toMatch(/const WEEK = 7 \* DAY \+ WEEK_GAP;/);
   });
 
@@ -101,7 +101,7 @@ describe('the strip', () => {
     // At the first growth the next event still carried the old width and
     // offset; read against the new count, the window leapt to weeks the
     // view was nowhere near and the strip went blank (seen on a phone).
-    expect(strip).toMatch(/const measuredWeeks = Math\.max\(1, Math\.round\(at\.content \/ WEEK\)\);/);
+    expect(strip).toMatch(/const measuredWeeks = Math\.max\(1, Math\.round\(at\.content \/ week\)\);/);
     expect(strip).toMatch(/weeks: measuredWeeks,/);
     // The case itself: 27 weeks measured, the view at their oldest edge,
     // 53 weeks now handed in. Counted back from the newest it is weeks

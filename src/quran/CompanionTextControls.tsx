@@ -38,7 +38,7 @@ import { RADIUS, SPACING } from '../theme/tokens';
 import { TYPE } from '../theme/typography';
 import { useSheetSides } from '../responsive/sheetSides';
 import { TransliterationSwitch } from './TransliterationSwitch';
-import { useSystemNavigationReserve } from '../navigation/tabBarInset';
+import { useSheetNavigationReserve } from '../hooks/useSheetNavigationReserve';
 
 export type CompanionMode = 'translation' | 'tafsir';
 
@@ -280,7 +280,7 @@ export function CompanionTextSheet({
   const sides = useSheetSides();
   // To the window's bottom edge, behind the system's navigation: the last
   // row keeps clear of three buttons.
-  const navigationReserve = useSystemNavigationReserve();
+  const navigationReserve = useSheetNavigationReserve();
   return (
     <Modal
       visible={visible}

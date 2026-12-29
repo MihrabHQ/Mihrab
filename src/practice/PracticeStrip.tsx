@@ -44,15 +44,23 @@ import { useHistoryScroll } from './useHistoryScroll';
 import { nextWindow, openingWindow, weekIsDrawn, weeksOnShow, type StripWindow } from './stripWindow';
 import { solidColor } from '../theme/appPalette';
 
-/** One cell, and the gap after it; a wider gap after each week. */
+/**
+ * One cell, and the gap after it; a wider gap after each week. This is the
+ * size it is drawn at about: the strip shows whole weeks, as many as fit, and
+ * stretches them to its width (`stripScale`). Weeks cut at the edge left half a
+ * month's name standing there ("eb"), and a phone's last thirty points empty.
+ */
 export const CELL = 10;
 const GAP = 3;
 const DAY = CELL + GAP;
 const WEEK_GAP = 6;
-/** The average column, for the scroll arithmetic: growth is always whole weeks. */
-const COLUMN = DAY + WEEK_GAP / 7;
 /** A whole week of columns and the gap after it. */
 const WEEK = 7 * DAY + WEEK_GAP;
+/** How much larger or smaller than `CELL` whole weeks have to be drawn to fill `width`. */
+export function stripScale(width: number): number {
+  if (!(width > 0)) return 1;
+  return width / (Math.max(1, Math.round(width / WEEK)) * WEEK);
+}
 const ROW = CELL + GAP;
 /** The row labels grow with the text size as far as the tables' own cap. */
 export const ROW_LABEL_MAX_FONT_SCALE = 1.3;
@@ -105,7 +113,22 @@ function PracticeStripImpl({ days, selectedKey, emphasise, onSelectDay, onReachO
   const accent = String(palette.accentSolid);
   const danger = solidColor(palette, 'danger');
 
-  const scroll = useHistoryScroll({ columns: days.length, columnWidth: COLUMN, rtl, onReachOldest });
+  const [width, setWidth] = useState(0);
+  const scale = stripScale(width);
+  const week = WEEK * scale;
+  /** Everything whose size follows the width. */
+  const sized = useMemo(
+    () => ({
+      cell: { width: CELL * scale },
+      column: { width: DAY * scale },
+      weekEnd: { marginEnd: WEEK_GAP * scale },
+      blankWeek: { width: WEEK * scale },
+      lit: { width: CELL * scale + 4 },
+    }),
+    [scale],
+  );
+  // The average column, for the scroll arithmetic: growth is always whole weeks.
+  const scroll = useHistoryScroll({ columns: days.length, columnWidth: week / 7, rtl, onReachOldest });
 
   // By its own name: read off `scroll` in the JSX it is, to the React
 
@@ -138,7 +161,7 @@ function PracticeStripImpl({ days, selectedKey, emphasise, onSelectDay, onReachO
     // (seen on a phone: the strip went blank at the first growth). Counted
     // back from the newest, the answer from the row's own width is right
     // either side of the growth.
-    const measuredWeeks = Math.max(1, Math.round(at.content / WEEK));
+    const measuredWeeks = Math.max(1, Math.round(at.content / week));
     // UNTIL A FINGER HAS MOVED IT, THE STRIP IS ON TODAY — useHistoryScroll
     // holds it there — and that, not the event, says which weeks are on
     // show. An event may describe a moment before the view was parked (the
@@ -156,11 +179,11 @@ function PracticeStripImpl({ days, selectedKey, emphasise, onSelectDay, onReachO
       offset,
       viewportWidth: at.viewport,
       contentWidth: at.content,
-      weekWidth: WEEK,
+      weekWidth: week,
       weeks: measuredWeeks,
     });
     setDrawn(prev => nextWindow(prev, shown, weekCount));
-  }, [rtl, weekCount]);
+  }, [rtl, weekCount, week]);
   const note = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
     seen.current = {
@@ -185,6 +208,7 @@ function PracticeStripImpl({ days, selectedKey, emphasise, onSelectDay, onReachO
   const onSettled = (e: NativeSyntheticEvent<NativeScrollEvent>) => note(e);
   const onLayout = (e: LayoutChangeEvent) => {
     seen.current.viewport = e.nativeEvent.layout.width;
+    setWidth(e.nativeEvent.layout.width);
     scroll.onLayout(e);
   };
   const onContentSizeChange = (w: number, h: number) => {
@@ -254,12 +278,15 @@ function PracticeStripImpl({ days, selectedKey, emphasise, onSelectDay, onReachO
         onScroll={onScroll}
         directionalLockEnabled
         nestedScrollEnabled
-        contentContainerStyle={styles.scrollBody}>
+        // Comes to rest on whole weeks.
+        snapToInterval={width > 0 ? week : undefined}
+        decelerationRate="fast"
+        style={styles.scroller}>
         <View style={styles.columns}>
           {weeks.map((week, w) => {
             if (!weekIsDrawn(drawn, w, weekCount)) {
               // A week not on show: its width, and nothing in it.
-              return <View key={`blank-${week[0]?.key}`} style={styles.blankWeek} />;
+              return <View key={`blank-${week[0]?.key}`} style={sized.blankWeek} />;
             }
             return week.map(day => {
             const selected = !day.future && day.key === selectedKey;
@@ -289,11 +316,12 @@ function PracticeStripImpl({ days, selectedKey, emphasise, onSelectDay, onReachO
                 accessibilityRole={onSelectDay ? 'button' : 'image'}
                 accessibilityState={{ selected }}
                 accessibilityLabel={a11y}
-                style={[styles.column, endOfWeek && styles.weekEnd, dim && styles.dim]}>
+                style={[styles.column, sized.column, endOfWeek && sized.weekEnd, dim && styles.dim]}>
                 <View style={styles.monthCell}>
                   {day.monthStart ? (
                     <Text
-                      style={[styles.monthText, { color: palette.muted }]}
+                      // The last days of the strip have no room after them for the word.
+                      style={[styles.monthText, w === weekCount - 1 && day.weekday > 3 && styles.monthTextLate, { color: palette.muted }]}
                       numberOfLines={1}>
                       {monthLabelFor(day.key, i18n.language)}
                     </Text>
@@ -302,20 +330,21 @@ function PracticeStripImpl({ days, selectedKey, emphasise, onSelectDay, onReachO
                 {/* The lit column: where you are, behind the cells, with
                     nothing drawn on the cells themselves. */}
                 {selected ? (
-                  <View pointerEvents="none" style={[styles.lit, litFoot, { backgroundColor: solidColor(palette, 'accentBg') }]} />
+                  <View pointerEvents="none" style={[styles.lit, sized.lit, litFoot, { backgroundColor: solidColor(palette, 'accentBg') }]} />
                 ) : null}
                 {day.prayers.map((status, i) =>
                   !day.future && day.excused?.[i] ? (
-                    <View key={i} style={[styles.cell, cellGap, faint, styles.excusedCell]}>
+                    <View key={i} style={[styles.cell, sized.cell, cellGap, faint, styles.excusedCell]}>
                       <View style={[styles.excusedDot, { backgroundColor: withAlpha(ink, 0.4) }]} />
                     </View>
                   ) : (
-                    <View key={i} style={[styles.cell, cellGap, prayerCell(status, day)]} />
+                    <View key={i} style={[styles.cell, sized.cell, cellGap, prayerCell(status, day)]} />
                   ),
                 )}
                 <View
                   style={[
                     styles.cell,
+                    sized.cell,
                     cellGap,
                     day.future
                       ? styles.cellNone
@@ -324,7 +353,7 @@ function PracticeStripImpl({ days, selectedKey, emphasise, onSelectDay, onReachO
                         : faint,
                   ]}
                 />
-                <View style={[styles.cell, cellGap, day.future ? styles.cellNone : faint]}>
+                <View style={[styles.cell, sized.cell, cellGap, day.future ? styles.cellNone : faint]}>
                   {!day.future && day.sunnah > 0 ? (
                     <View
                       style={[
@@ -386,13 +415,12 @@ const styles = StyleSheet.create({
   monthSpacer: { height: MONTH_ROW },
   labelCell: { height: ROW, justifyContent: 'center' },
   labelText: { fontSize: TYPE.caption.fontSize, lineHeight: ROW },
-  scrollBody: { paddingEnd: SPACING.xs },
+  // What the names of the prayers leave: the weeks are fitted to it.
+  scroller: { flex: 1 },
   columns: { flexDirection: 'row', alignItems: 'flex-start' },
   column: { width: DAY, alignItems: 'flex-start' },
-  weekEnd: { marginEnd: WEEK_GAP },
-  blankWeek: { width: WEEK },
   dim: { opacity: 0.3 },
-  monthCell: { height: MONTH_ROW, width: DAY },
+  monthCell: { height: MONTH_ROW, alignSelf: 'stretch' },
   monthText: {
     position: 'absolute',
     insetInlineStart: 0,
@@ -401,6 +429,7 @@ const styles = StyleSheet.create({
     fontSize: TYPE.caption.fontSize,
     lineHeight: MONTH_ROW,
   },
+  monthTextLate: { insetInlineStart: undefined, insetInlineEnd: 0, textAlign: 'right' }, // rtl-safe: see monthText
   lit: {
     position: 'absolute',
     top: MONTH_ROW - 2,

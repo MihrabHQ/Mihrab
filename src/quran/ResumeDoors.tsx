@@ -219,7 +219,8 @@ function DenseLine({
    * Half the width, beside another door (Today on a short screen, the
    * Duo's cover). The line keeps its title and its page; what it is about
    * goes, since half a row cannot hold all three and the reference ran
-   * into the page number.
+   * into the page number. The title is then the one word that tells the two
+   * apart: side by side both read "Continue…".
    */
   half?: boolean;
 }) {
@@ -252,7 +253,7 @@ function DenseLine({
       <Text
         style={[styles.trailing, { color: pageColor }]}
         maxFontSizeMultiplier={TABULAR_MAX_FONT_SCALE}>
-        {t('home.pageNumber', { defaultValue: 'page {{page}}', page })}
+        {half ? page : t('home.pageNumber', { defaultValue: 'page {{page}}', page })}
       </Text>
     </>
   );
@@ -322,7 +323,7 @@ function KhatmahDoor({
         <Door label={title} onPress={onPress} divided={divided} column={column} dense>
           <DenseLine
             icon={<QuranBookIcon color={palette.accentSolid} size={16} />}
-            title={title}
+            title={column ? t('quran.khatmah') : title}
             // What is left today, and no day count: the plan's own card
             // sits right under this line on the tab and says the day.
             name={left}
@@ -412,7 +413,7 @@ function ReadingDoor({
         dense>
         <DenseLine
           icon={<QuranBookIcon color={READING_COLOR} size={16} />}
-          title={title}
+          title={column ? t('quran.readingMarkerLabel') : title}
           name={name}
           reference={` · ${marker.surah}:${marker.ayah}`}
           page={marker.page}

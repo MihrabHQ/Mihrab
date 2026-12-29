@@ -173,7 +173,8 @@
     "gregorian": "Gregoryen",
     "prayerTimes": "Namaz Vakitleri",
     "daruriLegend": "Sabah, ikindi ve yatsının altındaki küçük satır, her birinin ilk (tercih edilen) vaktinin ne zaman bittiğini gösterir. Öğlenin vakti ikindi girince, akşamınki yatsı girince biter; o ikisi zaten bu sütunların kendisidir. Sabah ve ikindininkiler yaklaşıktır.",
-    "calculatedOnPhone": "bugün telefonda hesaplandı"
+    "calculatedOnPhone": "bugün telefonda hesaplandı",
+    "sunriseShort": "Güneş"
   },
   "share": {
     "tagline": "Müslümanın yoldaşı",

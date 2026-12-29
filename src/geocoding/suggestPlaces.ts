@@ -4,7 +4,7 @@
  *
  * WHY NOT THE SERVICE. The search used to ask OpenStreetMap's Nominatim at
  * every pause in the typing, and its policy forbids exactly that ("no
- * auto-complete"; https://operations.osmfoundation.org/policies/nominatim/).
+ * auto-complete", in the Nominatim usage policy).
  * An app that does it is blocked, and every reader with it. The service is
  * asked when Search is pressed; this is what answers before that.
  *

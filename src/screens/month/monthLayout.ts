@@ -11,7 +11,14 @@
  *     opens on Fajr, and where the prayers and sunrise fit the pane they fill
  *     it, so the day's own times need no scrolling. The night's marks stay in
  *     the order the day runs, Midnight and the Last Third before Fajr (they are
- *     that morning's) and the First Third after Isha.
+ *     that morning's) and the First Third after Isha;
+ *   - the prayers do not fit either (a small phone, a long language, a
+ *     twelve-hour clock): first the shorter word for sunrise, then the Hijri day
+ *     without its month (the months stand over the table), then the times
+ *     without their am or pm;
+ *   - and still not (large text): no table. Each day is a block of its own with
+ *     its times under it (MonthDays.tsx). Isha was cut at the edge before that,
+ *     with nothing to say there was more.
  *
  * Plain sums, no React: `__tests__/monthLayout.test.ts`.
  */
@@ -30,6 +37,12 @@ export type MonthLayout = {
   sizes: MonthSizes;
   /** "Saturday" rather than "Sat". */
   longDays: boolean;
+  /** What was given up for the prayers to fit, in this order. */
+  shortNames: boolean;
+  bareHijri: boolean;
+  bareTimes: boolean;
+  /** Not even so: a day to a block instead of a row. */
+  blocks: boolean;
 };
 
 const SIZES: readonly MonthSizes[] = [
@@ -53,6 +66,9 @@ export const endsView = (key: DisplayPrayerKey) => key === 'Isha' || key === 'Fi
 function charWidth(c: string): number {
   const code = c.codePointAt(0) ?? 0;
   if (code >= 0x2e80) return 1; // CJK
+  // Written over, under or against the letter before: Bengali and Hindi vowels, Arabic vowel signs.
+  if (/\p{Mn}/u.test(c)) return 0;
+  if (/\p{Mc}/u.test(c)) return 0.34;
   if (code >= 0x0900 && code <= 0x0dff) return 0.66; // Devanagari, Bengali
   if (code >= 0x0600 && code <= 0x06ff) return 0.52; // Arabic, Urdu
   if (/[0-9]/.test(c)) return 0.6;
@@ -76,13 +92,17 @@ function headingWidth(label: string, size: number): number {
   return Math.max(longest, words.length > 2 ? (textWidth(label, size) / 2) * 1.15 : 0);
 }
 
-const isMark = (key: DisplayPrayerKey) => key === 'Midnight' || key === 'Lastthird' || key === 'Firstthird';
+/** "10:58 PM" as "10:58", "下午10:58" too: under Maghrib nobody takes it for the morning. */
+export const bareTime = (time: string): string => time.replace(/^[^\p{Nd}]+|[^\p{Nd}]+$/gu, '') || time;
+
+export const isMark = (key: DisplayPrayerKey) => key === 'Midnight' || key === 'Lastthird' || key === 'Firstthird';
 const sum = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0);
 
 export function monthLayout({
   width,
   keys,
   labels,
+  shortLabels = labels,
   times,
   days,
   longDays,
@@ -92,6 +112,8 @@ export function monthLayout({
   width: number;
   keys: readonly DisplayPrayerKey[];
   labels: readonly string[];
+  /** The same, with the shorter word where a language has one. */
+  shortLabels?: readonly string[];
   /** Times as this reader's clock writes them, the longest among them. */
   times: readonly string[];
   /** "Wed 26": the days' names with a number. */
@@ -102,16 +124,22 @@ export function monthLayout({
   fontScale: number;
 }): MonthLayout {
   const widest = (xs: readonly string[], size: number) => Math.max(0, ...xs.map(x => textWidth(x, size)));
-  const ask = (s: MonthSizes) => {
-    const time = widest(times, s.time * fontScale);
+  const ask = (s: MonthSizes, given: { shortNames?: boolean; bareHijri?: boolean; bareTimes?: boolean } = {}) => {
+    const names = given.shortNames ? shortLabels : labels;
+    const time = widest(given.bareTimes ? times.map(bareTime) : times, s.time * fontScale);
     return {
       sizes: s,
-      day: Math.ceil(DAY_START + DAY_END + Math.max(widest(days, s.time * fontScale), widest(hijri, s.hijri * fontScale))),
+      names,
+      time,
+      shortNames: given.shortNames === true,
+      bareHijri: given.bareHijri === true,
+      bareTimes: given.bareTimes === true,
+      day: Math.ceil(DAY_START + DAY_END + Math.max(widest(days, s.time * fontScale), given.bareHijri ? 0 : widest(hijri, s.hijri * fontScale))),
       dayLong: Math.ceil(DAY_START + DAY_END + Math.max(widest(longDays, s.time * fontScale), widest(hijri, s.hijri * fontScale))),
-      columns: labels.map(l => Math.ceil(GAP + Math.max(time, headingWidth(l, s.label * fontScale)))),
+      columns: names.map(l => Math.ceil(GAP + Math.max(time, headingWidth(l, s.label * fontScale)))),
     };
   };
-  const asks = SIZES.filter((_, i) => i > 0 || width >= LARGEST_FROM).map(ask);
+  const asks = SIZES.filter((_, i) => i > 0 || width >= LARGEST_FROM).map(s => ask(s));
   const all = asks.find(a => a.day + sum(a.columns) <= width);
   if (all) {
     const long = all.dayLong + sum(all.columns) <= width;
@@ -119,17 +147,30 @@ export function monthLayout({
     const share = (width - day - sum(all.columns)) / (all.columns.length + 1);
     const columns = all.columns.map(c => c + share);
     const pane = sum(columns);
-    return { day: width - pane, columns, body: pane, pane, scrolls: false, rest: 0, sizes: all.sizes, longDays: long };
+    return { day: width - pane, columns, body: pane, pane, scrolls: false, rest: 0, sizes: all.sizes, longDays: long, shortNames: false, bareHijri: false, bareTimes: false, blocks: false };
   }
   const prayers = (a: (typeof asks)[number]) => EDGE + sum(a.columns.filter((_, i) => !isMark(keys[i] ?? 'Fajr')));
-  const a = asks.find(x => x.day + prayers(x) <= width) ?? asks[asks.length - 1]!;
+  /** What each prayer's column gets of the room left, or gives of what is short; null when they have not got it. */
+  const spareOf = (a: (typeof asks)[number]) => {
+    const left = width - a.day - prayers(a);
+    // Short of it, only the columns as wide as their times give: a name has no room to lose.
+    const named = a.names.map(l => headingWidth(l, a.sizes.label * fontScale) > a.time);
+    const shares = keys.map((k, i) => !isMark(k) && (left >= 0 || !named[i]));
+    const each = left / Math.max(1, shares.filter(Boolean).length);
+    return each >= -GIVES ? { shares, spare: each } : null;
+  };
+  const small = SIZES[SIZES.length - 1]!;
+  const tries = [
+    ...asks,
+    ask(small, { shortNames: true }),
+    ask(small, { shortNames: true, bareHijri: true }),
+    ask(small, { shortNames: true, bareHijri: true, bareTimes: true }),
+  ];
+  // The first that simply fits before one that has to be pressed together.
+  const a = asks.find(x => x.day + prayers(x) <= width) ?? tries.find(x => spareOf(x) !== null) ?? tries[tries.length - 1]!;
   const pane = Math.max(1, width - a.day);
-  const left = pane - prayers(a);
-  // Short of it, only the columns as wide as their times give: a name has no room to lose.
-  const named = labels.map(l => headingWidth(l, a.sizes.label * fontScale) > widest(times, a.sizes.time * fontScale));
-  const shares = keys.map((k, i) => !isMark(k) && (left >= 0 || !named[i]));
-  const each = left / Math.max(1, shares.filter(Boolean).length);
-  const spare = each >= -GIVES ? each : 0;
+  const room = spareOf(a);
+  const { shares, spare } = room ?? { shares: keys.map(() => false), spare: 0 };
   const columns = a.columns.map((c, i) => {
     const key = keys[i] ?? 'Fajr';
     return c + (shares[i] ? spare : 0) + (endsView(key) ? EDGE : 0);
@@ -143,6 +184,10 @@ export function monthLayout({
     rest: sum(columns.slice(0, Math.max(0, keys.indexOf('Fajr')))),
     sizes: a.sizes,
     longDays: false,
+    shortNames: a.shortNames,
+    bareHijri: a.bareHijri,
+    bareTimes: a.bareTimes,
+    blocks: room === null,
   };
 }
 

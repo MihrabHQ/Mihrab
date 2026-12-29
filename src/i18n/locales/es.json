@@ -173,7 +173,8 @@
     "gregorian": "gregoriano",
     "prayerTimes": "Horarios de oración",
     "daruriLegend": "La línea pequeña bajo Fayr, Asr e Isha indica cuándo acaba el primer tiempo (preferido) de cada una. El de Zuhr acaba cuando empieza Asr y el de Magrib cuando empieza Isha, así que esos dos son las columnas mismas. Los de Fayr y Asr son aproximados.",
-    "calculatedOnPhone": "hoy calculado en el teléfono"
+    "calculatedOnPhone": "hoy calculado en el teléfono",
+    "sunriseShort": "Amanecer"
   },
   "share": {
     "tagline": "El compañero del musulmán",

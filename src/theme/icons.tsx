@@ -28,6 +28,7 @@
 import * as React from 'react';
 import type { ColorValue } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
+import { useLayoutRtl } from '../i18n/useLayoutRtl';
 
 /**
  * `color` is REQUIRED, and that is the whole point.
@@ -40,7 +41,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
  * site omits the prop), so the default is gone and the type asks for the
  * one thing an icon cannot decide for itself.
  */
-type IconProps = { size?: number; color?: ColorValue };
+type IconProps = { size?: number; color: ColorValue };
 
 /**
  * Settings gear — the ONE gear in the app (v2.8.5).
@@ -636,15 +637,35 @@ export function CountIcon({ size = 24, color }: { size?: number; color?: ColorVa
   );
 }
 
-/** An arrowhead: a row that opens downwards, or one that is open. */
-export function ChevronDownIcon({ size = 24, color }: IconProps) {
+/**
+ * An arrowhead. `forward` and `back` follow the page's direction (in Arabic
+ * and Urdu forward points left); `down` and `up` are for a row that opens.
+ *
+ * These, and the marks below, were letters ("‹", "⋯", "✎") until they were
+ * drawn: a letter grows with the reader's text and is cut by its button,
+ * looks different on each phone, and does not turn round in Arabic.
+ */
+export function ChevronIcon({ size = 24, color, to = 'forward' }: IconProps & { to?: 'forward' | 'back' | 'down' | 'up' }) {
+  const rtl = useLayoutRtl();
+  const d =
+    to === 'down' ? 'M5 9l7 7 7-7' : to === 'up' ? 'M5 15l7-7 7 7' : (to === 'forward') !== rtl ? 'M9 5l7 7-7 7' : 'M15 5l-7 7 7 7';
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path d={d} fill="none" stroke={color} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+}
+
+/** An arrow with a shaft, the way the page runs: "go on to…". */
+export function ArrowIcon({ size = 24, color, to = 'forward' }: IconProps & { to?: 'forward' | 'back' }) {
+  const rtl = useLayoutRtl();
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
       <Path
-        d="M5 9l7 7 7-7"
+        d={(to === 'forward') !== rtl ? 'M4 12h16M14 6l6 6-6 6' : 'M20 12H4M10 6l-6 6 6 6'}
         fill="none"
         stroke={color}
-        strokeWidth={2.4}
+        strokeWidth={2}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -652,17 +673,13 @@ export function ChevronDownIcon({ size = 24, color }: IconProps) {
   );
 }
 
-export function ChevronUpIcon({ size = 24, color }: IconProps) {
+/** Three dots: what else a page can do. */
+export function MoreIcon({ size = 24, color }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
-      <Path
-        d="M5 15l7-7 7 7"
-        fill="none"
-        stroke={color}
-        strokeWidth={2.4}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      <Circle cx={5} cy={12} r={2} fill={color} />
+      <Circle cx={12} cy={12} r={2} fill={color} />
+      <Circle cx={19} cy={12} r={2} fill={color} />
     </Svg>
   );
 }

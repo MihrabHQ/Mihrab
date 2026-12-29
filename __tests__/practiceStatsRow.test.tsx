@@ -163,7 +163,8 @@ describe('every tile names its own unit', () => {
     // Both the sunnah rate and the fast count are month-to-date; a rate with
     // no window on it is a number you cannot act on.
     const s = text((await render()).tree);
-    expect(s.match(/this month/g)).toHaveLength(2);
+    // Said once, over the two of them: under each it was cut on a small phone.
+    expect(s.match(/this month/g)).toHaveLength(1);
   });
 });
 

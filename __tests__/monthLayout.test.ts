@@ -1,5 +1,5 @@
 /** How wide the month's columns are, and when they scroll (screens/month/monthLayout.ts). */
-import { monthLayout, scrolledTo, scrollX, textWidth } from '../src/screens/month/monthLayout';
+import { bareTime, monthLayout, scrolledTo, scrollX, textWidth } from '../src/screens/month/monthLayout';
 import { TABLE_COLUMNS, type DisplayPrayerKey } from '../src/types/prayer';
 import { APP_LANGUAGES } from '../src/i18n/languages';
 import { weekdayNames } from '../src/utils/shortWeekdays';
@@ -10,6 +10,7 @@ const words = (id: string) => {
   return {
     keys: KEYS,
     labels: KEYS.map(k => d.prayer[k] as string),
+    shortLabels: KEYS.map(k => (k === 'Sunrise' ? d.month.sunriseShort : d.prayer[k]) as string),
     days: weekdayNames(id, 'short').map(x => `${x} 28`),
     longDays: weekdayNames(id, 'long').map(x => `${x} 28`),
     hijri: [6, 7].map(n => `28 ${d.hijri[`month_${n}`]}`),
@@ -31,7 +32,7 @@ it('a pixel or two short, the columns give it rather than cut the last time', ()
   const short = monthLayout({ width: 382, ...words('en') });
   expect(sum(short.columns.slice(2, 8))).toBeCloseTo(short.pane);
   // The names keep theirs: "Maghrib" broke in two.
-  expect(short.columns[KEYS.indexOf('Maghrib')]).toBe(monthLayout({ width: 340, ...words('en') }).columns[KEYS.indexOf('Maghrib')]);
+  expect(short.columns[KEYS.indexOf('Maghrib')]).toBeGreaterThanOrEqual(textWidth('Maghrib', short.sizes.label));
 });
 
 it('a wide table shows all of it, and the days by their whole names', () => {
@@ -43,11 +44,16 @@ it('a wide table shows all of it, and the days by their whole names', () => {
 it('no column is ever narrower than its words and its times, in any language, clock or text size', () => {
   for (const { id } of APP_LANGUAGES) {
     for (const width of [320, 393, 600, 768, 1080]) {
-      for (const [times, fontScale] of [[['22:58'], 1], [['10:58 PM'], 1], [['10:58 PM'], 1.4]] as const) {
-        const w = { ...words(id), times: [...times], fontScale };
+      for (const [given, fontScale] of [[['22:58'], 1], [['10:58 PM'], 1], [['10:58 PM'], 1.4]] as const) {
+        const w = { ...words(id), times: [...given], fontScale };
         const l = monthLayout({ width, ...w });
+        if (l.blocks) continue; // a day to a block: no columns
+        const times = given.map(x => (l.bareTimes ? bareTime(x) : x));
+        const labels = l.shortNames ? w.shortLabels : w.labels;
+        // All six of the day's times are on the page before anything is scrolled.
+        if (l.scrolls) expect(sum(l.columns.slice(2, 8))).toBeLessThanOrEqual(l.pane + 0.01);
         l.columns.forEach((c, i) => {
-          const need = Math.max(textWidth(times[0], l.sizes.time * fontScale), ...(w.labels[i] ?? '').split(' ').map(x => textWidth(x, l.sizes.label * fontScale)));
+          const need = Math.max(textWidth(times[0], l.sizes.time * fontScale), ...(labels[i] ?? '').split(' ').map(x => textWidth(x, l.sizes.label * fontScale)));
           expect(`${id} ${width} ${i} ${c >= need}`).toBe(`${id} ${width} ${i} true`);
         });
         expect(l.body >= l.pane - 0.01).toBe(true);
@@ -63,4 +69,23 @@ it('the way along is the same whichever way the table runs', () => {
   // Right to left the first column is at the right: the far end on a phone, nought in a browser.
   expect(scrollX(0, 300, true, false)).toBe(300);
   expect(Math.abs(scrollX(0, 300, true, true))).toBe(0);
+});
+
+it('the smallest iPhone shows sunrise and the five prayers side by side, in every language', () => {
+  for (const { id } of APP_LANGUAGES) {
+    for (const times of [['22:58'], ['10:58 PM']]) {
+      const l = monthLayout({ width: 375, ...words(id), times });
+      expect(`${id} ${times[0]} ${l.blocks}`).toBe(`${id} ${times[0]} false`);
+      expect(sum(l.columns.slice(2, 8))).toBeLessThanOrEqual(l.pane + 0.01);
+    }
+  }
+});
+
+it('text too large for six columns gets a day to a block', () => {
+  expect(monthLayout({ width: 375, ...words('en'), fontScale: 1.4 }).blocks).toBe(true);
+  expect(monthLayout({ width: 1000, ...words('en'), fontScale: 1.4 }).blocks).toBe(false);
+});
+
+it('a time without its am or pm keeps its figures', () => {
+  expect(['10:58 PM', '下午10:58', '١٠:٥٨ م', '22:58'].map(bareTime)).toEqual(['10:58', '10:58', '١٠:٥٨', '22:58']);
 });

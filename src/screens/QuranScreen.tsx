@@ -391,7 +391,8 @@ function QuranScreenPage() {
           accessibilityLabel={t('quran.searchPlaceholder', 'Search surahs, ayahs, translation…')}
           onPress={() => {
             setSearchOpen(true);
-            if (dock) reveal(tab);
+            // The cards above go, so the field is the first thing on the page.
+            pageRefs.current[tab]?.scrollToOffset({ offset: 0, animated: false });
           }}
           style={[styles.pageJumpBtn, { backgroundColor: palette.card, ...cardEdgeStyle(palette) }]}>
           <Text style={[styles.pageJumpGlyph, { color: palette.accentSolid }]}>⌕</Text>
@@ -424,38 +425,44 @@ function QuranScreenPage() {
    */
   const topHeader = (
     <View style={[styles.topWrap, listCap]}>
-      {/* THE SAME ORDER ALWAYS, whatever is running: what today asks for,
-          the way back into the book, listening, and one row that goes
-          sideways for everything else (`QuranShelf`). Only what is in them
-          changes. */}
-      <TodayCard
-        khatmah={doors.khatmah}
-        // The plan's own door: this visit is the plan's, which is what puts
-        // the done-marks in the header — see `readingSession`.
-        onOpenKhatmah={target => openSurah(target.surah, target.ayah, target.page, undefined, true)}
-      />
-      <ContinueCard
-        state={doors}
-        // Both the page and the ayah, whichever reader recorded the place:
-        // the muṣḥaf takes the page and the translation reader the ayah, and
-        // a marker pinned in one reader still lands in the other after the
-        // mode has been switched.
-        onOpenReading={marker => openSurah(marker.surah, marker.ayah, marker.page)}
-        // A shortcut is the bookmark, opened: the visit is its, as from the list.
-        onOpenBookmark={b => openSurah(b.surah, b.ayah, b.page, b.id)}
-      />
-      <TilawahRow />
-      <QuranShelf
-        onRead={(surah, ayah) => openSurah(surah, ayah > 1 ? ayah : undefined)}
-        // What is due today is its revision, from this door as from any:
-        // only what is still ahead of its day is practice.
-        onPractise={run => {
-          const today = hifzDayOf(Date.now());
-          reviewPortions(navigation, run.portions, !run.portions.some(p => overdueBy(p, today) >= 0));
-        }}
-      />
-      {/* One line, and the whole passage once opened: as it was left. */}
-      <AyahOfDay riwayah={listRiwayah} />
+      {/* Out of the way while searching: under them the field and what it
+          found lay behind the keyboard, on every phone. */}
+      {searchOpen ? null : (
+        <>
+          {/* THE SAME ORDER ALWAYS, whatever is running: what today asks for,
+              the way back into the book, listening, and one row that goes
+              sideways for everything else (`QuranShelf`). Only what is in them
+              changes. */}
+          <TodayCard
+            khatmah={doors.khatmah}
+            // The plan's own door: this visit is the plan's, which is what puts
+            // the done-marks in the header — see `readingSession`.
+            onOpenKhatmah={target => openSurah(target.surah, target.ayah, target.page, undefined, true)}
+          />
+          <ContinueCard
+            state={doors}
+            // Both the page and the ayah, whichever reader recorded the place:
+            // the muṣḥaf takes the page and the translation reader the ayah, and
+            // a marker pinned in one reader still lands in the other after the
+            // mode has been switched.
+            onOpenReading={marker => openSurah(marker.surah, marker.ayah, marker.page)}
+            // A shortcut is the bookmark, opened: the visit is its, as from the list.
+            onOpenBookmark={b => openSurah(b.surah, b.ayah, b.page, b.id)}
+          />
+          <TilawahRow />
+          <QuranShelf
+            onRead={(surah, ayah) => openSurah(surah, ayah > 1 ? ayah : undefined)}
+            // What is due today is its revision, from this door as from any:
+            // only what is still ahead of its day is practice.
+            onPractise={run => {
+              const today = hifzDayOf(Date.now());
+              reviewPortions(navigation, run.portions, !run.portions.some(p => overdueBy(p, today) >= 0));
+            }}
+          />
+          {/* One line, and the whole passage once opened: as it was left. */}
+          <AyahOfDay riwayah={listRiwayah} />
+        </>
+      )}
 
       {/* Search (QR-22), BEHIND its glyph.
 
@@ -543,13 +550,11 @@ function QuranScreenPage() {
       ) : null}
 
       {/* Full-text results */}
-      {results != null ? (
+      {/* None in the texts: nothing is said of it, a surah may still be found below. */}
+      {results != null && results.length > 0 ? (
         <View style={styles.resultsWrap}>
           <Text style={[styles.resultsLabel, { color: palette.muted }]}>
-            {t('quran.searchResults', {
-              defaultValue: '{{count}} ayah matches',
-              count: results.length,
-            })}
+            {t('quran.searchResults', { count: results.length })}
           </Text>
           {results.map(r => (
             <Pressable

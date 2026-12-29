@@ -173,7 +173,8 @@
     "gregorian": "Gregorianisch",
     "prayerTimes": "Gebetszeiten",
     "daruriLegend": "Die kleine Zeile unter Fadschr, ʿAsr und ʿIschāʾ zeigt, wann deren erste (bevorzugte) Zeit endet. Zuhrs endet mit dem Beginn von ʿAsr und Maghribs mit dem Beginn von ʿIschāʾ — diese beiden sind also die Spalten selbst. Die von Fadschr und ʿAsr sind ungefähr.",
-    "calculatedOnPhone": "heute auf dem Telefon berechnet"
+    "calculatedOnPhone": "heute auf dem Telefon berechnet",
+    "sunriseShort": "Aufgang"
   },
   "share": {
     "tagline": "Begleiter für Muslime",

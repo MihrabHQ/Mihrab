@@ -19,7 +19,7 @@ import {
   View,
 } from 'react-native';
 import { useWindowSize } from './windowSize';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSheetNavigationReserve } from '../hooks/useSheetNavigationReserve';
 import { useAppPalette } from '../hooks/useAppPalette';
 import { useBreakpoint } from './breakpoints';
 import { useBookPanePadding } from '../native/FoldPosture';
@@ -63,7 +63,7 @@ export function ResponsiveModal({
   onDismiss,
 }: Props) {
   const { palette } = useAppPalette();
-  const insets = useSafeAreaInsets();
+  const navigationReserve = useSheetNavigationReserve();
   const { height } = useWindowSize();
   const wide = useBreakpoint() !== 'compact';
   // Half open as a book (a foldable), the card keeps to one page rather
@@ -129,7 +129,7 @@ export function ResponsiveModal({
                   width: '100%',
                   borderTopLeftRadius: RADIUS.lg, // rtl-safe: top corners are symmetric across LTR/RTL
                   borderTopRightRadius: RADIUS.lg, // rtl-safe: top corners are symmetric across LTR/RTL
-                  paddingBottom: bare ? 0 : insets.bottom + SPACING.md,
+                  paddingBottom: bare ? 0 : navigationReserve + SPACING.md,
                 },
             // A cap, not a height: a two-release changelog is still a
             // short sheet rather than a tall one with a void in it.

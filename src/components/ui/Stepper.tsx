@@ -1,6 +1,7 @@
 import { memo, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAppPalette } from '../../hooks/useAppPalette';
+import { ChevronIcon } from '../../theme/icons';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { typeStyle } from '../../theme/typography';
 
@@ -11,7 +12,7 @@ import { typeStyle } from '../../theme/typography';
  * Month and the Log's day view both step through time and drew it
  * differently — one with small bare chevrons, the other with arrows in
  * faint circles. One control, so a person moving between the two screens
- * is looking at the same thing. The chevrons are text and flip with the
+ * is looking at the same thing. The chevrons follow the
  * writing direction; `onNext` may be absent (there is no tomorrow to log
  * yet), and then its side is drawn but disabled, so the title stays
  * centred.
@@ -62,9 +63,7 @@ function StepperImpl({
           pressed && { backgroundColor: palette.controlBg },
           !onPress && styles.arrowDisabled,
         ]}>
-        <Text style={[styles.arrowGlyph, { color: palette.accentSolid }]}>
-          {dir === 'prev' ? '‹' : '›'}
-        </Text>
+        <ChevronIcon to={dir === 'prev' ? 'back' : 'forward'} size={20} color={palette.accentSolid} />
       </Pressable>
     );
   };
@@ -113,5 +112,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   arrowDisabled: { opacity: 0.3 },
-  arrowGlyph: { fontSize: 28, lineHeight: 32, fontWeight: '400' }, // tokens-ok-line: display or Arabic scale, sized by hand
 });

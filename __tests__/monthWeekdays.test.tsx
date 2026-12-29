@@ -2,6 +2,8 @@
  * The month's table names the days in the reader's language. It said "Fr 25"
  * in all thirteen until the flow in Arabic was looked at (2026-12-25).
  */
+// React Native's own mock says twice the size, and there the month is blocks (monthLayout.ts).
+jest.mock('../src/hooks/useFontScale', () => ({ useFontScale: () => 1 }));
 import { renderApp, screen } from '../jest/render';
 import { MonthTable } from '../src/screens/month/MonthTable';
 import { APP_LANGUAGES } from '../src/i18n/languages';

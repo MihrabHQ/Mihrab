@@ -44,7 +44,7 @@ describe('the practice grid at a large text size', () => {
     const strip = read('src/practice/PracticeStrip.tsx');
     expect(strip).toContain('maxFontSizeMultiplier={ROW_LABEL_MAX_FONT_SCALE}');
     expect(strip).toContain('styles.labelCell, { height: row }');
-    expect(strip.match(/styles\.cell,\s+cellGap,/g)).toHaveLength(4);
+    expect(strip.match(/styles\.cell,\s+sized\.cell,\s+cellGap,/g)).toHaveLength(4);
   });
 });
 

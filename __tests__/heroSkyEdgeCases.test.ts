@@ -416,12 +416,10 @@ describe('the hero grows but never shrinks under its text', () => {
     expect(home).toMatch(/const isRoomy =/);
   });
 
-  it('the Log gives up graph height on a short phone, never the day', () => {
+  it('the Log gives up a line over the graph on a short phone, never the day', () => {
     const log = sourceOf('src/screens/LogScreen.tsx');
     expect(log).toMatch(/LOG_DENSE_BELOW_HEIGHT = 760/);
-    expect(log).toMatch(/HEATMAP_SHORT_SCALE = 0\.8/);
     expect(log).toMatch(/compact=\{shortScreen\}/);
-    expect(log).toMatch(/marginVertical: -\(heatmapH \* \(1 - HEATMAP_SHORT_SCALE\)\) \/ 2/);
     // The legend left the page for the ⋯; the graph is the strip alone.
     expect(log).not.toMatch(/PracticeHeatmap/);
     expect(read('src/screens/log/LogOptionsSheet.tsx')).toContain('<StripLegend showExcused={showExcusedKey} />');

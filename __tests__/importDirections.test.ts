@@ -54,7 +54,6 @@ function pointingUp(file: string, text: string): string[] {
 const KNOWN = `
 boot/launchLoad.ts > screens/home/dayWordsMemory
 boot/launchLoad.ts > screens/home/todayLayoutMemory
-components/ColorPickerModal.tsx > navigation/tabBarInset
 components/ColorPickerModal.tsx > screens/settings/modalStyles
 components/HeroLookPicker.tsx > screens/home/skyPaint
 components/LayoutPicker.tsx > screens/home/skyPaint
@@ -73,11 +72,9 @@ onboarding/OnboardingFlow.tsx > onboarding/screens/PersonaliseScreen
 onboarding/OnboardingFlow.tsx > onboarding/screens/ReadyScreen
 onboarding/OnboardingFlow.tsx > onboarding/screens/SalamScreen
 practice/PracticeStrip.tsx > navigation/KeepsSideways
-quran/CompanionTextControls.tsx > navigation/tabBarInset
 quran/MushafReader.tsx > navigation/TopActivity
 quran/OngoingDownloads.tsx > screens/settings/SettingsGroup
 quran/RiwayahDownloadSection.tsx > screens/settings/SettingsGroup
-quran/audio/ReciterPickerSheet.tsx > navigation/tabBarInset
 quran/mushafReaderCore.tsx > navigation/systemBarSurface
 quran/readerMarks.ts > navigation/resumeWhereLeft
 quran/recite/mushafReview.tsx > screens/quran/HifzEntry

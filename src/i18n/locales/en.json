@@ -173,7 +173,8 @@
     "gregorian": "Gregorian",
     "prayerTimes": "Prayer Times",
     "daruriLegend": "The small line under Fajr, ʿAṣr and ʿIshāʾ is when each one's first (preferred) time ends. Ẓuhr's ends when ʿAṣr begins and Maghrib's when ʿIshāʾ does, so those two are the columns themselves. Fajr's and ʿAṣr's are approximate.",
-    "calculatedOnPhone": "today calculated on the phone"
+    "calculatedOnPhone": "today calculated on the phone",
+    "sunriseShort": "Sunrise"
   },
   "share": {
     "tagline": "The Muslim Companion",

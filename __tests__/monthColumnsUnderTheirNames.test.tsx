@@ -10,6 +10,8 @@
  * by the same number, stay behind. So there the scroller runs left to right
  * and its columns right to left.
  */
+// React Native's own mock says twice the size, and there the month is blocks (monthLayout.ts).
+jest.mock('../src/hooks/useFontScale', () => ({ useFontScale: () => 1 }));
 import { Platform, StyleSheet } from 'react-native';
 import { renderApp, screen } from '../jest/render';
 import { MonthTable } from '../src/screens/month/MonthTable';

@@ -13,12 +13,9 @@ export const STATUSES: JournalStatus[] = ['on-time', 'late', 'missed', 'qadha'];
 /** A prayer row's vertical padding: five of them and the day must fit a phone. */
 const LOG_ROW_PAD = 6;
 
-/** Under this window height the graph gives up height — see `shortScreen`. */
+/** Under this window height the numbers over the graph give up a line — see `shortScreen`. */
 export const LOG_DENSE_BELOW_HEIGHT = 760;
 
-/** Where the graph choice is kept — 'prayer' (the strip) or 'day' (the grid). */
-/** The heatmap's scale on such a phone. */
-export const HEATMAP_SHORT_SCALE = 0.8;
 
 /**
  * A `YYYY-MM-DD` key back into a local Date, anchored at noon.

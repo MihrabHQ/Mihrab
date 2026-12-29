@@ -173,7 +173,8 @@
     "gregorian": "公历",
     "prayerTimes": "祈祷时间",
     "daruriLegend": "晨礼、晡礼、宵礼下方的小字，是各自首选时段结束的时刻。晌礼在晡礼开始时结束、昏礼在宵礼开始时结束，因此这两者就是那两列本身。晨礼与晡礼的为近似值。",
-    "calculatedOnPhone": "今天由手机计算"
+    "calculatedOnPhone": "今天由手机计算",
+    "sunriseShort": "日出"
   },
   "share": {
     "tagline": "穆斯林的日常伴侣",

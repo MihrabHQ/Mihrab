@@ -48,7 +48,7 @@ describe('a sheet on the window\'s bottom edge', () => {
     ['src/quran/audio/ReciterPickerSheet.tsx', 'SPACING.xl + (keyboardInset > 0 ? 0 : navigationReserve)'],
   ])('%s keeps clear of the system navigation', (file, padding) => {
     const src = read(file);
-    expect(src).toContain('const navigationReserve = useSystemNavigationReserve();');
+    expect(src).toMatch(/const navigationReserve = use(System|Sheet)NavigationReserve\(\);/);
     expect(src).toContain(`paddingBottom: ${padding}`);
   });
 });

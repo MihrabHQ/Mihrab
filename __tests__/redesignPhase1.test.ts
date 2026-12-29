@@ -71,7 +71,7 @@ describe('the Quran tab', () => {
     // The question about sync is asked over the page, not in it.
     expect(src.slice(src.indexOf('const topHeader = ('), src.indexOf('const headerFor = ('))).not.toContain('<SyncHint');
     // None of them waits on another: only what is IN them changes.
-    expect(src).toMatch(/\n {6}<TilawahRow \/>\n/);
+    expect(src).toMatch(/\n {10}<TilawahRow \/>\n/);
   });
 
   it('has the ✓ and a "more" on the khatmah row, and the rest behind it', () => {

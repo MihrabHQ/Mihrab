@@ -23,12 +23,15 @@
  * because it is the one thing here that asks for something.
  */
 import { memo } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { AppPalette } from '../../theme/appPalette';
 import type { PracticeStats } from '../../practice/practiceStats';
 import { Tile } from '../../components/ui/Tile';
+import { useFontScale } from '../../hooks/useFontScale';
+import { TABULAR_MAX_FONT_SCALE } from '../../theme/textScale';
 import { RADIUS, SPACING } from '../../theme/tokens';
+import { typeStyle } from '../../theme/typography';
 
 type Props = {
   stats: PracticeStats;
@@ -48,6 +51,7 @@ function PracticeStatsRowImpl({
   compact = false,
 }: Props) {
   const { t } = useTranslation();
+  const fontScale = useFontScale();
   const owed = stats.owed.length;
   // A rate needs a denominator that has happened. Before then it shows an
   // em-dash rather than a 0% that would read as failure on a fresh install.
@@ -56,8 +60,13 @@ function PracticeStatsRowImpl({
       ? '—'
       : String(Math.round(stats.sunnahRate * 100));
 
-  return (
-    <View style={styles.row}>
+  // Said once, over the two numbers that are this month's.
+  const month = (
+    <Text numberOfLines={1} maxFontSizeMultiplier={TABULAR_MAX_FONT_SCALE} style={[styles.month, { color: palette.muted }]}>
+      {t('stats.thisMonth', 'this month')}
+    </Text>
+  );
+  const streak = (
       <Tile
         value={String(stats.streak)}
         unit={t('stats.daysUnit', ' days', { count: stats.streak })}
@@ -68,18 +77,22 @@ function PracticeStatsRowImpl({
             : undefined
         }
       />
+  );
+  const sunnah = (
       <Tile
         value={rate}
         unit={stats.sunnahRate === null ? undefined : '%'}
         label={t('stats.sunnahLabel', 'Sunnah kept')}
-        caption={compact ? undefined : t('stats.thisMonth', 'this month')}
       />
+  );
+  const fasted = (
       <Tile
         value={String(stats.fastsThisMonth)}
         unit={t('stats.daysUnit', ' days', { count: stats.fastsThisMonth })}
         label={t('stats.fastedLabel', 'Fasted')}
-        caption={compact ? undefined : t('stats.thisMonth', 'this month')}
       />
+  );
+  const owing = (
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: showingOwed, disabled: owed === 0 }}
@@ -115,6 +128,38 @@ function PracticeStatsRowImpl({
           color={owed === 0 ? palette.text : palette.danger}
         />
       </Pressable>
+  );
+  // Two to a row in large text: four across broke the words in the middle.
+  if (fontScale > TABULAR_MAX_FONT_SCALE) {
+    return (
+      <View style={styles.wrap}>
+        <View style={styles.row}>
+          {streak}
+          {owing}
+        </View>
+        {month}
+        <View style={styles.row}>
+          {sunnah}
+          {fasted}
+        </View>
+      </View>
+    );
+  }
+  return (
+    <View style={styles.wrap}>
+      <View style={styles.row}>
+        <View style={styles.one} />
+        <View style={styles.two}>{month}</View>
+        <View style={styles.one} />
+      </View>
+      <View style={styles.row}>
+        {streak}
+        <View style={[styles.row, styles.two]}>
+          {sunnah}
+          {fasted}
+        </View>
+        {owing}
+      </View>
     </View>
   );
 }
@@ -122,6 +167,11 @@ function PracticeStatsRowImpl({
 export const PracticeStatsRow = memo(PracticeStatsRowImpl);
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: SPACING.md, marginBottom: SPACING.sm },
+  wrap: { gap: 2, marginBottom: SPACING.sm },
+  row: { flexDirection: 'row', gap: SPACING.md },
+  one: { flex: 1 },
+  // As wide as two tiles and the gap between them.
+  two: { flex: 2, minWidth: 0 },
+  month: typeStyle('caption'),
   owed: { flex: 1, minWidth: 0, borderRadius: RADIUS.md, marginHorizontal: -4, paddingHorizontal: SPACING.xs },
 });

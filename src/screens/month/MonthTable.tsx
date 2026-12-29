@@ -34,15 +34,21 @@ import { useConst } from '../../hooks/useConst';
 import { useFontScale } from '../../hooks/useFontScale';
 import { useLayoutRtl } from '../../i18n/useLayoutRtl';
 import { KeepsSideways } from '../../navigation/KeepsSideways';
+import { isMacCatalyst } from '../../responsive/breakpoints';
 import type { MonthDayEntry } from '../../prayer/loadMonthPrayerTimes';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { typeStyle } from '../../theme/typography';
 import { OPTIONAL_TIME_KEYS, TABLE_COLUMNS, type DisplayPrayerKey } from '../../types/prayer';
 import { formatLocalDate } from '../../utils/date';
 import { weekdayNames } from '../../utils/shortWeekdays';
-import { DAY_START, EDGE, endsView, monthLayout, scrolledTo, scrollX, type MonthLayout } from './monthLayout';
+import { MonthDayBlock } from './MonthDays';
+import { bareTime, DAY_START, EDGE, endsView, monthLayout, scrolledTo, scrollX, type MonthLayout } from './monthLayout';
+import { EdgeFade } from '../../components/EdgeFade';
+import { ChevronIcon } from '../../theme/icons';
 
 const WEB = Platform.OS === 'web';
+/** Arrows over the days are for a mouse, which cannot push the columns along; a finger can. */
+const ARROWS = WEB || isMacCatalyst;
 const COLUMNS = TABLE_COLUMNS as readonly DisplayPrayerKey[];
 /** The table grows with the reader's text to here; past it no width would hold a day. */
 const MAX_FONT_SCALE = 1.4;
@@ -121,7 +127,7 @@ const DayCell = memo(function DayCell({ date, name, hijri, newMonth, event, ...l
         numberOfLines={1}
         maxFontSizeMultiplier={MAX_FONT_SCALE}
         style={{ fontSize: layout.sizes.hijri, color: event ? palette.accent : newMonth ? palette.text : palette.muted, fontWeight: event ? '600' : newMonth ? '500' : '400' }}>
-        {hijri}
+        {layout.bareHijri ? hijri.split(' ')[0] : hijri}
       </Text>
     </View>
   );
@@ -139,7 +145,8 @@ const TimesRow = memo(function TimesRow({
     <View style={rowGround(look)}>
       {COLUMNS.map((key, i) => {
         const raw = timings[key];
-        const time = raw ? clock(raw) : '—';
+        const said = raw ? clock(raw) : '—';
+        const time = layout.bareTimes ? bareTime(said) : said;
         const salah = isSalah(key);
         const daruriKey = showDaruri ? DARURI_CELL[key] : undefined;
         const daruri = daruriKey ? timings[daruriKey] : undefined;
@@ -148,7 +155,7 @@ const TimesRow = memo(function TimesRow({
             <Text
               numberOfLines={1}
               maxFontSizeMultiplier={MAX_FONT_SCALE}
-              accessibilityLabel={`${labels[i]} ${time}`}
+              accessibilityLabel={`${labels[i]} ${said}`}
               style={[
                 styles.time,
                 {
@@ -164,7 +171,7 @@ const TimesRow = memo(function TimesRow({
                 "·" where the sky produced nothing (`daruriTimes.ts`). */}
             {showDaruri ? (
               <Text numberOfLines={1} maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.daruri, { color: palette.muted }]}>
-                {daruriKey ? (daruri ? clock(daruri) : '·') : ''}
+                {daruriKey ? (daruri ? (layout.bareTimes ? bareTime(clock(daruri)) : clock(daruri)) : '·') : ''}
               </Text>
             ) : null}
           </View>
@@ -238,12 +245,14 @@ function MonthTableImpl({
   const { t, i18n } = useTranslation();
   const clock = useClockFormatter();
   const rtl = useLayoutRtl();
-  const fontScale = Math.min(MAX_FONT_SCALE, Math.max(1, useFontScale()));
+  const readerScale = Math.max(1, useFontScale());
+  const fontScale = Math.min(MAX_FONT_SCALE, readerScale);
   const hijriVersion = useHijriCalendarVersion();
   const [width, setWidth] = useState(guess);
   const onLayout = useCallback((e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width)), []);
 
   const labels = useMemo(() => COLUMNS.map(key => t(`prayer.${key}`)), [t]);
+  const shortLabels = useMemo(() => COLUMNS.map(key => (key === 'Sunrise' ? t('month.sunriseShort') : t(`prayer.${key}`))), [t]);
   const days = useMemo(
     () => (rows ?? []).map(r => ({ ...r, key: formatLocalDate(r.date), hijri: hijriDayMonth(r.date), event: islamicEventOn(r.date) })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -257,18 +266,21 @@ function MonthTableImpl({
         width,
         keys: COLUMNS,
         labels,
+        shortLabels,
         times: ['10:58', '12:58', '22:58'].map(clock),
         days: short.map(d => `${d} 28`),
         longDays: long.map(d => `${d} 28`),
         hijri: days.length ? [...new Set(days.map(d => `28 ${d.hijri.month}`))] : ["28 Dhul-Qa'dah"],
         fontScale,
       }),
-    [width, labels, clock, short, long, days, fontScale],
+    [width, labels, shortLabels, clock, short, long, days, fontScale],
   );
   const height = Math.round(monthRowHeight(showDaruri) * fontScale);
 
   // ── Sideways ────────────────────────────────────────────────────────
   const max = Math.max(0, layout.body - layout.pane);
+  /** Where today's block stands, once laid out: they are not all of one height. */
+  const [todayAt, setTodayAt] = useState(0);
   const sideways = useRef<ScrollViewInstance>(null);
   const x = useConst(() => new Animated.Value(0));
   const at = useRef(layout.rest);
@@ -326,10 +338,10 @@ function MonthTableImpl({
 
   const corner = (
     <View style={[styles.corner, { width: layout.day }]}>
-      {layout.scrolls ? (
+      {layout.scrolls && ARROWS ? (
         <>
-          <Way glyph={rtl ? '›' : '‹'} label={t('month.earlierTimes', 'Earlier times')} off={ends.start} palette={palette} onPress={() => step(-1)} testID="month-earlier" />
-          <Way glyph={rtl ? '‹' : '›'} label={t('month.laterTimes', 'Later times')} off={ends.end} palette={palette} onPress={() => step(1)} testID="month-later" />
+          <Way to="back" label={t('month.earlierTimes', 'Earlier times')} off={ends.start} palette={palette} onPress={() => step(-1)} testID="month-earlier" />
+          <Way to="forward" label={t('month.laterTimes', 'Later times')} off={ends.end} palette={palette} onPress={() => step(1)} testID="month-later" />
         </>
       ) : (
         <Text numberOfLines={1} maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.dayHeading, { color: palette.muted, fontSize: layout.sizes.label }]}>
@@ -343,7 +355,7 @@ function MonthTableImpl({
       {corner}
       <View style={[styles.clip, { width: layout.pane }]}>
         <Animated.View style={[{ width: layout.body }, layout.scrolls ? { transform: [{ translateX: slide }] } : null]}>
-          <Headings palette={palette} layout={layout} labels={labels} />
+          <Headings palette={palette} layout={layout} labels={layout.shortNames ? shortLabels : labels} />
         </Animated.View>
       </View>
     </View>
@@ -408,9 +420,49 @@ function MonthTableImpl({
           />
         ))}
       </View>
-      {page ? scroller : <KeepsSideways>{scroller}</KeepsSideways>}
+      <View style={{ width: layout.pane }}>
+        {page ? scroller : <KeepsSideways>{scroller}</KeepsSideways>}
+        {/* More that way: the columns fade out at an edge there is more behind. */}
+        {layout.scrolls && !ends.start ? <EdgeFade side="start" color={page ? palette.bg : palette.card} /> : null}
+        {layout.scrolls && !ends.end ? <EdgeFade side="end" color={page ? palette.bg : palette.card} /> : null}
+      </View>
     </View>
   );
+
+  if (layout.blocks) {
+    const blocks = days.map(d => (
+      <View key={d.key} onLayout={look(d.date).isToday ? e => setTodayAt(e.nativeEvent.layout.y) : undefined}>
+        <MonthDayBlock
+          palette={palette}
+          date={d.date}
+          title={`${long[d.date.getDay()] ?? ''} ${d.date.getDate()}`}
+          hijri={d.hijri.text}
+          event={d.event ? eventName(d.event) : undefined}
+          timings={d.timings}
+          labels={labels}
+          daruri={key => (showDaruri && DARURI_CELL[key] ? d.timings[DARURI_CELL[key]] : undefined)}
+          isToday={look(d.date).isToday}
+          width={width}
+          fontScale={readerScale}
+        />
+      </View>
+    ));
+    return (
+      <View style={page ? styles.fill : null} onLayout={onLayout}>
+        {page && days.length ? (
+          <Page month={`${days[0]?.key ?? ''} ${isCurrentMonth ? todayAt : 0}`} top={isCurrentMonth ? todayAt : 0} bottom={bottom}>
+            {blocks}
+            {given}
+          </Page>
+        ) : (
+          <>
+            {blocks}
+            {given}
+          </>
+        )}
+      </View>
+    );
+  }
 
   return (
     <View style={page ? styles.fill : null} onLayout={onLayout}>
@@ -458,7 +510,7 @@ function Page({ month, top, bottom, children }: { month: string; top: number; bo
 }
 
 /** An arrow over the days: to the columns out of sight, for a mouse, a keyboard and a screen reader too. */
-function Way({ glyph, label, off, palette, onPress, testID }: { glyph: string; label: string; off: boolean; palette: AppPalette; onPress: () => void; testID: string }) {
+function Way({ to, label, off, palette, onPress, testID }: { to: 'back' | 'forward'; label: string; off: boolean; palette: AppPalette; onPress: () => void; testID: string }) {
   return (
     <Pressable
       testID={testID}
@@ -469,9 +521,7 @@ function Way({ glyph, label, off, palette, onPress, testID }: { glyph: string; l
       onPress={onPress}
       hitSlop={{ top: 8, bottom: 8 }}
       style={({ pressed }) => [styles.way, { backgroundColor: pressed ? palette.accentBg : palette.controlBg }, off && styles.wayOff]}>
-      <Text allowFontScaling={false} style={[styles.wayGlyph, { color: palette.accentSolid }]}>
-        {glyph}
-      </Text>
+      <ChevronIcon to={to} size={16} color={palette.accentSolid} />
     </Pressable>
   );
 }
@@ -500,5 +550,4 @@ const styles = StyleSheet.create({
   daruri: { ...typeStyle('caption'), textAlign: 'center', opacity: 0.8 },
   way: { width: 30, height: 28, borderRadius: RADIUS.full, alignItems: 'center', justifyContent: 'center' },
   wayOff: { opacity: 0.35 },
-  wayGlyph: { fontSize: 20, lineHeight: 22 },
 });

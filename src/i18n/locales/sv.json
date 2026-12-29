@@ -173,7 +173,8 @@
     "gregorian": "Gregoriansk",
     "prayerTimes": "Bönetider",
     "daruriLegend": "Den lilla raden under Fajr, Asr och Isha är när respektive böns första (föredragna) tid går ut. Dhuhrs går ut när Asr börjar och Maghribs när Isha börjar, så de två är kolumnerna själva. Fajrs och Asrs är ungefärliga.",
-    "calculatedOnPhone": "i dag beräknat i telefonen"
+    "calculatedOnPhone": "i dag beräknat i telefonen",
+    "sunriseShort": "Soluppg."
   },
   "share": {
     "tagline": "Muslimens följeslagare",

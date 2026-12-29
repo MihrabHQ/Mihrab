@@ -113,6 +113,7 @@ import { SectionHead } from '../../components/controls';
 import { ChoiceSheet } from '../../components/ui/ChoiceSheet';
 import { MODAL_ORIENTATIONS } from '../../components/modalOrientations';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSheetNavigationReserve } from '../../hooks/useSheetNavigationReserve';
 import { useVerticalBar } from '../../native/VerticalBar';
 import { tajweedColoursShown } from '../tajweed/tajweedSupport';
 import { TransliterationLine } from '../TransliterationLine';
@@ -200,6 +201,7 @@ export function AyahActionSheet({
   const readingText = useReadingText();
   const keyboardInset = useKeyboardInset();
   const insets = useSafeAreaInsets();
+  const navigationReserve = useSheetNavigationReserve();
   // The larger of the two, on both — see the sheet's note.
   const sideInset = Math.max(insets.left, insets.right);
   // Beside an iPhone's vertical bar the sheet clears the bar on its side
@@ -916,7 +918,7 @@ export function AyahActionSheet({
           style={styles.body}
           bounces={false}
           contentContainerStyle={{
-            paddingBottom: SHEET_BOTTOM_PADDING + insets.bottom,
+            paddingBottom: SHEET_BOTTOM_PADDING + navigationReserve,
           }}
         >
           {/* THE ĀYAH IN THE MUṢḤAF'S OWN FACE. It was set in the app's

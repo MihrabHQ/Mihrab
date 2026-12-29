@@ -173,7 +173,8 @@
     "gregorian": "Gregorian",
     "prayerTimes": "Waktu Sholat",
     "daruriLegend": "Baris kecil di bawah Subuh, Asar, dan Isya adalah kapan waktu pertama (pilihan) masing-masing berakhir. Zuhur berakhir saat Asar masuk dan Magrib saat Isya masuk, jadi keduanya adalah kolom itu sendiri. Milik Subuh dan Asar bersifat perkiraan.",
-    "calculatedOnPhone": "hari ini dihitung di ponsel"
+    "calculatedOnPhone": "hari ini dihitung di ponsel",
+    "sunriseShort": "Terbit"
   },
   "share": {
     "tagline": "Pendamping Muslim",

@@ -9,6 +9,8 @@
  * comes from, so the test asks that reckoning where they fall instead of
  * typing Gregorian dates in.
  */
+// React Native's own mock says twice the size, and there the month is blocks (monthLayout.ts).
+jest.mock('../src/hooks/useFontScale', () => ({ useFontScale: () => 1 }));
 import { renderApp, screen } from '../jest/render';
 import { MonthTable } from '../src/screens/month/MonthTable';
 import { hijriDayMonth, islamicEventOn } from '../src/hijri/formatHijriLabel';

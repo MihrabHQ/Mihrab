@@ -92,7 +92,7 @@ import { useTranslation } from 'react-i18next';
 import type { AppPalette } from '../theme/appPalette';
 import { cardEdgeStyle } from '../theme/chrome';
 import { useKeyboardInset } from '../hooks/useKeyboardInset';
-import { useSystemNavigationReserve } from '../navigation/tabBarInset';
+import { useSheetNavigationReserve } from '../hooks/useSheetNavigationReserve';
 import { modalStyles } from '../screens/settings/modalStyles';
 import { RADIUS, SPACING } from '../theme/tokens';
 import { TYPE } from '../theme/typography';
@@ -149,7 +149,7 @@ export function ColorPickerModal({
 }: Props) {
   const { t } = useTranslation();
   const sheetPad = useSheetPadding();
-  const navigationReserve = useSystemNavigationReserve();
+  const navigationReserve = useSheetNavigationReserve();
   /**
    * A React Native Modal on Android is a Dialog with its own window, and
    * that window does not inherit the activity's `adjustResize`. So the

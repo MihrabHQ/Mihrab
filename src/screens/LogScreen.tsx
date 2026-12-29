@@ -121,7 +121,6 @@ import {
   PRAYERS,
   STATUSES,
   LOG_DENSE_BELOW_HEIGHT,
-  HEATMAP_SHORT_SCALE,
   dateFromKey,
   OWED_CHIP_LIMIT,
   formatOwedDate,
@@ -160,7 +159,6 @@ export function LogScreen() {
    */
   const windowHeight = useWindowSize().height;
   const shortScreen = windowHeight > 0 && windowHeight < LOG_DENSE_BELOW_HEIGHT;
-  const [heatmapH, setHeatmapH] = useState(0);
   const [optionsOpen, setOptionsOpen] = useState(false);
   // The bar gets out of the way while reading — see tabBarVisibility.ts.
   const tabBarScroll = useTabBarScroll();
@@ -633,23 +631,6 @@ export function LogScreen() {
             onToggleOwed={toggleOwed}
             compact={shortScreen}
           />
-          {/* On a short phone the graph is drawn at HEATMAP_SHORT_SCALE and
-              its box is pulled in by the height that no longer paints, so
-              the day's card moves up by the same amount. A transform, not
-              a smaller square: the square's geometry — its border, the
-              sunnah ring, the marks — is fixed in the graph, and a scale
-              keeps every one of those in proportion. Touch follows the
-              transform. */}
-          <View
-            onLayout={shortScreen ? e => setHeatmapH(e.nativeEvent.layout.height) : undefined}
-            style={
-              shortScreen && heatmapH > 0
-                ? {
-                    transform: [{ scale: HEATMAP_SHORT_SCALE }],
-                    marginVertical: -(heatmapH * (1 - HEATMAP_SHORT_SCALE)) / 2,
-                  }
-                : null
-            }>
           <PracticeStrip
             days={stripDays}
             selectedKey={selected}
@@ -657,7 +638,6 @@ export function LogScreen() {
             onSelectDay={onSelectDayFromGrid}
             onReachOldest={showMore}
           />
-          </View>
           {showOwed ? (
             <View
               style={[

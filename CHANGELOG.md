@@ -26,6 +26,11 @@ All notable changes to this project are documented here. The format is inspired 
 - **Three duas whose hadith every grader the app cites calls weak**: for entering the home (*Protection*), “…and made us Muslims” after eating (*Food*), and “By Your Noble Face” before sleeping (*Sleep*).
 
 ### Fixed
+- **Searching the Quran: what you type and what is found are on the page.** The search field opened under the cards of the page, and the keyboard lay over the results, on small phones over the field too. The cards now step aside while you search.
+- **The month's table no longer cuts Isha on a small phone.** Sunrise and the five prayers always stand side by side; where room is short the table takes a shorter word for sunrise, the Hijri day without its month, then the times without am and pm. In large text each day is a block with its times by name. Where the night's times are off to the side, the edge fades to say so.
+- **Log: the graph fills its width with whole weeks,** so a month's name is no longer cut at its edge, and “this month” stands over the two numbers it is about.
+- **Android with buttons: the ayah's sheet ends above them.**
+- **Today on a small phone: “Khatmah” and “Reading” with their pages,** where both links read “Continue…”.
 - **Place search: an earlier answer no longer replaces a later one**, and a search that fails says so in your language, as the month table and the shared month do too.
 - **First run: a refused location is said as that,** with a button to the phone's settings, on Android and the iPhone. It read as if no position could be found.
 - **Android: the app says when no prayer alert can reach you.** With notifications refused, or switched off for Mihrab in the phone's settings, *Prayer alerts* still read on and nothing warned you. Today now says so, and *Settings › Notifications* has it in red under the switch; both open the phone's settings. The iPhone was told already on Today, and now in Settings too. The new texts in twelve languages await native review.
