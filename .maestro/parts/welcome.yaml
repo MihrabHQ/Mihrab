@@ -25,19 +25,12 @@ appId: com.prayer_times
     centerElement: true
 - tapOn:
     id: location-apply
-- extendedWaitUntil:
-    visible:
-      id: onboarding-madhab-unsure
-    timeout: 20000
-- tapOn:
-    id: onboarding-madhab-shafii
-- tapOn:
-    id: onboarding-madhab-continue
+# Sweden's timetable prints one Asr for everybody, so the school is not asked.
 # Asked first when the phone has not said yes already; then the adhans.
 - extendedWaitUntil:
     visible:
       id: onboarding-alerts-(continue|grant)
-    timeout: 15000
+    timeout: 20000
 - tapOn:
     id: onboarding-alerts-grant
     optional: true
