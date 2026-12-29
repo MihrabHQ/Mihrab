@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
@@ -10,6 +10,8 @@ import {
   type ColorValue,
 } from 'react-native';
 import { searchPlaces, type GeocodedPlace } from '../geocoding/nominatim';
+import { suggestPlaces } from '../geocoding/suggestPlaces';
+import { SearchIcon } from '../theme/icons';
 import {
   bannerEdgeStyle,
   cardEdgeStyle,
@@ -45,8 +47,6 @@ type Props = {
   confirmVariant?: 'applied' | 'selected';
 };
 
-const DEBOUNCE_MS = 350;
-
 export function PlaceSearchSection({
   palette,
   onSelectPlace,
@@ -54,49 +54,56 @@ export function PlaceSearchSection({
 }: Props) {
   const { t, i18n } = useTranslation();
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState<GeocodedPlace[]>([]);
+  /** What the service answered to the last search pressed; null before one. */
+  const [results, setResults] = useState<GeocodedPlace[] | null>(null);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [searched, setSearched] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [appliedLabel, setAppliedLabel] = useState<string | null>(null);
+  /** Counts the searches, and the letters typed since: an answer to an earlier one is not shown. */
+  const asked = useRef(0);
 
-  useEffect(() => {
-    if (query.trim().length < 2) {
-      setResults([]);
-      setError(null);
-      setLoading(false);
-      setSearched(false);
-      return;
-    }
+  // While typing, the app's own places (`suggestPlaces`): OpenStreetMap's
+  // service is asked when Search is pressed and never by itself. One letter
+  // behind the typing is fine; a held-up field is not.
+  const typed = useDeferredValue(query);
+  const suggestions = useMemo(
+    () => (results === null ? suggestPlaces(typed, i18n.language) : []),
+    [typed, results, i18n.language],
+  );
+  const shown = results ?? suggestions;
+  const canSearch = query.trim().length >= 2;
+
+  const onType = (text: string) => {
+    asked.current += 1;
+    setQuery(text);
+    setResults(null);
+    setLoading(false);
+    setFailed(false);
+  };
+
+  const onSearch = () => {
+    if (!canSearch || loading) return;
+    const mine = ++asked.current;
     setLoading(true);
-    setError(null);
-    const debounceTimer = setTimeout(() => {
-      // Pass the active i18n locale so Nominatim returns place names in the
-      // user's language ("München" for de, "Munich" for en, etc.) — matches
-      // user expectation when typing in a non-English locale (#125).
-      searchPlaces(query, i18n.language)
-        .then(rows => {
-          setResults(rows);
-          setSearched(true);
-        })
-        .catch(e => {
-          // Surface the error so we can tell whether the network is failing
-          // vs. the query truly returning zero matches. Previously a thrown
-          // error showed only a "no results" silence and the user could not
-          // tell that anything was wrong (#125).
-          if (__DEV__) {
-            console.warn('searchPlaces failed:', e);
-          }
-          setResults([]);
-          setSearched(true);
-          setError(
-            e instanceof Error ? e.message : t('placeSearch.searchFailed'),
-          );
-        })
-        .finally(() => setLoading(false));
-    }, DEBOUNCE_MS);
-    return () => clearTimeout(debounceTimer);
-  }, [query, t, i18n.language]);
+    setFailed(false);
+    setResults(null);
+    // In the reader's language ("München" for de, "Munich" for en: #125).
+    searchPlaces(query, i18n.language).then(
+      rows => {
+        if (mine !== asked.current) return;
+        setResults(rows);
+        setLoading(false);
+      },
+      e => {
+        if (__DEV__) console.warn('searchPlaces failed:', e);
+        if (mine !== asked.current) return;
+        // Said in the reader's language, and with the places we have ourselves
+        // still under it: the service's own words were English.
+        setFailed(true);
+        setLoading(false);
+      },
+    );
+  };
 
   useEffect(() => {
     if (query.trim().length >= 2) {
@@ -114,11 +121,8 @@ export function PlaceSearchSection({
 
   const handleSelectPlace = (item: GeocodedPlace) => {
     const short = item.displayName.split(',').slice(0, 2).join(',').trim();
+    onType('');
     setAppliedLabel(short);
-    setResults([]);
-    setQuery('');
-    setError(null);
-    setSearched(false);
     onSelectPlace(item);
   };
 
@@ -127,24 +131,49 @@ export function PlaceSearchSection({
       <Text style={[styles.label, { color: palette.muted }]}>
         {t('placeSearch.label')}
       </Text>
-      <TextInput
-        value={query}
-        onChangeText={setQuery}
-        autoCorrect={false}
-        autoCapitalize="none"
-        placeholder={t('placeSearch.placeholder')}
-        placeholderTextColor={palette.muted}
-        style={[
-          styles.input,
-          inputChromeStyle(palette),
-          {
-            color: palette.text,
-            backgroundColor: palette.bg,
-          },
-        ]}
-      />
+      <View style={styles.field}>
+        <TextInput
+          testID="place-search"
+          accessibilityLabel={t('placeSearch.label')}
+          value={query}
+          onChangeText={onType}
+          onSubmitEditing={onSearch}
+          returnKeyType="search"
+          autoCorrect={false}
+          autoCapitalize="none"
+          placeholder={t('placeSearch.placeholder')}
+          placeholderTextColor={palette.muted}
+          style={[
+            styles.input,
+            inputChromeStyle(palette),
+            {
+              color: palette.text,
+              backgroundColor: palette.bg,
+            },
+          ]}
+        />
+        <Pressable
+          testID="place-search-go"
+          accessibilityRole="button"
+          accessibilityLabel={t('placeSearch.search')}
+          accessibilityState={{ disabled: !canSearch, busy: loading }}
+          disabled={!canSearch || loading}
+          onPress={onSearch}
+          style={({ pressed }) => [
+            styles.go,
+            { backgroundColor: palette.accentBg },
+            (!canSearch || pressed) && styles.dim,
+          ]}>
+          {loading ? (
+            <ActivityIndicator color={palette.accent} size="small" />
+          ) : (
+            <SearchIcon size={20} color={palette.accent} />
+          )}
+        </Pressable>
+      </View>
       <Text style={[styles.hint, { color: palette.muted }]}>
-        {t('placeSearch.hint')}
+        {/* Whose places they are is said where theirs are shown. */}
+        {results !== null && results.length > 0 ? t('placeSearch.credit') : t('placeSearch.hint')}
       </Text>
       {appliedLabel != null && (
         <View
@@ -177,31 +206,24 @@ export function PlaceSearchSection({
           </View>
         </View>
       )}
-      {loading && (
-        <ActivityIndicator
-          style={styles.loader}
-          color={palette.accent}
-          size="small"
-        />
+      {failed && (
+        <Text accessibilityLiveRegion="polite" style={[styles.errorText, { color: palette.danger }]}>
+          {t('placeSearch.searchFailed')}
+        </Text>
       )}
-      {error && <Text style={[styles.errorText, { color: palette.danger }]}>{error}</Text>}
-      {!loading &&
-        !error &&
-        searched &&
-        results.length === 0 &&
-        query.trim().length >= 2 && (
-          <Text style={[styles.noResults, { color: palette.muted }]}>
-            {t('placeSearch.noResults')}
-          </Text>
-        )}
-      {!loading && results.length > 0 && (
+      {!loading && results !== null && results.length === 0 && (
+        <Text accessibilityLiveRegion="polite" style={[styles.noResults, { color: palette.muted }]}>
+          {t('placeSearch.noResults')}
+        </Text>
+      )}
+      {!loading && shown.length > 0 && (
         <View
           style={[
             styles.listCard,
             cardEdgeStyle(palette),
             { backgroundColor: palette.card },
           ]}>
-          {results.map((item, i) => (
+          {shown.map((item, i) => (
             <Pressable
               key={`${item.latitude},${item.longitude},${i}`}
               accessibilityRole="button"
@@ -209,13 +231,15 @@ export function PlaceSearchSection({
               onPress={() => handleSelectPlace(item)}
               style={[
                 styles.resultRow,
-                listRowBottomBorder(palette, i === results.length - 1),
+                listRowBottomBorder(palette, i === shown.length - 1),
               ]}>
               <Text style={[styles.resultTitle, { color: palette.text }]}>
-                {item.displayName.split(',').slice(0, 2).join(',').trim()}
+                {(item.displayName.split(',')[0] ?? '').trim()}
               </Text>
-              <Text style={[styles.resultMeta, { color: palette.muted }]}>
-                {item.latitude.toFixed(4)}°, {item.longitude.toFixed(4)}°
+              {/* What tells it from another of its name: the region and the country. */}
+              <Text style={[styles.resultMeta, { color: palette.muted }]} numberOfLines={2}>
+                {item.displayName.split(',').slice(1).join(',').trim() ||
+                  `${item.latitude.toFixed(2)}°, ${item.longitude.toFixed(2)}°`}
               </Text>
             </Pressable>
           ))}
@@ -233,7 +257,17 @@ const styles = StyleSheet.create({
     fontSize: TYPE.footnote.fontSize,
     marginBottom: 2,
   },
+  field: { flexDirection: 'row', alignItems: 'stretch', gap: SPACING.sm },
+  go: {
+    width: 48,
+    minHeight: 48,
+    borderRadius: RADIUS.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dim: { opacity: 0.5 },
   input: {
+    flex: 1,
     borderWidth: 1,
     borderRadius: RADIUS.md,
     paddingHorizontal: SPACING.md,
@@ -243,9 +277,6 @@ const styles = StyleSheet.create({
   hint: {
     fontSize: TYPE.label.fontSize,
     lineHeight: 16,
-  },
-  loader: {
-    alignSelf: 'flex-start',
   },
   errorText: {
     fontSize: TYPE.callout.fontSize,

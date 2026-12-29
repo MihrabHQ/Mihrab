@@ -21,6 +21,7 @@ import {
   deletePreset,
   MAX_LOCATION_PRESETS,
 } from '../../settings/locationPresets';
+import { CoordinatesFold } from '../../components/CoordinatesFold';
 import { PlaceSearchSection } from '../../components/PlaceSearchSection';
 import type { GeocodedPlace } from '../../geocoding/nominatim';
 import { SettingsBlock, SettingsGroup } from './SettingsGroup';
@@ -130,6 +131,9 @@ function SavedLocationsCardImpl({
         settings.lastFetchedLatitude === 0 &&
         settings.lastFetchedLongitude === 0
       ));
+
+  const hasPlace = draftPlace != null || (draftLatStr.trim().length > 0 && draftLngStr.trim().length > 0);
+  const placeName = draftPlace?.displayName.split(',')[0]?.trim() || undefined;
 
   const onUse = (id: string) => {
     const preset = presets.find(p => p.id === id);
@@ -431,21 +435,6 @@ function SavedLocationsCardImpl({
 
         {adding ? (
           <View style={styles.addColumn}>
-            <TextInput
-              accessibilityLabel={t('locations.addPrompt')}
-              value={draftName}
-              onChangeText={setDraftName}
-              placeholder={t('locations.addPlaceholder')}
-              placeholderTextColor={palette.muted}
-              autoFocus
-              returnKeyType="next"
-              maxLength={60}
-              style={[
-                s.input,
-                inputChromeStyle(palette),
-                { color: palette.text, backgroundColor: palette.bg },
-              ]}
-            />
             {/* Place search: pick a real city by name (geocoded). Selecting
                 a result populates draftPlace and we use those coords. */}
             <PlaceSearchSection
@@ -470,44 +459,66 @@ function SavedLocationsCardImpl({
                 setDraftLngStr(String(place.longitude));
               }}
             />
-            {/* OR manual coordinates: lat/lng pair. Editing either clears
-                the picked place so we know to use the typed values. */}
-            <View style={styles.coordsRow}>
-              <TextInput
-                accessibilityLabel={t('settings.latPlaceholder', 'Latitude')}
-                value={draftLatStr}
-                onChangeText={txt => {
-                  setDraftLatStr(txt);
-                  setDraftPlace(null);
-                }}
-                keyboardType="numbers-and-punctuation"
-                placeholder={t('settings.latPlaceholder', 'Latitude')}
-                placeholderTextColor={palette.muted}
-                style={[
-                  s.input,
-                  inputChromeStyle(palette),
-                  styles.coordInput,
-                  { color: palette.text, backgroundColor: palette.bg },
-                ]}
-              />
-              <TextInput
-                accessibilityLabel={t('settings.lngPlaceholder', 'Longitude')}
-                value={draftLngStr}
-                onChangeText={txt => {
-                  setDraftLngStr(txt);
-                  setDraftPlace(null);
-                }}
-                keyboardType="numbers-and-punctuation"
-                placeholder={t('settings.lngPlaceholder', 'Longitude')}
-                placeholderTextColor={palette.muted}
-                style={[
-                  s.input,
-                  inputChromeStyle(palette),
-                  styles.coordInput,
-                  { color: palette.text, backgroundColor: palette.bg },
-                ]}
-              />
-            </View>
+            <CoordinatesFold palette={palette}>
+              {/* OR manual coordinates: lat/lng pair. Editing either clears
+                  the picked place so we know to use the typed values. */}
+              <View style={styles.coordsRow}>
+                <TextInput
+                  accessibilityLabel={t('settings.latPlaceholder', 'Latitude')}
+                  value={draftLatStr}
+                  onChangeText={txt => {
+                    setDraftLatStr(txt);
+                    setDraftPlace(null);
+                  }}
+                  keyboardType="numbers-and-punctuation"
+                  placeholder={t('settings.latPlaceholder', 'Latitude')}
+                  placeholderTextColor={palette.muted}
+                  style={[
+                    s.input,
+                    inputChromeStyle(palette),
+                    styles.coordInput,
+                    { color: palette.text, backgroundColor: palette.bg },
+                  ]}
+                />
+                <TextInput
+                  accessibilityLabel={t('settings.lngPlaceholder', 'Longitude')}
+                  value={draftLngStr}
+                  onChangeText={txt => {
+                    setDraftLngStr(txt);
+                    setDraftPlace(null);
+                  }}
+                  keyboardType="numbers-and-punctuation"
+                  placeholder={t('settings.lngPlaceholder', 'Longitude')}
+                  placeholderTextColor={palette.muted}
+                  style={[
+                    s.input,
+                    inputChromeStyle(palette),
+                    styles.coordInput,
+                    { color: palette.text, backgroundColor: palette.bg },
+                  ]}
+                />
+              </View>
+            </CoordinatesFold>
+            {hasPlace ? (
+              <>
+                <Text style={[s.help, { color: palette.muted }]}>{t('locations.addPrompt')}</Text>
+                <TextInput
+                  accessibilityLabel={t('locations.addPrompt')}
+                  value={draftName}
+                  onChangeText={setDraftName}
+                  // The place names itself; a name of the reader's own is an extra.
+                  placeholder={placeName ?? t('locations.addPlaceholder')}
+                  placeholderTextColor={palette.muted}
+                  returnKeyType="done"
+                  maxLength={60}
+                  style={[
+                    s.input,
+                    inputChromeStyle(palette),
+                    { color: palette.text, backgroundColor: palette.bg },
+                  ]}
+                />
+              </>
+            ) : null}
             <View style={styles.addRow}>
               <Pressable
                 accessibilityRole="button"

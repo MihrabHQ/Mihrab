@@ -40,7 +40,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
  * site omits the prop), so the default is gone and the type asks for the
  * one thing an icon cannot decide for itself.
  */
-type IconProps = { size?: number; color: string };
+type IconProps = { size?: number; color?: ColorValue };
 
 /**
  * Settings gear — the ONE gear in the app (v2.8.5).
@@ -632,6 +632,37 @@ export function CountIcon({ size = 24, color }: { size?: number; color?: ColorVa
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Circle cx={12} cy={12} r={9} stroke={color} strokeWidth={2} />
       <Path d="M12 8v8M8 12h8" stroke={color} strokeWidth={2} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+/** An arrowhead: a row that opens downwards, or one that is open. */
+export function ChevronDownIcon({ size = 24, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path
+        d="M5 9l7 7 7-7"
+        fill="none"
+        stroke={color}
+        strokeWidth={2.4}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+export function ChevronUpIcon({ size = 24, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path
+        d="M5 15l7-7 7 7"
+        fill="none"
+        stroke={color}
+        strokeWidth={2.4}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </Svg>
   );
 }

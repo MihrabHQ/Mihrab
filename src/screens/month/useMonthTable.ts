@@ -133,8 +133,8 @@ export function useMonthTable(stamp?: string) {
         calculationMethod: settings.calculationMethod, school: settings.school,
       });
       setRows(data);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : t('month.loadError'));
+    } catch {
+      setError(t('month.loadError'));
     } finally {
       setRefreshingCache(false);
       setRefreshProgress(null);
@@ -153,7 +153,7 @@ export function useMonthTable(stamp?: string) {
       provider: effectiveProvider, latitude: lat, longitude: lng,
       calculationMethod: settings.calculationMethod, school: settings.school,
     }).then(data => { if (!cancelled) setRows(data); })
-      .catch(e => { if (!cancelled) setError(e instanceof Error ? e.message : t('month.loadError')); })
+      .catch(() => { if (!cancelled) setError(t('month.loadError')); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, [hydrated, needsGpsPrime, viewYear, viewMonth, effectiveProvider,

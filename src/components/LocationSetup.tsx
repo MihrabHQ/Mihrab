@@ -23,7 +23,9 @@ import { useKeyboardAwareScroll } from '../hooks/useKeyboardAwareScroll';
 import { inputChromeStyle } from '../theme/chrome';
 import { MapPinIcon, SearchIcon } from '../theme/icons';
 import { RADIUS, SPACING } from '../theme/tokens';
+import { CoordinatesFold } from './CoordinatesFold';
 import { PlaceSearchSection } from './PlaceSearchSection';
+import { locationRefused } from '../location/locationRefused';
 
 type Palette = {
   bg: ColorValue;
@@ -77,13 +79,21 @@ export function LocationSetup({ palette, hideIntro, unavailable }: Props) {
   );
   /** Location is switched off on the phone: the message offers the way to its switch. */
   const [locationOff, setLocationOff] = useState(unavailable === 'off');
+  /** The app may not ask at all: said as that, with the way to the switch, and not as "not found". */
+  const [refused, setRefused] = useState(false);
 
   // Back from the phone's settings with Location on: the message is no
   // longer true, so it goes. The button is theirs to press.
   useEffect(() => {
-    if (!locationOff) return undefined;
+    if (!locationOff && !refused) return undefined;
     const sub = AppState.addEventListener('change', next => {
       if (next !== 'active') return;
+      if (refused) {
+        void locationRefused().then(no => {
+          if (!no) setRefused(false);
+        });
+        return;
+      }
       locationAvailability()
         .then(can => {
           if (can !== 'ok') return;
@@ -93,7 +103,7 @@ export function LocationSetup({ palette, hideIntro, unavailable }: Props) {
         .catch(() => undefined);
     });
     return () => sub.remove();
-  }, [locationOff]);
+  }, [locationOff, refused]);
   const [draftLat, setDraftLat] = useState('');
   const [draftLng, setDraftLng] = useState('');
   const [placeLabel, setPlaceLabel] = useState<string | undefined>();
@@ -137,6 +147,7 @@ export function LocationSetup({ palette, hideIntro, unavailable }: Props) {
   const useDeviceLocation = () => {
     setGpsError(null);
     setLocationOff(false);
+    setRefused(false);
     setGpsBusy(true);
     const run = async () => {
       // Asked first, and of the phone rather than found out by waiting: a
@@ -157,7 +168,7 @@ export function LocationSetup({ palette, hideIntro, unavailable }: Props) {
           // times and works over Wi-Fi when GPS is unavailable.
           const perm = await requestAndroidLocationPermission();
           if (perm !== 'granted') {
-            setGpsError(t('errors.gpsPermission'));
+            setRefused(true);
             setGpsBusy(false);
             return;
           }
@@ -199,14 +210,16 @@ export function LocationSetup({ palette, hideIntro, unavailable }: Props) {
             clearTimeout(giveUp);
             // In the reader's language, with what to do next: the native
             // message is English and names only the failure.
-            setGpsError(t('errors.locationNotFound'));
-            setGpsBusy(false);
+            void locationRefused().then(no => {
+              if (no) setRefused(true);
+              else setGpsError(t('errors.locationNotFound'));
+              setGpsBusy(false);
+            });
           },
         );
       } catch (e) {
-        setGpsError(
-          e instanceof Error ? e.message : t('errors.gpsRequest'),
-        );
+        if (__DEV__) console.warn('useDeviceLocation:', e);
+        setGpsError(t('errors.gpsRequest'));
         setGpsBusy(false);
       }
     };
@@ -270,6 +283,20 @@ export function LocationSetup({ palette, hideIntro, unavailable }: Props) {
         {gpsError && (
           <Text style={[styles.err, { color: palette.danger }]}>{gpsError}</Text>
         )}
+        {refused ? (
+          <>
+            <Text style={[styles.err, { color: palette.danger }]}>
+              {`${t('settings.locationRefusedTitle')}. ${t('errors.gpsPermission')}`}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => void Linking.openSettings().catch(() => undefined)}
+              testID="location-allow"
+              style={({ pressed }) => [styles.linkBtn, pressed && { opacity: 0.6 }]}>
+              <Text style={[styles.linkBtnLabel, { color: palette.accent }]}>{t('common.openSettings')}</Text>
+            </Pressable>
+          </>
+        ) : null}
         {locationOff && Platform.OS === 'android' ? (
           <Pressable
             accessibilityRole="button"
@@ -334,58 +361,57 @@ export function LocationSetup({ palette, hideIntro, unavailable }: Props) {
         {t('locationSetup.manualSub')}
       </Text>
       <PlaceSearchSection palette={searchPalette} onSelectPlace={onSelectPlace} />
-      <Text style={[styles.advLabel, { color: palette.muted }]}>
-        {t('locationSetup.decimalCoords')}
-      </Text>
-      <TextInput
-        value={draftLat}
-        onChangeText={t => {
-          setDraftLat(t);
-          setPlaceLabel(undefined);
-        }}
-        keyboardType="numbers-and-punctuation"
-        testID="location-latitude"
-        placeholder={t('settings.latPlaceholder')}
-        placeholderTextColor={palette.muted}
-        style={[
-          styles.input,
-          inputChromeStyle(palette),
-          {
-            color: palette.text,
-            backgroundColor: palette.bg,
-          },
-        ]}
-      />
-      <TextInput
-        value={draftLng}
-        onChangeText={t => {
-          setDraftLng(t);
-          setPlaceLabel(undefined);
-        }}
-        keyboardType="numbers-and-punctuation"
-        testID="location-longitude"
-        placeholder={t('settings.lngPlaceholder')}
-        placeholderTextColor={palette.muted}
-        style={[
-          styles.input,
-          inputChromeStyle(palette),
-          {
-            color: palette.text,
-            backgroundColor: palette.bg,
-          },
-        ]}
-      />
-      {coordError && (
-        <Text style={[styles.err, { color: palette.danger }]}>{coordError}</Text>
-      )}
-      <Pressable
-        testID="location-apply"
-        accessibilityRole="button"
-        accessibilityLabel={t('common.continue')}
-        onPress={completeManual}
-        style={[styles.primaryBtn, { backgroundColor: palette.accent }]}>
-        <Text style={[styles.primaryBtnLabel, { color: palette.onAccent }]}>{t('common.continue')}</Text>
-      </Pressable>
+      <CoordinatesFold palette={palette}>
+        <TextInput
+          value={draftLat}
+          onChangeText={t => {
+            setDraftLat(t);
+            setPlaceLabel(undefined);
+          }}
+          keyboardType="numbers-and-punctuation"
+          testID="location-latitude"
+          placeholder={t('settings.latPlaceholder')}
+          placeholderTextColor={palette.muted}
+          style={[
+            styles.input,
+            inputChromeStyle(palette),
+            {
+              color: palette.text,
+              backgroundColor: palette.bg,
+            },
+          ]}
+        />
+        <TextInput
+          value={draftLng}
+          onChangeText={t => {
+            setDraftLng(t);
+            setPlaceLabel(undefined);
+          }}
+          keyboardType="numbers-and-punctuation"
+          testID="location-longitude"
+          placeholder={t('settings.lngPlaceholder')}
+          placeholderTextColor={palette.muted}
+          style={[
+            styles.input,
+            inputChromeStyle(palette),
+            {
+              color: palette.text,
+              backgroundColor: palette.bg,
+            },
+          ]}
+        />
+        {coordError && (
+          <Text style={[styles.err, { color: palette.danger }]}>{coordError}</Text>
+        )}
+        <Pressable
+          testID="location-apply"
+          accessibilityRole="button"
+          accessibilityLabel={t('common.continue')}
+          onPress={completeManual}
+          style={[styles.primaryBtn, { backgroundColor: palette.accent }]}>
+          <Text style={[styles.primaryBtnLabel, { color: palette.onAccent }]}>{t('common.continue')}</Text>
+        </Pressable>
+      </CoordinatesFold>
     </ScrollView>
   );
 }
@@ -452,10 +478,6 @@ const styles = StyleSheet.create({
     fontSize: 17, // tokens-ok-line: TYPE.headline target
     fontWeight: '400',
     marginBottom: SPACING.sm,
-  },
-  advLabel: {
-    fontSize: 13, // tokens-ok-line: TYPE.footnote target
-    marginTop: SPACING.sm,
   },
   input: {
     borderWidth: 1,

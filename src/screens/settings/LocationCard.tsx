@@ -6,6 +6,7 @@ import { Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-nat
 import { useFocusEffect } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { useCallback } from 'react';
+import { CoordinatesFold } from '../../components/CoordinatesFold';
 import { PlaceSearchSection } from '../../components/PlaceSearchSection';
 import { Button } from '../../components/ui/Button';
 import { useLocationSettings } from '../../context/PrayerSettingsContext';
@@ -150,44 +151,40 @@ function LocationCardImpl() {
               palette={searchPalette}
               onSelectPlace={onSearchSelect}
             />
-            <Text style={[s.help, { color: palette.muted }]}>
-              {t('settings.manualSearchHelp')}
-            </Text>
-            <Text style={[s.label, { color: palette.muted }]}>
-              {t('settings.coordsLabel')}
-            </Text>
-            <TextInput
-              accessibilityLabel={t('settings.latPlaceholder')}
-              value={draftLat}
-              onChangeText={setDraftLat}
-              keyboardType="numbers-and-punctuation"
-              placeholder={t('settings.latPlaceholder')}
-              placeholderTextColor={palette.muted}
-              style={[
-                s.input,
-                inputChromeStyle(palette),
-                { color: palette.text, backgroundColor: palette.bg },
-              ]}
-            />
-            <TextInput
-              accessibilityLabel={t('settings.lngPlaceholder')}
-              value={draftLng}
-              onChangeText={setDraftLng}
-              keyboardType="numbers-and-punctuation"
-              placeholder={t('settings.lngPlaceholder')}
-              placeholderTextColor={palette.muted}
-              style={[
-                s.input,
-                inputChromeStyle(palette),
-                { color: palette.text, backgroundColor: palette.bg },
-              ]}
-            />
-            {coordError && <Text style={[styles.errorText, { color: palette.danger }]}>{coordError}</Text>}
-            <Button
-              label={t('settings.applyCoords')}
-              onPress={applyCoords}
-              variant="secondary"
-            />
+            <CoordinatesFold palette={palette}>
+              <TextInput
+                accessibilityLabel={t('settings.latPlaceholder')}
+                value={draftLat}
+                onChangeText={setDraftLat}
+                keyboardType="numbers-and-punctuation"
+                placeholder={t('settings.latPlaceholder')}
+                placeholderTextColor={palette.muted}
+                style={[
+                  s.input,
+                  inputChromeStyle(palette),
+                  { color: palette.text, backgroundColor: palette.bg },
+                ]}
+              />
+              <TextInput
+                accessibilityLabel={t('settings.lngPlaceholder')}
+                value={draftLng}
+                onChangeText={setDraftLng}
+                keyboardType="numbers-and-punctuation"
+                placeholder={t('settings.lngPlaceholder')}
+                placeholderTextColor={palette.muted}
+                style={[
+                  s.input,
+                  inputChromeStyle(palette),
+                  { color: palette.text, backgroundColor: palette.bg },
+                ]}
+              />
+              {coordError && <Text style={[styles.errorText, { color: palette.danger }]}>{coordError}</Text>}
+              <Button
+                label={t('settings.applyCoords')}
+                onPress={applyCoords}
+                variant="secondary"
+              />
+            </CoordinatesFold>
           </View>
         )}
       </SettingsBlock>

@@ -259,11 +259,9 @@ export function ShareMonthScreen({ route, navigation, embedded }: Props & { navi
           setRows(data);
         }
       })
-      .catch(e => {
+      .catch(() => {
         if (!cancelled) {
-          setError(
-            e instanceof Error ? e.message : t('month.loadError'),
-          );
+          setError(t('month.loadError'));
         }
       })
       .finally(() => {

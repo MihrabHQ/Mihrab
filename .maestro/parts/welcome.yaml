@@ -8,6 +8,8 @@ appId: com.prayer_times
 - tapOn:
     id: location-search
 - tapOn:
+    id: coordinates-fold
+- tapOn:
     id: location-latitude
 - inputText: "59.3293"
 # The keyboard may lie over the next field.

@@ -27,10 +27,11 @@ const PAL = {
   accentBg: '#efe', card: '#fff', danger: '#a00', flatChrome: false,
 } as const;
 
-/** Search, wait out the 350 ms the box waits, and tap the one result. */
+/** Press Search and tap the one result. */
 const pickAResult = async (variant?: 'applied' | 'selected') => {
   await renderApp(<PlaceSearchSection palette={PAL} onSelectPlace={() => {}} confirmVariant={variant} />);
   await fireEvent.changeText(screen.getByPlaceholderText(/./), 'Goteborg');
+  await fireEvent.press(screen.getByTestId('place-search-go'));
   await fireEvent.press(await screen.findByRole('button', { name: mockPlace.displayName }));
 };
 
