@@ -44,8 +44,6 @@ const MAKER_NAMES: Readonly<Record<string, string>> = {
 
 /** This phone's design, read once: a phone's maker does not change under the app. */
 const MINE: string | null = (() => {
-  // An iPhone does not name its maker, and has only one.
-  if (Platform.OS === 'ios') return 'glass';
   const c = (Platform.constants ?? {}) as { Manufacturer?: unknown; Brand?: unknown };
   return designForMaker([c.Manufacturer, c.Brand].filter(v => typeof v === 'string').join(' '));
 })();

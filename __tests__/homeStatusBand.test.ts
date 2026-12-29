@@ -181,6 +181,6 @@ describe('a notice is a card over the page, not a row of it (the phone)', () => 
     expect(banners).toMatch(/export const FLOATING_LINES = 2;/);
     expect(banners).toMatch(/onPress=\{\(\) => setOpenKey\(open \? null : n\.key\)\}/);
     // in the column every notice still stands, each in its strip
-    expect(banners).toMatch(/\{notices\.map\(n => \(\s*<View key=\{n\.key\} style=\{\[styles\.banner, card, leadStyle\(\)\]\}>/);
+    expect(banners).toMatch(/\{notices\.map\(n => \(\s*<View key=\{n\.key\} style=\{\[styles\.banner, card, leadStyle\(\), large && styles\.bannerLarge\]\}>/);
   });
 });

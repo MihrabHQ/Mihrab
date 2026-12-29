@@ -329,6 +329,7 @@ function PracticeStripImpl({ days: given, selectedKey, emphasise, onSelectDay, o
                     <Text
                       // The last days of the strip have no room after them for the word.
                       style={[styles.monthText, w === weekCount - 1 && d > week.length - 3 && styles.monthTextLate, { color: palette.muted }]}
+                      maxFontSizeMultiplier={ROW_LABEL_MAX_FONT_SCALE}
                       numberOfLines={1}>
                       {monthLabelFor(day.key, i18n.language)}
                     </Text>

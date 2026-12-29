@@ -12,6 +12,7 @@ import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
 import { tabularNumeralStyle } from '../../theme/textScale';
 import { CloseIcon } from '../../theme/icons';
+import { useFontScale } from '../../hooks/useFontScale';
 
 /**
  * Four banner conditions surfaced above the next-prayer card:
@@ -190,6 +191,7 @@ function PermissionBannersImpl({
   // cannot see change — putAway (written to, src/screens/home/PermissionBanners.tsx)
   // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
   'use no memo';
+  const large = useFontScale() > LARGE_NOTICE;
   const { t } = useTranslation();
   const { palette } = useAppPalette();
   const [, redraw] = useState(0);
@@ -337,6 +339,8 @@ function PermissionBannersImpl({
       clamp: true,
     });
   }
+  // The note on a line of its own, its answer under it: beside a word of large
+  // text the note had no room left, and was not there at all.
   const [front] = notices;
   if (!front) return null;
 
@@ -351,9 +355,9 @@ function PermissionBannersImpl({
     const more = notices.length - 1;
     const open = openKey === n.key;
     return (
-      <View style={[styles.banner, card]}>
+      <View style={[styles.banner, card, large && styles.bannerLarge]}>
         <Pressable
-          style={styles.grow}
+          style={large ? undefined : styles.grow}
           onPress={() => setOpenKey(open ? null : n.key)}
           accessibilityRole="button"
           accessibilityState={{ expanded: open }}
@@ -362,15 +366,17 @@ function PermissionBannersImpl({
             {n.text}
           </Text>
         </Pressable>
-        {more > 0 ? (
-          <Text style={[styles.more, tabularNumeralStyle, { color: palette.muted, borderColor: palette.border }]}>
-            {`+${more}`}
-          </Text>
-        ) : null}
-        <Pressable onPress={n.onAction} hitSlop={8} accessibilityRole="button" accessibilityLabel={n.action}>
-          <Text style={[styles.action, { color: palette.accent }]}>{n.action}</Text>
-        </Pressable>
-        {n.closable ? close(n.key) : null}
+        <View style={[styles.answers, large && styles.answersLarge]}>
+          {more > 0 ? (
+            <Text style={[styles.more, tabularNumeralStyle, { color: palette.muted, borderColor: palette.border }]}>
+              {`+${more}`}
+            </Text>
+          ) : null}
+          <Pressable onPress={n.onAction} hitSlop={8} accessibilityRole="button" accessibilityLabel={n.action}>
+            <Text style={[styles.action, { color: palette.accent }]}>{n.action}</Text>
+          </Pressable>
+          {n.closable ? close(n.key) : null}
+        </View>
       </View>
     );
   }
@@ -378,8 +384,8 @@ function PermissionBannersImpl({
   return (
     <>
       {notices.map(n => (
-        <View key={n.key} style={[styles.banner, card, leadStyle()]}>
-          <Text style={[styles.text, { color: palette.text }]} numberOfLines={n.clamp ? 2 : undefined}>
+        <View key={n.key} style={[styles.banner, card, leadStyle(), large && styles.bannerLarge]}>
+          <Text style={[styles.text, large && styles.textLarge, { color: palette.text }]} numberOfLines={n.clamp ? 2 : undefined}>
             {n.text}
           </Text>
           <Pressable onPress={n.onAction} hitSlop={8} accessibilityRole="button" accessibilityLabel={n.action}>
@@ -390,6 +396,9 @@ function PermissionBannersImpl({
     </>
   );
 }
+
+/** The text size from which a notice's answer goes under it. */
+export const LARGE_NOTICE = 1.3;
 
 /** A floating card's note, until it is touched: this many lines. */
 export const FLOATING_LINES = 2;
@@ -408,6 +417,11 @@ const styles = StyleSheet.create({
   },
   text: { flex: 1, fontSize: TYPE.footnote.fontSize, lineHeight: 18 },
   grow: { flex: 1 },
+  bannerLarge: { flexDirection: 'column', alignItems: 'stretch' },
+  /** The text in a column takes its own height: `flex: 1` there is none. */
+  textLarge: { flex: 0 },
+  answers: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm },
+  answersLarge: { justifyContent: 'space-between' },
   textFloating: { flex: 0 },
   more: {
     fontSize: TYPE.caption.fontSize,

@@ -12,8 +12,9 @@ import { usePlaybackStatus } from '../../quran/audio/playback';
 import type { RootStackParamList } from '../../navigation/types';
 import { hasFolderPicker } from '../../sync/folderAccess';
 import { syncIsReady } from '../../sync/runSync';
-import { noticeStyles } from '../home/PermissionBanners';
+import { LARGE_NOTICE, noticeStyles } from '../home/PermissionBanners';
 import { hasSecureRandom } from '../../sync/secureRandom';
+import { useFontScale } from '../../hooks/useFontScale';
 import { CloseIcon } from '../../theme/icons';
 
 /**
@@ -122,6 +123,7 @@ type Props = {
  * last of it.
  */
 export function SyncHint({ place, when }: Props) {
+  const large = useFontScale() > LARGE_NOTICE;
   const { t } = useTranslation();
   const { palette } = useAppPalette();
   const reduceMotion = useReduceMotion();
@@ -195,6 +197,7 @@ export function SyncHint({ place, when }: Props) {
         style={[
           noticeStyles.banner,
           styles.card,
+          large && noticeStyles.bannerLarge,
           { backgroundColor: palette.accentBg },
         ]}>
         <Pressable
@@ -203,8 +206,8 @@ export function SyncHint({ place, when }: Props) {
           accessibilityLabel={title}
           testID={`sync-hint-${place}`}
           onPress={() => setOpen(o => !o)}
-          style={noticeStyles.grow}>
-          <Text style={[noticeStyles.text, noticeStyles.textFloating, { color: palette.text }]} numberOfLines={open ? undefined : 2}>
+          style={large ? undefined : noticeStyles.grow}>
+          <Text style={[noticeStyles.text, noticeStyles.textFloating, { color: palette.text }]} numberOfLines={open || large ? undefined : 2}>
             {title}
           </Text>
           {open ? (
@@ -213,23 +216,25 @@ export function SyncHint({ place, when }: Props) {
             </Text>
           ) : null}
         </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('log.setUpSync', 'Set up sync')}
-          accessibilityHint={t('sync.hint.openHint')}
-          testID={`sync-hint-set-up-${place}`}
-          hitSlop={8}
-          onPress={setUp}>
-          <Text style={[noticeStyles.action, { color: palette.accent }]}>{t('log.setUpSync', 'Set up sync')}</Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('sync.hint.dismiss')}
-          testID={`sync-hint-dismiss-${place}`}
-          onPress={onDismiss}
-          hitSlop={10}>
-          <CloseIcon size={15} color={palette.muted} />
-        </Pressable>
+        <View style={[noticeStyles.answers, large && noticeStyles.answersLarge]}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('log.setUpSync', 'Set up sync')}
+            accessibilityHint={t('sync.hint.openHint')}
+            testID={`sync-hint-set-up-${place}`}
+            hitSlop={8}
+            onPress={setUp}>
+            <Text style={[noticeStyles.action, { color: palette.accent }]}>{t('log.setUpSync', 'Set up sync')}</Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('sync.hint.dismiss')}
+            testID={`sync-hint-dismiss-${place}`}
+            onPress={onDismiss}
+            hitSlop={10}>
+            <CloseIcon size={15} color={palette.muted} />
+          </Pressable>
+        </View>
       </View>
     </Animated.View>
   );

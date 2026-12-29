@@ -689,7 +689,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   langLabel: { fontSize: 13 },
-  langValue: { fontSize: 14, fontWeight: '500' },
+  langValue: { fontSize: 14, fontWeight: '500', marginStart: 'auto', marginEnd: 6 },
   exportRow: { flexDirection: 'row', gap: 10 },
   exportBtn: {
     flex: 1,

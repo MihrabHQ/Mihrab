@@ -54,7 +54,7 @@ function TileImpl({ value, unit, label, caption, tone, color, accessibilityLabel
         {label}
       </Text>
       {caption ? (
-        <Text style={[typeStyle('caption'), styles.caption, { color: palette.muted }]} numberOfLines={1}>
+        <Text style={[typeStyle('caption'), styles.caption, { color: palette.muted }]} numberOfLines={2}>
           {caption}
         </Text>
       ) : null}

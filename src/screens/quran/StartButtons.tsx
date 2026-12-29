@@ -50,7 +50,6 @@ export function StartButtons({ width }: { width: number }) {
           icon={<QuranBookIcon color={palette.accentSolid} size={16} />}
           title={khatmah}
           text={t('home.startKhatmahHint', 'The whole Qurʼan, at your pace')}
-          textLines={2}
           label={khatmah}
           onPress={() => setStarting(true)}
         />
@@ -61,7 +60,6 @@ export function StartButtons({ width }: { width: number }) {
           icon={<HifzIcon color={HIFZ_COLOR} size={16} />}
           title={hifz}
           text={t('hifz.doorSub', 'What you know by heart')}
-          textLines={2}
           label={`${hifz} — ${t('hifz.doorSub', 'What you know by heart')}`}
           onPress={() => navigation.navigate('Hifz')}
         />

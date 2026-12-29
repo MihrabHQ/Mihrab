@@ -348,7 +348,7 @@ function KhatmahDoor({
       <View style={styles.body}>
         <View style={[styles.titleRow, column && styles.titleRowColumn]}>
           {column ? <View style={[styles.dot, { backgroundColor: palette.accentSolid }]} /> : null}
-          <Text style={[styles.title, { color: palette.text }]} numberOfLines={1}>
+          <Text style={[styles.title, { color: palette.text }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
             {title}
           </Text>
           {column ? null : (
@@ -435,7 +435,7 @@ function ReadingDoor({
       <View style={styles.body}>
         <View style={[styles.titleRow, column && styles.titleRowColumn]}>
           {column ? <View style={[styles.dot, { backgroundColor: READING_COLOR }]} /> : null}
-          <Text style={[styles.title, { color: palette.text }]} numberOfLines={1}>
+          <Text style={[styles.title, { color: palette.text }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
             {title}
           </Text>
           {column ? null : (
@@ -525,7 +525,7 @@ function BookmarkDoor({
       <View style={styles.body}>
         <View style={[styles.titleRow, column && styles.titleRowColumn]}>
           {column ? <View style={[styles.dot, { backgroundColor: color }]} /> : null}
-          <Text style={[styles.title, { color: palette.text }]} numberOfLines={1}>
+          <Text style={[styles.title, { color: palette.text }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
             {column ? name : title}
           </Text>
           {column ? null : (
@@ -659,7 +659,7 @@ function HifzDoor({
         <View style={styles.body}>
           <View style={[styles.titleRow, styles.titleRowColumn]}>
             <View style={[styles.dot, { backgroundColor: HIFZ_COLOR }]} />
-            <Text style={[styles.title, { color: palette.text }]} numberOfLines={1}>
+            <Text style={[styles.title, { color: palette.text }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
               {title}
             </Text>
           </View>
@@ -676,7 +676,7 @@ function HifzDoor({
     <Door label={`${title} · ${sub}`} onPress={onPress} divided={divided} dense>
       <HifzIcon color={HIFZ_COLOR} size={20} />
       <View style={styles.body}>
-        <Text style={[styles.title, { color: palette.text }]} numberOfLines={1}>
+        <Text style={[styles.title, { color: palette.text }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
           {title}
           <Text style={{ color: palette.muted }}>{` · ${sub}`}</Text>
         </Text>

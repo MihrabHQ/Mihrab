@@ -396,7 +396,7 @@ function PlaybackRow() {
           accessibilityLabel={t('quran.listenTitle', 'Tilawah')}
           onPress={toPlayer}
           style={styles.namePress}>
-          <Text numberOfLines={1} style={[styles.name, { color: palette.text }]}>
+          <Text maxFontSizeMultiplier={1.4} numberOfLines={1} style={[styles.name, { color: palette.text }]}>
             {loading ? t('quran.buffering', 'Buffering…') : `${surah?.romanized ?? ''} ${active.surah}:${active.ayah}`}
           </Text>
         </Pressable>
@@ -481,11 +481,11 @@ function DownloadRow({ run }: { run: QuranDownloadState }) {
           onPress={toDownloads}
           style={[styles.namePress, styles.downloadName]}>
           {/* The number keeps its room: a long name gives way before it does. */}
-          <Text numberOfLines={1} style={[styles.name, styles.shrink, { color: palette.text }]}>
+          <Text maxFontSizeMultiplier={1.4} numberOfLines={1} style={[styles.name, styles.shrink, { color: palette.text }]}>
             {stopped ? says : name}
           </Text>
           {stopped || uncounted ? null : (
-            <Text style={[styles.name, { color: palette.muted }]}>
+            <Text maxFontSizeMultiplier={1.4} style={[styles.name, { color: palette.muted }]}>
               {t('downloads.percent', { defaultValue: '{{pct}}%', pct })}
             </Text>
           )}
@@ -497,7 +497,7 @@ function DownloadRow({ run }: { run: QuranDownloadState }) {
             hitSlop={8}
             onPress={() => resumeQuranDownload()}
             style={({ pressed }) => [styles.words, pressed && styles.pressed]}>
-            <Text style={[styles.name, { color: palette.accentSolid }]}>{t('common.continue', 'Continue')}</Text>
+            <Text maxFontSizeMultiplier={1.4} style={[styles.name, { color: palette.accentSolid }]}>{t('common.continue', 'Continue')}</Text>
           </Pressable>
         ) : null}
         <RowButton filled label={t('downloads.title', 'Manage downloads')} onPress={toDownloads}>

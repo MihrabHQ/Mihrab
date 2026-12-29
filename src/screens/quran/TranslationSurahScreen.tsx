@@ -139,6 +139,7 @@ import { TafsirRowText, headerSide, styles, LIST_FIRST_ROWS, type AyahRow } from
 import { useRowWindow } from './useRowWindow';
 import { useReviewGrade } from './useReviewGrade';
 import { useOwnRiwayah } from './useOwnRiwayah';
+import { TABULAR_MAX_FONT_SCALE } from '../../theme/textScale';
 import { FONT_SET_MB } from '../../quran/mushafPagesDownload';
 
 /** The page font's size for a coloured āyah, dp — the āyah sheet's. */
@@ -410,6 +411,7 @@ export function TranslationSurahScreen({
                 <SessionDot color={sessionColor} size={8} />
                 <Text
                   numberOfLines={1}
+                  maxFontSizeMultiplier={TABULAR_MAX_FONT_SCALE}
                   style={{
                     color: palette.textSolid,
                     fontSize: TYPE.headline.fontSize,

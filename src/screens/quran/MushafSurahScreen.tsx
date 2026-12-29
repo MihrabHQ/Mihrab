@@ -73,6 +73,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useVerticalBar } from '../../native/VerticalBar';
 import { VERTICAL_BAR_TITLE_H } from '../../quran/phonePageGeometry';
 import { useHasNavigationButtons } from '../../navigation/tabBarInset';
+import { TABULAR_MAX_FONT_SCALE } from '../../theme/textScale';
 
 const isIOS = Platform.OS === 'ios';
 
@@ -628,6 +629,7 @@ export function MushafSurahScreen({
                 ) : null}
                 <Text
                   numberOfLines={1}
+                  maxFontSizeMultiplier={TABULAR_MAX_FONT_SCALE}
                   style={{
                     color: ink,
                     fontSize: TYPE.headline.fontSize,
@@ -885,6 +887,7 @@ export function MushafSurahScreen({
             ) : null}
             <Text
               numberOfLines={1}
+                  maxFontSizeMultiplier={TABULAR_MAX_FONT_SCALE}
               style={{
                 color: columnInk,
                 fontSize: TYPE.headline.fontSize,

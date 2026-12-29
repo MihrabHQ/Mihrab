@@ -78,7 +78,7 @@ function StepperImpl({
         accessibilityLabel={onTitlePress ? titleAccessibilityLabel : undefined}>
         <Text
           style={[typeStyle('title3'), styles.title, { color: palette.text }]}
-          numberOfLines={1}>
+          numberOfLines={2}>
           {title}
         </Text>
         {subtitle ? (

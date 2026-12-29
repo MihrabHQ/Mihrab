@@ -14,7 +14,7 @@ All notable changes to this project are documented here. The format is inspired 
 ### Changed
 - **After a break in a khatmah, a way on and not a debt.** Where the row said "462 pages behind" it now says where you carry on from and when you would finish, and a tap paces it from today. A memorised portion more than a week late is *due today*, without the count of days.
 - **Log: nothing looks chosen before you choose.** "On time" was tinted on every prayer not logged yet. With large text the four answers stand two to a row.
-- **App icons: this phone's own style comes first,** and the other phones' further down. The one in use has a tick, on the iPhone too.
+- **App icons: this phone's own style comes first,** and the other phones' further down. The one in use has a tick.
 - **A hadith that is one sentence is no longer its own title,** in large letters over the same words. *Fasting* calls the Ramadan that was *Last Ramadan*.
 - **The first surah you open is there at once.** The text is in the app, so it opens as text, with a line that offers the printed pages (180 MB). It was a request for the download before the first word. Once the pages are on the device, or on their way, the Quran opens on them as before.
 - **An ayah's sheet: Play is right under the ayah, and what is about memorising is one row.** The sheet had up to thirteen rows of one weight, and Play stood last. The voice and its speed are a line under Play; *Memorising* opens to what can be marked, and says on the row itself when the ayah is known by heart.
@@ -40,7 +40,7 @@ All notable changes to this project are documented here. The format is inspired 
 - **Three duas whose hadith every grader the app cites calls weak**: for entering the home (*Protection*), “…and made us Muslims” after eating (*Food*), and “By Your Noble Face” before sleeping (*Sleep*).
 
 ### Fixed
-- **Large text on a small phone, page by page.** What Settings' pages hold, the recommendations on the Quran page, the surahs to mark in Hifz, the month's source and the Log's lines are written out instead of cut; the tabs at the foot of the Quran page no longer cover half of it; and Tasbih scrolls from a slightly larger text on.
+- **Large text on a small phone, page by page.** What Settings' pages hold, the recommendations on the Quran page, the surahs to mark in Hifz, the month's source and the Log's lines are written out instead of cut; the tabs at the foot of the Quran page no longer cover half of it; Tasbih scrolls from a slightly larger text on; and a notice keeps its words, with its answer under them, where only the answer had room.
 - **Bengali and Hindi on the iPhone: the tops of the letters are no longer cut off on Today** (মাগরিব was read মাগারব). The date there uses the digits 0–9 as the rest does.
 - **A link to the month's shareable page opens it.** It opened the table.
 - **Library: a book whose download failed no longer offers to remove it,** and the crash page on Android has dark icons in the status bar on its light ground.

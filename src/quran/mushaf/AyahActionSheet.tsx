@@ -991,6 +991,8 @@ export function AyahActionSheet({
               <Text
                 style={[styles.stepLabel, { color: palette.muted }]}
                 numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.6}
               >
                 {t('quran.previousAyah', 'Previous ayah')}
               </Text>
@@ -1010,6 +1012,8 @@ export function AyahActionSheet({
               <Text
                 style={[styles.stepLabel, { color: palette.muted }]}
                 numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.6}
               >
                 {t('quran.nextAyah', 'Next ayah')}
               </Text>
@@ -1101,6 +1105,8 @@ export function AyahActionSheet({
                 >
                   <Text
                     numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.6}
                     style={[
                       styles.panelTabLabel,
                       { color: on ? palette.accentSolid : palette.muted },
