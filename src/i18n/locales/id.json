@@ -262,6 +262,7 @@
     "prePrayerReminderOption": "{{count}} menit sebelumnya",
     "liveActivity": "Aktivitas langsung",
     "liveActivityHelp": "Notifikasi tersemat dengan hitungan mundur ke salat berikutnya dan jadwal lainnya hari ini.",
+    "liveActivityHelpMac": "Salat berikutnya dan sisa waktunya di bilah menu. Klik untuk melihat waktu lain hari ini. Dimulai saat Mihrab terbuka.",
     "liveActivityExperimental": "Eksperimental di iOS.",
     "liveActivityCustomize": "Sesuaikan",
     "liveActivityCompact": "Mode ringkas",

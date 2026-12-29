@@ -262,6 +262,7 @@
     "prePrayerReminderOption": "{{count}} 分钟前",
     "liveActivity": "实时活动",
     "liveActivityHelp": "已固定通知，显示距下一次礼拜的倒计时以及今日其余礼拜时间。",
+    "liveActivityHelpMac": "在菜单栏显示下一次礼拜及剩余时间。点按可查看当天的其他时间。打开 Mihrab 时开始显示。",
     "liveActivityExperimental": "在 iOS 上为实验性功能。",
     "liveActivityCustomize": "自定义",
     "liveActivityCompact": "紧凑模式",

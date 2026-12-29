@@ -3,7 +3,8 @@ import { AppState, Platform, Pressable, StyleSheet, Text, View } from 'react-nat
 import { useTranslation } from 'react-i18next';
 import { useLiveActivitySettings } from '../../context/PrayerSettingsContext';
 import { useAppPalette } from '../../hooks/useAppPalette';
-import { isDesktop } from '../../responsive/breakpoints';
+import { isMacCatalyst } from '../../responsive/breakpoints';
+import { liveActivityHere } from '../../liveActivity/liveActivityHere';
 import {
   SettingsBlock,
   SettingsGroup,
@@ -259,8 +260,7 @@ function LiveActivityCardImpl({
   const { palette } = useAppPalette();
   const blocked = useLiveUpdateBlock(settings.liveActivityEnabled);
 
-  // No desktop has a Live Activity surface, so hide the whole card there.
-  if (isDesktop) return null;
+  if (!liveActivityHere) return null;
 
   // Coerce any legacy stored value to the current options.
   const design: LADesign =
@@ -290,13 +290,13 @@ function LiveActivityCardImpl({
     <SettingsGroup
       title={t('settings.liveActivity')}
       footer={
-        Platform.OS === 'ios'
+        Platform.OS === 'ios' && !isMacCatalyst
           ? t('settings.liveActivityExperimental')
           : undefined
       }>
       <SettingsToggleRow
         title={t('settings.liveActivity')}
-        help={t('settings.liveActivityHelp')}
+        help={t(isMacCatalyst ? 'settings.liveActivityHelpMac' : 'settings.liveActivityHelp')}
         value={settings.liveActivityEnabled}
         onValueChange={v => update({ liveActivityEnabled: v })}
       />

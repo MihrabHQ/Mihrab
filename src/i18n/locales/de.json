@@ -262,6 +262,7 @@
     "prePrayerReminderOption": "{{count}} Minuten vorher",
     "liveActivity": "Live-Aktivität",
     "liveActivityHelp": "Angeheftete Benachrichtigung mit dem Countdown bis zum nächsten Gebet und den restlichen Gebetszeiten des Tages.",
+    "liveActivityHelpMac": "Das nächste Gebet und die verbleibende Zeit in der Menüleiste. Ein Klick zeigt die übrigen Zeiten des Tages. Sie startet, wenn Mihrab geöffnet ist.",
     "liveActivityExperimental": "Experimentell unter iOS.",
     "liveActivityCustomize": "Anpassen",
     "liveActivityCompact": "Kompakter Modus",

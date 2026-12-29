@@ -155,7 +155,7 @@
 		F2A1000000000006 /* MihrabLiveActivityBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2A1000000000005 /* MihrabLiveActivityBundle.swift */; };
 		F2A1000000000007 /* PrayerLiveActivityWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1A20000A001B001C001D004 /* PrayerLiveActivityWidget.swift */; };
 		F2A1000000000008 /* PrayerLiveActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1A20000A001B001C001D001 /* PrayerLiveActivityAttributes.swift */; };
-		F2A1000000000012 /* MihrabLiveActivity.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = F2A1000000000001 /* MihrabLiveActivity.appex */; platformFilters = (ios, ); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		F2A1000000000012 /* MihrabLiveActivity.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = F2A1000000000001 /* MihrabLiveActivity.appex */; platformFilters = (ios, maccatalyst, ); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		F2A1000000000014 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F2A1000000000013 /* PrivacyInfo.xcprivacy */; };
 		F2A1000000000021 /* HijriWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2A1000000000020 /* HijriWidget.swift */; };
 		F2A1000000000023 /* PracticeGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2A1000000000022 /* PracticeGrid.swift */; };
@@ -1097,6 +1097,7 @@
 			isa = PBXTargetDependency;
 			platformFilters = (
 				ios,
+				maccatalyst,
 			);
 			target = F2A100000000000C /* MihrabLiveActivity */;
 			targetProxy = F2A1000000000010 /* PBXContainerItemProxy */;
@@ -1328,6 +1329,10 @@
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
+				"SWIFT_ACTIVE_COMPILATION_CONDITIONS[sdk=macosx26*]" = "$(inherited) NO_MAC_ACTIVITIES";
+				"SWIFT_ACTIVE_COMPILATION_CONDITIONS[sdk=macosx27.0*]" = "$(inherited) NO_MAC_ACTIVITIES";
+				"SWIFT_ACTIVE_COMPILATION_CONDITIONS[sdk=macosx27.1*]" = "$(inherited) NO_MAC_ACTIVITIES";
+				"SWIFT_ACTIVE_COMPILATION_CONDITIONS[sdk=macosx27.2*]" = "$(inherited) NO_MAC_ACTIVITIES";
 				SWIFT_ENABLE_EXPLICIT_MODULES = NO;
 				USE_HERMES = true;
 			};
@@ -1403,6 +1408,10 @@
 				PODFILE_DIR = "$(SRCROOT)";
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
+				"SWIFT_ACTIVE_COMPILATION_CONDITIONS[sdk=macosx26*]" = "$(inherited) NO_MAC_ACTIVITIES";
+				"SWIFT_ACTIVE_COMPILATION_CONDITIONS[sdk=macosx27.0*]" = "$(inherited) NO_MAC_ACTIVITIES";
+				"SWIFT_ACTIVE_COMPILATION_CONDITIONS[sdk=macosx27.1*]" = "$(inherited) NO_MAC_ACTIVITIES";
+				"SWIFT_ACTIVE_COMPILATION_CONDITIONS[sdk=macosx27.2*]" = "$(inherited) NO_MAC_ACTIVITIES";
 				SWIFT_ENABLE_EXPLICIT_MODULES = NO;
 				USE_HERMES = true;
 				VALIDATE_PRODUCT = YES;
@@ -1506,11 +1515,13 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 301;
 				DEAD_CODE_STRIPPING = YES;
+				DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = YES;
 				DEVELOPMENT_TEAM = GAW23HT439;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = MihrabLiveActivity/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Mihrab;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.1;
+				"IPHONEOS_DEPLOYMENT_TARGET[sdk=macosx*]" = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1526,8 +1537,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.hassan.prayerapp.MihrabLiveActivity;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
-				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MACCATALYST = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_ENABLE_EXPLICIT_MODULES = NO;
 				SWIFT_VERSION = 5.0;
@@ -1545,11 +1555,13 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 301;
 				DEAD_CODE_STRIPPING = YES;
+				DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = YES;
 				DEVELOPMENT_TEAM = GAW23HT439;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = MihrabLiveActivity/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Mihrab;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.1;
+				"IPHONEOS_DEPLOYMENT_TARGET[sdk=macosx*]" = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1565,8 +1577,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.hassan.prayerapp.MihrabLiveActivity;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
-				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MACCATALYST = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_ENABLE_EXPLICIT_MODULES = NO;
 				SWIFT_VERSION = 5.0;

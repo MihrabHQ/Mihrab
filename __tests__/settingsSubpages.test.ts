@@ -187,7 +187,7 @@ describe('where things are', () => {
 
   it('the Live Activity is with the widgets, under a name that says so', () => {
     expect(page('WidgetsSettingsScreen')).toContain('<LiveActivityCard onOpenShowFromPicker={openShowFrom} />');
-    expect(SUBPAGES).toContain("titleKey: isMacCatalyst ? 'settings.sectionWidgets' : 'settings.sectionWidgetsLive'");
+    expect(SUBPAGES).toContain("titleKey: liveActivityHere ? 'settings.sectionWidgetsLive' : 'settings.sectionWidgets'");
   });
 
   it('silencing the phone is a page under Notifications, on Android only', () => {

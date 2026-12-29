@@ -262,6 +262,7 @@
     "prePrayerReminderOption": "{{count}} منٹ پہلے",
     "liveActivity": "لائیو سرگرمی",
     "liveActivityHelp": "اگلی نماز تک گنتی کی ایک نتھی نوٹیفکیشن، توسیع شدہ منظر میں آج کے دیگر اوقات کے ساتھ۔",
+    "liveActivityHelpMac": "مینو بار میں اگلی نماز اور اس تک باقی وقت۔ آج کے باقی اوقات کے لیے کلک کریں۔ یہ محراب کھلا ہونے پر شروع ہوتا ہے۔",
     "liveActivityExperimental": "iOS پر تجرباتی۔",
     "liveActivityCustomize": "حسب ضرورت بنائیں",
     "liveActivityCompact": "کمپیکٹ موڈ",

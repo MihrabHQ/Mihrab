@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  The Live Activity in the Developer ID (Homebrew) Mac app. The sandbox, which
+  macOS asks of every extension it hosts (see
+  PrayerWidgetExtension/CatalystExtension.entitlements), and nothing else: what
+  it draws is handed to it, so it needs no App Group.
+-->
+<plist version="1.0">
+<dict>
+	<key>com.apple.security.app-sandbox</key>
+	<true/>
+</dict>
+</plist>

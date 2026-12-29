@@ -270,6 +270,7 @@
     "prePrayerReminderOption": "за {{count}} мин до начала",
     "liveActivity": "Live Activity",
     "liveActivityHelp": "Закреплённый отсчёт до следующего намаза и остальное время на сегодня в развёрнутом виде.",
+    "liveActivityHelpMac": "Следующий намаз и оставшееся до него время в строке меню. Нажмите, чтобы увидеть остальные времена дня. Запускается, когда Mihrab открыт.",
     "liveActivityExperimental": "Экспериментально на iOS.",
     "liveActivityCustomize": "Настроить",
     "liveActivityCompact": "Компактный режим",

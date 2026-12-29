@@ -30,15 +30,14 @@ import Foundation
 import SwiftUI
 import UIKit
 import WidgetKit
-// `canImport` alone is not enough: ActivityKit resolves on Mac Catalyst but
-// none of it is usable there, and the attributes this file needs are already
-// compiled out by the same guard in PrayerLiveActivityAttributes.swift. A Mac
-// has no Lock Screen and no Dynamic Island, so there is nothing to render.
-#if canImport(ActivityKit) && !targetEnvironment(macCatalyst)
+// On the Mac this draws from macOS 27.3 on: the compact and minimal pieces in
+// the menu bar, the card when it is clicked. An SDK from before that has
+// ActivityKit and none of it usable there (`NO_MAC_ACTIVITIES`).
+#if canImport(ActivityKit) && !NO_MAC_ACTIVITIES
 import ActivityKit
 
 /// The one configuration, for both widgets below.
-@available(iOS 16.1, *)
+@available(iOS 16.1, macCatalyst 27.3, *)
 private func prayerActivityConfiguration() -> ActivityConfiguration<PrayerLiveActivityAttributes> {
   ActivityConfiguration(for: PrayerLiveActivityAttributes.self) { context in
     LiveActivityContent(state: context.state)
@@ -85,10 +84,10 @@ private func prayerActivityConfiguration() -> ActivityConfiguration<PrayerLiveAc
  would both be asked to draw it. A function's opaque result may differ by
  availability (SE-0360), which is what `body` does.
  */
-@available(iOS 16.1, *)
+@available(iOS 16.1, macCatalyst 27.3, *)
 struct PrayerLiveActivityWidget: Widget {
   var body: some WidgetConfiguration {
-    if #available(iOS 18.0, *) {
+    if #available(iOS 18.0, macCatalyst 27.3, *) {
       return prayerActivityConfiguration().supplementalActivityFamilies([.small])
     } else {
       return prayerActivityConfiguration()
@@ -97,11 +96,11 @@ struct PrayerLiveActivityWidget: Widget {
 }
 
 /// The card for wherever it is being drawn: the Lock Screen's, or the tile.
-@available(iOS 16.1, *)
+@available(iOS 16.1, macCatalyst 27.3, *)
 private struct LiveActivityContent: View {
   let state: PrayerLiveActivityAttributes.ContentState
   var body: some View {
-    if #available(iOS 18.0, *) {
+    if #available(iOS 18.0, macCatalyst 27.3, *) {
       FamilyContent(state: state)
     } else {
       LockScreenLiveActivityView(state: state)
@@ -109,7 +108,7 @@ private struct LiveActivityContent: View {
   }
 }
 
-@available(iOS 18.0, *)
+@available(iOS 18.0, macCatalyst 27.3, *)
 private struct FamilyContent: View {
   @Environment(\.activityFamily) private var family
   let state: PrayerLiveActivityAttributes.ContentState
@@ -130,7 +129,7 @@ private struct FamilyContent: View {
  the tile's background is the car's or the watch's, not ours — with the
  countdown alone in the app's accent.
  */
-@available(iOS 18.0, *)
+@available(iOS 18.0, macCatalyst 27.3, *)
 private struct SmallLiveActivityView: View {
   let state: PrayerLiveActivityAttributes.ContentState
   private let now = Date()
@@ -171,12 +170,12 @@ private struct SmallLiveActivityView: View {
 
 // MARK: - Shared date helpers
 
-@available(iOS 16.1, *)
+@available(iOS 16.1, macCatalyst 27.3, *)
 private typealias Aim = PrayerLiveActivityAttributes.ContentState.Aim
 
 /// now…next for the live countdown, or nil when nothing is ahead (an
 /// invalid range would crash the extension).
-@available(iOS 16.1, *)
+@available(iOS 16.1, macCatalyst 27.3, *)
 private func countdownRange(_ aim: Aim, now: Date) -> ClosedRange<Date>? {
   guard aim.ahead else { return nil }
   let end = Date(timeIntervalSince1970: aim.epoch)
@@ -185,7 +184,7 @@ private func countdownRange(_ aim: Aim, now: Date) -> ClosedRange<Date>? {
 }
 
 /// previous…next for the progress bar, or nil when it would be empty.
-@available(iOS 16.1, *)
+@available(iOS 16.1, macCatalyst 27.3, *)
 private func progressRange(_ aim: Aim) -> ClosedRange<Date>? {
   guard aim.ahead else { return nil }
   var start = aim.prevEpoch
@@ -199,7 +198,7 @@ private func progressRange(_ aim: Aim) -> ClosedRange<Date>? {
 /// Live countdown text. Shows the running timer until the prayer time, then a
 /// neutral "now" glyph-time once it has elapsed (until the app pushes the next
 /// prayer).
-@available(iOS 16.1, *)
+@available(iOS 16.1, macCatalyst 27.3, *)
 private struct CountdownText: View {
   let aim: Aim
   let now: Date
@@ -228,7 +227,7 @@ private struct CountdownText: View {
 }
 
 /// Auto-filling linear progress bar from the previous → next prayer.
-@available(iOS 16.1, *)
+@available(iOS 16.1, macCatalyst 27.3, *)
 private struct PrayerProgressBar: View {
   let state: PrayerLiveActivityAttributes.ContentState
   let aim: Aim
@@ -256,7 +255,7 @@ private struct PrayerProgressBar: View {
 }
 
 /// Horizontal strip of the day's prayers; the upcoming one is accented.
-@available(iOS 16.1, *)
+@available(iOS 16.1, macCatalyst 27.3, *)
 private struct PrayerStrip: View {
   let state: PrayerLiveActivityAttributes.ContentState
   let aim: Aim
@@ -300,7 +299,7 @@ private struct PrayerStrip: View {
 
 // MARK: - Lock-screen card
 
-@available(iOS 16.1, *)
+@available(iOS 16.1, macCatalyst 27.3, *)
 private struct LockScreenLiveActivityView: View {
   let state: PrayerLiveActivityAttributes.ContentState
   /// Drawn once per redraw, so every piece of the card agrees on `now`.
@@ -354,7 +353,7 @@ private struct LockScreenLiveActivityView: View {
 
 // MARK: - Dynamic Island regions
 
-@available(iOS 16.1, *)
+@available(iOS 16.1, macCatalyst 27.3, *)
 private struct DynamicIslandCompactLeading: View {
   let state: PrayerLiveActivityAttributes.ContentState
   var body: some View {
@@ -365,21 +364,39 @@ private struct DynamicIslandCompactLeading: View {
   }
 }
 
-@available(iOS 16.1, *)
+@available(iOS 16.1, macCatalyst 27.3, *)
 private struct DynamicIslandCompactTrailing: View {
   let state: PrayerLiveActivityAttributes.ContentState
   var body: some View {
     let now = Date()
-    CountdownText(
-      aim: state.aim(at: now), now: now,
-      font: .system(.body, design: .rounded).weight(.semibold),
-      color: liveActivityAccent(state: state)
-    )
-    .padding(.trailing, 2)
+    let aim = state.aim(at: now)
+    let font = Font.system(.body, design: .rounded).weight(.semibold)
+    let countdown = CountdownText(aim: aim, now: now, font: font, color: liveActivityAccent(state: state))
+    #if targetEnvironment(macCatalyst)
+    // A running timer takes all the width it is offered, and the menu bar
+    // offers plenty: it is given the room its digits need.
+    Text(verbatim: widest(aim, now: now))
+      .font(font)
+      .monospacedDigit()
+      .hidden()
+      .overlay(countdown.multilineTextAlignment(.trailing))
+      .padding(.trailing, 2)
+    #else
+    countdown.padding(.trailing, 2)
+    #endif
   }
+
+  #if targetEnvironment(macCatalyst)
+  /// The longest thing the countdown says until the next redraw.
+  private func widest(_ aim: Aim, now: Date) -> String {
+    guard let range = countdownRange(aim, now: now) else { return aim.timeText }
+    let left = range.upperBound.timeIntervalSince(range.lowerBound)
+    return left >= 36_000 ? "00:00:00" : left >= 3_600 ? "0:00:00" : "00:00"
+  }
+  #endif
 }
 
-@available(iOS 16.1, *)
+@available(iOS 16.1, macCatalyst 27.3, *)
 private struct DynamicIslandMinimal: View {
   let state: PrayerLiveActivityAttributes.ContentState
   var body: some View {
@@ -392,7 +409,7 @@ private struct DynamicIslandMinimal: View {
   }
 }
 
-@available(iOS 16.1, *)
+@available(iOS 16.1, macCatalyst 27.3, *)
 private struct DynamicIslandLeading: View {
   let state: PrayerLiveActivityAttributes.ContentState
   var body: some View {
@@ -414,7 +431,7 @@ private struct DynamicIslandLeading: View {
   }
 }
 
-@available(iOS 16.1, *)
+@available(iOS 16.1, macCatalyst 27.3, *)
 private struct DynamicIslandTrailing: View {
   let state: PrayerLiveActivityAttributes.ContentState
   var body: some View {
@@ -428,7 +445,7 @@ private struct DynamicIslandTrailing: View {
   }
 }
 
-@available(iOS 16.1, *)
+@available(iOS 16.1, macCatalyst 27.3, *)
 private struct DynamicIslandBottom: View {
   let state: PrayerLiveActivityAttributes.ContentState
   var body: some View {
@@ -445,7 +462,7 @@ private struct DynamicIslandBottom: View {
 
 // MARK: - Helpers
 
-@available(iOS 16.1, *)
+@available(iOS 16.1, macCatalyst 27.3, *)
 private func liveActivityAccent(
   state: PrayerLiveActivityAttributes.ContentState
 ) -> Color {
@@ -465,7 +482,7 @@ private func liveActivityAccent(
 /// modest, because the card draws light text on it, and darkened so it stays a
 /// backdrop rather than a fill. `tinted` is Optional (see the attributes
 /// file); a running activity from before the upgrade reads as `false`.
-@available(iOS 16.1, *)
+@available(iOS 16.1, macCatalyst 27.3, *)
 private func liveActivityBackgroundTint(
   state: PrayerLiveActivityAttributes.ContentState
 ) -> Color {

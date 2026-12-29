@@ -45,6 +45,14 @@ export const APP = `${DIST}/Mihrab.app`;
 export const BUILT = 'ios/build/catalyst-release/Build/Products/Release-maccatalyst/PrayerApp.app';
 export const PROFILE = 'ios/PrayerApp/embedded.provisionprofile';
 export const EXPECTED_MAC_MIN = '12.1';
+/** The first macOS where a Mac app may start a Live Activity. */
+export const LIVE_ACTIVITY_MAC_MIN = '27.3';
+const LIVE_ACTIVITY = 'MihrabLiveActivity.appex';
+/** Whether a macOS SDK of this version has them. */
+export function hasMacActivities(sdk: string): boolean {
+  const [major = 0, minor = 0] = sdk.split('.').map(Number);
+  return major > 27 || (major === 27 && minor >= 3);
+}
 
 /** C7: what the product's LSMinimumSystemVersion means. */
 export function macMinimumVerdict(min: string): 'fallback' | 'unexpected' | 'ok' {
@@ -258,6 +266,27 @@ export async function buildCatalyst(ctx: Ctx, args: string[]): Promise<number> {
     // mangles it and codesign then rejects the bundle as "ambiguous".
     await must('C4', 'ditto', 'ditto', [BUILT, APP]);
 
+    // ── C4b — THE LIVE ACTIVITY, FROM macOS 27.3 ──
+    //
+    // The only macOS where a Mac app may start one. It is built for 17.0 like
+    // the widgets (the version map of an older SDK has no 27.3), so what it
+    // needs is written on it here: an older Mac then passes it over, instead
+    // of loading an extension with nothing in it. An SDK from before 27.3
+    // made it empty (NO_MAC_ACTIVITIES): it goes.
+    const live = `${APP}/Contents/PlugIns/${LIVE_ACTIVITY}`;
+    if (ctx.io.fs.isDir(abs(live))) {
+      const sdk = (await run('xcrun', ['--sdk', 'macosx', '--show-sdk-version'])).stdout.trim();
+      if (hasMacActivities(sdk)) {
+        await must('C4', 'the Live Activity’s minimum', 'plutil', [
+          '-replace', 'LSMinimumSystemVersion', '-string', LIVE_ACTIVITY_MAC_MIN, `${live}/Contents/Info.plist`,
+        ]);
+        say(`▸ Live Activity: for macOS ${LIVE_ACTIVITY_MAC_MIN} and later.`);
+      } else {
+        ctx.io.fs.rm(abs(live));
+        err(`⚠ The macOS SDK is ${sdk || 'unknown'}: the Mac app is built WITHOUT its Live Activity (${LIVE_ACTIVITY_MAC_MIN} has it).`);
+      }
+    }
+
     // ── C5 / C6 — SIGNING ──
     say(`▸ Signing (${identity})…`);
     // Hardened runtime ONLY with a real identity: its library validation
@@ -268,7 +297,15 @@ export async function buildCatalyst(ctx: Ctx, args: string[]): Promise<number> {
     // The extension gets its OWN entitlements, not the app's: macOS will
     // not host an unsandboxed app extension, and the app must not be
     // sandboxed.
-    const extEnts = adhoc ? [] : ['--entitlements', 'ios/PrayerWidgetExtension/CatalystExtension.entitlements'];
+    const extEnts = (name: string) =>
+      adhoc
+        ? []
+        : [
+            '--entitlements',
+            name === LIVE_ACTIVITY
+              ? 'ios/MihrabLiveActivity/Catalyst.entitlements'
+              : 'ios/PrayerWidgetExtension/CatalystExtension.entitlements',
+          ];
     let appEnts: string[] = [];
     if (!adhoc) {
       if (ctx.io.fs.isFile(abs(PROFILE))) {
@@ -350,9 +387,9 @@ export async function buildCatalyst(ctx: Ctx, args: string[]): Promise<number> {
         }
       }
       say(`  ▸ signing extension: ${name}`);
-      // The extension needs the App Group too — it is the side that READS
+      // The widgets need the App Group too — it is the side that READS
       // the payload. Entitle only one side and the widget renders empty.
-      await must('C6', `codesign ${name}`, 'codesign', ['--force', ...runtime, ...extEnts, '-s', identity, ext]);
+      await must('C6', `codesign ${name}`, 'codesign', ['--force', ...runtime, ...extEnts(name), '-s', identity, ext]);
     }
     await must('C6', 'codesign Mihrab.app', 'codesign', ['--force', ...runtime, ...appEnts, '-s', identity, APP]);
     // Not `verify && echo`: an AND-list is exempt from `set -e`, and the

@@ -262,6 +262,7 @@
     "prePrayerReminderOption": "{{count}} dakika önce",
     "liveActivity": "Canlı etkinlik",
     "liveActivityHelp": "Sıradaki namaza geri sayım ve günün diğer vakitlerini gösteren sabitlenmiş bildirim.",
+    "liveActivityHelpMac": "Menü çubuğunda bir sonraki namaz ve kalan süre. Günün diğer vakitleri için tıklayın. Mihrab açıkken başlar.",
     "liveActivityExperimental": "iOS'ta deneysel.",
     "liveActivityCustomize": "Özelleştir",
     "liveActivityCompact": "Kompakt mod",

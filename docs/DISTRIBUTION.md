@@ -727,7 +727,7 @@ sed -i '' \
 
 ### Widget Extension
 
-`ios/PrayerWidgetExtension/` is an embedded extension target inside the same `.ipa`. Its deployment target is iOS 17.0 (macOS 14 under Catalyst). The Live Activity is a separate target, `ios/MihrabLiveActivity/`, at iOS 16.1 and not built for the Mac.
+`ios/PrayerWidgetExtension/` is an embedded extension target inside the same `.ipa`. Its deployment target is iOS 17.0 (macOS 14 under Catalyst). The Live Activity is a separate target, `ios/MihrabLiveActivity/`, at iOS 16.1. On the Mac it works from macOS 27.3, the first where a Mac app may start one: `scripts/release/catalyst.ts` writes that minimum on it and signs it with the sandbox alone, and leaves it out when the SDK is older (`NO_MAC_ACTIVITIES` in the project compiles its parts out there). A Mac app that should have it is therefore built with Xcode 27.3 or later.
 
 The Widget Extension Bundle (`PrayerWidgetExtension.swift`) is a `WidgetBundle` containing the six home-screen widgets: `PrayerTimesHomeWidget` (also the Lock-Screen accessories), `HijriDateWidget`, `StreakWidget`, `ReadingWidget`, `LogTodayWidget` and `TasbihWidget`.
 

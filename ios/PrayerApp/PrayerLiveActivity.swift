@@ -24,13 +24,18 @@
 // when the underlying prayer-day payload changes; iOS keeps the
 // previous content state pinned in between.
 //
+// ON THE MAC FROM macOS 27.3, which is where a Mac app may start a Live
+// Activity of its own (in the menu bar, or a Dynamic Island where there is
+// one). `NO_MAC_ACTIVITIES` is set by the project for an Xcode whose macOS SDK
+// is from before that (GitHub's machines): the Mac app then builds without.
+//
 // On older OS versions the methods either no-op (start/update/stop) or
 // resolve `false` (isAvailable) so the JS layer can probe and route.
 
 import Foundation
 import React
 import BackgroundTasks
-#if canImport(ActivityKit) && !targetEnvironment(macCatalyst)
+#if canImport(ActivityKit) && !NO_MAC_ACTIVITIES
 import ActivityKit
 #endif
 
@@ -58,8 +63,8 @@ final class PrayerLiveActivity: NSObject {
     resolver resolve: @escaping RCTPromiseResolveBlock,
     rejecter reject: @escaping RCTPromiseRejectBlock
   ) {
-    #if canImport(ActivityKit) && !targetEnvironment(macCatalyst)
-    if #available(iOS 16.1, *) {
+    #if canImport(ActivityKit) && !NO_MAC_ACTIVITIES
+    if #available(iOS 16.1, macCatalyst 27.3, *) {
       // Coalesce rapid concurrent calls: if a start is already in flight,
       // resolve immediately. The in-flight call will apply the same (or
       // newer) state. This prevents the create/dismiss race when the state,
@@ -108,10 +113,12 @@ final class PrayerLiveActivity: NSObject {
         Task {
           // Update all running activities with fresh state.
           for act in existing {
-            if #available(iOS 16.2, *) {
+            if #available(iOS 16.2, macCatalyst 27.3, *) {
               await act.update(ActivityContent(state: state, staleDate: staleDate))
             } else {
+              #if !targetEnvironment(macCatalyst)  // gone there, and never reached: 27.3 has the ones above
               await act.update(using: state)
+              #endif
             }
           }
           LiveActivityRefresher.scheduleRefresh()
@@ -127,18 +134,20 @@ final class PrayerLiveActivity: NSObject {
       // views, (b) foreground updates, and (c) a BGTaskScheduler background
       // refresh — see LiveActivityRefresher below and docs/ios-live-activity-push.md.
       do {
-        if #available(iOS 16.2, *) {
+        if #available(iOS 16.2, macCatalyst 27.3, *) {
           let _ = try Activity<PrayerLiveActivityAttributes>.request(
             attributes: PrayerLiveActivityAttributes(),
             content: ActivityContent(state: state, staleDate: staleDate),
             pushType: nil
           )
         } else {
+          #if !targetEnvironment(macCatalyst)  // gone there, and never reached: 27.3 has the ones above
           let _ = try Activity<PrayerLiveActivityAttributes>.request(
             attributes: PrayerLiveActivityAttributes(),
             contentState: state,
             pushType: nil
           )
+          #endif
         }
         LiveActivityRefresher.scheduleRefresh()
         queue.sync { isStarting = false }
@@ -208,10 +217,10 @@ final class PrayerLiveActivity: NSObject {
     return contentJSON(from: la, now: now)
   }
 
-  #if canImport(ActivityKit) && !targetEnvironment(macCatalyst)
+  #if canImport(ActivityKit) && !NO_MAC_ACTIVITIES
   /// `storedContentJSON`, decoded: the card the stored shared payload stands
   /// for at `now`.
-  @available(iOS 16.1, *)
+  @available(iOS 16.1, macCatalyst 27.3, *)
   static func storedContentState(now: Date) -> PrayerLiveActivityAttributes.ContentState? {
     guard let json = storedContentJSON(now: now), let data = json.data(using: .utf8) else {
       return nil
@@ -228,8 +237,8 @@ final class PrayerLiveActivity: NSObject {
     resolver resolve: @escaping RCTPromiseResolveBlock,
     rejecter reject: @escaping RCTPromiseRejectBlock
   ) {
-    #if canImport(ActivityKit) && !targetEnvironment(macCatalyst)
-    if #available(iOS 16.1, *) {
+    #if canImport(ActivityKit) && !NO_MAC_ACTIVITIES
+    if #available(iOS 16.1, macCatalyst 27.3, *) {
       guard let data = json.data(using: .utf8) else {
         reject("BAD_JSON", "ContentState JSON could not be encoded as UTF-8", nil)
         return
@@ -248,10 +257,12 @@ final class PrayerLiveActivity: NSObject {
       let staleDate = Self.staleDate(for: state)
       Task {
         for activity in Activity<PrayerLiveActivityAttributes>.activities {
-          if #available(iOS 16.2, *) {
+          if #available(iOS 16.2, macCatalyst 27.3, *) {
             await activity.update(ActivityContent(state: state, staleDate: staleDate))
           } else {
+            #if !targetEnvironment(macCatalyst)  // gone there, and never reached: 27.3 has the ones above
             await activity.update(using: state)
+            #endif
           }
         }
         LiveActivityRefresher.scheduleRefresh()
@@ -278,10 +289,10 @@ final class PrayerLiveActivity: NSObject {
     Date(timeIntervalSince1970: epoch + staleAfter)
   }
 
-  #if canImport(ActivityKit) && !targetEnvironment(macCatalyst)
+  #if canImport(ActivityKit) && !NO_MAC_ACTIVITIES
   /// Just after the next prayer instant, or nil when there is no valid future
   /// target (so we don't mark fresh content immediately stale).
-  @available(iOS 16.1, *)
+  @available(iOS 16.1, macCatalyst 27.3, *)
   private static func staleDate(
     for state: PrayerLiveActivityAttributes.ContentState
   ) -> Date? {
@@ -301,12 +312,18 @@ final class PrayerLiveActivity: NSObject {
     // revive the card, nor the refresh roll it forward.
     Self.cachedStateJSON = nil
     UserDefaults.standard.removeObject(forKey: Self.storedV2Key)
-    #if canImport(ActivityKit) && !targetEnvironment(macCatalyst)
-    if #available(iOS 16.1, *) {
+    #if canImport(ActivityKit) && !NO_MAC_ACTIVITIES
+    if #available(iOS 16.1, macCatalyst 27.3, *) {
       LiveActivityRefresher.cancelScheduledRefresh()
       Task {
         for activity in Activity<PrayerLiveActivityAttributes>.activities {
-          await activity.end(dismissalPolicy: .immediate)
+          if #available(iOS 16.2, macCatalyst 27.3, *) {
+            await activity.end(nil, dismissalPolicy: .immediate)
+          } else {
+            #if !targetEnvironment(macCatalyst)
+            await activity.end(dismissalPolicy: .immediate)
+            #endif
+          }
         }
         resolve(nil)
       }
@@ -330,8 +347,8 @@ final class PrayerLiveActivity: NSObject {
     _ resolve: @escaping RCTPromiseResolveBlock,
     rejecter reject: @escaping RCTPromiseRejectBlock
   ) {
-    #if canImport(ActivityKit) && !targetEnvironment(macCatalyst)
-    if #available(iOS 16.2, *) {
+    #if canImport(ActivityKit) && !NO_MAC_ACTIVITIES
+    if #available(iOS 16.2, macCatalyst 27.3, *) {
       guard let json = Self.cachedStateJSON,
             let data = json.data(using: .utf8),
             var state = try? JSONDecoder().decode(
@@ -396,8 +413,8 @@ final class PrayerLiveActivity: NSObject {
     _ resolve: @escaping RCTPromiseResolveBlock,
     rejecter reject: @escaping RCTPromiseRejectBlock
   ) {
-    #if canImport(ActivityKit) && !targetEnvironment(macCatalyst)
-    if #available(iOS 16.1, *) {
+    #if canImport(ActivityKit) && !NO_MAC_ACTIVITIES
+    if #available(iOS 16.1, macCatalyst 27.3, *) {
       resolve(ActivityAuthorizationInfo().areActivitiesEnabled)
       return
     }
@@ -449,8 +466,8 @@ enum LiveActivityRefresher {
   /// for. Nothing is queued with neither.
   static func scheduleRefresh() {
     var earliest = AlertPlan.exists ? Date().addingTimeInterval(alertsEvery) : nil
-    #if canImport(ActivityKit) && !targetEnvironment(macCatalyst)
-    if #available(iOS 16.2, *), !Activity<PrayerLiveActivityAttributes>.activities.isEmpty {
+    #if canImport(ActivityKit) && !NO_MAC_ACTIVITIES
+    if #available(iOS 16.2, macCatalyst 27.3, *), !Activity<PrayerLiveActivityAttributes>.activities.isEmpty {
       let card = soonestNextPrayerDate() ?? Date().addingTimeInterval(15 * 60)
       earliest = min(card, earliest ?? card)
     }
@@ -479,8 +496,8 @@ enum LiveActivityRefresher {
     // Reschedule first so the chain continues even if the work below is cut off.
     scheduleRefresh()
     AlertPlan.topUp { _ in
-      #if canImport(ActivityKit) && !targetEnvironment(macCatalyst)
-      if #available(iOS 16.2, *) {
+      #if canImport(ActivityKit) && !NO_MAC_ACTIVITIES
+      if #available(iOS 16.2, macCatalyst 27.3, *) {
         let work = Task {
           await refreshRunningActivities()
           task.setTaskCompleted(success: true)
@@ -493,8 +510,8 @@ enum LiveActivityRefresher {
     }
   }
 
-  #if canImport(ActivityKit) && !targetEnvironment(macCatalyst)
-  @available(iOS 16.2, *)
+  #if canImport(ActivityKit) && !NO_MAC_ACTIVITIES
+  @available(iOS 16.2, macCatalyst 27.3, *)
   private static func refreshRunningActivities() async {
     let now = Date()
     // The shared payload's days, when the app stored them: the card as it
@@ -521,7 +538,7 @@ enum LiveActivityRefresher {
     }
   }
 
-  @available(iOS 16.2, *)
+  @available(iOS 16.2, macCatalyst 27.3, *)
   private static func soonestNextPrayerDate() -> Date? {
     let now = Date()
     if let state = PrayerLiveActivity.storedContentState(now: now) {

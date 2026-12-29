@@ -17,10 +17,10 @@
 // hand-written init.
 
 import Foundation
-#if canImport(ActivityKit) && !targetEnvironment(macCatalyst)
+#if canImport(ActivityKit) && !NO_MAC_ACTIVITIES
 import ActivityKit
 
-@available(iOS 16.1, *)
+@available(iOS 16.1, macCatalyst 27.3, *)
 public struct PrayerLiveActivityAttributes: ActivityAttributes {
   /// Mutable state pushed via `activity.update(using:)`.
   public struct ContentState: Codable, Hashable {
@@ -175,7 +175,7 @@ public struct PrayerLiveActivityAttributes: ActivityAttributes {
  Written in extensions so the memberwise initialisers survive for
  previews and tests.
  */
-@available(iOS 16.1, *)
+@available(iOS 16.1, macCatalyst 27.3, *)
 extension PrayerLiveActivityAttributes.ContentState {
   public init(from decoder: Decoder) throws {
     let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -228,7 +228,7 @@ extension PrayerLiveActivityAttributes.ContentState {
 
  In the extension and the app alike: this file is in both targets.
  */
-@available(iOS 16.1, *)
+@available(iOS 16.1, macCatalyst 27.3, *)
 extension PrayerLiveActivityAttributes.ContentState {
   /// One event of the shown day, placed on the clock.
   struct Event: Hashable {
@@ -340,7 +340,7 @@ extension PrayerLiveActivityAttributes.ContentState {
   }
 }
 
-@available(iOS 16.1, *)
+@available(iOS 16.1, macCatalyst 27.3, *)
 extension PrayerLiveActivityAttributes.Row {
   public init(from decoder: Decoder) throws {
     let c = try decoder.container(keyedBy: CodingKeys.self)

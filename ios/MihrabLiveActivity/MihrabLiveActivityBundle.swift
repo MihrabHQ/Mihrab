@@ -18,11 +18,13 @@
 // The consequence that remains: home-screen widgets now require iOS 17.
 // Live Activities still reach 16.1, which is this target's whole job.
 //
-// NOT BUILT FOR MAC CATALYST. A Mac has no Lock Screen and no Dynamic
-// Island, so `PrayerLiveActivityWidget` is compiled out there — and a
-// WidgetKit extension whose bundle declares no widgets is not a thing worth
-// shipping. The target is excluded from the Catalyst build instead, and the
-// Homebrew app simply has one fewer appex.
+// ON THE MAC, FROM macOS 27.3. Before it only a nearby iPhone's activities were
+// shown there and a Mac app could start none, so there is nothing for this
+// extension to vend — and one that declares no widgets is not a thing worth
+// loading. The Mac build therefore marks it as needing 27.3
+// (scripts/release/catalyst.ts), and an older macOS passes it over. Built with
+// an SDK from before 27.3 (`NO_MAC_ACTIVITIES`: GitHub's machines, which only
+// check that it compiles) it has a widget that is nothing, and is not shipped.
 
 import SwiftUI
 import WidgetKit
@@ -37,9 +39,13 @@ struct MihrabLiveActivityBundle: WidgetBundle {
     // ActivityKit is 16.1+, and this target deploys to exactly that — so the
     // availability check is a formality rather than the load-bearing guard it
     // was when this lived alongside a 16.0 widget.
-    if #available(iOSApplicationExtension 16.1, *) {
+    #if NO_MAC_ACTIVITIES
+    NoWidget()
+    #else
+    if #available(iOSApplicationExtension 16.1, macCatalystApplicationExtension 27.3, *) {
       PrayerLiveActivityWidget()
     }
+    #endif
     // The countdown a prayer alarm shows after a Snooze (issue #63). AlarmKit
     // is iOS 26+, and Apple requires this widget to exist for any alarm that
     // can count down — see PrayerAlarmWidget.swift.
@@ -50,3 +56,10 @@ struct MihrabLiveActivityBundle: WidgetBundle {
     #endif
   }
 }
+
+#if NO_MAC_ACTIVITIES
+/// A bundle has to hold something to compile.
+private struct NoWidget: Widget {
+  var body: some WidgetConfiguration { EmptyWidgetConfiguration() }
+}
+#endif

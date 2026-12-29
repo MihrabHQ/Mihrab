@@ -262,6 +262,7 @@
     "prePrayerReminderOption": "{{count}} min before",
     "liveActivity": "Live activity",
     "liveActivityHelp": "Pinned countdown to the next prayer, with today's other times in the expanded view.",
+    "liveActivityHelpMac": "The next prayer and the time left to it, in the menu bar. Click it for today's other times. It starts when Mihrab is open.",
     "liveActivityExperimental": "Experimental on iOS.",
     "liveActivityCustomize": "Customise",
     "liveActivityCompact": "Compact mode",

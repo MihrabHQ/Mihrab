@@ -5,6 +5,7 @@ All notable changes to this project are documented here. The format is inspired 
 ## [Unreleased]
 
 ### Added
+- **Mac: the next prayer in the menu bar.** A Live Activity, as on the iPhone: the time left to the next prayer, and the day's other times when you click it. Turn it on under *Settings › Widgets & live activity*. It needs macOS 27.3, and starts when Mihrab is open. The new text in twelve languages awaits native review.
 - **Android: how long the full-screen prayer alert stays is yours to choose (#180).** *Settings › Notifications › How long it stays*: while the adhan plays, 10, 30 or 60 minutes, or until half an hour before the prayer's time ends, which is how it starts. The screen is lit for ten minutes at most and then goes dark as usual; the alert is still there when you wake the phone. It closed after ten minutes before, and a missed one was gone.
 - **Quran: an ayah found by searching is shown on the page (#181).** The reader opened on the right page and left you to find the ayah; it is highlighted for a few seconds now, in the muṣḥaf and in the text. The same from *Starred*.
 - **Search the duas, and save the ones you use** (#179). The field at the top of *Dhikr › Duas* finds a dua by its name in your language or in English, by its Arabic with or without vowels, by how it sounds, by its meaning or by its source. The star on a card saves it, and your saved duas are the first row of the page. They are kept in your backup and sync with your hadith bookmarks.

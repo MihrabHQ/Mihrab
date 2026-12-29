@@ -262,6 +262,7 @@
     "prePrayerReminderOption": "{{count}} د قبل الصلاة",
     "liveActivity": "النشاط المباشر",
     "liveActivityHelp": "إشعار مثبت يعرض العد التنازلي للصلاة القادمة، مع بقية أوقات اليوم في العرض الموسّع.",
+    "liveActivityHelpMac": "الصلاة القادمة والوقت المتبقي لها في شريط القوائم. انقر عليها لرؤية بقية أوقات اليوم. يبدأ عندما يكون محراب مفتوحًا.",
     "liveActivityExperimental": "تجريبي على iOS.",
     "liveActivityCustomize": "تخصيص",
     "liveActivityCompact": "وضع مضغوط",

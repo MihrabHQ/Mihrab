@@ -262,6 +262,7 @@
     "prePrayerReminderOption": "{{count}} min före",
     "liveActivity": "Live-aktivitet",
     "liveActivityHelp": "Fastnålad nedräkning till nästa bön, med dagens övriga tider i den utökade vyn.",
+    "liveActivityHelpMac": "Nästa bön och tiden som är kvar, i menyraden. Klicka för dagens övriga tider. Den startar när Mihrab är öppen.",
     "liveActivityExperimental": "Experimentellt på iOS.",
     "liveActivityCustomize": "Anpassa",
     "liveActivityCompact": "Kompakt läge",

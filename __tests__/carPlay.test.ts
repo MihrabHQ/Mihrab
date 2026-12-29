@@ -22,7 +22,7 @@ const activity = read('ios/MihrabLiveActivity/PrayerLiveActivityWidget.swift');
 describe('the next prayer on the Dashboard', () => {
   it('has the small family, from iOS 18, on the one widget the bundle names', () => {
     expect(activity).toMatch(
-      /if #available\(iOS 18\.0, \*\) \{\s+return prayerActivityConfiguration\(\)\.supplementalActivityFamilies\(\[\.small\]\)\s+\} else \{\s+return prayerActivityConfiguration\(\)/,
+      /if #available\(iOS 18\.0, macCatalyst 27\.3, \*\) \{\s+return prayerActivityConfiguration\(\)\.supplementalActivityFamilies\(\[\.small\]\)\s+\} else \{\s+return prayerActivityConfiguration\(\)/,
     );
     expect(read('ios/MihrabLiveActivity/MihrabLiveActivityBundle.swift').match(/PrayerLiveActivityWidget\(\)/g)).toHaveLength(1);
   });

@@ -15,7 +15,7 @@
 // tokens-ok: colours handed to the native notification, which has no palette
 
 import { Platform } from 'react-native';
-import { isMacCatalyst } from '../responsive/breakpoints';
+import { liveActivityHere } from './liveActivityHere';
 import i18n from '../i18n';
 import type { TimingsMap } from '../types/prayer';
 import type { AppAccentId } from '../settings/types';
@@ -159,10 +159,9 @@ async function syncLiveActivityImpl(args: {
    *  it threaded here into the ActivityKit content. */
   tinted?: boolean;
 }): Promise<void> {
-  // Mac Catalyst has no ActivityKit Live Activity surface (no Lock Screen /
-  // Dynamic Island), so the whole feature no-ops there. Gated here rather than
-  // at every call site so the HomeScreen sync effect stays platform-agnostic.
-  if (isMacCatalyst) return;
+  // A Mac before macOS 27.3 cannot show one. Gated here rather than at every
+  // call site so the HomeScreen sync effect stays platform-agnostic.
+  if (!liveActivityHere) return;
 
   const now = args.now ?? new Date();
 
@@ -232,7 +231,7 @@ async function syncLiveActivityImpl(args: {
   if (Platform.OS === 'ios') {
     const mod = getPrayerLiveActivityModule();
     if (!mod) {
-      // ActivityKit bridge not linked (Mac Catalyst, a simulator without
+      // ActivityKit bridge not linked (a simulator without
       // it): a silent no-op, so the toggle still reads as working.
       return;
     }

@@ -262,6 +262,7 @@
     "prePrayerReminderOption": "{{count}} minute avant",
     "liveActivity": "Activité en direct",
     "liveActivityHelp": "Notification épinglée avec le compte à rebours vers la prochaine prière et le reste des horaires du jour.",
+    "liveActivityHelpMac": "La prochaine prière et le temps restant, dans la barre des menus. Cliquez pour voir les autres horaires du jour. Elle démarre lorsque Mihrab est ouvert.",
     "liveActivityExperimental": "Expérimental sur iOS.",
     "liveActivityCustomize": "Personnaliser",
     "liveActivityCompact": "Mode compact",
