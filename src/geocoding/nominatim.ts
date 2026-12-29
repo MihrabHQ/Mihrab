@@ -29,27 +29,35 @@ type PhotonFeature = {
   properties?: {
     name?: string;
     city?: string;
+    locality?: string;
+    district?: string;
+    county?: string;
     state?: string;
     country?: string;
+    countrycode?: string;
     osm_value?: string;
     type?: string;
     postcode?: string;
   };
 };
 
+const PHOTON_LANGS = new Set(['en', 'de', 'fr', 'it']);
+
+function photonLangParam(acceptLanguage?: string): string {
+  const lang = (acceptLanguage || '').slice(0, 2).toLowerCase();
+  return PHOTON_LANGS.has(lang) ? `&lang=${lang}` : '';
+}
+
 async function searchPhoton(
   q: string,
   acceptLanguage?: string,
 ): Promise<GeocodedPlace[]> {
-  const lang = (acceptLanguage || '').slice(0, 2).toLowerCase();
   // Photon supports a subset of languages for localized names; falls back
   // to default otherwise. Pass only when in the supported set so we don't
   // silently confuse the API.
-  const supportedLangs = new Set(['en', 'de', 'fr', 'it']);
-  const langParam = supportedLangs.has(lang) ? `&lang=${lang}` : '';
   const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(
     q,
-  )}&limit=10${langParam}`;
+  )}&limit=10${photonLangParam(acceptLanguage)}`;
   const res = await fetchWithRetry(
     url,
     {
@@ -246,8 +254,7 @@ export const REVERSE_LOOKUP_DECIMALS = 2;
 export const coarseForLookup = (degrees: number): string =>
   degrees.toFixed(REVERSE_LOOKUP_DECIMALS);
 
-/** Reverse geocode coordinates to a locality (sent coarse — `coarseForLookup`). */
-export async function reverseLocality(
+async function reverseNominatim(
   latitude: number,
   longitude: number,
 ): Promise<ReverseLocality> {
@@ -267,7 +274,7 @@ export async function reverseLocality(
         'Accept-Language': localityLanguages(),
       },
     },
-    { maxAttempts: 4, baseDelayMs: 1200 },
+    { maxAttempts: 2, baseDelayMs: 600, timeoutMs: 6000 },
   );
   if (!res.ok) {
     throw new Error(`Reverse geocode failed (${res.status})`);
@@ -300,4 +307,100 @@ export async function reverseLocality(
   }
   const countryCode = (addr.country_code || '').toUpperCase();
   return { city: cleanLocalityName(city), countryCode };
+}
+
+/**
+ * Photon reverse-geocoding fallback when Nominatim refuses, rate-limits,
+ * returns an error, or times out. Sends the same coarse ~1 km coordinates
+ * (`coarseForLookup`) as Nominatim.
+ */
+async function reversePhoton(
+  latitude: number,
+  longitude: number,
+): Promise<ReverseLocality> {
+  const url = `https://photon.komoot.io/reverse?lat=${encodeURIComponent(
+    coarseForLookup(latitude),
+  )}&lon=${encodeURIComponent(
+    coarseForLookup(longitude),
+  )}${photonLangParam(i18n.language)}`;
+  const res = await fetchWithRetry(
+    url,
+    {
+      headers: {
+        'User-Agent': USER_AGENT,
+        Accept: 'application/json',
+      },
+    },
+    { maxAttempts: 2, baseDelayMs: 500, timeoutMs: 6000 },
+  );
+  if (!res.ok) {
+    throw new Error(`Photon reverse geocode failed (${res.status})`);
+  }
+  const json = (await res.json()) as { features?: PhotonFeature[] };
+  const props = Array.isArray(json?.features) ? json.features[0]?.properties : undefined;
+  if (!props) {
+    throw new Error('Photon reverse geocode returned no address.');
+  }
+  const city =
+    props.city ||
+    props.locality ||
+    props.district ||
+    props.name ||
+    props.county ||
+    props.state ||
+    '';
+  if (!city.trim()) {
+    throw new Error('Could not determine a city name from Photon.');
+  }
+  const countryCode = (props.countrycode || '').toUpperCase();
+  return { city: cleanLocalityName(city), countryCode };
+}
+
+/**
+ * Offline last-resort fallback when both Nominatim and Photon fail (e.g.
+ * offline or both services unreachable). Lazily queries the bundled
+ * worldwide places list (within 25 km) and country shapes so startup stays
+ * untouched when online geocoding succeeds.
+ */
+function reverseOffline(latitude: number, longitude: number): ReverseLocality | null {
+  try {
+    const { nearestDiyanetPlace } = require('../providers/diyanetMethod') as typeof import('../providers/diyanetMethod');
+    const place = nearestDiyanetPlace(latitude, longitude);
+    if (!place?.name?.trim()) return null;
+    const { countryAt } = require('../utils/countryAt') as typeof import('../utils/countryAt');
+    const countryCode = (countryAt(latitude, longitude) ?? '').toUpperCase();
+    return { city: cleanLocalityName(place.name), countryCode };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Reverse geocode coordinates to a locality (sent coarse — `coarseForLookup`).
+ * Tries OpenStreetMap Nominatim first, falls back to Photon (`photon.komoot.io`),
+ * and finally falls back to the nearest bundled place offline.
+ */
+export async function reverseLocality(
+  latitude: number,
+  longitude: number,
+): Promise<ReverseLocality> {
+  let nominatimError: unknown;
+  try {
+    return await reverseNominatim(latitude, longitude);
+  } catch (e) {
+    nominatimError = e;
+  }
+
+  try {
+    return await reversePhoton(latitude, longitude);
+  } catch {
+    // Fall through to offline lookup below.
+  }
+
+  const offline = reverseOffline(latitude, longitude);
+  if (offline) {
+    return offline;
+  }
+
+  throw nominatimError;
 }
