@@ -17,7 +17,8 @@ import { tabularNumeralStyle } from '../../theme/textScale';
  *   • `usingLocalFallback` — the network provider failed and the widget is
  *     showing on-device adhan computations.
  *   • `exactAlarmDenied` — Android revoked SCHEDULE_EXACT_ALARM (task #3).
- *   • `notifPermDenied` — iOS notification permission denied.
+ *   • `notifPermDenied` — the system shows none of Mihrab's notifications
+ *     (`notifications/alertAccess.ts`).
  *   • `fullScreenBlocked` — full-screen alerts are switched on here and
  *     switched off in the system's settings.
  *   • `timezoneShift` — the clocks changed where the reader is, and every
@@ -297,22 +298,23 @@ function PermissionBannersImpl({
   if (usingLocalFallback && !away('fallback')) {
     notices.push({ key: 'fallback', text: t('home.localFallbackNotice'), action: t('common.retry'), onAction: onRetryFetch, closable: true });
   }
-  if (exactAlarmDenied && !away('exactAlarm')) {
-    notices.push({
-      key: 'exactAlarm',
-      text: t('home.exactAlarmDenied'),
-      action: t('common.openSettings'),
-      onAction: () => notifee.openAlarmPermissionSettings().catch(() => {}),
-      closable: true,
-      clamp: true,
-    });
-  }
+  // Before the exact alarm's: an alert that is late is still an alert.
   if (notifPermDenied && !away('notifications')) {
     notices.push({
       key: 'notifications',
       text: t('home.notifPermDenied'),
       action: t('common.openSettings'),
       onAction: () => Linking.openSettings().catch(() => {}),
+      closable: true,
+      clamp: true,
+    });
+  }
+  if (exactAlarmDenied && !away('exactAlarm')) {
+    notices.push({
+      key: 'exactAlarm',
+      text: t('home.exactAlarmDenied'),
+      action: t('common.openSettings'),
+      onAction: () => notifee.openAlarmPermissionSettings().catch(() => {}),
       closable: true,
       clamp: true,
     });

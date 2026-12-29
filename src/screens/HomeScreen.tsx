@@ -9,10 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Animated, Platform, ScrollView, View, type LayoutChangeEvent, type ScrollViewInstance } from 'react-native';
 import { useWindowSize } from '../responsive/windowSize';
-import notifee, {
-  AndroidNotificationSetting,
-  AuthorizationStatus,
-} from '../native/Alerts';
+import { useAlertAccess } from '../notifications/alertAccess';
 import { useAllPrayerSettings } from '../context/PrayerSettingsContext';
 import { useAppPalette } from '../hooks/useAppPalette';
 import { useIsActive } from '../hooks/useIsActive';
@@ -454,8 +451,17 @@ export function HomeScreen() {
     // than anything this margin needs to be right about.
     setDashRowH(prev => (Math.abs(prev - h) > 1 ? h : prev));
   }, []);
-  const [exactAlarmDenied, setExactAlarmDenied] = useState(false);
-  const [notifPermDenied, setNotifPermDenied] = useState(false);
+  // The Ramadan notices run on the same alarms: with the prayer alerts off and
+  // one of these on, a refused exact alarm went unsaid, and the Suhoor or
+  // odd-night notice came up to an hour late.
+  const alertAccess = useAlertAccess(
+    settings.notificationsEnabled ||
+      settings.ramadanSuhoorAlert ||
+      settings.ramadanOddNightAlert ||
+      settings.ramadanFastLogAlert,
+  );
+  const exactAlarmDenied = alertAccess === 'inexact';
+  const notifPermDenied = alertAccess === 'off';
   // Full-screen alerts asked for here and refused by the system: said on
   // Today, not only under the switch (PermissionBanners). Looked at on
   // every return to the app, so it goes when the system's switch is on.
@@ -1079,43 +1085,10 @@ export function HomeScreen() {
           tinted: settings.tintedSurfaces,
         }).catch(e => console.warn('syncLiveActivity (focus):', e));
       }
-
-      // The Ramadan notices run on the same alarms: with the prayer alerts
-      // off and one of these on, a refused exact alarm went unsaid, and
-      // the Suhoor or odd-night notice came up to an hour late.
-      if (
-        settings.notificationsEnabled ||
-        settings.ramadanSuhoorAlert ||
-        settings.ramadanOddNightAlert ||
-        settings.ramadanFastLogAlert
-      ) {
-        notifee
-          .getNotificationSettings()
-          .then(s => {
-            if (Platform.OS === 'android') {
-              setExactAlarmDenied(
-                s.android.alarm !== AndroidNotificationSetting.ENABLED,
-              );
-            } else if (Platform.OS === 'ios') {
-              setNotifPermDenied(
-                s.authorizationStatus !== AuthorizationStatus.AUTHORIZED &&
-                  s.authorizationStatus !== AuthorizationStatus.PROVISIONAL,
-              );
-            }
-          })
-          .catch(e => console.warn('getNotificationSettings:', e));
-      } else {
-        setExactAlarmDenied(false);
-        setNotifPermDenied(false);
-      }
     }, [
       afterFirstPaint,
       hydrated,
       alertSettings,
-      settings.notificationsEnabled,
-      settings.ramadanSuhoorAlert,
-      settings.ramadanOddNightAlert,
-      settings.ramadanFastLogAlert,
       clockHour12,
       alertWording,
       // Pressing reset on a row changes nothing this screen owns, so

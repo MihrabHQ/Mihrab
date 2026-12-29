@@ -17,6 +17,8 @@ export type BackgroundLocationStatus = {
   enabled: boolean;
   /** Android allows it now ("Allow all the time"). */
   permitted: boolean;
+  /** The iPhone and the Mac: any position at all was refused. */
+  refused?: boolean;
 };
 
 type Native = {
@@ -53,7 +55,7 @@ export async function backgroundLocationStatus(): Promise<BackgroundLocationStat
   try {
     const s = await native?.status?.();
     return s
-      ? { offered: !!s.offered, enabled: !!s.enabled, permitted: !!s.permitted }
+      ? { offered: !!s.offered, enabled: !!s.enabled, permitted: !!s.permitted, ...(s.refused ? { refused: true } : null) }
       : NOT_OFFERED;
   } catch {
     return NOT_OFFERED;

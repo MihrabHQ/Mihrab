@@ -17,6 +17,7 @@ import { useNotificationsSettings } from '../../context/PrayerSettingsContext';
 import { useAppPalette } from '../../hooks/useAppPalette';
 import { getNotificationSoundOption } from '../../notifications/notificationSounds';
 import { requestNotificationPermission } from '../../notifications/requestNotificationAccess';
+import { useAlertAccess } from '../../notifications/alertAccess';
 import { openFullScreenAlarmSettings } from '../../native/FullScreenAlarm';
 import { useFullScreenAlarmSwitch } from '../../notifications/useFullScreenAlarmSwitch';
 import {
@@ -122,6 +123,7 @@ function NotificationsCardImpl({
   };
 
   const on = settings.notificationsEnabled;
+  const refused = useAlertAccess(on) === 'off';
 
   // No heading on this group: the page is already called Notifications,
   // and a "NOTIFICATIONS" label under a "Notifications" title is a word
@@ -136,7 +138,24 @@ function NotificationsCardImpl({
         onValueChange={onToggle}
       />
 
-      {on && Platform.OS === 'android' && batteryOptimized ? (
+      {/* The switch above is the reader's wish; this is the phone's answer,
+          and with it no the wish does nothing. The first thing under it. */}
+      {refused ? (
+        <SettingsLinkRow
+          testID="alerts-refused"
+          title={t('settings.laNoNotifTitle')}
+          help={t('settings.alertsRefusedHelp')}
+          destructive
+          onPress={() => void Linking.openSettings().catch(() => {})}
+          accessory={
+            <Text style={[styles.change, { color: palette.accentSolid }]}>
+              {t('common.openSettings')}
+            </Text>
+          }
+        />
+      ) : null}
+
+      {on && !refused && Platform.OS === 'android' && batteryOptimized ? (
         <SettingsLinkRow
           title={t('settings.batteryWarning', 'Alerts may be unreliable')}
           help={t(

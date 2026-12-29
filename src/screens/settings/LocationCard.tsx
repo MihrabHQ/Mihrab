@@ -2,7 +2,7 @@
 // treatment would visually noise these dense surfaces; the touch
 // feedback (pressed opacity / ripple) is the right affordance here.
 import { memo, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { useCallback } from 'react';
@@ -12,7 +12,8 @@ import { useLocationSettings } from '../../context/PrayerSettingsContext';
 import { useAppPalette } from '../../hooks/useAppPalette';
 import type { GeocodedPlace } from '../../geocoding/nominatim';
 import { inputChromeStyle, segmentChromeStyle } from '../../theme/chrome';
-import { SettingsBlock, SettingsGroup } from './SettingsGroup';
+import { useLocationRefused } from '../../location/locationRefused';
+import { SettingsBlock, SettingsGroup, SettingsLinkRow } from './SettingsGroup';
 import { sharedSettingsStyles as s } from './sharedStyles';
 import { SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
@@ -27,6 +28,7 @@ function LocationCardImpl() {
   // Subscribes only to the location slice (task #11).
   const { slice: settings, update: updateSettings } = useLocationSettings();
   const { palette } = useAppPalette();
+  const refused = useLocationRefused(settings.locationMode === 'automatic');
   const [draftLat, setDraftLat] = useState('');
   const [draftLng, setDraftLng] = useState('');
   const [coordError, setCoordError] = useState<string | null>(null);
@@ -189,6 +191,20 @@ function LocationCardImpl() {
           </View>
         )}
       </SettingsBlock>
+      {refused ? (
+        <SettingsLinkRow
+          testID="location-refused"
+          title={t('settings.locationRefusedTitle')}
+          help={t('settings.locationRefusedHelp')}
+          destructive
+          onPress={() => void Linking.openSettings().catch(() => {})}
+          accessory={
+            <Text style={[styles.open, { color: palette.accentSolid }]}>
+              {t('common.openSettings')}
+            </Text>
+          }
+        />
+      ) : null}
     </SettingsGroup>
   );
 }
@@ -196,6 +212,7 @@ function LocationCardImpl() {
 export const LocationCard = memo(LocationCardImpl);
 
 const styles = StyleSheet.create({
+  open: { fontSize: TYPE.callout.fontSize },
   autoHelp: {
     marginTop: SPACING.md,
   },

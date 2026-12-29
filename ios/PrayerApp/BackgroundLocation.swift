@@ -109,6 +109,13 @@ final class MihrabBackgroundLocation: NSObject, CLLocationManagerDelegate {
     return locationManager().authorizationStatus == .authorizedAlways
   }
 
+  /// The reader, or a rule on the phone, said no to any position at all: what
+  /// Settings › Location says instead of leaving "Automatic" to look on.
+  var refused: Bool {
+    let status = locationManager().authorizationStatus
+    return status == .denied || status == .restricted
+  }
+
   /// Called at every launch — also the launches iOS makes for a change.
   @objc func resume() {
     guard offered, enabled else { return }
@@ -330,6 +337,7 @@ final class BackgroundLocation: RCTEventEmitter {
         "offered": self.store.offered,
         "enabled": self.store.enabled,
         "permitted": self.store.permitted,
+        "refused": self.store.refused,
       ])
     }
   }
