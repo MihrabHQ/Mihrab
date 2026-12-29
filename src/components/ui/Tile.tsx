@@ -4,6 +4,9 @@ import { useAppPalette } from '../../hooks/useAppPalette';
 import { TABULAR_MAX_FONT_SCALE } from '../../theme/textScale';
 import { TYPE, typeStyle } from '../../theme/typography';
 
+/** In the largest text the label stays smaller than its figure, and a long word stays whole. */
+const LABEL_MAX = 1.7;
+
 /**
  * Tile — a number on the page, with its label under it
  * (docs/design/redesign-plan.md §2.5).
@@ -50,11 +53,11 @@ function TileImpl({ value, unit, label, caption, tone, color, accessibilityLabel
           </Text>
         ) : null}
       </Text>
-      <Text style={[typeStyle('label'), { color: palette.muted }]} numberOfLines={caption ? 2 : 3}>
+      <Text style={[typeStyle('label'), { color: palette.muted }]} numberOfLines={caption ? 2 : 3} maxFontSizeMultiplier={LABEL_MAX}>
         {label}
       </Text>
       {caption ? (
-        <Text style={[typeStyle('caption'), styles.caption, { color: palette.muted }]} numberOfLines={2}>
+        <Text style={[typeStyle('caption'), styles.caption, { color: palette.muted }]} numberOfLines={2} maxFontSizeMultiplier={LABEL_MAX}>
           {caption}
         </Text>
       ) : null}

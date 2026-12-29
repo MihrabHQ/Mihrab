@@ -55,6 +55,14 @@ it('German says du', () => {
   expect(texts('de').filter(([, v]) => formal.test(said(v)))).toEqual([]);
 });
 
+it('ayah and sunnah have one spelling in every language in Latin letters', () => {
+  // Not what a reader's own language calls them: French verset, Turkish ayet.
+  for (const lang of ['en', 'sv', 'de', 'fr', 'es', 'id']) {
+    const two = texts(lang).filter(([, v]) => /\bayas?\b|\bsunna(?!h)/i.test(v.replace(/\{\{.*?\}\}/g, '')));
+    expect(two.map(([k, v]) => `${lang} ${k}: ${v}`)).toEqual([]);
+  }
+});
+
 it('Urdu, Arabic and the rest count in 0–9', () => {
   for (const lang of LOCALES) {
     expect(texts(lang).filter(([, v]) => /[٠-٩۰-۹০-৯०-९]/.test(v)).map(([k]) => `${lang} ${k}`)).toEqual([]);

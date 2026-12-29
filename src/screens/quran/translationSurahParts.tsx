@@ -198,10 +198,12 @@ export const styles = StyleSheet.create({
     // edition's name away and left the bare word "Tafsir". Same fault
     // as the chips in AyahActionSheet, same fix.
     flexWrap: 'wrap',
+    justifyContent: 'center',
     gap: SPACING.sm,
     paddingTop: SPACING.xs,
   },
-  editionLabel: { fontSize: TYPE.label.fontSize, flexShrink: 0 },
+  editionLabel: {
+    textAlign: 'center', fontSize: TYPE.label.fontSize, flexShrink: 0 },
   editionHint: {
     fontSize: TYPE.label.fontSize,
     flexShrink: 0,

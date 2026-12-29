@@ -98,7 +98,7 @@
     "dhikrSets": "{{count}} dhikr-omgångar klara",
     "fastKept": {
       "ramadan": "Ramadanfasta hållen",
-      "voluntary": "Sunnafasta hållen",
+      "voluntary": "Sunnahfasta hållen",
       "qadha": "Igenfasta hållen"
     },
     "readItIn": "Läs den i {{surah}}",
@@ -2626,7 +2626,7 @@
       "suggested": "Rekommenderat nu"
     },
     "suggest": {
-      "kahf": "Fredagens sunna, från torsdagens maghrib",
+      "kahf": "Fredagens sunnah, från torsdagens maghrib",
       "mulk": "Profeten ﷺ reciterade den varje kväll innan han sov",
       "sajdahNight": "Tillsammans med al-Mulk, innan sömnen",
       "baqarahEnd": "Reciterade på natten räcker de för den som reciterar dem",
@@ -3249,7 +3249,7 @@
     "unlogged": "ej ifyllt",
     "resetAction": "Nollställ bönloggen",
     "resetTitle": "Nollställ bönloggen",
-    "resetBody": "Välj hur mycket som ska rensas, räknat från {{day}}. Fastor, sunnaböner och dhikr är egna register och rörs inte.",
+    "resetBody": "Välj hur mycket som ska rensas, räknat från {{day}}. Fastor, sunnahböner och dhikr är egna register och rörs inte.",
     "resetScopeDay": "Denna dag",
     "resetScopeMonth": "Denna månad",
     "resetScopeYear": "Detta år",
@@ -3257,13 +3257,13 @@
     "resetNothing": "ingenting",
     "resetConfirmTitle": "Rensa dessa böner?",
     "resetConfirm": "Rensa dem",
-    "resetPreserved": "Fastor, sunnaböner och dhikr rörs inte. Detta går inte att ångra.",
+    "resetPreserved": "Fastor, sunnahböner och dhikr rörs inte. Detta går inte att ångra.",
     "resetRangeAll": "hela loggen",
     "options": "Alternativ",
     "setUpSync": "Ställ in synk",
     "legendTitle": "Vad grafen visar",
     "fastRow": "Fasta",
-    "sunnahRow": "Sunna",
+    "sunnahRow": "Sunnah",
     "excusedLegend": "Undantagen"
   },
   "endOfDay": {
@@ -3332,7 +3332,7 @@
     "privacyNote": "Filen är vanlig text och är inte lösenordsskyddad — den är lika privat som platsen du sparar den på. Ingenting laddas någonsin upp.",
     "category": {
       "prayers": "Bönelogg",
-      "sunnah": "Sunnaböner",
+      "sunnah": "Sunnahböner",
       "fasting": "Fasta",
       "dhikr": "Dhikr",
       "quran": "Koranen",

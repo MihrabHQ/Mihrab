@@ -98,7 +98,7 @@
     "dhikrSets": "{{count}} Dhikr-Runden abgeschlossen",
     "fastKept": {
       "ramadan": "Ramadan-Fasten gehalten",
-      "voluntary": "Sunna-Fasten gehalten",
+      "voluntary": "Sunnah-Fasten gehalten",
       "qadha": "Nachhol-Fasten gehalten"
     },
     "readItIn": "In {{surah}} lesen",
@@ -2626,7 +2626,7 @@
       "suggested": "Jetzt empfohlen"
     },
     "suggest": {
-      "kahf": "Sunna des Freitags, ab dem Maghrib am Donnerstag",
+      "kahf": "Sunnah des Freitags, ab dem Maghrib am Donnerstag",
       "mulk": "Der Prophet ﷺ rezitierte sie jede Nacht vor dem Schlafen",
       "sajdahNight": "Zusammen mit al-Mulk, vor dem Schlafen",
       "baqarahEnd": "Nachts rezitiert genügen sie dem, der sie rezitiert",
@@ -3249,7 +3249,7 @@
     "unlogged": "nicht eingetragen",
     "resetAction": "Gebetsprotokoll zurücksetzen",
     "resetTitle": "Gebetsprotokoll zurücksetzen",
-    "resetBody": "Wähle, wie viel gelöscht wird — bezogen auf {{day}}. Fasten, Sunna-Gebete und Dhikr sind eigene Aufzeichnungen und bleiben unberührt.",
+    "resetBody": "Wähle, wie viel gelöscht wird — bezogen auf {{day}}. Fasten, Sunnah-Gebete und Dhikr sind eigene Aufzeichnungen und bleiben unberührt.",
     "resetScopeDay": "Dieser Tag",
     "resetScopeMonth": "Dieser Monat",
     "resetScopeYear": "Dieses Jahr",
@@ -3257,13 +3257,13 @@
     "resetNothing": "nichts",
     "resetConfirmTitle": "Diese Gebete löschen?",
     "resetConfirm": "Löschen",
-    "resetPreserved": "Fasten, Sunna-Gebete und Dhikr bleiben unberührt. Das lässt sich nicht rückgängig machen.",
+    "resetPreserved": "Fasten, Sunnah-Gebete und Dhikr bleiben unberührt. Das lässt sich nicht rückgängig machen.",
     "resetRangeAll": "das ganze Protokoll",
     "options": "Optionen",
     "setUpSync": "Synchronisierung einrichten",
     "legendTitle": "Was die Grafik zeigt",
     "fastRow": "Fasten",
-    "sunnahRow": "Sunna",
+    "sunnahRow": "Sunnah",
     "excusedLegend": "Entfällt"
   },
   "endOfDay": {
@@ -3332,7 +3332,7 @@
     "privacyNote": "Die Datei ist reiner Text und nicht mit einem Passwort geschützt — sie ist so privat wie der Ort, an dem du sie speicherst. Es wird nie etwas hochgeladen.",
     "category": {
       "prayers": "Gebetsprotokoll",
-      "sunnah": "Sunna-Gebete",
+      "sunnah": "Sunnah-Gebete",
       "fasting": "Fasten",
       "dhikr": "Dhikr",
       "quran": "Koran",
@@ -3342,7 +3342,7 @@
     },
     "categoryHint": {
       "prayers": "Jedes Gebet, das du erfasst hast, und deine Notizen",
-      "sunnah": "Sunna, Witr und Qiyam al-Layl",
+      "sunnah": "Sunnah, Witr und Qiyam al-Layl",
       "fasting": "Gefastete Tage und ihre Absichten",
       "dhikr": "Abgeschlossene Tasbih-Runden",
       "quran": "Lesezeichen, markierte Ayat, Khatma-Pläne, zuletzt gelesen, Rezitator und Tafsir",
@@ -3354,7 +3354,7 @@
       "prayers": "Gebete",
       "fasting": "Fastentage",
       "dhikr": "Dhikr-Tage",
-      "sunnah": "Sunna-Tage",
+      "sunnah": "Sunnah-Tage",
       "bookmarks": "Lesezeichen",
       "khatmah": "Khatma-Pläne",
       "hadith": "Gelesene Hadithe"
@@ -3836,8 +3836,8 @@
     "sheetPicked": "Auswendig: {{range}}",
     "tint": "Auswendig Gelerntes im Mushaf anzeigen",
     "tintHelp": "Ein zartes Grün unter den Ayat, die du kannst, damit die Lücken sichtbar werden.",
-    "partFrom": "Ab Aya",
-    "partTo": "Bis Aya",
+    "partFrom": "Ab Ayah",
+    "partTo": "Bis Ayah",
     "sheetNotKnownHint": "Nimmt diese Ayah und den Rest des Abschnitts aus dem Auswendiggelernten; was davor kommt, bleibt.",
     "nextTomorrow": "Morgen wieder",
     "nextIn": "Wieder in {{count}} Tagen",
@@ -4632,7 +4632,7 @@
     "testNotHeard": "So geht es weiter.",
     "testShow": "Zeigen",
     "testNext": "Weiter",
-    "hiddenAyah": "Verborgene Aya",
+    "hiddenAyah": "Verborgene Ayah",
     "summaryAll": "{{count}} Ayat gehört.",
     "summarySome": "{{count}} Ayat gehört, {{n}} zum Ansehen: {{list}}.",
     "memoriseFromHere": "Ab hier auswendig lernen",

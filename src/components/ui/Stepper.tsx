@@ -78,6 +78,9 @@ function StepperImpl({
         accessibilityLabel={onTitlePress ? titleAccessibilityLabel : undefined}>
         <Text
           style={[typeStyle('title3'), styles.title, { color: palette.text }]}
+          // Between two arrows and a button: larger than this, a month's
+          // name is broken in the middle.
+          maxFontSizeMultiplier={1.6}
           numberOfLines={2}>
           {title}
         </Text>
@@ -86,6 +89,7 @@ function StepperImpl({
             style={[typeStyle('footnote'), styles.subtitle, { color: palette.muted }]}
             // Two: the Log's "Thursday, November 26 · 16 Jumada II 1448" lost
             // its month and year to an ellipsis between the arrows.
+            maxFontSizeMultiplier={1.6}
             numberOfLines={subtitleLines}>
             {subtitle}
           </Text>
