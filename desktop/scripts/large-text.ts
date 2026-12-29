@@ -64,13 +64,22 @@ const PAGES = [
   '/read/1', '/hifz', '/tilawah', '/fasting', '/tajweed', '/help',
 ];
 
+/**
+ * The hours Today is looked at: its card says other things in the night, in
+ * the afternoon and after Isha. Always these, and every other page at the
+ * second, or a run is red or green by the hour it happens to begin.
+ */
+const HOURS = [3, 14, 21];
+const at = (hour: number) => new Date(`${day(0)}T${String(hour).padStart(2, '0')}:00:00+01:00`);
+
 /** Texts that may be cut: by the page and what the element or one around it is called or says. */
-const MEANT: { page: RegExp; what: RegExp; why: string }[] = [
-  { page: /^\/$/, what: /Mihrab|محراب/, why: 'the heart opens into a line after a moment, measured while it is still folded' },
+const MEANT: { page: RegExp; what: RegExp; why: string; /** Only at a text size past this. */ past?: number }[] = [
+  { page: /^\/(?: at|$)/, what: /Isha ends|^ ?(Isha|Ischa) |Ischa endet|ينتهي وقت العشاء|العشاء \D*\d/, past: 1.3, why: 'the two names under the bar: a phone holds them at 1.3 (TABULAR_MAX_FONT_SCALE), a browser does not' },
+  { page: /^\/(?: at|$)/, what: /Mihrab|محراب/, why: 'the heart opens into a line after a moment, measured while it is still folded' },
   { page: /share=1/, what: /./, why: 'the printed sheet, drawn to its own size and shown smaller' },
   { page: /^\/quran/, what: /^surah-\d/, why: 'a row of the surah list: one height for all, the whole of it in its label' },
   { page: /^\/month/, what: /Midnight|Third|Mitternacht|Drittel|منتصف|الثلث/, why: 'the columns past the edge: they follow the finger, and the edge fades to say so' },
-  { page: /^\/$/, what: /khatmah|Khatma|reading|lesen|ختم|قراءة/i, why: 'the two half doors shrink their word to fit, which a browser does not do' },
+  { page: /^\/(?: at|$)/, what: /khatmah|Khatma|reading|lesen|ختم|قراءة/i, why: 'the two half doors shrink their word to fit, which a browser does not do' },
   { page: /duas\/morning|tajweed|tilawah/, what: /^ ?(Morning|Morgen|الصباح|Reading the colours|Die Farben lesen|Al-Fatihah|الفاتحة)$/, why: 'the title shrinks to fit, which a browser does not do' },
   { page: /^\/log/, what: /\d{4}-\d\d-\d\d/, why: 'the month over the graph, wider than its column and drawn over the next' },
 ];
@@ -202,16 +211,16 @@ const port = (server.address() as { port: number }).port;
 const base = `http://localhost:${port}`;
 const browser = await playwright.chromium.launch(wide ? { ignoreDefaultArgs: ['--hide-scrollbars'] } : {});
 let bad = 0;
-const day = (back: number) => {
+function day(back: number) {
   const d = new Date();
   d.setDate(d.getDate() - back);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
+}
 
 for (const lang of LANGS) {
   // Its sizes beside each other: most of the time is waiting for a page to settle.
   await Promise.all(LOOKS.map(async ({ size, scale, as }) => {
-    const context = await browser.newContext({ viewport: size, locale: lang === 'en' ? 'en-GB' : lang, isMobile: !wide, hasTouch: !wide, serviceWorkers: 'block' });
+    const context = await browser.newContext({ viewport: size, locale: lang === 'en' ? 'en-GB' : lang, timezoneId: 'Europe/Stockholm', isMobile: !wide, hasTouch: !wide, serviceWorkers: 'block' });
     // Nothing from outside: the pages are the app's own, and the same every night.
     await context.route(u => u.hostname !== 'localhost', r => r.abort());
     if (scale !== 1) {
@@ -229,6 +238,7 @@ for (const lang of LANGS) {
       'mihrab.quran.v1': JSON.stringify({ lastRead: { surah: 15, ayah: 2, page: 262, mode: 'mushaf', updatedAt: Date.now() }, khatmah: [{ id: 'k1', startedAt: Date.now() - 20 * 864e5, targetDays: 30, pagesRead: 142, completedAt: null }] }),
     };
     await context.addInitScript(prepare, { scale, seed });
+    await context.clock.install({ time: at(14) });
     const page = await context.newPage();
     const said = new Set<string>();
     const check = async (name: string) => {
@@ -238,7 +248,7 @@ for (const lang of LANGS) {
           await page.mouse.wheel(0, 520);
         }
         await page.waitForTimeout(down ? 350 : 0);
-        const now = async () => (await page.evaluate(look)).filter(f => !MEANT.some(m => m.page.test(name) && m.what.test(`${f.id} ${f.text}`)));
+        const now = async () => (await page.evaluate(look)).filter(f => !MEANT.some(m => scale > (m.past ?? 0) && m.page.test(name) && m.what.test(`${f.id} ${f.text}`)));
         let faults = await now();
         // A page still finding its place, on a machine with much to do, is no fault: what is wrong is wrong a moment later too.
         if (faults.length) {
@@ -263,8 +273,10 @@ for (const lang of LANGS) {
       await page.waitForFunction(() => (document.getElementById('root')?.innerText.trim().length ?? 0) > 20 && !document.getElementById('loading'), null, { timeout: 60_000 });
       await page.waitForTimeout(1500);
     };
-    for (const p of PAGES.filter(x => !only || x.includes(only))) {
+    const looks = PAGES.filter(x => !only || x.includes(only)).flatMap(p => (p === '/' ? HOURS : [14]).map(hour => ({ p, hour })));
+    for (const { p, hour } of looks) {
       try {
+        await context.clock.setSystemTime(at(hour));
         await open(p);
         for (const t of wide ? THERE.filter(x => x.page.test(p)) : []) {
           const n = await page.evaluate(inView, t.what);
@@ -272,7 +284,7 @@ for (const lang of LANGS) {
           bad++;
           console.log(`${lang} ${as} ${p}: ${n} of ${t.what} in the window, ${t.atLeast} wanted`);
         }
-        await check(p);
+        await check(p === '/' ? `/ at ${hour}` : p);
       } catch (e) {
         bad++;
         console.log(`${lang} ${as} ${p}: did not open: ${String(e).slice(0, 160)}`);
