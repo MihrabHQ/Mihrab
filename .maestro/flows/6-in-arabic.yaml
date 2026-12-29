@@ -27,8 +27,6 @@ name: In Arabic
 - tapOn:
     id: surah-1
 - tapOn:
-    id: reader-to-verses
-- tapOn:
     id: ayah-1
 - extendedWaitUntil:
     visible:

@@ -1,5 +1,5 @@
 # The Quran's list and its first surah. The pages of the mushaf are a
-# download, so the reader is asked first; the text is in the app.
+# download; the text is in the app, and opens at once.
 appId: com.prayer_times
 name: Open the Quran
 ---
@@ -9,11 +9,6 @@ name: Open the Quran
     waitToSettleTimeoutMs: 800
 - tapOn:
     id: surah-1
-- extendedWaitUntil:
-    visible: "Download the mushaf"
-    timeout: 20000
-- tapOn:
-    id: reader-to-verses
 - extendedWaitUntil:
     visible:
       id: ayah-1

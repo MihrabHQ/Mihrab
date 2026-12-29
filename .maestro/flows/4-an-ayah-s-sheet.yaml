@@ -9,8 +9,6 @@ name: An ayah's sheet
 - tapOn:
     id: surah-1
 - tapOn:
-    id: reader-to-verses
-- tapOn:
     id: ayah-2
 - extendedWaitUntil:
     visible:
