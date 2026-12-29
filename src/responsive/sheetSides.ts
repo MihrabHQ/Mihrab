@@ -16,7 +16,7 @@
  * clear.
  */
 import { useAppRtl, useFoldPosture } from '../native/FoldPosture';
-import { useWindowSize } from './windowSize';
+import { useWholeWindow } from './windowSize';
 import { useVerticalBar } from '../native/VerticalBar';
 
 /** From this width a sheet stops growing. */
@@ -50,7 +50,7 @@ export function sheetSides(input: {
 }
 
 export function useSheetSides(): SheetSides {
-  const { width } = useWindowSize();
+  const { width } = useWholeWindow();
   const posture = useFoldPosture();
   const rtl = useAppRtl();
   const vbar = useVerticalBar();

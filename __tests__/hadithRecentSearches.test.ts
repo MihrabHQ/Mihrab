@@ -51,8 +51,8 @@ it('counts what is shown by where it is from, only when that says something', ()
 it('is kept when a result is opened, not as it is typed, and is not offered on the Library page', () => {
   const src = read('src/screens/HadithScreen.tsx');
   expect(src.match(/rememberSearch\(/g)).toHaveLength(1);
-  expect(src).toContain("fieldOpen && !query.trim() && recent.length && mode !== 'library'");
+  expect(src).toContain("fieldOpen && !query.trim() && recent.length && page !== 'library'");
   // The field itself is not on the Library page: it does not search the books.
-  expect(src).toContain("{mode !== 'library' ? (");
+  expect(src).toContain("{page !== 'library' ? (");
   expect(read('src/hadith/library.ts')).toContain('const limit = opts.limit ?? 80;');
 });

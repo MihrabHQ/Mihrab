@@ -47,7 +47,9 @@ describe('the pager', () => {
     // The selector and everything above it is one view, outside the pages…
     const top = screen.slice(screen.indexOf('const topHeader = ('), screen.indexOf('const headerFor = ('));
     expect(top).toContain('{tabsRow(false)}');
-    expect(top).toContain('<TodayCard');
+    // …with what is worth having there, which a wide window has beside the list instead.
+    expect(top).toContain('{searchOpen || split.on ? null : cards}');
+    expect(screen.slice(screen.indexOf('const cards = ('), screen.indexOf('const topHeader = ('))).toContain('<TodayCard');
     expect(top).not.toContain('OFTEN_READ');
     // …drawn over the pager, following the list in front up and away…
     expect(screen).toMatch(/<GestureDetector gesture=\{topDrag\}>\s*<Animated\.View/);

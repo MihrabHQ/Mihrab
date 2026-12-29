@@ -1,6 +1,7 @@
 /**
  * The Log's styles, its measures, and how it reads and writes a day.
  */
+import { SPLIT_GAP } from '../../responsive/wideLayout';
 import { StyleSheet } from 'react-native';
 import { isLogged, type JournalEntry, type JournalPrayer, type JournalStatus } from '../../journal/journal';
 import { RADIUS, SPACING } from '../../theme/tokens';
@@ -66,6 +67,9 @@ export const styles = StyleSheet.create({
    *  is now one tall card between two smaller ones, and at 12 the seams
    *  read as a rendering artefact rather than a deliberate gap. */
   stack: { gap: SPACING.md },
+  // A wide window: the graph and the day beside each other.
+  beside: { flexDirection: 'row', alignItems: 'flex-start', gap: SPLIT_GAP },
+  half: { flex: 1, minWidth: 0 },
   card: { borderRadius: RADIUS.xl, padding: SPACING.lg },
   graphBlock: { gap: SPACING.md, paddingHorizontal: 2 },
   /**

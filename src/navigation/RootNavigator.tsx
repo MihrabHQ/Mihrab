@@ -1,3 +1,4 @@
+import { useSplit } from '../responsive/wideLayout';
 import { useNavigation, useTheme } from '@react-navigation/native';
 import { IS_WEB_APP } from '../config/webApp';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -120,6 +121,7 @@ export function RootNavigator() {
   // A foldable half open as a book: pushed pages keep to one page of it,
   // off the crease (`FoldPosture.ts`). The muṣḥaf lays out across both.
   const bookPad = useBookPanePadding(useWindowSize().width);
+  const split = useSplit();
   return (
     <Stack.Navigator
       /**
@@ -470,6 +472,8 @@ export function RootNavigator() {
               : {
                   title: t(page.titleKey),
                   headerShown: false,
+                  // From section to section only the page beside the index changes.
+                  animation: split.on ? 'none' : 'default',
                   headerBackTitle: t(page.backTitleKey),
                   contentStyle: {
                     backgroundColor: theme.colors.background,

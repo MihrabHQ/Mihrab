@@ -20,6 +20,7 @@ import {
 import { useScrollToTop } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { useKeyAction } from '../navigation/useKeyAction';
+import { SPLIT_GAP, useSplit } from '../responsive/wideLayout';
 import { useAppPalette } from '../hooks/useAppPalette';
 import { useBreakpoint } from '../responsive/breakpoints';
 import { CenteredColumn } from '../responsive/CenteredColumn';
@@ -156,6 +157,10 @@ type DuasScreenProps = {
   };
 };
 
+const splitStyles = StyleSheet.create({
+  panes: { flex: 1, flexDirection: 'row', alignSelf: 'center', gap: SPLIT_GAP },
+});
+
 export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) {
   // Subscribe to width changes so future master-detail layouts pick up
   // the new breakpoint without a forced remount. iPad/Mac (#33) baseline.
@@ -262,6 +267,8 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
     setSelected(linked);
     navigation?.setParams?.({ category: undefined });
   }, [linked, navigation]);
+  const split = useSplit();
+  const beside = split.on;
   /**
    * A CATEGORY IS A PAGE OF ITS OWN. Inside one the tab bar goes away —
    * the reader went INTO something, and a row of tabs under a list of
@@ -270,7 +277,7 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
    * and leaving the tab shows it regardless (MainTabs' focus listener).
    */
   useEffect(() => {
-    if (selected === null) {
+    if (selected === null || beside) {
       showTabBar();
       return;
     }
@@ -285,7 +292,7 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
      * than trying to win the race at mount.
      */
     return navigation?.addListener?.('focus', hideTabBar);
-  }, [selected, navigation]);
+  }, [selected, navigation, beside]);
   const insets = useSafeAreaInsets();
   /**
    * WHAT THE PAGE HOLDS: the groups, or a list of duas — a group's, the
@@ -298,25 +305,31 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
   const toSearch = useCallback(() => searchField.current?.focus(), []);
   useKeyAction('find', toSearch);
   const asked = useDeferredValue(query);
-  const searching = selected === null && query.trim().length > 0;
+  /**
+   * A WIDE WINDOW: the groups in one column, and the duas in the other. There
+   * is always a group open then — the adhkār of the hour where none was chosen
+   * — and a search finds in the second column what the groups stay beside.
+   */
+  const adhkarNow = useAdhkarNow(split.on || selected === null);
+  const searching = (split.on || selected === null) && query.trim().length > 0;
+  const open = split.on ? (searching ? null : selected ?? adhkarNow ?? 'morning') : selected;
   const index = useMemo(() => (searching ? buildDuaIndex((k, d) => t(k, d)) : null), [searching, t]);
   const record = useHadithRecord();
   const saved = useMemo(() => savedDuaIds(record).flatMap(id => findDua(id) ?? []), [record]);
   const savedIds = useMemo(() => new Set(saved.map(d => d.id)), [saved]);
   /** A long group in its parts, and the heading each part's first dua stands under. */
-  const parts = useMemo(() => (selected === null || selected === 'saved' ? null : partsOf(selected)), [selected]);
+  const parts = useMemo(() => (open === null || open === 'saved' ? null : partsOf(open)), [open]);
   const headings = useMemo(() => {
     const of = new Map<string, { id: DuaPart['id']; first: boolean }>();
     for (const p of parts ?? []) p.duas.forEach((d, i) => of.set(d.id, { id: p.id, first: i === 0 }));
     return of;
   }, [parts]);
   const shown = useMemo<Dua[] | null>(() => {
-    if (selected === 'saved') return saved;
+    if (open === 'saved') return saved;
     if (parts) return parts.flatMap(p => p.duas);
-    if (selected !== null) return duasByCategory(selected);
+    if (open !== null) return duasByCategory(open);
     return index ? searchDuas(asked, index).slice(0, RESULTS_MAX) : null;
-  }, [selected, parts, saved, index, asked]);
-  const adhkarNow = useAdhkarNow(selected === null);
+  }, [open, parts, saved, index, asked]);
   const onSave = useCallback((dua: Dua, on: boolean) => {
     void updateHadithRecord(r => setDuaSaved(r, dua.id, on, Date.now()));
   }, []);
@@ -330,7 +343,7 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
   const resetBackToTop = backToTop.reset;
   useEffect(() => {
     resetBackToTop();
-  }, [selected, resetBackToTop]);
+  }, [open, resetBackToTop]);
   /**
    * A category opens at its first dua, and the index comes back where it
    * was left. Both are drawn in the one list, which keeps its place when
@@ -339,8 +352,8 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
    */
   const indexY = useRef(0);
   useLayoutEffect(() => {
-    scrollRef.current?.scrollTo({ y: selected === null ? indexY.current : 0, animated: false });
-  }, [selected]);
+    scrollRef.current?.scrollTo({ y: open === null && !split.on ? indexY.current : 0, animated: false });
+  }, [open, split.on]);
   /** Where each part begins in the list, and the one being read. */
   const partY = useRef<Record<string, number>>({});
   const [partAt, setPartAt] = useState('');
@@ -356,13 +369,13 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
   const onScroll = useCallback(
     (e: NativeSyntheticEvent<NativeScrollEvent>) => {
       const { y } = e.nativeEvent.contentOffset;
-      if (selected === null) indexY.current = y;
+      if (selected === null && !split.on) indexY.current = y;
       // The part whose heading has come up to a third of a card from the top.
       const at = parts?.filter(p => (partY.current[p.id] ?? Infinity) <= y + PART_REACHED).pop();
       if (at) setPartAt(at.id);
       followBackToTop(e);
     },
-    [selected, parts, followBackToTop],
+    [selected, split.on, parts, followBackToTop],
   );
   /**
    * THE PAGE SAYS WHERE YOU ARE.
@@ -382,7 +395,7 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
    * time is what back means everywhere else here.
    */
   useAndroidSubScreenBack(undefined, () => {
-    if (selected === null) {
+    if (selected === null || split.on) {
       // A search is the page's own state too: back empties the field first.
       if (!query) return false;
       setQuery('');
@@ -521,234 +534,118 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
   // opaque — it already sits above the content rather than over it. The
   // padding therefore counted the header twice and left a header's worth of
   // empty band under the title on every platform.
-  return (
-    <View style={[styles.root, { backgroundColor: palette.bg }]}>
-      {/* Tabs are wrapped in a fixed-height row pinned just under the
-          system header, so when the active category has only one or two
-          duas the chips stay at the top instead of vertically centering
-          (#101 follow-up). The dua list ScrollView fills the rest of
-          the screen and starts at a predictable y-offset. */}
-      {/*
-        THE WAY OUT DOES NOT SCROLL AWAY — issue #45.
-
-        This row used to be the first thing in the list, so on the morning
-        adhkār — twenty-odd duas, each recited three or seven or a hundred
-        times — the only exit was however far back up the reader had come.
-        Someone half way through their adhkār should not have to leave the
-        text to leave the screen.
-
-        Out here it is a bar, not a row: pinned under the system header,
-        drawn on the page's own colour so the cards pass beneath it rather
-        than through it, and it carries the page's top padding that the
-        list gave up when it stopped being the list's first child.
-      */}
-      {selected !== null ? (
-        <CenteredColumn
-          style={[
-            styles.categoryBarPinned,
-            { paddingTop: pageTop, backgroundColor: palette.bg },
-          ]}
-        >
-          <View style={styles.categoryBar}>
-            <View style={styles.categoryBarSide}>
-              <TabBackButton
-                onPress={() => setSelected(null)}
-                label={t('duas.allCategories', 'All duas')}
-              />
-            </View>
-            <Text
-              style={[styles.categoryTitle, { color: palette.text }]}
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              minimumFontScale={0.75}
-              maxFontSizeMultiplier={TITLE_BAND_MAX_FONT_SCALE}
+  const choose = (to: DuaCategory | 'saved') => {
+    setQuery('');
+    setSelected(to);
+  };
+  /** Over the groups: the switcher, the search, what is for now and what is kept. */
+  const top = (
+    <>
+      {split.on ? null : header}
+        <View style={[styles.search, inputChromeStyle(palette), { backgroundColor: palette.card }]}>
+          <SearchIcon size={18} color={palette.mutedSolid} />
+          <TextInput
+            ref={searchField}
+            value={query}
+            onChangeText={setQuery}
+            placeholder={t('duas.searchPlaceholder')}
+            placeholderTextColor={palette.muted}
+            // An iPhone and a browser set a field from the left on a mirrored
+            // page; in both `right` is the right (seen 2026-12-28). Android
+            // follows the page by itself.
+            style={[styles.searchInput, { color: palette.text }, rtl && Platform.OS !== 'android' && styles.searchInputRtl]}
+            accessibilityLabel={t('duas.searchPlaceholder')}
+            returnKeyType="search"
+            autoCorrect={false}
+            clearButtonMode="while-editing"
+            testID="duas-search"
+          />
+          {Platform.OS !== 'ios' && query.length > 0 ? (
+            <Pressable
+              onPress={() => setQuery('')}
+              accessibilityRole="button"
+              accessibilityLabel={t('hadith.searchClear')}
+              hitSlop={12}
+              style={({ pressed }) => [styles.searchClear, { opacity: pressed ? 0.6 : 1 }]}
             >
-              {selected === 'saved' ? t('duas.saved') : t(`duas.cat.${selected}`)}
-            </Text>
-            {/* THE FAR SIDE OF THE BAR, WHICH WAS EMPTY.
-                The size control used to sit under this title, at the top
-                of the list — so on the morning adhkār, twenty-odd duas
-                long, a reader who wanted the meaning a size larger had to
-                scroll back up to the title to reach it. The same walk the
-                back arrow was moved out here to save, for the same reason.
-                It goes opposite the arrow because that side held nothing
-                but a spacer keeping the title centred, and a control is a
-                better use of the room than a gap.
-                In Arabic too: it sizes the dua itself as well as the aids. */}
-            <View style={[styles.categoryBarSide, styles.categoryBarSideEnd]}>
-              <TextSizeStepper />
-            </View>
-          </View>
-          {parts ? (
-            <DuaPartsBar
-              parts={parts.map(p => ({ id: p.id, label: t(`duas.part.${p.id}`) }))}
-              current={partAt}
-              rtl={rtl}
-              onPick={goToPart}
-            />
+              <CloseIcon size={16} color={palette.mutedSolid} />
+            </Pressable>
           ) : null}
-        </CenteredColumn>
+        </View>
+      {(split.on || shown === null) && adhkarNow ? (
+        <Group>
+          <Row
+            title={t(`duas.cat.${adhkarNow}`)}
+            subtitle={t('duas.forNow')}
+            accessibilityLabel={`${t(`duas.cat.${adhkarNow}`)}. ${t('duas.forNow')}`}
+            onPress={() => choose(adhkarNow)}
+            trailing={<Text style={[styles.categoryChevron, { color: palette.accentSolid }]}>{forward}</Text>}
+            testID="duas-now"
+          />
+        </Group>
       ) : null}
-      <ScrollView
-        ref={scrollRef}
-        {...tabBarScroll}
-        onScroll={onScroll}
-        scrollEventThrottle={16}
-        style={styles.listScroll}
-        contentContainerStyle={[
-          styles.list,
-          {
-            paddingTop: selected !== null ? SPACING.md : pageTop,
-            // With the bar away the list runs to the screen's foot, so it
-            // pads the home-indicator inset itself.
-            paddingBottom:
-              selected !== null
-                ? tabBarInset + insets.bottom
-                : Math.max(tabBarInset, keyboard + SPACING.lg),
-          },
-        ]}
-        contentInsetAdjustmentBehavior="never"
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
-      >
-        {/* The gap lives HERE, not on the ScrollView's content container.
-            `contentContainerStyle`'s gap separates the ScrollView's DIRECT
-            children, and since the column went in there has been exactly
-            one of those — so it separated nothing and every dua sat flush
-            against the next, one long slab of cards. The stack is the
-            thing whose children need spacing, so the spacing belongs on
-            the stack. Both props, because CenteredColumn is a plain
-            pass-through on a phone and only grows its inner column on a
-            tablet or a Mac. Same fix as LogScreen; see duaCardSpacing. */}
-        <CenteredColumn innerStyle={styles.stack} style={styles.stack}>
-          {selected === null ? header : null}
-          {selected === null ? (
-            <View style={[styles.search, inputChromeStyle(palette), { backgroundColor: palette.card }]}>
-              <SearchIcon size={18} color={palette.mutedSolid} />
-              <TextInput
-                ref={searchField}
-                value={query}
-                onChangeText={setQuery}
-                placeholder={t('duas.searchPlaceholder')}
-                placeholderTextColor={palette.muted}
-                // An iPhone and a browser set a field from the left on a mirrored
-                // page; in both `right` is the right (seen 2026-12-28). Android
-                // follows the page by itself.
-                style={[styles.searchInput, { color: palette.text }, rtl && Platform.OS !== 'android' && styles.searchInputRtl]}
-                accessibilityLabel={t('duas.searchPlaceholder')}
-                returnKeyType="search"
-                autoCorrect={false}
-                clearButtonMode="while-editing"
-                testID="duas-search"
-              />
-              {Platform.OS !== 'ios' && query.length > 0 ? (
-                <Pressable
-                  onPress={() => setQuery('')}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('hadith.searchClear')}
-                  hitSlop={12}
-                  style={({ pressed }) => [styles.searchClear, { opacity: pressed ? 0.6 : 1 }]}
-                >
-                  <CloseIcon size={16} color={palette.mutedSolid} />
-                </Pressable>
-              ) : null}
-            </View>
-          ) : null}
-          {shown === null && adhkarNow ? (
-            <Group>
-              <Row
-                title={t(`duas.cat.${adhkarNow}`)}
-                subtitle={t('duas.forNow')}
-                accessibilityLabel={`${t(`duas.cat.${adhkarNow}`)}. ${t('duas.forNow')}`}
-                onPress={() => setSelected(adhkarNow)}
-                trailing={<Text style={[styles.categoryChevron, { color: palette.accentSolid }]}>{forward}</Text>}
-                testID="duas-now"
-              />
-            </Group>
-          ) : null}
-          {shown === null && saved.length > 0 ? (
-            <Group>
-              <Row
-                title={t('duas.saved')}
-                accessibilityLabel={t('duas.saved')}
-                onPress={() => setSelected('saved')}
-                value={String(saved.length)}
-                trailing={<Text style={[styles.categoryChevron, { color: palette.accentSolid }]}>{forward}</Text>}
-              />
-            </Group>
-          ) : null}
-          {shown?.length === 0 && (selected !== null || asked.trim().length > 1) ? (
-            <Text style={[styles.none, { color: palette.muted }]}>{t('duas.noResults')}</Text>
-          ) : null}
-          {selected !== null && shown?.length && (showTranslit || showTranslation) ? (
-            <View style={styles.showRow}>
-              <Text style={[styles.showLabel, { color: palette.muted }]}>{t('duas.showOnEvery')}</Text>
-              <Chip
-                compact
-                label={t('duas.pronunciation', 'Pronunciation')}
-                selected={sayAll}
-                suggested
-                onPress={() => updateSettings({ duaShowPronunciation: !sayAll })}
-                testID="duas-show-say"
-              />
-              <Chip
-                compact
-                label={t('quran.viewToggleTranslation', 'Translation')}
-                selected={meanAll}
-                suggested
-                onPress={() => updateSettings({ duaShowTranslation: !meanAll })}
-                testID="duas-show-mean"
-              />
-            </View>
-          ) : null}
-          {shown === null
-            ? /* ── THE INDEX ────────────────────────────────────────────
-               Every category in five groups, each group one card
-               with hairlines between its rows — the settings idiom this
-               app already reads as "a set of related things", rather
-               than two dozen floating slabs that read as a list of
-               unrelated ones. The groups are navigational and live in
-               `DUA_SECTIONS`; a test keeps them exhaustive, because a
-               category that falls out of that table falls off the only
-               screen that can reach it. */
-              DUA_SECTIONS.map(section => (
-                <View key={section.id} style={styles.section}>
-                  <Text
-                    style={[styles.sectionTitle, { color: palette.muted }]}
-                    maxFontSizeMultiplier={TITLE_BAND_MAX_FONT_SCALE}
-                  >
-                    {t(`duas.section.${section.id}`)}
-                  </Text>
-                  <Group>
-                    {section.categories.map(c => {
-                      const count = duasByCategory(c).length;
-                      return (
-                        <Row
-                          key={c}
-                          title={t(`duas.cat.${c}`)}
-                          accessibilityLabel={t(`duas.cat.${c}`)}
-                          onPress={() => setSelected(c)}
-                          // How many, because a row that only names a
-                          // category says nothing about whether it is
-                          // worth opening.
-                          value={String(count)}
-                          trailing={
-                            <Text
-                              style={[
-                                styles.categoryChevron,
-                                { color: palette.accentSolid },
-                              ]}
-                            >
-                              {forward}
-                            </Text>
-                          }
-                        />
-                      );
-                    })}
-                  </Group>
-                </View>
-              ))
-            : shown.map(dua => {
+      {(split.on || shown === null) && saved.length > 0 ? (
+        <Group>
+          <Row
+            title={t('duas.saved')}
+            accessibilityLabel={t('duas.saved')}
+            onPress={() => choose('saved')}
+            selected={split.on ? open === 'saved' : undefined}
+            value={String(saved.length)}
+            trailing={<Text style={[styles.categoryChevron, { color: palette.accentSolid }]}>{forward}</Text>}
+          />
+        </Group>
+      ) : null}
+    </>
+  );
+  /* ── THE INDEX ────────────────────────────────────────────
+     Every category in five groups, each group one card
+     with hairlines between its rows — the settings idiom this
+     app already reads as "a set of related things", rather
+     than two dozen floating slabs that read as a list of
+     unrelated ones. The groups are navigational and live in
+     `DUA_SECTIONS`; a test keeps them exhaustive, because a
+     category that falls out of that table falls off the only
+     screen that can reach it. */
+  const sections = DUA_SECTIONS.map(section => (
+  <View key={section.id} style={styles.section}>
+    <Text
+      style={[styles.sectionTitle, { color: palette.muted }]}
+      maxFontSizeMultiplier={TITLE_BAND_MAX_FONT_SCALE}
+    >
+      {t(`duas.section.${section.id}`)}
+    </Text>
+    <Group>
+      {section.categories.map(c => {
+        const count = duasByCategory(c).length;
+        return (
+          <Row
+            key={c}
+            title={t(`duas.cat.${c}`)}
+            accessibilityLabel={t(`duas.cat.${c}`)}
+            onPress={() => choose(c)}
+                selected={split.on ? open === c : undefined}
+            // How many, because a row that only names a
+            // category says nothing about whether it is
+            // worth opening.
+            value={String(count)}
+            trailing={
+              <Text
+                style={[
+                  styles.categoryChevron,
+                  { color: palette.accentSolid },
+                ]}
+              >
+                {forward}
+              </Text>
+            }
+          />
+        );
+      })}
+    </Group>
+  </View>
+));
+  const cards = shown?.map(dua => {
                 const partIndex = partSel[dua.id] ?? 0;
                 const part = dua.parts?.[partIndex];
                 const body = part ? surahText[part.surah] : undefined;
@@ -1108,10 +1005,155 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
                 </View>
                 </Fragment>
                 );
-              })}
+              });
+
+  return (
+    <View style={[styles.root, { backgroundColor: palette.bg }]}>
+      {split.on ? <CenteredColumn style={[styles.categoryBarPinned, { paddingTop: pageTop }]}>{header}</CenteredColumn> : null}
+      <View style={split.on ? [splitStyles.panes, { width: split.width }] : styles.listScroll}>
+      {split.on ? (
+        <ScrollView
+          testID="duas-beside"
+          style={{ width: split.first, flexGrow: 0 }}
+          contentContainerStyle={[styles.stack, { paddingBottom: SPACING.xl }]}
+          contentInsetAdjustmentBehavior="never"
+          keyboardShouldPersistTaps="handled">
+          {top}
+          {sections}
+        </ScrollView>
+      ) : null}
+      <View style={split.on ? { width: split.second } : styles.listScroll}>
+      {/* Tabs are wrapped in a fixed-height row pinned just under the
+          system header, so when the active category has only one or two
+          duas the chips stay at the top instead of vertically centering
+          (#101 follow-up). The dua list ScrollView fills the rest of
+          the screen and starts at a predictable y-offset. */}
+      {/*
+        THE WAY OUT DOES NOT SCROLL AWAY — issue #45.
+
+        This row used to be the first thing in the list, so on the morning
+        adhkār — twenty-odd duas, each recited three or seven or a hundred
+        times — the only exit was however far back up the reader had come.
+        Someone half way through their adhkār should not have to leave the
+        text to leave the screen.
+
+        Out here it is a bar, not a row: pinned under the system header,
+        drawn on the page's own colour so the cards pass beneath it rather
+        than through it, and it carries the page's top padding that the
+        list gave up when it stopped being the list's first child.
+      */}
+      {open !== null ? (
+        <CenteredColumn
+          style={[
+            styles.categoryBarPinned,
+            { paddingTop: split.on ? 0 : pageTop, backgroundColor: palette.bg },
+          ]}
+        >
+          <View style={styles.categoryBar}>
+            <View style={styles.categoryBarSide}>
+              {split.on ? null : (
+                <TabBackButton
+                  onPress={() => setSelected(null)}
+                  label={t('duas.allCategories', 'All duas')}
+                />
+              )}
+            </View>
+            <Text
+              style={[styles.categoryTitle, { color: palette.text }]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.75}
+              maxFontSizeMultiplier={TITLE_BAND_MAX_FONT_SCALE}
+            >
+              {open === 'saved' ? t('duas.saved') : t(`duas.cat.${open}`)}
+            </Text>
+            {/* THE FAR SIDE OF THE BAR, WHICH WAS EMPTY.
+                The size control used to sit under this title, at the top
+                of the list — so on the morning adhkār, twenty-odd duas
+                long, a reader who wanted the meaning a size larger had to
+                scroll back up to the title to reach it. The same walk the
+                back arrow was moved out here to save, for the same reason.
+                It goes opposite the arrow because that side held nothing
+                but a spacer keeping the title centred, and a control is a
+                better use of the room than a gap.
+                In Arabic too: it sizes the dua itself as well as the aids. */}
+            <View style={[styles.categoryBarSide, styles.categoryBarSideEnd]}>
+              <TextSizeStepper />
+            </View>
+          </View>
+          {parts ? (
+            <DuaPartsBar
+              parts={parts.map(p => ({ id: p.id, label: t(`duas.part.${p.id}`) }))}
+              current={partAt}
+              rtl={rtl}
+              onPick={goToPart}
+            />
+          ) : null}
+        </CenteredColumn>
+      ) : null}
+      <ScrollView
+        ref={scrollRef}
+        {...tabBarScroll}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        style={styles.listScroll}
+        contentContainerStyle={[
+          styles.list,
+          {
+            paddingTop: open !== null || split.on ? SPACING.md : pageTop,
+            // With the bar away the list runs to the screen's foot, so it
+            // pads the home-indicator inset itself.
+            paddingBottom:
+              selected !== null
+                ? tabBarInset + insets.bottom
+                : Math.max(tabBarInset, keyboard + SPACING.lg),
+          },
+        ]}
+        contentInsetAdjustmentBehavior="never"
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+      >
+        {/* The gap lives HERE, not on the ScrollView's content container.
+            `contentContainerStyle`'s gap separates the ScrollView's DIRECT
+            children, and since the column went in there has been exactly
+            one of those — so it separated nothing and every dua sat flush
+            against the next, one long slab of cards. The stack is the
+            thing whose children need spacing, so the spacing belongs on
+            the stack. Both props, because CenteredColumn is a plain
+            pass-through on a phone and only grows its inner column on a
+            tablet or a Mac. Same fix as LogScreen; see duaCardSpacing. */}
+        <CenteredColumn innerStyle={styles.stack} style={styles.stack}>
+          {split.on || selected !== null ? null : top}
+          {shown?.length === 0 && (open !== null || asked.trim().length > 1) ? (
+            <Text style={[styles.none, { color: palette.muted }]}>{t('duas.noResults')}</Text>
+          ) : null}
+          {open !== null && shown?.length && (showTranslit || showTranslation) ? (
+            <View style={styles.showRow}>
+              <Text style={[styles.showLabel, { color: palette.muted }]}>{t('duas.showOnEvery')}</Text>
+              <Chip
+                compact
+                label={t('duas.pronunciation', 'Pronunciation')}
+                selected={sayAll}
+                suggested
+                onPress={() => updateSettings({ duaShowPronunciation: !sayAll })}
+                testID="duas-show-say"
+              />
+              <Chip
+                compact
+                label={t('quran.viewToggleTranslation', 'Translation')}
+                selected={meanAll}
+                suggested
+                onPress={() => updateSettings({ duaShowTranslation: !meanAll })}
+                testID="duas-show-mean"
+              />
+            </View>
+          ) : null}
+          {shown === null ? sections : cards}
         </CenteredColumn>
       </ScrollView>
-      {selected !== null ? (
+      </View>
+      </View>
+      {open !== null ? (
         <BackToTopButton
           visible={backToTop.show}
           onPress={backToTop.onPress}

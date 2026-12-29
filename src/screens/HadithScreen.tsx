@@ -70,6 +70,7 @@ import { useTranslation } from 'react-i18next';
 import AsyncStorage from '../storage/appStorage';
 import { Chip, Group, Row, SegmentedControl } from '../components/ui';
 import { useKeyAction } from '../navigation/useKeyAction';
+import { SPLIT_GAP, useSplit } from '../responsive/wideLayout';
 import { useAppPalette } from '../hooks/useAppPalette';
 import { useTabBarInset } from '../navigation/tabBarInset';
 import { useTabPageTop } from '../navigation/useTabPageTop';
@@ -125,6 +126,10 @@ import { keyUnder } from '../i18n/textKey';
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 /** `library`: whole books to read (`LibraryShelf.tsx`); not offered in a browser, which has no packs of them. */
 type Mode = 'learn' | 'browse' | 'library';
+const splitStyles = StyleSheet.create({
+  panes: { flex: 1, flexDirection: 'row', alignSelf: 'center', gap: SPLIT_GAP },
+});
+
 const MODE_KEY = 'mihrab.hadith.mode';
 
 /**
@@ -184,6 +189,9 @@ function HadithScreenPage() {
   const statuses = usePackStatuses();
 
   const [mode, setMode] = useState<Mode>('learn');
+  // A wide window: the topics and the books in a column of their own, beside the rest.
+  const split = useSplit();
+  const page: Mode = split.on && mode === 'browse' ? 'learn' : mode;
   useEffect(() => {
     AsyncStorage.getItem(MODE_KEY)
       .then(v => {
@@ -240,8 +248,8 @@ function HadithScreenPage() {
       { key: 'learn' as const, label: t('hadith.learn') },
       { key: 'browse' as const, label: t('hadith.browse') },
       ...(IS_WEB_APP ? [] : [{ key: 'library' as const, label: t('hadith.library.tab') }]),
-    ],
-    [t],
+    ].filter(x => !split.on || x.key !== 'browse'),
+    [t, split.on],
   );
 
   // The one download: asked for at the top of whichever page is showing,
@@ -263,101 +271,114 @@ function HadithScreenPage() {
 
   return (
     <View style={[styles.root, { backgroundColor: palette.bg }]}>
-      <Column outer={{ paddingTop: pageTop, backgroundColor: palette.bg }} style={styles.pinned}>
-        {/* The field finds hadith, and the Library's books are not hadith the app serves: on
-            that page it would be a search that cannot find what is in front of the reader. A
-            book is searched on its own page. */}
-        {mode !== 'library' ? (
-          <View style={[styles.search, inputChromeStyle(palette), { backgroundColor: palette.card }]}>
-            <SearchIcon size={18} color={palette.mutedSolid} />
-            <TextInput
-              ref={searchField}
-              value={query}
-              onChangeText={setQuery}
-              onFocus={() => setFieldOpen(true)}
-              // A moment after: on a pointer, the field loses focus before the tap on a recent search lands.
-              onBlur={() => setTimeout(() => setFieldOpen(false), 200)}
-              placeholder={searchHint}
-              placeholderTextColor={palette.muted}
-              style={[styles.searchInput, { color: palette.text }]}
-              accessibilityLabel={searchHint}
-              returnKeyType="search"
-              autoCorrect={false}
-              clearButtonMode="while-editing"
-              testID="hadith-search"
-            />
-            {/* iOS draws its own (clearButtonMode); Android and the web have none,
-                and a query was still in the field on coming back to the tab. */}
-            {Platform.OS !== 'ios' && query.length > 0 ? (
-              <Pressable
-                onPress={() => setQuery('')}
-                accessibilityRole="button"
-                accessibilityLabel={t('hadith.searchClear')}
-                hitSlop={12}
-                style={({ pressed }) => [styles.searchClear, pressed && styles.pressed]}
-                testID="hadith-search-clear"
-              >
-                <CloseIcon size={16} color={palette.mutedSolid} />
-              </Pressable>
-            ) : null}
-          </View>
-        ) : null}
-        {fieldOpen && !query.trim() && recent.length && mode !== 'library' ? (
-          <View style={styles.recent} testID="hadith-recent">
-            <Text style={[styles.small, { color: palette.muted }]}>{t('hadith.recentSearches')}</Text>
-            <View style={styles.recentChips}>
-              {recent.map(q => (
-                <Chip key={q} label={q} compact onPress={() => setQuery(q)} testID={`hadith-recent-${q}`} />
-              ))}
-              <Chip
-                label={t('hadith.clearRecent')}
-                compact
-                onPress={() => void clearRecentSearches().then(() => setRecent([]))}
-                testID="hadith-recent-clear"
-              />
-            </View>
-          </View>
-        ) : null}
-        {!searching ? (
-          <SegmentedControl
-            segments={segments}
-            value={mode}
-            onChange={choose}
-            accessibilityLabel={t('nav.hadith')}
-            testID="hadith-mode"
-          />
-        ) : null}
-      </Column>
-      <ScrollView
-        ref={scrollRef}
-        {...tabBarScroll}
-        style={styles.flex}
-        contentContainerStyle={{ paddingBottom: Math.max(tabBarInset, keyboard + SPACING.lg), paddingTop: SPACING.sm }}
-        contentInsetAdjustmentBehavior="never"
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
-      >
-        <Column style={styles.page}>
-          {library.missing.length && !searching && mode !== 'library' ? gate : null}
-          {searching ? (
-            <SearchResults
-              query={query}
-              lang={lang}
-              navigation={navigation}
-              // The hadith in this language are not here (deleted in
-              // Settings, say, with a book kept): a search that finds
-              // nothing says why and offers them, not "Nothing found."
-              whenEmpty={library.missing.length ? gate : undefined}
-            />
-          ) : mode === 'learn' ? (
-            <Learn navigation={navigation} lang={lang} onLookUp={() => choose('browse')} />
-          ) : mode === 'library' ? (
-            <LibraryShelf navigation={navigation} />
-          ) : (
+      <View style={split.on ? [splitStyles.panes, { width: split.width }] : styles.flex}>
+        {split.on ? (
+          <ScrollView
+            testID="hadith-beside"
+            style={{ width: split.first, flexGrow: 0 }}
+            contentContainerStyle={{ paddingTop: pageTop, paddingBottom: SPACING.xl }}
+            contentInsetAdjustmentBehavior="never">
             <Browse navigation={navigation} />
-          )}
-        </Column>
-      </ScrollView>
+          </ScrollView>
+        ) : null}
+        <View style={split.on ? { width: split.second } : styles.flex}>
+          <Column outer={{ paddingTop: pageTop, backgroundColor: palette.bg }} style={styles.pinned}>
+            {/* The field finds hadith, and the Library's books are not hadith the app serves: on
+                that page it would be a search that cannot find what is in front of the reader. A
+                book is searched on its own page. */}
+            {page !== 'library' ? (
+              <View style={[styles.search, inputChromeStyle(palette), { backgroundColor: palette.card }]}>
+                <SearchIcon size={18} color={palette.mutedSolid} />
+                <TextInput
+                  ref={searchField}
+                  value={query}
+                  onChangeText={setQuery}
+                  onFocus={() => setFieldOpen(true)}
+                  // A moment after: on a pointer, the field loses focus before the tap on a recent search lands.
+                  onBlur={() => setTimeout(() => setFieldOpen(false), 200)}
+                  placeholder={searchHint}
+                  placeholderTextColor={palette.muted}
+                  style={[styles.searchInput, { color: palette.text }]}
+                  accessibilityLabel={searchHint}
+                  returnKeyType="search"
+                  autoCorrect={false}
+                  clearButtonMode="while-editing"
+                  testID="hadith-search"
+                />
+                {/* iOS draws its own (clearButtonMode); Android and the web have none,
+                    and a query was still in the field on coming back to the tab. */}
+                {Platform.OS !== 'ios' && query.length > 0 ? (
+                  <Pressable
+                    onPress={() => setQuery('')}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('hadith.searchClear')}
+                    hitSlop={12}
+                    style={({ pressed }) => [styles.searchClear, pressed && styles.pressed]}
+                    testID="hadith-search-clear"
+                  >
+                    <CloseIcon size={16} color={palette.mutedSolid} />
+                  </Pressable>
+                ) : null}
+              </View>
+            ) : null}
+            {fieldOpen && !query.trim() && recent.length && page !== 'library' ? (
+              <View style={styles.recent} testID="hadith-recent">
+                <Text style={[styles.small, { color: palette.muted }]}>{t('hadith.recentSearches')}</Text>
+                <View style={styles.recentChips}>
+                  {recent.map(q => (
+                    <Chip key={q} label={q} compact onPress={() => setQuery(q)} testID={`hadith-recent-${q}`} />
+                  ))}
+                  <Chip
+                    label={t('hadith.clearRecent')}
+                    compact
+                    onPress={() => void clearRecentSearches().then(() => setRecent([]))}
+                    testID="hadith-recent-clear"
+                  />
+                </View>
+              </View>
+            ) : null}
+            {!searching && segments.length > 1 ? (
+              <SegmentedControl
+                segments={segments}
+                value={page}
+                onChange={choose}
+                accessibilityLabel={t('nav.hadith')}
+                testID="hadith-mode"
+              />
+            ) : null}
+          </Column>
+          <ScrollView
+            ref={scrollRef}
+            {...tabBarScroll}
+            style={styles.flex}
+            contentContainerStyle={{ paddingBottom: Math.max(tabBarInset, keyboard + SPACING.lg), paddingTop: SPACING.sm }}
+            contentInsetAdjustmentBehavior="never"
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
+          >
+            <Column style={styles.page}>
+              {library.missing.length && !searching && page !== 'library' ? gate : null}
+              {searching ? (
+                <SearchResults
+                  query={query}
+                  lang={lang}
+                  navigation={navigation}
+                  // The hadith in this language are not here (deleted in
+                  // Settings, say, with a book kept): a search that finds
+                  // nothing says why and offers them, not "Nothing found."
+                  whenEmpty={library.missing.length ? gate : undefined}
+                />
+              ) : page === 'learn' ? (
+                <Learn navigation={navigation} lang={lang} onLookUp={() => choose('browse')} />
+              ) : page === 'library' ? (
+                <LibraryShelf navigation={navigation} />
+              ) : (
+                <Browse navigation={navigation} />
+              )}
+            </Column>
+          </ScrollView>
+        </View>
+      </View>
     </View>
   );
 }

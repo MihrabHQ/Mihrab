@@ -552,7 +552,7 @@ describe('the first open', () => {
     expect(page.match(/return \(/g)).toHaveLength(1);
     for (const part of ['<TextInput', '<SegmentedControl', '<Learn', '<Browse', '<LibraryShelf']) expect(page).toContain(part);
     // The card at the top of the page while the hadith are not here.
-    expect(page).toContain("{library.missing.length && !searching && mode !== 'library' ? gate : null}");
+    expect(page).toContain("{library.missing.length && !searching && page !== 'library' ? gate : null}");
   });
 
   it('does not flash the card before the device has been looked at', () => {

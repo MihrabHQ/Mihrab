@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Animated, Platform, ScrollView, View, type LayoutChangeEvent, type ScrollViewInstance } from 'react-native';
 import { useWindowSize } from '../responsive/windowSize';
+import { useDashboard } from '../responsive/wideLayout';
 import { useAlertAccess } from '../notifications/alertAccess';
 import { useAllPrayerSettings } from '../context/PrayerSettingsContext';
 import { useAppPalette } from '../hooks/useAppPalette';
@@ -80,7 +81,6 @@ import {
   isMacCatalyst,
   BREAKPOINT_REGULAR,
   MAX_CONTENT_WIDTH,
-  HOME_DASHBOARD_MIN_WIDTH,
   HOME_ROOMY_MIN_HEIGHT,
 } from '../responsive/breakpoints';
 import { TopActivity } from '../navigation/TopActivity';
@@ -337,7 +337,7 @@ export function HomeScreen() {
   // 1180 (not the 1100 'expanded' edge): below that the sidebar drops
   // under ~440pt and the tools grid crams — the centered single column
   // reads far better in that band (Mac audit 2026-07-16, plan v2 §B4).
-  const isDashboard = screenWidth >= HOME_DASHBOARD_MIN_WIDTH;
+  const isDashboard = useDashboard();
   /**
    * A FOLDABLE HALF OPEN.
    *
@@ -1561,7 +1561,7 @@ export function HomeScreen() {
       ]}
       // On the phone the hero clears the status bar itself; letting iOS add
       // the inset too would push the sky down by a status bar.
-      contentInsetAdjustmentBehavior={!isDashboard && !isMacCatalyst ? 'never' : 'automatic'}>
+      contentInsetAdjustmentBehavior={isMacCatalyst ? 'automatic' : 'never'}>
       {/* gap must live INSIDE CenteredColumn: the wrapper collapses all
           cards into one child of the scroll container, so the container's
           own gap: SPACING.md stopped separating them (2.7.36 regression — the

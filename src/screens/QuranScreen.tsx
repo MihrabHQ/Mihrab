@@ -22,6 +22,8 @@ import {
   Animated,
   FlatList,
   Modal,
+  ScrollView,
+  StyleSheet,
   type ScrollViewInstance,
   Pressable,
   Switch,
@@ -103,6 +105,7 @@ import { useQuranTabRows } from './quran/useQuranTabRows';
 import { useQuranTabTexts } from './quran/useQuranTabTexts';
 import { surahMeaning } from '../quran/surahName';
 import { ChevronIcon, CloseIcon, MoreIcon, SearchIcon, StarIcon } from '../theme/icons';
+import { SPLIT_GAP, useSplit } from '../responsive/wideLayout';
 import { useWindowSize } from '../responsive/windowSize';
 import { useFontScale } from '../hooks/useFontScale';
 import { segmentsFit } from '../components/ui/SegmentedControl';
@@ -112,6 +115,13 @@ const CARD_SCALE = 0.92;
 const CARD_DIM = 0.55;
 /** The lists report their offset on the native driver — the shared top follows it there. */
 const AnimatedFlatList = Animated.FlatList;
+
+const splitStyles = StyleSheet.create({
+  panes: { flex: 1, flexDirection: 'row', alignSelf: 'center', gap: SPLIT_GAP },
+  beside: { gap: SPACING.md, paddingBottom: SPACING.xl },
+  tabsWrap: { flexWrap: 'wrap', justifyContent: 'flex-end' },
+  tabsLine: { flexGrow: 1, flexShrink: 0, flexBasis: '100%' },
+});
 
 function QuranScreenPage() {
   // Left as written, not compiled: while rendering this reads what React
@@ -123,6 +133,8 @@ function QuranScreenPage() {
   const clock = useRenderClock();
   const quranWide = useBreakpoint() !== 'compact';
   const listCap = quranWide ? styles.listWide : null;
+  // A wide window: the surahs in one column, and what is over them on a phone in the other.
+  const split = useSplit();
   const { t, i18n } = useTranslation();
   const { palette, isDark } = useAppPalette();
   const sheetEdges = useSheetSides();
@@ -380,12 +392,13 @@ function QuranScreenPage() {
   const windowWidth = useWindowSize().width;
   const tabsStack = !segmentsFit(
     [t('quran.tabSurah', 'Surah'), t('quran.tabJuz', 'Juz'), t('quran.tabBookmarks', 'Bookmarks')],
-    windowWidth - 2 * SPACING.lg - 2 * (44 + SPACING.sm),
+    (split.on ? split.first : windowWidth) - 2 * SPACING.lg - 2 * (44 + SPACING.sm),
     useFontScale(),
   );
   const tabsRow = (dock: boolean) => (
-    <View style={styles.tabsRow}>
-      <View style={styles.tabsGrow}>
+    // In a narrow column the three have a line of their own, and search and the rest one under it.
+    <View style={[styles.tabsRow, split.on && tabsStack && splitStyles.tabsWrap]}>
+      <View style={[styles.tabsGrow, split.on && tabsStack && splitStyles.tabsLine]}>
         <SegmentedControl
           accessibilityLabel={t('quran.tabSurah', 'Surah')}
           testID={dock ? 'quran-dock-tabs' : undefined}
@@ -433,6 +446,49 @@ function QuranScreenPage() {
     </View>
   );
 
+  /** What is worth having here and is not the list: over it on a phone, beside it in a wide window. */
+  const cards = (
+    <>
+      {/* Once there is a place to keep: see `SyncHint`. */}
+      <SyncHint
+        place="quran"
+        when={quran.lastRead != null || quran.bookmarks.length > 0 || plan != null || quran.hifz != null}
+      />
+      {/* THE SAME ORDER ALWAYS, whatever is running: what today asks for,
+          the way back into the book, listening, and one row that goes
+          sideways for everything else (`QuranShelf`). Only what is in them
+          changes. */}
+      <TodayCard
+        khatmah={doors.khatmah}
+        // The plan's own door: this visit is the plan's, which is what puts
+        // the done-marks in the header — see `readingSession`.
+        onOpenKhatmah={target => openSurah(target.surah, target.ayah, target.page, undefined, true)}
+      />
+      <ContinueCard
+        state={doors}
+        // Both the page and the ayah, whichever reader recorded the place:
+        // the muṣḥaf takes the page and the translation reader the ayah, and
+        // a marker pinned in one reader still lands in the other after the
+        // mode has been switched.
+        onOpenReading={marker => openSurah(marker.surah, marker.ayah, marker.page)}
+        // A shortcut is the bookmark, opened: the visit is its, as from the list.
+        onOpenBookmark={b => openSurah(b.surah, b.ayah, b.page, b.id)}
+      />
+      <TilawahRow />
+      <QuranShelf
+        onRead={(surah, ayah) => openSurah(surah, ayah > 1 ? ayah : undefined)}
+        // What is due today is its revision, from this door as from any:
+        // only what is still ahead of its day is practice.
+        onPractise={run => {
+          const today = hifzDayOf(Date.now());
+          reviewPortions(navigation, run.portions, !run.portions.some(p => overdueBy(p, today) >= 0));
+        }}
+      />
+      {/* One line, and the whole passage once opened: as it was left. */}
+      <AyahOfDay riwayah={listRiwayah} />
+    </>
+  );
+
   /**
    * EVERYTHING DOWN TO THE TAB SELECTOR — shared by the three pages, and
    * not part of any of them. It is laid over the pager (see `topShift`)
@@ -443,47 +499,7 @@ function QuranScreenPage() {
     <View style={[styles.topWrap, listCap]}>
       {/* Out of the way while searching: under them the field and what it
           found lay behind the keyboard, on every phone. */}
-      {searchOpen ? null : (
-        <>
-          {/* Once there is a place to keep: see `SyncHint`. */}
-          <SyncHint
-            place="quran"
-            when={quran.lastRead != null || quran.bookmarks.length > 0 || plan != null || quran.hifz != null}
-          />
-          {/* THE SAME ORDER ALWAYS, whatever is running: what today asks for,
-              the way back into the book, listening, and one row that goes
-              sideways for everything else (`QuranShelf`). Only what is in them
-              changes. */}
-          <TodayCard
-            khatmah={doors.khatmah}
-            // The plan's own door: this visit is the plan's, which is what puts
-            // the done-marks in the header — see `readingSession`.
-            onOpenKhatmah={target => openSurah(target.surah, target.ayah, target.page, undefined, true)}
-          />
-          <ContinueCard
-            state={doors}
-            // Both the page and the ayah, whichever reader recorded the place:
-            // the muṣḥaf takes the page and the translation reader the ayah, and
-            // a marker pinned in one reader still lands in the other after the
-            // mode has been switched.
-            onOpenReading={marker => openSurah(marker.surah, marker.ayah, marker.page)}
-            // A shortcut is the bookmark, opened: the visit is its, as from the list.
-            onOpenBookmark={b => openSurah(b.surah, b.ayah, b.page, b.id)}
-          />
-          <TilawahRow />
-          <QuranShelf
-            onRead={(surah, ayah) => openSurah(surah, ayah > 1 ? ayah : undefined)}
-            // What is due today is its revision, from this door as from any:
-            // only what is still ahead of its day is practice.
-            onPractise={run => {
-              const today = hifzDayOf(Date.now());
-              reviewPortions(navigation, run.portions, !run.portions.some(p => overdueBy(p, today) >= 0));
-            }}
-          />
-          {/* One line, and the whole passage once opened: as it was left. */}
-          <AyahOfDay riwayah={listRiwayah} />
-        </>
-      )}
+      {searchOpen || split.on ? null : cards}
 
       {/* Search (QR-22), BEHIND its glyph.
 
@@ -1006,11 +1022,12 @@ function QuranScreenPage() {
 
   return (
     <View style={[styles.root, { backgroundColor: palette.bg }]}>
+      <View style={split.on ? [splitStyles.panes, { width: split.width }] : styles.root}>
       {/* SWIPE BETWEEN THE TABS — the pager; see `order` above. Locked
           while searching: the results belong to the page they were typed
           on, and the field must not slide away under the keyboard. */}
       <View
-        style={styles.pagerArea}
+        style={[styles.pagerArea, split.on && { flexGrow: 0, flexShrink: 0, flexBasis: split.first }]}
         onLayout={e => {
           const w = Math.round(e.nativeEvent.layout.width);
           const h = Math.round(e.nativeEvent.layout.height);
@@ -1148,6 +1165,17 @@ function QuranScreenPage() {
               <View style={listCap}>{tabsRow(true)}</View>
             </Animated.View>
           </GestureDetector>
+        ) : null}
+      </View>
+
+        {split.on ? (
+          <ScrollView
+            testID="quran-beside"
+            style={{ width: split.second, flexGrow: 0 }}
+            contentContainerStyle={[splitStyles.beside, { paddingTop: pageTop + LIST_PADDING }]}
+            contentInsetAdjustmentBehavior="never">
+            {cards}
+          </ScrollView>
         ) : null}
       </View>
 

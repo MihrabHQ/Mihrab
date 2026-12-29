@@ -56,3 +56,14 @@ document.addEventListener('mouseup', () => {
   document.addEventListener('click', swallow, { capture: true, once: true });
   setTimeout(() => document.removeEventListener('click', swallow, true), 50);
 }, true);
+
+/**
+ * What is behind a sheet is a button to close it, as large as the window, and
+ * the first thing in the sheet to take the focus: its ring went round the
+ * whole window. It takes the focus still; Tab goes on into the sheet.
+ */
+document.addEventListener('focusin', e => {
+  const el = e.target instanceof HTMLElement ? e.target : null;
+  const box = el?.getBoundingClientRect();
+  if (el && box && box.width >= window.innerWidth - 1 && box.height >= window.innerHeight - 1) el.style.outline = 'none';
+});

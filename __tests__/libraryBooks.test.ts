@@ -170,7 +170,7 @@ describe('the shelf', () => {
   it('is a third page of the Hadith tab, not in a browser, and asks for no hadith download', () => {
     const tab = read('src/screens/HadithScreen.tsx');
     expect(tab).toContain("...(IS_WEB_APP ? [] : [{ key: 'library' as const, label: t('hadith.library.tab') }]),");
-    expect(tab).toContain("{library.missing.length && !searching && mode !== 'library' ? gate : null}");
+    expect(tab).toContain("{library.missing.length && !searching && page !== 'library' ? gate : null}");
     expect(tab).toContain('<LibraryShelf navigation={navigation} />');
   });
 

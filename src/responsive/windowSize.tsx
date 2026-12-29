@@ -42,6 +42,31 @@ const MeasuredWindow = createContext<WindowBox | null>(null);
  */
 export const HeldWindow = createContext<WindowBox | null>(null);
 
+/** The whole window, for what is laid over all of it (a sheet), inside a part that goes by less. */
+const WholeWindow = createContext<WindowBox | null>(null);
+
+/**
+ * A part of the window as the window: the pages beside the bar at a wide
+ * window's side go by the room they have. Null passes the window through.
+ */
+export function WindowPart({ width, children }: { width: number | null; children: ReactNode }) {
+  const measured = useContext(MeasuredWindow);
+  const { width: all, height } = useWindowSize();
+  const part = useMemo(() => (width == null ? measured : { width, height }), [width, height, measured]);
+  const whole = useMemo(() => (width == null ? null : { width: all, height }), [width, all, height]);
+  return (
+    <WholeWindow.Provider value={whole}>
+      <MeasuredWindow.Provider value={part}>{children}</MeasuredWindow.Provider>
+    </WholeWindow.Provider>
+  );
+}
+
+/** The window itself, also inside a `WindowPart`: a modal covers all of it. */
+export function useWholeWindow(): WindowBox {
+  const own = useWindowSize();
+  return useContext(WholeWindow) ?? own;
+}
+
 /** Wrap the app's root. A plain pass-through except on Mac Catalyst. */
 export function WindowSizeProvider({ children }: { children: ReactNode }) {
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);

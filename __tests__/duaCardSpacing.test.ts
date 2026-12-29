@@ -36,7 +36,7 @@ describe('a stacked screen spaces its cards on the column', () => {
     const bare = src.match(/<CenteredColumn>/g) ?? [];
     expect(bare).toHaveLength(0);
     expect(src).toMatch(
-      /<CenteredColumn\s+innerStyle=\{styles\.stack\}\s+style=\{styles\.stack\}>/,
+      /<CenteredColumn\s+innerStyle=\{styles\.stack\}\s+style=\{styles\.stack\}[^>]*>/,
     );
     expect(src).toMatch(/stack: \{ gap: /);
   });

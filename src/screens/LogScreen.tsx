@@ -54,6 +54,7 @@ import { useJamOffer } from '../journal/useJamOffer';
 import { quickLogPhase } from '../journal/quickLog';
 import { PracticeStatsRow } from './log/PracticeStatsRow';
 import { IshaExtras } from './log/IshaExtras';
+import { useSplit } from '../responsive/wideLayout';
 import { CenteredColumn } from '../responsive/CenteredColumn';
 import { useAndroidSubScreenBack } from '../navigation/useAndroidSubScreenBack';
 import { useAllPrayerSettings } from '../context/PrayerSettingsContext';
@@ -153,6 +154,7 @@ export function LogScreen() {
   useScrollToTop(scrollRef);
   const kb = useKeyboardAwareScroll<ScrollViewInstance>(scrollRef);
   const tabBarInset = useTabBarInset();
+  const split = useSplit();
   const pageTop = useTabPageTop();
   /**
    * A SHORT PHONE. Under 760dp of window the page cannot hold the graph
@@ -617,14 +619,16 @@ export function LogScreen() {
           nothing at all and every card on this page sat flush against the
           next. The stack is the thing whose children need spacing, so the
           spacing belongs on the stack. */}
-      <CenteredColumn innerStyle={styles.stack} style={styles.stack}>
+      <CenteredColumn innerStyle={styles.stack} style={styles.stack} maxWidth={split.on ? split.width : undefined}>
         {/* After Eid, once (T9): the month's record, to the Fasting page. */}
         <RamadanSummaryCard />
         {/* ── The graph ─────────────────────────────────────────────── */}
         {/* On the page, not in a card: four numbers and a graph need no box
             to say what they are, and the box was the outer of three nested
             containers (redesign-plan P3). */}
-        <View style={styles.graphBlock}>
+        {/* The graph and the day, one over the other; side by side in a wide window. */}
+        <View style={split.on ? styles.beside : styles.stack}>
+        <View style={[styles.graphBlock, split.on && styles.half]}>
           {/* The caption this replaces read "5-day streak (best 12) · 0-day
               sunnah · 1 fasts" — three statistics in prose under a chart,
               with the middle one a puzzle. See PracticeStatsRow. */}
@@ -707,6 +711,7 @@ export function LogScreen() {
           }}
           style={[
             styles.dayPanel,
+            split.on && styles.half,
             {
               backgroundColor: palette.card,
               ...cardEdgeStyle(palette),
@@ -1200,6 +1205,7 @@ export function LogScreen() {
             onCancel={() => setAskFastKind(false)}
           />
         </Animated.View>
+        </View>
 
         {!hydrated ? (
           <Text style={[styles.hint, { color: palette.muted }]}>

@@ -19,6 +19,7 @@ import {
 } from './navigation/resumeWhereLeft';
 import { noteCrashRoute } from './crash/crashRecorder';
 import { RootNavigator } from './navigation/RootNavigator';
+import { BesideSideBar, noteSideBarPlace } from './navigation/SideBar';
 import { SystemNavigationScrim } from './navigation/SystemNavigationScrim';
 import { useSystemBarSurface } from './navigation/systemBarSurface';
 import {
@@ -145,6 +146,7 @@ function onNavigationReady(): void {
 /** Where the person is: kept for the next launch, and for a crash report's "Screen". */
 function onNavigationState(state: unknown): void {
   noteNavigationState(state);
+  noteSideBarPlace(state);
   noteCrashRoute(state);
 }
 
@@ -743,7 +745,9 @@ export function AppNavigationRoot() {
         onReady={onNavigationReady}
         onStateChange={onNavigationState}
       >
-        <RootNavigator />
+        <BesideSideBar nav={navigationRef}>
+          <RootNavigator />
+        </BesideSideBar>
       </NavigationContainer>
       <SystemNavigationScrim palette={palette} />
     </View>

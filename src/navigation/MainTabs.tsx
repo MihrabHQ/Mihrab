@@ -57,7 +57,8 @@ import { useVerticalBar } from '../native/VerticalBar';
 import { VerticalTabBar } from './VerticalTabBar';
 import { BottomTabBar } from '@react-navigation/bottom-tabs';
 import { MihrabHeaderTitle } from './MihrabHeaderTitle';
-import { desktopLayout, HOME_DASHBOARD_MIN_WIDTH } from '../responsive/breakpoints';
+import { desktopLayout } from '../responsive/breakpoints';
+import { useDashboard, useSideBarUp } from '../responsive/wideLayout';
 import {
   TabBookIcon,
   TabDhikrIcon,
@@ -108,8 +109,7 @@ export function MainTabs() {
   }, [palette.textSolid]);
   // These tabs' pages go with this navigator: the next one's are not built.
   useEffect(() => () => forgetOpenedTabs(), []);
-  const windowWidth = useWindowSize().width;
-  const isDashboardWidth = windowWidth >= HOME_DASHBOARD_MIN_WIDTH;
+  const isDashboardWidth = useDashboard();
   // Today's header survives only on the wide dashboard; see its options.
   const todayHeader = !desktopLayout && isDashboardWidth;
   const barBottom = useTabBarBottom();
@@ -159,6 +159,8 @@ export function MainTabs() {
    * indicator rather than at a bar. See src/native/VerticalBar.ts.
    */
   const vbar = useVerticalBar();
+  // A wide window has the tabs down its side (SideBar.tsx), beside this navigator.
+  const sideBar = useSideBarUp();
   // Minimal (settings.minimalUi): dots for a bar, and a swipe across a
   // page turns to the next. Not beside a vertical bar, which has the
   // tabs, nor on the Mac — `useMinimalUi` says so, for every reader.
@@ -184,7 +186,7 @@ export function MainTabs() {
       // Minimal: the pages beside the one on show stay drawn, a page away.
       detachInactiveScreens={!minimal}
       tabBar={props =>
-        vbar ? (
+        sideBar ? null : vbar ? (
           <VerticalTabBar {...props} bar={vbar} />
         ) : minimal ? (
           <MinimalTabBar {...props} />
@@ -249,7 +251,7 @@ export function MainTabs() {
           {/* Under the bar, over the page: the fade that keeps the two from
               colliding. Same `slide` as the bar, so it leaves with it. */}
           </MinimalSwipe>
-          {vbar ? null : <TabBarScrim bg={palette.bg} slide={slide} />}
+          {vbar || sideBar ? null : <TabBarScrim bg={palette.bg} slide={slide} />}
         </View>
       )}
       screenOptions={({ route, navigation }) => ({

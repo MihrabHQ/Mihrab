@@ -12,18 +12,21 @@
  * page colour, not a Material/UIKit chrome that drifts from it.
  */
 import type { ReactNode, RefObject } from 'react';
-import { useLayoutEffect } from 'react';
-import { Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
-import { CommonActions, useNavigation, useRoute } from '@react-navigation/native';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { Platform, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
+import { CommonActions, StackActions, useNavigation, useRoute } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppPalette } from '../../hooks/useAppPalette';
 import { CenteredColumn } from '../../responsive/CenteredColumn';
+import { SPLIT_GAP, SPLIT_MAX, useSplit } from '../../responsive/wideLayout';
+import { useWindowSize } from '../../responsive/windowSize';
 import { TabBackButton } from '../../navigation/TabBackButton';
 import { useSystemNavigationReserve } from '../../navigation/tabBarInset';
 import { setSystemBarSurface } from '../../navigation/systemBarSurface';
 import { useAndroidSubScreenBack } from '../../navigation/useAndroidSubScreenBack';
 import { useKeyboardAwareScroll } from '../../hooks/useKeyboardAwareScroll';
+import { sectionOf, SettingsIndex } from './SettingsIndex';
 import { SETTINGS_STACK_PAGES } from './subpages';
 import { textWidth } from '../../utils/textWidth';
 import { useFontScale } from '../../hooks/useFontScale';
@@ -59,6 +62,9 @@ export function previousIsSettings(state: NavState): boolean {
 const TITLE_SIZE = Platform.OS === 'ios' ? TYPE.headline.fontSize : TYPE.title2.fontSize;
 const BAR_SIDE = 56;
 
+/** Where the index was left: each section draws its own. */
+const INDEX_AT = { x: 0, y: 0 };
+
 export function SettingsPage({ children, deferBackRef }: Props) {
   const { t } = useTranslation();
   const { palette } = useAppPalette();
@@ -85,7 +91,14 @@ export function SettingsPage({ children, deferBackRef }: Props) {
   // notification — goes back THERE, and its control says so plainly.
   // Large text ran the title into the back button: it grows a little, and is
   // drawn smaller where the room between the two sides still will not hold it.
-  const { width } = useWindowDimensions();
+  const { width } = useWindowSize();
+  const split = useSplit();
+  const indexRef = useRef<ScrollViewInstance>(null);
+  const [indexAt] = useState(() => ({ x: 0, y: INDEX_AT.y }));
+  // A browser takes no `contentOffset`.
+  useLayoutEffect(() => {
+    if (split.on && Platform.OS === 'web') indexRef.current?.scrollTo({ y: indexAt.y, animated: false });
+  }, [split.on, indexAt]);
   const fontScale = Math.min(TABULAR_MAX_FONT_SCALE, Math.max(1, useFontScale()));
   const room = width - 2 * SPACING.lg - 2 * BAR_SIDE - 2 * SPACING.xs;
   const titleSize = TITLE_SIZE * Math.min(1, Math.max(0.65, room / textWidth(title, TITLE_SIZE * fontScale)));
@@ -129,6 +142,8 @@ export function SettingsPage({ children, deferBackRef }: Props) {
   return (
     <View style={[styles.root, { backgroundColor: palette.bg }]}>
       <CenteredColumn
+        // The way back stands at the page's corner in a wide window, as on every other page.
+        maxWidth={split.on ? SPLIT_MAX + 2 * SPLIT_GAP : undefined}
         style={[
           styles.barPinned,
           {
@@ -155,22 +170,45 @@ export function SettingsPage({ children, deferBackRef }: Props) {
         </View>
       </CenteredColumn>
 
-      <ScrollView
-        ref={kbRef}
-        automaticallyAdjustKeyboardInsets
-        style={[styles.scroll, { backgroundColor: palette.bg }]}
-        contentContainerStyle={[
-          styles.content,
-          { paddingBottom: SPACING.xl + systemBottom },
-          kbPadding,
-        ]}
-        contentInsetAdjustmentBehavior="never"
-        keyboardShouldPersistTaps="handled"
-      >
-        <CenteredColumn>
-          <View style={styles.stack}>{children}</View>
-        </CenteredColumn>
-      </ScrollView>
+      <View style={[styles.panes, split.on && { width: split.width }]}>
+        {split.on ? (
+          <ScrollView
+            ref={indexRef}
+            style={[styles.index, { width: split.first }]}
+            contentContainerStyle={styles.indexContent}
+            contentOffset={indexAt}
+            onScroll={e => {
+              INDEX_AT.y = e.nativeEvent.contentOffset.y;
+            }}
+            scrollEventThrottle={64}
+            contentInsetAdjustmentBehavior="never">
+            <SettingsIndex
+              selected={sectionOf(route.name)}
+              // In place of the page that is open: going from section to section is not going deeper.
+              onPick={to => {
+                if (to !== route.name) navigation.dispatch(StackActions.replace(to));
+              }}
+            />
+          </ScrollView>
+        ) : null}
+        <ScrollView
+          ref={kbRef}
+          automaticallyAdjustKeyboardInsets
+          style={[styles.scroll, { backgroundColor: palette.bg }]}
+          contentContainerStyle={[
+            styles.content,
+            split.on && styles.contentBeside,
+            { paddingBottom: SPACING.xl + systemBottom },
+            kbPadding,
+          ]}
+          contentInsetAdjustmentBehavior="never"
+          keyboardShouldPersistTaps="handled"
+        >
+          <CenteredColumn>
+            <View style={styles.stack}>{children}</View>
+          </CenteredColumn>
+        </ScrollView>
+      </View>
     </View>
   );
 }
@@ -178,6 +216,10 @@ export function SettingsPage({ children, deferBackRef }: Props) {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   scroll: { flex: 1 },
+  panes: { flex: 1, flexDirection: 'row', alignSelf: 'center', width: '100%', gap: SPLIT_GAP },
+  index: { flexGrow: 0 },
+  indexContent: { paddingTop: SPACING.md, paddingBottom: SPACING.xl },
+  contentBeside: { paddingHorizontal: 0 },
   content: { padding: SPACING.lg, paddingTop: SPACING.md },
   stack: { gap: 0 },
   // Same geometry as DuasScreen's categoryBarPinned / categoryBar.

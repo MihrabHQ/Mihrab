@@ -4,6 +4,9 @@ import { FlatList } from 'react-native';
 import { pagerPosition } from './pagerPosition';
 import { useKeepLatest } from '../../hooks/useLatest';
 
+/** How long a new width has to stand before the pager is put right. */
+const RESIZE_REST_MS = 250;
+
 /** The pager of the days: where it stands, and how it is turned to one. */
 export function useDayPager({
   pages,
@@ -110,5 +113,26 @@ export function useDayPager({
     laidOutAs.current = pagesLayoutKey;
     scrollToDay(selected, false);
   }, [pagesLayoutKey, selected, scrollToDay]);
-  return { pagerRef, pagePosition, scrollToDay, openingOffset };
+  /**
+   * ── A WINDOW BEING RESIZED TURNS NO DAY ──────────────────────────────
+   *
+   * As the pages take a new width the pager comes to rest somewhere between
+   * the old place and the new, and that rest was read as a day turned to: a
+   * window made wider left the card on yesterday (the Mac, Dec 2026). So a
+   * rest that comes with a new width says nothing, and once the width has
+   * stood for a moment the pager is put back on the day on show.
+   */
+  const resizedAt = useRef(0);
+  const widthWas = useRef(0);
+  useEffect(() => {
+    const first = widthWas.current === 0;
+    if (pageWidth === widthWas.current) return undefined;
+    widthWas.current = pageWidth;
+    if (first || !pagerUp) return undefined;
+    resizedAt.current = Date.now();
+    const timer = setTimeout(() => scrollToDay(selectedNow.current, false), RESIZE_REST_MS);
+    return () => clearTimeout(timer);
+  }, [pageWidth, pagerUp, scrollToDay]);
+  const beingResized = useCallback(() => Date.now() - resizedAt.current < 2 * RESIZE_REST_MS, []);
+  return { pagerRef, pagePosition, scrollToDay, openingOffset, beingResized };
 }

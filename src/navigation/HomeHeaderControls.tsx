@@ -18,11 +18,13 @@ import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { StyleSheet, View, Platform } from 'react-native';
 import { LocationChip } from '../screens/home/LocationChip';
+import { useSideBarUp } from '../responsive/wideLayout';
 import { SettingsChip } from '../screens/home/SettingsChip';
 import { SPACING } from '../theme/tokens';
 import type { MainTabParamList, RootStackParamList } from './types';
 
 export function HomeHeaderControls() {
+  const sideBar = useSideBarUp();
   const navigation =
     useNavigation<
       CompositeNavigationProp<
@@ -52,7 +54,8 @@ export function HomeHeaderControls() {
           })
         }
       />
-      <SettingsChip onPress={() => navigation.navigate('Settings')} />
+      {/* Not twice: a wide window has Settings in the bar at its side. */}
+      {sideBar ? null : <SettingsChip onPress={() => navigation.navigate('Settings')} />}
     </View>
   );
 }

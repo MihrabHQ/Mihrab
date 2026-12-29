@@ -16,110 +16,39 @@
  * The index is not a tab: it is pushed from the cog on Today, in the same
  * frame as every section under it (`SettingsPage`), and back goes to
  * Today.
+ *
+ * In a wide window it is a column beside the page that is open
+ * (`SettingsPage`), and opened by itself it has its first section beside it.
  */
-import { useCallback } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useNavigation, type NavigationProp } from '@react-navigation/native';
-import { useTranslation } from 'react-i18next';
+import { useMemo } from 'react';
+import { NavigationRouteContext, useNavigation, useRoute, type NavigationProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../navigation/types';
-import { useAppPalette } from '../hooks/useAppPalette';
-import { useLayoutRtl } from '../i18n/useLayoutRtl';
-import { cardEdgeStyle } from '../theme/chrome';
-import { ChevronIcon } from './settings/SettingsSectionIcons';
+import { useSplit } from '../responsive/wideLayout';
+import { SettingsIndex } from './settings/SettingsIndex';
 import { SettingsPage } from './settings/SettingsPage';
 import { SETTINGS_SUBPAGES } from './settings/subpages';
-import { RADIUS, SPACING } from '../theme/tokens';
-import { TYPE } from '../theme/typography';
 
 export function SettingsScreen() {
-  const { t } = useTranslation();
-  const { palette } = useAppPalette();
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
-  const isRtl = useLayoutRtl();
-
-  const go = useCallback(
-    (route: (typeof SETTINGS_SUBPAGES)[number]['route']) => () =>
-      navigation.navigate(route as never),
-    [navigation],
-  );
-
+  const split = useSplit();
+  if (split.on) return <FirstSection />;
   return (
     <SettingsPage>
-        <View
-          style={[
-            styles.group,
-            { backgroundColor: palette.card, ...cardEdgeStyle(palette) },
-          ]}>
-          {SETTINGS_SUBPAGES.map((page, i) => (
-            <Pressable
-              key={page.route}
-              accessibilityRole="button"
-              accessibilityLabel={t(page.titleKey)}
-              accessibilityHint={t(page.blurbKey)}
-              onPress={go(page.route)}
-              style={({ pressed }) => [
-                styles.row,
-                pressed && { backgroundColor: palette.accentBg },
-              ]}>
-              {/* Inset to the text, past the icon tile (redesign-plan P2). */}
-              {i > 0 && !palette.flatChrome ? (
-                <View
-                  pointerEvents="none"
-                  style={[styles.rowLine, { backgroundColor: palette.border }]}
-                />
-              ) : null}
-              {/* The glyph alone, in the accent: it sat in a tinted
-                  square, which made a row of eight coloured tiles down a
-                  page that is an index. */}
-              <View style={styles.iconWell}>
-                <page.Icon color={palette.accentSolid} />
-              </View>
-              <View style={styles.rowText}>
-                <Text style={[styles.title, { color: palette.text }]}>
-                  {t(page.titleKey)}
-                </Text>
-                {/* As many lines as it says: cut after one, most of the rows
-                    ended in the middle of a word on a small phone. */}
-                <Text
-                  style={[styles.blurb, { color: palette.muted }]}>
-                  {t(page.blurbKey)}
-                </Text>
-              </View>
-              <ChevronIcon color={palette.muted} rtl={isRtl} />
-            </Pressable>
-          ))}
-        </View>
+      <SettingsIndex onPick={route => navigation.navigate(route as never)} />
     </SettingsPage>
   );
 }
 
-const styles = StyleSheet.create({
-  group: { borderRadius: RADIUS.lg, overflow: 'hidden' },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: SPACING.lg,
-    paddingVertical: SPACING.lg,
-    paddingHorizontal: SPACING.lg,
-    position: 'relative',
-  },
-  // Under the row above, starting where the text does: past the padding
-  // and the icon well.
-  rowLine: {
-    position: 'absolute',
-    top: 0,
-    start: 14 + 38 + 14,
-    end: 0,
-    height: StyleSheet.hairlineWidth,
-  },
-  iconWell: {
-    width: 38,
-    height: 38,
-    borderRadius: RADIUS.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  rowText: { flex: 1, gap: 2 },
-  title: { fontSize: TYPE.body.fontSize, fontWeight: '400' },
-  blurb: { fontSize: TYPE.label.fontSize },
-});
+/** The first section, as its own route would draw it. */
+function FirstSection() {
+  const route = useRoute();
+  const first = SETTINGS_SUBPAGES[0];
+  const as = useMemo(() => ({ ...route, name: first?.route ?? route.name }), [route, first]);
+  if (!first) return null;
+  const Page = first.getComponent();
+  return (
+    <NavigationRouteContext.Provider value={as}>
+      <Page />
+    </NavigationRouteContext.Provider>
+  );
+}

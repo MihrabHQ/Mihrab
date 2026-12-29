@@ -96,6 +96,7 @@ import { useVerticalBarActions, useVerticalBar } from '../../native/VerticalBar'
 import { QiblaChip } from './QiblaChip';
 import { HelpMihrabChip } from './HelpMihrabChip';
 import { TilawahToggle } from './tilawah/TilawahToggle';
+import { useSideBarUp } from '../../responsive/wideLayout';
 import { SettingsChip } from './SettingsChip';
 import { ExtraTimesStrip } from './ExtraTimesStrip';
 import { PrayerRow } from './PrayerRow';
@@ -406,15 +407,15 @@ function TodayCardImpl({
    */
   const [pageWidth, setPageWidth] = useState(0);
   const { paintedOnce, pagerMayMount, onTableLayout, onPageLayout, tableHeight } = useTableHeight({ setPageWidth, layoutKey, landedAtMount });
-  const { pagerRef, pagePosition, scrollToDay, openingOffset } = useDayPager({ pages, rtl, pageWidth, todayIndex, selected, pagerMayMount });
+  const { pagerRef, pagePosition, scrollToDay, openingOffset, beingResized } = useDayPager({ pages, rtl, pageWidth, todayIndex, selected, pagerMayMount });
   const onPageSettled = useCallback(
     (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-      if (pageWidth <= 0) return;
+      if (pageWidth <= 0 || beingResized()) return;
       const position = Math.round(e.nativeEvent.contentOffset.x / pageWidth);
       const offset = pagePosition(position) - todayIndex;
       setSelected(Math.max(-pastDays.length, Math.min(week.length - 1, offset)));
     },
-    [pageWidth, todayIndex, pastDays.length, week.length, pagePosition],
+    [pageWidth, todayIndex, pastDays.length, week.length, pagePosition, beingResized],
   );
   // A browser sends no momentum end: settle on the scroll coming to rest.
   const webSettle = useWebScrollSettle(onPageSettled);
@@ -740,6 +741,7 @@ function TodayCardImpl({
    * content (the chips, the countdown) and the table keep clear of it.
    */
   const vbar = useVerticalBar();
+  const sideBar = useSideBarUp();
   const wideInset = fullBleed && !roomy && !vbar ? Math.max(0, sideInset) : 0;
   const columnPad =
     fullBleed && !roomy && vbar
@@ -796,6 +798,8 @@ function TodayCardImpl({
   useEffect(() => setLaunchRunWanted(runWanted), [runWanted]);
   const twinUp = !!(
     target && heroBox && interval && chosenKey === null && !fullBleedRunHeld && twinMayMount && runWanted
+    // The web and the desktop keep no launch picture (launchWarp.ts).
+    && Platform.OS !== 'web'
   );
   useEffect(() => {
     if (!twinUp || !interval) return undefined;
@@ -858,7 +862,8 @@ function TodayCardImpl({
     ? (ink: SkyInkColors, sky?: string, ground?: string) => <TilawahToggle color={ink.text} sky={sky} ground={ground} onPress={onTilawah} />
     : undefined;
   const renderSettings = (ink: SkyInkColors) =>
-    onOpenSettings ? <SettingsChip ink={ink} onPress={onOpenSettings} /> : null;
+    // Not twice: a wide window has Settings in the bar at its side.
+    onOpenSettings && !sideBar ? <SettingsChip ink={ink} onPress={onOpenSettings} /> : null;
 
   /**
    * One day's table. Today's rows carry the live things — the next-prayer

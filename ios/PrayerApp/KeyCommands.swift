@@ -138,8 +138,14 @@ extension AppDelegate {
       }
       return key
     }
+    // ⌘F: the search of the page on show. The space bar and Enter: a count of
+    // the tasbih. JavaScript has them only where there is something to do
+    // (`src/navigation/useKeyAction.ts`), and a text field types them first.
+    let find = UIKeyCommand(input: "f", modifierFlags: .command, action: #selector(mihrabFind(_:)))
     return forward.map { command($0, #selector(mihrabForward(_:))) }
       + back.map { command($0, #selector(mihrabBack(_:))) }
+      + [" ", "\r"].map { command($0, #selector(mihrabCount(_:))) }
+      + [find]
   }
 
   /**
@@ -179,6 +185,22 @@ extension AppDelegate {
       name: MihrabKeyCommands.notification,
       object: nil,
       userInfo: ["action": "settings"]
+    )
+  }
+
+  @objc func mihrabFind(_ sender: Any?) {
+    NotificationCenter.default.post(
+      name: MihrabKeyCommands.notification,
+      object: nil,
+      userInfo: ["action": "find"]
+    )
+  }
+
+  @objc func mihrabCount(_ sender: Any?) {
+    NotificationCenter.default.post(
+      name: MihrabKeyCommands.notification,
+      object: nil,
+      userInfo: ["action": "count"]
     )
   }
 

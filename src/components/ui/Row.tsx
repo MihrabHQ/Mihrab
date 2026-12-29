@@ -29,6 +29,8 @@ type Props = {
   /** An action row: the title takes the accent, or the danger colour for
    *  the one destructive action in a group. */
   tone?: 'accent' | 'danger';
+  /** The one that is open beside the list, where the list stays. */
+  selected?: boolean;
   testID?: string;
   /** On the title, after its own: a title in another script sets its own side (an Arabic chapter in an English list). */
   titleStyle?: StyleProp<TextStyle>;
@@ -44,6 +46,7 @@ function RowImpl({
   accessibilityLabel,
   quiet,
   tone,
+  selected,
   testID,
   titleStyle,
 }: Props) {
@@ -102,11 +105,13 @@ function RowImpl({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? title}
+      accessibilityState={selected === undefined ? undefined : { selected }}
       onPress={onPress}
       testID={testID}
       style={({ pressed }) => [
         styles.row,
         quiet && styles.quiet,
+        selected && { backgroundColor: palette.accentBg },
         pressed && { backgroundColor: palette.controlBg },
       ]}>
       {body}

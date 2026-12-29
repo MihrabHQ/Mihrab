@@ -200,6 +200,25 @@ jobs:
             ${{ runner.temp }}/sync-pair/shared/
           if-no-files-found: ignore
 
+      # Windows draws scroll bars and letters of its own: every page in two
+      # sizes of window there, with the pictures kept to be looked at.
+      - name: Every page in a Windows window
+        if: runner.os == 'Windows'
+        working-directory: desktop
+        run: |
+          mkdir -p "$RUNNER_TEMP/wide"
+          npx rspack build --mode production --env web
+          npx playwright-core install chromium
+          node scripts/large-text.ts en ar --wide --shots "$RUNNER_TEMP/wide"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: runner.os == 'Windows' && !cancelled()
+        with:
+          name: windows-pages
+          path: ${{ runner.temp }}/wide
+          retention-days: 7
+          if-no-files-found: ignore
+
       - name: Backup out and back in
         working-directory: desktop
         env:

@@ -84,6 +84,8 @@ describe('the vertical bar is the iPhone Duo’s alone', () => {
       'src/native/FoldPosture.ts',
       'src/navigation/MainTabs.tsx',
       'src/navigation/RootNavigator.tsx',
+      // Asks only that there is none: no phone with the bar has the wide window's own.
+      'src/navigation/SideBar.tsx',
       'src/navigation/TopActivity.tsx',
       'src/navigation/VerticalTabBar.tsx',
       'src/onboarding/OnboardingChrome.tsx',
@@ -94,6 +96,8 @@ describe('the vertical bar is the iPhone Duo’s alone', () => {
       'src/quran/mushafReaderBars.tsx',
       'src/responsive/ResponsiveModal.tsx',
       'src/responsive/sheetSides.ts',
+      // One column beside the bar, as before there were two anywhere.
+      'src/responsive/wideLayout.ts',
       'src/screens/HomeScreen.tsx',
       'src/screens/ShareMonthScreen.tsx',
       'src/screens/home/HeroSky.tsx',

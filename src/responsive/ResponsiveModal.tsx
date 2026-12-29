@@ -18,7 +18,7 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import { useWindowSize } from './windowSize';
+import { useWholeWindow, useWindowSize } from './windowSize';
 import { useSheetNavigationReserve } from '../hooks/useSheetNavigationReserve';
 import { useAppPalette } from '../hooks/useAppPalette';
 import { useBreakpoint } from './breakpoints';
@@ -68,7 +68,7 @@ export function ResponsiveModal({
   const wide = useBreakpoint() !== 'compact';
   // Half open as a book (a foldable), the card keeps to one page rather
   // than sitting centred on the crease. Null everywhere else.
-  const { width: windowWidth } = useWindowSize();
+  const { width: windowWidth } = useWholeWindow();
   const bookPad = useBookPanePadding(windowWidth);
   // Beside an iPhone's vertical bar the card stops at the bar; the dimmed
   // backdrop still covers the window, padding only moves what is on it.

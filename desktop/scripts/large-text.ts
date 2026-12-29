@@ -1,11 +1,18 @@
 #!/usr/bin/env node
 /**
  * Every page on a small phone, at the usual text size, a large
- * one and a very large one, in English, German and Arabic: fails where text is cut, lies over
+ * one and a very large one, or in a computer's window, in English, German and Arabic: fails where text is cut, lies over
  * other text, or runs off the side.
  *
  *   npx rspack build --mode production --env web
  *   node scripts/large-text.ts [en|de|ar …] [--scale 1,1.3,2] [--only <part of a path>] [--shots <dir>]
+ *   node scripts/large-text.ts [en|de|ar …] --wide
+ *
+ * `--wide` is the same look at the windows of a computer (WIDE), at the usual
+ * text size, and that what a page is for is in the window (`THERE`): a graph or a list
+ * scrolled to nothing has no word cut in it. The Log's graph was empty in
+ * Arabic for as long as only the words were asked. With the system's scroll
+ * bars, which a browser under test leaves out: desktop.yml runs it on Windows too.
  *
  * WHY THE WEB BUILD. The layout is the phones' own code (src/), and a browser
  * can be asked of every word whether it was cut; a phone cannot, without a
@@ -36,6 +43,21 @@ const shots = opt('--shots');
 const ROOT = path.join(import.meta.dirname, '..', 'build', 'web');
 /** Points of an iPhone SE and of the narrowest Android phones still sold. */
 const PHONE = { width: 360, height: 640 };
+/** A computer's window: just wide enough for the tabs' names beside the pages, and a whole screen. */
+const WIDE = [{ width: 1100, height: 700 }, { width: 1920, height: 1040 }];
+const wide = args.includes('--wide');
+const LOOKS = wide ? WIDE.map(size => ({ size, scale: 1, as: `${size.width} wide` })) : SCALES.map(scale => ({ size: PHONE, scale, as: `×${scale}` }));
+
+/** On a wide window, what has to be in it as the page opens: elements by test id. */
+const THERE: { page: RegExp; what: string; atLeast: number }[] = [
+  { page: /^\/log$/, what: '[data-testid^="20"]', atLeast: 20 },
+  { page: /^\/quran$/, what: '[data-testid^="surah-"]', atLeast: 5 },
+  { page: /^\/hadith$/, what: '[data-testid="hadith-beside"]', atLeast: 1 },
+  { page: /^\/dhikr\/duas$/, what: '[data-testid="duas-beside"]', atLeast: 1 },
+  { page: /^\/settings$/, what: '[data-testid^="settings-row-"]', atLeast: 5 },
+  // The muṣḥaf has the whole window; every other page has the tabs beside it.
+  { page: /^(?!\/read)/, what: '[data-testid^="side-"]', atLeast: 6 },
+];
 
 const PAGES = [
   '/', '/quran', '/hadith', '/dhikr/tasbih', '/dhikr/duas', '/dhikr/duas/morning', '/log', '/settings', '/month', '/month?share=1',
@@ -163,10 +185,22 @@ function look(): Fault[] {
   return faults;
 }
 
+/** In the page: how many of these are in the window, with a size, and not under something else. */
+function inView(what: string): number {
+  return [...document.querySelectorAll(what)].filter(e => {
+    const r = e.getBoundingClientRect();
+    const x = Math.min(r.right, innerWidth) + Math.max(r.left, 0);
+    const y = Math.min(r.bottom, innerHeight) + Math.max(r.top, 0);
+    if (r.width < 2 || r.height < 2 || r.right < 2 || r.left > innerWidth - 2 || r.bottom < 2 || r.top > innerHeight - 2) return false;
+    const at = document.elementFromPoint(x / 2, y / 2);
+    return at != null && (e.contains(at) || at.contains(e));
+  }).length;
+}
+
 await new Promise<void>(r => server.listen(0, '127.0.0.1', () => r()));
 const port = (server.address() as { port: number }).port;
 const base = `http://localhost:${port}`;
-const browser = await playwright.chromium.launch();
+const browser = await playwright.chromium.launch(wide ? { ignoreDefaultArgs: ['--hide-scrollbars'] } : {});
 let bad = 0;
 const day = (back: number) => {
   const d = new Date();
@@ -175,8 +209,8 @@ const day = (back: number) => {
 };
 
 for (const lang of LANGS) {
-  for (const scale of SCALES) {
-    const context = await browser.newContext({ viewport: PHONE, locale: lang === 'en' ? 'en-GB' : lang, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+  for (const { size, scale, as } of LOOKS) {
+    const context = await browser.newContext({ viewport: size, locale: lang === 'en' ? 'en-GB' : lang, isMobile: !wide, hasTouch: !wide, serviceWorkers: 'block' });
     // Nothing from outside: the pages are the app's own, and the same every night.
     await context.route(u => u.hostname !== 'localhost', r => r.abort());
     if (scale !== 1) {
@@ -197,19 +231,19 @@ for (const lang of LANGS) {
     const check = async (name: string) => {
       for (const down of [0, 1, 2]) {
         if (down) {
-          await page.mouse.move(180, 400);
+          await page.mouse.move(size.width / 2, 400);
           await page.mouse.wheel(0, 520);
         }
         await page.waitForTimeout(down ? 350 : 0);
         const faults = (await page.evaluate(look)).filter(f => !MEANT.some(m => m.page.test(name) && m.what.test(`${f.id} ${f.text}`)));
         for (const f of faults) {
-          const line = `${lang} ×${scale} ${name}: ${{ cut: 'cut', over: 'over one another', off: 'off the side' }[f.kind]}: “${f.text}”${f.id ? ` (${f.id})` : ''}`;
+          const line = `${lang} ${as} ${name}: ${{ cut: 'cut', over: 'over one another', off: 'off the side' }[f.kind]}: “${f.text}”${f.id ? ` (${f.id})` : ''}`;
           if (said.has(line)) continue;
           said.add(line);
           bad++;
           console.log(line);
         }
-        if (shots) await page.screenshot({ path: path.join(shots, `${lang}-${scale}-${name.replace(/\W+/g, '_')}-${down}.png`) });
+        if (shots) await page.screenshot({ path: path.join(shots, `${lang}-${wide ? size.width : scale}-${name.replace(/\W+/g, '_')}-${down}.png`) });
       }
     };
     const open = async (p: string) => {
@@ -220,10 +254,16 @@ for (const lang of LANGS) {
     for (const p of PAGES.filter(x => !only || x.includes(only))) {
       try {
         await open(p);
+        for (const t of wide ? THERE.filter(x => x.page.test(p)) : []) {
+          const n = await page.evaluate(inView, t.what);
+          if (n >= t.atLeast) continue;
+          bad++;
+          console.log(`${lang} ${as} ${p}: ${n} of ${t.what} in the window, ${t.atLeast} wanted`);
+        }
         await check(p);
       } catch (e) {
         bad++;
-        console.log(`${lang} ×${scale} ${p}: did not open: ${String(e).slice(0, 160)}`);
+        console.log(`${lang} ${as} ${p}: did not open: ${String(e).slice(0, 160)}`);
       }
     }
     // Settings' own pages have no address: each row is pressed.
@@ -231,7 +271,7 @@ for (const lang of LANGS) {
       await open('/settings');
       // The rows of the index: a button with a name, as wide as the page.
       const names = await page.evaluate(() =>
-        [...document.querySelectorAll('#root [role="button"][aria-label]')].filter(e => e.getBoundingClientRect().width > innerWidth * 0.7).map(e => e.getAttribute('aria-label') ?? ''),
+        [...document.querySelectorAll('#root [role="button"][aria-label]')].filter(e => e.matches('[data-testid^="settings-row-"]') || e.getBoundingClientRect().width > innerWidth * 0.7).map(e => e.getAttribute('aria-label') ?? ''),
       );
       for (const id of names) {
         await open('/settings');
@@ -241,10 +281,10 @@ for (const lang of LANGS) {
       }
       if (names.length === 0) {
         bad++;
-        console.log(`${lang} ×${scale} settings: no rows found`);
+        console.log(`${lang} ${as} settings: no rows found`);
       }
     }
-    console.log(`${lang} ×${scale}: looked`);
+    console.log(`${lang} ${as}: looked`);
     await context.close();
   }
 }

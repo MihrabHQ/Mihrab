@@ -5,7 +5,6 @@ import Svg, { Path } from 'react-native-svg';
 import { useAppPalette } from '../hooks/useAppPalette';
 import { useLayoutRtl } from '../i18n/useLayoutRtl';
 import { HOME_TAB } from './useAndroidSubScreenBack';
-import { isMacCatalyst } from '../responsive/breakpoints';
 import { SPACING } from '../theme/tokens';
 
 /**
@@ -137,10 +136,10 @@ export function TabBackButton({
   const { palette } = useAppPalette();
   const navigation = useNavigation();
   const appRtl = useLayoutRtl();
-  // The iPhone and iPad put a back button of their own in a round of glass;
+  // The iPhone, the iPad and the Mac put a back button of their own in a round of glass;
   // ours, on the pages whose bar is drawn here, is the same shape. In a bar
   // of the system's (`inSystemBar`) it is given its round by the system.
-  const round = Platform.OS === 'ios' && !isMacCatalyst && !inNativeHeader && !inSystemBar && color === undefined;
+  const round = Platform.OS === 'ios' && !inNativeHeader && !inSystemBar && color === undefined;
   return (
     <Pressable
       accessibilityRole="button"

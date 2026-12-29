@@ -65,13 +65,13 @@ describe('the Quran tab', () => {
     expect(src).not.toContain("t('quran.khatmahIntro'");
     // One order, whatever is running (quranTabToday.test.tsx draws it).
     const order = ['<TodayCard', '<ContinueCard', '<TilawahRow />', '<QuranShelf', '<AyahOfDay', '{tabsRow(false)}'];
-    const at = order.map(x => src.indexOf(x, src.indexOf('const topHeader = (')));
+    const at = order.map(x => src.indexOf(x, src.indexOf('const cards = (')));
     expect(at.every(n => n > 0)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
     // The question about sync stands in the page: over it, it hid the first door.
-    expect(src.slice(src.indexOf('const topHeader = ('), src.indexOf('const headerFor = ('))).toContain('<SyncHint');
+    expect(src.slice(src.indexOf('const cards = ('), src.indexOf('const headerFor = ('))).toContain('<SyncHint');
     // None of them waits on another: only what is IN them changes.
-    expect(src).toMatch(/\n {10}<TilawahRow \/>\n/);
+    expect(src).toMatch(/\n +<TilawahRow \/>\n/);
   });
 
   it('has the ✓ and a "more" on the khatmah row, and the rest behind it', () => {
@@ -111,7 +111,7 @@ describe('Duas', () => {
     // back. The arrow is the first thing in it; what it now sits in is a
     // slot, because the far side of the bar holds a control.
     expect(src).toMatch(
-      /\{selected !== null \? \([\s\S]{0,400}?<View style=\{styles\.categoryBar\}>\s*<View style=\{styles\.categoryBarSide\}>\s*<TabBackButton/,
+      /\{open !== null \? \([\s\S]{0,400}?<View style=\{styles\.categoryBar\}>\s*<View style=\{styles\.categoryBarSide\}>[^<]*<TabBackButton/,
     );
     expect(src.match(/<TabBackButton/g) ?? []).toHaveLength(1);
     expect(src).not.toContain('setOptions');
@@ -125,7 +125,7 @@ describe('Duas', () => {
     // nothing but centring the title; the control does that job now.
     const bar = src.slice(
       src.indexOf('<View style={styles.categoryBar}>'),
-      src.indexOf('</CenteredColumn>'),
+      src.indexOf('</CenteredColumn>', src.indexOf('<View style={styles.categoryBar}>')),
     );
     expect(bar).toMatch(
       /categoryBarSideEnd\]\}>\s*<TextSizeStepper \/>/,
