@@ -9,7 +9,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import path from 'path';
 
-const { jobsFor, decide, tonight } = require('../scripts/ci/native-changes.ts');
+const { jobsFor, decide, sinceGreen } = require('../scripts/ci/native-changes.ts');
 const { verdict, neverStarted, WAITS } = require('../scripts/ci/runner-retry.ts');
 const { dateTests } = require('../scripts/ci/date-tests.ts');
 
@@ -55,19 +55,21 @@ describe('which native builds a pull request needs', () => {
   });
 });
 
-describe('which native builds a night needs', () => {
-  const since = (...f: string[]) => () => ({ status: 'ahead', files: f.map(filename => ({ filename })) });
+describe('which native builds the release checks need', () => {
+  it('and they are known by their name', () => {
+    expect(read('.github/workflows/release-checks.yml')).toMatch(/^name: Release checks$/m);
+    expect(read('scripts/ci/native-changes.ts')).toContain("workflow === 'Release checks'");
+  });
+  const since = (...f: string[]) => () => f;
   it('Android always, Apple when something of its has changed', () => {
-    expect(tonight(since('src/screens/TodayScreen.tsx', 'data/prayer-times/a.json'))).toMatchObject({ ...none, android: true });
-    expect(tonight(since())).toMatchObject({ ...none, android: true });
-    expect(tonight(since('src/a.ts', 'ios/Podfile'))).toMatchObject(all);
-    expect(tonight(since(...Array(150).fill('src/a.ts'), 'package-lock.json'))).toMatchObject(all);
+    expect(sinceGreen(since('src/screens/TodayScreen.tsx', 'data/prayer-times/a.json'))).toMatchObject({ ...none, android: true });
+    expect(sinceGreen(since())).toMatchObject({ ...none, android: true });
+    expect(sinceGreen(since('src/a.ts', 'ios/Podfile'))).toMatchObject(all);
+    expect(sinceGreen(since(...Array(900).fill('src/a.ts'), 'package-lock.json'))).toMatchObject(all);
   });
   it('everything when it cannot tell', () => {
-    expect(tonight(() => null)).toMatchObject(all);
-    expect(tonight(() => ({ status: 'diverged', files: [] }))).toMatchObject(all);
-    expect(tonight(since(...Array(300).fill('src/a.ts')))).toMatchObject(all);
-    expect(tonight(() => { throw new Error('GitHub not answering'); })).toMatchObject(all);
+    expect(sinceGreen(() => null)).toMatchObject(all);
+    expect(sinceGreen(() => { throw new Error('GitHub not answering'); })).toMatchObject(all);
   });
 });
 
@@ -117,6 +119,17 @@ describe('a run that GitHub had no machine for', () => {
     const lost = { 2: ['The hosted runner lost communication with the server.'] };
     expect(ask([broken], 1, 10, lost)).toMatchObject({ wait: 0 });
     expect(ask([broken], 2, 10, lost).wait).toBeNull();
+  });
+  it('a job that stopped in GitHub’s own steps is tried once more, one that got to ours is not', () => {
+    const checkout = 'Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1';
+    const at = (...steps: [string, string][]) => ({ id: 5, name: 'jest 3/4', conclusion: 'cancelled', steps: steps.map(([name, conclusion]) => ({ name, conclusion })) });
+    const stuck = at(['Set up job', 'success'], [checkout, 'cancelled'], ['Jest', 'skipped']);
+    expect(ask([stuck])).toMatchObject({ wait: 0 });
+    expect(ask([stuck], 2).wait).toBeNull();
+    expect(ask([stuck, broken]).wait).toBeNull();
+    expect(ask([at([checkout, 'success'], ['Jest', 'cancelled'])]).wait).toBeNull();
+    expect(ask([at(['Jest', 'failure'], ['Run actions/upload-artifact@cf43', 'failure'])]).wait).toBeNull();
+    expect(ask([at(['Run actions/dependency-review-action@bbc4', 'failure'])]).wait).toBeNull();
   });
   it('is known without the notes: nothing in it ever began', () => {
     expect(neverStarted([fine, starved, sum])).toBe(true);

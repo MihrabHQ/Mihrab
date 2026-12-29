@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 /**
  * Which native builds a run of native.yml has to make: for a pull request,
- * what it changes; at night, Android and, for Apple, what has changed since the
- * last release checks that were green; otherwise (a release, by hand) all of
- * them. A push to main makes none (.github/workflows/release-checks.yml).
+ * what it changes; for the release checks, at night and for a release, Android
+ * and, for Apple, what has changed since the last ones that were green;
+ * otherwise (native.yml by hand) all of them. A push to main makes none
+ * (.github/workflows/release-checks.yml).
  *
- * WHY NOT APPLE EVERY NIGHT. GitHub is short of Macs: on 28 December the night's
+ * WHY NOT APPLE EVERY TIME. GitHub is short of Macs: on 28 December the night's
  * run was cancelled four times over in three hours for want of one, to compile
- * the same Swift as the night before. (Android's build has the app's JavaScript
+ * the same Swift as the night before. What a green run compiled, and nothing
+ * has touched since, compiles. (Android's build has the app's JavaScript
  * in it, and is weighed; a Linux machine is there at once.)
  *
  * A path the lists below do not know counts for Android and Apple both, and a
@@ -67,31 +69,31 @@ export function decide(page: ((n: number) => Changed[]) | null): Builds & { why:
   }
 }
 
-type Compared = { status: string; files?: Changed[] };
-/** `since()` is what GitHub says lies between the last green release checks and this commit. */
-export function tonight(since: () => Compared | null): Builds & { why: string } {
+/** `since()` names the files that differ between the last green release checks and this commit. */
+export function sinceGreen(since: () => string[] | null): Builds & { why: string } {
   const all = (why: string) => ({ android: true, apple: true, why });
   try {
-    const c = since();
-    if (!c) return all('no green release checks to start from');
-    // GitHub lists three hundred files at most, and does not say it left some out.
-    if (!/^(ahead|identical)$/.test(c.status) || !c.files || c.files.length >= 300) return all('too much has changed to tell');
-    const d = decide(n => c.files!.slice((n - 1) * 100, n * 100));
-    return { android: true, apple: d.apple, why: `${c.files.length} files since the last green release checks` };
+    const files = since();
+    if (!files) return all('no green release checks to start from');
+    return { android: true, apple: jobsFor(files).apple, why: `${files.length} files since the last green release checks` };
   } catch (e) {
     return all(`could not tell (${String((e as Error).message).split('\n')[0]})`);
   }
 }
 
 if (process.argv[1] === import.meta.filename) {
-  const { GITHUB_REPOSITORY: repo, PULL: pull, GITHUB_STEP_SUMMARY: summary, GITHUB_EVENT_NAME: event, GITHUB_SHA: sha } = process.env;
+  const { GITHUB_REPOSITORY: repo, PULL: pull, GITHUB_STEP_SUMMARY: summary, GITHUB_WORKFLOW: workflow } = process.env;
   const api = (p: string) => JSON.parse(execFileSync('gh', ['api', `repos/${repo}/${p}`], { encoding: 'utf8', maxBuffer: 64 << 20 }));
-  const since = (): Compared | null => {
+  const git = (...a: string[]) => execFileSync('git', a, { encoding: 'utf8', maxBuffer: 64 << 20 });
+  const since = () => {
     const last = api('actions/workflows/release-checks.yml/runs?branch=main&status=success&per_page=1').workflow_runs[0];
-    return last ? api(`compare/${last.head_sha}...${sha}`) : null;
+    if (!last) return null;
+    // Asked of git, the one commit fetched: GitHub's own list stops at three hundred files.
+    git('fetch', '-q', '--depth=1', 'origin', last.head_sha);
+    return git('diff', '--name-only', '--no-renames', last.head_sha, 'HEAD').split('\n').filter(Boolean);
   };
   const page = (n: number) => api(`pulls/${pull}/files?per_page=100&page=${n}`) as Changed[];
-  const d = event === 'schedule' ? tonight(since) : decide(pull ? page : null);
+  const d = workflow === 'Release checks' ? sinceGreen(since) : decide(pull ? page : null);
   const word = (b: boolean) => (b ? 'build' : 'skip');
   const said = `Android: ${word(d.android)}. iOS and Mac: ${word(d.apple)}. (${d.why})`;
   console.error(said);

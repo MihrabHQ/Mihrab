@@ -222,6 +222,8 @@ for (const lang of LANGS) {
     }
     const statuses = ['on-time', 'late', 'on-time', 'missed', 'qadha'];
     const seed = {
+      // Mihrab Web's own one-time card (WebBookmarkOffer) would lie over Today, and hold it from being scrolled.
+      'mihrab.webBookmarkOffer.v1': '1',
       'prayerapp.settings.v1': JSON.stringify({ onboardingComplete: true, locationOnboardingComplete: true, languagePicked: true, language: lang, locationMode: 'manual', manualLatitude: 59.3293, manualLongitude: 18.0686, manualLocationLabel: 'Stockholm' }),
       'prayerapp.journal.v1': JSON.stringify(Array.from({ length: 40 }, (_, i) => ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].map((prayer, n) => ({ date: day(i + 1), prayer, status: statuses[(i * 3 + n) % 5], loggedAt: new Date().toISOString() }))).flat()),
       'mihrab.quran.v1': JSON.stringify({ lastRead: { surah: 15, ayah: 2, page: 262, mode: 'mushaf', updatedAt: Date.now() }, khatmah: [{ id: 'k1', startedAt: Date.now() - 20 * 864e5, targetDays: 30, pagesRead: 142, completedAt: null }] }),
@@ -236,7 +238,16 @@ for (const lang of LANGS) {
           await page.mouse.wheel(0, 520);
         }
         await page.waitForTimeout(down ? 350 : 0);
-        const faults = (await page.evaluate(look)).filter(f => !MEANT.some(m => m.page.test(name) && m.what.test(`${f.id} ${f.text}`)));
+        const now = async () => (await page.evaluate(look)).filter(f => !MEANT.some(m => m.page.test(name) && m.what.test(`${f.id} ${f.text}`)));
+        let faults = await now();
+        // A page still finding its place, on a machine with much to do, is no fault: what is wrong is wrong a moment later too.
+        if (faults.length) {
+          await page.waitForTimeout(1500);
+          // (By its words without their numbers: the time left counts on.)
+          const key = (f: Fault) => `${f.kind} ${f.text.replace(/\p{Nd}+/gu, '0')}`;
+          const still = new Set((await now()).map(key));
+          faults = faults.filter(f => still.has(key(f)));
+        }
         for (const f of faults) {
           const line = `${lang} ${as} ${name}: ${{ cut: 'cut', over: 'over one another', off: 'off the side' }[f.kind]}: “${f.text}”${f.id ? ` (${f.id})` : ''}`;
           if (said.has(line)) continue;

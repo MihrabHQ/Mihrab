@@ -86,7 +86,8 @@ gates now ask, and they deliberately ask different questions:
 - **preflight, everything on the very commit** — `ci.yml` on a push is the
   small check (types, lint, jest). The release starts `release-checks.yml` on
   the commit it is cut from, unless it is green there already, and waits: all
-  of CI, Android as F-Droid builds it, iOS, the Mac, desktop and web. About an
+  of CI, Android as F-Droid builds it, iOS and the Mac where something of
+  theirs has changed since they were last green, desktop and web. Up to an
   hour. Start it yourself beforehand and the release does not wait:
   `gh workflow run release-checks.yml --ref main`.
 

@@ -14,10 +14,13 @@ name: Release checks
 # has passed there already, and does not go on until it is green (P10,
 # scripts/release/preflight.ts). It also runs once a night, so that what a
 # commit's check leaves out is found the next morning and not on the day of a
-# release. At night Apple's apps are built only when something of theirs has
-# changed since the last time this was green (scripts/ci/native-changes.ts). By hand, for a commit that wants it:
+# release. By hand, for a commit that wants it:
 #
 #   gh workflow run release-checks.yml --ref main
+#
+# Apple's apps are built when something of theirs has changed since the last
+# time this was green (scripts/ci/native-changes.ts): GitHub is short of Macs.
+# To build them whatever has changed: gh workflow run native.yml --ref main
 #
 # A pull request gets all of CI and the native builds it can have changed
 # (native.yml): some are merged by a workflow, with nobody reading them.

@@ -7,7 +7,8 @@
  * time: a job waits fifteen minutes and is cancelled with "The job was not
  * acquired by Runner of type hosted even after multiple attempts". In the
  * three weeks to 25 December that was 361 jobs here, and most of the red
- * runs on main. A machine that is lost while it works is the same thing.
+ * runs on main. A machine that is lost while it works is the same thing, and
+ * so is one that did not get as far as our own steps.
  *
  * WHAT IS NOT RUN AGAIN
  *   - a run in which one job really failed: a second attempt would only bury it
@@ -34,6 +35,13 @@ export const NO_MACHINE = /was not acquired by Runner/;
 /** … and on one whose machine went away as it worked. A job that eats all the memory looks the same: twice, not nine times. */
 export const LOST_MACHINE = /lost communication with the server|received a shutdown signal/;
 const LOST_ATTEMPTS = 2;
+/**
+ * The steps before and after our own: the machine's setting up, and GitHub's
+ * own actions, which fetch and keep things. One of them that failed, or stood
+ * still until the job's time was up (a checkout did, 29 December 2026), says
+ * nothing of the code. Not the dependency review, whose answer is one.
+ */
+const NOT_OURS = /^(Set up job|Complete job|(Post )?Run (actions\/(checkout|setup-node|setup-java|cache|upload-artifact|download-artifact)|gradle\/actions\/setup-gradle)@)/;
 
 /** The step of a job that is red only because another is (ci.yml's `test`). */
 const SUMS_UP = 'Every job is green';
@@ -46,6 +54,12 @@ const fine = (c: string | null) => !c || c === 'success' || c === 'skipped' || c
 /** The jobs that did not end well, but for those that only sum the others up. */
 export function badJobs(jobs: Job[]): Job[] {
   return jobs.filter(j => !fine(j.conclusion) && !(j.steps ?? []).some(s => s.name === SUMS_UP && !fine(s.conclusion)));
+}
+
+/** Red in none of our own steps, and in one of theirs. */
+export function theirs(j: Job): boolean {
+  const red = (j.steps ?? []).filter(s => !fine(s.conclusion));
+  return red.length > 0 && red.every(s => NOT_OURS.test(s.name));
 }
 
 /**
@@ -69,8 +83,8 @@ export function verdict(run: Run, jobs: Job[], notes: (job: Job) => string[], ne
   for (const j of bad) {
     const said = notes(j).join('\n');
     if (NO_MACHINE.test(said)) continue;
-    if (!LOST_MACHINE.test(said)) return no(`"${j.name}" failed on its own`);
-    if (run.run_attempt >= LOST_ATTEMPTS) return no(`"${j.name}" lost its machine ${run.run_attempt} times`);
+    if (!LOST_MACHINE.test(said) && !theirs(j)) return no(`"${j.name}" failed on its own`);
+    if (run.run_attempt >= LOST_ATTEMPTS) return no(`"${j.name}" was let down by its machine ${run.run_attempt} times`);
   }
   if (newest !== run.id) return no('a newer run has replaced it');
   const wait = WAITS[run.run_attempt - 1];
