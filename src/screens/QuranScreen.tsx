@@ -102,6 +102,9 @@ import { useQuranTabRows } from './quran/useQuranTabRows';
 import { useQuranTabTexts } from './quran/useQuranTabTexts';
 import { surahMeaning } from '../quran/surahName';
 import { ChevronIcon, CloseIcon, MoreIcon, SearchIcon, StarIcon } from '../theme/icons';
+import { useWindowSize } from '../responsive/windowSize';
+import { useFontScale } from '../hooks/useFontScale';
+import { segmentsFit } from '../components/ui/SegmentedControl';
 
 /** A page that is not the one in front is a card, set back this far. */
 const CARD_SCALE = 0.92;
@@ -365,6 +368,14 @@ function QuranScreenPage() {
    * while that place is below the fold (`dockUntil`). From the dock every
    * press also brings the list up: that is what it is there for.
    */
+  // With large text the three stand one under another and would take the foot of
+  // the page, over the tab bar's names: then the page's own is the only one.
+  const windowWidth = useWindowSize().width;
+  const tabsStack = !segmentsFit(
+    [t('quran.tabSurah', 'Surah'), t('quran.tabJuz', 'Juz'), t('quran.tabBookmarks', 'Bookmarks')],
+    windowWidth - 2 * SPACING.lg - 2 * (44 + SPACING.sm),
+    useFontScale(),
+  );
   const tabsRow = (dock: boolean) => (
     <View style={styles.tabsRow}>
       <View style={styles.tabsGrow}>
@@ -642,13 +653,12 @@ function QuranScreenPage() {
             numberOfLines={1}
             style={[styles.english, { color: palette.muted }]}>
             {isArabic ? '' : `${surahMeaning(item, i18n.language)} · `}
-            {t('quran.ayahCount', { count: item.ayahCount })} ·{' '}
-            {item.type === 'meccan' ? t('quran.meccan') : t('quran.medinan')}
+            {t('quran.ayahCount', { count: item.ayahCount })}
           </Text>
           <Text
             numberOfLines={1}
             style={[styles.pageHint, { color: palette.muted }]}>
-            {t('quran.pageLabel', { page: startPage })}
+            {`${item.type === 'meccan' ? t('quran.meccan') : t('quran.medinan')} · ${t('quran.pageLabel', { page: startPage })}`}
           </Text>
         </View>
         <Text
@@ -1103,7 +1113,7 @@ function QuranScreenPage() {
         </GestureDetector>
         {/* The selector at the foot of the page, while its own place is
             below the fold — see `dockUntil`. */}
-        {dockUntil > 0 && !searching ? (
+        {dockUntil > 0 && !searching && !tabsStack ? (
           <GestureDetector gesture={dockDrag}>
             <Animated.View
               pointerEvents={docked ? 'auto' : 'none'}

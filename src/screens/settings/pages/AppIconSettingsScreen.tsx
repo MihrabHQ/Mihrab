@@ -11,7 +11,8 @@
  * (`native/MihrabAppIcon.ts`), and where there is no switch this page is
  * not offered.
  *
- * The design that matches this phone's maker is listed first. A phone
+ * The design that matches this phone's maker comes first and the other
+ * phones' last: "in your phone's style" listed all of them. A phone
  * cannot be asked which launcher it runs, so GrapheneOS is never guessed.
  */
 import { useCallback, useEffect, useState } from 'react';
@@ -27,6 +28,7 @@ import { quiet } from '../../../utils/quiet';
 import { SettingsGroup } from '../SettingsGroup';
 import { SettingsPage } from '../SettingsPage';
 import { keyUnder } from '../../../i18n/textKey';
+import { CheckIcon } from '../../../theme/icons';
 import { sure } from '../../../utils/sure';
 
 const DEFAULT_IMAGE = require('../../../../assets/app-icons/default.png') as number;
@@ -42,6 +44,8 @@ const MAKER_NAMES: Readonly<Record<string, string>> = {
 
 /** This phone's design, read once: a phone's maker does not change under the app. */
 const MINE: string | null = (() => {
+  // An iPhone does not name its maker, and has only one.
+  if (Platform.OS === 'ios') return 'glass';
   const c = (Platform.constants ?? {}) as { Manufacturer?: unknown; Brand?: unknown };
   return designForMaker([c.Manufacturer, c.Brand].filter(v => typeof v === 'string').join(' '));
 })();
@@ -81,7 +85,8 @@ export function AppIconSettingsScreen() {
 
   const mine = MINE;
   const system = APP_ICON_DESIGNS.filter(d => d.group === 'system');
-  const ordered = mine ? [...system.filter(d => d.id === mine), ...system.filter(d => d.id !== mine)] : system;
+  const mineOnly = system.filter(d => d.id === mine);
+  const others = system.filter(d => d.id !== mine);
   const more = APP_ICON_DESIGNS.filter(d => d.group === 'more');
 
   const nameOf = (d: AppIconDesign) => MAKER_NAMES[d.id] ?? t(keyUnder('appIcon.design', d.id));
@@ -102,6 +107,11 @@ export function AppIconSettingsScreen() {
           pressed && styles.pressed,
         ]}>
         <Image source={image} style={styles.image} />
+        {on ? (
+          <View style={[styles.tick, { backgroundColor: palette.accentSolid, borderColor: palette.card }]}>
+            <CheckIcon size={12} color={palette.onAccent} />
+          </View>
+        ) : null}
       </Pressable>
     );
   };
@@ -113,9 +123,6 @@ export function AppIconSettingsScreen() {
       <View key={d.id} style={styles.row}>
         <Text style={[styles.name, { color: palette.text }]}>
           {nameOf(d)}
-          {d.id === mine ? (
-            <Text style={[styles.hint, { color: palette.muted }]}>{`  ·  ${t('appIcon.forThisPhone', 'For this phone')}`}</Text>
-          ) : null}
         </Text>
         <View style={styles.tiles} accessibilityRole="radiogroup">
           {ids.map((id, i) =>
@@ -153,8 +160,12 @@ export function AppIconSettingsScreen() {
           </View>
         </View>
       </SettingsGroup>
-      <SettingsGroup title={t('appIcon.sectionSystem', "In your phone's style")}>{ordered.map(row)}</SettingsGroup>
+      {/* This phone's own style; the other phones' are further down, among the rest. */}
+      {mineOnly.length > 0 ? (
+        <SettingsGroup title={t('appIcon.sectionSystem', "In your phone's style")}>{mineOnly.map(row)}</SettingsGroup>
+      ) : null}
       <SettingsGroup title={t('appIcon.sectionMore', 'More icons')}>{more.map(row)}</SettingsGroup>
+      <SettingsGroup title={t('appIcon.sectionOthers')}>{others.map(row)}</SettingsGroup>
     </SettingsPage>
   );
 }
@@ -168,5 +179,16 @@ const styles = StyleSheet.create({
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.sm },
   tile: { padding: 3, borderRadius: RADIUS.lg, borderWidth: 2 },
   image: { width: SIZE, height: SIZE },
+  tick: {
+    position: 'absolute',
+    end: -3,
+    bottom: -3,
+    width: 22,
+    height: 22,
+    borderRadius: RADIUS.full,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   pressed: { opacity: 0.7 },
 });

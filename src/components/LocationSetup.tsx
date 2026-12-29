@@ -63,12 +63,22 @@ type Props = {
    * screen does not arrive unexplained.
    */
   unavailable?: 'off' | 'none';
+  /**
+   * The search, opened and closed from outside: the first run has a way back
+   * and a heading of its own over this, and had both twice while searching.
+   */
+  manual?: boolean;
+  onManual?: (open: boolean) => void;
+  /** A place was picked or typed here, the one already set included. */
+  onSet?: () => void;
 };
 
-export function LocationSetup({ palette, hideIntro, unavailable }: Props) {
+export function LocationSetup({ palette, hideIntro, unavailable, manual, onManual, onSet }: Props) {
   const { t } = useTranslation();
   const { updateSettings } = usePrayerSettings();
-  const [step, setStep] = useState<'choose' | 'manual'>('choose');
+  const [ownStep, setOwnStep] = useState<'choose' | 'manual'>('choose');
+  const step = manual === undefined ? ownStep : manual ? 'manual' : 'choose';
+  const setStep = (to: 'choose' | 'manual') => (onManual ? onManual(to === 'manual') : setOwnStep(to));
   // One ref for both steps: only ever one of them is mounted.
   // Taken apart here: the padding read off an object that also holds the
   // ref is, to the React Compiler, a ref read while rendering.
@@ -121,6 +131,7 @@ export function LocationSetup({ palette, hideIntro, unavailable }: Props) {
       manualLocationLabel: place.displayName,
       locationOnboardingComplete: true,
     });
+    onSet?.();
   };
 
   const completeManual = () => {
@@ -142,6 +153,7 @@ export function LocationSetup({ palette, hideIntro, unavailable }: Props) {
       manualLocationLabel: placeLabel,
       locationOnboardingComplete: true,
     });
+    onSet?.();
   };
 
   const useDeviceLocation = () => {
@@ -345,19 +357,24 @@ export function LocationSetup({ palette, hideIntro, unavailable }: Props) {
       style={[styles.fill, { backgroundColor: palette.bg }]}
       contentContainerStyle={[styles.manualContent, kbPadding]}
       keyboardShouldPersistTaps="handled">
+      {manual === undefined ? (
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('common.back')}
         onPress={() => setStep('choose')}
+        style={styles.backRow}
         hitSlop={12}>
         <ChevronIcon to="back" size={18} color={palette.accent} />
         <Text style={[styles.back, { color: palette.accent }]}>
           {t('common.back')}
         </Text>
       </Pressable>
-      <Text style={[styles.headline, { color: palette.text }]}>
-        {t('locationSetup.manualHeadline')}
-      </Text>
+      ) : null}
+      {hideIntro ? null : (
+        <Text style={[styles.headline, { color: palette.text }]}>
+          {t('locationSetup.manualHeadline')}
+        </Text>
+      )}
       <Text style={[styles.sub, { color: palette.muted }]}>
         {t('locationSetup.manualSub')}
       </Text>
@@ -475,10 +492,10 @@ const styles = StyleSheet.create({
   },
   linkBtn: { alignSelf: 'center', paddingVertical: 8, paddingHorizontal: 12 },
   linkBtnLabel: { fontSize: 16, fontWeight: '500', textAlign: 'center' },
+  backRow: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs, alignSelf: 'flex-start', marginBottom: SPACING.sm },
   back: {
     fontSize: 17, // tokens-ok-line: TYPE.headline target
     fontWeight: '400',
-    marginBottom: SPACING.sm,
   },
   input: {
     borderWidth: 1,

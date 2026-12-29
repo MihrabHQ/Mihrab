@@ -30,7 +30,7 @@ import { getHadithRecord, hydrateHadithRecord } from '../hadith/hadithStore';
 import { planOf } from '../hadith/hadithRecord';
 import { listRows, loadItem } from '../hadith/library';
 import { planProgress } from '../hadith/plan';
-import { quiet } from '../utils/quiet';
+import { noted, quiet } from '../utils/quiet';
 import { SYSTEM_TONE } from './systemTone';
 import { ROUTE_HADITH, ROUTE_HADITH_PLAN } from './notificationRoute';
 
@@ -92,7 +92,7 @@ export async function rescheduleHadithOfDay(opts: Options): Promise<void> {
   for (const at of fireTimes(opts.now ?? new Date(), hour, minute, DAILY_LOOK_AHEAD_DAYS)) {
     const id = dailyHadithId(at);
     // Not on this device (the hadith are a download): no notification for what cannot be opened.
-    const item = id ? await loadItem(id, opts.language).catch(() => null) : null;
+    const item = id ? await loadItem(id, opts.language).catch(noted('notifications/hadithReminders', null)) : null;
     if (!id || !item) continue;
     const body = [item.title, item.attribution ?? i18n.t('hadith.daily.from')].filter(Boolean).join('\n\n');
     try {

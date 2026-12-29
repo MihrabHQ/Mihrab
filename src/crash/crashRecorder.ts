@@ -54,6 +54,7 @@
  * failure to record is silence: the crash it was recording still happens.
  */
 import AsyncStorage from '../storage/appStorage';
+import { recentQuiet } from '../utils/quiet';
 
 /** One fatal JavaScript error, as written at the moment it happened. */
 export type JsCrash = {
@@ -91,6 +92,7 @@ export const OFFERED_KEY = '@mihrab/crash/offered.v1';
 
 const MAX_TRAIL = 40;
 const MAX_TRAIL_LINE = 240;
+const MAX_QUIET = 12;
 const MAX_MESSAGE = 2000;
 const MAX_STACK = 8000;
 const MAX_COMPONENT_STACK = 3000;
@@ -217,6 +219,13 @@ function installedVersion(): string {
   }
 }
 
+/** What was caught and passed over before it (utils/quiet.ts): often the first half of the story. */
+function quietTrail(now: number): string[] {
+  return recentQuiet()
+    .slice(-MAX_QUIET)
+    .map(q => scrub(`quiet ${Math.max(0, Math.round((now - q.at) / 1000))}s before: ${q.where}: ${q.message}`).slice(0, MAX_TRAIL_LINE));
+}
+
 /** Build the note for `error`. Exported for the tests; never throws. */
 export function crashFrom(error: unknown, now: number = Date.now()): JsCrash {
   const e = (error ?? {}) as { name?: unknown; message?: unknown; stack?: unknown; componentStack?: unknown; cause?: unknown };
@@ -233,7 +242,7 @@ export function crashFrom(error: unknown, now: number = Date.now()): JsCrash {
     componentStack: clip(scrub(text(e.componentStack)).trim(), MAX_COMPONENT_STACK),
     cause: e.cause == null ? '' : clip(scrub(describe(e.cause)), 400),
     context: { ...context },
-    trail: trail.slice(),
+    trail: [...trail, ...quietTrail(now)],
   };
 }
 

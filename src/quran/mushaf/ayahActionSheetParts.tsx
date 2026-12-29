@@ -192,15 +192,18 @@ export const styles = StyleSheet.create({
   },
   panelTab: {
     flex: 1,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 3,
     alignItems: 'center',
     paddingVertical: SPACING.sm,
     borderRadius: RADIUS.md - 3,
   },
-  panelTabLabel: { fontSize: TYPE.footnote.fontSize, fontWeight: '500' },
+  panelTabLabel: { flexShrink: 1, fontSize: TYPE.footnote.fontSize, fontWeight: '500' },
   tafsirBlock: { marginTop: SPACING.md, gap: SPACING.sm },
   tafsirMeta: { fontSize: TYPE.footnote.fontSize, fontStyle: 'italic' },
   wordMeanings: { marginTop: SPACING.sm, gap: SPACING.xs },
-  wordMeaningsHeader: { alignSelf: 'flex-start' },
+  wordMeaningsHeader: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: SPACING.xs },
   wordMeaningWord: { fontWeight: '500' },
   tafsirText: { fontSize: TYPE.callout.fontSize, lineHeight: 22 },
   // The more/less link keeps the leading edge; the share control is
@@ -232,6 +235,8 @@ export const styles = StyleSheet.create({
   // The card carries the top margin while the block is open.
   panelTabsInCard: { marginTop: 0 },
   hidePanel: {
+    flexDirection: 'row',
+    gap: SPACING.sm,
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: 44,

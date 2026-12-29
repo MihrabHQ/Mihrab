@@ -60,7 +60,7 @@ function IshaExtrasImpl({
           heading, a subtitle and a rule each cost the day's card a line
           it does not have on a phone. */}
       <View style={[styles.row, { borderTopColor: palette.border ?? palette.muted }]}>
-        <Text style={[styles.name, { color: palette.text }]} numberOfLines={1}>
+        <Text style={[styles.name, { color: palette.text }]}>
           {t('sunnah.witr', 'Witr')}
         </Text>
         <Pressable
@@ -90,7 +90,6 @@ function IshaExtrasImpl({
         <View style={[styles.divider, { backgroundColor: palette.border ?? palette.muted }]} />
         <Text
           style={[styles.name, { color: palette.text }]}
-          numberOfLines={1}
           // The note that this is not counted toward the streak is the
           // accessibility label's; on the line the name is enough.
           accessibilityLabel={`${t('sunnah.qiyam', 'Qiyam al-Layl')} — ${t(
@@ -158,6 +157,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: SPACING.sm,
+    flexWrap: 'wrap',
     paddingVertical: SPACING.xs,
     borderTopWidth: StyleSheet.hairlineWidth,
   },

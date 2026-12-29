@@ -21,8 +21,8 @@
  * The times are still shown to someone who steps BACK to this screen to
  * check what they entered, with Continue to go on.
  */
-import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, BackHandler, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useAppPalette } from '../../hooks/useAppPalette';
 import { usePrayerSettings } from '../../context/PrayerSettingsContext';
@@ -35,6 +35,7 @@ import { previewCoords, previewDay, PREVIEW_ROWS } from '../previewTimes';
 import {
   OnboardingFrame,
   OnboardingHeading,
+  OnboardingNav,
   PrimaryAction,
   QuietAction,
 } from '../OnboardingChrome';
@@ -119,9 +120,29 @@ export function LocationScreen({
   // Chosen again: on to the next question, as the first time.
   const where = `${settings.locationMode} ${settings.manualLatitude} ${settings.manualLongitude} ${settings.lastFetchedLatitude} ${settings.lastFetchedLongitude}`;
   const [was] = useState(where);
+  const moved = useRef(false);
+  const moveOn = useCallback(() => {
+    if (moved.current) return;
+    moved.current = true;
+    onAdvance();
+  }, [onAdvance]);
   useEffect(() => {
-    if (another && where !== was) onAdvance();
-  }, [another, where, was, onAdvance]);
+    if (another && where !== was) moveOn();
+  }, [another, where, was, moveOn]);
+
+  // The search is a step within this one: back, on the screen or the phone's
+  // own, closes it first.
+  const [searching, setSearching] = useState(change);
+  const nav = useContext(OnboardingNav);
+  const searchNav = useMemo(() => ({ ...nav, back: () => setSearching(false) }), [nav]);
+  useEffect(() => {
+    if (!searching) return undefined;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      setSearching(false);
+      return true;
+    });
+    return () => sub.remove();
+  }, [searching]);
   useEffect(() => {
     if (done && !wasDoneOnMount) onAdvance();
   }, [done, onAdvance, wasDoneOnMount]);
@@ -174,7 +195,7 @@ export function LocationScreen({
     );
   }
 
-  return (
+  const page = (
     <OnboardingFrame
       progress={progress}
       footer={
@@ -190,7 +211,10 @@ export function LocationScreen({
             <QuietAction
               testID="onboarding-location-another"
               label={t('onboarding.location.another')}
-              onPress={() => setAnother(true)}
+              onPress={() => {
+                setAnother(true);
+                setSearching(true);
+              }}
             />
           </>
         ) : undefined
@@ -237,6 +261,12 @@ export function LocationScreen({
       ) : (
         <View style={styles.embed}>
           <LocationSetup
+            manual={searching}
+            onManual={setSearching}
+            // The place already set, chosen again: nothing changes to move on by.
+            // Asked a moment later, so that a new place has been taken in first:
+            // the next question depends on it (London has a school to ask for).
+            onSet={another ? () => setTimeout(moveOn, 150) : undefined}
             // This screen asks the question in its own type, in the same
             // voice as the five around it; the widget's own headline and
             // subtitle would ask it a second time, in different words,
@@ -260,6 +290,7 @@ export function LocationScreen({
       )}
     </OnboardingFrame>
   );
+  return searching && !armed ? <OnboardingNav.Provider value={searchNav}>{page}</OnboardingNav.Provider> : page;
 }
 
 const styles = StyleSheet.create({

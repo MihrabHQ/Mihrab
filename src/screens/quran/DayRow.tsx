@@ -49,11 +49,11 @@ export function DayRow({
         style={({ pressed }) => [styles.body, pressed && styles.pressed]}>
         <View style={[styles.mark, icon ? { backgroundColor: wash ?? palette.accentBg } : null]}>{icon}</View>
         <View style={styles.text}>
-          <Text style={[styles.title, { color: palette.text }]} numberOfLines={2}>
+          <Text style={[styles.title, { color: palette.text }]} numberOfLines={3}>
             {title}
           </Text>
           {sub ? (
-            <Text style={[styles.sub, { color: palette.muted }]} numberOfLines={2}>
+            <Text style={[styles.sub, { color: palette.muted }]} numberOfLines={4}>
               {sub}
             </Text>
           ) : null}

@@ -147,7 +147,7 @@ describe('the vertical bar is the iPhone Duo’s alone', () => {
     expect(reader).toMatch(/NO_TEXT_SELECTION, columnPad\]/);
     const gate = read('src/quran/MushafReader.tsx');
     expect(gate).toMatch(/const gateBeside =\s*vbar != null && deviceClass === 'phone' && !props\.isFullscreen/);
-    expect(gate).toContain("[styles.gate, { backgroundColor: palette.bg }, gateBeside]");
+    expect(gate).toContain("paddingBottom: insets.bottom + SPACING.xl }, gateBeside]");
   });
 
   it('leaves no Modal in the app without a way clear of the bar', () => {

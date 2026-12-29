@@ -12,6 +12,10 @@ All notable changes to this project are documented here. The format is inspired 
 - **Headphones at the top of the mushaf.** Where the verse-by-verse view is switched off, its place in the header is now a pair of headphones: they open what to hear of the page you are on. *This page* plays that page and stops, over the end of one surah into the next where the page holds both; or go on from its first ayah, choose a range, or hear the surah, with the repeats, the speed and the reciter in the same sheet. It was all in an ayah's sheet only. With the verse-by-verse view on (*Settings → Quran*), the header is as it was. The new texts in twelve languages await native review.
 
 ### Changed
+- **After a break in a khatmah, a way on and not a debt.** Where the row said "462 pages behind" it now says where you carry on from and when you would finish, and a tap paces it from today. A memorised portion more than a week late is *due today*, without the count of days.
+- **Log: nothing looks chosen before you choose.** "On time" was tinted on every prayer not logged yet. With large text the four answers stand two to a row.
+- **App icons: this phone's own style comes first,** and the other phones' further down. The one in use has a tick, on the iPhone too.
+- **A hadith that is one sentence is no longer its own title,** in large letters over the same words. *Fasting* calls the Ramadan that was *Last Ramadan*.
 - **The first surah you open is there at once.** The text is in the app, so it opens as text, with a line that offers the printed pages (180 MB). It was a request for the download before the first word. Once the pages are on the device, or on their way, the Quran opens on them as before.
 - **An ayah's sheet: Play is right under the ayah, and what is about memorising is one row.** The sheet had up to thirteen rows of one weight, and Play stood last. The voice and its speed are a line under Play; *Memorising* opens to what can be marked, and says on the row itself when the ayah is known by heart.
 - **First run: the place that was found is named on the next page, with "Not right?" beside it,** and every page has a way back, on the iPhone too. Where the prayer times come from a source with one Asr for everybody, as in Sweden, the question about the school of law is left out: it changed nothing.
@@ -36,6 +40,11 @@ All notable changes to this project are documented here. The format is inspired 
 - **Three duas whose hadith every grader the app cites calls weak**: for entering the home (*Protection*), “…and made us Muslims” after eating (*Food*), and “By Your Noble Face” before sleeping (*Sleep*).
 
 ### Fixed
+- **Large text on a small phone, page by page.** What Settings' pages hold, the recommendations on the Quran page, the surahs to mark in Hifz, the month's source and the Log's lines are written out instead of cut; the tabs at the foot of the Quran page no longer cover half of it; and Tasbih scrolls from a slightly larger text on.
+- **Bengali and Hindi on the iPhone: the tops of the letters are no longer cut off on Today** (মাগরিব was read মাগারব). The date there uses the digits 0–9 as the rest does.
+- **A link to the month's shareable page opens it.** It opened the table.
+- **Library: a book whose download failed no longer offers to remove it,** and the crash page on Android has dark icons in the status bar on its light ground.
+- **A crash report you choose to send also says what the app had passed over just before**, such as an alert the phone refused. It holds no place and no coordinates, as before.
 - **Words that said something else in translation**: *Manual* read as a handbook in German, the 24-hour clock's *Off* as absent in Chinese, the light theme as a lamp, and the prayer as a supplication in Bengali, Hindi, Indonesian and Chinese.
 - **A screen reader names every switch**, and the dates of a backup and a sync follow the language and the clock of the app.
 - **The list of languages shows there is more below,** and ticks the one in use.

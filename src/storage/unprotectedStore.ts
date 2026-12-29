@@ -29,7 +29,7 @@ import { Platform } from 'react-native';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { nativeModule } from '../native/nativeModule';
 import NativeSyncFolder from '../native/specs/NativeSyncFolder';
-import { quiet } from '../utils/quiet';
+import { noted, quiet } from '../utils/quiet';
 
 function folder(): string {
   const dirs = ReactNativeBlobUtil.fs.dirs as { LibraryDir?: string; DocumentDir: string };
@@ -74,7 +74,7 @@ export async function unprotectedSet(key: string, value: string): Promise<void> 
     // and the caller reports the original error as it would have with no
     // fallback at all.
     if (!(await excludedFromBackup(path))) {
-      await ReactNativeBlobUtil.fs.unlink(path).catch(() => undefined);
+      await ReactNativeBlobUtil.fs.unlink(path).catch(noted('storage/unprotectedStore'));
       throw new Error(`The plain copy of ${key} could not be kept out of the backup`);
     }
   }

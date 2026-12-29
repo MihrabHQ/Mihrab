@@ -41,7 +41,7 @@ import {
   TextSizeStepper,
   useBackToTop,
 } from '../components/ui';
-import { CloseIcon, SearchIcon, ShareIcon, StarIcon } from '../theme/icons';
+import { ChevronIcon, CloseIcon, SearchIcon, ShareIcon, StarIcon } from '../theme/icons';
 import { duaShareText, type DuaShareParts } from '../share/shareText';
 import { ShareDuaSheet } from '../duas/ShareDuaSheet';
 import { buildDuaIndex, searchDuas } from '../duas/duaSearch';
@@ -215,7 +215,6 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
   // Forward is to the left on a mirrored page. A lone sign is not turned by
   // the text around it; the mark before it keeps any platform from doing so.
   const forward = rtl ? '\u200E\u2039' : '\u203A';
-  const folded = rtl ? '\u25C2' : '\u25B8';
   /** A page in Arabic names the books in Arabic; any other, as they are written. */
   const inArabic = i18n.language.startsWith('ar');
   const sourceShown = (words: string) => {
@@ -909,16 +908,9 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
                             { backgroundColor: palette.controlBg },
                           ]}
                         >
-                          <Text
-                            style={[
-                              styles.aidChipText,
-                              { color: palette.accentSolid },
-                            ]}
-                          >
-                            {`${sayOpen ? '▾' : folded} ${t(
-                              'duas.pronunciation',
-                              'Pronunciation',
-                            )}`}
+                          <ChevronIcon to={sayOpen ? 'down' : 'forward'} size={11} color={palette.accentSolid} />
+                          <Text style={[styles.aidChipText, { color: palette.accentSolid }]}>
+                            {t('duas.pronunciation', 'Pronunciation')}
                           </Text>
                         </Pressable>
                       ) : null}
@@ -934,16 +926,9 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
                             { backgroundColor: palette.controlBg },
                           ]}
                         >
-                          <Text
-                            style={[
-                              styles.aidChipText,
-                              { color: palette.accentSolid },
-                            ]}
-                          >
-                            {`${meanOpen ? '▾' : folded} ${t(
-                              'quran.viewToggleTranslation',
-                              'Translation',
-                            )}`}
+                          <ChevronIcon to={meanOpen ? 'down' : 'forward'} size={11} color={palette.accentSolid} />
+                          <Text style={[styles.aidChipText, { color: palette.accentSolid }]}>
+                            {t('quran.viewToggleTranslation', 'Translation')}
                           </Text>
                         </Pressable>
                       ) : null}
@@ -1104,10 +1089,10 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
                         onPress={() => togglePart(`${dua.id}|grades`)}
                         hitSlop={10}
                         testID={`dua-grades-${dua.id}`}
+                        style={styles.gradesLink}
                       >
-                        <Text style={[styles.meta, { color: palette.muted }]}>
-                          {`${openParts[`${dua.id}|grades`] ? '▾' : folded} ${t('duas.gradersDiffer')}`}
-                        </Text>
+                        <ChevronIcon to={openParts[`${dua.id}|grades`] ? 'down' : 'forward'} size={10} color={palette.muted} />
+                        <Text style={[styles.meta, { color: palette.muted }]}>{t('duas.gradersDiffer')}</Text>
                       </Pressable>
                     ) : null}
                   </View>
@@ -1274,7 +1259,11 @@ const styles = StyleSheet.create({
     gap: SPACING.sm,
     marginTop: 2,
   },
+  gradesLink: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs },
   aidChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.xs,
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.xs,
     borderRadius: RADIUS.full,

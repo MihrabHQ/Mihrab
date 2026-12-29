@@ -27,7 +27,7 @@ import {
 import { HOME_CARD_PADDING, HOME_CARD_RADIUS, HOME_SCREEN_PADDING } from './tokens';
 import { useIsActive } from '../../hooks/useIsActive';
 import { RADIUS, SPACING } from '../../theme/tokens';
-import { TYPE, labelLineHeight } from '../../theme/typography';
+import { TYPE, labelLine } from '../../theme/typography';
 import { inCalendar, useHijriCalendarVersion } from '../../hijri/useHijriCalendarVersion';
 import { ramadanRows } from '../../ramadan/ramadanSettings';
 
@@ -296,13 +296,12 @@ const styles = StyleSheet.create({
   bareBody: { flex: 1, minWidth: 0 },
   bareName: {
     fontSize: TYPE.callout.fontSize,
-    lineHeight: labelLineHeight(TYPE.callout.fontSize),
+    ...labelLine(TYPE.callout.fontSize),
     fontWeight: '400',
   },
   bareSecond: {
     fontSize: TYPE.caption.fontSize,
-    lineHeight: labelLineHeight(TYPE.caption.fontSize),
-    marginTop: 1,
+    ...labelLine(TYPE.caption.fontSize, 1),
   },
   bareTime: { fontSize: TYPE.title3.fontSize, fontWeight: '400' },
   bareDoor: { fontSize: TYPE.callout.fontSize, fontWeight: '400' },

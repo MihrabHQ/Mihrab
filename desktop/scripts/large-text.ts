@@ -1,0 +1,254 @@
+#!/usr/bin/env node
+/**
+ * Every page on a small phone, at the usual text size, a large
+ * one and a very large one, in English, German and Arabic: fails where text is cut, lies over
+ * other text, or runs off the side.
+ *
+ *   npx rspack build --mode production --env web
+ *   node scripts/large-text.ts [en|de|ar …] [--scale 1,1.3,2] [--only <part of a path>] [--shots <dir>]
+ *
+ * WHY THE WEB BUILD. The layout is the phones' own code (src/), and a browser
+ * can be asked of every word whether it was cut; a phone cannot, without a
+ * test app inside the app. A browser does not enlarge an app's text by itself,
+ * so what an iPhone and Android do is done here to the page as it is made:
+ * every font size and line height is multiplied (`insertRule`, where
+ * react-native-web writes its styles), and the window says it was
+ * (`fontScale`), which is what the pages ask when they choose a layout.
+ *
+ * WHAT IT DOES NOT SEE. `maxFontSizeMultiplier`, which a browser ignores: a
+ * number held to a size on the phone is larger here. The phone's own fonts,
+ * status bar and sheets. It is a net for whole pages, not the last word.
+ *
+ * A cut that is meant (a preview of a long text) is in `MEANT`, with its why.
+ */
+import fs from 'fs';
+import http from 'http';
+import path from 'path';
+import playwright from 'playwright-core';
+
+const args = process.argv.slice(2);
+const opt = (name: string) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
+const LANGS = ['en', 'de', 'ar'].filter(l => !args.some(a => ['en', 'de', 'ar'].includes(a)) || args.includes(l));
+/** What many have, and what the phones go up to (an iPhone higher still). */
+const SCALES = (opt('--scale') ?? '1,1.3,2').split(',').map(Number);
+const only = opt('--only');
+const shots = opt('--shots');
+const ROOT = path.join(import.meta.dirname, '..', 'build', 'web');
+/** Points of an iPhone SE and of the narrowest Android phones still sold. */
+const PHONE = { width: 360, height: 640 };
+
+const PAGES = [
+  '/', '/quran', '/hadith', '/dhikr/tasbih', '/dhikr/duas', '/dhikr/duas/morning', '/log', '/settings', '/month', '/month?share=1',
+  '/read/1', '/hifz', '/tilawah', '/fasting', '/tajweed', '/help',
+];
+
+/** Texts that may be cut: by the page and what the element or one around it is called or says. */
+const MEANT: { page: RegExp; what: RegExp; why: string }[] = [
+  { page: /^\/$/, what: /Mihrab|محراب/, why: 'the heart opens into a line after a moment, measured while it is still folded' },
+  { page: /share=1/, what: /./, why: 'the printed sheet, drawn to its own size and shown smaller' },
+  { page: /^\/quran/, what: /^surah-\d/, why: 'a row of the surah list: one height for all, the whole of it in its label' },
+  { page: /^\/month/, what: /Midnight|Third|Mitternacht|Drittel|منتصف|الثلث/, why: 'the columns past the edge: they follow the finger, and the edge fades to say so' },
+  { page: /^\/$/, what: /khatmah|Khatma|reading|lesen|ختم|قراءة/i, why: 'the two half doors shrink their word to fit, which a browser does not do' },
+  { page: /duas\/morning|tajweed|tilawah/, what: /^ ?(Morning|Morgen|الصباح|Reading the colours|Al-Fatihah|الفاتحة)$/, why: 'the title shrinks to fit, which a browser does not do' },
+  { page: /^\/log/, what: /\d{4}-\d\d-\d\d/, why: 'the month over the graph, wider than its column and drawn over the next' },
+];
+
+const TYPES: Record<string, string> = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', json: 'application/json', webp: 'image/webp', png: 'image/png', wasm: 'application/wasm', ttf: 'font/ttf' };
+const server = http.createServer((req, res) => {
+  const p = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname);
+  let file = path.join(ROOT, p === '/' ? 'index.html' : p);
+  let status = 200;
+  if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+    file = path.join(ROOT, '404.html');
+    status = 404;
+  }
+  res.writeHead(status, { 'content-type': TYPES[path.extname(file).slice(1)] ?? 'application/octet-stream' });
+  res.end(fs.readFileSync(file));
+});
+
+/** In the page, before anything of it runs: larger text, and a person who has been here before. */
+function prepare({ scale, seed }: { scale: number; seed: Record<string, string> }) {
+  if (!localStorage.getItem('large-text.seeded')) {
+    for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
+    localStorage.setItem('large-text.seeded', '1');
+  }
+  if (scale === 1) return;
+  const times = (css: string) => css.replace(/(font-size|line-height):\s*([\d.]+)px/g, (_, prop, n) => `${prop}:${Number(n) * scale}px`);
+  const insert = CSSStyleSheet.prototype.insertRule;
+  CSSStyleSheet.prototype.insertRule = function (rule: string, at?: number) {
+    return insert.call(this, times(rule), at);
+  };
+  // What is animated is written on the element, and not through a rule.
+  const set = CSSStyleDeclaration.prototype.setProperty;
+  CSSStyleDeclaration.prototype.setProperty = function (name: string, value: string | null, priority?: string) {
+    const px = /^(font-size|line-height)$/.test(name) && /^([\d.]+)px$/.exec(value ?? '');
+    return set.call(this, name, px ? `${Number(px[1]) * scale}px` : value, priority);
+  };
+}
+
+type Fault = { kind: 'cut' | 'over' | 'off'; text: string; id: string };
+
+/** In the page: what is wrong with it as it stands. */
+function look(): Fault[] {
+  const faults: Fault[] = [];
+  const seen = (e: Element): boolean => {
+    for (let n: Element | null = e; n; n = n.parentElement) {
+      const s = getComputedStyle(n);
+      if (s.display === 'none' || s.visibility === 'hidden' || Number(s.opacity) < 0.05) return false;
+    }
+    return true;
+  };
+  const idOf = (e: Element) => {
+    const ids: string[] = [];
+    for (let n: Element | null = e; n && ids.length < 3; n = n.parentElement) {
+      const id = n.getAttribute('data-testid') ?? n.getAttribute('aria-label');
+      if (id) ids.push(id.slice(0, 40));
+    }
+    return ids.join(' < ');
+  };
+  const scroller = (e: Element): Element | null => {
+    for (let n = e.parentElement; n; n = n.parentElement) {
+      if (/(auto|scroll)/.test(getComputedStyle(n).overflowX + getComputedStyle(n).overflowY)) return n;
+    }
+    return null;
+  };
+  const sideways = (e: Element) => {
+    for (let n = e.parentElement; n; n = n.parentElement) {
+      const s = getComputedStyle(n);
+      if (/(auto|scroll)/.test(s.overflowX) && n.scrollWidth > n.clientWidth + 1) return true;
+    }
+    return false;
+  };
+  const words: { e: Element; r: DOMRect; within: Element | null; text: string }[] = [];
+  for (const e of document.querySelectorAll('#root [dir], #root span, #root div')) {
+    if (![...e.childNodes].some(n => n.nodeType === 3 && n.textContent?.trim())) continue;
+    // A word inside a sentence is the sentence's.
+    if (e.parentElement && [...e.parentElement.childNodes].some(n => n.nodeType === 3 && n.textContent?.trim())) continue;
+    const r = e.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2 || r.bottom < 0 || r.top > innerHeight || !seen(e)) continue;
+    const text = (e.textContent ?? '').trim().replace(/\s+/g, ' ');
+    const s = getComputedStyle(e);
+    // The line's own height may be less than the letters': only a whole line gone is a cut.
+    const line = parseFloat(s.lineHeight) || parseFloat(s.fontSize) * 1.2;
+    const clipped = s.overflow !== 'visible' || s.overflowX !== 'visible';
+    if (clipped && (e.scrollWidth > e.clientWidth + 2 || e.scrollHeight > e.clientHeight + line * 0.6)) faults.push({ kind: 'cut', text: text.slice(0, 80), id: idOf(e) });
+    const range = document.createRange();
+    range.selectNodeContents(e);
+    const ink = clipped ? r : range.getBoundingClientRect();
+    if ((ink.right > innerWidth + 2 || ink.left < -2) && !sideways(e)) faults.push({ kind: 'off', text: text.slice(0, 80), id: idOf(e) });
+    words.push({ e, r: ink, within: scroller(e), text });
+  }
+  for (let i = 0; i < words.length; i++) {
+    for (let j = i + 1; j < words.length; j++) {
+      const a = words[i]!;
+      const b = words[j]!;
+      // What floats over a page that scrolls is over its words by design.
+      // So are the tabs at the foot, which the page goes on under.
+      const tab = (e: Element) => e.closest('[data-testid^="tab-"]') != null;
+      if (tab(a.e) !== tab(b.e)) continue;
+      if (a.within !== b.within || a.e.contains(b.e) || b.e.contains(a.e)) continue;
+      const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
+      const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+      const small = Math.min(a.r.height, b.r.height);
+      if (w > 4 && h > Math.max(4, small * 0.35)) {
+        // One of the two not on top at its middle is a page or a sheet under this one.
+        const top = (x: { e: Element; r: DOMRect }) => {
+          const at = document.elementFromPoint(Math.min(innerWidth - 2, Math.max(1, (x.r.left + x.r.right) / 2)), Math.min(innerHeight - 2, Math.max(1, (x.r.top + x.r.bottom) / 2)));
+          return at != null && (at === x.e || at.contains(x.e) || x.e.contains(at));
+        };
+        if (top(a) || top(b)) faults.push({ kind: 'over', text: `${a.text.slice(0, 40)} ✕ ${b.text.slice(0, 40)}`, id: `${idOf(a.e)} ✕ ${idOf(b.e)}` });
+      }
+    }
+  }
+  return faults;
+}
+
+await new Promise<void>(r => server.listen(0, '127.0.0.1', () => r()));
+const port = (server.address() as { port: number }).port;
+const base = `http://localhost:${port}`;
+const browser = await playwright.chromium.launch();
+let bad = 0;
+const day = (back: number) => {
+  const d = new Date();
+  d.setDate(d.getDate() - back);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+for (const lang of LANGS) {
+  for (const scale of SCALES) {
+    const context = await browser.newContext({ viewport: PHONE, locale: lang === 'en' ? 'en-GB' : lang, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+    // Nothing from outside: the pages are the app's own, and the same every night.
+    await context.route(u => u.hostname !== 'localhost', r => r.abort());
+    if (scale !== 1) {
+      await context.route(/\.js$/, async r => {
+        const answer = await r.fetch();
+        await r.fulfill({ response: answer, body: (await answer.text()).replace(/fontScale:1,/g, `fontScale:${scale},`) });
+      });
+    }
+    const statuses = ['on-time', 'late', 'on-time', 'missed', 'qadha'];
+    const seed = {
+      'prayerapp.settings.v1': JSON.stringify({ onboardingComplete: true, locationOnboardingComplete: true, languagePicked: true, language: lang, locationMode: 'manual', manualLatitude: 59.3293, manualLongitude: 18.0686, manualLocationLabel: 'Stockholm' }),
+      'prayerapp.journal.v1': JSON.stringify(Array.from({ length: 40 }, (_, i) => ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].map((prayer, n) => ({ date: day(i + 1), prayer, status: statuses[(i * 3 + n) % 5], loggedAt: new Date().toISOString() }))).flat()),
+      'mihrab.quran.v1': JSON.stringify({ lastRead: { surah: 15, ayah: 2, page: 262, mode: 'mushaf', updatedAt: Date.now() }, khatmah: [{ id: 'k1', startedAt: Date.now() - 20 * 864e5, targetDays: 30, pagesRead: 142, completedAt: null }] }),
+    };
+    await context.addInitScript(prepare, { scale, seed });
+    const page = await context.newPage();
+    const said = new Set<string>();
+    const check = async (name: string) => {
+      for (const down of [0, 1, 2]) {
+        if (down) {
+          await page.mouse.move(180, 400);
+          await page.mouse.wheel(0, 520);
+        }
+        await page.waitForTimeout(down ? 350 : 0);
+        const faults = (await page.evaluate(look)).filter(f => !MEANT.some(m => m.page.test(name) && m.what.test(`${f.id} ${f.text}`)));
+        for (const f of faults) {
+          const line = `${lang} ×${scale} ${name}: ${{ cut: 'cut', over: 'over one another', off: 'off the side' }[f.kind]}: “${f.text}”${f.id ? ` (${f.id})` : ''}`;
+          if (said.has(line)) continue;
+          said.add(line);
+          bad++;
+          console.log(line);
+        }
+        if (shots) await page.screenshot({ path: path.join(shots, `${lang}-${scale}-${name.replace(/\W+/g, '_')}-${down}.png`) });
+      }
+    };
+    const open = async (p: string) => {
+      await page.goto(base + p);
+      await page.waitForFunction(() => (document.getElementById('root')?.innerText.trim().length ?? 0) > 20 && !document.getElementById('loading'), null, { timeout: 60_000 });
+      await page.waitForTimeout(1500);
+    };
+    for (const p of PAGES.filter(x => !only || x.includes(only))) {
+      try {
+        await open(p);
+        await check(p);
+      } catch (e) {
+        bad++;
+        console.log(`${lang} ×${scale} ${p}: did not open: ${String(e).slice(0, 160)}`);
+      }
+    }
+    // Settings' own pages have no address: each row is pressed.
+    if (!only || 'settings'.includes(only)) {
+      await open('/settings');
+      // The rows of the index: a button with a name, as wide as the page.
+      const names = await page.evaluate(() =>
+        [...document.querySelectorAll('#root [role="button"][aria-label]')].filter(e => e.getBoundingClientRect().width > innerWidth * 0.7).map(e => e.getAttribute('aria-label') ?? ''),
+      );
+      for (const id of names) {
+        await open('/settings');
+        await page.locator(`#root [role="button"][aria-label="${id}"]`).last().click({ timeout: 5000 }).catch(() => undefined);
+        await page.waitForTimeout(1200);
+        await check(`settings › ${id}`);
+      }
+      if (names.length === 0) {
+        bad++;
+        console.log(`${lang} ×${scale} settings: no rows found`);
+      }
+    }
+    console.log(`${lang} ×${scale}: looked`);
+    await context.close();
+  }
+}
+await browser.close();
+server.close();
+console.log(bad ? `${bad} faults` : 'nothing cut, nothing over anything else');
+process.exitCode = bad ? 1 : 0;

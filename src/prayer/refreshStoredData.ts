@@ -32,6 +32,7 @@
  * somebody pressed, and a clean rebuild of a year on a provider with no
  * dataset behind it is some three hundred and sixty requests.
  */
+import { noted } from '../utils/quiet';
 import {
   monthKeyOf,
   refetchStoredMonths,
@@ -66,7 +67,7 @@ export async function refreshStoredPrayerData(
   // Never fatal: a device that cannot reach the CDN still has a cache to
   // rebuild from whatever its provider chain can answer with, and the
   // computed chain at the bottom of that cannot fail at all.
-  await refetchDatasetFor(params).catch(() => undefined);
+  await refetchDatasetFor(params).catch(noted('prayer/refreshStoredData'));
   await refetchStoredMonths(params, [monthKeyOf(month)]);
   await refreshPrayerDataCache(params, options.monthsAhead ?? 12, options.onProgress);
 }

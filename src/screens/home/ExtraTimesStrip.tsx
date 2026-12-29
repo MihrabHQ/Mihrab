@@ -20,7 +20,7 @@ import { useAppPalette } from '../../hooks/useAppPalette';
 import type { PrayerAlertMode } from '../../settings/alertModes';
 import { TABULAR_MAX_FONT_SCALE, tabularNumeralStyle } from '../../theme/textScale';
 import { RADIUS, SPACING } from '../../theme/tokens';
-import { TYPE, labelLineHeight } from '../../theme/typography';
+import { TYPE, labelLineHeight, labelLine } from '../../theme/typography';
 import { AlertModeButton, AlertModeRoom } from './AlertModeButton';
 import { LOG_CHECK_SIZE } from './LogCheck';
 import { STRIP_PAD, type HomeTier } from './homeBudget';
@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
   // width could push the last item of today's strip onto a second line the
   // moment a time was aimed at.
   dot: { position: 'absolute', start: -SPACING.xs, top: '50%', marginTop: -2.5, width: 5, height: 5, borderRadius: RADIUS.xs },
-  name: { fontSize: TYPE.footnote.fontSize, lineHeight: LINE, fontStyle: 'italic' },
+  name: { fontSize: TYPE.footnote.fontSize, ...labelLine(TYPE.footnote.fontSize), fontStyle: 'italic' },
   time: { fontSize: TYPE.footnote.fontSize, lineHeight: LINE, marginStart: SPACING.xs },
   // The bell is taller than the line; it overflows into the strip's
   // padding instead of setting the strip's height.

@@ -39,6 +39,7 @@
  * 23:40 in a Swedish winter and is answered at 00:05, and a drain that used
  * "today" would credit the wrong day and leave the real one blank.
  */
+import { noted } from '../utils/quiet';
 import type { JournalPrayer } from '../journal/journal';
 import { readWidgetContractLogQueueEntry } from './contract.generated';
 
@@ -183,7 +184,7 @@ export async function drainWidgetLogQueue(
   deps: DrainDeps,
 ): Promise<DrainResult> {
   const now = deps.now ?? Date.now();
-  const raw = await deps.take().catch(() => null);
+  const raw = await deps.take().catch(noted('widget/widgetLogQueue', null));
   const queue = coerceLogQueue(raw);
   if (queue.length === 0) {
     return { written: 0, skipped: 0, dropped: 0, failed: 0 };

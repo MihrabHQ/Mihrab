@@ -8,6 +8,7 @@
  * A string, so a screen holding it re-renders only when the periods change,
  * not on every prayer logged (React keeps an equal state).
  */
+import { noted } from '../utils/quiet';
 import { useEffect, useState } from 'react';
 import { loadPractice, subscribePractice } from '../practice/practiceStore';
 import { livePeriods, type ExcusedStore } from './excused';
@@ -29,7 +30,7 @@ export function useExcusedPrint(): string {
         .then(d => {
           if (live) setPrint(excusedPrint(d.excused));
         })
-        .catch(() => undefined);
+        .catch(noted('excused/useExcusedPrint'));
     };
     read();
     const off = subscribePractice(read);

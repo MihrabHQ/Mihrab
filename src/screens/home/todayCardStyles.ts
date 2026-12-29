@@ -6,7 +6,7 @@ import { Platform, StyleSheet } from 'react-native';
 import { HOME_SCREEN_PADDING, HOME_TABLE_RADIUS } from './tokens';
 import { PLAIN_PAD } from './plainHero';
 import { SPACING } from '../../theme/tokens';
-import { TYPE, labelLineHeight } from '../../theme/typography';
+import { TYPE, labelLine } from '../../theme/typography';
 
 /** The rail's thread, its head, and the soft ring round the head (dp). */
 export const RAIL_LINE = 2;
@@ -107,9 +107,9 @@ export const styles = StyleSheet.create({
   dayFaceLine: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm },
   todayDot: { width: 5, height: 5, borderRadius: 2.5 },
   // One line each, on the Latin line in every script (`labelLineHeight`).
-  dayWeekday: { fontSize: TYPE.callout.fontSize, lineHeight: labelLineHeight(TYPE.callout.fontSize), fontWeight: '400' },
+  dayWeekday: { fontSize: TYPE.callout.fontSize, ...labelLine(TYPE.callout.fontSize), fontWeight: '400' },
   dayDate: { fontWeight: '400' },
-  dayHijri: { fontSize: TYPE.caption.fontSize, lineHeight: labelLineHeight(TYPE.caption.fontSize), marginTop: 2 },
+  dayHijri: { fontSize: TYPE.caption.fontSize, ...labelLine(TYPE.caption.fontSize, 2) },
   dayBack: { fontWeight: '500' },
   /**
    * THE TOP ROW IS PHYSICAL: left to right in every language. The place
@@ -190,7 +190,7 @@ export const styles = StyleSheet.create({
   // §2.1, the `label` token).
   heroEyebrow: {
     fontSize: TYPE.footnote.fontSize,
-    lineHeight: labelLineHeight(TYPE.footnote.fontSize),
+    ...labelLine(TYPE.footnote.fontSize),
     fontWeight: '400',
   },
   heroEyebrowRow: {
@@ -303,7 +303,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginTop: SPACING.sm + 2,
   },
-  railLabel: { fontSize: TYPE.label.fontSize, lineHeight: labelLineHeight(TYPE.label.fontSize), fontWeight: '400' },
+  railLabel: { fontSize: TYPE.label.fontSize, ...labelLine(TYPE.label.fontSize), fontWeight: '400' },
   // Minimal: the figures in the middle of the line, the name and time
   // under them in the muted ink, and the footer a label at the foot —
   // every line centred, nothing at the edges, the way a clock face is.

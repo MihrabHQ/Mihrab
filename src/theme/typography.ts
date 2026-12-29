@@ -151,3 +151,17 @@ export function arabicTextStyle(kind: 'quran' | 'body' = 'body'): {
 export function labelLineHeight(fontSize: number): number {
   return Math.round(fontSize * 1.172 * 10) / 10;
 }
+
+/**
+ * `labelLineHeight` as a style: on an iPhone with room to draw in above the
+ * line. iOS draws a text inside its own box and no further, and the Bengali
+ * and Devanagari fonts go higher than a Latin line: the hook of "ি" was cut
+ * off, and "মাগরিব" was read "মাগারব". The box grows upwards by a quarter of
+ * the size and takes the same back from its margin, so nothing moves.
+ */
+export function labelLine(fontSize: number, marginTop = 0): { lineHeight: number; paddingTop?: number; marginTop?: number } {
+  const lineHeight = labelLineHeight(fontSize);
+  if (Platform.OS !== 'ios') return marginTop ? { lineHeight, marginTop } : { lineHeight };
+  const room = Math.round(fontSize * 0.25);
+  return { lineHeight, paddingTop: room, marginTop: marginTop - room };
+}

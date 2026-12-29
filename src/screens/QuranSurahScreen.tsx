@@ -355,7 +355,11 @@ function QuranSurahScreenPage() {
    * the device this never shows.
    */
   const pages = useMushafPages(isMushaf && !review && riwayahById(riwayah).render === 'glyph' && !IS_WEB_APP);
-  const askForPages = useCallback(() => void startMushafPagesDownload(), []);
+  const fetchPages = useCallback(() => void startMushafPagesDownload(), []);
+  // The header's book leads to the page as it always has: there, to what the
+  // pages are and their size, and back to the text.
+  const [asking, setAsking] = useState(false);
+  const asked = asking && pages === 'missing';
 
   if (waitingForMushaf || (isMushaf && pages === 'checking')) {
     return <View style={[styles.empty, { backgroundColor: palette.bg }]} />;
@@ -369,7 +373,7 @@ function QuranSurahScreenPage() {
     );
   }
 
-  return isMushaf && pages === 'here' ? (
+  return isMushaf && (pages === 'here' || asked) ? (
     <MushafSurahScreen
       surah={surah}
       surahNumber={surahNumber}
@@ -380,7 +384,7 @@ function QuranSurahScreenPage() {
       // Undefined, not a no-op: the muṣḥaf header draws the control only
       // when there is somewhere for it to go — and from a review's page
       // there always is: back to the review.
-      onToggleMode={verseByVerse || review ? toggleFromMushaf : undefined}
+      onToggleMode={asked ? () => setAsking(false) : verseByVerse || review ? toggleFromMushaf : undefined}
       onPage={onMushafPage}
       onBackAnswer={leaveFullscreen}
       hifzReview={pageReview ? review : undefined}
@@ -395,8 +399,8 @@ function QuranSurahScreenPage() {
       scrollToAyah={scrollToAyah}
       tafsirAyah={tafsirToOpen}
       onTafsirShown={onTafsirShown}
-      onToggleMode={isMushaf ? askForPages : toggleFromList}
-      onPrintedPages={isMushaf ? askForPages : undefined}
+      onToggleMode={isMushaf ? () => setAsking(true) : toggleFromList}
+      onPrintedPages={isMushaf ? fetchPages : undefined}
       onSurah={followToSurah}
       hifzReview={review}
     />

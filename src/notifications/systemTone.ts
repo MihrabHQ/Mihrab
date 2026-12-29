@@ -20,6 +20,7 @@
  * where its notifications are scheduled again (`retireSilentChannel`),
  * which is also the moment nothing is left pointing at it.
  */
+import { noted } from '../utils/quiet';
 import notifee from '../native/Alerts';
 import { Platform } from 'react-native';
 
@@ -45,5 +46,5 @@ export const SILENT_CHANNEL_IDS = {
  */
 export async function retireSilentChannel(id: string): Promise<void> {
   if (Platform.OS !== 'android') return;
-  await notifee.deleteChannel(id).catch(() => {});
+  await notifee.deleteChannel(id).catch(noted('notifications/systemTone'));
 }

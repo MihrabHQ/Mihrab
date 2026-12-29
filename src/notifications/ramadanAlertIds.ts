@@ -3,6 +3,7 @@
  * take a day's "log the fast" notice away the moment the day is recorded,
  * without importing the scheduler (which imports the writer).
  */
+import { noted } from '../utils/quiet';
 import notifee from '../native/Alerts';
 
 /** `data.route` of a question notice: Today, with the question's sheet open (`ramadan/askRequest.ts`). */
@@ -26,7 +27,7 @@ export function ramadanAlertId(kind: string, date: string): string {
 export async function retireAskAlerts(dates: readonly string[]): Promise<void> {
   for (const date of dates) {
     for (const kind of ['ask-start', 'ask-end', 'ask-end-again']) {
-      await notifee.cancelNotification(ramadanAlertId(kind, date)).catch(() => {});
+      await notifee.cancelNotification(ramadanAlertId(kind, date)).catch(noted('notifications/ramadanAlertIds'));
     }
   }
 }
@@ -34,6 +35,6 @@ export async function retireAskAlerts(dates: readonly string[]): Promise<void> {
 /** The fast of `date` was recorded: its notice is no longer a question. */
 export async function retireFastLogAlert(date: string): Promise<void> {
   const id = ramadanAlertId('fast-log', date);
-  await notifee.cancelTriggerNotification(id).catch(() => {});
-  await notifee.cancelNotification(id).catch(() => {});
+  await notifee.cancelTriggerNotification(id).catch(noted('notifications/ramadanAlertIds'));
+  await notifee.cancelNotification(id).catch(noted('notifications/ramadanAlertIds'));
 }

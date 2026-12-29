@@ -43,6 +43,7 @@
  * wrong and every app on it is wrong together; there is nothing here to
  * detect and nothing to fix.
  */
+import { noted } from '../utils/quiet';
 import { launchRead, launchWrite } from '../boot/launchReads';
 import type { PrayerDataProviderId } from '../settings/types';
 import { deviceUtcOffsetMinutes } from '../utils/utcOffset';
@@ -161,7 +162,7 @@ let reading: Promise<Known | null> | null = null;
  * is touched, it is answered by the time the load wants it.
  */
 export function primeTimezoneShift(): void {
-  void lastKnown().catch(() => null);
+  void lastKnown().catch(noted('prayer/timezoneShift', null));
 }
 
 async function lastKnown(): Promise<Known | null> {
@@ -371,7 +372,7 @@ let awaitingFix = false;
 let looking: Promise<unknown> | null = null;
 
 export async function timezoneShiftAwaitingFix(): Promise<boolean> {
-  if (looking) await looking.catch(() => null);
+  if (looking) await looking.catch(noted('prayer/timezoneShift', null));
   return awaitingFix;
 }
 

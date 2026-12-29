@@ -258,7 +258,7 @@ describe('the location screen', () => {
     // screen — and only a web build ever has a guess to offer.
     expect(src.match(/<QuietAction/g) ?? []).toHaveLength(2);
     // The other is for a place already set: it opens the picker again.
-    expect(src).toMatch(/onPress=\{\(\) => setAnother\(true\)\}/);
+    expect(src).toMatch(/setAnother\(true\);\s*setSearching\(true\);/);
     expect(src).toMatch(/<QuietAction[\s\S]*?onPress=\{\(\) => setChoosing\(true\)\}/);
     expect(src).toMatch(/useState<IpPlace \| null \| 'looking'>\(\s*IS_WEB_APP && !done \? 'looking' : null,?\s*\)/);
     expect(src).not.toMatch(/onboarding\.skip/);

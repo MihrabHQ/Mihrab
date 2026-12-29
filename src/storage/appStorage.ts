@@ -37,6 +37,7 @@
  * The launch's first reads have their own small store on top of this one
  * (boot/launchReads.ts); it is unchanged.
  */
+import { noted } from '../utils/quiet';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 type Fast = {
@@ -108,7 +109,7 @@ async function setTable(key: string, value: string): Promise<void> {
   const store = openTables();
   if (!store) return AsyncStorage.setItem(key, value);
   store.set(key, value);
-  await AsyncStorage.removeItem(key).catch(() => {});
+  await AsyncStorage.removeItem(key).catch(noted('storage/appStorage'));
 }
 
 async function removeTable(key: string): Promise<void> {

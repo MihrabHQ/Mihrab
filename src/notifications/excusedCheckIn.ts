@@ -21,7 +21,7 @@ import type { ExcusedStore } from '../excused/excused';
 import { checkInAt } from '../excused/excusedSlots';
 import { buildTimestampTrigger, canUseExactAlarms } from './scheduling';
 import { SYSTEM_TONE } from './systemTone';
-import { quiet } from '../utils/quiet';
+import { noted, quiet } from '../utils/quiet';
 
 /** Every check-in id starts with this, and nothing else's does. */
 export const EXCUSED_CHECK_IN_PREFIX = 'exc-';
@@ -43,7 +43,7 @@ async function ensureChannel(): Promise<string> {
 
 /** Cancel the check-in, scheduled or showing. */
 export async function cancelExcusedCheckIn(): Promise<void> {
-  await notifee.cancelTriggerNotification(EXCUSED_CHECK_IN_ID).catch(() => {});
+  await notifee.cancelTriggerNotification(EXCUSED_CHECK_IN_ID).catch(noted('notifications/excusedCheckIn'));
 }
 
 /**

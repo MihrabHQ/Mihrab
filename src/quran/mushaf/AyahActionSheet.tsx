@@ -98,7 +98,7 @@ import { adjacentAyah, findPageForAyah } from '../pages';
 import { ownSideAlign } from '../../i18n/foreignText';
 import { useLayoutRtl } from '../../i18n/useLayoutRtl';
 
-import { CheckIcon, CloseIcon, ShareIcon, StarIcon } from '../../theme/icons';
+import { CheckIcon, ChevronIcon, CloseIcon, ShareIcon, StarIcon } from '../../theme/icons';
 import {
   ayahShareText,
   ayahWithTafsirShareText,
@@ -213,6 +213,13 @@ export function AyahActionSheet({
   // The navigator the sheet's reader is in; none where the sheet is drawn
   // alone (a test), and then the card's root line is not a button.
   const navigation = useContext(NavigationContext);
+  // A link or a notification can bring another page over the reader while this
+  // is open; on an iPhone the sheet then stood over that page.
+  const closeOnBlur = useRef(onClose);
+  useEffect(() => {
+    closeOnBlur.current = onClose;
+  });
+  useEffect(() => (visible ? navigation?.addListener('blur', () => closeOnBlur.current()) : undefined), [navigation, visible]);
 
   /**
    * THE AYAH ON SHOW, which ‹ › can move away from the one the sheet was
@@ -1100,9 +1107,9 @@ export function AyahActionSheet({
                     ]}
                   >
                     {label}
-                    {/* The open one says it closes: tapping it again does. */}
-                    {on ? ' ▴' : ''}
                   </Text>
+                  {/* The open one says it closes: tapping it again does. */}
+                  {on ? <ChevronIcon to="up" size={11} color={palette.accentSolid} /> : null}
                 </Pressable>
               );
             })}
@@ -1333,8 +1340,8 @@ export function AyahActionSheet({
                       style={[styles.moreLink, { color: palette.accentSolid }]}
                     >
                       {t('quran.hardWords', 'Harder words (in Arabic)')}
-                      {wordMeaningsOpen ? '  ▴' : '  ▾'}
                     </Text>
+                    <ChevronIcon to={wordMeaningsOpen ? 'up' : 'down'} size={14} color={palette.accentSolid} />
                   </Pressable>
                   {wordMeaningsOpen ? (
                     <View>
@@ -1403,9 +1410,8 @@ export function AyahActionSheet({
                 pressed && styles.stepPressed,
               ]}
             >
-              <Text style={[styles.hidePanelLabel, { color: palette.accentSolid }]}>
-                ▴  {t('quran.hidePanel', 'Hide')}
-              </Text>
+              <ChevronIcon to="up" size={14} color={palette.accentSolid} />
+              <Text style={[styles.hidePanelLabel, { color: palette.accentSolid }]}>{t('quran.hidePanel', 'Hide')}</Text>
             </Pressable>
           ) : null}
           </View>

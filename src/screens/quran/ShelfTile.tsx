@@ -15,7 +15,7 @@ export function ShelfTile({
   kicker,
   title,
   text,
-  textLines = 1,
+  textLines = 4,
   width,
   label,
   onPress,
@@ -47,7 +47,7 @@ export function ShelfTile({
       {kicker ? (
         <View style={styles.head}>
           {icon}
-          <Text style={[styles.kicker, { color: palette.muted }]} numberOfLines={1}>
+          <Text style={[styles.kicker, { color: palette.muted }]} numberOfLines={2}>
             {kicker}
           </Text>
         </View>
@@ -55,7 +55,7 @@ export function ShelfTile({
       {title ? (
         <View style={styles.head}>
           {kicker ? null : icon}
-          <Text style={[styles.title, { color: palette.text }]} numberOfLines={1}>
+          <Text style={[styles.title, { color: palette.text }]} numberOfLines={2}>
             {title}
           </Text>
         </View>

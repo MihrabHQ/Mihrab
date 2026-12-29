@@ -72,7 +72,7 @@ import {
 } from './scheduling';
 import { modesFor, type PrayerAlertMode } from '../settings/alertModes';
 import { fullScreenAlarmAndroid, fullScreenAlarmData, setFullScreenAlarmSkyTheme } from './fullScreenAlarm';
-import { quiet } from '../utils/quiet';
+import { noted, quiet } from '../utils/quiet';
 import { logOfferedFor } from '../excused/excusedStore';
 
 /**
@@ -355,7 +355,7 @@ async function syncPreReminder(
     const at = epoch - minutes * 60_000;
 
     if (mode === 'silent') {
-      await notifee.cancelTriggerNotification(id).catch(() => undefined);
+      await notifee.cancelTriggerNotification(id).catch(noted('notifications/adhanMute'));
       return;
     }
     // Coming off silent. Past its own moment there is nothing to put
@@ -445,7 +445,7 @@ export async function adhanMuteToggleTask(
     if (mode === 'silent') {
       // Not a muted alarm — no alarm. Same as the home row, and the only
       // reading of "silent" that also keeps the prayer off the lock screen.
-      await notifee.cancelTriggerNotification(id).catch(() => undefined);
+      await notifee.cancelTriggerNotification(id).catch(noted('notifications/adhanMute'));
       return;
     }
 

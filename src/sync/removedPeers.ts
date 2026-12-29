@@ -40,7 +40,7 @@ import {
 } from '../storage/durableWrite';
 import { KEY_BYTES } from './pairingCode';
 import { fromBase64 } from './secureRandom';
-import { quiet } from '../utils/quiet';
+import { noted, quiet } from '../utils/quiet';
 
 /** Beside the peer list, and for the same reason: not in a cloud backup. */
 const REMOVED_KEY = SYNC_REMOVED_KEY;
@@ -145,7 +145,7 @@ function mutate<T>(
     return result;
   };
   const next = chain.then(run, run);
-  chain = next.catch(() => undefined);
+  chain = next.catch(noted('sync/removedPeers'));
   return next;
 }
 

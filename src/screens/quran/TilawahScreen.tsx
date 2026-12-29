@@ -444,7 +444,7 @@ function TilawahScreenPage() {
           </View>
         </View>
         <View style={styles.nowNames}>
-          <Text style={[styles.nowSurah, { color: palette.text }]} numberOfLines={1}>
+          <Text style={[styles.nowSurah, { color: palette.text }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
             {surahName(shownSurah, i18n.language)}
           </Text>
           <Text

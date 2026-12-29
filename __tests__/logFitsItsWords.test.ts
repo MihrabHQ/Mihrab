@@ -17,7 +17,7 @@ describe("the Log's status chips", () => {
     expect(chip).toContain("numberOfLines={fit && label.trim().includes(' ') ? 2 : 1}");
     expect(chip).toContain('adjustsFontSizeToFit={fit}');
     const log = sourceOf('src/screens/LogScreen.tsx');
-    expect(log).toMatch(/grow\s+fit\s+compact\s+label=\{t\(keyUnder\('journal\.statusShort'/);
+    expect(log).toMatch(/grow\s+half=\{wrapChips\}\s+fit\s+compact\s+label=\{t\(keyUnder\('journal\.statusShort'/);
   });
 });
 

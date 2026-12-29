@@ -84,7 +84,7 @@ export function TasbihScreen({ header }: { header?: ReactNode } = {}) {
    * arrows. Fitted to the screen, the ring lay over the dhikr above it and
    * "of 33" over the one below.
    */
-  const large = useFontScale() > TABULAR_MAX_FONT_SCALE;
+  const large = useFontScale() > 1.15;
   useAndroidSubScreenBack();
   // No manual header offset (v2.8.5) — see the note in DuasScreen. Tasbih
   // is a tab now, and the tab navigator's header is opaque: it insets the
@@ -230,7 +230,7 @@ export function TasbihScreen({ header }: { header?: ReactNode } = {}) {
       }}
       style={({ pressed }: { pressed: boolean }) => [
         styles.tapTarget,
-        large && styles.tapTargetLarge,
+        large ? styles.tapTargetLarge : styles.tapTargetFill,
         { transform: [{ scale: pressed ? 0.97 : 1 }] },
       ]}>
       <TasbihRing
@@ -280,7 +280,7 @@ export function TasbihScreen({ header }: { header?: ReactNode } = {}) {
       <View style={styles.peekBody}>
         <Text
           style={[styles.peekMeta, { color: palette.muted }]}
-          numberOfLines={1}>
+          numberOfLines={2}>
           {/* The Latin label is a spelling aid. Next to the Arabic it is
               already printed in, for a reader whose UI is Arabic, it is
               just a second alphabet saying the same word — so an Arabic
@@ -444,12 +444,12 @@ const styles = StyleSheet.create({
   },
   subtitle: { fontSize: TYPE.callout.fontSize, fontWeight: '400', textAlign: 'center' },
   tapTarget: {
-    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     gap: SPACING.lg,
   },
-  tapTargetLarge: { flex: 0, paddingVertical: SPACING.sm },
+  tapTargetFill: { flex: 1 },
+  tapTargetLarge: { paddingVertical: SPACING.sm },
   scroll: { gap: SPACING.lg, padding: SPACING.lg },
   // Light, like the hero's countdown: the ring is the emphasis, the
   // figure only has to be read.

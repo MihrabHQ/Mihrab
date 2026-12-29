@@ -71,7 +71,7 @@ import { httpUserAgent } from '../config/httpIdentity';
 import { Platform } from 'react-native';
 import { readAndroidDistribution } from '../distribution';
 import { fetchWithRetry } from '../utils/fetchWithRetry';
-import { quiet } from '../utils/quiet';
+import { noted, quiet } from '../utils/quiet';
 import {
   dropAllMethodPacks,
   engineRunsPacks,
@@ -332,7 +332,7 @@ async function switchTo(next: boolean): Promise<void> {
     incoming.clear();
     rebuild();
     await dropAllMethodPacks();
-    await Promise.all(CAPABLE.map(a => AsyncStorage.removeItem(LIST_KEY(a)).catch(() => {})));
+    await Promise.all(CAPABLE.map(a => AsyncStorage.removeItem(LIST_KEY(a)).catch(noted('providers/methodPackUse'))));
   }
   rebuild();
 }

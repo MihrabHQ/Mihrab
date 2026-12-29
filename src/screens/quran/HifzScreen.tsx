@@ -86,19 +86,23 @@ import { clearUnconfirmed, joinSittings, useUnconfirmed } from '../../quran/reci
 import { reciteAvailable } from '../../quran/recite/useReviewRecite';
 import { useRenderClock } from '../../hooks/useRenderClock';
 import { withArabicUi } from '../../i18n/ArabicUiScope';
+import { useFontScale } from '../../hooks/useFontScale';
 import { weekdayNames } from '../../utils/shortWeekdays';
+import { dateLocale } from '../../i18n/dateLocale';
+import { useWindowSize } from '../../responsive/windowSize';
 
 /** Pages a day (`hifzPages.ts`). Twenty is a juz'. */
 const BUDGETS = [1, 2, 3, 5, 10, 20] as const;
 
 /** The 114 surahs, four to a row. */
-const SURAH_ROWS = Array.from({ length: Math.ceil(SURAHS.length / 4) }, (_, i) => SURAHS.slice(i * 4, i * 4 + 4));
+const surahRows = (across: number) =>
+  Array.from({ length: Math.ceil(SURAHS.length / across) }, (_, i) => SURAHS.slice(i * across, i * across + across));
 
 /** A card's own heading: the section label without the rule and air a section head brings. */
 function CardHead({ label }: { label: string }) {
   const { palette } = useAppPalette();
   return (
-    <Text accessibilityRole="header" style={[styles.cardHead, { color: palette.muted }]} numberOfLines={1}>
+    <Text accessibilityRole="header" style={[styles.cardHead, { color: palette.muted }]}>
       {label}
     </Text>
   );
@@ -113,6 +117,11 @@ function HifzScreenPage() {
   // cannot see change — resolveRiwayah() (pageCache); hifzSurahName() (i18n.language  [src/i18n/index.ts)
   // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
   'use no memo';
+  // As many surahs side by side as their names have room for: at four, a
+  // small phone cut one in ten ("Al-Muddath…"), and large text nearly all.
+  const { width: windowWidth } = useWindowSize();
+  const across = Math.max(2, Math.min(4, Math.floor(windowWidth / (96 * useFontScale()))));
+  const rowsOfSurahs = useMemo(() => surahRows(across), [across]);
   // The time as of this render, as a value the React Compiler sees change
   // (hooks/useRenderClock.ts): the clock read here directly is kept stale.
   const clock = useRenderClock();
@@ -316,7 +325,7 @@ function HifzScreenPage() {
   const pace = hifzPace(hifz);
   const behind = hifzBehind(hifz, today);
   const days = recitationDays(hifz);
-  const onePlace = (n: number) => (Math.round(n * 10) / 10).toLocaleString(i18n.language);
+  const onePlace = (n: number) => (Math.round(n * 10) / 10).toLocaleString(dateLocale(i18n.language));
   const pagesText = (n: number) =>
     Number.isInteger(n) ? t('hifz.budgetPages', { defaultValue: '{{count}} pages', count: n }) : t('hifz.pagesN', { defaultValue: '{{pages}} pages', pages: onePlace(n) });
   const listed = allShown ? byDue : byDue.slice(0, STOCK_ROWS);
@@ -685,7 +694,7 @@ function HifzScreenPage() {
           })}
         </View>
         <View style={styles.grid}>
-          {SURAH_ROWS.map(row => (
+          {rowsOfSurahs.map(row => (
             <View key={row[0]?.number} style={styles.gridRow}>
           {row.map(s => {
             const on = known.has(s.number);
@@ -724,14 +733,14 @@ function HifzScreenPage() {
                   </View>
                 ) : null}
                 <Text style={[styles.cellNumber, on ? styles.onCell : { color: palette.muted }]}>{s.number}</Text>
-                <Text style={[styles.cellName, on ? styles.onCell : { color: palette.text }]} numberOfLines={1}>
+                <Text style={[styles.cellName, on ? styles.onCell : { color: palette.text }]} numberOfLines={2}>
                   {hifzSurahName(s.number, i18n.language)}
                 </Text>
               </Pressable>
             );
           })}
-              {/* The last row is short (114 is not a multiple of four): spacers keep its cells the width of the rest. */}
-              {Array.from({ length: 4 - row.length }, (_, k) => (
+              {/* The last row can be short: spacers keep its cells the width of the rest. */}
+              {Array.from({ length: across - row.length }, (_, k) => (
                 <View key={`gap${k}`} style={styles.cellGap} />
               ))}
             </View>

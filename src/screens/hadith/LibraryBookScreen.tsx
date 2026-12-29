@@ -666,6 +666,7 @@ function LibraryTextBookPage() {
                     )}
                     <Pressable
                       accessibilityRole="link"
+                      hitSlop={14}
                       onPress={() => void Linking.openURL(file.source.url).catch(() => undefined)}
                       style={({ pressed }) => pressed && styles.pressed}
                       testID="library-source"

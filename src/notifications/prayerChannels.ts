@@ -1,6 +1,7 @@
 /**
  * The Android channels the prayer alerts are heard on.
  */
+import { noted } from '../utils/quiet';
 import notifee, { AndroidImportance } from '../native/Alerts';
 import { Platform } from 'react-native';
 import i18n from '../i18n';
@@ -82,7 +83,7 @@ export async function ensureChannel(
       });
     } else {
       // No-op when the channel was never created (e.g. fresh installs).
-      await notifee.deleteChannel(option.androidChannelId).catch(() => {});
+      await notifee.deleteChannel(option.androidChannelId).catch(noted('notifications/prayerChannels'));
     }
   }
 
@@ -186,7 +187,7 @@ export async function daruriDelivery(
         // Silent on purpose, and said so (#134, `systemTone.ts`).
         sound: undefined,
       })
-      .catch(() => {});
+      .catch(noted('notifications/prayerChannels'));
   }
   return { ios: { interruptionLevel: 'passive' }, androidChannelId: DARURI_SILENT_CHANNEL_ID };
 }

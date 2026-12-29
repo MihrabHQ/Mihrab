@@ -14,6 +14,10 @@ name: Nightly
 #   a stricter check of the types: a missing `list[i]` is thought of
 #     (scripts/ci/strict.ts; a minute of the compiler's)
 #
+#   every page on a small phone at three text sizes, in English, German and
+#     Arabic: no text cut, over other text or off the side
+#     (desktop/scripts/large-text.ts)
+#
 #   six flows through the app on an Android emulator, as a person taps them
 #     (.maestro/README.md)
 #
@@ -85,6 +89,41 @@ jobs:
       - run: npm run typecheck
       - run: node node_modules/typescript/bin/tsc --noEmit && node node_modules/typescript/bin/tsc --noEmit -p tsconfig.app.json
       - run: node scripts/ci/strict.ts
+
+  large-text:
+    if: github.repository == 'MihrabHQ/Mihrab'
+    name: Large text on a small phone, ${{ matrix.lang }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [en, de, ar]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit
+      - run: npm ci --no-audit --prefix desktop
+      - name: The web build
+        working-directory: desktop
+        run: npx rspack build --mode production --env web
+      - name: A browser
+        working-directory: desktop
+        run: npx playwright-core install --with-deps chromium
+      - name: Every page
+        working-directory: desktop
+        run: |
+          mkdir -p ${{ runner.temp }}/shots
+          node scripts/large-text.ts ${{ matrix.lang }} --shots ${{ runner.temp }}/shots
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: failure()
+        with:
+          name: large-text-${{ matrix.lang }}
+          path: ${{ runner.temp }}/shots
+          retention-days: 7
 
   phone-flows:
     if: github.repository == 'MihrabHQ/Mihrab'

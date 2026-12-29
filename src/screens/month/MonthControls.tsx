@@ -122,7 +122,7 @@ function MonthControlsImpl({
           // month: past its correction list, or awaiting an update.
           (methodNote ? ` · ${methodNote}` : '')
         }
-        subtitleLines={hijriSpan ? 3 : 2}
+        subtitleLines={6}
         testID="month-step"
         prevLabel={t('month.previousMonth')}
         nextLabel={t('month.nextMonth')}

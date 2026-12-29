@@ -15,6 +15,7 @@
  * seconds — is kept with when it was taken. `deviceClockSkewSeconds()` is
  * synchronous, from memory, and 0 when nothing recent is known.
  */
+import { noted } from '../utils/quiet';
 import AsyncStorage from '../storage/appStorage';
 
 const KEY = 'clock.skew.v1';
@@ -114,7 +115,7 @@ export function noteServerDate(
     seconds: Math.round((server - deviceNowMs) / 1000),
     at: deviceNowMs,
   };
-  AsyncStorage.setItem(KEY, JSON.stringify(skew)).catch(() => undefined);
+  AsyncStorage.setItem(KEY, JSON.stringify(skew)).catch(noted('providers/clockSkew'));
 }
 
 /** Read the last measurement back at start. Never overrides one taken since. */

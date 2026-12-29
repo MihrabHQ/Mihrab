@@ -39,7 +39,7 @@ import { fingerprintOf, getDeviceIdentity } from './deviceIdentity';
 import { decode, KEY_BYTES } from './pairingCode';
 import { clearRemoval, noteRemoval, removalOf } from './removedPeers';
 import { fromBase64, toBase64 } from './secureRandom';
-import { quiet } from '../utils/quiet';
+import { noted, quiet } from '../utils/quiet';
 
 /**
  * Kept beside the secret half, in the Keystore / Keychain rather than
@@ -254,7 +254,7 @@ function mutate<T>(
   const next = chain.then(run, run);
   // Keep the chain alive after a failed write without turning that failure
   // into an unhandled rejection.
-  chain = next.catch(() => undefined);
+  chain = next.catch(noted('sync/peers'));
   return next;
 }
 

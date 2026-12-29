@@ -154,6 +154,6 @@ describe('an open section is one block that can be folded away', () => {
     expect(style).toMatch(/minHeight: 44/);
     expect(style).toMatch(/borderTopWidth/);
     expect(style).toMatch(/marginHorizontal: -SPACING\.md/);
-    expect(src).toMatch(/\{on \? ' ▴' : ''\}/);
+    expect(src).toMatch(/\{on \? <ChevronIcon to="up"/);
   });
 });

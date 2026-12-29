@@ -5,6 +5,7 @@ import { useEffect, useCallback } from 'react';
 import { syncBackgroundLocation } from '../../location/backgroundLocation';
 import { addDays } from '../../utils/prayerTimes';
 import { rememberedDayWord, rememberDayWord } from './dayWordsMemory';
+import { dateLocale } from '../../i18n/dateLocale';
 import { formatHijriNow, formatHijriLabel } from '../../hijri/formatHijriLabel';
 
 /** A day's name and dates, as the card writes them. */
@@ -97,11 +98,12 @@ export function useDayWords({
   const dayWord = useCallback(
     (dayOffset: number, kind: 'weekday' | 'date'): string => {
       const date = addDays(new Date(), dayOffset);
-      const key = `${kind}|${i18n.language}|${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+      // The digits were the phone's own before (v1).
+      const key = `2|${kind}|${i18n.language}|${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
       const kept = rememberedDayWord(key);
       if (kept !== undefined) return kept;
       const word = date.toLocaleDateString(
-        i18n.language,
+        dateLocale(i18n.language),
         kind === 'weekday' ? { weekday: 'long' } : { day: 'numeric', month: 'short' },
       );
       rememberDayWord(key, word);

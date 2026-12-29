@@ -50,7 +50,7 @@ import { Platform } from 'react-native';
 import AsyncStorage from '../storage/appStorage';
 import { METHODS_PACKS_BASE_URL } from '../config/datasets';
 import { sha256HexInSteps } from '../utils/sha256';
-import { quiet } from '../utils/quiet';
+import { noted, quiet } from '../utils/quiet';
 import { METHOD_REVISION } from './methodRevisions';
 import { methodPackIndexSigned } from './methodPackKeys';
 import { packNeedsExtraList } from './methodPackCompute';
@@ -191,7 +191,7 @@ function run(a: Authority): MethodPack | null {
     void settle(a, held.sha256, s => drop(s, a)).then(changed);
     return null;
   }
-  void AsyncStorage.setItem(LOADING_KEY, `${a}:${held.sha256}`).catch(() => {});
+  void AsyncStorage.setItem(LOADING_KEY, `${a}:${held.sha256}`).catch(noted('providers/methodPacks'));
   let pack: MethodPack | null = null;
   let why: string | null = null;
   let tested = false;
@@ -206,7 +206,7 @@ function run(a: Authority): MethodPack | null {
   } catch {
     why = 'it could not be run';
   }
-  void AsyncStorage.removeItem(LOADING_KEY).catch(() => {});
+  void AsyncStorage.removeItem(LOADING_KEY).catch(noted('providers/methodPacks'));
   if (why || !pack) {
     // …and whoever computes with packs is told, once it is written down: this one is gone.
     void settle(a, held.sha256, s => drop(s, a, why ?? 'it could not be run')).then(changed);
@@ -414,9 +414,9 @@ async function drop(state: State, a: Authority, why?: string): Promise<void> {
   const ran = inUse.delete(a);
   const was = waiting.delete(a) || ran;
   heldNow.delete(a);
-  await AsyncStorage.removeItem(PACK_KEY(a)).catch(() => {});
+  await AsyncStorage.removeItem(PACK_KEY(a)).catch(noted('providers/methodPacks'));
   // Its lists were for its revision alone: nothing reads them again.
-  await AsyncStorage.removeItem(METHOD_PACK_LIST_KEY(a)).catch(() => {});
+  await AsyncStorage.removeItem(METHOD_PACK_LIST_KEY(a)).catch(noted('providers/methodPacks'));
   if (was) changed();
 }
 
@@ -468,7 +468,7 @@ export function hydrateMethodPacks(): Promise<void> {
     let dirty = false;
     // The last start did not finish running a pack's code — one it held, or
     // one it was testing: that pack is not run again.
-    const stuck = await AsyncStorage.getItem(LOADING_KEY).catch(() => null);
+    const stuck = await AsyncStorage.getItem(LOADING_KEY).catch(noted('providers/methodPacks', null));
     if (stuck) {
       const [a, hash, where] = stuck.split(':');
       const why = 'the app stopped while it was being loaded';
@@ -490,7 +490,7 @@ export function hydrateMethodPacks(): Promise<void> {
         if (known && held && (!hash || held.sha256 === hash)) await drop(state, known, why);
       }
       dirty = true;
-      await AsyncStorage.removeItem(LOADING_KEY).catch(() => {});
+      await AsyncStorage.removeItem(LOADING_KEY).catch(noted('providers/methodPacks'));
     }
     for (const a of KNOWN) {
       const held = state.held[a];
@@ -503,7 +503,7 @@ export function hydrateMethodPacks(): Promise<void> {
       }
       // As it is kept, unread: a megabyte of code inside a line of JSON is
       // not parsed at a start that may never ask for it.
-      const raw = await AsyncStorage.getItem(PACK_KEY(a)).catch(() => null);
+      const raw = await AsyncStorage.getItem(PACK_KEY(a)).catch(noted('providers/methodPacks', null));
       if (!raw) {
         await drop(state, a);
         dirty = true;
@@ -517,7 +517,7 @@ export function hydrateMethodPacks(): Promise<void> {
       }
       waiting.set(a, { raw, held });
     }
-    if (dirty) await writeState(state).catch(() => {});
+    if (dirty) await writeState(state).catch(noted('providers/methodPacks'));
     if (inUse.size || waiting.size) changed();
   })().catch(e => quiet('providers/methodPacks', e));
   return hydration;
@@ -530,8 +530,8 @@ export function hydrateMethodPacks(): Promise<void> {
  */
 export async function dropAllMethodPacks(): Promise<void> {
   // A round in flight may be about to take one: after it, so that nothing it takes outlives this.
-  await round?.catch(() => {});
-  await hydration?.catch(() => {});
+  await round?.catch(noted('providers/methodPacks'));
+  await hydration?.catch(noted('providers/methodPacks'));
   await settling;
   const state = await readState();
   const held = KNOWN.filter(a => state.held[a]);
@@ -542,8 +542,8 @@ export async function dropAllMethodPacks(): Promise<void> {
   heldNow.clear();
   for (const a of held) delete state.held[a];
   delete state.settled;
-  await Promise.all(held.map(a => AsyncStorage.removeItem(PACK_KEY(a)).catch(() => {})));
-  await writeState(state).catch(() => {});
+  await Promise.all(held.map(a => AsyncStorage.removeItem(PACK_KEY(a)).catch(noted('providers/methodPacks'))));
+  await writeState(state).catch(noted('providers/methodPacks'));
   // A later switch back on starts from storage again.
   hydration = null;
   if (had) changed();
@@ -703,7 +703,7 @@ async function refreshOnce(fetchText: (path: string) => Promise<string | null>, 
       : pack.authority !== a || pack.revision !== e.revision
         ? 'it is not the pack the index names'
         : selfTest(pack, vectors, { authority: a, revision: e.revision, cases: e.cases });
-    await AsyncStorage.removeItem(LOADING_KEY).catch(() => {});
+    await AsyncStorage.removeItem(LOADING_KEY).catch(noted('providers/methodPacks'));
     if (why || !pack) {
       const said = why ?? 'it could not be run';
       state.bad[e.sha256] = said;

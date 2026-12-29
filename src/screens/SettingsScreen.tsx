@@ -78,10 +78,9 @@ export function SettingsScreen() {
                 <Text style={[styles.title, { color: palette.text }]}>
                   {t(page.titleKey)}
                 </Text>
-                {/* One line, and one line only. A blurb that wraps to
-                    three turns an index back into a page to read. */}
+                {/* As many lines as it says: cut after one, most of the rows
+                    ended in the middle of a word on a small phone. */}
                 <Text
-                  numberOfLines={1}
                   style={[styles.blurb, { color: palette.muted }]}>
                   {t(page.blurbKey)}
                 </Text>

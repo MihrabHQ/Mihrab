@@ -524,7 +524,7 @@
     "madhab_shafii": "Shafi'i",
     "madhab_hanbali": "Hanbali",
     "madhabCustom": "Not chosen",
-    "madhabHelp": "Shafi'i, Maliki and Hanbali take the same asr shadow, so choosing between them changes no time. Maliki also names the dawn prayer Subh and offers the second times.",
+    "madhabHelp": "Shafi'i, Maliki and Hanbali take the same Asr shadow, so choosing between them changes no time. Maliki also names the dawn prayer Subh and offers the second times.",
     "dhikrRemindersChannel": "Dhikr reminders",
     "dhikrRemindersSilentChannel": "Dhikr reminders (silent)",
     "laDesignNeedsAndroid16": "Styles need Android 16 or newer. This phone shows the standard card: the prayer, the time left and a progress bar.",
@@ -2537,6 +2537,8 @@
     "touchLockExplainFreeze": "The page is locked and answers nothing but a press and hold.",
     "keepAwakeHelp": "Holds the screen on while a surah, the mushaf or Tilawah is open, and lets go the moment you leave — so following the ayahs with the recitation playing does not mean tapping the screen to keep it lit. Your phone’s own screen timeout is left alone.",
     "khatmahBehindPages": "{{count}} pages behind",
+    "khatmahStartAgain": "Carry on from page {{page}}, and finish on {{date}}",
+    "khatmahStartAgainHelp": "The pages you missed are not counted against you",
     "khatmahBehindPages_one": "{{count}} page behind",
     "khatmahGap": "{{count}} pages unread on day {{day}}",
     "khatmahGap_one": "{{count}} page unread on day {{day}}",
@@ -2624,7 +2626,7 @@
       "suggested": "Recommended now"
     },
     "suggest": {
-      "kahf": "Friday's sunnah, from Thursday's maghrib",
+      "kahf": "Friday's sunnah, from Thursday's Maghrib",
       "mulk": "The Prophet ﷺ recited it every night before sleeping",
       "sajdahNight": "With Al-Mulk, before sleeping",
       "baqarahEnd": "Recited at night, they are enough for whoever recites them",
@@ -2868,12 +2870,12 @@
     "progressA11y": "Setup progress",
     "madhab": {
       "title": "How do you pray?",
-      "body": "This sets when asr begins for you.",
+      "body": "This sets when Asr begins for you.",
       "asr": "Asr today",
       "unsure": "I’m not sure",
-      "unsureNote": "We’ll use the majority asr — you can change this any time in Settings.",
+      "unsureNote": "We’ll use the majority Asr — you can change this any time in Settings.",
       "malikiSecond": "Also show the second prayer times (ikhtiyari and daruri)",
-      "note": "Only the Hanafi reckoning moves asr — the other schools share the majority time."
+      "note": "Only the Hanafi reckoning moves Asr — the other schools share the majority time."
     },
     "alerts": {
       "title": "Notify you at prayer times?",
@@ -2964,6 +2966,7 @@
     "balanceLine": "To make up: {{remaining}} · made up: {{madeUp}}",
     "makeUpLine": "Fasts to make up: {{count}}",
     "ramadanYear": "Ramadan {{year}}",
+    "lastRamadan": "Last Ramadan ({{year}})",
     "earlierYear": "Earlier year",
     "laterYear": "Later year",
     "typeQadha": "Make-up",
@@ -4669,6 +4672,7 @@
     "blurb": "The icon on your home screen",
     "sectionSystem": "In your phone's style",
     "sectionMore": "More icons",
+    "sectionOthers": "In other phones' style",
     "forThisPhone": "For this phone",
     "note": "Your home screen can take a few seconds to show the new icon. If it leaves the home screen, it is in the app list.",
     "failed": "The icon could not be changed.",

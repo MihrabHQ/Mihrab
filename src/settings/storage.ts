@@ -64,7 +64,7 @@ import {
   type PrayerAppSettings,
   type WidgetBackgroundMode,
 } from './types';
-import { quiet } from '../utils/quiet';
+import { noted, quiet } from '../utils/quiet';
 
 import {
   REMOVED_PRAYTIMES_DEV,
@@ -864,7 +864,7 @@ export function saveSettings(settings: PrayerAppSettings): Promise<void> {
     () => performSave(settings),
     () => performSave(settings),
   );
-  _saveQueue = next.catch(() => {});
+  _saveQueue = next.catch(noted('settings/storage'));
   return next;
 }
 

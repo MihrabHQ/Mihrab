@@ -1,4 +1,5 @@
 import type { PrayerTimesResult, UnifiedFetchParams } from './types';
+import { noted } from '../utils/quiet';
 import { fetchAladhanCalendar, fetchAladhanTimes } from './aladhan';
 import { getIslamiskaForbundetDatasetTimes } from './islamiskaForbundetDataset';
 import { getHabousDatasetTimes } from './habousDataset';
@@ -800,12 +801,12 @@ export async function fetchPrayerTimesUnified(
         p.latitude,
         p.longitude,
         true,
-      ).catch(() => null);
+      ).catch(noted('providers/fetchPrayerTimes', null));
       // At the city's own point, as the site computes it, when one is near —
       // to the site's own precision when the phone holds a year of the
       // city's to fit it from (the listed point is cut to the arc-minute).
       const point = near
-        ? await namazvaktiCityPoint(near).catch(() => null)
+        ? await namazvaktiCityPoint(near).catch(noted('providers/fetchPrayerTimes', null))
         : null;
       const atLat = point?.lat ?? near?.lat ?? p.latitude;
       const atLon = point?.lon ?? near?.lon ?? p.longitude;

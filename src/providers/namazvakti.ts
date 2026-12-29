@@ -35,6 +35,7 @@
  *      calendar's method is computed on the phone, at the city's own point
  *      fitted from a year it holds (`fitNamazvaktiPoint`).
  */
+import { noted } from '../utils/quiet';
 import AsyncStorage from '../storage/appStorage';
 import { httpUserAgent } from '../config/httpIdentity';
 import { recordServerIndex, type ServerStatus } from '../prayer/dataStatus';
@@ -563,7 +564,7 @@ export async function namazvaktiHeld(
   latitude: number,
   longitude: number,
 ): Promise<{ city: NvCity; fetchedAt: string | null } | null> {
-  const city = await nearestNamazvaktiCity(latitude, longitude, true).catch(() => null);
+  const city = await nearestNamazvaktiCity(latitude, longitude, true).catch(noted('providers/namazvakti', null));
   if (!city) return null;
   const year = memYears.get(city.id) ?? (await readJson<NamazvaktiYear>(`${CITY_PREFIX}${city.id}`));
   return { city, fetchedAt: year?.fetchedAt ?? null };
@@ -944,7 +945,7 @@ type StoredFit = { fetchedAt: string; fit: NamazvaktiFittedPoint | null };
  */
 export async function namazvaktiCityPoint(city: NvCity): Promise<NamazvaktiFittedPoint | null> {
   if (memFits.has(city.id)) return memFits.get(city.id)!;
-  const year = await loadYear(city.id, '', true).catch(() => null);
+  const year = await loadYear(city.id, '', true).catch(noted('providers/namazvakti', null));
   if (!year) return null;
   const stored = await readJson<StoredFit>(`${FIT_PREFIX}${city.id}`);
   if (stored && stored.fetchedAt === year.fetchedAt && 'fit' in stored) {
@@ -960,7 +961,7 @@ export async function namazvaktiCityPoint(city: NvCity): Promise<NamazvaktiFitte
 
 /** Drop what is held for the nearest city and fetch its year again. */
 export async function refetchNamazvaktiNow(latitude: number, longitude: number): Promise<void> {
-  const city = await nearestNamazvaktiCity(latitude, longitude).catch(() => null);
+  const city = await nearestNamazvaktiCity(latitude, longitude).catch(noted('providers/namazvakti', null));
   if (!city) return;
   memYears.delete(city.id);
   memFits.delete(city.id);

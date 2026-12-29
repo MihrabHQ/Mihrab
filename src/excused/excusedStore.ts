@@ -19,7 +19,7 @@
  */
 import { durableEncryptedGet, durableEncryptedSet } from '../storage/durableWrite';
 import { EXCUSED_KEY, primePractice } from '../practice/practiceStore';
-import { quiet } from '../utils/quiet';
+import { noted, quiet } from '../utils/quiet';
 import {
   addPeriod,
   coerceExcused,
@@ -83,7 +83,7 @@ export function changeExcused(
       return null;
     }
   });
-  chain = run.catch(() => undefined);
+  chain = run.catch(noted('excused/excusedStore'));
   return run;
 }
 
@@ -107,7 +107,7 @@ export function afterChange(store: ExcusedStore): void {
   try {
     const { rescheduleExcusedCheckIn } =
       require('../notifications/excusedCheckIn') as typeof import('../notifications/excusedCheckIn');
-    void rescheduleExcusedCheckIn(store).catch(() => undefined);
+    void rescheduleExcusedCheckIn(store).catch(noted('excused/excusedStore'));
   } catch (quietError) {
     quiet('excused/excusedStore', quietError);
   }

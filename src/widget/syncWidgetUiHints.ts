@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { noted } from '../utils/quiet';
 import { Platform, AppState } from 'react-native';
 import { afterFirstPaint } from '../boot/firstPaint';
 import { useAllPrayerSettings } from '../context/PrayerSettingsContext';
@@ -284,7 +285,7 @@ export function useSyncWidgetUiHints(): void {
   useEffect(() => {
     if (!hydrated || !nativeSynced || Platform.OS !== 'android') return;
     const mod = getPrayerWidgetModule();
-    void mod?.setAndroidWidgetSky?.(skyBg, skyAccent)?.catch(() => {});
+    void mod?.setAndroidWidgetSky?.(skyBg, skyAccent)?.catch(noted('widget/syncWidgetUiHints'));
   }, [hydrated, nativeSynced, skyBg, skyAccent]);
 
   // And the whole day ahead (widget/widgetSkySchedule.ts), so a widget
@@ -301,7 +302,7 @@ export function useSyncWidgetUiHints(): void {
     const mod = getPrayerWidgetModule();
     if (!mod?.setWidgetSkySchedule) return;
     if (!day || !dayKey) {
-      void mod.setWidgetSkySchedule(null).catch(() => {});
+      void mod.setWidgetSkySchedule(null).catch(noted('widget/syncWidgetUiHints'));
       return;
     }
     // Three hundred samples of the sky, each a sun, a moon and a mood: a
@@ -312,7 +313,7 @@ export function useSyncWidgetUiHints(): void {
     void afterFirstPaint().then(() => {
       if (cancelled) return;
       const schedule = widgetSkySchedule(day, settings.skyVariant, WIDGET_TAKES_APPS_OWN_SKY);
-      void mod.setWidgetSkySchedule?.(schedule.length ? JSON.stringify(schedule) : null).catch(() => {});
+      void mod.setWidgetSkySchedule?.(schedule.length ? JSON.stringify(schedule) : null).catch(noted('widget/syncWidgetUiHints'));
     });
     return () => {
       cancelled = true;

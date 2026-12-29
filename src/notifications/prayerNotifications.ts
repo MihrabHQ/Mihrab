@@ -56,7 +56,7 @@ import {
   clampPrePrayerReminderMinutes,
   ymdLocal,
 } from './scheduling';
-import { quiet } from '../utils/quiet';
+import { noted, quiet } from '../utils/quiet';
 import { loadSettings } from '../settings/storage';
 
 // Re-exported: this was its home before the Live Activity's button became
@@ -151,7 +151,7 @@ async function clearStaleDisplayedPrayerNotifications(
     }
     const t = prayerNotificationTime(id);
     if (t != null && t < now - STALE_DISPLAYED_GRACE_MS) {
-      await notifee.cancelDisplayedNotification(id).catch(() => {});
+      await notifee.cancelDisplayedNotification(id).catch(noted('notifications/prayerNotifications'));
     }
   }
 }
@@ -194,7 +194,7 @@ async function cancelOwnedPrayerNotifications(
     quiet('notifications/prayerNotifications', quietError);
     // Older notifee versions / flaky native module — fall back to bulk cancel
     // so we at least don't leak orphan notifications. Better than skipping.
-    await notifee.cancelTriggerNotifications().catch(() => {});
+    await notifee.cancelTriggerNotifications().catch(noted('notifications/prayerNotifications'));
     return;
   }
   for (const t of existing) {
@@ -203,7 +203,7 @@ async function cancelOwnedPrayerNotifications(
     if (id === PREVIEW_NOTIFICATION_ID) continue; // never cancel the preview
     if (!id.startsWith(PRAYER_NOTIFICATION_ID_PREFIX)) continue; // only ours
     if (keep.has(id)) continue;
-    await notifee.cancelTriggerNotification(id).catch(() => {});
+    await notifee.cancelTriggerNotification(id).catch(noted('notifications/prayerNotifications'));
   }
 }
 
@@ -216,7 +216,7 @@ export async function previewAdhanSound(
     clearTimeout(_previewCancelTimeout);
     _previewCancelTimeout = null;
   }
-  await notifee.cancelNotification(PREVIEW_NOTIFICATION_ID).catch(() => {});
+  await notifee.cancelNotification(PREVIEW_NOTIFICATION_ID).catch(noted('notifications/prayerNotifications'));
 
   // iOS: play the FULL adhan in-app (the Settings screen is open, so this is
   // foreground playback). The notification sound is capped at 30s, so previewing
@@ -271,7 +271,7 @@ export async function previewAdhanSound(
   // Auto-cancel after 30 s (adhan recordings are ~30–60 s; this clears the banner)
   _previewCancelTimeout = setTimeout(() => {
     _previewCancelTimeout = null;
-    notifee.cancelNotification(PREVIEW_NOTIFICATION_ID).catch(() => {});
+    notifee.cancelNotification(PREVIEW_NOTIFICATION_ID).catch(noted('notifications/prayerNotifications'));
   }, 30000);
 }
 
@@ -283,7 +283,7 @@ export async function stopAdhanPreview(): Promise<void> {
   }
   void AdhanPlayer.stop();
   void AdhanPreview.stop();
-  await notifee.cancelNotification(PREVIEW_NOTIFICATION_ID).catch(() => {});
+  await notifee.cancelNotification(PREVIEW_NOTIFICATION_ID).catch(noted('notifications/prayerNotifications'));
 }
 
 /**
@@ -346,7 +346,7 @@ export async function dropDaruriAlertsForLogged(
       const start = parseDaruriStartId(id);
       const end = start ? null : parseDaruriEndId(id);
       if ((start && isAnswered(start.key, start.ms)) || (end && end.keys.every(k => isAnswered(k, end.ms)))) {
-        await notifee.cancelDisplayedNotification(id).catch(() => {});
+        await notifee.cancelDisplayedNotification(id).catch(noted('notifications/prayerNotifications'));
       }
     }
   } catch (quietError) {
@@ -357,7 +357,7 @@ export async function dropDaruriAlertsForLogged(
     const start = parseDaruriStartId(id);
     if (start) {
       if (isAnswered(start.key, start.ms)) {
-        await notifee.cancelTriggerNotification(id).catch(() => {});
+        await notifee.cancelTriggerNotification(id).catch(noted('notifications/prayerNotifications'));
       }
       continue;
     }
@@ -366,7 +366,7 @@ export async function dropDaruriAlertsForLogged(
     if (!end) continue;
     const keep = end.keys.filter(k => !isAnswered(k, end.ms));
     if (keep.length === end.keys.length) continue;
-    await notifee.cancelTriggerNotification(id).catch(() => {});
+    await notifee.cancelTriggerNotification(id).catch(noted('notifications/prayerNotifications'));
     if (keep.length === 0) continue;
     // Redrawn from the id alone: the instant is in it, and the body of
     // this notification never mentions a time.
@@ -402,7 +402,7 @@ export async function dropDaruriAlertsForLogged(
         },
         { type: TriggerType.TIMESTAMP, timestamp: end.ms },
       )
-      .catch(() => {});
+      .catch(noted('notifications/prayerNotifications'));
   }
 }
 
@@ -447,7 +447,7 @@ export function syncPrayerNotifications(
     () => syncPrayerNotificationsNow(params),
     () => syncPrayerNotificationsNow(params),
   );
-  syncChain = run.catch(() => undefined);
+  syncChain = run.catch(noted('notifications/prayerNotifications'));
   return run;
 }
 
@@ -515,7 +515,7 @@ async function daysAhead(
 async function forgetAlertPlan(): Promise<void> {
   await saveAlertPlan(null);
   if (Platform.OS !== 'ios') return;
-  await notifee.cancelTriggerNotification(COVERAGE_NOTICE_ID).catch(() => {});
+  await notifee.cancelTriggerNotification(COVERAGE_NOTICE_ID).catch(noted('notifications/prayerNotifications'));
 }
 
 /**
@@ -546,9 +546,9 @@ async function keepAlertPlan(
     };
     const noticeTrigger = (timestamp: number): TimestampTrigger => ({ type: TriggerType.TIMESTAMP, timestamp });
     // One already shown has been answered: the next alerts are written.
-    await notifee.cancelDisplayedNotification(COVERAGE_NOTICE_ID).catch(() => {});
+    await notifee.cancelDisplayedNotification(COVERAGE_NOTICE_ID).catch(noted('notifications/prayerNotifications'));
     if (at != null) await notifee.createTriggerNotification(notice, noticeTrigger(at));
-    else await notifee.cancelTriggerNotification(COVERAGE_NOTICE_ID).catch(() => {});
+    else await notifee.cancelTriggerNotification(COVERAGE_NOTICE_ID).catch(noted('notifications/prayerNotifications'));
     await saveAlertPlan({
       v: 1,
       alerts: planned.map(p => ({ at: p.at, ...asPosted(p.notification, p.trigger) })),

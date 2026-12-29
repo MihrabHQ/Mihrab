@@ -133,9 +133,12 @@ import { useSunnahTaps } from './log/useSunnahTaps';
 import { useLogRecords } from './log/useLogRecords';
 import { useDaySwipe } from './log/useDaySwipe';
 import { PenIcon } from '../theme/icons';
+import { useFontScale } from '../hooks/useFontScale';
 import { dateLocale } from '../i18n/dateLocale';
 
 export function LogScreen() {
+  // Past this size four words do not share a phone's row ("Miss…").
+  const wrapChips = useFontScale() > 1.35;
   const { t, i18n } = useTranslation();
   const { palette } = useAppPalette();
   const clock = useClockFormatter();
@@ -718,6 +721,7 @@ export function LogScreen() {
             <Stepper
               title={isToday ? t('journal.todayLabel') : selectedLabel}
               subtitle={selectedHijriLine}
+              subtitleLines={4}
               prevLabel={t('log.previousDay')}
               nextLabel={t('log.nextDay')}
               onPrev={() => stepDay(-1)}
@@ -784,7 +788,7 @@ export function LogScreen() {
                     the odd nights of the last ten — the evenings Today
                     says it (`ODD_NIGHT_EVES`; it was the day after). */}
                 {ODD_NIGHT_EVES.includes(ramadanDay) ? (
-                  <Text style={[styles.notYet, { color: palette.muted }]} numberOfLines={1}>
+                  <Text style={[styles.notYet, { color: palette.muted }]}>
                     {t('ramadan.oddNight', 'An odd night of the last ten nights')}
                   </Text>
                 ) : null}
@@ -798,7 +802,7 @@ export function LogScreen() {
                     disabled={!dayFastPeriod}
                     onPress={() => dayFastPeriod && excusedFlow.openPeriodSheet(dayFastPeriod.id, null)}
                     hitSlop={8}>
-                    <Text style={[styles.notYet, { color: palette.muted }]} numberOfLines={1}>
+                    <Text style={[styles.notYet, { color: palette.muted }]}>
                       {t('excused.fastExcusedRow', 'The fast: excused')}
                     </Text>
                   </Pressable>
@@ -812,7 +816,6 @@ export function LogScreen() {
                     compact
                     label={t('ramadan.fastCheckFasted', 'Fasted')}
                     selected={dayFastState === 'fasted'}
-                    suggested={dayFastState === 'blank'}
                     onPress={dayFastState === 'fasted' || dayFastState === 'blank' ? toggleFast : markFastedInstead}
                   />
                   <Chip
@@ -948,7 +951,7 @@ export function LogScreen() {
                       onPress={() =>
                         setOpenNote(cur => (cur === prayer ? null : prayer))
                       }
-                      hitSlop={8}
+                      hitSlop={14}
                       style={styles.noteToggle}
                     >
                       <PenIcon size={15} color={savedNote ? palette.accent : palette.muted} />
@@ -962,24 +965,21 @@ export function LogScreen() {
                       stays undoable. */}
                   {notYet && !current ? (
                     <Text
-                      style={[styles.notYet, { color: palette.muted }]}
-                      numberOfLines={1}>
+                      style={[styles.notYet, { color: palette.muted }]}>
                       {t('journal.notYet', 'Not yet — its time has not come')}
                     </Text>
                   ) : (
-                    <View style={styles.statusRow}>
+                    <View style={[styles.statusRow, wrapChips && styles.statusWrap]}>
                       {STATUSES.map(s => (
                         <Chip
                           key={s}
                           grow
+                          half={wrapChips}
                           fit
                           compact
                           label={t(keyUnder('journal.statusShort', s))}
                           accessibilityLabel={t(keyUnder('journal.status', s))}
                           selected={current === s}
-                          // The answer the app expects but has not been
-                          // given: the light tint, not the fill.
-                          suggested={!current && !prayerExcused && s === 'on-time'}
                           disabled={notYet || prayerExcused}
                           onPress={() => onMark(prayer, s)}
                         />
@@ -1089,7 +1089,7 @@ export function LogScreen() {
               onPress={() => navigation.navigate('Fasting' as never)}
               style={{ flex: 1 }}
             >
-              <Text style={[styles.fastState, { color: palette.text }]} numberOfLines={2}>
+              <Text style={[styles.fastState, { color: palette.text }]}>
                 {dayFast
                   ? t('fasting.statusKept')
                   : dayFastState === 'not-fasted'
@@ -1113,7 +1113,7 @@ export function LogScreen() {
                   {t('ramadan.oddNight', 'An odd night of the last ten nights')}
                 </Text>
               ) : null}
-              <Text style={[styles.fastMeta, { color: palette.accent }]} numberOfLines={1}>
+              <Text style={[styles.fastMeta, { color: palette.accent }]}>
                 {maghrib
                   ? `${t('log.iftarAt', {
                       defaultValue: 'Iftar {{time}}',

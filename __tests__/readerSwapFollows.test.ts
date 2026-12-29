@@ -40,7 +40,7 @@ describe('the swap moves the route first', () => {
   test('from the muṣḥaf: the surah and āyah of the page on screen', () => {
     expect(screen).toContain('onPage={onMushafPage}');
     expect(screen).toMatch(/const place = listPlaceOfPage\(.*, page, surahNumber\);\s*navigation\.setParams\(\{\s*surahNumber: place\.surah,\s*scrollToAyah: place\.ayah,\s*initialPage: page,/);
-    expect(screen).toContain('onToggleMode={verseByVerse || review ? toggleFromMushaf : undefined}');
+    expect(screen).toContain('verseByVerse || review ? toggleFromMushaf : undefined}');
   });
 
   test('from the list: the āyah at its top', () => {

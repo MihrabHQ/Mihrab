@@ -15,8 +15,8 @@ import { typeStyle } from '../../theme/typography';
  * quiet and the choice is the only thing with ink.
  *
  * `suggested` is the in-between: the answer the app expects but the person
- * has not given yet — "On time" before it is tapped. A light accent tint,
- * so it reads as the default without claiming to be a record.
+ * has not given yet, in a light accent tint. Not in the Log: there it read as
+ * a prayer already marked "On time".
  */
 type Props = {
   label: string;
@@ -40,6 +40,8 @@ type Props = {
    * "Nachgeh…", "Tepat wa…" and three of the four in Russian.
    */
   fit?: boolean;
+  /** With `grow`: two to a row, where large text leaves four of them no room. */
+  half?: boolean;
 };
 
 function ChipImpl({
@@ -55,6 +57,7 @@ function ChipImpl({
   grow,
   compact,
   fit,
+  half,
 }: Props) {
   const { palette } = useAppPalette();
   const bg = selected
@@ -82,6 +85,7 @@ function ChipImpl({
         // later `flexBasis: 'auto'` — the chips stayed equal quarters.
         grow && !fit && styles.grow,
         grow && fit && styles.fit,
+        half && styles.half,
         compact && styles.compact,
         { backgroundColor: bg },
         pressed && !selected && { backgroundColor: palette.controlBg },
@@ -128,6 +132,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   grow: { flex: 1 },
+  half: { flexGrow: 1, flexShrink: 1, flexBasis: '45%' },
   fit: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto', paddingHorizontal: SPACING.xs + 2 },
   compact: { minHeight: 28, paddingVertical: SPACING.xs, paddingHorizontal: SPACING.sm },
   labelCompact: { fontWeight: '400' },

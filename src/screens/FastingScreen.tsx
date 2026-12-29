@@ -230,7 +230,8 @@ export function FastingScreen() {
               <ChevronIcon to="back" size={13} color={palette.accent} />
             </Pressable>
             <Text style={[typeStyle('label'), styles.yearLabel, { color: palette.muted }]}>
-              {t('fasting.ramadanYear', { year })}
+              {/* In Shawwal and after, the newest Ramadan is the one that was. */}
+              {t(year === latestYear && !inRamadan ? 'fasting.lastRamadan' : 'fasting.ramadanYear', { year })}
             </Text>
             <Pressable
               accessibilityRole="button"

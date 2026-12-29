@@ -36,7 +36,7 @@ import { cardEdgeStyle } from '../../theme/chrome';
 import { EightPointStarIcon } from '../../theme/icons';
 import { tabularNumeralStyle } from '../../theme/textScale';
 import { SPACING } from '../../theme/tokens';
-import { TYPE, labelLineHeight, typeStyle } from '../../theme/typography';
+import { TYPE, labelLine, typeStyle } from '../../theme/typography';
 import type { TimingsMap } from '../../types/prayer';
 import { combineLocalDateAndTime, eventAt, startOfLocalDay } from '../../utils/prayerTimes';
 import { RamadanChoiceSheet } from '../ramadan/RamadanChoiceSheet';
@@ -231,12 +231,11 @@ const styles = StyleSheet.create({
   body: { flex: 1, minWidth: 0 },
   name: {
     fontSize: TYPE.callout.fontSize,
-    lineHeight: labelLineHeight(TYPE.callout.fontSize),
+    ...labelLine(TYPE.callout.fontSize),
     fontWeight: '400',
   },
   second: {
     fontSize: TYPE.caption.fontSize,
-    lineHeight: labelLineHeight(TYPE.caption.fontSize),
-    marginTop: 1,
+    ...labelLine(TYPE.caption.fontSize, 1),
   },
 });

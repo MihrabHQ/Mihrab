@@ -140,10 +140,10 @@ function ListenAgainPanelImpl({
                 { backgroundColor: palette.card, borderColor: palette.border ?? palette.muted },
                 pressed && styles.pressed,
               ]}>
-              <Text style={[styles.tileTitle, { color: palette.text }]} numberOfLines={1}>
+              <Text style={[styles.tileTitle, { color: palette.text }]} numberOfLines={3}>
                 {title}
               </Text>
-              <Text style={[styles.tileReason, { color: palette.muted }]} numberOfLines={2}>
+              <Text style={[styles.tileReason, { color: palette.muted }]} numberOfLines={5}>
                 {reason}
               </Text>
             </Pressable>

@@ -11,7 +11,7 @@ import java.security.SecureRandom
  * The scheme is BROWSABLE: any web page and any app can open a link. Most
  * links only choose a page, and a stranger's link may do that. A few ask
  * for something to HAPPEN on arrival — the recitation to start, the page
- * opened as the khatmah's session, the share sheet — and those are the
+ * opened as the khatmah's session — and those are the
  * widgets' to ask for, not a web page's: a page somebody merely visited
  * could otherwise start the phone reciting.
  *
@@ -27,8 +27,8 @@ object LinkGuard {
   private const val PREFS = "mihrab_link_guard"
   private const val EXTRA = "com.prayer_times.link.key"
 
-  /** The parameters that act on arrival. `__tests__/linkParamsAreListed.test.ts` marks the same three. */
-  val ACTING = setOf("playFromAyah", "sessionKhatmah", "share")
+  /** The parameters that act on arrival. `__tests__/linkParamsAreListed.test.ts` marks the same two. */
+  val ACTING = setOf("playFromAyah", "sessionKhatmah")
 
   private fun key(context: Context): String {
     val prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

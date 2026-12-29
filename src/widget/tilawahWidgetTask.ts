@@ -45,7 +45,7 @@ import { resolveRiwayah } from '../quran/riwayat';
 import { loadSettings } from '../settings/storage';
 import { applyReaderLanguage } from '../i18n/readerLanguage';
 import { publishTilawahWidget } from './tilawahWidget';
-import { quiet } from '../utils/quiet';
+import { noted, quiet } from '../utils/quiet';
 
 export type TilawahWidgetAction =
   | 'play'
@@ -160,5 +160,5 @@ export async function tilawahWidgetTask(data?: { action?: string } | null): Prom
     quiet('widget/tilawahWidgetTask', quietError);
   }
   // The card as the tap left it — the truth over the native side's guess.
-  await publishTilawahWidget({ always: true }).catch(() => undefined);
+  await publishTilawahWidget({ always: true }).catch(noted('widget/tilawahWidgetTask'));
 }

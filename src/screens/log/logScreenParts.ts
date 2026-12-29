@@ -112,6 +112,7 @@ export const styles = StyleSheet.create({
   ramadanLink: { marginStart: 'auto' },
   noteToggle: { padding: SPACING.xs },
   statusRow: { flexDirection: 'row', gap: SPACING.xs, marginTop: SPACING.xs, alignItems: 'stretch' },
+  statusWrap: { flexWrap: 'wrap' },
   notYet: { fontSize: TYPE.footnote.fontSize, marginTop: SPACING.xs },
   /**
    * Two lines rather than an ellipsis.

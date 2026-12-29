@@ -79,6 +79,8 @@ export function hifzRunSoonest(run: HifzRun): HifzPortion {
 /** When the portion is next due, as a short note: today, tomorrow, in N days, N days overdue. */
 export function hifzDueLabel(p: HifzPortion, today: string, t: TFunction): string {
   const days = daysBetween(today, p.due);
+  // Past a week the count is only a debt ("66 days overdue"): it is due, and that is all there is to do about it.
+  if (days < -7) return t('hifz.dueToday', 'Due today');
   if (days < 0) return t('hifz.overdue', { defaultValue: '{{count}} days overdue', count: -days });
   if (days === 0) return t('hifz.dueToday', 'Due today');
   if (days === 1) return t('hifz.dueTomorrow', 'Tomorrow');

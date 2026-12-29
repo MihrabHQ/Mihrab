@@ -108,10 +108,10 @@ export function TilawahRow() {
         testID="quran-listen"
         style={({ pressed }) => [styles.body, pressed && styles.pressed]}>
         <View style={styles.text}>
-          <Text style={[styles.title, { color: palette.text }]} numberOfLines={1}>
+          <Text style={[styles.title, { color: palette.text }]} numberOfLines={2}>
             {title}
           </Text>
-          <Text style={[styles.sub, { color: palette.muted }]} numberOfLines={1}>
+          <Text style={[styles.sub, { color: palette.muted }]} numberOfLines={2}>
             {subtitle}
           </Text>
           {active && total > 0 ? (

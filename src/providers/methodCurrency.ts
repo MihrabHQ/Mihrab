@@ -29,6 +29,7 @@
  * (`methodPacks.ts`, `methodPackUse.ts`). 'update' is then only what is
  * said until the pack has arrived, or where it cannot be used.
  */
+import { noted } from '../utils/quiet';
 import AsyncStorage from '../storage/appStorage';
 import {
   METHODS_CERTIFICATION_POLL_MS,
@@ -263,7 +264,7 @@ async function hydrate(): Promise<void> {
         };
         if (adopt(a, list, revision, false, fromBefore)) unchecked.push([a, list]);
         // …and a copy this build's own list has overtaken is not kept to come back at a later start.
-        else if (fromBefore) void AsyncStorage.removeItem(LIST_KEY(a)).catch(() => {});
+        else if (fromBefore) void AsyncStorage.removeItem(LIST_KEY(a)).catch(noted('providers/methodCurrency'));
       } catch {
         /* this one's bundled list stands */
       }
@@ -274,7 +275,7 @@ async function hydrate(): Promise<void> {
         if (!stored) continue;
         const { revision, list } = JSON.parse(stored) as { revision?: number; list: Corrections };
         // Small lists: checked whole now.
-        if (!adoptExtra(a, list, revision, fromBefore) && fromBefore) void AsyncStorage.removeItem(EXTRA_KEY(a)).catch(() => {});
+        if (!adoptExtra(a, list, revision, fromBefore) && fromBefore) void AsyncStorage.removeItem(EXTRA_KEY(a)).catch(noted('providers/methodCurrency'));
       } catch {
         /* this one's bundled list stands */
       }
@@ -299,7 +300,7 @@ function checkStoredLater(lists: ReadonlyArray<readonly [CorrectionAuthority, Co
       if (isCorrections(list)) continue;
       clearCorrections(a);
       reverted = true;
-      AsyncStorage.removeItem(LIST_KEY(a)).catch(() => {});
+      AsyncStorage.removeItem(LIST_KEY(a)).catch(noted('providers/methodCurrency'));
     }
     if (reverted) changed();
   });

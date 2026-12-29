@@ -5,7 +5,7 @@
  * and any app can open a link, not only the app's own widgets and
  * notifications. So every parameter a link can set is listed here, and a
  * new one fails this test until somebody has asked what a stranger's page
- * could do with it. Three already do more than choose a page, and are
+ * could do with it. Two already do more than choose a page, and are
  * marked: they are safe to repeat and lose nothing, and that is the bar.
  * A parameter that sent, deleted, paired, imported or bought something
  * must never be reachable from a link.
@@ -48,7 +48,10 @@ describe('what a link from anywhere can set', () => {
         'surahNumber',
         'tafsirAyah',
       ],
-      MonthTimes: ['share'], // ACTS: opens the share sheet; nothing is sent until the reader sends it.
+      // The month on its shareable page, with the buttons to send it: a page like
+      // another. It was taken for the phone's share sheet and stripped, and the
+      // link opened the table.
+      MonthTimes: ['share'],
       CardEditor: ['subject'],
     });
   });

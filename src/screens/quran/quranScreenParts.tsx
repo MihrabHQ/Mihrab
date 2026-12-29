@@ -163,8 +163,10 @@ export const styles = StyleSheet.create({
   },
   searchRow: { flexDirection: 'row', alignItems: 'stretch', gap: SPACING.sm },
   searchGrow: { flex: 1 },
+  // As tall as the tabs beside it, which at large text stand one under another: no taller than two fingers then.
   pageJumpBtn: {
     width: 44,
+    maxHeight: 88,
     borderRadius: RADIUS.md,
     alignItems: 'center',
     justifyContent: 'center',

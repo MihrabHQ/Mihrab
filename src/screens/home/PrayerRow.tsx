@@ -16,7 +16,7 @@ import { JamButton } from '../log/JamButton';
 import type { QuickLogPhase } from '../../journal/quickLog';
 import type { PrayerAlertMode } from '../../settings/alertModes';
 import { RADIUS, SPACING } from '../../theme/tokens';
-import { TYPE, labelLineHeight } from '../../theme/typography';
+import { TYPE, labelLineHeight, labelLine } from '../../theme/typography';
 import { FastCheck } from './FastCheck';
 import type { FastState } from '../../fasting/fasting';
 import { keyUnder } from '../../i18n/textKey';
@@ -600,7 +600,7 @@ const styles = StyleSheet.create({
   },
   daruri: {
     fontSize: TYPE.caption.fontSize,
-    lineHeight: labelLineHeight(TYPE.caption.fontSize),
+    ...labelLine(TYPE.caption.fontSize),
     flexShrink: 0,
     maxWidth: '100%',
     marginStart: SPACING.sm,
@@ -628,7 +628,7 @@ const styles = StyleSheet.create({
   // the font, an Arabic, Bengali or Devanagari name made its row several
   // points taller than the same row in English, and six rows of that came
   // out of the hero above.
-  name: { fontSize: TYPE.title3.fontSize, lineHeight: labelLineHeight(TYPE.title3.fontSize) },
+  name: { fontSize: TYPE.title3.fontSize, ...labelLine(TYPE.title3.fontSize) },
   // A slanted name leans out past the width its letters measure to, and
   // Android cuts a text there: "الشروق" lost the top of its first letter
   // at the right edge. Padding does not help — the cut is at the text's
@@ -661,5 +661,5 @@ const styles = StyleSheet.create({
   // Laid over the sample, flush with the trailing edge — `end`, so it is
   // the right edge in English and the left in Arabic.
   timeReal: { position: 'absolute', top: 0, end: 0 },
-  time: { fontSize: TYPE.title3.fontSize, lineHeight: labelLineHeight(TYPE.title3.fontSize) },
+  time: { fontSize: TYPE.title3.fontSize, ...labelLine(TYPE.title3.fontSize) },
 });

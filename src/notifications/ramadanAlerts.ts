@@ -57,7 +57,7 @@ import type { TimingsMap } from '../types/prayer';
 import { addDays, startOfLocalDay } from '../utils/prayerTimes';
 import { COVERED_UNTIL_KEY } from './alertCoverage';
 import { formatCivilDay } from '../ramadan/formatDay';
-import { quiet } from '../utils/quiet';
+import { noted, quiet } from '../utils/quiet';
 import { SYSTEM_TONE } from './systemTone';
 import { buildTimestampTrigger, canUseExactAlarms } from './scheduling';
 import {
@@ -117,7 +117,7 @@ async function permissionHeld(): Promise<boolean> {
 export async function cancelRamadanAlerts(): Promise<void> {
   const ids = await notifee.getTriggerNotificationIds().catch(() => [] as string[]);
   const mine = ids.filter(id => id.startsWith(RAMADAN_ALERT_PREFIX));
-  if (mine.length) await notifee.cancelTriggerNotifications(mine).catch(() => {});
+  if (mine.length) await notifee.cancelTriggerNotifications(mine).catch(noted('notifications/ramadanAlerts'));
 }
 
 /** A notice whose time has come and which the system has not shown yet is left this long to arrive. */
@@ -159,11 +159,11 @@ async function cancelForRebuild(now: Date): Promise<void> {
     return cancelRamadanAlerts();
   }
   const ids = clearablePending(pending, now.getTime());
-  if (ids.length) await notifee.cancelTriggerNotifications(ids).catch(() => {});
+  if (ids.length) await notifee.cancelTriggerNotifications(ids).catch(noted('notifications/ramadanAlerts'));
 }
 
 async function storedFasts(): Promise<FastEntry[]> {
-  const raw = await durableEncryptedGet(FASTING_KEY).catch(() => null);
+  const raw = await durableEncryptedGet(FASTING_KEY).catch(noted('notifications/ramadanAlerts', null));
   if (!raw) return [];
   try {
     return coerceFastEntries(JSON.parse(raw));
@@ -307,7 +307,7 @@ export async function rescheduleRamadanAlerts(params: {
   // a Suhoor notice deferred by a battery manager is a late Suhoor notice.
   // Exact when exact alarms are already allowed; never asks for them.
   const exact = await canUseExactAlarms().catch(() => false);
-  if (plan.some(a => a.kind === 'fast-log')) await ensureIosCategory().catch(() => {});
+  if (plan.some(a => a.kind === 'fast-log')) await ensureIosCategory().catch(noted('notifications/ramadanAlerts'));
 
   // WHERE THIS SCHEDULE ENDS, on every notice (`alertCoverage.ts`). These
   // are written three days ahead, and were written again only when a
@@ -392,11 +392,11 @@ export async function handleRamadanAlertEvent(event: Event): Promise<boolean> {
     await changeFasts(cur => {
       if (fastStateOf(findFastEntry(cur, date)) !== 'blank') return cur;
       return action === RAMADAN_FASTED_ACTION_ID ? markFasted(cur, date, 'ramadan') : markNotFasted(cur, date);
-    }).catch(() => null);
+    }).catch(noted('notifications/ramadanAlerts', null));
   }
-  if (notification?.id) await notifee.cancelNotification(notification.id).catch(() => {});
+  if (notification?.id) await notifee.cancelNotification(notification.id).catch(noted('notifications/ramadanAlerts'));
   // A background process may be torn down as soon as this resolves.
-  await flushRecordSync().catch(() => {});
+  await flushRecordSync().catch(noted('notifications/ramadanAlerts'));
   return true;
 }
 
@@ -472,7 +472,7 @@ export async function handleRamadanAskDelivered(event: Event): Promise<boolean> 
     });
     // The second end question would only ask what is now known.
     if (ask.kind === 'ask-end') {
-      await notifee.cancelTriggerNotification(ramadanAlertId('ask-end-again', ask.date)).catch(() => {});
+      await notifee.cancelTriggerNotification(ramadanAlertId('ask-end-again', ask.date)).catch(noted('notifications/ramadanAlerts'));
     }
   } catch (quietError) {
     quiet('notifications/ramadanAlerts', quietError);

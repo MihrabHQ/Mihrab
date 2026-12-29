@@ -3,6 +3,7 @@ import notifee, {
   type Event,
   type Notification,
 } from '../native/Alerts';
+import { noted } from '../utils/quiet';
 import { Platform } from 'react-native';
 import i18n from '../i18n';
 import { loadSettings, saveSettings } from '../settings/storage';
@@ -76,7 +77,7 @@ async function handleAdhanAction(event: Event, foreground: boolean) {
     const data = notification?.data ?? {};
     await skipAdhanOnce(Number(data.prayerAt), String(data.prayer ?? ''));
     if (notification?.id) {
-      await notifee.cancelNotification(notification.id).catch(() => {});
+      await notifee.cancelNotification(notification.id).catch(noted('notifications/adhanSafetyControls'));
     }
     return;
   }
@@ -102,7 +103,7 @@ async function handleAdhanAction(event: Event, foreground: boolean) {
     // "Keep the adhan playing": the alert, whose sound the adhan is, is left
     // as it is (keepAdhan.ts). Otherwise it goes as it always did.
     if (scheduled && notification?.id && !keep) {
-      await notifee.cancelNotification(notification.id).catch(() => {});
+      await notifee.cancelNotification(notification.id).catch(noted('notifications/adhanSafetyControls'));
     }
     return;
   }
@@ -279,7 +280,7 @@ export function registerAdhanSafetyControls() {
     // known by its label, and this process may not have spoken it yet
     // (readerLanguage.ts). The republish above sets it too, but is not
     // awaited, and the label was read before it got there.
-    await applyReaderLanguage().catch(() => undefined);
+    await applyReaderLanguage().catch(noted('notifications/adhanSafetyControls'));
     if (await handleJournalActions(event)) return;
     // A tap on the notification itself, with the app alive in the
     // background: its destination (`notificationRoute`), which only the
@@ -288,7 +289,7 @@ export function registerAdhanSafetyControls() {
     if (event.type === EventType.PRESS) {
       const { routePressedInBackground } =
         require('../navigation/linking') as typeof import('../navigation/linking');
-      await routePressedInBackground(event.detail.notification).catch(() => undefined);
+      await routePressedInBackground(event.detail.notification).catch(noted('notifications/adhanSafetyControls'));
     }
     await handleAdhanAction(event, false);
     // Last, and awaited — the task ends when this returns: an alert shown

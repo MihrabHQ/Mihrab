@@ -35,6 +35,7 @@ import type { DataSource } from '../../providers/types';
 import type { PrayerDataProviderId } from '../../settings/types';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
+import { dateLocale } from '../../i18n/dateLocale';
 import type { TextKey } from '../../i18n/textKey';
 
 /**
@@ -238,12 +239,12 @@ function DataStatsPanelImpl() {
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return dash;
     try {
-      return d.toLocaleString(i18n.language || undefined, {
+      return d.toLocaleString(dateLocale(i18n.language), {
         dateStyle: 'medium',
         timeStyle: 'short',
       });
     } catch {
-      return d.toLocaleString();
+      return d.toLocaleString(dateLocale(i18n.language));
     }
   };
 
@@ -283,8 +284,8 @@ function DataStatsPanelImpl() {
       const s = status?.servers.namazvakti;
       if (s?.citiesLocated == null || s.citiesListed == null) return dash;
       return t('dataStats.citiesPlaced', {
-        located: s.citiesLocated.toLocaleString(i18n.language || undefined),
-        listed: s.citiesListed.toLocaleString(i18n.language || undefined),
+        located: s.citiesLocated.toLocaleString(dateLocale(i18n.language)),
+        listed: s.citiesListed.toLocaleString(dateLocale(i18n.language)),
       });
     }
     const days = status?.servers[id]?.minCoverageDays;

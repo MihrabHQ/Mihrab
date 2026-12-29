@@ -19,7 +19,7 @@ describe('LinkGuard on Apple platforms', () => {
   it('strips exactly the parameters the route test marks as acting', () => {
     const acting = [...(/static let acting: Set<String> = \[([^\]]+)\]/.exec(guard)?.[1] ?? '').matchAll(/"(\w+)"/g)].map(m => m[1]).sort();
     const marked = [...read('__tests__/linkParamsAreListed.test.ts').matchAll(/'(\w+)'\]?,? \/\/ ACTS:/g)].map(m => m[1]).sort();
-    expect(marked).toHaveLength(3);
+    expect(marked).toHaveLength(2);
     expect(acting).toEqual(marked);
   });
 

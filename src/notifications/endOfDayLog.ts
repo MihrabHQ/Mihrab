@@ -55,7 +55,7 @@ import { storedExcusedFn } from '../excused/excusedStore';
 import { flushRecordSync } from '../sync/recordChanged';
 import type { TimingsMap } from '../types/prayer';
 import { eventAt } from '../utils/prayerTimes';
-import { quiet } from '../utils/quiet';
+import { noted, quiet } from '../utils/quiet';
 import { clearLeftoversForPrayed } from './prayedLeftovers';
 import { dropDaruriAlertsForLogged } from './prayerNotifications';
 import { loggedPrayersOn } from '../journal/loggedPrayers';
@@ -189,13 +189,13 @@ export async function syncEndOfDayReminderForDay(
   if (!dayIsFullyLogged(entries, date, excused)) return;
   await notifee
     .cancelTriggerNotification(`${ID_PREFIX}${date}`)
-    .catch(() => {});
-  await notifee.cancelNotification(`${ID_PREFIX}${date}`).catch(() => {});
+    .catch(noted('notifications/endOfDayLog'));
+  await notifee.cancelNotification(`${ID_PREFIX}${date}`).catch(noted('notifications/endOfDayLog'));
 }
 
 /** The journal as stored, or [] when there is none / it is unreadable. */
 async function storedEntries(): Promise<JournalEntry[]> {
-  const raw = await durableEncryptedGet(JOURNAL_KEY).catch(() => null);
+  const raw = await durableEncryptedGet(JOURNAL_KEY).catch(noted('notifications/endOfDayLog', null));
   if (!raw) return [];
   try {
     return coerceJournalEntries(JSON.parse(raw));
@@ -281,7 +281,7 @@ export async function rescheduleEndOfDayLogReminders(params: {
         },
         { type: TriggerType.TIMESTAMP, timestamp: at.getTime() },
       )
-      .catch(() => {});
+      .catch(noted('notifications/endOfDayLog'));
   }
 }
 
@@ -340,7 +340,7 @@ export async function logAllPrayersOnTime(date: string): Promise<boolean> {
   // And their second-time alerts, as every other write of the journal
   // does: the day was filled from here, and "the time has ended — pray it
   // as qada" would follow for prayers just recorded.
-  await dropDaruriAlertsForLogged(date, loggedPrayersOn(next, date)).catch(() => {});
+  await dropDaruriAlertsForLogged(date, loggedPrayersOn(next, date)).catch(noted('notifications/endOfDayLog'));
   return true;
 }
 
@@ -372,12 +372,12 @@ export async function handleEndOfDayLogEvent(event: Event): Promise<boolean> {
 
   await logAllPrayersOnTime(target).catch(() => false);
   if (notification?.id) {
-    await notifee.cancelNotification(notification.id).catch(() => {});
+    await notifee.cancelNotification(notification.id).catch(noted('notifications/endOfDayLog'));
   }
   // Five entries at once, from a background process that may be torn down
   // as soon as this resolves — so the round the write scheduled is run and
   // waited for here rather than left on a timer that dies with it. Same
   // reasoning as `prayerLogAction`.
-  await flushRecordSync().catch(() => {});
+  await flushRecordSync().catch(noted('notifications/endOfDayLog'));
   return true;
 }

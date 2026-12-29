@@ -64,7 +64,7 @@ import { dropDaruriAlertsForLogged } from './prayerNotifications';
 import { clearLeftoversForPrayed } from './prayedLeftovers';
 import { flushRecordSync } from '../sync/recordChanged';
 import { statusForExternalLog } from '../journal/logTiming';
-import { quiet } from '../utils/quiet';
+import { noted, quiet } from '../utils/quiet';
 import { storedExcusedFn } from '../excused/excusedStore';
 
 /**
@@ -223,11 +223,11 @@ export async function logPrayerOnTime(
   notifyPracticeChanged();
   // Logging the fifth prayer of the day should retire that evening's
   // "log today's prayers?" prompt — see syncEndOfDayReminderForDay.
-  await syncEndOfDayReminderForDay(date, next, await storedExcusedFn()).catch(() => {});
+  await syncEndOfDayReminderForDay(date, next, await storedExcusedFn()).catch(noted('notifications/prayerLogAction'));
   // And this prayer's own second-time alerts, for the same reason one
   // step earlier: they would tell someone who has just recorded a prayer
   // that its window is closing, and then that it has expired.
-  await dropDaruriAlertsForLogged(date, [prayer]).catch(() => {});
+  await dropDaruriAlertsForLogged(date, [prayer]).catch(noted('notifications/prayerLogAction'));
   // And what was still waiting for it — a snoozed reminder, the iqamah's
   // alert, the phone kept quiet: it is prayed (`on-time` or `late`).
   await clearLeftoversForPrayed(date, [prayer], now.getTime());
@@ -325,7 +325,7 @@ export async function handlePrayerLogEvent(event: Event): Promise<boolean> {
   // the adhan playing" on it is left as it is — its sound is the adhan, and
   // taking it away, or even changing it, stops the call (keepAdhan.ts).
   if (notification?.id && !keepsAdhan(notification)) {
-    await notifee.cancelNotification(notification.id).catch(() => {});
+    await notifee.cancelNotification(notification.id).catch(noted('notifications/prayerLogAction'));
   }
   // AND SYNC BEFORE THIS PROCESS IS ALLOWED TO DIE.
   //
@@ -335,6 +335,6 @@ export async function handlePrayerLogEvent(event: Event): Promise<boolean> {
   // taking the timer with it. Logging a prayer from the notification is one
   // of the two edits most worth carrying to another device, and it was the
   // one that used to sit on disk until the app was next opened.
-  await flushRecordSync().catch(() => {});
+  await flushRecordSync().catch(noted('notifications/prayerLogAction'));
   return true;
 }

@@ -9,7 +9,7 @@
  * behind them.
  */
 import { useState } from 'react';
-import { Appearance, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Appearance, Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
 import i18n from '../i18n';
 import { PALETTE_DARK, PALETTE_LIGHT, RADIUS, SPACING } from '../theme/tokens';
 import { TYPE } from '../theme/typography';
@@ -28,7 +28,8 @@ function say(key: string, fallback: string): string {
 type Props = { crash: JsCrash; onContinue: () => void };
 
 export function CrashAtLaunchScreen({ crash, onContinue }: Props) {
-  const palette = Appearance.getColorScheme() === 'dark' ? PALETTE_DARK : PALETTE_LIGHT;
+  const dark = Appearance.getColorScheme() === 'dark';
+  const palette = dark ? PALETTE_DARK : PALETTE_LIGHT;
   const [opened, setOpened] = useState(false);
   const send = () => {
     setOpened(true);
@@ -44,6 +45,8 @@ export function CrashAtLaunchScreen({ crash, onContinue }: Props) {
   };
   return (
     <View style={[styles.page, { backgroundColor: palette.bg }]}>
+      {/* The clock and the battery were white on cream here. */}
+      <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
       <Text accessibilityRole="header" style={[styles.title, { color: palette.content }]}>
         {say('crash.launchTitle', 'Mihrab closed while opening')}
       </Text>

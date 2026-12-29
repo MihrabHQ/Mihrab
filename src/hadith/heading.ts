@@ -40,3 +40,15 @@ export function hadithHeading(title: string, text: string): string {
   const tail = cut.after && !/…\s*$/.test(title) ? ' …' : '';
   return `${lead}${title}${tail}`;
 }
+
+/**
+ * Whether the title IS the hadith, or all but the narrator's words before it:
+ * then the text under the Arabic says it again, and there is no heading. A
+ * short hadith was shown whole as its own title, in Arabic, and whole again.
+ */
+export function headingIsText(title: string, text: string): boolean {
+  const t = foldForSearch(title);
+  if (!t || !foldForSearch(text).includes(t)) return false;
+  const cut = headingCut(title, text);
+  return !cut.before && !cut.after;
+}

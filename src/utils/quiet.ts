@@ -12,7 +12,8 @@
  * So the catch stays, and hands what it caught here. In development it
  * is a console warning naming the place. In a release nothing is printed
  * and nothing leaves the device: the last few are kept in memory only
- * (`recentQuiet`), for a diagnostics page or a debugger to read.
+ * (`recentQuiet`), and go into the note a crash leaves on the device
+ * (crash/crashRecorder.ts), which is sent only by the person.
  *
  * It never throws, takes no time worth measuring, and changes nothing
  * about what the caller does next.
@@ -44,6 +45,19 @@ export function quiet(where: string, error: unknown): void {
   } catch {
     // The one place that really must not throw.
   }
+}
+
+/**
+ * For `.catch(…)`: notes the error under `where` and answers with `value`, as
+ * the bare `() => null` it stands in for did.
+ */
+export function noted(where: string): (error: unknown) => undefined;
+export function noted<T>(where: string, value: T): (error: unknown) => T;
+export function noted<T>(where: string, value?: T): (error: unknown) => T | undefined {
+  return error => {
+    quiet(where, error);
+    return value;
+  };
 }
 
 /** The last few ignored errors, oldest first. In memory only; gone when the app is. */

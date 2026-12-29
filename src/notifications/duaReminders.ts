@@ -39,6 +39,7 @@
  * which is the only place in the app holding real times for future days
  * anchored to the day they were fetched for.
  */
+import { noted } from '../utils/quiet';
 import notifee, { AndroidImportance, TriggerType } from '../native/Alerts';
 import { Platform } from 'react-native';
 import i18n from '../i18n';
@@ -208,7 +209,7 @@ export async function rescheduleDuaReminders(params: {
           },
           { type: TriggerType.TIMESTAMP, timestamp: at.getTime() },
         )
-        .catch(() => {});
+        .catch(noted('notifications/duaReminders'));
     }
   }
 }

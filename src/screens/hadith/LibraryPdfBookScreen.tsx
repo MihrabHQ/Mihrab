@@ -814,9 +814,11 @@ export function LibraryPdfBookScreenPage() {
                         </Group>
                       </>
                     ) : null}
-                    <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(file.source.url).catch(() => undefined)}>
+                    <Pressable accessibilityRole="link" hitSlop={14} onPress={() => void Linking.openURL(file.source.url).catch(() => undefined)}>
                       <Text style={[styles.note, { color: palette.muted }]}>{t('hadith.library.source', { source: file.source.name, license: file.source.license })}</Text>
                     </Pressable>
+                    {/* Only with a file to remove: after a failed download it offered to remove nothing. */}
+                    {status.state === 'ready' ? (
                     <TextAction
                       label={t('hadith.library.remove')}
                       color={palette.danger}
@@ -826,6 +828,7 @@ export function LibraryPdfBookScreenPage() {
                         navigation.goBack();
                       }}
                     />
+                    ) : null}
                   </View>
                 ) : null
               }

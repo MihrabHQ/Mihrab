@@ -50,7 +50,7 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { IS_WEB_APP } from '../../config/webApp';
 import { commentaryFor } from '../../hadith/commentary';
-import { hadithHeading } from '../../hadith/heading';
+import { hadithHeading, headingIsText } from '../../hadith/heading';
 import { isnadShown, setIsnadShown, splitIsnad } from '../../hadith/isnad';
 import { Button, TextSizeStepper } from '../../components/ui';
 import { useAppPalette } from '../../hooks/useAppPalette';
@@ -434,7 +434,7 @@ function HadithReaderScreenPage() {
                       {position}
                     </Text>
                   ) : null}
-                  {item.source === 'hadeethenc' ? (
+                  {item.source === 'hadeethenc' && (practising || !headingIsText(item.title, item.text ?? item.arabic)) ? (
                     <Text style={[styles.heading, textDir?.style, { color: palette.text }]} accessibilityRole="header">
                       {textDir?.open}
                       {hadithHeading(item.title, item.text ?? item.arabic)}

@@ -53,6 +53,7 @@ import { ShareFooter } from './share/ShareFooter';
 import { ShareTable } from './share/ShareTable';
 import { dateLocale } from '../i18n/dateLocale';
 import { useBottomInset } from '../navigation/pageBottom';
+import { ChevronIcon } from '../theme/icons';
 
 /**
  * A4 at 96 DPI. The sheet is drawn at exactly this size so that what is
@@ -530,8 +531,8 @@ export function ShareMonthScreen({ route, navigation, embedded }: Props & { navi
           </Text>
           <Text style={[styles.langValue, { color: palette.accentSolid }]}>
             {languageLabel(sheetLang)}
-            {'  ▾'}
           </Text>
+          <ChevronIcon to="down" size={14} color={palette.accentSolid} />
         </TouchableOpacity>
 
         {/* What the export is doing, while it does it. The share sheet

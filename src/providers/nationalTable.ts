@@ -19,6 +19,7 @@
  * A miss (outside the country, past the published window) throws, and the
  * caller falls through to the on-device method for that country.
  */
+import { noted } from '../utils/quiet';
 import AsyncStorage from '../storage/appStorage';
 import { httpUserAgent } from '../config/httpIdentity';
 import { recordServerIndex, type ServerDatasetId, type ServerStatus } from '../prayer/dataStatus';
@@ -239,7 +240,7 @@ export function createNationalTable(config: NationalTableConfig): NationalTable 
     const running = liveInFlight.get(key);
     if (running) return running;
     const p = (async () => {
-      const days = await config.live!(place).catch(() => null);
+      const days = await config.live!(place).catch(noted('providers/nationalTable', null));
       if (days) {
         memLive.set(place.id, days);
         try {

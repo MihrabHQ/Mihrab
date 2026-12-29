@@ -46,7 +46,7 @@ import { endSilenceEndingAt } from '../native/PrayerSilence';
 import { LOG_TIMING_KEY } from '../journal/logTiming';
 import { silenceSpanOf } from './prayerSilence';
 import { cardDayOfPrayerAt } from './prayedStore';
-import { quiet } from '../utils/quiet';
+import { noted, quiet } from '../utils/quiet';
 
 const MINUTE = 60_000;
 
@@ -229,7 +229,7 @@ export async function clearLeftoversForPrayed(
       prayers,
       times,
     )) {
-      await notifee.cancelTriggerNotification(id).catch(() => {});
+      await notifee.cancelTriggerNotification(id).catch(noted('notifications/prayedLeftovers'));
     }
   } catch (quietError) {
     quiet('notifications/prayedLeftovers', quietError);
@@ -238,7 +238,7 @@ export async function clearLeftoversForPrayed(
   try {
     const shown = (await notifee.getDisplayedNotifications()).map(s => ({ id: s.notification?.id ?? s.id, data: s.notification?.data }));
     for (const id of [...leftoverAlertIds(shown, date, prayers, times), ...shownOwnAlertIds(shown, date, prayers, nowMs)]) {
-      await notifee.cancelDisplayedNotification(id).catch(() => {});
+      await notifee.cancelDisplayedNotification(id).catch(noted('notifications/prayedLeftovers'));
     }
   } catch (quietError) {
     quiet('notifications/prayedLeftovers', quietError);

@@ -31,12 +31,7 @@ import {
 import { PAGE_TO_READ } from '../../quran/PageProgressMark';
 import { totalPagesForRiwayah } from '../../quran/pages';
 import { useQuranState } from '../../quran/quranState';
-import {
-  activeKhatmah,
-  khatmahReachAyah,
-  khatmahUnreadPages,
-  KHATMAH_TOTAL_AYAHS,
-} from '../../quran/khatmahProgress';
+import { KHATMAH_TOTAL_AYAHS, activeKhatmah, khatmahReachAyah, khatmahUnreadPages, localYmd } from '../../quran/khatmahProgress';
 import {
   khatmahDayAnchor,
   khatmahDatePassed,
@@ -229,16 +224,30 @@ export function KhatmahCard({
   )
     .filter(Boolean)
     .join(' · ');
+  /**
+   * AFTER A BREAK, A WAY ON AND NOT A DEBT. "462 pages behind" is true and
+   * no use to anyone: past four days' reading the row says instead where the
+   * reading goes on and when it would then end, and a tap paces the plan from
+   * today. The portions stay the size they were.
+   */
+  const perDay = Math.max(1, pages.remaining / Math.max(1, daysLeft));
+  const startAgain =
+    behindPages > perDay * 4 && !deadline && !onlyGaps
+      ? t('quran.khatmahStartAgain', {
+          page: door.target.page,
+          date: formatDeadline(localYmd(clock + (daysLeft - 1) * 86_400_000), i18n.language),
+        })
+      : null;
   // Only when there IS a deficit: a reader on schedule does not need telling
   // they are not behind. A deadline plan never has one — the pace moved.
   const warning = deadlinePassed
     ? t('quran.khatmahDatePassed', { defaultValue: 'Date passed — {{count}} pages left', count: unreadPages })
     : deadline && paceOutgrown
       ? t('quran.khatmahPaceNow', { defaultValue: 'That is {{count}} pages a day now.', count: perDayPages })
-      : behindPages > 0
+      : behindPages > 0 && startAgain == null
         ? t('quran.khatmahBehindPages', { defaultValue: '{{count}} pages behind', count: behindPages })
         : null;
-  const notes = warning != null || (gap != null && !onlyGaps);
+  const notes = warning != null || startAgain != null || (gap != null && !onlyGaps);
 
   return (
     <>
@@ -296,6 +305,16 @@ export function KhatmahCard({
                 </>
               ) : null}
             </Text>
+          ) : null}
+          {startAgain ? (
+            <Pressable
+              testID="khatmah-start-again"
+              accessibilityRole="button"
+              accessibilityHint={t('quran.khatmahStartAgainHelp')}
+              hitSlop={8}
+              onPress={() => setKhatmahDuration(daysLeft)}>
+              <Text style={[styles.khatmahMeta, { color: palette.accentSolid }]}>{startAgain}</Text>
+            </Pressable>
           ) : null}
           {gap && !onlyGaps ? (
             <Text style={[styles.khatmahMeta, { color: PAGE_TO_READ }]}>
@@ -417,7 +436,7 @@ export function KhatmahCard({
                   // Only when there IS a deficit: a reader on schedule
                   // does not need telling they are not behind. A deadline
                   // plan never has one — the pace moved instead.
-                  behindPages > 0
+                  behindPages > 0 && startAgain == null
                     ? t('quran.khatmahBehindPages', {
                         defaultValue: '{{count}} pages behind',
                         count: behindPages,

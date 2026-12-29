@@ -48,7 +48,7 @@ import { whileApplyingSnapshot } from './recordChanged';
 import { emptyData, type SnapshotData, type SyncSelection } from './snapshot';
 import { mergeData, mergeQuran, summarise, type MergeSummary } from './merge';
 import type { Snapshot } from './snapshot';
-import { quiet } from '../utils/quiet';
+import { noted, quiet } from '../utils/quiet';
 import { coerceHadithRecord, HADITH_KEY } from '../hadith/hadithRecord';
 import { reloadHadithRecord } from '../hadith/hadithStore';
 
@@ -94,15 +94,15 @@ export async function collectData(
   const enc = (key: string) =>
     options.strict
       ? durableEncryptedGet(key, { strict: true })
-      : durableEncryptedGet(key).catch(() => null);
+      : durableEncryptedGet(key).catch(noted('sync/snapshotStore', null));
   const [journal, fasting, dhikr, sunnah, quran, settings, location, hadith, excused] =
     await Promise.all([
       enc(JOURNAL_KEY),
       enc(FASTING_KEY),
       enc(DHIKR_KEY),
       enc(SUNNAH_KEY),
-      AsyncStorage.getItem(QURAN_STORAGE_KEY).catch(() => null),
-      AsyncStorage.getItem(SETTINGS_KEY).catch(() => null),
+      AsyncStorage.getItem(QURAN_STORAGE_KEY).catch(noted('sync/snapshotStore', null)),
+      AsyncStorage.getItem(SETTINGS_KEY).catch(noted('sync/snapshotStore', null)),
       enc(LOCATION_KEY),
       enc(HADITH_KEY),
       enc(EXCUSED_KEY),

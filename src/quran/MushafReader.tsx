@@ -26,14 +26,7 @@
 
 import { NO_TEXT_SELECTION } from './noTextSelection';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  ActivityIndicator,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDisplayCutout } from '../native/DisplayCutout';
 import { useHeaderHeight } from '@react-navigation/elements';
@@ -266,7 +259,11 @@ export function MushafReader(props: Props) {
             size: FONT_SET_MB,
           });
     return (
-      <View style={[styles.gate, { backgroundColor: palette.bg }, gateBeside]}>
+      // It scrolls: at large text on a small phone it is taller than the page.
+      <ScrollView
+        style={{ backgroundColor: palette.bg }}
+        contentInsetAdjustmentBehavior="never"
+        contentContainerStyle={[styles.gateTall, { paddingTop: activityTop + SPACING.lg, paddingBottom: insets.bottom + SPACING.xl }, gateBeside]}>
         <Text style={[styles.gateTitle, { color: palette.text }]}>
           {t('quran.mushafDownloadTitle', 'Download the mushaf')}
         </Text>
@@ -313,7 +310,7 @@ export function MushafReader(props: Props) {
             {cta}
           </Text>
         </Pressable>
-      </View>
+      </ScrollView>
     );
   }
   // ── What is downloading ─────────────────────────────────────────────
@@ -372,6 +369,13 @@ export function MushafReader(props: Props) {
 }
 
 const styles = StyleSheet.create({
+  gateTall: {
+    flexGrow: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: SPACING.xxl,
+    gap: SPACING.lg,
+  },
   gate: {
     flex: 1,
     alignItems: 'center',

@@ -11,6 +11,7 @@
  * native side before it is used: its method has to give the days made here
  * again, to the minute.
  */
+import { noted } from '../utils/quiet';
 import { getDatasetPrayerDayOrNull } from '../prayer/preparedTimetables';
 import type { PrayerDay } from '../prayer/prayerCacheSlots';
 import { DEVICE_CLOCK } from '../utils/prayerTimes';
@@ -110,7 +111,7 @@ const DIYANETS: ReadonlySet<string> = new Set(['diyanet', 'igmg', 'iggo']);
 /** The source's day as the app has it, where the phone itself works it out; else null. */
 export async function dayWorkedOut(source: Source, date: Date): Promise<PrayerDay | null> {
   if (!DIYANETS.has(source.provider)) return getDatasetPrayerDayOrNull({ ...source, date });
-  const day = await fetchPrayerTimesUnified({ ...source, date }).catch(() => null);
+  const day = await fetchPrayerTimesUnified({ ...source, date }).catch(noted('providers/nativeDays', null));
   return day && { timings: day.timings, clock: day.clock ?? DEVICE_CLOCK };
 }
 

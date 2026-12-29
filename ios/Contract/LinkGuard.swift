@@ -5,7 +5,7 @@
 //  the same. Any web page and any app can open a mihrab:// link. Most links
 //  only choose a page, and a stranger's link may do that. A few ask for
 //  something to HAPPEN on arrival (the recitation to start, the page opened
-//  as the khatmah's session, the share sheet), and those are the widgets' to
+//  as the khatmah's session), and those are the widgets' to
 //  ask for, not a web page's: a page somebody merely visited could otherwise
 //  start the phone reciting.
 //
@@ -32,7 +32,7 @@ import Security
 enum LinkGuard {
   /// The parameters that act on arrival. `__tests__/linkParamsAreListed.test.ts`
   /// marks the same three, and `__tests__/linkGuardIos.test.ts` holds them equal.
-  static let acting: Set<String> = ["playFromAyah", "sessionKhatmah", "share"]
+  static let acting: Set<String> = ["playFromAyah", "sessionKhatmah"]
 
   /// The parameter the key rides in. Not one any route reads.
   static let param = "linkKey"
