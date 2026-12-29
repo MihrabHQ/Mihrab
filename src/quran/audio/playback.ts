@@ -1548,6 +1548,62 @@ async function extendListening({ queue, idx }: QueueSnapshot): Promise<void> {
   }
 }
 
+// ── The voice, changed while something plays ─────────────────────────
+
+/**
+ * What was last asked to play, and how to ask it again. A queue is made of
+ * one reciter's files, so a newly chosen voice needs the queue made again:
+ * `again` does that from the ayah it is given. `landed` once the queue is in
+ * the player; until then the ayah on show is still the last queue's.
+ */
+type Queued = { again: (at: AyahRef) => Promise<void>; from: AyahRef; landed: boolean };
+let queued: Queued | null = null;
+
+/** Note what is being started. Anything still loading from before gives way to it. */
+function starting(from: AyahRef, again: Queued['again']): Queued {
+  queued = { again, from, landed: false };
+  return queued;
+}
+
+/** A voice being tried from the picker, and the listen it broke into. */
+let preview: { over: AyahRef | null } | null = null;
+
+/** The same thing again, in the chosen voice, from the ayah it is on. */
+async function inTheChosenVoice(): Promise<void> {
+  const q = queued;
+  if (q) await q.again(q.landed && status.active ? status.active : q.from);
+}
+
+/** Whether the queue is still in a voice other than the chosen one. */
+function voiceChanged(): boolean {
+  return !preview && queued != null && status.active != null &&
+    status.reciterId !== findReciter(getQuranState().prefs.reciterId).id;
+}
+
+/**
+ * Choose the reciter. What is playing goes on in his voice, from the start of
+ * the ayah it is on; what is paused does when Play is pressed
+ * (`resumePlayback`), and makes no sound until then.
+ */
+export async function chooseReciter(reciterId: string): Promise<void> {
+  setQuranPrefs({ reciterId });
+  const going = status.playing || status.loading;
+  if (preview) {
+    if (!going) return;
+    // Back to what the trying-out interrupted. With nothing to go back to,
+    // the chosen voice's own preview plays on and another's stops.
+    if (preview.over) await listenFrom(preview.over.surah, preview.over.ayah);
+    else if (status.reciterId !== findReciter(reciterId).id) await stopPlayback();
+    return;
+  }
+  // Refused for want of the last voice's download: asked again in this one.
+  if (status.needsDownload && blockedStart && status.needsDownload.reciterId !== findReciter(reciterId).id) {
+    await blockedStart();
+    return;
+  }
+  if (going && voiceChanged()) await inTheChosenVoice();
+}
+
 // ── Public controls ──────────────────────────────────────────────────
 
 /**
@@ -1594,6 +1650,8 @@ export async function playAyahOnRepeat(surah: number, ayah: number): Promise<voi
   queueRiwayah = resolveRiwayah(prefs.riwayah);
   setStatus({ reciterId, loading: true, gap: null, needsDownload: null });
   const ref = { surah, ayah };
+  preview = null;
+  const mine = starting(ref, () => playAyahOnRepeat(surah, ayah));
   if (
     await blockedByDownload(reciterId, [ref], () =>
       playAyahOnRepeat(surah, ayah),
@@ -1602,11 +1660,13 @@ export async function playAyahOnRepeat(surah: number, ayah: number): Promise<voi
     return;
   }
   const tracks = await buildTracks(expandRange(ref, ref), reciterId, 0);
+  if (queued !== mine) return;
   await TrackPlayer.reset();
   await addAtStart(tracks);
   await TrackPlayer.setRate(prefs.playbackRate);
   await setLoop(true);
   await TrackPlayer.play();
+  mine.landed = true;
   setStatus({ active: ref, playing: true, resting: false });
 }
 
@@ -1637,7 +1697,12 @@ export async function playRange(
   const reciterId = findReciter(opts.reciterId ?? prefs.reciterId).id;
   queueRiwayah = resolveRiwayah(prefs.riwayah);
   setStatus({ reciterId, loading: true, gap: null, needsDownload: null, range: null });
+  if (!opts.reciterId) preview = null;
   let refs = expandRange(from, to);
+  // A drill is counted, so it begins again; a passage heard once goes on.
+  const mine = starting(from, at =>
+    currentDrill || opts.loop ? playRange(from, to, opts) : playRange(at, to, opts),
+  );
   if (
     await blockedByDownload(reciterId, refs, () => playRange(from, to, opts))
   ) {
@@ -1674,11 +1739,13 @@ export async function playRange(
     repeating,
     restFactor,
   );
+  if (queued !== mine) return;
   await TrackPlayer.reset();
   await setLoop(opts.loop === true);
   await addAtStart(tracks);
   await TrackPlayer.setRate(prefs.playbackRate);
   await TrackPlayer.play();
+  mine.landed = true;
   setStatus({ active: from, playing: true, resting: false, range: drilled });
 }
 
@@ -1702,15 +1769,19 @@ export async function playRanges(
   queueRiwayah = resolveRiwayah(prefs.riwayah);
   setStatus({ reciterId, loading: true, gap: null, needsDownload: null, range: null });
   const refs = spans.flatMap(s => expandRange(s.from, s.to)).slice(0, MAX_QUEUE_TRACKS);
+  preview = null;
+  const mine = starting(only.from, () => playRanges(spans, opts));
   if (await blockedByDownload(reciterId, refs, () => playRanges(spans, opts))) return;
   currentDrill = null;
   lastRangeAyah = null;
   const tracks = await buildTracks(refs, reciterId, 0, null, false, 0);
+  if (queued !== mine) return;
   await TrackPlayer.reset();
   await setLoop(opts.loop === true);
   await addAtStart(tracks);
   await TrackPlayer.setRate(prefs.playbackRate);
   await TrackPlayer.play();
+  mine.landed = true;
   setStatus({ active: refs[0], playing: true, resting: false, range: null });
 }
 
@@ -1722,6 +1793,8 @@ export async function playRanges(
  */
 export async function previewReciter(reciterId: string): Promise<void> {
   const reading = resolveRiwayah(getQuranState().prefs.riwayah);
+  // One voice tried after another still goes back to the listen before them.
+  preview = { over: preview ? preview.over : listening && status.playing ? status.active : null };
   await playRange(
     { surah: 1, ayah: 1 },
     { surah: 1, ayah: ayahsIn(1, reading) },
@@ -1753,6 +1826,11 @@ export async function resumePlayback(): Promise<void> {
     return;
   }
   await ensureSetup();
+  // Paused, and another reciter chosen since.
+  if (voiceChanged()) {
+    await inTheChosenVoice();
+    return;
+  }
   await TrackPlayer.play();
 }
 
@@ -1783,6 +1861,8 @@ export async function listenFrom(
   listenStopsAt = null;
   setStatus({ reciterId, loading: true, gap: null, needsDownload: null, range: null });
   const start = { surah, ayah: Math.max(1, Math.min(ayahsIn(surah), ayah)) };
+  preview = null;
+  const mine = starting(start, at => listenFrom(at.surah, at.ayah));
   if (
     await blockedByDownload(reciterId, [start], () => listenFrom(surah, ayah))
   ) {
@@ -1795,6 +1875,7 @@ export async function listenFrom(
   moveInOrder(start.surah);
   const { refs, cursor } = listenWindow(start, LISTEN_WINDOW, nextListenRef);
   const tracks = await buildTracks(refs, reciterId, 0);
+  if (queued !== mine) return;
   await TrackPlayer.reset();
   await setLoop(false);
   await addAtStart(tracks);
@@ -1808,6 +1889,7 @@ export async function listenFrom(
   listenIndex = tracks.length;
   armListenStop(null);
   recordListened({ ...start, riwayah: queueRiwayah }, reciterId);
+  mine.landed = true;
   setStatus({ active: start, playing: true, resting: false });
 }
 
@@ -1878,6 +1960,8 @@ export function surahAfter(surah: number): number | null {
 
 export async function stopPlayback(): Promise<void> {
   endListening();
+  queued = null;
+  preview = null;
   blockedStart = null;
   if (status.needsDownload) setStatus({ active: null, needsDownload: null });
   if (!setupPromise) return; // never started — nothing to stop

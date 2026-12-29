@@ -39,9 +39,11 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useKeyboardInset } from '../../hooks/useKeyboardInset';
 import { useAppPalette } from '../../hooks/useAppPalette';
-import { setQuranPrefs, useQuranPrefs } from '../quranState';
+import { useQuranPrefs } from '../quranState';
+import { quiet } from '../../utils/quiet';
 import {
   isPreviewing,
+  chooseReciter,
   previewReciter,
   stopPlayback,
   usePlaybackStatus,
@@ -218,7 +220,7 @@ export function ReciterPickerSheet({ visible, onClose }: Props) {
         accessibilityRole="radio"
         accessibilityState={{ selected }}
         onPress={() => {
-          setQuranPrefs({ reciterId: item.id });
+          void chooseReciter(item.id).catch(e => quiet('quran/audio/ReciterPickerSheet', e));
           onClose();
         }}
         style={[
