@@ -560,14 +560,14 @@ export function MainTabs() {
            */
           headerShown: false,
           /**
-           * Draws nothing while another tab is in front: what changed
-           * meanwhile is drawn once, on the way back. Quran, Hadith and
-           * Dhikr only. Today and the Log are never frozen: their
-           * effects write the alerts and the day's reminders, which have
-           * to follow a change made anywhere. (Under Minimal the pages lie
-           * side by side and none is a screen of its own: nothing freezes.)
+           * NO TAB HAS `freezeOnBlur`. Quran, Hadith and Dhikr had it in
+           * 3.0: a frozen page is one that is suspended for good, and two
+           * updates of different priority inside it (a window's new size and
+           * an ordinary one) are tried by React in turns without end, each
+           * try leaving the other for the next. The Mac app stood still for
+           * as long as it was let (29 December 2026), and every return to
+           * Today after a resize took longer than the last.
            */
-          freezeOnBlur: true,
         }}
       />
       <Tab.Screen
@@ -578,7 +578,6 @@ export function MainTabs() {
           tabBarIcon: TabHadithIcon,
           tabBarButtonTestID: 'tab-hadith',
           headerShown: false,
-          freezeOnBlur: true,
         }}
       />
       <Tab.Screen
@@ -589,7 +588,6 @@ export function MainTabs() {
           tabBarIcon: TabDhikrIcon,
           tabBarButtonTestID: 'tab-dhikr',
           headerShown: false,
-          freezeOnBlur: true,
         }}
       />
       <Tab.Screen

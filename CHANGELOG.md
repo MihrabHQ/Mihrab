@@ -49,6 +49,7 @@ All notable changes to this project are documented here. The format is inspired 
 - **Three duas whose hadith every grader the app cites calls weak**: for entering the home (*Protection*), “…and made us Muslims” after eating (*Food*), and “By Your Noble Face” before sleeping (*Sleep*).
 
 ### Fixed
+- **The Mac app no longer freezes when its window has changed size.** With the Quran, Hadith or Dhikr tab opened before, a new window size could set the app going round without end the next time Today was opened: it stopped answering, and had to be closed by force. Those three pages were put to sleep while another was in front, and that is what went wrong; they stay awake now, as every other page does. In 3.0.0 and 3.0.1, and possible on phones and tablets too.
 - **Windows, Linux and the browser: Today starts on the right countdown.** For about two seconds after the start it showed the whole time between two prayers (3 h 17 m where 1 h 5 m was left) and then ran down to the true one.
 - **Windows, Linux and the browser in Arabic and Urdu: the Log's graph is whole.** It was half empty, or empty. The figures stand over their words, the back arrow points the way back, and a scroll bar no longer lies over the times of Isha in *Month*.
 - **Windows and Linux: the clock is the computer's.** In English on a computer set to a 24-hour clock, times had AM and PM. If your prayer times change from 12-hour to 24-hour here, that is why; *Settings › Appearance & language › Time format* still decides it for good.

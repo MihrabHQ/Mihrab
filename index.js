@@ -79,7 +79,7 @@ const APP_REGISTRY_NAME = 'PrayerApp';
 // (e.g. system dark-mode toggle), leaving them stuck on the old palette until
 // the user navigates back to them. With only ~5 screens in the stack the
 // memory overhead is negligible.
-// Three tabs freeze by their own option (navigation/MainTabs.tsx).
+// Nor does any tab by its own option: navigation/MainTabs.tsx says what it did.
 enableFreeze(false);
 
 // Wrap module-init side effects so a throw from a downstream import can't

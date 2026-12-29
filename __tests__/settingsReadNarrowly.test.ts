@@ -35,9 +35,8 @@ it('nobody new reads all the settings', () => {
   expect(now.sort()).toEqual([...WIDE].sort());
 });
 
-it('Today and the Log are never frozen: their effects write the alerts', () => {
-  const tabs = fs.readFileSync(path.join(ROOT, 'src/navigation/MainTabs.tsx'), 'utf8');
-  const frozen = tabs.split('<Tab.Screen').slice(1).filter(s => s.includes('freezeOnBlur: true')).map(s => /name="(\w+)"/.exec(s)![1]);
-  expect(frozen).toEqual(['QuranTab', 'HadithTab', 'DhikrTab']);
+it('no page is frozen while another is in front: React goes round in it without end (MainTabs.tsx)', () => {
+  expect(grep('freezeOnBlur: true')).toEqual([]);
+  expect(grep('react-freeze')).toEqual([]);
   expect(fs.readFileSync(path.join(ROOT, 'index.js'), 'utf8')).toContain('enableFreeze(false)');
 });
