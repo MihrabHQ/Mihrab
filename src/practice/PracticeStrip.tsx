@@ -150,6 +150,8 @@ function PracticeStripImpl({ days: given, selectedKey, emphasise, onSelectDay, o
     for (let i = 0; i < days.length; i += 7) out.push(days.slice(i, i + 7));
     return out;
   }, [days]);
+  const firstOnShow = days.length - 7 * Math.max(1, Math.round(width / WEEK));
+  const nameRunsBack = (at: number) => at > days.length - 3 || (at < firstOnShow && at >= firstOnShow - 3);
   const [drawn, setDrawn] = useState<StripWindow>(openingWindow);
   const seen = useRef({ offset: 0, viewport: 0, content: 0, measured: false });
   /** A finger has moved the strip: from then on it is wherever it was left. */
@@ -327,8 +329,10 @@ function PracticeStripImpl({ days: given, selectedKey, emphasise, onSelectDay, o
                 <View style={styles.monthCell}>
                   {day.monthStart ? (
                     <Text
-                      // The last days of the strip have no room after them for the word.
-                      style={[styles.monthText, w === weekCount - 1 && d > week.length - 3 && styles.monthTextLate, { color: palette.muted }]}
+                      // The last days of the strip have no room after them for the word,
+                      // and just before the weeks on show its end stood alone at the
+                      // edge ("c"): there it runs back from its day, out of sight.
+                      style={[styles.monthText, nameRunsBack(w * 7 + d) && styles.monthTextLate, { color: palette.muted }]}
                       maxFontSizeMultiplier={ROW_LABEL_MAX_FONT_SCALE}
                       numberOfLines={1}>
                       {monthLabelFor(day.key, i18n.language)}
