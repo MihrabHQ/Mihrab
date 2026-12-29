@@ -202,7 +202,12 @@ describe('the answer', () => {
       r.root.findByProps({ testID: id }).props.onPress();
     });
 
-  it('"Turn on" flips the switches left on — both by default', async () => {
+  const choose = (r: ReactTestRenderer, feature: string, on = true) =>
+    act(async () => {
+      r.root.findByProps({ testID: `quran-offer-switch-${feature}` }).props.onValueChange(on);
+    });
+
+  it('starts with nothing chosen, and "Turn on" flips what was chosen', async () => {
     const onClose = jest.fn();
     let r!: ReactTestRenderer;
     await act(async () => {
@@ -211,13 +216,16 @@ describe('the answer', () => {
       );
       mounted.push(r);
     });
+    expect(r.root.findByProps({ testID: 'quran-offer-turn-on' }).props.disabled).toBe(true);
+    await choose(r, 'tajweedColours');
+    await choose(r, 'wordReader');
     await press(r, 'quran-offer-turn-on');
     expect(getQuranState().prefs.tajweedColours).toBe(true);
     expect(getQuranState().prefs.wordReader).toBe(true);
     expect(onClose).toHaveBeenCalled();
   });
 
-  it('respects a switch turned off in the sheet', async () => {
+  it('turns on only what was chosen', async () => {
     let r!: ReactTestRenderer;
     await act(async () => {
       r = create(
@@ -225,9 +233,7 @@ describe('the answer', () => {
       );
       mounted.push(r);
     });
-    await act(async () => {
-      r.root.findByProps({ testID: 'quran-offer-switch-tajweedColours' }).props.onValueChange(false);
-    });
+    await choose(r, 'wordReader');
     await press(r, 'quran-offer-turn-on');
     expect(getQuranState().prefs.tajweedColours).toBe(false);
     expect(getQuranState().prefs.wordReader).toBe(true);
@@ -240,20 +246,19 @@ describe('the answer', () => {
       mounted.push(r);
     });
     expect(r.root.findAllByProps({ testID: 'quran-offer-wordStudy' }).length).toBeGreaterThan(0);
+    await choose(r, 'wordStudy');
     await press(r, 'quran-offer-turn-on');
     expect(mockQueue).toHaveBeenCalledWith({ kind: 'wordStudy' });
     expect(getQuranState().prefs.wordReader).toBe(false);
   });
 
-  it('does not queue it when its switch was turned off', async () => {
+  it('does not queue it when it was not chosen', async () => {
     let r!: ReactTestRenderer;
     await act(async () => {
       r = create(<QuranFeaturesOfferSheet visible features={['wordReader', 'wordStudy']} onClose={() => {}} />);
       mounted.push(r);
     });
-    await act(async () => {
-      r.root.findByProps({ testID: 'quran-offer-switch-wordStudy' }).props.onValueChange(false);
-    });
+    await choose(r, 'wordReader');
     await press(r, 'quran-offer-turn-on');
     expect(mockQueue).not.toHaveBeenCalled();
     expect(getQuranState().prefs.wordReader).toBe(true);

@@ -72,6 +72,7 @@ import {
   unseenVersionSet,
   type ReleaseNote,
 } from './releaseNotes';
+import { dateLocale } from '../i18n/dateLocale';
 
 const SEEN_KEY = 'mihrab.lastSeenVersion';
 /**
@@ -269,7 +270,7 @@ const NoteBody = memo(function NoteBody({
 function dateLabel(iso: string | null, language: string): string {
   if (!iso) return '';
   try {
-    return new Date(`${iso}T00:00:00`).toLocaleDateString(language, {
+    return new Date(`${iso}T00:00:00`).toLocaleDateString(dateLocale(language), {
       year: 'numeric',
       month: 'short',
       day: 'numeric',

@@ -51,6 +51,7 @@ import { LanguageModal } from './settings/LanguageModal';
 import { ShareBanner } from './share/ShareBanner';
 import { ShareFooter } from './share/ShareFooter';
 import { ShareTable } from './share/ShareTable';
+import { dateLocale } from '../i18n/dateLocale';
 import { useBottomInset } from '../navigation/pageBottom';
 
 /**
@@ -389,7 +390,7 @@ export function ShareMonthScreen({ route, navigation, embedded }: Props & { navi
 
   const gregorianMonthName = useMemo(() => {
     const d = new Date(year, month, 1);
-    return d.toLocaleString(sheetLang, { month: 'long', year: 'numeric' });
+    return d.toLocaleString(dateLocale(sheetLang), { month: 'long', year: 'numeric' });
   }, [year, month, sheetLang]);
 
   const locationName = useMemo(

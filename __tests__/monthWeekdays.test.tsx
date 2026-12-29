@@ -14,7 +14,7 @@ const FRIDAY = [{ date: new Date(2026, 11, 25), timings: { Fajr: '06:04' } }] as
 
 const Table = () => <MonthTable rows={FRIDAY} palette={useAppPalette().palette} isCurrentMonth todayDay={1} guess={390} />;
 
-it.each([['en', 'Fri 25', '16 Rajab'], ['ar', 'جمعة 25', '١٦ رجب'], ['sv', 'fre 25', '16 Rajab'], ['fr', 'ven 25', '16 Rajab'], ['ru', 'пт 25', '16 Раджаб']])('%s: %s, %s', async (language, says, hijri) => {
+it.each([['en', 'Fri 25', '16 Rajab'], ['ar', 'جمعة 25', '16 رجب'], ['sv', 'fre 25', '16 Rajab'], ['fr', 'ven 25', '16 Rajab'], ['ru', 'пт 25', '16 Раджаб']])('%s: %s, %s', async (language, says, hijri) => {
   await renderApp(<Table />, { settings: { language: language as never } });
   expect(screen.getByText(says)).toBeTruthy();
   // The Hijri date is in every row, under the day.

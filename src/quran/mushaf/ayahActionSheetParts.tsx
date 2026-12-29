@@ -331,6 +331,7 @@ export const styles = StyleSheet.create({
     paddingEnd: SPACING.xs + 2,
   },
   pinPressed: { opacity: 0.7 },
+  hifzFold: { width: 32, alignItems: 'center' },
   pinIcon: {
     width: 30,
     height: 30,

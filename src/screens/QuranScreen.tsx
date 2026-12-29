@@ -100,6 +100,7 @@ import {
 import { useQuranTabTop, type Tab, TABS } from './quran/useQuranTabTop';
 import { useQuranTabRows } from './quran/useQuranTabRows';
 import { useQuranTabTexts } from './quran/useQuranTabTexts';
+import { surahMeaning } from '../quran/surahName';
 import { ChevronIcon, CloseIcon, MoreIcon, SearchIcon, StarIcon } from '../theme/icons';
 
 /** A page that is not the one in front is a card, set back this far. */
@@ -430,6 +431,11 @@ function QuranScreenPage() {
           found lay behind the keyboard, on every phone. */}
       {searchOpen ? null : (
         <>
+          {/* Once there is a place to keep: see `SyncHint`. */}
+          <SyncHint
+            place="quran"
+            when={quran.lastRead != null || quran.bookmarks.length > 0 || plan != null || quran.hifz != null}
+          />
           {/* THE SAME ORDER ALWAYS, whatever is running: what today asks for,
               the way back into the book, listening, and one row that goes
               sideways for everything else (`QuranShelf`). Only what is in them
@@ -635,7 +641,7 @@ function QuranScreenPage() {
           <Text
             numberOfLines={1}
             style={[styles.english, { color: palette.muted }]}>
-            {isArabic ? '' : `${item.english} · `}
+            {isArabic ? '' : `${surahMeaning(item, i18n.language)} · `}
             {t('quran.ayahCount', { count: item.ayahCount })} ·{' '}
             {item.type === 'meccan' ? t('quran.meccan') : t('quran.medinan')}
           </Text>
@@ -1129,12 +1135,6 @@ function QuranScreenPage() {
           </GestureDetector>
         ) : null}
       </View>
-
-      {/* Asked over the page, once there is a place to keep: see `SyncHint`. */}
-      <SyncHint
-        place="quran"
-        when={quran.lastRead != null || quran.bookmarks.length > 0 || plan != null || quran.hifz != null}
-      />
 
       <ChoiceSheet
         visible={moreOpen}

@@ -76,6 +76,13 @@ jest.mock('../src/screens/quran/TranslationSurahScreen', () => ({
     return null;
   },
 }));
+let mockPages: 'checking' | 'missing' | 'here' = 'here';
+const mockFetchPages = jest.fn(async () => 0);
+jest.mock('../src/quran/mushafPagesDownload', () => ({
+  useMushafPages: () => mockPages,
+  startMushafPagesDownload: () => mockFetchPages(),
+  FONT_SET_MB: 180,
+}));
 jest.mock('../src/quran/riwayahData', () => ({
   hydrateRiwayahData: jest.fn(async () => {}),
   riwayahDataHydrated: () => true,
@@ -107,6 +114,8 @@ function render() {
 }
 
 beforeEach(() => {
+  mockPages = 'here';
+  mockFetchPages.mockClear();
   mockMushafProps.length = 0;
   mockListProps.length = 0;
   mockUpdateSettings.mockClear();
@@ -349,5 +358,37 @@ describe('updating into a build where the list is opt-in', () => {
     // reaching the migrations.
     const loaded = await loadSettings();
     expect(loaded.quranVerseByVerseEnabled).toBe(false);
+  });
+});
+
+describe('with the printed pages not on the device', () => {
+  it('opens the text, with the pages offered, and fetches them when asked', () => {
+    // It was a request for 180 MB, before the first word of al-Fatihah.
+    mockPages = 'missing';
+    mockSettings = { quranVerseByVerseEnabled: false, quranReadingMode: 'mushaf' };
+    render();
+    expect(mockMushafProps).toHaveLength(0);
+    expect(mockListProps).toHaveLength(1);
+    const props = mockListProps[0] as unknown as { onPrintedPages?: () => void };
+    expect(typeof props.onPrintedPages).toBe('function');
+    props.onPrintedPages?.();
+    expect(mockFetchPages).toHaveBeenCalledTimes(1);
+    // The habit is not rewritten: the page is still what this reader reads.
+    expect(mockUpdateSettings).not.toHaveBeenCalled();
+  });
+
+  it('draws neither reader while it is still being looked up', () => {
+    mockPages = 'checking';
+    mockSettings = { quranVerseByVerseEnabled: false, quranReadingMode: 'mushaf' };
+    render();
+    expect(mockMushafProps).toHaveLength(0);
+    expect(mockListProps).toHaveLength(0);
+  });
+
+  it('offers nothing to someone who reads the list', () => {
+    mockPages = 'missing';
+    mockSettings = { quranVerseByVerseEnabled: true, quranReadingMode: 'withTranslation' };
+    render();
+    expect((mockListProps[0] as unknown as { onPrintedPages?: () => void }).onPrintedPages).toBeUndefined();
   });
 });

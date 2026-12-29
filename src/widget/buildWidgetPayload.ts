@@ -23,6 +23,7 @@ import {
   startOfLocalDay,
 } from '../utils/prayerTimes';
 import { quiet } from '../utils/quiet';
+import { dateLocale } from '../i18n/dateLocale';
 import { keyUnder } from '../i18n/textKey';
 
 export type WidgetPrayerRow = {
@@ -312,7 +313,7 @@ function buildDays(week: TimingsMap[], now: Date): WidgetDay[] {
     const { rows, sunriseRow, extraRows } = buildDayRows(timings);
     return {
       dateKey: localDateKey(date),
-      dayLabel: date.toLocaleDateString(i18n.language, {
+      dayLabel: date.toLocaleDateString(dateLocale(i18n.language), {
         weekday: 'short',
         month: 'short',
         day: 'numeric',
@@ -381,7 +382,7 @@ export function buildWidgetPayload(
   const timings = useTomorrow ? (tomorrow as TimingsMap) : today;
 
   const dayAnchor = useTomorrow || tomorrowEstimated ? addDays(now, 1) : now;
-  const dayLabel = startOfLocalDay(dayAnchor).toLocaleDateString(i18n.language, {
+  const dayLabel = startOfLocalDay(dayAnchor).toLocaleDateString(dateLocale(i18n.language), {
     weekday: 'short',
     month: 'short',
     day: 'numeric',

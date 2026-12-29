@@ -31,6 +31,7 @@ import { openInstagram } from '../../polish/openInstagram';
 import { SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
 import { clearCrash, loadPendingCrash, type PendingCrash } from '../../crash/crashReport';
+import { dateLocale } from '../../i18n/dateLocale';
 import { offerCrashReport } from '../../crash/CrashReportOffer';
 
 /**
@@ -200,7 +201,7 @@ function AboutCardImpl() {
             title={t('crash.aboutRow', 'Send the crash report')}
             help={t('crash.aboutRowHelp', {
               defaultValue: 'Mihrab closed unexpectedly on {{date}}. Email the report, or delete it.',
-              date: new Date(crash.at).toLocaleDateString(i18n.language, { day: 'numeric', month: 'long' }),
+              date: new Date(crash.at).toLocaleDateString(dateLocale(i18n.language), { day: 'numeric', month: 'long' }),
             })}
             onPress={() =>
               offerCrashReport(

@@ -19,6 +19,7 @@ import { refreshStoredPrayerData } from '../../prayer/refreshStoredData';
 import { getEffectiveDataProvider } from '../../settings/effectiveProvider';
 import { injectNightTimes } from '../../utils/nightTimes';
 import { monthRowHeight } from './MonthTable';
+import { dateLocale } from '../../i18n/dateLocale';
 import { sure } from '../../utils/sure';
 
 /** `stamp`: read the month again when this changes (Today passes its own times). */
@@ -64,7 +65,7 @@ export function useMonthTable(stamp?: string) {
 
   const monthTitle = useMemo(() => {
     const d = new Date(viewYear, viewMonth, 1);
-    return d.toLocaleString(i18n.language, { month: 'long', year: 'numeric' });
+    return d.toLocaleString(dateLocale(i18n.language), { month: 'long', year: 'numeric' });
   }, [viewYear, viewMonth, i18n.language]);
 
   const isCurrentMonth = viewYear === today.year && viewMonth === today.month;

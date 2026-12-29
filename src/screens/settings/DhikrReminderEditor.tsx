@@ -24,6 +24,7 @@ import { sharedSettingsStyles as s } from './sharedStyles';
 import { TimeOfDayPicker } from './TimePickerSheet';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
+import { weekdayNames } from '../../utils/shortWeekdays';
 import { useSheetPadding } from '../../responsive/sheetSides';
 
 /** What the editor hands back — everything but the id. */
@@ -37,21 +38,6 @@ const NEW_DRAFT: DhikrDraft = {
   enabled: true,
   sound: 'default',
 };
-
-/** Sunday-first, named by the device's own locale. */
-function weekdayLabels(locale: string): string[] {
-  const out: string[] = [];
-  for (let i = 0; i < 7; i++) {
-    // 2024-01-07 was a Sunday; any Sunday would do.
-    const day = new Date(2024, 0, 7 + i);
-    try {
-      out.push(new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(day));
-    } catch {
-      out.push(['S', 'M', 'T', 'W', 'T', 'F', 'S'][i] ?? '');
-    }
-  }
-  return out;
-}
 
 /**
  * Creating and editing one reminder — issue #29.
@@ -108,7 +94,7 @@ export function DhikrReminderEditor({
   }, [visible, initial]);
 
   const patch = (p: Partial<DhikrDraft>) => setDraft(d => ({ ...d, ...p }));
-  const days = weekdayLabels(i18n.language);
+  const days = weekdayNames(i18n.language, 'short');
   const custom = draft.dhikr == null;
   // A custom reminder with nothing in it is not a reminder. Presets are
   // always complete, so this only ever blocks the case it is about.

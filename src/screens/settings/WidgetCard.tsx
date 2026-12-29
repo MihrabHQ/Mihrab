@@ -99,7 +99,7 @@ function WidgetCardImpl() {
       // same page, so the sentence that used to send people to Appearance
       // would now be sending them here. What is left is the hint that
       // there is a second way in, from the widget itself.
-      footer={t('settings.widgetConfigureHint')}>
+      footer={Platform.OS === 'android' ? t('settings.widgetConfigureHint') : undefined}>
       {/* Whose colour the card is, then how strongly it is drawn. */}
       <WidgetBackground />
       <SettingsBlock>

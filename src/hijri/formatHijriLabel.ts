@@ -30,23 +30,14 @@ const HIJRI_MONTHS_EN = [
   'Dhul-Hijjah',
 ] as const;
 
-/** Arabic-Indic digits, so the Hijri date reads fully in Arabic (١٢ محرم ١٤٤٧)
- *  when the app language is Arabic — the Hijri calendar is an Arabic system. */
-const ARABIC_INDIC = '٠١٢٣٤٥٦٧٨٩';
-function toArabicIndic(n: number): string {
-  return String(n).replace(/\d/g, c => ARABIC_INDIC[Number(c)] ?? c);
-}
-
 /** A Hijri day in words, in the reader's language: "30 Ramadan 1448". */
 export function hijriText(dayN: number, monthN: number, yearN: number): string {
   const monthKey: string = `hijri.month_${monthN}`;
   const month = i18n.exists(monthKey)
     ? i18n.t(monthKey as TextKey)
     : HIJRI_MONTHS_EN[monthN - 1];
-  const arabic = (i18n.language || '').slice(0, 2) === 'ar';
-  const day = arabic ? toArabicIndic(dayN) : String(dayN);
-  const year = arabic ? toArabicIndic(yearN) : String(yearN);
-  return `${day} ${month} ${year}`;
+  // 0 to 9 in Arabic too, as every other number of the app (`i18n/dateLocale`).
+  return `${dayN} ${month} ${yearN}`;
 }
 
 /**
@@ -103,7 +94,6 @@ function hijriMonthName(monthN: number, lng: string): string {
   const key: string = `hijri.month_${monthN}`;
   return (i18n.exists(key, { lng }) ? i18n.t(key as TextKey, { lng }) : HIJRI_MONTHS_EN[monthN - 1]) ?? '';
 }
-const digits = (n: number, lng: string) => (lng.slice(0, 2) === 'ar' ? toArabicIndic(n) : String(n));
 
 /**
  * `d`'s Hijri day and month without the year, for a table that has the year
@@ -113,12 +103,12 @@ const digits = (n: number, lng: string) => (lng.slice(0, 2) === 'ar' ? toArabicI
 export function hijriDayMonth(d: Date, now: Date = new Date(), lng: string = i18n.language || 'en'): { text: string; number: string; day: number; month: string } {
   if (undecidedLastDay(civilDayKey(d), civilDayKey(now), currentRamadanOptions())) {
     const month = hijriMonthName(10, lng);
-    const number = `${digits(30, lng)} / ${digits(1, lng)}`;
+    const number = `${30} / ${1}`;
     return { text: `${number} ${month}`, number, day: 30, month };
   }
   const h = gregorianToHijri(d);
   const month = hijriMonthName(h.month, lng);
-  const number = digits(h.day, lng);
+  const number = String(h.day);
   return { text: `${number} ${month}`, number, day: h.day, month };
 }
 
@@ -139,7 +129,7 @@ export function islamicEventOn(d: Date, now: Date = new Date()): IslamicEvent | 
 export function hijriMonthSpan(from: Date, to: Date, lng: string = i18n.language || 'en'): string {
   const a = gregorianToHijri(from);
   const b = gregorianToHijri(to);
-  const end = `${hijriMonthName(b.month, lng)} ${digits(b.year, lng)}`;
+  const end = `${hijriMonthName(b.month, lng)} ${b.year}`;
   if (a.month === b.month && a.year === b.year) return end;
-  return `${hijriMonthName(a.month, lng)}${a.year === b.year ? '' : ` ${digits(a.year, lng)}`} – ${end}`;
+  return `${hijriMonthName(a.month, lng)}${a.year === b.year ? '' : ` ${a.year}`} – ${end}`;
 }

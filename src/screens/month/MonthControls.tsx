@@ -112,9 +112,7 @@ function MonthControlsImpl({
           (providerPrintsHanafiAsrOnly(effectiveProvider) || (!providerHidesHanafiAsr(effectiveProvider) && school === 1)
             ? ` · ${t('home.hanafiSuffix')}`
             : '') +
-          // `month.monthsStored` has been translated into all thirteen
-          // languages since the screen was written.
-          (cacheStatus && !refreshingCache
+(cacheStatus && cacheStatus.monthsStored > 0 && !refreshingCache
             ? ` · ${t('month.monthsStored', { count: cacheStatus.monthsStored })}`
             : '') +
           // Past the published table, the phone stands in: say so here,

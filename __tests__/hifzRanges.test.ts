@@ -225,7 +225,7 @@ describe('a stretch of a surah, named', () => {
     const path = require('path');
     for (const f of [
       'src/quran/recite/mushafReview.tsx',
-      'src/quran/mushaf/AyahActionSheet.tsx',
+      'src/quran/mushaf/HifzRows.tsx',
       'src/screens/quran/HifzEntry.tsx',
       'src/screens/quran/TranslationSurahScreen.tsx',
     ]) {
@@ -475,29 +475,14 @@ describe('the reader’s ayah sheet', () => {
   const read = (f: string) => require('fs').readFileSync(require('path').join(__dirname, '..', f), 'utf8') as string;
   const sheet = read('src/quran/mushaf/AyahActionSheet.tsx');
 
-  it('has a row that closes the sheet and pushes the Hifz page on the surah’s ranges, as a stretch being learned', () => {
-    expect(sheet).toContain('testID="sheet-hifz-ranges"');
-    expect(sheet).toContain("const ranges = { surah, ...rangeEndingAt(state.hifz ?? { portions: [] }, surah, ayah), as: 'learning' as const };");
-    expect(sheet).toContain("navigation.dispatch(StackActions.push('Hifz', { ranges }));");
-  });
-
   it('does not draw the ranges over itself: inside this sheet’s modal a press on Add landed on the field above it', () => {
     expect(sheet).not.toContain('<HifzRangesSheet');
+    expect(read('src/quran/mushaf/HifzRows.tsx')).not.toContain('<HifzRangesSheet');
   });
 
-  it('offers the rows on an ayah that is held and on one that is not', () => {
-    // After the held / not-held branches, not inside either.
-    const row = sheet.indexOf('testID="sheet-hifz-ranges"');
-    const branches = sheet.indexOf("action={t('recite.memoriseStart', 'Start')}");
-    expect(row).toBeGreaterThan(branches);
-    expect(sheet.slice(branches, row)).toContain('</>\n          )}');
-    expect(sheet.slice(branches, row)).toContain('testID="sheet-hifz-from-here"');
-  });
-
-  it('"Memorised from here to…" waits on the page for the other end, and the range picked is marked as being learned', () => {
-    expect(sheet).toContain("startRangePick(surah, ayah, 'hifz');\n                onClose();");
+  it('hands a range picked on the page to the rows that mark it', () => {
     expect(sheet).toContain("if (picked.purpose === 'hifz') setHifzPick({ from: picked.from, to: picked.to });");
-    expect(sheet).toContain('updateHifz(prev => markRange(prev, ayahIndexOf(surah, picked.from), ayahIndexOf(surah, picked.to), dayOf(now), now));');
+    expect(sheet).toContain('picked={hifzPick}');
   });
 
   it('the page draws the ranges outside its scroll view, which would take a tap on Add to close the keyboard', () => {

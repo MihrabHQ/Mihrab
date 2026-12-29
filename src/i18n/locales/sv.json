@@ -116,7 +116,7 @@
     "alertOverrideResetHint": "Återställer {{mode}}",
     "yesterday": "Igår",
     "startReading": "Börja läsa",
-    "startReadingHint": "Al-Fātiḥah, sida 1",
+    "startReadingHint": "Al-Fatihah, sida 1",
     "startKhatmahHint": "Hela Koranen, i din takt",
     "trackExplainSun": "Kurvan är solens bana över dagens himmel, i skala där du är; den raka linjen är horisonten. Ringen visar var den står vid {{prayer}}, och den fetare sträckan är tiden fram till dess.",
     "trackExplainMoon": "Kurvan är månens bana över nattens himmel, i skala där du är; den raka linjen är horisonten. Ringen visar var den står vid {{prayer}}, och den fetare sträckan är tiden fram till dess.",
@@ -164,9 +164,9 @@
     "shareMonth": "Dela bild",
     "loadError": "Kunde inte ladda månaden.",
     "empty": "Inget att visa.",
-    "refreshData": "Uppdatera sparad data",
+    "refreshData": "Ladda om tiderna",
     "refreshing": "Uppdaterar...",
-    "monthsStored": "{{count}} månader sparade",
+    "monthsStored": "sparade månader: {{count}}",
     "dayOfWeek": "Dag",
     "date": "Datum",
     "hijri": "Hijri",
@@ -202,7 +202,7 @@
     "appearance": "Utseende",
     "theme": "Tema",
     "themeSystem": "System",
-    "themeLight": "Ljust",
+    "themeLight": "Ljus",
     "themeDark": "Mörkt",
     "themeSky": "Himmel",
     "themeSkyHelp": "Himmel målar appen i färgerna hos himlen ovanför nedräkningen – natt, gryning, dag och skymning – och behåller det utseendet oavsett om enheten är i ljust eller mörkt läge.",
@@ -214,7 +214,7 @@
     "heroLookSky": "Målad",
     "heroLookTrack": "Bana",
     "heroLookHelp": "Målad visar solen och månen på himlen. Bana ritar bandet som ett diagram: horisonten som en linje, solens bana i dag (månens om natten) i skala där du är, och en ring där den står vid nästa bön.",
-    "themeHelp": "System följer enhetens ljust eller mörkt läge. Slå på Systemfärger för plattformspalett i appen (inkl. Material You på Android). Knappar och accenter följer enhetens primärfärg så appen matchar bakgrunden när dynamisk färg finns.",
+    "themeHelp": "System följer telefonens ljusa eller mörka läge. Med Systemfärger på tar appen telefonens egna färger, även Material You på Android.",
     "clockFormat": "Tidsformat",
     "clockFormatAuto": "Automatiskt",
     "clockFormat12": "12-timmars",
@@ -244,16 +244,17 @@
     "lngPlaceholder": "Longitud",
     "applyCoords": "Använd koordinater",
     "calculation": "Beräkning",
-    "calcHiddenSweden": "Sverige använder bönetider per listad stad. Din position omvänds geografiskt till närmaste stad i listan; endast för Sverige.",
+    "calcHiddenSweden": "I Sverige gäller tiderna för den stad i listan som ligger närmast dig.",
     "method": "Metod",
     "methodModalTitle": "Beräkningsmetod",
     "hanafiAsr": "Hanafi asr",
-    "hanafiAsrHelp": "Längre skugga för asr (skola = 1)",
+    "hanafiAsrHelp": "Asr senare på eftermiddagen, som i den hanafitiska skolan.",
     "hanafiAsrPublished": "Den här källan publicerar en enda asr-tid, den shafiitiska (en skugglängd); den hanafitiska asr visas inte.",
     "hanafiAsrOnlyPublished": "Den här källan publicerar en Asr-tid, den hanafitiska (två skugglängder); shafiitisk Asr visas inte.",
     "notifications": "Aviseringar",
     "prayerAlerts": "Bönepåminnelser",
-    "prayerAlertsHelp": "Planeras för de fem dagliga bönerna (Fajr–Isha). Android kan kräva exakt larm för pålitlig tid.",
+    "prayerAlertsHelp": "För de fem dagliga bönerna, Fajr till Isha.",
+    "prayerAlertsHelpAndroid": "För de fem dagliga bönerna, Fajr till Isha. För påminnelser på minuten kan Android be dig tillåta exakta alarm.",
     "prePrayerReminder": "Förhands-påminnelse",
     "prePrayerReminderHelp": "Valfri andra avisering innan varje bön.",
     "prePrayerReminderModalTitle": "Minuter före bön",
@@ -276,7 +277,7 @@
     "langSv": "Svenska",
     "langAr": "Arabiska",
     "homeScreenWidget": "Hemskärmswidget",
-    "widgetBackgroundOpacity": "Widgetbakgrund (Android)",
+    "widgetBackgroundOpacity": "Widgetbakgrundens styrka",
     "widgetBackgroundColor": "Bakgrundsfärg",
     "widgetBackground_app": "Appen",
     "widgetBackgroundHelp": "”Appen” följer appen: Himmel-temat, toningen och ljust eller mörkt läge. ”System” är ljust eller mörkt som telefonen. Mörk, Ljus eller en egen färg ändras inte.",
@@ -360,7 +361,6 @@
     "notificationSoundSaber": "Adhan - Saber",
     "notificationSoundSharifDoman": "Adhan - Sharif Doman",
     "notificationSoundYusufIslam": "Adhan - Yusuf Islam",
-    "notificationSoundVoiceHelp": "Inbyggd röst ingår i den här appversionen.",
     "notificationSoundCustom": "Din egen adhan",
     "notificationSoundCustomHelp": "Välj en ljudfil från den här enheten.",
     "notificationSoundCustomImporting": "Importerar…",
@@ -412,13 +412,13 @@
     "sunriseTime": "Soluppgång",
     "sunriseTimeHelp": "Visa soluppgång i bönetabellen, aviseringar, widgeten och Live Activity.",
     "islamicMidnight": "Islamisk midnatt",
-    "islamicMidnightHelp": "Mittpunkten av natten mellan Maghrib och Fajr. Av som standard.",
+    "islamicMidnightHelp": "Mittpunkten av natten mellan Maghrib och Fajr.",
     "lastThird": "Nattens sista tredjedel",
-    "lastThirdHelp": "Början på nattens sista tredjedel — tiden för Qiyam al-Layl. Av som standard.",
+    "lastThirdHelp": "Början på nattens sista tredjedel — tiden för Qiyam al-Layl.",
     "firstThird": "Nattens första tredjedel",
-    "firstThirdHelp": "Slutet på nattens första tredjedel — i malikitisk räkning där Isha lämnar sitt bästa tidsfönster. Av som standard.",
+    "firstThirdHelp": "Slutet på nattens första tredjedel — i malikitisk räkning där Isha lämnar sitt bästa tidsfönster.",
     "malikiSecondTimes": "Malikitiska andratider",
-    "malikiSecondTimesHelp": "Varje bön får en rad på Idag-kortet som säger när dess föredragna tid (ikhtiyari) stängs och dess sena tid (daruri) börjar. Beräknas på din enhet utifrån dina koordinater, oavsett vilken källa tiderna kommer från. Använder 1:1-skuggan för Asr oavsett din madhhab-inställning, eftersom det är den malikitiska gränsen. Av som standard.",
+    "malikiSecondTimesHelp": "Varje bön får en rad på Idag-kortet som säger när dess föredragna tid (ikhtiyari) stängs och dess sena tid (daruri) börjar. Beräknas på din enhet utifrån dina koordinater, oavsett vilken källa tiderna kommer från. Använder 1:1-skuggan för Asr oavsett din madhhab-inställning, eftersom det är den malikitiska gränsen.",
     "malikiSecondTimesHanafiWarning": "Obs: det här är malikitiska gränser, men din Asr är inställd på hanafitisk, som använder en annan skugga. Zuhrs första tid slutar ungefär en halvtimme före den Asr som visas under. Stäng av hanafitisk Asr om du vill att kortet ska stämma med sig självt.",
     "malikiSecondTimesSource": "Från Al-Murshid al-Muin (Ibn Ashir), återgiven i The Guiding Helper, sång 11.",
     "malikiAlerts": "Avisera mig",
@@ -484,6 +484,7 @@
     "prayerSoundsFooter": "Välj hur varje bön aviserar sig. Det är samma val som knappen vid varje bön på startskärmen, så en ändring i det ena ändrar det andra. Varken Android eller iOS låter en app ställa in olika volym per avisering, så volymen följer din telefon.",
     "prayerSoundsExtrasFooter": "Soluppgång och nattens tider kan vara en avisering eller tysta. Adhan är bara för de fem bönerna. De här raderna visas när tiden är påslagen under ”Ytterligare tider”.",
     "alertModeAdhan": "Adhan",
+    "adhanUnused": "Används inte än: ingen bön är inställd på adhan.",
     "alertModeNotification": "Avisering",
     "alertModeSilent": "Tyst",
     "alertModeHint": "Ändrar hur den här bönen aviserar dig",
@@ -504,7 +505,7 @@
     "sectionHadithBlurb": "Startnivå, nedladdningar",
     "sectionHadithBlurbWeb": "Startnivå",
     "sectionDownloads": "Nedladdningar",
-    "sectionDownloadsBlurb": "Muṣḥaf, reciteringar, tafsir, hadith, lagring",
+    "sectionDownloadsBlurb": "Mushaf, reciteringar, tafsir, hadith, lagring",
     "sectionAbout": "Om",
     "sectionAboutBlurb": "Version, källor, licenser",
     "malikiRows": "Visa dem bland dagens tider",
@@ -522,7 +523,7 @@
     "madhab_maliki": "Malikitisk",
     "madhab_shafii": "Shafiitisk",
     "madhab_hanbali": "Hanbalitisk",
-    "madhabCustom": "Anpassad",
+    "madhabCustom": "Inte vald",
     "madhabHelp": "Shafiiter, malikiter och hanbaliter tar samma asr-skugga, så valet mellan dem ändrar ingen tid. Malikitisk kallar dessutom gryningsbönen Subh och erbjuder andratiderna.",
     "dhikrRemindersChannel": "Dhikr-påminnelser",
     "dhikrRemindersSilentChannel": "Dhikr-påminnelser (tysta)",
@@ -699,7 +700,7 @@
     "androidAutoNextPrayer": "Visa nästa bön",
     "androidAutoNextPrayerHelp": "En rad överst i Tilawah i bilen med nästa bön och dess tid.",
     "ishraq": "Ishraq",
-    "ishraqHelp": "När bönen efter soluppgången får börja, när solen har stigit en spjutlängd. Av som standard.",
+    "ishraqHelp": "När bönen efter soluppgången får börja, när solen har stigit en spjutlängd.",
     "ishraqRule": "Ishraq börjar",
     "ishraqRule_altitude5": "Solen 5° över horisonten",
     "ishraqRule_altitude5Source": "Måttet som används i Turkiet. Den senaste av de tre, och den följer din breddgrad.",
@@ -1241,7 +1242,7 @@
       "title": "Ayat al-Kursi efter varje fard-bön"
     },
     "food_before": {
-      "title": "Före måltid — bismillāh"
+      "title": "Före måltid — bismillah"
     },
     "food_after_min_ghayri_hawlin": {
       "title": "Efter måltid — utan min makt eller kraft"
@@ -1271,7 +1272,7 @@
       "title": "Dua vid sorgens stund"
     },
     "sleep_three_quls": {
-      "title": "Muʿawwidhāt — al-Ikhlas, al-Falaq, an-Nas"
+      "title": "Mu'awwidhat — al-Ikhlas, al-Falaq, an-Nas"
     },
     "sleep_ayat_kursi": {
       "title": "Ayat al-Kursi innan sömn"
@@ -2211,6 +2212,8 @@
     "mushafDownloadTitle": "Ladda ner mushafen",
     "mushafDownloadBody": "Madinah-mushafen är cirka {{size}} MB. Den ingår inte i appen — ladda ner den en gång så stannar sidorna på din enhet.",
     "mushafDownloadReadCta": "Ladda ner och börja läsa (~{{size}} MB)",
+    "pagesOffer": "Tryckta sidor · ladda ner {{size}} MB",
+    "pagesOfferHint": "Läs på Medina-mushafens sidor",
     "mushafDownloadReadHint": "Sidorna visas när de kommer; resten laddas ner i bakgrunden.",
     "mushafDownloadStrip": "Laddar ner mushafen · {{pct}} %",
     "juzLabel": "Juz {{juz}}",
@@ -2465,10 +2468,10 @@
     "khatmahPrevDay": "‹ Föregående dag",
     "riwayahQalun": "Qalun",
     "riwayahShubah": "Shu'bah",
-    "riwayahDuri": "Ad-Duri (an Abi Amr)",
-    "riwayahSusi": "As-Susi (an Abi Amr)",
-    "riwayahBazzi": "Al-Bazzi (an Ibn Kathir)",
-    "riwayahQunbul": "Qunbul (an Ibn Kathir)",
+    "riwayahDuri": "Ad-Duri (från Abi Amr)",
+    "riwayahSusi": "As-Susi (från Abi Amr)",
+    "riwayahBazzi": "Al-Bazzi (från Ibn Kathir)",
+    "riwayahQunbul": "Qunbul (från Ibn Kathir)",
     "riwayahIndopak": "IndoPak",
     "riwayahPickerTitle": "Läsart",
     "riwayahSettingsTitle": "Läsart",
@@ -2515,7 +2518,7 @@
     "khatmahBookmarksBlurb": "Takt, när en dag börjar, nya bokmärken",
     "volumeKeysTitle": "Bläddra",
     "volumeKeys": "Bläddra med volymknapparna",
-    "volumeKeysHelp": "När muṣḥafen är öppen går volym ned till nästa sida och volym upp till föregående. Knapparna ändrar volymen som vanligt igen så fort du markerar en vers eller lämnar muṣḥafen.",
+    "volumeKeysHelp": "När mushafen är öppen går volym ned till nästa sida och volym upp till föregående. Knapparna ändrar volymen som vanligt igen så fort du markerar en vers eller lämnar mushafen.",
     "volumeKeysUpForward": "Volym upp går till nästa sida",
     "touchLockTitle": "Läslås",
     "touchLock": "Lås sidan för beröring",
@@ -2583,9 +2586,10 @@
     "wordReaderOffline": "Det ordet finns inte på enheten än, och det finns ingen anslutning att hämta det med.",
     "wordReaderNoTiming": "Ingen tid är känd för det ordet, så det kan inte läsas ensamt.",
     "featuresOfferTitle": "Mushafen kan mer",
-    "featuresOfferBody": "Var och en är avstängd tills du ber om den, och kan ändras senare i Inställningar.",
+    "featuresOfferBody": "Slå på det du vill ha. Allt kan ändras senare i Inställningar.",
     "featuresOfferTajweedNote": "De färgade sidorna laddas ner i bakgrunden över Wi‑Fi, ungefär 170 MB.",
     "featuresOfferTurnOn": "Slå på",
+    "featuresOfferTurnOnSize": "Slå på · ladda ner {{size}} MB",
     "verseOfDaySettingHelp": "Visar en vers överst på Koransidan, med översättning eller tafsir, som byts varje dag. Den dagliga ayah-aviseringen är separat — se Aviseringar.",
     "verseOfDayOnQuranPage": "Visa på Koransidan",
     "shortcutToggle": "Koransidan",
@@ -2631,9 +2635,9 @@
       "baqarah": "Shaytan lämnar ett hus där den reciteras"
     },
     "riwayahDownloading": "Laddar ned {{name}}",
-    "riwayahDownloadingBody": "Laddar ned och kontrollerar muṣḥafen",
+    "riwayahDownloadingBody": "Laddar ned och kontrollerar mushafen",
     "riwayahDoneTitle": "{{name}} är klar",
-    "riwayahDoneBody": "Muṣḥafen i {{name}} finns på enheten och kan läsas utan anslutning.",
+    "riwayahDoneBody": "Mushafen i {{name}} finns på enheten och kan läsas utan anslutning.",
     "riwayahFailedTitle": "{{name}} lades inte till",
     "riwayahFailedBody": "Öppna Nedladdningar för att se varför och försöka igen.",
     "riwayahStoppedBody": "Inget gick förlorat. Tryck för att försöka igen, eller så försöker den själv på wifi.",
@@ -2664,7 +2668,7 @@
     "voiceHintDismiss": "Behåll den här rösten",
     "transliteration": "Translitterering",
     "transliterationSub": "Versen med latinska bokstäver, under arabiskan. En hjälp medan du lär dig läsa: den kan inte visa tajwid, och Koranen reciteras från arabiskan.",
-    "transliterationHafsOnly": "Den återger Ḥafṣ-läsningen och visas därför bara med Ḥafṣ, inte med {{riwayah}}.",
+    "transliterationHafsOnly": "Den återger Hafs-läsningen och visas därför bara med Hafs, inte med {{riwayah}}.",
     "transliterationDownloading": "Laddar ner · {{pct}} %",
     "transliterationGet": "Läses online tills vidare. Ladda ner för offline · {{size}}",
     "transliterationDoneBody": "Translittereringen av varje vers finns på den här enheten. Den läses utan uppkoppling nu.",
@@ -2719,7 +2723,7 @@
       "on-time": "I tid",
       "late": "Sent",
       "missed": "Missad",
-      "qadha": "Make-up (qadhā)"
+      "qadha": "Make-up (qadha)"
     },
     "statusShort": {
       "on-time": "I tid",
@@ -2745,8 +2749,8 @@
     "notKeptBody": "Den senaste ändringen kunde inte sparas på den här enheten. Lagringsutrymmet kan vara fullt.",
     "noteLabel": "Personlig anteckning (privat, krypterad)",
     "notYet": "Inte än – tiden har inte kommit",
-    "jam": "Jamʿ",
-    "jamA11y": "Förena {{prayer}} med {{with}} (jamʿ): logga {{prayer}} som bedd i tid",
+    "jam": "Jam'",
+    "jamA11y": "Förena {{prayer}} med {{with}} (jam'): logga {{prayer}} som bedd i tid",
     "quickLogMark": "Markera {{prayer}} som bedd",
     "quickLogLogged": "{{prayer}} loggad: {{status}}. Tryck för att ångra",
     "quickLogNotYet": "{{prayer}} har inte infallit ännu",
@@ -2854,7 +2858,9 @@
       "ipBody": "En gissning utifrån din internetanslutning, så den kan slå fel med en stad eller mer. Bönetiderna beror på var du faktiskt är.",
       "ipYes": "Ja, det stämmer",
       "ipNo": "Nej, välj min plats",
-      "bodyWeb": "Bönetiderna beror på var du befinner dig. Din plats sparas okrypterad i den här webbläsaren och går bara till en tjänst som behöver den för att svara — källan till bönetiderna eller kartan som namnger din ort — aldrig till oss."
+      "bodyWeb": "Bönetiderna beror på var du befinner dig. Din plats sparas okrypterad i den här webbläsaren och går bara till en tjänst som behöver den för att svara — källan till bönetiderna eller kartan som namnger din ort — aldrig till oss.",
+      "notRight": "Fel plats?",
+      "another": "Välj en annan plats"
     },
     "salamA11y": "As-salāmu ʿalaykum wa raḥmatu llāhi wa barakātuh",
     "notNow": "Inte nu",
@@ -2862,12 +2868,12 @@
     "progressA11y": "Förlopp för introduktionen",
     "madhab": {
       "title": "Hur ber du?",
-      "body": "Det här avgör när ʿasr börjar för dig.",
-      "asr": "ʿAsr idag",
+      "body": "Det här avgör när asr börjar för dig.",
+      "asr": "Asr idag",
       "unsure": "Jag är osäker",
-      "unsureNote": "Vi använder majoritetens ʿasr — du kan ändra det när som helst i Inställningar.",
-      "malikiSecond": "Visa även de andra bönetiderna (ikhtiyārī och ḍarūrī)",
-      "note": "Endast den hanafitiska beräkningen flyttar ʿasr — de övriga rättsskolorna delar majoritetens tid."
+      "unsureNote": "Vi använder majoritetens asr — du kan ändra det när som helst i Inställningar.",
+      "malikiSecond": "Visa även de andra bönetiderna (ikhtiyari och daruri)",
+      "note": "Endast den hanafitiska beräkningen flyttar asr — de övriga rättsskolorna delar majoritetens tid."
     },
     "alerts": {
       "title": "Avisera dig vid bönetiderna?",
@@ -2891,14 +2897,14 @@
       "groupLook": "Utseende",
       "layout": "Layout",
       "layoutFull": "Fullständig",
-      "adhkar": "Morgonens och kvällens adhkār",
+      "adhkar": "Morgonens och kvällens adhkar",
       "theme": "Tema",
       "accent": "Accentfärg",
       "verseByVerseHelp": "Ett andra sätt att läsa en sura: varje vers med sin översättning under, vid sidan av mushaf-sidan."
     },
     "ready": {
       "title": "Du är redo",
-      "body": "De flesta ändrar något av det här härnäst.",
+      "body": "Du kanske vill ändra något av det här.",
       "method": "Beräkningsmetod",
       "alerts": "Aviseringar per bön",
       "widgets": "Widgetar"
@@ -2923,7 +2929,7 @@
   "fasting": {
     "todayLabel": "Idag",
     "ramadanDayLabel": "Ramadan · Dag {{day}}",
-    "statusKept": "Fastan hölls — barakAllāhu fīk.",
+    "statusKept": "Fastan hölls — barakAllahu fik.",
     "statusRecommended": "En frivillig Sunnah-fasta infaller denna dag.",
     "statusOptional": "Ingen fasta loggad idag.",
     "markCta": "Markera dagens fasta",
@@ -3017,7 +3023,7 @@
     "sahihIntl": "Sahih International (engelska)",
     "pickthall": "Pickthall (engelska)",
     "mushafMetadata": "Metadata för mushaf-sidor",
-    "riwayat": "Warsh-, Qālūn-, Shuʿbah-, al-Dūrī-, al-Sūsī-, al-Bazzī- och Qunbul-texter (nedladdade, inte medföljande)",
+    "riwayat": "Warsh-, Qalun-, Shu'bah-, al-Duri-, al-Susi-, al-Bazzi- och Qunbul-texter (nedladdade, inte medföljande)",
     "riwayahLines": "Tryckt radgeometri för dessa mushaf",
     "indopakText": "IndoPak-text, 15 rader (nedladdad, inte inbyggd)",
     "indopakFont": "DigitalKhatt IndoPak-typsnitt (nedladdat, inte inbyggt)",
@@ -3107,7 +3113,7 @@
     "riwayahInstalled": "{{pages}} sidor · från {{host}}",
     "riwayahNotPinned": "Kontrollerad vers för vers att den är fullständig, men inte exakt den fil som Mihrab publicerar.",
     "riwayahPublisher": "Utgiven av {{publisher}}. Krediterar {{credits}}.",
-    "riwayahBuiltIn": "Ingår i Mihrab. Inget att ladda ner och inget att ta bort.",
+    "riwayahBuiltIn": "Texten är inbyggd. De tryckta sidorna laddas ner.",
     "riwayahOpenSource": "Öppna källan",
     "riwayahDownload": "Ladda ner",
     "riwayahPinnedSize": "Trycket med 15 rader, sida för sida och rad för rad, med eget typsnitt · {{size}}. MIT- och OFL-licens.",
@@ -3216,7 +3222,7 @@
     "markFasted": "Markera som fastad",
     "unmarkFasted": "Avmarkera",
     "showOnHome": "Visa grafen på startsidan",
-    "showOnHomeHelp": "Lägger till dina rutor på Idag-skärmen. Av som standard.",
+    "showOnHomeHelp": "Lägger till dina rutor på Idag-skärmen.",
     "backfillAction": "Fyll i tidigare dagar",
     "backfillTitle": "Fyll i tidigare dagar?",
     "backfillBody": "Detta registrerar {{prayers}} böner under {{days}} dagar ({{range}}) som bedda i tid. Dagar du redan loggat lämnas orörda, och dagens datum påverkas inte.",
@@ -3265,9 +3271,9 @@
   },
   "duaReminders": {
     "channelName": "Morgonens och kvällens duaer",
-    "morningTitle": "Morgonens adhkār",
+    "morningTitle": "Morgonens adhkar",
     "morningBody": "Morgonens duaer — deras tid varar till soluppgången.",
-    "eveningTitle": "Kvällens adhkār",
+    "eveningTitle": "Kvällens adhkar",
     "eveningBody": "Kvällens duaer — deras tid varar till solnedgången.",
     "groupTitle": "Morgonens och kvällens duaer",
     "morning": "Morgonens duaer",
@@ -3581,7 +3587,7 @@
       },
       "warsh": {
         "name": "Warshs egna",
-        "summary": "Det som Warsh-läsningen gör annorlunda: en hamza som flyttas eller mjukas upp, ett ā som dras mot ē och ett rā som förblir lätt."
+        "summary": "Det som Warsh-läsningen gör annorlunda: en hamza som flyttas eller mjukas upp, ett ā som dras mot ē och ett ra som förblir lätt."
       }
     },
     "rule": {
@@ -3668,33 +3674,33 @@
         "help": "En lång vokal direkt efter en hamza, som i ءَامَنُواْ. Warsh kan hålla den två, fyra eller sex slag."
       },
       "leen_mahmooz": {
-        "name": "Līn före hamza",
-        "help": "Ett stilla wāw eller yā efter en fatḥa, med en hamza efter sig i samma ord — شَےْءٖ. Warsh håller det fyra eller sex slag."
+        "name": "Lin före hamza",
+        "help": "Ett stilla waw eller ya efter en fatha, med en hamza efter sig i samma ord — شَےْءٖ. Warsh håller det fyra eller sex slag."
       },
       "laam_taghleedh": {
-        "name": "Tungt lām",
-        "help": "Ett öppet lām efter ett öppet eller stilla ṣād, ṭā eller ẓā uttalas tungt hos Warsh, som i اَ۬لصَّلَوٰةَ."
+        "name": "Tungt lam",
+        "help": "Ett öppet lam efter ett öppet eller stilla sad, ta eller za uttalas tungt hos Warsh, som i اَ۬لصَّلَوٰةَ."
       },
       "raa_tarqeeq": {
-        "name": "Lätt rā",
-        "help": "Warsh håller rā lätt efter en kasra eller ett stilla yā — خَيْرٞ — där Ḥafṣ gör det tungt. Utländska namn, en tung bokstav efter och några bestämda ord förblir tunga."
+        "name": "Lätt ra",
+        "help": "Warsh håller ra lätt efter en kasra eller ett stilla ya — خَيْرٞ — där Hafs gör det tungt. Utländska namn, en tung bokstav efter och några bestämda ord förblir tunga."
       },
       "naql": {
         "name": "Naql",
-        "help": "Hamzan faller bort och dess vokal flyttas till den stilla bokstaven före: قَدَ اَفْلَحَ läses qada-flaḥa."
+        "help": "Hamzan faller bort och dess vokal flyttas till den stilla bokstaven före: قَدَ اَفْلَحَ läses qada-flaha."
       },
       "tasheel": {
-        "name": "Tashīl",
+        "name": "Tashil",
         "help": "Den andra av två hamzor mjukas upp, mellan en hamza och en lång vokal, som i شُهَدَآءَ ا۪ذْ."
       },
       "taqleel": {
-        "name": "Taqlīl",
-        "help": "Det långa ā dras lätt mot ē, mellan fatḥa och imāla. Den lilla pricken under bokstaven visar det: اَ۬لنَّصَٰر۪ىٰ."
+        "name": "Taqlil",
+        "help": "Det långa ā dras lätt mot ē, mellan fatha och imala. Den lilla pricken under bokstaven visar det: اَ۬لنَّصَٰر۪ىٰ."
       }
     }
   },
   "helpMihrab": {
-    "intro": "Mihrab sprids från person till person. Om appen har varit till nytta för dig finns här tre sätt att föra den vidare.",
+    "intro": "Mihrab växer från mun till mun. Har den varit till nytta för dig kan du föra den vidare så här.",
     "rateAppStore": "Betygsätt i App Store",
     "ratePlay": "Betygsätt på Google Play",
     "rateStoreHelp": "Ett betyg och några ord hjälper andra att hitta appen när de söker i butiken.",
@@ -3825,7 +3831,7 @@
     "sheetPick": "Välj slutet",
     "pickHint": "Tryck på den sista ayah du kan (från ayah {{ayah}})",
     "sheetPicked": "Memorerad: {{range}}",
-    "tint": "Visa det du kan utantill i muṣḥaf",
+    "tint": "Visa det du kan utantill i mushaf",
     "tintHelp": "En svag grön ton under de ayat du kan, så att luckorna syns.",
     "partFrom": "Från ayah",
     "partTo": "Till ayah",
@@ -3892,7 +3898,8 @@
     "countItShort": "Räkna det",
     "showAgain": "Visa texten",
     "skipTo": "Vidare till {{name}} ›",
-    "doneThen": "Klar, sedan {{name}} ›"
+    "doneThen": "Klar, sedan {{name}} ›",
+    "sheetTitle": "Memorering"
   },
   "hadith": {
     "learn": "Lär dig",
@@ -4305,7 +4312,7 @@
   },
   "excused": {
     "optIn": "Undantagna dagar",
-    "optInHelp": "Markera dagar utan bön, så att de varken räknas för eller emot din logg. Av som standard.",
+    "optInHelp": "Markera dagar utan bön, så att de varken räknas för eller emot din logg.",
     "fromNow": "Undantagen från nu",
     "startedEarlier": "Började tidigare…",
     "since": "Undantagen sedan {{when}}",
@@ -4414,18 +4421,18 @@
       "l_P": "prepositionen لِ",
       "f_REM": "återupptagande فَ",
       "w_REM": "återupptagande وَ",
-      "l_EMPH": "betonande lām لَ",
+      "l_EMPH": "betonande lam لَ",
       "f_CONJ": "konjunktionen فَ",
       "A_INTG": "frågande alif أَ",
       "f_RSLT": "resultatets فَ",
       "ya": "vokativpartikeln يَا",
-      "l_PRP": "syftets lām لِ",
+      "l_PRP": "syftets lam لِ",
       "ka": "prepositionen كَ",
       "w_CIRC": "omständighetens وَ",
       "f_SUP": "tilläggets فَ",
       "sa": "framtidspartikeln سَ",
       "f_CAUS": "orsakens فَ",
-      "l_IMPV": "befallningens lām لِ",
+      "l_IMPV": "befallningens lam لِ",
       "w_SUP": "tilläggets وَ",
       "w_P": "edens وَ",
       "ha": "uppmärksamhetspartikeln هَا",
@@ -4492,8 +4499,8 @@
       "kaada": "av كاد:s systrar"
     },
     "part": {
-      "en": "det betonande nūn",
-      "voc": "vokativets mīm",
+      "en": "det betonande nun",
+      "voc": "vokativets mim",
       "subj": "subjektspronomen"
     },
     "deriv": {
@@ -4576,7 +4583,7 @@
       "P": "underförstådd preposition",
       "T": "underförstått tidsadverb"
     },
-    "relations": "Grammatik (iʿrāb)",
+    "relations": "Grammatik (i'rab)",
     "relationLine": "{{dep}} — {{rel}} → {{head}}",
     "offerFeature": "I versfönstret trycker du på ett ord för att se dess betydelse, rot och grammatik. Ungefär 5 MB.",
     "wordByWordSub": "I versvyn visas varje vers ord för ord, med betydelsen eller roten under varje ord. Endast Hafs. Att slå på det laddar ner ordstudier (ungefär 5 MB) om de inte finns på enheten."
@@ -4594,7 +4601,7 @@
     "couldNotStart": "Lyssningen kunde inte starta.",
     "firstTitle": "Recitera högt så följer Mihrab dig",
     "firstPrivate": "Din röst lämnar aldrig telefonen, och inget spelas in.",
-    "firstLimits": "Den hör ord, inte vokaler eller tajwīd, och den hör den som är närmast.",
+    "firstLimits": "Den hör ord, inte vokaler eller tajwid, och den hör den som är närmast.",
     "download": "Ladda ner",
     "firstSize": "{{mb}} MB, en gång",
     "noSound": "Inget ljud kommer från mikrofonen.",
@@ -4732,7 +4739,7 @@
     "pageLabel": "Sida {{n}} av {{total}}",
     "tooLong": "För långt för det här formatet. Prova ett annat.",
     "tafsirTooLong": "Den här tafsiren är för lång för ett kort i det här formatet.",
-    "riwayahMissing": "Texten för din muṣḥaf finns inte på enheten, så kortet visar Ḥafṣ.",
+    "riwayahMissing": "Texten för din mushaf finns inte på enheten, så kortet visar Hafs.",
     "style": "Stil",
     "styleAtmospheric": "Stämning",
     "stylePaper": "Papper",

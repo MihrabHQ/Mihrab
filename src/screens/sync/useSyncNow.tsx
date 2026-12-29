@@ -18,9 +18,11 @@ import { listPeers } from '../../sync/peers';
 import { reportForRound } from '../../sync/roundReport';
 import { runSyncNow, syncIsReady } from '../../sync/runSync';
 import { useSyncDialog } from './useSyncDialog';
+import { useDateTimeLabel } from '../../hooks/useDateTimeLabel';
 
 export function useSyncNow() {
   const { t } = useTranslation();
+  const when = useDateTimeLabel();
   // The app's own sheet, not the platform's. See useSyncDialog.
   const { tell, dialog } = useSyncDialog();
   const [ready, setReady] = useState(false);
@@ -47,12 +49,13 @@ export function useSyncNow() {
         const result = await runSyncNow();
         const report = reportForRound(result, await listPeers(), {
           unnamedDevice: t('sync.unnamedDevice'),
+          formatWhen: when,
         });
         tell(t(report.title), t(report.body, { defaultValue: report.body, ...report.vars }));
       } finally {
         setBusy(false);
       }
     })();
-  }, [busy, t, tell]);
+  }, [busy, t, tell, when]);
   return { ready, busy, run, dialog };
 }

@@ -181,10 +181,10 @@ describe('the Words tab', () => {
 
   it('shows the grammar under the list, and no section at all for an āyah with no graph', async () => {
     const r = await panel();
-    expect(texts(r)).toContain('Grammar (iʿrāb)');
+    expect(texts(r)).toContain("Grammar (i'rab)");
     expect(texts(r)).toContain('⁨ٱللَّهِ⁩ — possessive construction → ⁨بِسْمِ⁩ (noun)');
     const none = await panel({ graphs: [] });
-    expect(texts(none)).not.toContain('Grammar (iʿrāb)');
+    expect(texts(none)).not.toContain("Grammar (i'rab)");
   });
 
   it('in Arabic gives no English meaning, and reads the lines right to left', async () => {

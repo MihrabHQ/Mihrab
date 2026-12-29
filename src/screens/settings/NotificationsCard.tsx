@@ -13,7 +13,7 @@ import { memo, useEffect, useMemo, useState } from 'react';
 import { AppState, Linking, Platform, StyleSheet, Text } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import notifee, { AndroidNotificationSetting } from '../../native/Alerts';
-import { useNotificationsSettings } from '../../context/PrayerSettingsContext';
+import { useNotificationsSettings, usePrayerSettings } from '../../context/PrayerSettingsContext';
 import { useAppPalette } from '../../hooks/useAppPalette';
 import { getNotificationSoundOption } from '../../notifications/notificationSounds';
 import { requestNotificationPermission } from '../../notifications/requestNotificationAccess';
@@ -26,6 +26,7 @@ import {
   SettingsToggleRow,
 } from './SettingsGroup';
 import { TYPE } from '../../theme/typography';
+import { DAY_MODE_KEYS, SALAH_KEYS } from '../../settings/alertModes';
 import { adhanVoiceOf } from '../../settings/adhanVoice';
 
 type NotificationsCardProps = {
@@ -124,6 +125,8 @@ function NotificationsCardImpl({
 
   const on = settings.notificationsEnabled;
   const refused = useAlertAccess(on) === 'off';
+  const { prayerAlertModes } = usePrayerSettings('prayerAlertModes').settings;
+  const adhanIsUsed = [...SALAH_KEYS, ...DAY_MODE_KEYS].some(key => prayerAlertModes[key] === 'adhan');
 
   // No heading on this group: the page is already called Notifications,
   // and a "NOTIFICATIONS" label under a "Notifications" title is a word
@@ -133,7 +136,7 @@ function NotificationsCardImpl({
     <SettingsGroup>
       <SettingsToggleRow
         title={t('settings.prayerAlerts')}
-        help={t('settings.prayerAlertsHelp')}
+        help={t(Platform.OS === 'android' ? 'settings.prayerAlertsHelpAndroid' : 'settings.prayerAlertsHelp')}
         value={on}
         onValueChange={onToggle}
       />
@@ -180,7 +183,14 @@ function NotificationsCardImpl({
           // notification" in the list, and the two could disagree (#129).
           title={t('settings.alertModeAdhan', 'Adhan')}
           value={t(selectedNotificationSound.labelKey)}
-          help={t(selectedNotificationSound.helpKey)}
+          // It named an adhan while every prayer was on the plain alert, as if it would be heard.
+          help={
+            selectedNotificationSound.id !== 'default' && !adhanIsUsed
+              ? t('settings.adhanUnused')
+              : selectedNotificationSound.helpKey
+                ? t(selectedNotificationSound.helpKey)
+                : undefined
+          }
           onPress={onOpenSoundPicker}
         />
       ) : null}

@@ -37,7 +37,6 @@ import { useActiveEdition } from '../useActiveEdition';
 import {
   useQuranState,
   setQuranPrefs,
-  updateHifz,
   BOOKMARK_COLORS,
   KHATMAH_COLOR,
   READING_COLOR,
@@ -48,10 +47,7 @@ import type {
   QuranBookmark,
 } from '../quranTypes';
 import { activeKhatmah } from '../khatmahProgress';
-import { dayOf, HIFZ_COLOR, hifzInk, markRange, markSurah, markUpTo, portionAt, rangeEndingAt, unmarkFrom } from '../hifz';
-import { clearDrillOffer, useLastDrill } from '../hifzDrill';
-import { hifzAyahsName, hifzDueLabel, hifzPortionName } from '../hifzLabels';
-import { ayahCount, ayahIndexOf } from '../ayahIndex';
+import { HifzRows } from './HifzRows';
 import { khatmahPageInWindow } from '../khatmahSchedule';
 import { clearKhatmahPosition, setKhatmahPosition } from '../khatmahActions';
 import {
@@ -83,7 +79,7 @@ import {
   subscribeQuranDownload,
 } from '../quranDownloadManager';
 import { RecitationControls, type AyahRange } from '../audio/RecitationControls';
-import { startRangePick, takeRangePick } from '../audio/rangePick';
+import { takeRangePick } from '../audio/rangePick';
 import { ShareAyahModal } from './ShareAyahModal';
 import { DAILY_CARDS } from '../../config/features';
 import { readerAyahCardSubject } from '../../daily/entry';
@@ -623,45 +619,6 @@ export function AyahActionSheet({
   // The muṣḥaf on screen: which portion a page belongs to is a question
   // about THIS print's pagination, not the default one's.
   const riwayah = resolveRiwayah(state.prefs.riwayah);
-  // Hifz (#121): the portion this ayah sits in, if it is known by heart.
-  const hifzToday = dayOf(clock);
-  const hifzHere = state.hifz ? portionAt(state.hifz, surah, ayah) : undefined;
-  const hifzHereLabel = hifzHere
-    ? t('hifz.sheetKnown', {
-        defaultValue: 'By heart · {{when}}',
-        when: `${hifzPortionName(hifzHere, t, i18n.language)} · ${hifzDueLabel(hifzHere, hifzToday, t)}`,
-      })
-    : '';
-  /**
-   * The ranges of this surah, opened from this ayah (#157), with the range
-   * the ayah most likely ends in the fields (`rangeEndingAt`). A stretch
-   * marked from the reader is one being learned: "newly memorised".
-   *
-   * ON THE HIFZ PAGE, NOT OVER THIS SHEET — tried twice. The ranges are a
-   * dialog with two text fields, and as a modal inside this sheet's modal,
-   * on Android, touches land about a keyboard's lift away from what is
-   * drawn while the keyboard is up: a press on "Add", as long as a
-   * finger's, put the caret in the "To" field above it and added nothing
-   * (emulator, release build, 2026-12-11). One modal with fields in it
-   * has no such fault. So the sheet closes and the page is pushed with the
-   * surah's ranges open — pushed, as a root's page is, so Back is the
-   * reader. What keeps the reader in place is the row above this one:
-   * "Memorised from here to…", which needs no fields at all.
-   */
-  const openHifzRanges = navigation
-    ? () => {
-        const ranges = { surah, ...rangeEndingAt(state.hifz ?? { portions: [] }, surah, ayah), as: 'learning' as const };
-        onClose();
-        navigation.dispatch(StackActions.push('Hifz', { ranges }));
-      }
-    : null;
-  const drill = useLastDrill();
-  const drillLabel = drill
-    ? t('hifz.drilled', {
-        defaultValue: 'Drilled {{range}} — memorised',
-        range: hifzAyahsName(drill.surah, drill.from, drill.to, t, i18n.language),
-      })
-    : '';
   // The other trail's marker (#41): pinned here, or recorded here by
   // reading — either way "Continue reading" already leads to this ayah.
   const isReadingHere =
@@ -1051,6 +1008,27 @@ export function AyahActionSheet({
               </Text>
               <StepChevron color={palette.muted} back={rtl} />
             </Pressable>
+          </View>
+          {/* PLAY — everything that makes this āyah sound, in one place,
+              right under it: it is what most open the sheet for, and it
+              stood last, below thirteen other rows. The header's
+              recitation button lands here. */}
+          <View
+            onLayout={e => {
+              audioSectionY.current = e.nativeEvent.layout.y;
+            }}
+          >
+            <SectionHead label={t('quran.playSection', 'Play')} tight />
+            {/* One choice of what to play and one Play button, inside the
+                controls: from here, this ayah, a range, the whole surah. */}
+            <RecitationControls
+              surahNumber={surah}
+              ayah={ayah}
+              onStartPlayback={onClose}
+              presetRange={pickedRange}
+              showHideForReview={showHideForReview}
+              folded
+            />
           </View>
           {/* Translation (v2.14.5) — a section like the tafsir below it,
               closed until asked for, and carrying its own edition picker
@@ -1702,254 +1680,15 @@ export function AyahActionSheet({
             </Pressable>
           ) : null}
 
-          {/* Hifz (#121): the third trail through the book, in its own
-              colour. An ayah inside a memorised portion says so and when
-              that portion is next due, and can be taken out; any other
-              ayah offers the whole surah, or — from the second ayah on,
-              short of the last — the surah up to here, which is how a
-              stretch still being learned is marked. */}
-          {hifzHere ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ selected: true }}
-              accessibilityLabel={hifzHereLabel}
-              accessibilityHint={t(
-                'hifz.sheetNotKnownHint',
-                'Takes this ayah and the rest of the portion out of what is by heart; what comes before it stays.',
-              )}
-              onPress={() => updateHifz(prev => unmarkFrom(prev, surah, ayah, Date.now()))}
-              style={({ pressed }) => [
-                styles.pinButton,
-                { backgroundColor: `${HIFZ_COLOR}33` },
-                pressed && styles.pinPressed,
-              ]}
-            >
-              <PinFace
-                color={HIFZ_COLOR}
-                ink={hifzInk(Boolean(palette.isDark))}
-                icon="hifz"
-                textColor={palette.text}
-                active
-                label={hifzHereLabel}
-                action={t('hifz.sheetNotKnown', 'Not by heart')}
-              />
-            </Pressable>
-          ) : (
-            <>
-              {/* The drill that just finished here (#121): the range it
-                  played, one tap from the tracker. */}
-              {drill && drill.surah === surah ? (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={drillLabel}
-                  onPress={() => {
-                    const now = Date.now();
-                    updateHifz(prev =>
-                      markRange(
-                        prev,
-                        ayahIndexOf(drill.surah, drill.from),
-                        ayahIndexOf(drill.surah, drill.to),
-                        dayOf(now),
-                        now,
-                      ),
-                    );
-                    clearDrillOffer();
-                  }}
-                  style={({ pressed }) => [
-                    styles.pinButton,
-                    { backgroundColor: `${HIFZ_COLOR}1F` },
-                    pressed && styles.pinPressed,
-                  ]}
-                >
-                  <PinFace
-                    color={HIFZ_COLOR}
-                    icon="hifz"
-                    textColor={palette.text}
-                    active={false}
-                    label={drillLabel}
-                    action={t('hifz.sheetMark', 'Mark')}
-                  />
-                </Pressable>
-              ) : null}
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('hifz.sheetSurah', 'I know this surah by heart')}
-                onPress={() => {
-                  const now = Date.now();
-                  updateHifz(prev => markSurah(prev, surah, dayOf(now), now, 'known'));
-                }}
-                style={({ pressed }) => [
-                  styles.pinButton,
-                  { backgroundColor: `${HIFZ_COLOR}1F` },
-                  pressed && styles.pinPressed,
-                ]}
-              >
-                <PinFace
-                  color={HIFZ_COLOR}
-                  icon="hifz"
-                  textColor={palette.text}
-                  active={false}
-                  label={t('hifz.sheetSurah', 'I know this surah by heart')}
-                  action={t('hifz.sheetMark', 'Mark')}
-                />
-              </Pressable>
-              {ayah > 1 && ayah < ayahCount(surah) ? (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={t('hifz.sheetUpTo', 'Memorised up to here')}
-                  onPress={() => {
-                    const now = Date.now();
-                    updateHifz(prev => markUpTo(prev, surah, ayah, dayOf(now), now));
-                  }}
-                  style={({ pressed }) => [
-                    styles.pinButton,
-                    { backgroundColor: `${HIFZ_COLOR}1F` },
-                    pressed && styles.pinPressed,
-                  ]}
-                >
-                  <PinFace
-                    color={HIFZ_COLOR}
-                    icon="hifz"
-                    textColor={palette.text}
-                    active={false}
-                    label={t('hifz.sheetUpTo', 'Memorised up to here')}
-                    action={t('hifz.sheetMark', 'Mark')}
-                  />
-                </Pressable>
-              ) : null}
-              {onMemorise ? (
-                <Pressable
-                  testID="sheet-memorise"
-                  accessibilityRole="button"
-                  accessibilityLabel={t('recite.memoriseFromHere', 'Memorise from here')}
-                  onPress={() => {
-                    onMemorise(surah, ayah);
-                    onClose();
-                  }}
-                  style={({ pressed }) => [
-                    styles.pinButton,
-                    { backgroundColor: `${HIFZ_COLOR}1F` },
-                    pressed && styles.pinPressed,
-                  ]}
-                >
-                  <PinFace
-                    color={HIFZ_COLOR}
-                    icon="hifz"
-                    textColor={palette.text}
-                    active={false}
-                    label={t('recite.memoriseFromHere', 'Memorise from here')}
-                    action={t('recite.memoriseStart', 'Start')}
-                  />
-                </Pressable>
-              ) : null}
-            </>
-          )}
-          {/* Any part of the surah, beside what is already held of it: a
-              surah is often memorised in pieces that do not meet (#157). */}
-          {/* A stretch in the middle of the surah, by its two ends on the
-              page: this ayah is one, and the next one tapped is the other
-              (rangePick.ts, as the Play section's "Pick the end on the
-              page"). Nobody has to know their passage runs from 23 to 31. */}
-          {hifzPick ? (
-            <Pressable
-              testID="sheet-hifz-picked"
-              accessibilityRole="button"
-              accessibilityLabel={t('hifz.sheetPicked', {
-                defaultValue: 'Memorised: {{range}}',
-                range: hifzAyahsName(surah, hifzPick.from, hifzPick.to, t, i18n.language),
-              })}
-              onPress={() => {
-                const now = Date.now();
-                const picked = hifzPick;
-                updateHifz(prev => markRange(prev, ayahIndexOf(surah, picked.from), ayahIndexOf(surah, picked.to), dayOf(now), now));
-                setHifzPick(null);
-              }}
-              style={({ pressed }) => [
-                styles.pinButton,
-                { backgroundColor: `${HIFZ_COLOR}33` },
-                pressed && styles.pinPressed,
-              ]}
-            >
-              <PinFace
-                color={HIFZ_COLOR}
-                icon="hifz"
-                textColor={palette.text}
-                active={false}
-                label={t('hifz.sheetPicked', {
-                  defaultValue: 'Memorised: {{range}}',
-                  range: hifzAyahsName(surah, hifzPick.from, hifzPick.to, t, i18n.language),
-                })}
-                action={t('hifz.sheetMark', 'Mark')}
-              />
-            </Pressable>
-          ) : (
-            <Pressable
-              testID="sheet-hifz-from-here"
-              accessibilityRole="button"
-              accessibilityLabel={t('hifz.sheetFromHere', 'Memorised from here to…')}
-              onPress={() => {
-                startRangePick(surah, ayah, 'hifz');
-                onClose();
-              }}
-              style={({ pressed }) => [
-                styles.pinButton,
-                { backgroundColor: `${HIFZ_COLOR}1F` },
-                pressed && styles.pinPressed,
-              ]}
-            >
-              <PinFace
-                color={HIFZ_COLOR}
-                icon="hifz"
-                textColor={palette.text}
-                active={false}
-                label={t('hifz.sheetFromHere', 'Memorised from here to…')}
-                action={t('hifz.sheetPick', 'Pick the end')}
-              />
-            </Pressable>
-          )}
-          {openHifzRanges ? (
-          <Pressable
-            testID="sheet-hifz-ranges"
-            accessibilityRole="button"
-            accessibilityLabel={t('hifz.sheetPart', 'Mark part of this surah')}
-            onPress={openHifzRanges}
-            style={({ pressed }) => [
-              styles.pinButton,
-              { backgroundColor: `${HIFZ_COLOR}1F` },
-              pressed && styles.pinPressed,
-            ]}
-          >
-            <PinFace
-              color={HIFZ_COLOR}
-              icon="hifz"
-              textColor={palette.text}
-              active={false}
-              label={t('hifz.sheetPart', 'Mark part of this surah')}
-              action={t('hifz.sheetRanges', 'Ranges')}
-            />
-          </Pressable>
-          ) : null}
-
-          {/* PLAY — everything that makes this āyah sound, in one place:
-              play from here and repeat at the top, then the reciter,
-              speed, memorisation and the range player. The header's
-              recitation button lands here. */}
-          <View
-            onLayout={e => {
-              audioSectionY.current = e.nativeEvent.layout.y;
-            }}
-          >
-            <SectionHead label={t('quran.playSection', 'Play')} tight />
-            {/* One choice of what to play and one Play button, inside the
-                controls: from here, this ayah, a range, the whole surah. */}
-            <RecitationControls
-              surahNumber={surah}
-              ayah={ayah}
-              onStartPlayback={onClose}
-              presetRange={pickedRange}
-              showHideForReview={showHideForReview}
-            />
-          </View>
+          <HifzRows
+            surah={surah}
+            ayah={ayah}
+            picked={hifzPick}
+            onPickDone={() => setHifzPick(null)}
+            onMemorise={onMemorise}
+            onClose={onClose}
+            navigation={navigation}
+          />
         </ScrollView>
       </View>
       <ChoiceSheet

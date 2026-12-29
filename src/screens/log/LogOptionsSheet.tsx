@@ -50,6 +50,7 @@ import { solidColor } from '../../theme/appPalette';
 import type { ExcusedPeriod } from '../../excused/excused';
 import { scopeLabel, slotLabel } from './slotLabel';
 import { MoreIcon } from '../../theme/icons';
+import { useDateTimeLabel } from '../../hooks/useDateTimeLabel';
 
 export type ExcusedOptions = {
   enabled: boolean;
@@ -102,6 +103,7 @@ export function LogOptionsSheet({
   onReminderChange: (on: boolean) => void;
 }) {
   const { t, i18n } = useTranslation();
+  const when = useDateTimeLabel();
   const { palette } = useAppPalette();
   const navigation = useNavigation();
   const switchColours = {
@@ -186,13 +188,14 @@ export function LogOptionsSheet({
         const result = await runSyncNow();
         const report = reportForRound(result, await listPeers(), {
           unnamedDevice: t('sync.unnamedDevice'),
+          formatWhen: when,
         });
         runAfterClose(() => tell(t(report.title), t(report.body, { defaultValue: report.body, ...report.vars })));
       } finally {
         setSyncing(false);
       }
     })();
-  }, [onClose, runAfterClose, syncing, t, tell]);
+  }, [onClose, runAfterClose, syncing, t, tell, when]);
 
   // Close first, then act: the confirmations these open are sheets of
   // their own, and two sheets at once is one too many.
@@ -254,6 +257,7 @@ export function LogOptionsSheet({
                   trailing={
                     <Switch
                       testID="excused-opt-in"
+                      accessibilityLabel={t('excused.optIn', 'Excused days')}
                       value={excused.enabled}
                       {...switchColours}
                       onValueChange={excused.onEnabled}
@@ -341,7 +345,7 @@ export function LogOptionsSheet({
                       title={t('excused.thisDeviceOnly', 'Keep on this device only')}
                       subtitle={t('excused.thisDeviceOnlyHelp')}
                       trailing={
-                        <Switch value={excused.thisDeviceOnly} {...switchColours} onValueChange={excused.onThisDeviceOnly} />
+                        <Switch accessibilityLabel={t('excused.thisDeviceOnly', 'Keep on this device only')} value={excused.thisDeviceOnly} {...switchColours} onValueChange={excused.onThisDeviceOnly} />
                       }
                     />
                     <Row
@@ -364,6 +368,7 @@ export function LogOptionsSheet({
                 subtitle={t('settings.endOfDayLogHelp')}
                 trailing={
                   <Switch
+                    accessibilityLabel={t('settings.endOfDayLog')}
                     value={reminderOn}
                     trackColor={{ true: palette.accentSolid, false: solidColor(palette, 'border') }}
                     thumbColor="#ffffff" // tokens-ok-line: a Switch thumb stays light in both states so it reads against an accent track

@@ -18,11 +18,11 @@
           "cap": "Home, at night"
         },
         "tilawah": {
-          "alt": "Tilāwah playing Al-Mulk: the reciter, the transport, speed, sleep timer and shuffle, with a live muṣḥaf page below and the recited word lit.",
-          "cap": "Tilāwah — put it on and let it run"
+          "alt": "Tilawah playing Al-Mulk: the reciter, the transport, speed, sleep timer and shuffle, with a live mushaf page below and the recited word lit.",
+          "cap": "Tilawah — put it on and let it run"
         },
         "tilawah-suggest": {
-          "alt": "Tilāwah waiting for a choice: carry on from where you left off, shuffle, or one of the surahs the sunnah recommends at this hour — on a Friday morning Al-Kahf, As-Sajdah, Al-Insān and Al-Baqarah.",
+          "alt": "Tilawah waiting for a choice: carry on from where you left off, shuffle, or one of the surahs the sunnah recommends at this hour — on a Friday morning Al-Kahf, As-Sajdah, Al-Insan and Al-Baqarah.",
           "cap": "What the sunnah recommends now"
         },
         "reciters": {
@@ -46,11 +46,11 @@
           "cap": "Repeat, pause, hide — for memorising"
         },
         "hifz": {
-          "alt": "The Hifz page: what is due to recite today, the portions held by heart with the interval each is on, and the thirty ajzāʾ filling in as they are learnt.",
+          "alt": "The Hifz page: what is due to recite today, the portions held by heart with the interval each is on, and the thirty ajza filling in as they are learnt.",
           "cap": "Hifz: what comes round today"
         },
         "quran": {
-          "alt": "The Quran tab: continue the khatmah or your reading, today’s portion, the Tilāwah row, the surahs read often, and every surah named in the muṣḥaf’s own calligraphy.",
+          "alt": "The Quran tab: continue the khatmah or your reading, today’s portion, the Tilawah row, the surahs read often, and every surah named in the mushaf’s own calligraphy.",
           "cap": "Khatmah and where you left off"
         },
         "qibla": {
@@ -128,7 +128,7 @@
       },
       "web": {
         "h3": "In your browser",
-        "body": "Prayer times for where you are, notifications at each prayer, and the whole Qur’an.",
+        "body": "Prayer times for where you are, notifications at each prayer, and the whole Quran.",
         "link": "Open Mihrab Web",
         "h2": "Try it now — nothing to install",
         "note": "Your settings and bookmarks stay in this browser. Add it to your home screen to keep it close.",
@@ -175,11 +175,11 @@
           "cap": "Start, på natten"
         },
         "tilawah": {
-          "alt": "Tilāwah spelar al-Mulk: recitatör, uppspelningskontroller, hastighet, sovtimer och blandning, med en levande muṣḥaf-sida under där det reciterade ordet lyser.",
+          "alt": "Tilawah spelar al-Mulk: recitatör, uppspelningskontroller, hastighet, sovtimer och blandning, med en levande mushaf-sida under där det reciterade ordet lyser.",
           "cap": "Tilawah — sätt på och låt den gå"
         },
         "tilawah-suggest": {
-          "alt": "Tilāwah väntar på ett val: fortsätt där du slutade, blanda, eller en av de suror sunnan rekommenderar vid den här tiden — en fredagsmorgon al-Kahf, as-Sajda, al-Insan och al-Baqara.",
+          "alt": "Tilawah väntar på ett val: fortsätt där du slutade, blanda, eller en av de suror sunnan rekommenderar vid den här tiden — en fredagsmorgon al-Kahf, as-Sajda, al-Insan och al-Baqara.",
           "cap": "Det sunnan rekommenderar nu"
         },
         "reciters": {
@@ -203,11 +203,11 @@
           "cap": "Upprepa, pausa, dölj — för memorering"
         },
         "hifz": {
-          "alt": "Hifz-sidan: vad som ska reciteras i dag, de stycken du kan utantill med intervallet vart och ett går på, och de trettio ajzāʾ som fylls i efter hand.",
+          "alt": "Hifz-sidan: vad som ska reciteras i dag, de stycken du kan utantill med intervallet vart och ett går på, och de trettio ajza som fylls i efter hand.",
           "cap": "Hifz: vad som kommer tillbaka i dag"
         },
         "quran": {
-          "alt": "Koran-fliken: fortsätt khatman eller läsningen, dagens del, Tilāwah-raden, de suror som läses ofta, och varje sura med sitt namn i muṣḥafens egen kalligrafi.",
+          "alt": "Koran-fliken: fortsätt khatman eller läsningen, dagens del, Tilawah-raden, de suror som läses ofta, och varje sura med sitt namn i mushafens egen kalligrafi.",
           "cap": "Khatmah och där du slutade"
         },
         "qibla": {
@@ -248,8 +248,8 @@
         }
       },
       "spread": {
-        "alt": "Mihrab på en surfplatta: två uppslagna muṣḥaf-sidor sida vid sida med surelistan, som i den tryckta utgåvan.",
-        "cap": "På en surfplatta, en iPad eller en Mac öppnas muṣḥafen som ett uppslag — det är sidparet som vänds, precis som i tryck."
+        "alt": "Mihrab på en surfplatta: två uppslagna mushaf-sidor sida vid sida med surelistan, som i den tryckta utgåvan.",
+        "cap": "På en surfplatta, en iPad eller en Mac öppnas mushafen som ett uppslag — det är sidparet som vänds, precis som i tryck."
       },
       "fans": {
         "alerts": {
@@ -826,7 +826,7 @@
         },
         {
           "h3": "Oku ve dinle",
-          "p": "Dört rivayetiyle tam Medine mushafı; Hafs ve Verş için renkli tecvid ve bir kelime okuyucu: bir kelimeye basılı tutun, yalnızca o kelime okunsun. 59 kari (Verş, Kālûn ve Şu'be rivayetleri dahil), ekran kapalıyken sure sure tilavet, tefsir, mealler ve hatim planı. Tilavet kaldığınız yeri hatırlar ve o saatte sünnetin tavsiye ettiğini önerir. 15 satırlık IndoPak baskısı da Hafs’ı okumanın ikinci bir yolu. Kelime incelemesi: her kelimenin anlamı, kökü ve grameri."
+          "p": "Dört rivayetiyle tam Medine mushafı; Hafs ve Verş için renkli tecvid ve bir kelime okuyucu: bir kelimeye basılı tutun, yalnızca o kelime okunsun. 59 kari (Verş, Kalûn ve Şu'be rivayetleri dahil), ekran kapalıyken sure sure tilavet, tefsir, mealler ve hatim planı. Tilavet kaldığınız yeri hatırlar ve o saatte sünnetin tavsiye ettiğini önerir. 15 satırlık IndoPak baskısı da Hafs’ı okumanın ikinci bir yolu. Kelime incelemesi: her kelimenin anlamı, kökü ve grameri."
         },
         {
           "h3": "Ezberle",
@@ -1796,11 +1796,11 @@
           "cap": "Hari Ini, malam hari"
         },
         "tilawah": {
-          "alt": "Tilāwah memutar Al-Mulk: qari, kendali pemutaran, kecepatan, pengatur waktu tidur dan acak, dengan halaman mushaf di bawahnya tempat kata yang dibaca menyala.",
+          "alt": "Tilawah memutar Al-Mulk: qari, kendali pemutaran, kecepatan, pengatur waktu tidur dan acak, dengan halaman mushaf di bawahnya tempat kata yang dibaca menyala.",
           "cap": "Tilawah — putar dan biarkan berjalan"
         },
         "tilawah-suggest": {
-          "alt": "Tilāwah menunggu pilihan: lanjutkan dari tempat Anda berhenti, acak, atau salah satu surah yang dianjurkan sunnah pada jam ini — di Jumat pagi Al-Kahf, As-Sajdah, Al-Insan, dan Al-Baqarah.",
+          "alt": "Tilawah menunggu pilihan: lanjutkan dari tempat Anda berhenti, acak, atau salah satu surah yang dianjurkan sunnah pada jam ini — di Jumat pagi Al-Kahf, As-Sajdah, Al-Insan, dan Al-Baqarah.",
           "cap": "Yang dianjurkan sunnah saat ini"
         },
         "reciters": {
@@ -2219,11 +2219,11 @@
           "cap": "Start, in der Nacht"
         },
         "tilawah": {
-          "alt": "Tilāwah spielt al-Mulk: Rezitator, Wiedergabesteuerung, Tempo, Sleeptimer und Zufallswiedergabe, darunter eine lebende Muṣḥaf-Seite, auf der das rezitierte Wort leuchtet.",
+          "alt": "Tilawah spielt al-Mulk: Rezitator, Wiedergabesteuerung, Tempo, Sleeptimer und Zufallswiedergabe, darunter eine lebende Mushaf-Seite, auf der das rezitierte Wort leuchtet.",
           "cap": "Tilawa — anmachen und laufen lassen"
         },
         "tilawah-suggest": {
-          "alt": "Tilāwah wartet auf eine Wahl: dort weitermachen, wo du warst, mischen oder eine der Suren, die die Sunna zu dieser Stunde empfiehlt — an einem Freitagmorgen al-Kahf, as-Sadschda, al-Insan und al-Baqara.",
+          "alt": "Tilawah wartet auf eine Wahl: dort weitermachen, wo du warst, mischen oder eine der Suren, die die Sunna zu dieser Stunde empfiehlt — an einem Freitagmorgen al-Kahf, as-Sadschda, al-Insan und al-Baqara.",
           "cap": "Was die Sunna jetzt empfiehlt"
         },
         "reciters": {
@@ -2247,11 +2247,11 @@
           "cap": "Wiederholen, pausieren, ausblenden — zum Auswendiglernen"
         },
         "hifz": {
-          "alt": "Die Hifz-Seite: was heute zu wiederholen ist, die auswendig gelernten Abschnitte mit ihrem Abstand, und die dreißig Dschuzʾ, die sich füllen.",
+          "alt": "Die Hifz-Seite: was heute zu wiederholen ist, die auswendig gelernten Abschnitte mit ihrem Abstand, und die dreißig Dschuz, die sich füllen.",
           "cap": "Hifz: was heute wiederkommt"
         },
         "quran": {
-          "alt": "Der Quran-Tab: die Khatma oder das Lesen fortsetzen, der heutige Teil, die Tilāwah-Zeile, oft gelesene Suren und jede Sure mit ihrem Namen in der Kalligrafie des Muṣḥaf.",
+          "alt": "Der Quran-Tab: die Khatma oder das Lesen fortsetzen, der heutige Teil, die Tilawah-Zeile, oft gelesene Suren und jede Sure mit ihrem Namen in der Kalligrafie des Mushaf.",
           "cap": "Khatmah und wo du warst"
         },
         "qibla": {
@@ -2292,8 +2292,8 @@
         }
       },
       "spread": {
-        "alt": "Mihrab auf einem Tablet: zwei gegenüberliegende Muṣḥaf-Seiten neben der Suren-Liste, wie im gedruckten Exemplar.",
-        "cap": "Auf einem Tablet, einem iPad oder einem Mac öffnet sich der Muṣḥaf als Doppelseite — umgeblättert wird das Seitenpaar, genau wie im Druck."
+        "alt": "Mihrab auf einem Tablet: zwei gegenüberliegende Mushaf-Seiten neben der Suren-Liste, wie im gedruckten Exemplar.",
+        "cap": "Auf einem Tablet, einem iPad oder einem Mac öffnet sich der Mushaf als Doppelseite — umgeblättert wird das Seitenpaar, genau wie im Druck."
       },
       "fans": {
         "alerts": {
@@ -2641,11 +2641,11 @@
           "cap": "Accueil, la nuit"
         },
         "tilawah": {
-          "alt": "La Tilāwah joue al-Mulk : le récitateur, les commandes, la vitesse, la minuterie et la lecture aléatoire, avec dessous une page de muṣḥaf vivante où le mot récité s’allume.",
+          "alt": "La Tilawah joue al-Mulk : le récitateur, les commandes, la vitesse, la minuterie et la lecture aléatoire, avec dessous une page de mushaf vivante où le mot récité s’allume.",
           "cap": "Tilawa — on lance, et ça continue"
         },
         "tilawah-suggest": {
-          "alt": "La Tilāwah attend un choix : reprendre là où vous étiez, lecture aléatoire, ou l’une des sourates que la sunna recommande à cette heure — un vendredi matin al-Kahf, as-Sajda, al-Insân et al-Baqara.",
+          "alt": "La Tilawah attend un choix : reprendre là où vous étiez, lecture aléatoire, ou l’une des sourates que la sunna recommande à cette heure — un vendredi matin al-Kahf, as-Sajda, al-Insân et al-Baqara.",
           "cap": "Ce que la sunna recommande maintenant"
         },
         "reciters": {
@@ -2669,11 +2669,11 @@
           "cap": "Répéter, marquer une pause, masquer — pour mémoriser"
         },
         "hifz": {
-          "alt": "La page Hifz : ce qui est à réciter aujourd’hui, les portions sues par cœur avec leur intervalle, et les trente juzʾ qui se remplissent.",
+          "alt": "La page Hifz : ce qui est à réciter aujourd’hui, les portions sues par cœur avec leur intervalle, et les trente juz qui se remplissent.",
           "cap": "Hifz : ce qui revient aujourd’hui"
         },
         "quran": {
-          "alt": "L’onglet Coran : reprendre la khatma ou la lecture, la portion du jour, la ligne Tilāwah, les sourates souvent lues, et chaque sourate nommée dans la calligraphie du muṣḥaf.",
+          "alt": "L’onglet Coran : reprendre la khatma ou la lecture, la portion du jour, la ligne Tilawah, les sourates souvent lues, et chaque sourate nommée dans la calligraphie du mushaf.",
           "cap": "Khatma et où vous en étiez"
         },
         "qibla": {
@@ -2714,8 +2714,8 @@
         }
       },
       "spread": {
-        "alt": "Mihrab sur une tablette : deux pages du muṣḥaf en regard, côte à côte, avec la liste des sourates, comme dans l’exemplaire imprimé.",
-        "cap": "Sur une tablette, un iPad ou un Mac le muṣḥaf s’ouvre en double page — c’est la paire de pages qui tourne, exactement comme à l’impression."
+        "alt": "Mihrab sur une tablette : deux pages du mushaf en regard, côte à côte, avec la liste des sourates, comme dans l’exemplaire imprimé.",
+        "cap": "Sur une tablette, un iPad ou un Mac le mushaf s’ouvre en double page — c’est la paire de pages qui tourne, exactement comme à l’impression."
       },
       "fans": {
         "alerts": {
@@ -3071,11 +3071,11 @@
           "cap": "Inicio, de noche"
         },
         "tilawah": {
-          "alt": "Tilāwah reproduciendo al-Mulk: el recitador, los controles, la velocidad, el temporizador y el modo aleatorio, con una página de muṣḥaf debajo donde se enciende la palabra recitada.",
+          "alt": "Tilawah reproduciendo al-Mulk: el recitador, los controles, la velocidad, el temporizador y el modo aleatorio, con una página de mushaf debajo donde se enciende la palabra recitada.",
           "cap": "Tilawah — la pones y sigue sola"
         },
         "tilawah-suggest": {
-          "alt": "Tilāwah espera una elección: seguir donde lo dejaste, aleatorio o una de las suras que la sunna recomienda a esta hora — un viernes por la mañana al-Kahf, as-Sayda, al-Insán y al-Baqara.",
+          "alt": "Tilawah espera una elección: seguir donde lo dejaste, aleatorio o una de las suras que la sunna recomienda a esta hora — un viernes por la mañana al-Kahf, as-Sayda, al-Insán y al-Baqara.",
           "cap": "Lo que la sunna recomienda ahora"
         },
         "reciters": {
@@ -3103,7 +3103,7 @@
           "cap": "Hifz: lo que vuelve hoy"
         },
         "quran": {
-          "alt": "La pestaña Corán: seguir con la jatma o la lectura, la porción de hoy, la fila de Tilāwah, las suras más leídas y cada sura con su nombre en la caligrafía del muṣḥaf.",
+          "alt": "La pestaña Corán: seguir con la jatma o la lectura, la porción de hoy, la fila de Tilawah, las suras más leídas y cada sura con su nombre en la caligrafía del mushaf.",
           "cap": "Jatma y dónde lo dejaste"
         },
         "qibla": {
@@ -3144,8 +3144,8 @@
         }
       },
       "spread": {
-        "alt": "Mihrab en una tableta: dos páginas del muṣḥaf enfrentadas, una al lado de la otra, con la lista de suras, como en el ejemplar impreso.",
-        "cap": "En una tableta, un iPad o un Mac el muṣḥaf se abre a doble página — lo que se voltea es el par de páginas, igual que en el impreso."
+        "alt": "Mihrab en una tableta: dos páginas del mushaf enfrentadas, una al lado de la otra, con la lista de suras, como en el ejemplar impreso.",
+        "cap": "En una tableta, un iPad o un Mac el mushaf se abre a doble página — lo que se voltea es el par de páginas, igual que en el impreso."
       },
       "fans": {
         "alerts": {

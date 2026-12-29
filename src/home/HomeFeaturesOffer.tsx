@@ -262,6 +262,7 @@ export function HomeFeaturesOffer({ ready }: { ready: boolean }) {
               trailing={
                 <Switch
                   testID={`home-offer-switch-${f}`}
+                  accessibilityLabel={label(f).title}
                   value={picked[f]}
                   onValueChange={v => setPicked(p => ({ ...p, [f]: v }))}
                   trackColor={{ true: palette.accentSolid, false: solidColor(palette, 'border') }}

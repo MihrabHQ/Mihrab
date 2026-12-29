@@ -37,6 +37,7 @@ import { setQuranPrefs, useQuranPrefs } from '../quranState';
 import { RowAction, SectionHead, Segments, Stepper } from '../../components/controls';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
+import { ChevronIcon } from '../../theme/icons';
 import { IS_WEB_APP } from '../../config/webApp';
 
 type Props = {
@@ -63,6 +64,8 @@ type Props = {
   presetRange?: AyahRange | null;
   /** Offer "Hide while reviewing" — only where it does something (the translation view). */
   showHideForReview?: boolean;
+  /** On a sheet with more below it: the voice, its speed and its download are one row, opened by a tap. */
+  folded?: boolean;
 };
 
 export type AyahRange = { from: number; to: number };
@@ -100,6 +103,7 @@ export function RecitationControls({
   onStartPlayback,
   presetRange,
   showHideForReview = false,
+  folded = false,
 }: Props) {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — ayahCountForRiwayah() (pageCache); resolveRiwayah() (pageCache); surahName() (i18n.language  [src/i18n/index.ts); isJobRunning() (state); and 1 more
@@ -114,6 +118,7 @@ export function RecitationControls({
   const ayahs = ayahCountForRiwayah(resolveRiwayah(prefs.riwayah), surahNumber);
   const surahLabel = meta ? surahName(meta, i18n.language) : '';
 
+  const [voiceOpen, setVoiceOpen] = useState(false);
   const [reciterPickerVisible, setReciterPickerVisible] = useState(false);
   /**
    * How much of this surah is on disk — issue #30.
@@ -467,6 +472,9 @@ export function RecitationControls({
     );
   };
 
+  const reciter = findReciter(prefs.reciterId);
+  const reciterLabel = i18n.language === 'ar' ? reciter.arabicName : reciter.name;
+
   return (
     <View>
       {/* What to play: one choice, then one button. */}
@@ -630,144 +638,162 @@ export function RecitationControls({
         <RowAction label={playLabel} emphasized grow glyph="▶" onPress={play} />
       </View>
 
-      {showHideForReview ? (
+      {/* Set once and seldom changed: on the ayah's sheet they are one row
+          that says how it is now, so that what follows Play stays in reach. */}
+      {folded ? (
+        <Pressable
+          testID="recitation-voice"
+          accessibilityRole="button"
+          accessibilityState={{ expanded: voiceOpen }}
+          accessibilityLabel={`${t('quran.reciter', 'Reciter')}: ${reciterLabel} · ${t('quran.speed', 'Speed')}: ${prefs.playbackRate}×`}
+          onPress={() => setVoiceOpen(o => !o)}
+          style={styles.voiceRow}>
+          <Text style={[styles.voiceText, { color: palette.muted }]}>{`${reciterLabel} · ${prefs.playbackRate}×`}</Text>
+          <ChevronIcon to={voiceOpen ? 'up' : 'down'} size={18} color={palette.muted} />
+        </Pressable>
+      ) : null}
+      {!folded || voiceOpen ? (
         <>
-          <View style={styles.row}>
-            <Text style={[styles.rowLabel, { color: palette.text }]}>
-              {t('quran.hideForReview', 'Hide while reviewing')}
+          {showHideForReview ? (
+            <>
+              <View style={styles.row}>
+                <Text style={[styles.rowLabel, { color: palette.text }]}>
+                  {t('quran.hideForReview', 'Hide while reviewing')}
+                </Text>
+              </View>
+              {chipRow(
+                ['none', 'arabic', 'translation'] as const,
+                prefs.hideMode,
+                v => setQuranPrefs({ hideMode: v }),
+                v =>
+                  v === 'none'
+                    ? t('quran.none', 'None')
+                    : v === 'arabic'
+                      ? t('quran.hideArabic', 'Arabic')
+                      : t('quran.hideTranslation', 'Translation'),
+              )}
+            </>
+          ) : null}
+
+          {/* Reciter — last in the section: chosen once and rarely changed,
+              where speed and repetition are touched on every session. A
+              compact row; tap opens the searchable picker. Its download and
+              delete rows follow it. */}
+          <SectionHead label={t('quran.speed', 'Speed')} tight />
+          {chipRow(RATES, prefs.playbackRate, v => {
+            setQuranPrefs({ playbackRate: v });
+            void setPlaybackRate(v);
+          }, v => `${v}×`)}
+
+          <SectionHead label={t('quran.reciter', 'Reciter')} tight />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('quran.chooseReciter', 'Choose reciter')}
+            onPress={() => setReciterPickerVisible(true)}
+            style={[styles.reciterRow, { backgroundColor: palette.accentBg }]}>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.reciterName, { color: palette.text }]}>
+                {findReciter(prefs.reciterId).name}
+              </Text>
+              <Text style={[styles.reciterArabic, { color: palette.muted }]}>
+                {findReciter(prefs.reciterId).arabicName}
+              </Text>
+            </View>
+            <Text
+              style={{
+                color: palette.accentSolid,
+                fontSize: TYPE.footnote.fontSize,
+                fontWeight: '500',
+              }}>
+              {t('quran.changeReciter', 'Change')}
             </Text>
-          </View>
-          {chipRow(
-            ['none', 'arabic', 'translation'] as const,
-            prefs.hideMode,
-            v => setQuranPrefs({ hideMode: v }),
-            v =>
-              v === 'none'
-                ? t('quran.none', 'None')
-                : v === 'arabic'
-                  ? t('quran.hideArabic', 'Arabic')
-                  : t('quran.hideTranslation', 'Translation'),
+          </Pressable>
+
+          {/* Offline download for this surah. The size is stated up front: the
+              decision to spend 12 MB of cellular data depends on the number the
+              row used to withhold. */}
+          {/* The page in one reading and the voice in another (ReadingVoiceHint). */}
+          <ReadingVoiceHint />
+
+          {/* A whole-surah recitation's surah is one file: the same row, its
+              size exact, with its own note and a way to report a boundary. */}
+          {isWholeSurah(findReciter(prefs.reciterId)) ? (
+            <WholeSurahSurahRow
+              reciterId={prefs.reciterId}
+              surah={surahNumber}
+              ayah={ayah ?? null}
+              riwayah={resolveRiwayah(prefs.riwayah)}
+            />
+          ) : IS_WEB_APP ? null : (
+            <View style={styles.dlWrap}>
+              <RowAction
+                compact
+                grow
+                label={
+                  downloading
+                    ? t('quran.downloadingAudio', {
+                        defaultValue: 'Downloading… {{done}}/{{total}}',
+                        done: dlProgress.done,
+                        total: dlProgress.total,
+                      })
+                    : busyElsewhere
+                      ? // One pipe, one disk, one foreground service — see
+                        // quranDownloadManager. Said rather than silently
+                        // ignored, because a dead button is the worse answer.
+                        t(
+                          'quran.listenDownloadBusy',
+                          'Something else is downloading. One at a time, so neither is halved.',
+                        )
+                      : complete
+                        ? t('quran.surahAudioDownloaded', 'Audio downloaded for offline use')
+                        : partial
+                          ? // The state this row could not say. #30.
+                            t('quran.surahAudioPartialShort', {
+                              defaultValue: '{{have}}/{{total}} ayahs · Download the rest',
+                              have: status?.have ?? 0,
+                              total: status?.total ?? 0,
+                            })
+                          : t('quran.downloadSurahAudioSized', {
+                              defaultValue: 'Download this surah · {{size}}',
+                              size: estimatedSize,
+                            })
+                }
+                onPress={startDownload}
+                disabled={complete || downloading || busyElsewhere || status == null}
+                accessibilityLabel={t('quran.downloadSurahAudio', {
+                  defaultValue: 'Download audio for {{surah}}',
+                  surah: surahLabel,
+                })}
+              />
+              {/* Stopping it is a thing a person does, and until the manager
+                  owned this download there was nowhere to do it: closing the
+                  sheet was the cancel, and it was not announced as one. */}
+              {downloading ? (
+                <RowAction
+                  compact
+                  label={t('common.cancel', 'Cancel')}
+                  onPress={() => cancelQuranDownload()}
+                  accessibilityLabel={t('common.cancel', 'Cancel')}
+                />
+              ) : null}
+              {/* Clearable per surah, not only per reciter — #30 asked for it,
+                  and a reader who has finished with al-Baqarah should not have
+                  to delete a whole reciter to get 40 MB back. */}
+              {!downloading && (status?.have ?? 0) > 0 ? (
+                <RowAction
+                  compact
+                  label={t('common.delete', 'Delete')}
+                  onPress={removeDownload}
+                  accessibilityLabel={t('quran.deleteSurahAudioFor', {
+                    defaultValue: 'Delete downloaded audio for {{surah}}',
+                    surah: surahLabel,
+                  })}
+                />
+              ) : null}
+            </View>
           )}
         </>
       ) : null}
-
-      {/* Reciter — last in the section: chosen once and rarely changed,
-          where speed and repetition are touched on every session. A
-          compact row; tap opens the searchable picker. Its download and
-          delete rows follow it. */}
-      <SectionHead label={t('quran.speed', 'Speed')} tight />
-      {chipRow(RATES, prefs.playbackRate, v => {
-        setQuranPrefs({ playbackRate: v });
-        void setPlaybackRate(v);
-      }, v => `${v}×`)}
-
-      <SectionHead label={t('quran.reciter', 'Reciter')} tight />
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t('quran.chooseReciter', 'Choose reciter')}
-        onPress={() => setReciterPickerVisible(true)}
-        style={[styles.reciterRow, { backgroundColor: palette.accentBg }]}>
-        <View style={{ flex: 1 }}>
-          <Text style={[styles.reciterName, { color: palette.text }]}>
-            {findReciter(prefs.reciterId).name}
-          </Text>
-          <Text style={[styles.reciterArabic, { color: palette.muted }]}>
-            {findReciter(prefs.reciterId).arabicName}
-          </Text>
-        </View>
-        <Text
-          style={{
-            color: palette.accentSolid,
-            fontSize: TYPE.footnote.fontSize,
-            fontWeight: '500',
-          }}>
-          {t('quran.changeReciter', 'Change')}
-        </Text>
-      </Pressable>
-
-      {/* Offline download for this surah. The size is stated up front: the
-          decision to spend 12 MB of cellular data depends on the number the
-          row used to withhold. */}
-      {/* The page in one reading and the voice in another (ReadingVoiceHint). */}
-      <ReadingVoiceHint />
-
-      {/* A whole-surah recitation's surah is one file: the same row, its
-          size exact, with its own note and a way to report a boundary. */}
-      {isWholeSurah(findReciter(prefs.reciterId)) ? (
-        <WholeSurahSurahRow
-          reciterId={prefs.reciterId}
-          surah={surahNumber}
-          ayah={ayah ?? null}
-          riwayah={resolveRiwayah(prefs.riwayah)}
-        />
-      ) : IS_WEB_APP ? null : (
-        <View style={styles.dlWrap}>
-          <RowAction
-            compact
-            grow
-            label={
-              downloading
-                ? t('quran.downloadingAudio', {
-                    defaultValue: 'Downloading… {{done}}/{{total}}',
-                    done: dlProgress.done,
-                    total: dlProgress.total,
-                  })
-                : busyElsewhere
-                  ? // One pipe, one disk, one foreground service — see
-                    // quranDownloadManager. Said rather than silently
-                    // ignored, because a dead button is the worse answer.
-                    t(
-                      'quran.listenDownloadBusy',
-                      'Something else is downloading. One at a time, so neither is halved.',
-                    )
-                  : complete
-                    ? t('quran.surahAudioDownloaded', 'Audio downloaded for offline use')
-                    : partial
-                      ? // The state this row could not say. #30.
-                        t('quran.surahAudioPartialShort', {
-                          defaultValue: '{{have}}/{{total}} ayahs · Download the rest',
-                          have: status?.have ?? 0,
-                          total: status?.total ?? 0,
-                        })
-                      : t('quran.downloadSurahAudioSized', {
-                          defaultValue: 'Download this surah · {{size}}',
-                          size: estimatedSize,
-                        })
-            }
-            onPress={startDownload}
-            disabled={complete || downloading || busyElsewhere || status == null}
-            accessibilityLabel={t('quran.downloadSurahAudio', {
-              defaultValue: 'Download audio for {{surah}}',
-              surah: surahLabel,
-            })}
-          />
-          {/* Stopping it is a thing a person does, and until the manager
-              owned this download there was nowhere to do it: closing the
-              sheet was the cancel, and it was not announced as one. */}
-          {downloading ? (
-            <RowAction
-              compact
-              label={t('common.cancel', 'Cancel')}
-              onPress={() => cancelQuranDownload()}
-              accessibilityLabel={t('common.cancel', 'Cancel')}
-            />
-          ) : null}
-          {/* Clearable per surah, not only per reciter — #30 asked for it,
-              and a reader who has finished with al-Baqarah should not have
-              to delete a whole reciter to get 40 MB back. */}
-          {!downloading && (status?.have ?? 0) > 0 ? (
-            <RowAction
-              compact
-              label={t('common.delete', 'Delete')}
-              onPress={removeDownload}
-              accessibilityLabel={t('quran.deleteSurahAudioFor', {
-                defaultValue: 'Delete downloaded audio for {{surah}}',
-                surah: surahLabel,
-              })}
-            />
-          ) : null}
-        </View>
-      )}
 
       <ReciterPickerSheet
         visible={reciterPickerVisible}
@@ -784,6 +810,8 @@ const styles = StyleSheet.create({
     marginTop: SPACING.lg,
     marginBottom: SPACING.sm,
   },
+  voiceRow: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm, minHeight: 44 },
+  voiceText: { flex: 1, fontSize: TYPE.label.fontSize },
   reciterRow: {
     flexDirection: 'row',
     alignItems: 'center',

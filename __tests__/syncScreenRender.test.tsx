@@ -14,6 +14,7 @@ import { create, type ReactTestRenderer } from '../jest/tree';
 const mockSecure = new Map<string, string>();
 
 // The screen is rendered without a navigator; focus runs its effect once.
+jest.mock('../src/hooks/useDateTimeLabel', () => ({ useDateTimeLabel: () => (at: string | number | Date) => String(at) }));
 jest.mock('@react-navigation/native', () => {
   const React = require('react');
   return {

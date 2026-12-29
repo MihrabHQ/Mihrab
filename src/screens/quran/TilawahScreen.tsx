@@ -101,6 +101,8 @@ import {
 import { useTilawahPlayer } from './useTilawahPlayer';
 import { SurahListenRow } from './SurahListenRow';
 import { ChevronIcon, CloseIcon } from '../../theme/icons';
+import { reciterName } from '../../quran/audio/reciterName';
+import { surahName } from '../../quran/surahName';
 
 /**
  * How much of the page is on screen at once.
@@ -147,7 +149,7 @@ function TilawahScreenPage() {
   // cannot see change — findReciter() (decoded); ayahCountForRiwayah() (pageCache); resolveRiwayah() (pageCache); isListening() (listening); and 1 more
   // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
   'use no memo';
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { palette } = useAppPalette();
   /**
    * The same reading measure the surah index keeps, for the same reason.
@@ -371,14 +373,14 @@ function TilawahScreenPage() {
     ({ item }: { item: SurahIndex }) => (
       <SurahListenRow
         surah={item}
-        name={item.romanized}
+        name={surahName(item, i18n.language)}
         on={status.active?.surah === item.number}
         onPress={onSurah}
         style={listCap}
         last={item.number === SURAHS.length}
       />
     ),
-    [listCap, onSurah, status.active?.surah],
+    [i18n.language, listCap, onSurah, status.active?.surah],
   );
 
   const header = (
@@ -443,7 +445,7 @@ function TilawahScreenPage() {
         </View>
         <View style={styles.nowNames}>
           <Text style={[styles.nowSurah, { color: palette.text }]} numberOfLines={1}>
-            {shownSurah.romanized}
+            {surahName(shownSurah, i18n.language)}
           </Text>
           <Text
             style={[
@@ -463,12 +465,12 @@ function TilawahScreenPage() {
           accessibilityLabel={t('quran.listenReciter', {
             defaultValue: 'Reciter',
           })}
-          accessibilityHint={reciter.name}
+          accessibilityHint={reciterName(reciter, i18n.language)}
           onPress={() => setPickerOpen(true)}
           hitSlop={8}
           style={({ pressed }) => [styles.reciterLine, pressed && styles.pressed]}>
           <Text style={[styles.reciterName, { color: palette.accentSolid }]} numberOfLines={1}>
-            {reciter.name}
+            {reciterName(reciter, i18n.language)}
           </Text>
           <ChevronIcon size={13} color={palette.accentSolid} />
         </Pressable>

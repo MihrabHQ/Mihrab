@@ -58,7 +58,7 @@ export const MAX_INFLATED_BYTES = 48 * 1024 * 1024;
 function tooLarge(name: string): MushafFileResult {
   return fail(
     'quran.riwayahTooLarge',
-    'That file is much larger than a muṣḥaf dataset. Check the link.',
+    'That file is much larger than a mushaf dataset. Check the link.',
     `entry "${name}" inflates past ${MAX_INFLATED_BYTES} bytes`,
   );
 }

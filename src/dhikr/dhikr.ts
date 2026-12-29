@@ -81,7 +81,7 @@ export const DHIKR: ReadonlyArray<DhikrEntry> = [
     pronunciation: 'Sub-haa-na ll-Laah',
     meaningKey: 'tasbih.meaning.subhanallah',
     source:
-      'Narrated by Muslim — “Subḥān Allāh and al-ḥamdu lillāh fill what is between the heavens and the earth.”',
+      'Narrated by Muslim — “Subhan Allah and al-hamdu lillah fill what is between the heavens and the earth.”',
     count: 33,
   },
   {
@@ -89,7 +89,7 @@ export const DHIKR: ReadonlyArray<DhikrEntry> = [
     tasbihPresetId: 'alhamdulillah',
     pronunciation: 'Al-ham-du li-l-Laah',
     meaningKey: 'tasbih.meaning.alhamdulillah',
-    source: 'Narrated by Muslim — “al-ḥamdu lillāh fills the scale.”',
+    source: 'Narrated by Muslim — “al-hamdu lillah fills the scale.”',
     count: 33,
   },
   {
@@ -116,7 +116,7 @@ export const DHIKR: ReadonlyArray<DhikrEntry> = [
     pronunciation: 'As-tagh-fi-ru l-Laah',
     meaningKey: 'tasbih.meaning.astaghfirullah',
     source:
-      'Narrated by al-Bukhārī — the Prophet ﷺ sought forgiveness more than seventy times a day.',
+      'Narrated by al-Bukhari — the Prophet ﷺ sought forgiveness more than seventy times a day.',
     count: 100,
   },
   {
@@ -134,7 +134,7 @@ export const DHIKR: ReadonlyArray<DhikrEntry> = [
     pronunciation: 'Laa haw-la wa-laa quw-wa-ta il-laa bi-l-Laah',
     meaningKey: 'dhikr.meaning.hawqala',
     source:
-      'Narrated by al-Bukhārī and Muslim — “a treasure from the treasures of Paradise.”',
+      'Narrated by al-Bukhari and Muslim — “a treasure from the treasures of Paradise.”',
   },
   {
     id: 'subhanallahwabihamdih',
@@ -142,7 +142,7 @@ export const DHIKR: ReadonlyArray<DhikrEntry> = [
     pronunciation: 'Sub-haa-na ll-Laa-hi wa-bi-ham-dih',
     meaningKey: 'dhikr.meaning.subhanallahwabihamdih',
     source:
-      'Narrated by al-Bukhārī and Muslim — said a hundred times in a day.',
+      'Narrated by al-Bukhari and Muslim — said a hundred times in a day.',
     count: 100,
   },
 ] as const;

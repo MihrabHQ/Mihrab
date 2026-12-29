@@ -16,6 +16,7 @@ let mockRunSyncNow = jest.fn(async () => ({ kind: 'no-changes' }));
 let capturedOnDismiss: (() => void) | undefined;
 let confirmVisible = false;
 
+jest.mock('../src/hooks/useDateTimeLabel', () => ({ useDateTimeLabel: () => (at: string | number | Date) => String(at) }));
 jest.mock('react-i18next', () => ({
   initReactI18next: { type: '3rdParty', init: () => {} },
   useTranslation: () => ({

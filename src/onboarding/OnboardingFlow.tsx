@@ -24,13 +24,14 @@
  * screen shows the school the user picked, selected.
  */
 import { markWalkthroughFinished } from '../home/HomeFeaturesOffer';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, BackHandler, Easing, StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
   useLocationSettings,
   usePrayerSettings,
+  usePrayerSettingsNow,
 } from '../context/PrayerSettingsContext';
 import { useBreakpoint } from '../responsive/breakpoints';
 import { isReduceMotion } from '../theme/motion';
@@ -44,16 +45,32 @@ import { AlertsScreen } from './screens/AlertsScreen';
 import { PersonaliseScreen } from './screens/PersonaliseScreen';
 import { ReadyScreen } from './screens/ReadyScreen';
 import { useConst } from '../hooks/useConst';
+import { providerHidesHanafiAsr } from '../settings/providerUi';
+import { effectiveProviderFor } from './sourceDay';
+import { OnboardingNav } from './OnboardingChrome';
 
 /** Long enough to read as a change of place, short enough not to wait. */
 const TRANSITION_MS = 220;
+
+/**
+ * A source that prints one ʿaṣr for everybody (Sweden's, Morocco's…) leaves the
+ * school's step nothing to ask: it stood there with five rows of one time
+ * under "This sets when Asr begins for you".
+ */
+function asksNoSchool(settings: Parameters<typeof effectiveProviderFor>[0]): boolean {
+  const provider = effectiveProviderFor(settings);
+  return provider != null && providerHidesHanafiAsr(provider);
+}
 
 export function OnboardingFlow() {
   // Subscribe to width changes so the tablet column cap re-evaluates on
   // rotation without a forced remount.
   useBreakpoint();
   const { slice: location, update: updateLocation } = useLocationSettings();
-  const { updateSettings } = usePrayerSettings();
+  const { settings, updateSettings } = usePrayerSettings(
+    'locationMode', 'manualLatitude', 'manualLongitude', 'lastFetchedLatitude', 'lastFetchedLongitude', 'dataProviderAuto', 'dataProvider', 'calculationMethod', 'school', 'prayerOffsets', 'manualLocationLabel', 'autoLocationLabel',
+  );
+  const settingsNow = usePrayerSettingsNow();
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
@@ -64,6 +81,8 @@ export function OnboardingFlow() {
     buildOnboardingSteps(location.locationOnboardingComplete, IS_WEB_APP),
   );
   const [index, setIndex] = useState(0);
+  /** "Not right?" under the place that was found: the location step opens on its search. */
+  const [placeWrong, setPlaceWrong] = useState(false);
   const step = steps[index];
 
   const fade = useConst(() => new Animated.Value(1));
@@ -139,12 +158,16 @@ export function OnboardingFlow() {
       finish();
       return;
     }
-    setIndex(i => Math.min(i + 1, steps.length - 1));
-  }, [finish, index, steps.length]);
+    setPlaceWrong(false);
+    // Asked of the settings as they are now: the place may have been set a moment ago.
+    const skip = asksNoSchool(settingsNow());
+    setIndex(i => Math.min(steps[i + 1] === 'madhab' && skip ? i + 2 : i + 1, steps.length - 1));
+  }, [finish, index, steps, settingsNow]);
 
   const back = useCallback(() => {
-    setIndex(i => (i > 0 ? i - 1 : i));
-  }, []);
+    const skip = asksNoSchool(settingsNow());
+    setIndex(i => (i > 0 ? (steps[i - 1] === 'madhab' && skip ? i - 2 : i - 1) : i));
+  }, [steps, settingsNow]);
 
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -155,14 +178,32 @@ export function OnboardingFlow() {
     return () => sub.remove();
   }, [back, index]);
 
-  const progress = onboardingProgress(steps, index);
+  // Without the school's step where it is passed over, so the rule goes on evenly.
+  const shown = asksNoSchool(settings) ? steps.filter(id => id !== 'madhab' || id === step) : steps;
+  const progress = onboardingProgress(shown, shown.indexOf(step ?? 'salam'));
+
+  const locationAt = steps.indexOf('location');
+  const place = settings.locationMode === 'manual' ? settings.manualLocationLabel : settings.autoLocationLabel;
+  const nav = useMemo(
+    () => ({
+      back: index > 0 ? back : null,
+      // On the step straight after the place, and there only.
+      place: locationAt >= 0 && shown[shown.indexOf('location') + 1] === step ? (place ?? null) : null,
+      changePlace: () => {
+        setPlaceWrong(true);
+        setIndex(locationAt);
+      },
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [index, back, locationAt, place, step],
+  );
 
   const body = (() => {
     switch (step) {
       case 'salam':
         return <SalamScreen onAdvance={advance} />;
       case 'location':
-        return <LocationScreen progress={progress} onAdvance={advance} />;
+        return <LocationScreen progress={progress} onAdvance={advance} change={placeWrong} />;
       case 'madhab':
         return <MadhabScreen progress={progress} onAdvance={advance} />;
       case 'alerts':
@@ -181,7 +222,7 @@ export function OnboardingFlow() {
   return (
     <View style={styles.root}>
       <Animated.View style={[styles.root, { opacity: fade }]}>
-        {body}
+        <OnboardingNav.Provider value={nav}>{body}</OnboardingNav.Provider>
       </Animated.View>
     </View>
   );

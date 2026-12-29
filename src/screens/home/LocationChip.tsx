@@ -53,6 +53,16 @@ function PinIcon({ color, size = 22 }: { color: string; size?: number }) {
   );
 }
 
+/** A clock standing still: the place is the last one found. */
+function NotUpdatedIcon({ color, size }: { color: string; size: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" accessibilityElementsHidden importantForAccessibility="no">
+      <Circle cx="12" cy="12" r="9" stroke={color} strokeWidth={2.4} fill="none" />
+      <Path d="M12 7v5l3 2" stroke={color} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    </Svg>
+  );
+}
+
 /**
  * Quick location switcher chip — task #18 follow-up wiring.
  *
@@ -278,6 +288,12 @@ function LocationChipImpl({ compactHeader = false, column = false, ink, besideQi
           // accessibilityHint above for screen-reader users.
           <View style={styles.headerPinRow}>
             <PinIcon color={ink ? (ink.glyph ?? ink.text) : palette.accentSolid} size={20} />
+            {/* Not updated: a mark beside the pin, and the words in the
+                sheet it opens. In words here they took the name's room, on
+                the largest phones too ("Not updated Stockhol…"). */}
+            {isAuto && notUpdated ? (
+              <NotUpdatedIcon color={ink ? ink.muted : palette.accentSolid} size={14} />
+            ) : null}
             {/* City name + an inline "· Auto" suffix in the accent colour.
                 Nested Text (rather than a sibling pill) is used deliberately:
                 iOS's native header wraps headerRight in a glass capsule that
@@ -290,16 +306,6 @@ function LocationChipImpl({ compactHeader = false, column = false, ink, besideQi
               // city is not pushed off the row by its own badge.
               maxFontSizeMultiplier={TABULAR_MAX_FONT_SCALE}
               style={[styles.headerPinLabel, { color: ink ? ink.text : palette.text }]}>
-              {/* "Not updated" goes BEFORE the name: the row is one line,
-                  cut at its end, and after a long name the word that
-                  matters was cut to "N…" (City of Westminster, on an
-                  Android 17 emulator). The name is what may be shortened. */}
-              {isAuto && notUpdated ? (
-                <Text style={{ color: ink ? ink.muted : palette.accentSolid }}>
-                  {autoBadge}
-                  {'  '}
-                </Text>
-              ) : null}
               {chipLabel}
               {isAuto && !notUpdated && autoFits ? (
                 <Text style={{ color: ink ? ink.muted : palette.accentSolid }}>

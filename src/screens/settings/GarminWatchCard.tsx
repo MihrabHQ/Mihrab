@@ -27,6 +27,7 @@ import { sharedSettingsStyles as s } from './sharedStyles';
 import { tabularNumeralStyle } from '../../theme/textScale';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
+import { dateLocale } from '../../i18n/dateLocale';
 
 /**
  * Settings → Devices → "Garmin watch" — garmin/README.md.
@@ -206,7 +207,7 @@ function GarminWatchCardImpl() {
     const time = clock.fromDate(d);
     return d.toDateString() === new Date().toDateString()
       ? time
-      : `${d.toLocaleDateString(i18n.language, { day: 'numeric', month: 'short' })} ${time}`;
+      : `${d.toLocaleDateString(dateLocale(i18n.language), { day: 'numeric', month: 'short' })} ${time}`;
   })();
 
   return (

@@ -164,9 +164,9 @@
     "shareMonth": "Compartir imagen",
     "loadError": "No se pudo cargar el mes.",
     "empty": "No hay filas para mostrar.",
-    "refreshData": "Actualizar datos almacenados",
+    "refreshData": "Volver a cargar los horarios",
     "refreshing": "Actualizando...",
-    "monthsStored": "{{count}} meses almacenados",
+    "monthsStored": "meses guardados: {{count}}",
     "dayOfWeek": "Día",
     "date": "Fecha",
     "hijri": "Hijri",
@@ -202,7 +202,7 @@
     "appearance": "Apariencia",
     "theme": "Tema",
     "themeSystem": "Sistema",
-    "themeLight": "Luz",
+    "themeLight": "Claro",
     "themeDark": "Oscuro",
     "themeSky": "Cielo",
     "themeSkyHelp": "Cielo pinta la app con los colores del cielo sobre la cuenta atrás (noche, amanecer, día y atardecer) y mantiene ese único aspecto tanto si el dispositivo está en modo claro como oscuro.",
@@ -214,7 +214,7 @@
     "heroLookSky": "Pintada",
     "heroLookTrack": "Trayectoria",
     "heroLookHelp": "Pintada muestra el sol y la luna en el cielo. Trayectoria dibuja la franja como un gráfico: el horizonte como una línea, la trayectoria del sol de hoy (la de la luna por la noche) a escala donde estás, y un anillo donde estará en la próxima oración.",
-    "themeHelp": "El sistema coincide con el modo claro u oscuro de su dispositivo. Active los colores del sistema para usar la paleta de la plataforma en la aplicación (incluido Material You en Android). Los botones y acentos siguen el color primario de su teléfono para que la aplicación coincida con su fondo de pantalla cuando el color dinámico esté disponible.",
+    "themeHelp": "Sistema sigue el modo claro u oscuro del teléfono. Con los colores del sistema, la app toma los de tu teléfono, incluido Material You en Android.",
     "clockFormat": "Formato de hora",
     "clockFormatAuto": "Automático",
     "clockFormat12": "12 horas",
@@ -244,16 +244,17 @@
     "lngPlaceholder": "Longitud",
     "applyCoords": "Aplicar coordenadas",
     "calculation": "Cálculo",
-    "calcHiddenSweden": "Suecia utiliza tiempos de oración por ciudad incluida en la lista. Su posición está geocodificada de forma inversa para que coincida con esa ciudad; sólo para Suecia.",
+    "calcHiddenSweden": "En Suecia los horarios son los de la ciudad de la lista más cercana a ti.",
     "method": "Método",
     "methodModalTitle": "Método de cálculo",
     "hanafiAsr": "Hanafi Asr",
-    "hanafiAsrHelp": "Mayor longitud de sombra para Asr (escuela = 1)",
+    "hanafiAsrHelp": "Asr más tarde, como en la escuela hanafí.",
     "hanafiAsrPublished": "Esta fuente publica una sola hora de Asr, la shafi'í (una longitud de sombra); el Asr hanafí no se muestra.",
     "hanafiAsrOnlyPublished": "Esta fuente publica una sola hora de Asr, la hanafí (dos longitudes de sombra); el Asr shafií no se muestra.",
     "notifications": "Notificaciones",
     "prayerAlerts": "Alertas de oración",
-    "prayerAlertsHelp": "Programado para las cinco oraciones diarias (Fajr-Isha). Es posible que Android requiera acceso exacto a la alarma para una sincronización confiable.",
+    "prayerAlertsHelp": "Para las cinco oraciones del día, de Fajr a Isha.",
+    "prayerAlertsHelpAndroid": "Para las cinco oraciones del día, de Fajr a Isha. Para avisos al minuto, Android puede pedirte que permitas las alarmas exactas.",
     "prePrayerReminder": "Recordatorio anticipado",
     "prePrayerReminderHelp": "Segunda notificación opcional antes de cada oración.",
     "prePrayerReminderModalTitle": "Minutos antes de la oración",
@@ -276,7 +277,7 @@
     "langSv": "sueco",
     "langAr": "árabe",
     "homeScreenWidget": "Widget de pantalla de inicio",
-    "widgetBackgroundOpacity": "Fuerza del fondo del widget (Android)",
+    "widgetBackgroundOpacity": "Intensidad del fondo del widget",
     "widgetBackgroundColor": "Color del fondo",
     "widgetBackground_app": "App",
     "widgetBackgroundHelp": "«App» sigue a la app: el tema Cielo, el tinte y su modo claro u oscuro. «Sistema» es claro u oscuro según el teléfono. Oscuro, Claro o un color propio se mantiene igual.",
@@ -361,7 +362,6 @@
     "notificationSoundSaber": "Adhan - Sable",
     "notificationSoundSharifDoman": "Adhan-Sharif Doman",
     "notificationSoundYusufIslam": "Adán - Yusuf Islam",
-    "notificationSoundVoiceHelp": "Voz incorporada incluida en la compilación de esta aplicación.",
     "notificationSoundCustom": "Tu propio adhan",
     "notificationSoundCustomHelp": "Elige un archivo de audio de este dispositivo.",
     "notificationSoundCustomImporting": "Importando…",
@@ -413,13 +413,13 @@
     "sunriseTime": "Amanecer",
     "sunriseTimeHelp": "Mostrar el amanecer en la tabla de oraciones, las notificaciones, el widget y la Live Activity.",
     "islamicMidnight": "Medianoche islámica",
-    "islamicMidnightHelp": "El punto medio de la noche entre Maghrib y Fajr. Desactivado por defecto.",
+    "islamicMidnightHelp": "El punto medio de la noche entre Maghrib y Fajr.",
     "lastThird": "Último tercio de la noche",
-    "lastThirdHelp": "El comienzo del último tercio de la noche — el momento del Qiyam al-Layl. Desactivado por defecto.",
+    "lastThirdHelp": "El comienzo del último tercio de la noche — el momento del Qiyam al-Layl.",
     "firstThird": "Primer tercio de la noche",
-    "firstThirdHelp": "El final del primer tercio de la noche: según el cálculo maliki, cuando el Isha sale de su intervalo preferido. Desactivado por defecto.",
+    "firstThirdHelp": "El final del primer tercio de la noche: según el cálculo maliki, cuando el Isha sale de su intervalo preferido.",
     "malikiSecondTimes": "Segundos tiempos malikíes",
-    "malikiSecondTimesHelp": "Cada oración recibe una línea en la tarjeta de Hoy que indica cuándo se cierra su tiempo preferido (ijtiyari) y cuándo empieza su tiempo tardío (daruri). Se calcula en tu dispositivo a partir de tus coordenadas, sea cual sea la fuente de tus horarios. Usa la sombra 1:1 para Asr con independencia de tu ajuste de madhab, porque ese es el límite malikí. Desactivado por defecto.",
+    "malikiSecondTimesHelp": "Cada oración recibe una línea en la tarjeta de Hoy que indica cuándo se cierra su tiempo preferido (ijtiyari) y cuándo empieza su tiempo tardío (daruri). Se calcula en tu dispositivo a partir de tus coordenadas, sea cual sea la fuente de tus horarios. Usa la sombra 1:1 para Asr con independencia de tu ajuste de madhab, porque ese es el límite malikí.",
     "malikiSecondTimesHanafiWarning": "Aviso: estos son límites malikíes, pero tu Asr está en hanafí, que usa otra sombra. El primer tiempo de Zuhr terminará una media hora antes del Asr que aparece debajo. Desactiva el Asr hanafí si quieres que la tarjeta concuerde consigo misma.",
     "malikiSecondTimesSource": "De Al-Murshid al-Muin (Ibn Ashir), según se recoge en The Guiding Helper, canto 11.",
     "malikiAlerts": "Avisarme",
@@ -485,6 +485,7 @@
     "prayerSoundsFooter": "Elige cómo se anuncia cada oración. Es la misma opción que el botón de cada oración en la pantalla de inicio, así que cambiar una cambia la otra. Ni Android ni iOS permiten que una app fije un volumen distinto por notificación, por lo que el volumen sigue el de tu teléfono.",
     "prayerSoundsExtrasFooter": "La salida del sol y los momentos de la noche pueden ser una alerta o silencio. El adhan es solo para las cinco oraciones. Estas filas aparecen cuando el momento está activado en «Horas adicionales».",
     "alertModeAdhan": "Adhán",
+    "adhanUnused": "Aún sin usar: ninguna oración está puesta en adhan.",
     "alertModeNotification": "Aviso",
     "alertModeSilent": "Silencio",
     "alertModeHint": "Cambia cómo te avisa esta oración",
@@ -505,7 +506,7 @@
     "sectionHadithBlurb": "Nivel inicial, descargas",
     "sectionHadithBlurbWeb": "Nivel inicial",
     "sectionDownloads": "Descargas",
-    "sectionDownloadsBlurb": "Muṣḥaf, recitaciones, tafsir, hadiz, almacenamiento",
+    "sectionDownloadsBlurb": "Mushaf, recitaciones, tafsir, hadiz, almacenamiento",
     "sectionAbout": "Acerca de",
     "sectionAboutBlurb": "Versión, fuentes, licencias",
     "malikiRows": "Mostrarlos en las horas del día",
@@ -523,7 +524,7 @@
     "madhab_maliki": "Malikí",
     "madhab_shafii": "Shafi‘í",
     "madhab_hanbali": "Hanbalí",
-    "madhabCustom": "Personalizado",
+    "madhabCustom": "Sin elegir",
     "madhabHelp": "Shafi‘íes, malikíes y hanbalíes toman la misma sombra del asr, así que elegir entre ellos no cambia ninguna hora. El malikí además llama Subh a la oración del alba y ofrece los segundos tiempos.",
     "dhikrRemindersChannel": "Recordatorios de dhikr",
     "dhikrRemindersSilentChannel": "Recordatorios de dhikr (silenciosos)",
@@ -700,7 +701,7 @@
     "androidAutoNextPrayer": "Mostrar la próxima oración",
     "androidAutoNextPrayerHelp": "Una fila en la parte superior de Tilawah en el coche con la próxima oración y su hora.",
     "ishraq": "Ishraq",
-    "ishraqHelp": "Cuándo puede empezar la oración tras el amanecer: cuando el sol se ha elevado la altura de una lanza. Desactivado por defecto.",
+    "ishraqHelp": "Cuándo puede empezar la oración tras el amanecer: cuando el sol se ha elevado la altura de una lanza.",
     "ishraqRule": "El Ishraq empieza",
     "ishraqRule_altitude5": "Sol a 5° sobre el horizonte",
     "ishraqRule_altitude5Source": "La medida usada en Turquía. La más tardía de las tres, y sigue tu latitud.",
@@ -1242,7 +1243,7 @@
       "title": "Ayat al-Kursi después de cada oración fard"
     },
     "food_before": {
-      "title": "Antes de comer — bismillāh"
+      "title": "Antes de comer — bismillah"
     },
     "food_after_min_ghayri_hawlin": {
       "title": "Después de comer — sin fuerza ni poder mío"
@@ -1272,7 +1273,7 @@
       "title": "Súplica en momentos de aflicción"
     },
     "sleep_three_quls": {
-      "title": "Los Muʿawwidhāt — al-Ikhlas, al-Falaq, an-Nas"
+      "title": "Los Mu'awwidhat — al-Ikhlas, al-Falaq, an-Nas"
     },
     "sleep_ayat_kursi": {
       "title": "Ayat al-Kursi antes de dormir"
@@ -2212,6 +2213,8 @@
     "mushafDownloadTitle": "Descargar el mushaf",
     "mushafDownloadBody": "El mushaf de Medina ocupa unos {{size}} MB. No está incluido en la app — descárgalo una vez y las páginas quedan guardadas.",
     "mushafDownloadReadCta": "Descargar y empezar a leer (~{{size}} MB)",
+    "pagesOffer": "Páginas impresas · descargar {{size}} MB",
+    "pagesOfferHint": "Leer en las páginas del mushaf de Medina",
     "mushafDownloadReadHint": "Las páginas aparecen al llegar; el resto se descarga en segundo plano.",
     "mushafDownloadStrip": "Descargando el mushaf · {{pct}} %",
     "juzLabel": "Juz {{juz}}",
@@ -2473,7 +2476,7 @@
     "riwayahIndopak": "IndoPak",
     "riwayahPickerTitle": "Tradición de lectura",
     "riwayahSettingsTitle": "Tradición de lectura",
-    "riwayahSettingsHelp": "Qué muṣḥaf dibuja el lector. Hafs viene incluido; las demás tradiciones de lectura se descargan una vez y pueden quitarse. Tu posición, tus marcadores y tu jatma se guardan en versículos, así que te acompañan de uno a otro.",
+    "riwayahSettingsHelp": "Qué mushaf dibuja el lector. Hafs viene incluido; las demás tradiciones de lectura se descargan una vez y pueden quitarse. Tu posición, tus marcadores y tu jatma se guardan en versículos, así que te acompañan de uno a otro.",
     "riwayahManage": "Añadir o quitar tradiciones",
     "riwayahOnDevice": "{{count}} en este dispositivo",
     "riwayahPickerOpen": "Tradición de lectura: {{name}}. Toca para cambiar.",
@@ -2516,7 +2519,7 @@
     "khatmahBookmarksBlurb": "Ritmo, cuándo empieza el día, marcadores nuevos",
     "volumeKeysTitle": "Pasar páginas",
     "volumeKeys": "Pasar páginas con los botones de volumen",
-    "volumeKeysHelp": "Con el muṣḥaf abierto, bajar el volumen pasa a la página siguiente y subirlo a la anterior. Los botones vuelven a cambiar el volumen en cuanto seleccionas una aleya o sales del muṣḥaf.",
+    "volumeKeysHelp": "Con el mushaf abierto, bajar el volumen pasa a la página siguiente y subirlo a la anterior. Los botones vuelven a cambiar el volumen en cuanto seleccionas una aleya o sales del mushaf.",
     "volumeKeysUpForward": "Subir el volumen pasa a la página siguiente",
     "touchLockTitle": "Bloqueo de lectura",
     "touchLock": "Bloquear la página al tacto",
@@ -2584,9 +2587,10 @@
     "wordReaderOffline": "Esa palabra aún no está en este dispositivo y no hay conexión para descargarla.",
     "wordReaderNoTiming": "No se conoce el tiempo de esa palabra, así que no se puede leer sola.",
     "featuresOfferTitle": "El mushaf puede hacer más",
-    "featuresOfferBody": "Cada una está desactivada hasta que la pidas, y puede cambiarse luego en Ajustes.",
+    "featuresOfferBody": "Activa lo que quieras. Todo se puede cambiar luego en Ajustes.",
     "featuresOfferTajweedNote": "Las páginas coloreadas se descargan en segundo plano por Wi‑Fi, unos 170 MB.",
     "featuresOfferTurnOn": "Activar",
+    "featuresOfferTurnOnSize": "Activar · descargar {{size}} MB",
     "verseOfDaySettingHelp": "Muestra un versículo en la parte superior de la página del Corán, con su traducción o tafsir, que cambia cada día. La notificación de la aleya del día es aparte — ver Notificaciones.",
     "verseOfDayOnQuranPage": "Mostrar en la página del Corán",
     "shortcutToggle": "Página del Corán",
@@ -2632,9 +2636,9 @@
       "baqarah": "Shaitán abandona la casa en la que se recita"
     },
     "riwayahDownloading": "Descargando {{name}}",
-    "riwayahDownloadingBody": "Descargando y comprobando el muṣḥaf",
+    "riwayahDownloadingBody": "Descargando y comprobando el mushaf",
     "riwayahDoneTitle": "{{name}} está listo",
-    "riwayahDoneBody": "El muṣḥaf de {{name}} está en este dispositivo y se lee sin conexión.",
+    "riwayahDoneBody": "El mushaf de {{name}} está en este dispositivo y se lee sin conexión.",
     "riwayahFailedTitle": "No se añadió {{name}}",
     "riwayahFailedBody": "Abre Descargas para ver el motivo y volver a intentarlo.",
     "riwayahStoppedBody": "No se ha perdido nada. Toca para reintentar, o se reintentará solo con Wi-Fi.",
@@ -2665,7 +2669,7 @@
     "voiceHintDismiss": "Mantener esta voz",
     "transliteration": "Transliteración",
     "transliterationSub": "La aleya en letras latinas, bajo el árabe. Una ayuda mientras se aprende a leer: no puede mostrar el taywid, y el Corán se recita desde el árabe.",
-    "transliterationHafsOnly": "Sigue la lectura de Ḥafṣ, así que solo se muestra con Ḥafṣ, no con {{riwayah}}.",
+    "transliterationHafsOnly": "Sigue la lectura de Hafs, así que solo se muestra con Hafs, no con {{riwayah}}.",
     "transliterationDownloading": "Descargando · {{pct}} %",
     "transliterationGet": "Por ahora se lee en línea. Descargar para leer sin conexión · {{size}}",
     "transliterationDoneBody": "La transliteración de cada aleya está en este dispositivo. Ahora se lee sin conexión.",
@@ -2746,8 +2750,8 @@
     "notKeptBody": "El último cambio no se pudo guardar en este dispositivo. Puede que su almacenamiento esté lleno.",
     "noteLabel": "Nota personal (privada, cifrada)",
     "notYet": "Aún no: todavía no es su hora",
-    "jam": "Jamʿ",
-    "jamA11y": "Unir {{prayer}} con {{with}} (jamʿ): registrar {{prayer}} como rezada a tiempo",
+    "jam": "Jam'",
+    "jamA11y": "Unir {{prayer}} con {{with}} (jam'): registrar {{prayer}} como rezada a tiempo",
     "quickLogMark": "Marcar {{prayer}} como rezada",
     "quickLogLogged": "{{prayer}} registrada: {{status}}. Toca para deshacer",
     "quickLogNotYet": "{{prayer}} aún no ha llegado",
@@ -2855,7 +2859,9 @@
       "ipBody": "Es una estimación a partir de tu conexión a internet, así que puede fallar por una ciudad o más. Los horarios de oración dependen de dónde estés realmente.",
       "ipYes": "Sí, es correcto",
       "ipNo": "No, elegir mi ubicación",
-      "bodyWeb": "Los horarios de oración dependen de dónde estés. Tu ubicación se guarda sin cifrar en este navegador y solo va a un servicio que la necesite para responder —la fuente de los horarios o el mapa que nombra tu ciudad—, nunca a nosotros."
+      "bodyWeb": "Los horarios de oración dependen de dónde estés. Tu ubicación se guarda sin cifrar en este navegador y solo va a un servicio que la necesite para responder —la fuente de los horarios o el mapa que nombra tu ciudad—, nunca a nosotros.",
+      "notRight": "¿No es correcto?",
+      "another": "Elegir otro lugar"
     },
     "salamA11y": "As-salāmu ʿalaykum wa raḥmatu llāhi wa barakātuh",
     "notNow": "Ahora no",
@@ -2863,12 +2869,12 @@
     "progressA11y": "Progreso de la configuración",
     "madhab": {
       "title": "¿Cómo rezas?",
-      "body": "Esto determina cuándo comienza el ʿasr para ti.",
-      "asr": "ʿAsr hoy",
+      "body": "Esto determina cuándo comienza el asr para ti.",
+      "asr": "Asr hoy",
       "unsure": "No estoy seguro",
-      "unsureNote": "Usaremos el ʿasr de la mayoría; puedes cambiarlo cuando quieras en Ajustes.",
-      "malikiSecond": "Mostrar también los segundos tiempos de oración (ikhtiyārī y ḍarūrī)",
-      "note": "Solo el cálculo hanafí mueve el ʿasr; las demás escuelas comparten el tiempo de la mayoría."
+      "unsureNote": "Usaremos el asr de la mayoría; puedes cambiarlo cuando quieras en Ajustes.",
+      "malikiSecond": "Mostrar también los segundos tiempos de oración (ikhtiyari y daruri)",
+      "note": "Solo el cálculo hanafí mueve el asr; las demás escuelas comparten el tiempo de la mayoría."
     },
     "alerts": {
       "title": "¿Avisarte a las horas de oración?",
@@ -2892,14 +2898,14 @@
       "groupLook": "Aspecto",
       "layout": "Diseño",
       "layoutFull": "Completo",
-      "adhkar": "Adhkār de la mañana y la tarde",
+      "adhkar": "Adhkar de la mañana y la tarde",
       "theme": "Tema",
       "accent": "Acento",
       "verseByVerseHelp": "Una segunda forma de leer una sura: cada versículo con su traducción debajo, junto a la página del mushaf."
     },
     "ready": {
       "title": "Todo listo",
-      "body": "La mayoría cambia uno de estos a continuación.",
+      "body": "Quizá quieras cambiar algo de esto.",
       "method": "Método de cálculo",
       "alerts": "Avisos por oración",
       "widgets": "Widgets"
@@ -2924,7 +2930,7 @@
   "fasting": {
     "todayLabel": "Hoy",
     "ramadanDayLabel": "Ramadán · Día {{day}}",
-    "statusKept": "Ayuno cumplido — barakAllāhu fīk.",
+    "statusKept": "Ayuno cumplido — barakAllahu fik.",
     "statusRecommended": "Hoy corresponde un ayuno sunna voluntario.",
     "statusOptional": "No se ha registrado ayuno hoy.",
     "markCta": "Marcar hoy como ayunado",
@@ -3018,7 +3024,7 @@
     "sahihIntl": "Sahih International (inglés)",
     "pickthall": "Pickthall (inglés)",
     "mushafMetadata": "Metadatos de páginas del mushaf",
-    "riwayat": "Textos de Warsh, Qālūn, Shuʿbah, al-Dūrī, al-Sūsī, al-Bazzī y Qunbul (descargados, no incluidos)",
+    "riwayat": "Textos de Warsh, Qalun, Shu'bah, al-Duri, al-Susi, al-Bazzi y Qunbul (descargados, no incluidos)",
     "riwayahLines": "Geometría de las líneas impresas de esos mushafs",
     "indopakText": "Texto IndoPak de 15 líneas (descargado, no incluido)",
     "indopakFont": "Fuente DigitalKhatt IndoPak (descargada, no incluida)",
@@ -3108,7 +3114,7 @@
     "riwayahInstalled": "{{pages}} páginas · de {{host}}",
     "riwayahNotPinned": "Comprobado aleya por aleya que está completo, pero no es exactamente el archivo que publica Mihrab.",
     "riwayahPublisher": "Publicado por {{publisher}}. Acredita a {{credits}}.",
-    "riwayahBuiltIn": "Incluido en Mihrab. No hay nada que descargar ni que borrar.",
+    "riwayahBuiltIn": "El texto viene incluido. Las páginas impresas se descargan.",
     "riwayahOpenSource": "Abrir la fuente",
     "riwayahDownload": "Descargar",
     "riwayahPinnedSize": "La edición de 15 líneas, página por página y línea por línea, con su propia fuente · {{size}}. Licencias MIT y OFL.",
@@ -3217,7 +3223,7 @@
     "markFasted": "Marcar como ayunado",
     "unmarkFasted": "Quitar marca",
     "showOnHome": "Mostrar el gráfico en Inicio",
-    "showOnHomeHelp": "Añade tus casillas a la pantalla de Hoy. Desactivado por defecto.",
+    "showOnHomeHelp": "Añade tus casillas a la pantalla de Hoy.",
     "backfillAction": "Rellenar días anteriores",
     "backfillTitle": "¿Rellenar días anteriores?",
     "backfillBody": "Esto registra {{prayers}} oraciones en {{days}} días ({{range}}) como rezadas a tiempo. Los días que ya has registrado no se tocan, y hoy tampoco.",
@@ -3266,9 +3272,9 @@
   },
   "duaReminders": {
     "channelName": "Duas de la mañana y de la tarde",
-    "morningTitle": "Adhkār de la mañana",
+    "morningTitle": "Adhkar de la mañana",
     "morningBody": "Las duas de la mañana: su tiempo dura hasta el amanecer.",
-    "eveningTitle": "Adhkār de la tarde",
+    "eveningTitle": "Adhkar de la tarde",
     "eveningBody": "Las duas de la tarde: su tiempo dura hasta el atardecer.",
     "groupTitle": "Duas de la mañana y de la tarde",
     "morning": "Duas de la mañana",
@@ -3582,7 +3588,7 @@
       },
       "warsh": {
         "name": "Propio de Warsh",
-        "summary": "Lo que la lectura de Warsh hace distinto: una hamza que se traslada o se suaviza, una ā inclinada hacia ē y una rā que se queda ligera."
+        "summary": "Lo que la lectura de Warsh hace distinto: una hamza que se traslada o se suaviza, una ā inclinada hacia ē y una ra que se queda ligera."
       }
     },
     "rule": {
@@ -3669,33 +3675,33 @@
         "help": "Una vocal larga justo después de una hamza, como en ءَامَنُواْ. Warsh puede sostenerla dos, cuatro o seis tiempos."
       },
       "leen_mahmooz": {
-        "name": "Līn ante hamza",
-        "help": "Una wāw o yā sākin tras una fatḥa, con una hamza detrás en la misma palabra — شَےْءٖ. Warsh la sostiene cuatro o seis tiempos."
+        "name": "Lin ante hamza",
+        "help": "Una waw o ya sakin tras una fatha, con una hamza detrás en la misma palabra — شَےْءٖ. Warsh la sostiene cuatro o seis tiempos."
       },
       "laam_taghleedh": {
-        "name": "Lām enfática",
-        "help": "Una lām abierta tras una ṣād, ṭā o ẓā abierta o sākin se pronuncia enfática en Warsh, como en اَ۬لصَّلَوٰةَ."
+        "name": "Lam enfática",
+        "help": "Una lam abierta tras una sad, ta o za abierta o sakin se pronuncia enfática en Warsh, como en اَ۬لصَّلَوٰةَ."
       },
       "raa_tarqeeq": {
-        "name": "Rā ligera",
-        "help": "Warsh mantiene ligera la rā tras una kasra o una yā sākin — خَيْرٞ —, donde Ḥafṣ la hace enfática. Los nombres extranjeros, una letra enfática después y algunas palabras fijas quedan enfáticas."
+        "name": "Ra ligera",
+        "help": "Warsh mantiene ligera la ra tras una kasra o una ya sakin — خَيْرٞ —, donde Hafs la hace enfática. Los nombres extranjeros, una letra enfática después y algunas palabras fijas quedan enfáticas."
       },
       "naql": {
         "name": "Naql",
-        "help": "La hamza cae y su vocal pasa a la letra sākin anterior: قَدَ اَفْلَحَ se lee qada-flaḥa."
+        "help": "La hamza cae y su vocal pasa a la letra sakin anterior: قَدَ اَفْلَحَ se lee qada-flaha."
       },
       "tasheel": {
-        "name": "Tashīl",
+        "name": "Tashil",
         "help": "La segunda de dos hamzas se suaviza, entre una hamza y una vocal larga, como en شُهَدَآءَ ا۪ذْ."
       },
       "taqleel": {
-        "name": "Taqlīl",
-        "help": "La ā larga se inclina un poco hacia ē, entre fatḥa e imāla. El puntito bajo la letra lo marca: اَ۬لنَّصَٰر۪ىٰ."
+        "name": "Taqlil",
+        "help": "La ā larga se inclina un poco hacia ē, entre fatha e imala. El puntito bajo la letra lo marca: اَ۬لنَّصَٰر۪ىٰ."
       }
     }
   },
   "helpMihrab": {
-    "intro": "Mihrab crece de boca en boca. Si te ha sido útil, aquí tienes tres maneras de hacerla llegar a otros.",
+    "intro": "Mihrab crece de boca en boca. Si te ha sido útil, así puedes compartirlo.",
     "rateAppStore": "Valórala en el App Store",
     "ratePlay": "Valórala en Google Play",
     "rateStoreHelp": "Una valoración y unas palabras ayudan a otros a encontrarla cuando buscan en la tienda.",
@@ -3826,7 +3832,7 @@
     "sheetPick": "Elegir el final",
     "pickHint": "Toca la última aleya que sabes (desde la aleya {{ayah}})",
     "sheetPicked": "Memorizado: {{range}}",
-    "tint": "Mostrar lo memorizado en el muṣḥaf",
+    "tint": "Mostrar lo memorizado en el mushaf",
     "tintHelp": "Un verde tenue bajo las aleyas que sabes, para que se vean los huecos.",
     "partFrom": "Desde la aleya",
     "partTo": "Hasta la aleya",
@@ -3893,7 +3899,8 @@
     "countItShort": "Contarlo",
     "showAgain": "Mostrar el texto",
     "skipTo": "Seguir con {{name}} ›",
-    "doneThen": "Hecho, luego {{name}} ›"
+    "doneThen": "Hecho, luego {{name}} ›",
+    "sheetTitle": "Memorización"
   },
   "hadith": {
     "learn": "Aprender",
@@ -4306,7 +4313,7 @@
   },
   "excused": {
     "optIn": "Días exentos",
-    "optInHelp": "Marca días sin oración, para que no cuenten ni a favor ni en contra de tu registro. Desactivado por defecto.",
+    "optInHelp": "Marca días sin oración, para que no cuenten ni a favor ni en contra de tu registro.",
     "fromNow": "Exenta desde ahora",
     "startedEarlier": "Empezó antes…",
     "since": "Exenta desde {{when}}",
@@ -4416,18 +4423,18 @@
       "l_P": "la preposición لِ",
       "f_REM": "la فَ de reanudación",
       "w_REM": "la وَ de reanudación",
-      "l_EMPH": "la lām enfática لَ",
+      "l_EMPH": "la lam enfática لَ",
       "f_CONJ": "la conjunción فَ",
       "A_INTG": "el alif interrogativo أَ",
       "f_RSLT": "la فَ de resultado",
       "ya": "la partícula vocativa يَا",
-      "l_PRP": "la lām de finalidad لِ",
+      "l_PRP": "la lam de finalidad لِ",
       "ka": "la preposición كَ",
       "w_CIRC": "la وَ circunstancial",
       "f_SUP": "la فَ suplementaria",
       "sa": "la partícula de futuro سَ",
       "f_CAUS": "la فَ de causa",
-      "l_IMPV": "la lām imperativa لِ",
+      "l_IMPV": "la lam imperativa لِ",
       "w_SUP": "la وَ suplementaria",
       "w_P": "la وَ de juramento",
       "ha": "la partícula de atención هَا",
@@ -4494,8 +4501,8 @@
       "kaada": "de las hermanas de كاد"
     },
     "part": {
-      "en": "la nūn enfática",
-      "voc": "la mīm vocativa",
+      "en": "la nun enfática",
+      "voc": "la mim vocativa",
       "subj": "pronombre sujeto"
     },
     "deriv": {
@@ -4579,7 +4586,7 @@
       "P": "preposición implícita",
       "T": "adverbio de tiempo implícito"
     },
-    "relations": "Gramática (iʿrāb)",
+    "relations": "Gramática (i'rab)",
     "relationLine": "{{dep}} — {{rel}} → {{head}}",
     "offerFeature": "En la hoja de la aleya, toca una palabra para ver su significado, su raíz y su gramática. Unos 5 MB.",
     "wordByWordSub": "En la vista por aleyas, cada aleya palabra por palabra, con su significado o su raíz debajo. Solo Hafs. Al activarlo se descarga el estudio de palabras (unos 5 MB) si no está en el dispositivo."
@@ -4597,7 +4604,7 @@
     "couldNotStart": "No se pudo empezar a escuchar.",
     "firstTitle": "Recita en voz alta y Mihrab te sigue",
     "firstPrivate": "Tu voz nunca sale de este teléfono y no se graba nada.",
-    "firstLimits": "Oye palabras, no vocales ni tajwīd, y oye a quien esté más cerca.",
+    "firstLimits": "Oye palabras, no vocales ni tajwid, y oye a quien esté más cerca.",
     "download": "Descargar",
     "firstSize": "{{mb}} MB, una vez",
     "noSound": "No llega sonido del micrófono.",
@@ -4735,7 +4742,7 @@
     "pageLabel": "Página {{n}} de {{total}}",
     "tooLong": "Demasiado largo para este formato. Prueba otro.",
     "tafsirTooLong": "Este tafsir es demasiado largo para una tarjeta en este formato.",
-    "riwayahMissing": "El texto de tu muṣḥaf no está en este dispositivo, así que la tarjeta muestra Ḥafṣ.",
+    "riwayahMissing": "El texto de tu mushaf no está en este dispositivo, así que la tarjeta muestra Hafs.",
     "style": "Estilo",
     "styleAtmospheric": "Atmosférico",
     "stylePaper": "Papel",

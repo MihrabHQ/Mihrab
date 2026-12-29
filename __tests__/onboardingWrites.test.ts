@@ -256,7 +256,9 @@ describe('the location screen', () => {
     // The one quiet button is Mihrab Web's "No, choose my location" under
     // its IP guess — it opens the same picker, it does not leave the
     // screen — and only a web build ever has a guess to offer.
-    expect(src.match(/<QuietAction/g) ?? []).toHaveLength(1);
+    expect(src.match(/<QuietAction/g) ?? []).toHaveLength(2);
+    // The other is for a place already set: it opens the picker again.
+    expect(src).toMatch(/onPress=\{\(\) => setAnother\(true\)\}/);
     expect(src).toMatch(/<QuietAction[\s\S]*?onPress=\{\(\) => setChoosing\(true\)\}/);
     expect(src).toMatch(/useState<IpPlace \| null \| 'looking'>\(\s*IS_WEB_APP && !done \? 'looking' : null,?\s*\)/);
     expect(src).not.toMatch(/onboarding\.skip/);
@@ -269,7 +271,7 @@ describe('the location screen', () => {
     // the times are only for someone who comes back to this screen.
     expect(src).not.toMatch(/setTimeout\(onAdvance/);
     expect(src).toMatch(/if \(done && !wasDoneOnMount\) onAdvance\(\)/);
-    expect(src).toMatch(/const armed = done && wasDoneOnMount;/);
+    expect(src).toMatch(/const armed = done && wasDoneOnMount && !another;/);
     // What was so at mount, kept as state that is never set.
     expect(src).toMatch(/const \[wasDoneOnMount\] = useState\(done\);/);
   });

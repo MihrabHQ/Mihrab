@@ -4,6 +4,7 @@
 import { StyleSheet } from 'react-native';
 import { isLogged, type JournalEntry, type JournalPrayer, type JournalStatus } from '../../journal/journal';
 import { RADIUS, SPACING } from '../../theme/tokens';
+import { dateLocale } from '../../i18n/dateLocale';
 import { TYPE } from '../../theme/typography';
 
 export const PRAYERS: JournalPrayer[] = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
@@ -42,7 +43,7 @@ export const OWED_CHIP_LIMIT = 6;
 
 /** "2 Aug" — short enough for a chip, unambiguous inside a year. */
 export function formatOwedDate(key: string, locale: string): string {
-  return dateFromKey(key).toLocaleDateString(locale, {
+  return dateFromKey(key).toLocaleDateString(dateLocale(locale), {
     day: 'numeric',
     month: 'short',
   });

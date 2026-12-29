@@ -41,6 +41,7 @@ import { currentDeviceClass, type DeviceClass } from '../responsive/deviceClass'
 import { usePagingKeySuspension } from './useKeyPaging';
 import { RADIUS, SPACING } from '../theme/tokens';
 import { solidColor } from '../theme/appPalette';
+import { surahMeaning } from './surahName';
 import { useRenderClock } from '../hooks/useRenderClock';
 
 /**
@@ -171,6 +172,7 @@ function MushafIndexSidebarImpl({
       r =>
         r.romanized.toLowerCase().includes(q) ||
         r.english.toLowerCase().includes(q) ||
+        surahMeaning(r).toLowerCase().includes(q) ||
         r.arabic.includes(query.trim()),
     );
   }, [query, surahStartPage, riwayah]);

@@ -10,6 +10,7 @@ import { act } from 'react';
 import { create, type ReactTestRenderer } from '../jest/tree';
 import { Text } from 'react-native';
 
+jest.mock('../src/hooks/useDateTimeLabel', () => ({ useDateTimeLabel: () => (at: string | number | Date) => String(at) }));
 jest.mock('../src/hooks/useAppPalette', () => ({
   useAppPalette: () => ({
     isDark: false,

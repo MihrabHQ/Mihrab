@@ -44,9 +44,12 @@ import { guessPlaceFromIp, type IpPlace } from '../ipLocation';
 export function LocationScreen({
   progress,
   onAdvance,
+  change = false,
 }: {
   progress: { now: number; total: number } | null;
   onAdvance: () => void;
+  /** Come back to because the place that was found is not the right one: open on the search. */
+  change?: boolean;
 }) {
   const { t } = useTranslation();
   const { palette } = useAppPalette();
@@ -111,7 +114,14 @@ export function LocationScreen({
    * they came back to look at.
    */
   const [wasDoneOnMount] = useState(done);
-  const armed = done && wasDoneOnMount;
+  const [another, setAnother] = useState(change);
+  const armed = done && wasDoneOnMount && !another;
+  // Chosen again: on to the next question, as the first time.
+  const where = `${settings.locationMode} ${settings.manualLatitude} ${settings.manualLongitude} ${settings.lastFetchedLatitude} ${settings.lastFetchedLongitude}`;
+  const [was] = useState(where);
+  useEffect(() => {
+    if (another && where !== was) onAdvance();
+  }, [another, where, was, onAdvance]);
   useEffect(() => {
     if (done && !wasDoneOnMount) onAdvance();
   }, [done, onAdvance, wasDoneOnMount]);
@@ -171,11 +181,18 @@ export function LocationScreen({
         // NO skip control on this screen, ever. The only button is the one
         // that moves forward once an answer exists.
         armed ? (
-          <PrimaryAction
-            testID="onboarding-location-continue"
-            label={t('common.continue', 'Continue')}
-            onPress={onAdvance}
-          />
+          <>
+            <PrimaryAction
+              testID="onboarding-location-continue"
+              label={t('common.continue', 'Continue')}
+              onPress={onAdvance}
+            />
+            <QuietAction
+              testID="onboarding-location-another"
+              label={t('onboarding.location.another')}
+              onPress={() => setAnother(true)}
+            />
+          </>
         ) : undefined
       }>
       <OnboardingHeading

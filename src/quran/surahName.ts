@@ -53,3 +53,14 @@ export function surahName(
 ): string {
   return usesArabicScript(language) ? meta.arabic : meta.romanized;
 }
+
+/**
+ * What a surah's name means, in the reader's language ("The Opening", "Die
+ * Eröffnung"). They were in English whatever the app spoke.
+ */
+export function surahMeaning(meta: { number: number; english: string }, language: string | undefined = i18n.language): string {
+  if (!language || language.startsWith('en')) return meta.english;
+  meanings ??= require('./data/surahMeanings.json') as Record<string, string[]>;
+  return meanings[language.split('-')[0] ?? '']?.[meta.number - 1] ?? meta.english;
+}
+let meanings: Record<string, string[]> | null = null;

@@ -135,7 +135,7 @@ export async function installRiwayahFromUrl(
     if (declared > MAX_BYTES) {
       return fail(
         'quran.riwayahTooLarge',
-        'That file is much larger than a muṣḥaf dataset. Check the link.',
+        'That file is much larger than a mushaf dataset. Check the link.',
       );
     }
     body = await response.text();
@@ -156,7 +156,7 @@ export async function installRiwayahFromUrl(
   if (body.length > MAX_BYTES) {
     return fail(
       'quran.riwayahTooLarge',
-      'That file is much larger than a muṣḥaf dataset. Check the link.',
+      'That file is much larger than a mushaf dataset. Check the link.',
     );
   }
   return finish(id, body, trimmed, mustBePinned);
@@ -164,7 +164,7 @@ export async function installRiwayahFromUrl(
 
 const TOO_LARGE: RiwayahInstallResult = fail(
   'quran.riwayahTooLarge',
-  'That file is much larger than a muṣḥaf dataset. Check the link.',
+  'That file is much larger than a mushaf dataset. Check the link.',
 );
 const UNREACHABLE: RiwayahInstallResult = fail(
   'quran.riwayahUnreachable',

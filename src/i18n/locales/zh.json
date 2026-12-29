@@ -1,7 +1,7 @@
 {
   "app": {
     "name": "米哈拉布",
-    "tagline": "祈祷时间集中在瑞典——针对瑞典城市调整了来源，并在其他地方提供了灵活的选择。"
+    "tagline": "礼拜时间，瑞典各城市有专属来源，其他地方可自由选择。"
   },
   "nav": {
     "home": "米哈拉布",
@@ -25,7 +25,7 @@
     "openSettings": "打开设置",
     "openMonth": "打开月视图",
     "openCompass": "打开朝拜指南针",
-    "openTimesSource": "更改祈祷时间来源",
+    "openTimesSource": "更改礼拜时间来源",
     "countdownTo": "倒计时改为这次礼拜",
     "countdownHere": "倒计时正指向这次礼拜。点按可回到下一次。",
     "openTodayTimes": "打开今日礼拜时间"
@@ -63,15 +63,15 @@
     "tilawahBack": "返回礼拜时间",
     "tilawahShuffleNew": "开始新的随机播放",
     "tilawahQueue": "播放队列",
-    "loadingPrayer": "正在加载祈祷时间...",
-    "nextPrayer": "下一个祷告",
+    "loadingPrayer": "正在加载礼拜时间...",
+    "nextPrayer": "下一次礼拜",
     "nextIn": "在{{time}}",
     "hanafiSuffix": "哈乃斐晡礼",
-    "monthTimesLink": "整个月的祈祷时间",
+    "monthTimesLink": "整个月的礼拜时间",
     "localFallbackNotice": "本地计算 — 连接网络以刷新",
     "lastGpsCoordsNotice": "使用上次已知位置 — GPS 不可用",
-    "exactAlarmDenied": "祈祷提醒需要精确闹钟权限以确保时间准确。点击授权。",
-    "notifPermDenied": "通知权限被拒绝 — 祈祷提醒将无法发出。点击打开设置。",
+    "exactAlarmDenied": "礼拜提醒需要精确闹钟权限以确保时间准确。点击授权。",
+    "notifPermDenied": "通知权限被拒绝 — 礼拜提醒将无法发出。点击打开设置。",
     "updatingLocation": "正在更新位置",
     "today": "今天",
     "tomorrow": "明天",
@@ -126,7 +126,7 @@
     "trackLabelSunBelow": "太阳在地平线下",
     "trackLabelMoonBelow": "月亮在地平线下",
     "trackLabelHorizon": "地平线",
-    "timezoneShiftNotice": "本地时间已调整（{{from}} → {{to}}）。祈祷时间已刷新。",
+    "timezoneShiftNotice": "本地时间已调整（{{from}} → {{to}}）。礼拜时间已刷新。",
     "zoneDataStaleNotice": "手机的时区数据仍把摩洛哥列为 GMT+1，而摩洛哥已于 2026 年 9 月改为 GMT，因此手机的时钟——以及此处按它写出的时间——比宗教事务部的时间早一小时。手机的软件更新可以修正。在此之前，请手动把时区设为 GMT（日期和时间 → 关闭自动时区）：时钟将显示正确，应用也会写出宗教事务部的时间。",
     "zoneDataStaleFixedNotice": "手机的时区数据已过时：你所在的地方自 {{since}} 年起全年固定为 {{offset}}，但手机并不知道，因此它的时钟——以及这里按它写出的时间——相差 {{minutes}} 分钟。手机的软件更新可以修正。在此之前，请关闭自动时区（日期和时间），并选择一个 {{offset}} 的时区：时钟和时间就会正确。",
     "pullToRefresh": "下拉刷新",
@@ -139,7 +139,7 @@
   },
   "errors": {
     "locationNeededTitle": "需要位置",
-    "locationNeededBody": "祈祷时间使用您的大概位置。在系统设置中授予位置访问权限，然后重试。",
+    "locationNeededBody": "礼拜时间取决于您的大致位置。请在系统设置中允许定位，然后重试。",
     "locationErrorTitle": "位置错误",
     "apiErrorTitle": "无法加载时间",
     "coordLat": "纬度必须介于 -90 到 90 之间。",
@@ -164,14 +164,14 @@
     "shareMonth": "分享图片",
     "loadError": "无法加载月份。",
     "empty": "没有可显示的行。",
-    "refreshData": "刷新存储的数据",
+    "refreshData": "重新加载时间",
     "refreshing": "正在刷新...",
-    "monthsStored": "存储 {{count}} 个月",
+    "monthsStored": "已保存月份：{{count}}",
     "dayOfWeek": "天",
     "date": "日期",
     "hijri": "回历",
     "gregorian": "公历",
-    "prayerTimes": "祈祷时间",
+    "prayerTimes": "礼拜时间",
     "daruriLegend": "晨礼、晡礼、宵礼下方的小字，是各自首选时段结束的时刻。晌礼在晡礼开始时结束、昏礼在宵礼开始时结束，因此这两者就是那两列本身。晨礼与晡礼的为近似值。",
     "calculatedOnPhone": "今天由手机计算",
     "sunriseShort": "日出"
@@ -202,7 +202,7 @@
     "appearance": "外貌",
     "theme": "主题",
     "themeSystem": "系统",
-    "themeLight": "光",
+    "themeLight": "浅色",
     "themeDark": "黑暗的",
     "themeSky": "天空",
     "themeSkyHelp": "“天空”会用倒计时上方天空的颜色来绘制应用——夜晚、黎明、白天和黄昏——无论设备处于浅色还是深色模式，都保持这一种外观。",
@@ -214,7 +214,7 @@
     "heroLookSky": "绘制",
     "heroLookTrack": "轨迹",
     "heroLookHelp": "「绘制」在天空中显示太阳和月亮。「轨迹」把这条带画成图表：地平线为一条线，今天太阳的轨迹（夜间为月亮的）按你所在位置的比例绘制，并在下一次礼拜时它所在的位置画一个圆环。",
-    "themeHelp": "系统与您的设备浅色或深色模式相匹配。打开系统颜色以使用应用程序中的平台调色板（包括 Android 上的 Material You）。按钮和强调色遵循手机的主要颜色，因此当动态颜色可用时，应用程序会与您的壁纸相匹配。",
+    "themeHelp": "“系统”跟随手机的浅色或深色模式。开启系统颜色后，应用使用手机自己的颜色，包括 Android 上的 Material You。",
     "clockFormat": "时间格式",
     "clockFormatAuto": "自动",
     "clockFormat12": "12 小时制",
@@ -230,7 +230,7 @@
     "tilawahOnToday": "在“今天”页诵读",
     "tilawahOnTodayHelp": "“今天”页上的耳机按钮会把页面翻转为诵读播放器：诵读者、控制按钮和接下来播放的章。再按一次或切换到其他标签页，即可回到礼拜时间。",
     "dataSource": "数据来源",
-    "provider": "祈祷时间提供者",
+    "provider": "礼拜时间提供者",
     "providerAutoLine": "自动·{{label}}",
     "providerAutoHelp": "在发布本国时间表的国家（瑞典、摩洛哥、阿尔及利亚、新加坡、马来西亚），时间来自该表；其他地区来自 AlAdhan。在下方选择一个来源以固定提供方。",
     "zoneDataStale": "手机的时区数据已过时：仍把摩洛哥列为 GMT+1，而摩洛哥已于 2026 年 9 月改为 GMT，因此手机的时钟和按它写出的时间早了一小时。手机的软件更新可以修正；在此之前，请手动把时区设为 GMT（日期和时间 → 关闭自动时区）。",
@@ -238,26 +238,27 @@
     "providerOverridden": "{{picked}} 没有你所在位置的时间，因此改由 {{used}} 提供。",
     "location": "地点",
     "automatic": "自动",
-    "manual": "手动的",
+    "manual": "手动",
     "automaticLocationHelp": "跟随您的手机：每次打开 Mihrab 时，它都会查找您所在的位置，并把礼拜时间、提醒和小组件切换到那里。如果找不到您，地点旁会标注“未更新”，时间则保持为上次找到的地点。",
     "latPlaceholder": "纬度",
     "lngPlaceholder": "经度",
     "applyCoords": "应用坐标",
     "calculation": "计算",
-    "calcHiddenSweden": "瑞典使用每个列出的城市的祈​​祷时间。您的位置经过反向地理编码以匹配该城市；仅适用于瑞典。",
+    "calcHiddenSweden": "在瑞典，时间取自列表中离您最近的城市。",
     "method": "方法",
     "methodModalTitle": "计算方法",
     "hanafiAsr": "哈乃斐晡礼",
-    "hanafiAsrHelp": "Asr 的阴影长度更大（学校 = 1）",
+    "hanafiAsrHelp": "晡礼较晚，依哈乃斐学派。",
     "hanafiAsrPublished": "此来源只公布一个晡礼时间，即沙斐仪派的（一倍影长）；不显示哈乃斐派的晡礼时间。",
     "hanafiAsrOnlyPublished": "此来源只发布一个晡礼时间，即哈乃斐派的（两倍影长）；不显示沙斐仪派的晡礼。",
     "notifications": "通知",
-    "prayerAlerts": "祷告提醒",
-    "prayerAlertsHelp": "安排每日五次祈祷（Fajr-Isha）。 Android 可能需要精确的警报访问才能实现可靠的计时。",
+    "prayerAlerts": "礼拜提醒",
+    "prayerAlertsHelp": "每日五次礼拜，从晨礼到宵礼。",
+    "prayerAlertsHelpAndroid": "每日五次礼拜，从晨礼到宵礼。要准点提醒，Android 可能会请您允许精确闹钟。",
     "prePrayerReminder": "提前提醒",
-    "prePrayerReminderHelp": "每次祈祷前可选的第二次通知。",
-    "prePrayerReminderModalTitle": "祈祷前几分钟",
-    "prePrayerReminderOff": "离开",
+    "prePrayerReminderHelp": "每次礼拜前可选的第二次通知。",
+    "prePrayerReminderModalTitle": "礼拜前多少分钟",
+    "prePrayerReminderOff": "关闭",
     "prePrayerReminderOption": "{{count}} 分钟前",
     "liveActivity": "实时活动",
     "liveActivityHelp": "已固定通知，显示距下一次礼拜的倒计时以及今日其余礼拜时间。",
@@ -276,7 +277,7 @@
     "langSv": "瑞典",
     "langAr": "阿拉伯",
     "homeScreenWidget": "主屏幕小部件",
-    "widgetBackgroundOpacity": "小部件背景强度（Android）",
+    "widgetBackgroundOpacity": "小部件背景强度",
     "widgetBackgroundColor": "背景颜色",
     "widgetBackground_app": "应用",
     "widgetBackgroundHelp": "“应用”跟随应用：天空主题、色调以及浅色或深色。“系统”随手机显示浅色或深色。深色、浅色或自选颜色则保持不变。",
@@ -286,7 +287,7 @@
     "widgetHighlightAppAccent": "应用强调色",
     "widgetTextAccent": "强调色",
     "widgetBackground_system": "系统",
-    "widgetHighlight": "下一个祈祷突出显示颜色",
+    "widgetHighlight": "下一次礼拜的突出颜色",
     "widgetHighlight_green": "绿色的",
     "widgetHighlight_teal": "青色",
     "widgetHighlight_blue": "蓝色的",
@@ -312,7 +313,7 @@
     "widgetTimeSizeLarger": "更大",
     "widgetTimeSizeHelp": "较大的字号会在小组件有空间时使用。",
     "hijriCalendarTitle": "伊斯兰历",
-    "hijriCalendarFooter": "若你所在地公布的日期不同，可调整一天。这只会移动回历日期（以及依赖它的斋月、节日和斋戒日），祈祷时间保持不变。",
+    "hijriCalendarFooter": "若你所在地公布的日期不同，可调整一天。这只会移动回历日期（以及依赖它的斋月、节日和斋戒日），礼拜时间保持不变。",
     "hijriCalendar_tabular": "标准（计算）",
     "hijriCalendar_mabims": "印度尼西亚 — 政府与伊斯兰教士联合会",
     "hijriCalendar_khgt": "印度尼西亚 — 穆罕默迪亚",
@@ -360,7 +361,6 @@
     "notificationSoundSaber": "宣礼 - 军刀",
     "notificationSoundSharifDoman": "阿丹 - 谢里夫·多曼",
     "notificationSoundYusufIslam": "宣礼 - 优素福·伊斯兰",
-    "notificationSoundVoiceHelp": "此应用程序版本中包含内置语音。",
     "notificationSoundCustom": "自定义宣礼",
     "notificationSoundCustomHelp": "从此设备中选择一个音频文件。",
     "notificationSoundCustomImporting": "正在导入…",
@@ -412,13 +412,13 @@
     "sunriseTime": "日出",
     "sunriseTimeHelp": "在礼拜时间表、通知、小组件和 Live Activity 中显示日出。",
     "islamicMidnight": "伊斯兰午夜",
-    "islamicMidnightHelp": "马格里布与法吉尔之间夜晚的中点。默认关闭。",
+    "islamicMidnightHelp": "马格里布与法吉尔之间夜晚的中点。",
     "lastThird": "夜晚的最后三分之一",
-    "lastThirdHelp": "夜晚最后三分之一的开始——夜间礼拜（Qiyam al-Layl）的时间。默认关闭。",
+    "lastThirdHelp": "夜晚最后三分之一的开始——夜间礼拜（Qiyam al-Layl）的时间。",
     "firstThird": "夜晚的前三分之一",
-    "firstThirdHelp": "夜晚前三分之一的终点——按马立克派的算法，宵礼在此离开其首选时段。默认关闭。",
+    "firstThirdHelp": "夜晚前三分之一的终点——按马立克派的算法，宵礼在此离开其首选时段。",
     "malikiSecondTimes": "马立克派第二时段",
-    "malikiSecondTimesHelp": "每次礼拜都会在「今天」卡片上多一行，说明其首选时段（ikhtiyari）何时结束、延后时段（daruri）何时开始。无论礼拜时间来自哪个来源，都在你的设备上依据你的坐标计算。晡礼一律采用 1:1 影长，不受你所选教法学派影响，因为这才是马立克派的界线。默认关闭。",
+    "malikiSecondTimesHelp": "每次礼拜都会在「今天」卡片上多一行，说明其首选时段（ikhtiyari）何时结束、延后时段（daruri）何时开始。无论礼拜时间来自哪个来源，都在你的设备上依据你的坐标计算。晡礼一律采用 1:1 影长，不受你所选教法学派影响，因为这才是马立克派的界线。",
     "malikiSecondTimesHanafiWarning": "请注意：这些是马立克派的界线，但你的晡礼设为哈乃斐派，采用不同的影长。晌礼的首选时段会比下方显示的晡礼早约半小时结束。若希望卡片前后一致，请关闭哈乃斐派晡礼。",
     "malikiSecondTimesSource": "依据伊本·阿希尔《Al-Murshid al-Muin》，见 The Guiding Helper 第 11 章。",
     "malikiAlerts": "提醒我",
@@ -471,7 +471,7 @@
     "resetConfirm": "全部重置",
     "prayerOffsetsCount": "已调整 {{count}} 项",
     "endOfDayLog": "一天结束时的记录提醒",
-    "endOfDayLogHelp": "宵礼后十分钟询问是否记录当天的五番拜功。第二天早上回应，仍会记入正确的日期。",
+    "endOfDayLogHelp": "宵礼后十分钟询问是否记录当天的五番礼拜。第二天早上回应，仍会记入正确的日期。",
     "logLateByClock": "将迟记录标为迟做",
     "logLateByClockHelp": "当你在某次礼拜时间过半后，通过通知、闹钟界面或小组件记录它时，会记为“迟做”而不是“准时”。在应用内记录的礼拜不受影响。",
     "clearAlertsWhenPrayed": "礼拜记录后停止其提醒",
@@ -479,11 +479,12 @@
     "methodUpdates": "算法更新",
     "methodUpdatesHelp": "当某个机构的算法被修正时，Mihrab 会从自己的代码库获取修正后的算法，而不必等待应用更新。每个算法都由 Mihrab 签名，并在本设备上测试后才用于计算时间。",
     "methodUpdatesHelpFdroid": "这会从 Mihrab 在 GitHub 上的代码库下载未经 F-Droid 构建或检查的代码。在你开启之前，它保持关闭。",
-    "prayerSounds": "祷告提示音",
+    "prayerSounds": "礼拜提示音",
     "prayerSoundsBlurb": "为每次礼拜选择宣礼、默认提醒或静音，可每天相同或按星期设置",
-    "prayerSoundsFooter": "选择每次祷告如何提醒你。这与主屏幕上每次祷告旁按钮的选择相同，修改其中一处另一处也会随之改变。Android 和 iOS 都不允许应用为每条通知单独设置音量，因此音量由手机设置决定。",
+    "prayerSoundsFooter": "选择每次礼拜如何提醒你。这与主屏幕上每次礼拜旁按钮的选择相同，修改其中一处另一处也会随之改变。Android 和 iOS 都不允许应用为每条通知单独设置音量，因此音量由手机设置决定。",
     "prayerSoundsExtrasFooter": "日出和夜间时刻可设为提醒或静音，宣礼仅用于五次礼拜。当“附加时间”中开启了相应时间时，这些行才会显示。",
     "alertModeAdhan": "宣礼",
+    "adhanUnused": "尚未使用：没有礼拜设为宣礼。",
     "alertModeNotification": "提示音",
     "alertModeSilent": "静音",
     "alertModeHint": "更改此番礼拜的提醒方式",
@@ -522,7 +523,7 @@
     "madhab_maliki": "马立克",
     "madhab_shafii": "沙斐仪",
     "madhab_hanbali": "罕百里",
-    "madhabCustom": "自定义",
+    "madhabCustom": "未选择",
     "madhabHelp": "沙斐仪、马立克与罕百里采用相同的晡礼影长，在三者之间选择不会改变任何时间。马立克还将破晓的主命拜称为晨礼，并提供第二时间。",
     "dhikrRemindersChannel": "齐克尔提醒",
     "dhikrRemindersSilentChannel": "齐克尔提醒（静音）",
@@ -699,7 +700,7 @@
     "androidAutoNextPrayer": "显示下一次礼拜",
     "androidAutoNextPrayerHelp": "车内诵读页顶部的一行，显示下一次礼拜及其时间。",
     "ishraq": "伊什拉克",
-    "ishraqHelp": "日出后的礼拜何时可以开始：太阳升起一矛之高时。默认关闭。",
+    "ishraqHelp": "日出后的礼拜何时可以开始：太阳升起一矛之高时。",
     "ishraqRule": "伊什拉克开始于",
     "ishraqRule_altitude5": "太阳高于地平线 5°",
     "ishraqRule_altitude5Source": "土耳其采用的标准。三者中最晚，并随你所在的纬度变化。",
@@ -733,7 +734,7 @@
   },
   "locationSetup": {
     "headline": "设置您的位置",
-    "sub": "祈祷时间取决于您所在的位置。选择以下选项之一 - 您可以稍后在“设置”中更改此选项。",
+    "sub": "礼拜时间取决于您所在的位置。选择以下选项之一 - 您可以稍后在“设置”中更改此选项。",
     "useAutomatic": "使用我的位置",
     "searchCoords": "搜索您的地点",
     "manualHeadline": "您在哪里？",
@@ -743,7 +744,7 @@
   "provider": {
     "timesSource": "时代来源",
     "automaticByLocation": "按位置自动",
-    "modalTitle": "祈祷时间来源",
+    "modalTitle": "礼拜时间来源",
     "sectionMainstream": "主流API",
     "sectionRegional": "国家和地区来源",
     "autoTitle": "自动的",
@@ -751,7 +752,7 @@
     "autoNow": "在你现在的位置，那就是 {{label}}。",
     "bestHere": "适合你所在的位置",
     "outOfRegion": "没有你所在位置的时间——将改用 {{fallback}}。",
-    "footer": "特定国家/地区的来源使用官方或国家祈祷表，我们将它们整合在一起。随着时间的推移，可能会添加更多区域。",
+    "footer": "有官方或国家礼拜时间表的国家使用该表。以后可能会添加更多地区。",
     "namazvaktiNoCity": "没有您附近城市的时间——将改在手机上按该历法的方法计算。",
     "diyanetOwn": "Diyanet 在您附近没有列出地点——这是其方法为您所在位置计算的时间。",
     "forLocation": "适用于{{place}}。您的每个地点各自保留自己的来源。"
@@ -922,7 +923,7 @@
     "signalStrength": "指南针信号",
     "signalHelp": "基于磁场水平和稳定性。如果金属和电子产品保持低水平，请远离它们。",
     "signalChecking": "……",
-    "signalOff": "离开",
+    "signalOff": "关闭",
     "signalWeakTitle": "指南针信号弱",
     "signalVeryWeakTitle": "指南针信号很弱",
     "signalWeakBody": "远离金属、磁铁和电子产品。取下磁性手机配件，然后缓慢地进行 8 字形动作以重新校准。",
@@ -1000,7 +1001,7 @@
   "alertCopy": {
     "coverageEndsTitle": "打开 Mihrab 以继续接收礼拜提醒",
     "coverageEndsBody": "您的设备只能预先保存有限数量的提醒。打开一次应用，即可设置后续提醒。",
-    "atPrayer": "祈祷时间",
+    "atPrayer": "礼拜时间",
     "prePrayer": "{{count}} 分钟后开始",
     "iqamahIn": "{{count}} 分钟后伊卡麦",
     "iqamahNow": "现在伊卡麦",
@@ -2211,6 +2212,8 @@
     "mushafDownloadTitle": "下载穆斯哈夫",
     "mushafDownloadBody": "麦地那经文约 {{size}} MB，不随应用打包。下载一次后页面将缓存在设备上。",
     "mushafDownloadReadCta": "下载并开始阅读（约 {{size}} MB）",
+    "pagesOffer": "印刷页面 · 下载 {{size}} MB",
+    "pagesOfferHint": "在麦地那版《古兰经》页面上阅读",
     "mushafDownloadReadHint": "页面到达即显示，其余在后台下载。",
     "mushafDownloadStrip": "正在下载古兰经 · {{pct}}%",
     "juzLabel": "第 {{juz}} 卷",
@@ -2472,7 +2475,7 @@
     "riwayahIndopak": "印巴版",
     "riwayahPickerTitle": "诵读传统",
     "riwayahSettingsTitle": "诵读传统",
-    "riwayahSettingsHelp": "阅读器显示哪一种muṣḥaf。哈夫斯版已内置；其他传述与版本下载一次即可，也可以删除。你的位置、书签和khatmah都以经文记录，因此会随你在各版之间延续。",
+    "riwayahSettingsHelp": "阅读器显示哪一种mushaf。哈夫斯版已内置；其他传述与版本下载一次即可，也可以删除。你的位置、书签和khatmah都以经文记录，因此会随你在各版之间延续。",
     "riwayahManage": "添加或删除传统",
     "riwayahOnDevice": "本机有 {{count}} 种",
     "riwayahPickerOpen": "诵读传统：{{name}}。点按可更换。",
@@ -2583,9 +2586,10 @@
     "wordReaderOffline": "该词尚未下载到本设备，且没有网络连接可供获取。",
     "wordReaderNoTiming": "该词没有已知的时间轴，无法单独朗读。",
     "featuresOfferTitle": "这本穆斯哈夫还能做更多",
-    "featuresOfferBody": "每项在你开启之前都是关闭的，之后可在设置中更改。",
+    "featuresOfferBody": "开启您想要的。之后都可在设置中更改。",
     "featuresOfferTajweedNote": "着色页面会在 Wi‑Fi 下于后台下载，约 170 MB。",
     "featuresOfferTurnOn": "开启",
+    "featuresOfferTurnOnSize": "开启 · 下载 {{size}} MB",
     "verseOfDaySettingHelp": "在古兰经页面顶部显示一节经文及其译文或注释，每天更换。每日经文通知是单独的设置，见“通知”。",
     "verseOfDayOnQuranPage": "在古兰经页面显示",
     "shortcutToggle": "古兰经页面",
@@ -2854,7 +2858,9 @@
       "ipBody": "这是根据你的网络连接做出的猜测，可能相差一座城市甚至更远。礼拜时间取决于你实际所在的位置。",
       "ipYes": "是的，没错",
       "ipNo": "不是，选择我的位置",
-      "bodyWeb": "礼拜时间取决于你所在的位置。你的位置以未加密的形式保存在此浏览器中，只会发送给需要它来回答的服务——礼拜时间的来源，或为你的城市命名的地图——绝不会发给我们。"
+      "bodyWeb": "礼拜时间取决于你所在的位置。你的位置以未加密的形式保存在此浏览器中，只会发送给需要它来回答的服务——礼拜时间的来源，或为你的城市命名的地图——绝不会发给我们。",
+      "notRight": "不对？",
+      "another": "选择其他地点"
     },
     "salamA11y": "愿真主的平安、慈悲与吉庆与你们同在",
     "notNow": "暂不",
@@ -2862,11 +2868,11 @@
     "progressA11y": "设置进度",
     "madhab": {
       "title": "你依哪个学派礼拜？",
-      "body": "这决定你的晡礼（ʿAsr）从何时开始。",
+      "body": "这决定你的晡礼（Asr）从何时开始。",
       "asr": "今日晡礼",
       "unsure": "我不确定",
       "unsureNote": "我们将采用多数派的晡礼时间——你可以随时在设置中更改。",
-      "malikiSecond": "同时显示第二礼拜时间（ikhtiyārī 与 ḍarūrī）",
+      "malikiSecond": "同时显示第二礼拜时间（ikhtiyari 与 daruri）",
       "note": "只有哈乃斐学派的算法会推迟晡礼——其余学派共用多数派的时间。"
     },
     "alerts": {
@@ -2891,16 +2897,16 @@
       "groupLook": "外观",
       "layout": "布局",
       "layoutFull": "完整",
-      "adhkar": "晨昏记主（adhkār）",
+      "adhkar": "晨昏记主（adhkar）",
       "theme": "主题",
       "accent": "强调色",
       "verseByVerseHelp": "阅读一章的第二种方式：每节下方附有译文，与经文页面并存。"
     },
     "ready": {
       "title": "一切就绪",
-      "body": "大多数人接下来会修改其中一项。",
+      "body": "您可能想改改其中一项。",
       "method": "计算方法",
-      "alerts": "各拜功提醒",
+      "alerts": "各礼拜提醒",
       "widgets": "小组件"
     }
   },
@@ -3017,7 +3023,7 @@
     "sahihIntl": "Sahih International（英文）",
     "pickthall": "Pickthall（英文）",
     "mushafMetadata": "麦地那经页面元数据",
-    "riwayat": "Warsh、Qālūn、Shuʿbah、al-Dūrī、al-Sūsī、al-Bazzī 与 Qunbul 经文（下载获取，非内置）",
+    "riwayat": "Warsh、Qalun、Shu'bah、al-Duri、al-Susi、al-Bazzi 与 Qunbul 经文（下载获取，非内置）",
     "riwayahLines": "这些开本的印刷行几何数据",
     "indopakText": "印巴版15行文本（下载，非内置）",
     "indopakFont": "DigitalKhatt IndoPak字体（下载，非内置）",
@@ -3107,7 +3113,7 @@
     "riwayahInstalled": "{{pages}} 页 · 来自 {{host}}",
     "riwayahNotPinned": "已逐节检查其完整性，但并非 Mihrab 发布的原文件。",
     "riwayahPublisher": "由 {{publisher}} 出版，署名 {{credits}}。",
-    "riwayahBuiltIn": "已内置于 Mihrab。无需下载，也无法删除。",
+    "riwayahBuiltIn": "文字已内置，印刷页面需下载。",
     "riwayahOpenSource": "打开来源",
     "riwayahDownload": "下载",
     "riwayahPinnedSize": "15行印本，逐页逐行对应，附带专用字体 · {{size}}。MIT与OFL许可。",
@@ -3216,7 +3222,7 @@
     "markFasted": "标记为已斋戒",
     "unmarkFasted": "取消标记",
     "showOnHome": "在主页显示图表",
-    "showOnHomeHelp": "在“今天”页面显示你的功修方格。默认关闭。",
+    "showOnHomeHelp": "在“今天”页面显示你的功修方格。",
     "backfillAction": "补录之前的日子",
     "backfillTitle": "补录之前的日子？",
     "backfillBody": "这会把 {{days}} 天（{{range}}）内的 {{prayers}} 次礼拜记录为按时完成。你已经记录过的日子保持不变，今天不会被改动。",
@@ -3258,7 +3264,7 @@
     "excusedLegend": "免除"
   },
   "endOfDay": {
-    "title": "记录今天的拜功吗？",
+    "title": "记录今天的礼拜吗？",
     "body": "将五番全部标记为按时礼拜，或打开记录逐一填写。",
     "action": "全部记为已完成",
     "channelName": "一天结束记录"
@@ -3453,14 +3459,14 @@
     "sunnahLabel": "已做圣行",
     "thisMonth": "本月",
     "fastedLabel": "封斋",
-    "owedLabel": "待补拜功",
-    "nothingOwed": "无待补拜功",
+    "owedLabel": "待补礼拜",
+    "nothingOwed": "无待补礼拜",
     "owedShow": "点按查看",
     "owedHide": "显示中 ✕",
     "owedHint": "点按某天进行补拜",
     "owedMore": "+{{more}} 更多",
-    "owedA11y": "{{owed}} 项待补拜功，显示",
-    "nothingOwedA11y": "无待补拜功"
+    "owedA11y": "{{owed}} 项待补礼拜，显示",
+    "nothingOwedA11y": "无待补礼拜"
   },
   "surahReminders": {
     "groupTitle": "章节提醒",
@@ -3565,7 +3571,7 @@
       },
       "ghunnah": {
         "name": "鼻音（Ghunnah）",
-        "summary": "从鼻腔发出的声音，约持续两拍。每个绿色字母都是以某种形式这样做的 nūn 或 mīm。"
+        "summary": "从鼻腔发出的声音，约持续两拍。每个绿色字母都是以某种形式这样做的 nun 或 mim。"
       },
       "madd": {
         "name": "长音（Madd）",
@@ -3576,8 +3582,8 @@
         "summary": "静符 ق ط ب ج د 上的轻微弹跳，让字母被听见而不被吞掉。"
       },
       "tafkheem": {
-        "name": "重读（Tafkhīm）",
-        "summary": "舌根抬起发出的重读字母：خ ص ض غ ط ق ظ 一律重读，fatḥah 或 ḍammah 之后的 rā，以及其后真主之名中的 lām。"
+        "name": "重读（Tafkhim）",
+        "summary": "舌根抬起发出的重读字母：خ ص ض غ ط ق ظ 一律重读，fathah 或 dammah 之后的 ra，以及其后真主之名中的 lam。"
       },
       "warsh": {
         "name": "沃尔什特有",
@@ -3590,48 +3596,48 @@
         "help": "连接用的 alif。只有从它开始读时才发音；与前一个词连读时跳过。"
       },
       "laam_shamsiyah": {
-        "name": "太阳 lām",
-        "help": "ال 中的 lām 在太阳字母前不发音；改为将该字母读成双音。"
+        "name": "太阳 lam",
+        "help": "ال 中的 lam 在太阳字母前不发音；改为将该字母读成双音。"
       },
       "slnt": {
         "name": "不发音的字母",
-        "help": "写出来但从不发音的字母，如 أُوْلَـٰٓئِكَ 中的 wāw。"
+        "help": "写出来但从不发音的字母，如 أُوْلَـٰٓئِكَ 中的 waw。"
       },
       "idgham_wo_ghunnah": {
         "name": "无鼻音同化",
-        "help": "静符 nūn 或 tanwīn 完全并入其后的 lām 或 rā，不带鼻音。"
+        "help": "静符 nun 或 tanwin 完全并入其后的 lam 或 ra，不带鼻音。"
       },
       "idgham_mutajanisayn": {
         "name": "同部位字母同化",
-        "help": "静符字母并入下一个在口腔同一部位发出的字母——如 dāl 并入 tā。"
+        "help": "静符字母并入下一个在口腔同一部位发出的字母——如 dal 并入 ta。"
       },
       "idgham_mutaqaribayn": {
         "name": "近部位字母同化",
-        "help": "静符字母并入相近的邻近字母——如 lām 并入 rā，qāf 并入 kāf。"
+        "help": "静符字母并入相近的邻近字母——如 lam 并入 ra，qaf 并入 kaf。"
       },
       "ghunnah": {
         "name": "鼻音",
-        "help": "带叠音符的 nūn 或 mīm 从鼻腔发音两拍。"
+        "help": "带叠音符的 nun 或 mim 从鼻腔发音两拍。"
       },
       "ikhafa": {
-        "name": "隐读（Ikhfāʾ）",
-        "help": "静符 nūn 或 tanwīn 被隐藏：舌头不接触，轻微鼻音引向下一个字母。"
+        "name": "隐读（Ikhfa）",
+        "help": "静符 nun 或 tanwin 被隐藏：舌头不接触，轻微鼻音引向下一个字母。"
       },
       "idgham_ghunnah": {
         "name": "带鼻音同化",
-        "help": "静符 nūn 或 tanwīn 并入其后的 yā、nūn、mīm 或 wāw，保留鼻音。"
+        "help": "静符 nun 或 tanwin 并入其后的 ya、nun、mim 或 waw，保留鼻音。"
       },
       "iqlab": {
-        "name": "转换（Iqlāb）",
-        "help": "bā 之前的静符 nūn 或 tanwīn 变为 mīm，双唇轻合带鼻音。"
+        "name": "转换（Iqlab）",
+        "help": "ba 之前的静符 nun 或 tanwin 变为 mim，双唇轻合带鼻音。"
       },
       "ikhafa_shafawi": {
         "name": "唇音隐读",
-        "help": "bā 之前的静符 mīm 以轻微鼻音隐藏，双唇几乎不合。"
+        "help": "ba 之前的静符 mim 以轻微鼻音隐藏，双唇几乎不合。"
       },
       "idgham_shafawi": {
         "name": "唇音同化",
-        "help": "静符 mīm 并入其后的 mīm，带鼻音。"
+        "help": "静符 mim 并入其后的 mim，带鼻音。"
       },
       "madda_normal": {
         "name": "自然长音",
@@ -3639,7 +3645,7 @@
       },
       "madda_permissible": {
         "name": "许可长音",
-        "help": "停顿前的长元音或 līn 字母：在其上停顿时读两、四或六拍。"
+        "help": "停顿前的长元音或 lin 字母：在其上停顿时读两、四或六拍。"
       },
       "madda_obligatory_mottasel": {
         "name": "必须连接长音",
@@ -3661,7 +3667,7 @@
       },
       "tafkheem": {
         "name": "重读",
-        "help": "字母重读，舌根抬起——خ ص ض غ ط ق ظ 一律如此，fatḥah 或 ḍammah 之后的 rā 以及真主之名中的 lām 亦然。"
+        "help": "字母重读，舌根抬起——خ ص ض غ ط ق ظ 一律如此，fathah 或 dammah 之后的 ra 以及真主之名中的 lam 亦然。"
       },
       "madd_badal": {
         "name": "替代延长",
@@ -3681,7 +3687,7 @@
       },
       "naql": {
         "name": "转移",
-        "help": "哈姆宰省去，其元音移到前面的静符字母上：قَدَ اَفْلَحَ 读作 qada-flaḥa。"
+        "help": "哈姆宰省去，其元音移到前面的静符字母上：قَدَ اَفْلَحَ 读作 qada-flaha。"
       },
       "tasheel": {
         "name": "减弱",
@@ -3694,7 +3700,7 @@
     }
   },
   "helpMihrab": {
-    "intro": "Mihrab 靠口口相传成长。如果它对你有帮助，这里有三种方式把它传给更多人。",
+    "intro": "Mihrab 靠口耳相传成长。如果它对您有帮助，可以这样分享出去。",
     "rateAppStore": "在 App Store 评分",
     "ratePlay": "在 Google Play 评分",
     "rateStoreHelp": "一个评分和几句话，能帮助在商店里搜索的人找到它。",
@@ -3892,7 +3898,8 @@
     "countItShort": "计入",
     "showAgain": "显示经文",
     "skipTo": "继续：{{name}} ›",
-    "doneThen": "完成，然后 {{name}} ›"
+    "doneThen": "完成，然后 {{name}} ›",
+    "sheetTitle": "背诵"
   },
   "hadith": {
     "learn": "学习",
@@ -4305,7 +4312,7 @@
   },
   "excused": {
     "optIn": "免除日",
-    "optInHelp": "标记无需礼拜的日子，使其既不计入也不影响你的记录。默认关闭。",
+    "optInHelp": "标记无需礼拜的日子，使其既不计入也不影响你的记录。",
     "fromNow": "从现在起免除",
     "startedEarlier": "更早开始…",
     "since": "自{{when}}起免除",

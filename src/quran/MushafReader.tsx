@@ -41,15 +41,12 @@ import { useTranslation } from 'react-i18next';
 import { useAppPalette } from '../hooks/useAppPalette';
 import { resolveRiwayah, riwayahById } from './riwayat';
 import { MUSHAF_TOTAL_PAGES } from './mushafImages';
-import {
-  deleteLegacyImageStore,
-  legacyImageStoreBytes,
-} from './mushafDownload';
+import { legacyImageStoreBytes } from './mushafDownload';
+import { FONT_SET_MB, startMushafPagesDownload } from './mushafPagesDownload';
 import { fontStoreKnownComplete, fontStoreStats } from './mushafFontStore';
 import {
   fontSetOf,
   quranDownloadState,
-  startQuranDownload,
   subscribeQuranDownload,
 } from './quranDownloadManager';
 import { TopActivity } from '../navigation/TopActivity';
@@ -67,9 +64,6 @@ import { useVerticalBar } from '../native/VerticalBar';
 import { VERTICAL_BAR_TITLE_H } from './phonePageGeometry';
 
 type Props = Omit<MushafReaderProps, 'keyTurn'>;
-
-/** The complete Ḥafṣ font set, as the download button says it. */
-const FONT_SET_MB = 180;
 
 export function MushafReader(props: Props) {
   // Left as written, not compiled: while rendering this reads what React
@@ -223,17 +217,10 @@ export function MushafReader(props: Props) {
     if (downloadStatus === 'downloading') return;
     setDownloadStatus('downloading');
     setReading(true);
-    // Out with the old first. An updated app may still be carrying the page
-    // images the font reader replaced — nothing will ever read them again,
-    // and they are larger than what we are about to fetch. Before the
-    // download rather than after, so the peak disk use is never both.
-    void deleteLegacyImageStore().then(freed => {
+    // This screen's subscription above follows how it goes.
+    void startMushafPagesDownload().then(freed => {
       if (freed > 0) setStaleImageBytes(0);
     });
-    // The manager owns it from here: it keeps running when this screen goes
-    // away, posts the progress notification, and tells whoever is listening
-    // how it ended. The subscription above is what updates this screen.
-    startQuranDownload({ kind: 'fonts' });
   };
 
   // ── The offer ───────────────────────────────────────────────────────

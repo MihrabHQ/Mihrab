@@ -70,6 +70,10 @@ export function offerableQuranFeatures(input: {
   return out;
 }
 
+/** What each downloads, about: the coloured pages of one ground, and the word study set. */
+const TAJWEED_MB = 170;
+const WORD_STUDY_MB = 5;
+
 /** How long the page gets to itself before the question, ms. */
 export const OFFER_DELAY_MS = 1500;
 
@@ -145,13 +149,13 @@ export function QuranFeaturesOfferSheet({
   const { t } = useTranslation();
   const { palette } = useAppPalette();
   const prefs = useQuranPrefs();
-  // The switches start ON: the question is "want these?", and the
-  // expected answer is yes. Unticking one and pressing Turn on is a no
-  // for that one only.
+  // The switches start OFF: under "turn on the ones you want" three that were
+  // on already read as a choice made for the reader, and one press then
+  // started 170 MB. The button says what the choice will download.
   const [picked, setPicked] = useState<Record<QuranFeature, boolean>>({
-    tajweedColours: true,
-    wordReader: true,
-    wordStudy: true,
+    tajweedColours: false,
+    wordReader: false,
+    wordStudy: false,
   });
 
   const turnOn = () => {
@@ -165,6 +169,12 @@ export function QuranFeaturesOfferSheet({
     if (Object.keys(next).length > 0) setQuranPrefs(next);
     onClose();
   };
+
+  const any = features.some(f => picked[f]);
+  const pagesToo = resolveRiwayah(prefs.riwayah) !== 'warsh' && !IS_WEB_APP;
+  const megabytes =
+    (picked.tajweedColours && features.includes('tajweedColours') && pagesToo ? TAJWEED_MB : 0) +
+    (picked.wordStudy && features.includes('wordStudy') ? WORD_STUDY_MB : 0);
 
   const label = (f: QuranFeature) =>
     f === 'tajweedColours'
@@ -197,7 +207,7 @@ export function QuranFeaturesOfferSheet({
           </Text>
           <Text style={[typeStyle('footnote'), { color: palette.muted }]}>
             {t('quran.featuresOfferBody', {
-              defaultValue: 'Each is off until you ask for it, and can be changed later in Settings.',
+              defaultValue: 'Turn on the ones you want. Each can be changed later in Settings.',
             })}
           </Text>
         </View>
@@ -211,6 +221,7 @@ export function QuranFeaturesOfferSheet({
               trailing={
                 <Switch
                   testID={`quran-offer-switch-${f}`}
+                  accessibilityLabel={label(f).title}
                   value={picked[f]}
                   onValueChange={v => setPicked(p => ({ ...p, [f]: v }))}
                   trackColor={{ true: palette.accentSolid, false: solidColor(palette, 'border') }}
@@ -231,14 +242,17 @@ export function QuranFeaturesOfferSheet({
         <Pressable
           testID="quran-offer-turn-on"
           accessibilityRole="button"
+          accessibilityState={{ disabled: !any }}
+          disabled={!any}
           onPress={turnOn}
           style={({ pressed }) => [
             styles.button,
             { backgroundColor: palette.accentSolid },
+            any ? null : styles.nothing,
             pressed ? styles.pressed : null,
           ]}>
           <Text style={[typeStyle('headline'), { color: palette.onAccent }]}>
-            {t('quran.featuresOfferTurnOn', 'Turn on')}
+            {megabytes > 0 ? t('quran.featuresOfferTurnOnSize', { size: megabytes }) : t('quran.featuresOfferTurnOn', 'Turn on')}
           </Text>
         </Pressable>
         <Pressable
@@ -269,4 +283,5 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.lg,
   },
   pressed: { opacity: 0.7 },
+  nothing: { opacity: 0.4 },
 });

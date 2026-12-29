@@ -6,6 +6,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { TFunction } from 'i18next';
 import type { MonthDayEntry } from '../../prayer/loadMonthPrayerTimes';
 import { TABLE_COLUMNS, OPTIONAL_TIME_KEYS } from '../../types/prayer';
+import { dateLocale } from '../../i18n/dateLocale';
 import { makeClockFormatter } from '../../utils/clockFormat';
 
 /**
@@ -217,7 +218,7 @@ function ShareTableImpl({ rows, locale, t, rtl, hour12 }: Props) {
         // The month's name where one begins, on the sheet and in the column.
         const namesMonth = index === 0 || row.hijri.day === 1;
         const hijriDateStr = namesMonth ? row.hijri.text : row.hijri.number;
-        const dayStr = row.date.toLocaleDateString(locale, {
+        const dayStr = row.date.toLocaleDateString(dateLocale(locale), {
           weekday: 'short',
         });
         return (

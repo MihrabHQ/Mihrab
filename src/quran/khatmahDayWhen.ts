@@ -19,6 +19,7 @@
  * can place.
  */
 import { islamicCivilDate } from '../hijri/islamicDay';
+import { dateLocale } from '../i18n/dateLocale';
 import type { TextKey } from '../i18n/textKey';
 
 export type DayWhen =
@@ -104,8 +105,8 @@ export function formatDayWhen(
   }
   try {
     return when.kind === 'weekday'
-      ? new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(when.at)
-      : new Intl.DateTimeFormat(locale, {
+      ? new Intl.DateTimeFormat(dateLocale(locale), { weekday: 'long' }).format(when.at)
+      : new Intl.DateTimeFormat(dateLocale(locale), {
           day: 'numeric',
           month: 'short',
         }).format(when.at);

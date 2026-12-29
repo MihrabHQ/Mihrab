@@ -11,6 +11,7 @@ import { installedOnDay } from '../../journal/installDate';
 import { planBackfill, applyBackfill } from '../../journal/backfill';
 import { type FastEntry, coerceFastEntries } from '../../fasting/fasting';
 import { planMonthFill, applyMonthFill } from '../../journal/fillMonths';
+import { dateLocale } from '../../i18n/dateLocale';
 
 /** Days about to be filled in, as the dialog tells them. */
 export type PendingFill = {
@@ -53,7 +54,7 @@ export function useBackfill({
   const formatRange = useCallback(
     (from: string, to: string) => {
       const fmt = (key: string) =>
-        dateFromKey(key).toLocaleDateString(i18n.language, {
+        dateFromKey(key).toLocaleDateString(dateLocale(i18n.language), {
           day: 'numeric',
           month: 'long',
         });

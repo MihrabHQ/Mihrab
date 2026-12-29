@@ -75,7 +75,7 @@ export function InfoButton({ title, body }: { title?: string; body: string }) {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('common.learnMore', 'Learn more')}
-        hitSlop={10}
+        hitSlop={8}
         onPress={() => setOpen(true)}
         style={({ pressed }) => [styles.info, pressed && { backgroundColor: palette.controlBg }]}>
         <View style={[styles.infoRing, { borderColor: palette.muted }]}>
@@ -90,12 +90,23 @@ export function InfoButton({ title, body }: { title?: string; body: string }) {
 }
 
 /** Descriptions longer than this go behind the ⓘ. */
-export const HELP_LINE_LIMIT = 140;
+export const HELP_LINE_LIMIT = 100;
 
 /**
- * A setting's explanation: whole when it is short, clamped to two lines
- * with a ⓘ beside it when it is not. The strings themselves are untouched
- * — thirteen locales — so this is a rendering rule, not a rewrite.
+ * The first sentence of an explanation, where the rest of it can wait. A full
+ * stop inside a name or a number ends nothing: the next word has to follow a
+ * space, and the sentence has to be one.
+ */
+export function leadOf(text: string): string {
+  const first = /^[^\n]{18,}?(?:[.!?](?=\s)|[。！？۔।؟](?=\s|\S))/u.exec(text)?.[0];
+  return first && first.length < text.length ? first : text;
+}
+
+/**
+ * A setting's explanation: whole when it is short, its first sentence with a ⓘ
+ * beside it when it is not. It was cut after two lines wherever that fell, so
+ * most rows ended in the middle of a word. The strings themselves are
+ * untouched — thirteen locales — so this is a rendering rule, not a rewrite.
  */
 function HelpTextImpl({
   text,
@@ -115,8 +126,8 @@ function HelpTextImpl({
   }
   return (
     <View style={styles.helpRow}>
-      <Text style={[style, styles.helpClamped, { color } as object]} numberOfLines={2}>
-        {text}
+      <Text style={[style, styles.helpClamped, { color } as object]}>
+        {leadOf(text)}
       </Text>
       <InfoButton title={title} body={text} />
     </View>
@@ -137,8 +148,10 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.md,
   },
   info: {
-    width: 28,
-    height: 28,
+    // With the hit slop, a finger's 48.
+    width: 32,
+    height: 32,
+    marginVertical: -6,
     borderRadius: RADIUS.full,
     alignItems: 'center',
     justifyContent: 'center',

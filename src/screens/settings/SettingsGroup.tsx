@@ -153,6 +153,8 @@ export function SettingsToggleRow({
       </View>
       <Switch
         testID={testID}
+        // Without it a screen reader says "switch, on" and not of what.
+        accessibilityLabel={title}
         value={value}
         disabled={disabled}
         onValueChange={onValueChange}

@@ -116,7 +116,7 @@
     "alertOverrideResetHint": "Restores {{mode}}",
     "yesterday": "Yesterday",
     "startReading": "Start reading",
-    "startReadingHint": "Al-Fātiḥah, page 1",
+    "startReadingHint": "Al-Fatihah, page 1",
     "startKhatmahHint": "The whole Qurʼan, at your pace",
     "trackExplainSun": "The curve is the sun's path across today's sky, to scale where you are; the straight line is the horizon. The ring is where it will be at {{prayer}}, and the bold stretch is the time until then.",
     "trackExplainMoon": "The curve is the moon's path across tonight's sky, to scale where you are; the straight line is the horizon. The ring is where it will be at {{prayer}}, and the bold stretch is the time until then.",
@@ -164,15 +164,15 @@
     "shareMonth": "Share Image",
     "loadError": "Could not load month.",
     "empty": "No rows to show.",
-    "refreshData": "Refresh stored data",
+    "refreshData": "Reload the times",
     "refreshing": "Refreshing...",
-    "monthsStored": "{{count}} months stored",
+    "monthsStored": "months saved: {{count}}",
     "dayOfWeek": "Day",
     "date": "Date",
     "hijri": "Hijri",
     "gregorian": "Gregorian",
     "prayerTimes": "Prayer Times",
-    "daruriLegend": "The small line under Fajr, ʿAṣr and ʿIshāʾ is when each one's first (preferred) time ends. Ẓuhr's ends when ʿAṣr begins and Maghrib's when ʿIshāʾ does, so those two are the columns themselves. Fajr's and ʿAṣr's are approximate.",
+    "daruriLegend": "The small line under Fajr, Asr and Isha is when each one's first (preferred) time ends. Dhuhr's ends when Asr begins and Maghrib's when Isha does, so those two are the columns themselves. Fajr's and Asr's are approximate.",
     "calculatedOnPhone": "today calculated on the phone",
     "sunriseShort": "Sunrise"
   },
@@ -187,7 +187,7 @@
     "sheetLanguage": "Sheet language",
     "exportImage": "Share image",
     "exportPdf": "Share PDF (A4)",
-    "pitch": "Free and ad-free. Prayer times, qibla, the Qur’an with recitation and translation, and a khatmah tracker.",
+    "pitch": "Free and ad-free. Prayer times, qibla, the Quran with recitation and translation, and a khatmah tracker.",
     "progressCapture": "Drawing the sheet…",
     "progressPdf": "Making the PDF… {{percent}}%",
     "progressOpening": "Opening the share menu…"
@@ -214,15 +214,15 @@
     "heroLookSky": "Painted",
     "heroLookTrack": "Track",
     "heroLookHelp": "Painted shows the sun and the moon on the sky. Track draws the band as a chart: the horizon as a line, today's path of the sun (the moon's at night) to scale where you are, and a ring where it will be at the next prayer.",
-    "themeHelp": "System matches your device light or dark mode. Turn on System colors to use the platform palette in the app (including Material You on Android). Buttons and accents follow your phone’s primary color so the app matches your wallpaper when dynamic color is available.",
+    "themeHelp": "System follows your phone’s light or dark mode. With System colours on, the app takes your phone’s own colours, Material You on Android included.",
     "clockFormat": "Time format",
     "clockFormatAuto": "Automatic",
     "clockFormat12": "12-hour",
     "clockFormat24": "24-hour",
     "clockFormatHelp": "Automatic follows your device's own clock setting. Prayer times, the month table and your widgets all use the same format.",
     "clockFormatExample": "For example: {{time}}",
-    "systemDynamicColors": "System colors",
-    "systemDynamicColorsHelp": "Uses your device’s semantic and dynamic colors in the app, whichever theme you pick. Pure black (OLED) still darkens backgrounds when dark mode is on.",
+    "systemDynamicColors": "System colours",
+    "systemDynamicColorsHelp": "Uses your device’s semantic and dynamic colours in the app, whichever theme you pick. Pure black (OLED) still darkens backgrounds when dark mode is on.",
     "pureBlack": "Pure black (OLED)",
     "pureBlackHelp": "True black background in dark mode for OLED displays.",
     "launchAnimation": "Launch animation",
@@ -244,16 +244,17 @@
     "lngPlaceholder": "Longitude",
     "applyCoords": "Apply coordinates",
     "calculation": "Calculation",
-    "calcHiddenSweden": "Sweden uses prayer times per listed city. Your position is reverse-geocoded to match that city; only for Sweden.",
+    "calcHiddenSweden": "In Sweden the times are those of the listed city nearest you.",
     "method": "Method",
     "methodModalTitle": "Calculation method",
     "hanafiAsr": "Hanafi Asr",
-    "hanafiAsrHelp": "Larger shadow length for Asr (school = 1)",
+    "hanafiAsrHelp": "Asr later in the afternoon, as the Hanafi school has it.",
     "hanafiAsrPublished": "This source publishes one Asr time, the Shafi'i (one shadow length); the Hanafi Asr is not shown.",
     "hanafiAsrOnlyPublished": "This source publishes one Asr time, the Hanafi (two shadow lengths); the Shafi'i Asr is not shown.",
     "notifications": "Notifications",
     "prayerAlerts": "Prayer alerts",
-    "prayerAlertsHelp": "Scheduled for the five daily prayers (Fajr–Isha). Android may require exact-alarm access for reliable timing.",
+    "prayerAlertsHelp": "For the five daily prayers, Fajr to Isha.",
+    "prayerAlertsHelpAndroid": "For the five daily prayers, Fajr to Isha. For alerts on the minute, Android may ask you to allow exact alarms.",
     "prePrayerReminder": "Advance reminder",
     "prePrayerReminderHelp": "Optional second notification before each prayer.",
     "prePrayerReminderModalTitle": "Minutes before prayer",
@@ -262,7 +263,7 @@
     "liveActivity": "Live activity",
     "liveActivityHelp": "Pinned countdown to the next prayer, with today's other times in the expanded view.",
     "liveActivityExperimental": "Experimental on iOS.",
-    "liveActivityCustomize": "Customize",
+    "liveActivityCustomize": "Customise",
     "liveActivityCompact": "Compact mode",
     "liveActivityCompactHelp": "Show only the countdown; hide the prayer list.",
     "liveActivityShowSunriseLabel": "Show Sunrise",
@@ -276,31 +277,31 @@
     "langSv": "Swedish",
     "langAr": "Arabic",
     "homeScreenWidget": "Home screen widget",
-    "widgetBackgroundOpacity": "Widget background strength (Android)",
-    "widgetBackgroundColor": "Background color",
+    "widgetBackgroundOpacity": "Widget background strength",
+    "widgetBackgroundColor": "Background colour",
     "widgetBackground_app": "App",
-    "widgetBackgroundHelp": "App follows the app: its Sky theme, its tint, its light or dark. System is light or dark with your phone. Dark, Light or a color of your own stays the same.",
+    "widgetBackgroundHelp": "App follows the app: its Sky theme, its tint, its light or dark. System is light or dark with your phone. Dark, Light or a colour of your own stays the same.",
     "widgetTextAuto": "Automatic",
-    "widgetTextAutoHelp": "Automatic is light on a dark card and dark on a light one. Accent is the highlight’s color. # is a color of your own. Each is kept readable on the card.",
+    "widgetTextAutoHelp": "Automatic is light on a dark card and dark on a light one. Accent is the highlight’s colour. # is a colour of your own. Each is kept readable on the card.",
     "widgetHighlightOwnHelp": "The first is the app’s accent, and follows it. The others are a highlight of the widgets’ own.",
     "widgetHighlightAppAccent": "App accent",
     "widgetTextAccent": "Accent",
     "widgetBackground_system": "System",
-    "widgetHighlight": "Next prayer highlight color",
+    "widgetHighlight": "Next prayer highlight colour",
     "widgetHighlight_green": "Green",
     "widgetHighlight_teal": "Teal",
     "widgetHighlight_blue": "Blue",
     "widgetHighlight_amber": "Amber",
-    "widgetHighlight_custom": "Custom color",
+    "widgetHighlight_custom": "Custom colour",
     "widgetHighlight_customAbbr": "…",
     "widgetHighlightHexPlaceholder": "#6BC98A",
     "widgetConfigureHint": "You can also touch and hold the widget → settings (gear) to adjust the same options on Android.",
     "prayerWidgetTitle": "Prayer times widget",
     "prayerWidgetOnly": "Only for the prayer times widgets (Next prayer and Prayer times). Other widgets are not affected. A widget set up from its own settings (touch and hold it → Settings) keeps its own choices.",
-    "widgetTextCustom": "Custom color",
+    "widgetTextCustom": "Custom colour",
     "widgetTextHexInvalid": "Six hex digits, like #FFD27F",
-    "widgetTextHexHelp": "Any color, as #RRGGBB",
-    "widgetTextColor": "Text color",
+    "widgetTextHexHelp": "Any colour, as #RRGGBB",
+    "widgetTextColor": "Text colour",
     "widgetText_light": "Light",
     "widgetText_dark": "Dark",
     "widgetShowLocation": "Show the city",
@@ -360,7 +361,6 @@
     "notificationSoundSaber": "Adhan - Saber",
     "notificationSoundSharifDoman": "Adhan - Sharif Doman",
     "notificationSoundYusufIslam": "Adhan - Yusuf Islam",
-    "notificationSoundVoiceHelp": "Built-in voice included in this app build.",
     "notificationSoundCustom": "Your own adhan",
     "notificationSoundCustomHelp": "Choose an audio file from this device.",
     "notificationSoundCustomImporting": "Importing…",
@@ -388,7 +388,7 @@
     "attribQuran": "Quran text",
     "attribTranslation": "Translation",
     "attribDuas": "Duas",
-    "accentColor": "Accent color",
+    "accentColor": "Accent colour",
     "accent_green": "Green",
     "accent_teal": "Teal",
     "accent_blue": "Blue",
@@ -397,12 +397,12 @@
     "accent_customAbbr": "Hex",
     "accentColorHelp": "Used across the app and the home-screen widget.",
     "tintedSurfaces": "Tinted surfaces",
-    "tintedSurfacesHelp": "Use your accent color as the app's main color — across every screen, and on the home-screen widgets, Live Activity and prayer notifications. Off keeps the accent as a quiet highlight.",
+    "tintedSurfacesHelp": "Use your accent colour as the app's main colour — across every screen, and on the home-screen widgets, Live Activity and prayer notifications. Off keeps the accent as a quiet highlight.",
     "verdantTheme": "Verdant",
-    "verdantThemeHelp": "Colors every surface in your chosen accent. Custom hex is unavailable — pick from the six presets.",
+    "verdantThemeHelp": "Colours every surface in your chosen accent. Custom hex is unavailable — pick from the six presets.",
     "verdantThemeSystemDisabled": "A colour theme is active — choose Classic to use system colours.",
-    "widgetColorFollowsAccentHelp": "The widget uses the same accent color as the app. Pick it under Appearance.",
-    "widgetColorOwnHelp": "The app is following your system colors, which the widget does not. Pick the widget’s highlight here.",
+    "widgetColorFollowsAccentHelp": "The widget uses the same accent colour as the app. Pick it under Appearance.",
+    "widgetColorOwnHelp": "The app is following your system colours, which the widget does not. Pick the widget’s highlight here.",
     "additionalTimes": "Additional times",
     "additionalTimesBlurb": "Sunrise, midnight and the thirds of the night",
     "additionalTimesFooter": "These appear in the prayer table, the widget and the Live Activity as well as in notifications, and they use the default sound rather than the adhan.",
@@ -412,13 +412,13 @@
     "sunriseTime": "Sunrise",
     "sunriseTimeHelp": "Show sunrise in the prayer table, notifications, widget, and Live Activity.",
     "islamicMidnight": "Islamic Midnight",
-    "islamicMidnightHelp": "The midpoint of the night between Maghrib and Fajr. Off by default.",
+    "islamicMidnightHelp": "The midpoint of the night between Maghrib and Fajr.",
     "lastThird": "Last Third of the Night",
-    "lastThirdHelp": "The start of the last third of the night — the time for Qiyam al-Layl. Off by default.",
+    "lastThirdHelp": "The start of the last third of the night — the time for Qiyam al-Layl.",
     "firstThird": "First Third of the Night",
-    "firstThirdHelp": "The end of the first third of the night — in the Maliki reckoning, where Isha leaves its preferred window. Off by default.",
+    "firstThirdHelp": "The end of the first third of the night — in the Maliki reckoning, where Isha leaves its preferred window.",
     "malikiSecondTimes": "Maliki second times",
-    "malikiSecondTimesHelp": "Each prayer gets a line on the Today card saying when its preferred time (ikhtiyari) closes and its late time (daruri) begins. Computed on your device from your coordinates, whichever source your times come from. Uses the 1:1 shadow for Asr regardless of your madhab setting, because that is the Maliki boundary. Off by default.",
+    "malikiSecondTimesHelp": "Each prayer gets a line on the Today card saying when its preferred time (ikhtiyari) closes and its late time (daruri) begins. Computed on your device from your coordinates, whichever source your times come from. Uses the 1:1 shadow for Asr regardless of your madhab setting, because that is the Maliki boundary.",
     "malikiSecondTimesHanafiWarning": "Heads up: these are Maliki boundaries, but your Asr is set to Hanafi, which uses a different shadow. Zuhr's first time will end about half an hour before the Asr shown below it. Turn off Hanafi Asr if you want the card to agree with itself.",
     "malikiSecondTimesSource": "From Al-Murshid al-Muin (Ibn Ashir), as rendered in The Guiding Helper, Song 11.",
     "malikiAlerts": "Notify me",
@@ -440,17 +440,17 @@
     "hourUp": "Hour +",
     "khatmahReminder": "Khatmah daily reminder",
     "khatmahReminderHelp": "Today's portion and where to continue, while a khatmah is active.",
-    "khatmahReminderNoPlan": "Start a khatmah in the Qur’an tab to use this.",
+    "khatmahReminderNoPlan": "Start a khatmah in the Quran tab to use this.",
     "resetApp": "Reset app data",
     "resetAppHelp": "Erase all settings and data. Cannot be undone.",
     "batteryWarning": "Alerts may be unreliable",
-    "batteryWarningHelp": "Battery optimization can delay or silence adhan alerts while the app is closed. Tap to exclude Mihrab.",
+    "batteryWarningHelp": "Battery optimisation can delay or silence adhan alerts while the app is closed. Tap to exclude Mihrab.",
     "themeRestartManualTitle": "Reopen the app",
     "themeRestartManualBody": "iOS does not allow apps to restart themselves. Please force-quit Mihrab and reopen it for the new theme to take effect.",
     "liquidGlass": "Liquid Glass",
     "liquidGlassHelp": "Adopt iOS system colours and translucent glass chrome. Follows Light/Dark automatically.",
     "themeRestartTitle": "Restart required",
-    "themeRestartBody": "Switching system colors needs the app to restart so every screen picks up the new theme. Restart now?",
+    "themeRestartBody": "Switching system colours needs the app to restart so every screen picks up the new theme. Restart now?",
     "themeRestartConfirm": "Restart",
     "laLockButtonLabel": "Lock-screen button",
     "laLockButtonHelp": "Show a button on the card for hiding it from the lock screen and always-on display.",
@@ -484,6 +484,7 @@
     "prayerSoundsFooter": "Pick how each prayer announces itself. This is the same choice as the button on each prayer on the home screen, so changing one changes the other. Neither Android nor iOS lets an app set a different volume per notification, so volume follows your phone.",
     "prayerSoundsExtrasFooter": "Sunrise and the night times can be an alert or silent. The adhan is only for the five prayers. These rows appear when the time is switched on under Additional times.",
     "alertModeAdhan": "Adhan",
+    "adhanUnused": "Not used yet: no prayer is set to the adhan.",
     "alertModeNotification": "Alert",
     "alertModeSilent": "Silent",
     "alertModeHint": "Changes how this prayer alerts you",
@@ -520,10 +521,10 @@
     "madhab": "School",
     "madhab_hanafi": "Hanafi",
     "madhab_maliki": "Maliki",
-    "madhab_shafii": "Shafii",
+    "madhab_shafii": "Shafi'i",
     "madhab_hanbali": "Hanbali",
-    "madhabCustom": "Custom",
-    "madhabHelp": "Shafii, Maliki and Hanbali take the same asr shadow, so choosing between them changes no time. Maliki also names the dawn prayer Subh and offers the second times.",
+    "madhabCustom": "Not chosen",
+    "madhabHelp": "Shafi'i, Maliki and Hanbali take the same asr shadow, so choosing between them changes no time. Maliki also names the dawn prayer Subh and offers the second times.",
     "dhikrRemindersChannel": "Dhikr reminders",
     "dhikrRemindersSilentChannel": "Dhikr reminders (silent)",
     "laDesignNeedsAndroid16": "Styles need Android 16 or newer. This phone shows the standard card: the prayer, the time left and a progress bar.",
@@ -535,7 +536,7 @@
     "accentPickerUseOnce": "Use without saving",
     "accentPickerAdjusted": "Moved to the nearest shade that stays readable on this background.",
     "sectionAppearanceBlurbAndroid": "Theme, accent, time format, language, widget",
-    "verdantAccentHelp": "Verdant colors every surface in this accent.",
+    "verdantAccentHelp": "Verdant colours every surface in this accent.",
     "refreshStoredHelp": "Fetches this month again rather than filling the gaps, so times that are wrong — after a change of clocks, say — are replaced rather than kept.",
     "silenceTitle": "Silence the phone",
     "garminTitle": "Garmin watch",
@@ -699,7 +700,7 @@
     "androidAutoNextPrayer": "Show the next prayer",
     "androidAutoNextPrayerHelp": "A row at the top of Tilawah in the car with the next prayer and its time.",
     "ishraq": "Ishraq",
-    "ishraqHelp": "When the prayer after sunrise may begin, once the sun has risen a spear's length. Off by default.",
+    "ishraqHelp": "When the prayer after sunrise may begin, once the sun has risen a spear's length.",
     "ishraqRule": "Ishraq begins",
     "ishraqRule_altitude5": "Sun 5° above the horizon",
     "ishraqRule_altitude5Source": "The measure used in Turkey. The latest of the three, and it follows your latitude.",
@@ -1241,7 +1242,7 @@
       "title": "Ayat al-Kursi after every fard prayer"
     },
     "food_before": {
-      "title": "Before eating — bismillāh"
+      "title": "Before eating — bismillah"
     },
     "food_after_min_ghayri_hawlin": {
       "title": "After eating — without might or power from me"
@@ -1271,7 +1272,7 @@
       "title": "Dua at the time of grief"
     },
     "sleep_three_quls": {
-      "title": "The Muʿawwidhāt — al-Ikhlas, al-Falaq, an-Nas"
+      "title": "The Mu'awwidhat — al-Ikhlas, al-Falaq, an-Nas"
     },
     "sleep_ayat_kursi": {
       "title": "Ayat al-Kursi before sleeping"
@@ -1295,7 +1296,7 @@
       "title": "Dust off the bed and lie on the right side"
     },
     "sleep_takbir_tasbih_tahmid": {
-      "title": "Takbīr 34, Tasbīḥ 33, Taḥmīd 33 (better than a servant)"
+      "title": "Takbir 34, Tasbih 33, Tahmid 33 (better than a servant)"
     },
     "sleep_taamat_protection": {
       "title": "The perfect words of Allah from every harm"
@@ -2160,7 +2161,7 @@
       "title": "To a child in new clothes"
     },
     "afterPrayer_la_ilaha_illa_allah_completion": {
-      "title": "Tahlīl after the 33×3 — completes 100"
+      "title": "Tahlil after the 33×3 — completes 100"
     },
     "sleep_nightmare": {
       "title": "When frightened in one's sleep"
@@ -2211,6 +2212,8 @@
     "mushafDownloadTitle": "Download the mushaf",
     "mushafDownloadBody": "The Madinah mushaf is around {{size}} MB. It is not bundled in the app — download it once and the pages stay cached on your device.",
     "mushafDownloadReadCta": "Download and start reading (~{{size}} MB)",
+    "pagesOffer": "Printed pages · download {{size}} MB",
+    "pagesOfferHint": "Read it on the pages of the Madinah mushaf",
     "mushafDownloadReadHint": "Pages appear as they arrive; the rest downloads in the background.",
     "mushafDownloadStrip": "Downloading the mushaf · {{pct}}%",
     "juzLabel": "Juz {{juz}}",
@@ -2225,7 +2228,7 @@
     "star": "Star this ayah",
     "unstar": "Remove star",
     "bookmark": "Bookmark",
-    "bookmarkColor": "Bookmark color {{color}}",
+    "bookmarkColor": "Bookmark colour {{color}}",
     "playFromHere": "Play from here",
     "playThisAyah": "Play this ayah",
     "playOnRepeat": "Play on repeat",
@@ -2243,7 +2246,7 @@
     "downloadingAudio": "Downloading… {{done}}/{{total}}",
     "downloadSurahAudioShort": "Download this surah for offline listening",
     "speed": "Speed",
-    "memorization": "Memorization",
+    "memorization": "Memorisation",
     "repeatEachAyah": "Repeat each ayah",
     "repeatRange": "Repeat the range",
     "pauseBetween": "Pause between repeats",
@@ -2257,7 +2260,7 @@
     "playRange": "Play range",
     "ayahA11y": "Ayah {{ayah}} — tap for actions",
     "tapToReveal": "Tap to reveal",
-    "hideModeActive": "Memorization mode: {{what}} hidden — tap an ayah to reveal",
+    "hideModeActive": "Memorisation mode: {{what}} hidden — tap an ayah to reveal",
     "loading": "Loading…",
     "continueReading": "Continue reading",
     "continueKhatmah": "Continue khatmah",
@@ -2317,7 +2320,7 @@
     "riwayahUnreachable": "Could not reach that link. Check the address and your connection.",
     "riwayahGotAPage": "That link returned a web page, not a data file. Use the download link for the JSON export.",
     "riwayahNotJson": "That file is not a data file.",
-    "riwayahNotAQuran": "That file is not a complete Qur’an, so it was not installed.",
+    "riwayahNotAQuran": "That file is not a complete Quran, so it was not installed.",
     "riwayahCouldNotSave": "Could not save it to this device.",
     "riwayahWrongFile": "The file that arrived is not the one this version of Mihrab expects.",
     "switchToLight": "Switch to light page",
@@ -2382,11 +2385,11 @@
     "showMore": "Show more",
     "showLess": "Show less",
     "hidePanel": "Hide",
-    "tafsirEditionHelp": "The commentary shown under each verse. Also changeable from any verse on the Quran page.",
+    "tafsirEditionHelp": "The commentary shown under each ayah. Also changeable from any ayah on the Quran page.",
     "nextPage": "Next page",
     "prevPage": "Previous page",
-    "companionTitle": "Under each verse",
-    "companionHelp": "Applies everywhere a verse is shown — the reader, the verse of the day, and the daily-ayah notification. Also changeable from any verse.",
+    "companionTitle": "Under each ayah",
+    "companionHelp": "Applies everywhere an ayah is shown — the reader, the ayah of the day, and the daily-ayah notification. Also changeable from any ayah.",
     "companionActive": "active",
     "mushafReplaceOldBody": "An older copy of the mushaf ({{size}} MB) is still on your device from a previous version. It will be removed first — nothing you have saved is affected.",
     "shareAsText": "Share the text",
@@ -2465,14 +2468,14 @@
     "khatmahPrevDay": "‹ Previous day",
     "riwayahQalun": "Qalun",
     "riwayahShubah": "Shu'bah",
-    "riwayahDuri": "Ad-Dūrī (ʿan Abī ʿAmr)",
-    "riwayahSusi": "As-Sūsī (ʿan Abī ʿAmr)",
-    "riwayahBazzi": "Al-Bazzī (ʿan Ibn Kathīr)",
-    "riwayahQunbul": "Qunbul (ʿan Ibn Kathīr)",
+    "riwayahDuri": "Ad-Duri (from Abi Amr)",
+    "riwayahSusi": "As-Susi (from Abi Amr)",
+    "riwayahBazzi": "Al-Bazzi (from Ibn Kathir)",
+    "riwayahQunbul": "Qunbul (from Ibn Kathir)",
     "riwayahIndopak": "IndoPak",
     "riwayahPickerTitle": "Reading tradition",
     "riwayahSettingsTitle": "Reading tradition",
-    "riwayahSettingsHelp": "Which muṣḥaf the reader draws. Ḥafṣ is built in; the other reading traditions are downloaded once and can be removed again. Your place, your bookmarks and your khatmah are kept in verses, so they follow you from one to another.",
+    "riwayahSettingsHelp": "Which mushaf the reader draws. Hafs is built in; the other reading traditions are downloaded once and can be removed again. Your place, your bookmarks and your khatmah are kept in ayahs, so they follow you from one to another.",
     "riwayahManage": "Add or remove traditions",
     "riwayahOnDevice": "{{count}} on this device",
     "riwayahPickerOpen": "Reading tradition: {{name}}. Tap to change.",
@@ -2506,8 +2509,8 @@
     "reciterDownloadStrip": "Downloading {{name}} · {{pct}}%",
     "surahDownloadStrip": "Downloading {{surah}} · {{pct}}%",
     "readerTitle": "Reading a surah",
-    "verseByVerse": "Verse-by-verse view",
-    "verseByVerseHelp": "Off, a surah opens as the mushaf and stays there. On, it can also be read as a list of verses with the translation under each one, and the reader’s header carries a button to move between the two.",
+    "verseByVerse": "Ayah-by-ayah view",
+    "verseByVerseHelp": "Off, a surah opens as the mushaf and stays there. On, it can also be read as a list of ayahs with the translation under each one, and the reader’s header carries a button to move between the two.",
     "screenTitle": "While you read",
     "keepAwake": "Keep the screen on",
     "whileYouReadBlurb": "Screen on, page turning, reading lock",
@@ -2530,9 +2533,9 @@
     "touchLockUnlockHint": "Hold the lock to unlock.",
     "touchLockedHint": "The page is locked.",
     "touchLockedHintButtons": "The page is locked: the volume buttons turn it.",
-    "touchLockExplain": "The page is locked: it will not turn or scroll away under your hand, but a tap on a word still opens its āyah.",
+    "touchLockExplain": "The page is locked: it will not turn or scroll away under your hand, but a tap on a word still opens its ayah.",
     "touchLockExplainFreeze": "The page is locked and answers nothing but a press and hold.",
-    "keepAwakeHelp": "Holds the screen on while a surah, the mushaf or Tilawah is open, and lets go the moment you leave — so following the verses with the recitation playing does not mean tapping the screen to keep it lit. Your phone’s own screen timeout is left alone.",
+    "keepAwakeHelp": "Holds the screen on while a surah, the mushaf or Tilawah is open, and lets go the moment you leave — so following the ayahs with the recitation playing does not mean tapping the screen to keep it lit. Your phone’s own screen timeout is left alone.",
     "khatmahBehindPages": "{{count}} pages behind",
     "khatmahBehindPages_one": "{{count}} page behind",
     "khatmahGap": "{{count}} pages unread on day {{day}}",
@@ -2577,16 +2580,17 @@
     "wordReaderTitle": "Word reader",
     "wordReaderBlurb": "Hold a word in the mushaf to hear it on its own",
     "wordReader": "Read a word on long press",
-    "wordReaderHelp": "In the mushaf, hold a finger on a word and nothing happens until you lift it: then that one word is read out. While holding, slide to another word to pick it instead. A long press no longer opens the verse — a tap still does.",
+    "wordReaderHelp": "In the mushaf, hold a finger on a word and nothing happens until you lift it: then that one word is read out. While holding, slide to another word to pick it instead. A long press no longer opens the ayah — a tap still does.",
     "wordReaderReciter": "Who reads the word",
     "wordReaderReciterHelp": "Only reciters with word timings can read a single word, so only they are listed. Your recitation reciter is separate and can be anyone.",
     "wordReaderOffline": "That word is not on this device yet, and there is no connection to fetch it.",
     "wordReaderNoTiming": "No timing is known for that word, so it cannot be read on its own.",
     "featuresOfferTitle": "The mushaf can do more",
-    "featuresOfferBody": "Each is off until you ask for it, and can be changed later in Settings.",
+    "featuresOfferBody": "Turn on the ones you want. Each can be changed later in Settings.",
     "featuresOfferTajweedNote": "The coloured pages download in the background over Wi‑Fi, about 170 MB.",
     "featuresOfferTurnOn": "Turn on",
-    "verseOfDaySettingHelp": "Shows a verse at the top of the Quran page, with its translation or tafsir, changing each day. The daily-ayah notification is separate — see Notifications.",
+    "featuresOfferTurnOnSize": "Turn on · download {{size}} MB",
+    "verseOfDaySettingHelp": "Shows an ayah at the top of the Quran page, with its translation or tafsir, changing each day. The daily-ayah notification is separate — see Notifications.",
     "verseOfDayOnQuranPage": "Show on the Quran page",
     "shortcutToggle": "Quran page",
     "bookmarkShortcut": "Shown under Continue reading on the Quran page",
@@ -2596,10 +2600,10 @@
     "homeBookmarkHelp": "Quran page puts a bookmark under Continue reading at the top of this page. The star puts one bookmark on the Home screen, in the place a khatmah would take; only one bookmark can have it.",
     "homeBookmarkHelpKhatmah": "Quran page puts a bookmark under Continue reading at the top of this page. The star puts one bookmark on the Home screen where Continue khatmah is — it is off while a khatmah is running.",
     "bookmarkDoor": "Bookmark",
-    "khatmahIntro": "A khatmah is a reading of the whole muṣḥaf, cut into a portion a day. The app keeps your place, counts the pages, and says each day what is left.",
-    "bookmarkColorInUse": "Bookmark color {{color}} — in use at {{ref}}; tapping moves that bookmark here",
+    "khatmahIntro": "A khatmah is a reading of the whole mushaf, cut into a portion a day. The app keeps your place, counts the pages, and says each day what is left.",
+    "bookmarkColorInUse": "Bookmark colour {{color}} — in use at {{ref}}; tapping moves that bookmark here",
     "bookmarksSettingsTitle": "Bookmarks",
-    "bookmarkColourReuseHelp": "Off, each colour is one bookmark: choosing a colour that is already on another verse moves that bookmark. On, a colour can be used again and again — for every passage of one kind, say.",
+    "bookmarkColourReuseHelp": "Off, each colour is one bookmark: choosing a colour that is already on another ayah moves that bookmark. On, a colour can be used again and again — for every passage of one kind, say.",
     "bookmarkColourReuse": "Reuse colours",
     "bookmarkTapToRemove": "Tap its colour again to remove",
     "bookmarkPick": "Pick a colour",
@@ -2628,12 +2632,12 @@
       "muawwidhat": "Morning and evening, and before sleeping",
       "muawwidhatTitle": "Al-Ikhlas, Al-Falaq and An-Nas",
       "fridayFajr": "Recited in Fajr on Friday",
-      "baqarah": "Shayṭān leaves a house where it is recited"
+      "baqarah": "Shaytan leaves a house where it is recited"
     },
     "riwayahDownloading": "Downloading {{name}}",
-    "riwayahDownloadingBody": "Downloading and checking the muṣḥaf",
+    "riwayahDownloadingBody": "Downloading and checking the mushaf",
     "riwayahDoneTitle": "{{name}} is ready",
-    "riwayahDoneBody": "The {{name}} muṣḥaf is on this device and reads without a connection.",
+    "riwayahDoneBody": "The {{name}} mushaf is on this device and reads without a connection.",
     "riwayahFailedTitle": "{{name}} was not added",
     "riwayahFailedBody": "Open Downloads to see why and try again.",
     "riwayahStoppedBody": "Nothing was lost. Tap to try again, or it retries by itself on Wi-Fi.",
@@ -2660,11 +2664,11 @@
     "reportTransliteration": "A word spelled wrong in this ayah? Report it",
     "previewReciter": "Hear {{name}}",
     "stopPreview": "Stop the preview",
-    "voiceHint": "The muṣḥaf is {{page}}; {{name}} recites {{voice}}. Hear it in {{page}}:",
+    "voiceHint": "The mushaf is {{page}}; {{name}} recites {{voice}}. Hear it in {{page}}:",
     "voiceHintDismiss": "Keep this voice",
     "transliteration": "Transliteration",
-    "transliterationSub": "The ayah in Latin letters, under the Arabic. A help while learning to read: it cannot show tajwīd, and the Qur’an is recited from the Arabic.",
-    "transliterationHafsOnly": "It spells the Ḥafṣ reading, so it is shown with Ḥafṣ only, not with {{riwayah}}.",
+    "transliterationSub": "The ayah in Latin letters, under the Arabic. A help while learning to read: it cannot show tajwid, and the Quran is recited from the Arabic.",
+    "transliterationHafsOnly": "It spells the Hafs reading, so it is shown with Hafs only, not with {{riwayah}}.",
     "transliterationDownloading": "Downloading · {{pct}}%",
     "transliterationGet": "Read online for now. Download for offline · {{size}}",
     "transliterationDoneBody": "Every ayah’s transliteration is on this device. It reads without a connection now.",
@@ -2706,8 +2710,8 @@
     "needLocation": "Set a location first so we can search nearby.",
     "error": "Couldn't reach the mosque database. Please try again.",
     "title": "Find a mosque near you",
-    "bodyWithLocation": "We will open your maps app with a \"mosque\" search centered on your location. If your maps app is not available, we will open Google Maps in your browser.",
-    "bodyNoLocation": "Set a location first (Settings → Location). We will then open your maps app with a \"mosque\" search centered on it. If your maps app is not available, we will open Google Maps in your browser.",
+    "bodyWithLocation": "We will open your maps app with a \"mosque\" search centred on your location. If your maps app is not available, we will open Google Maps in your browser.",
+    "bodyNoLocation": "Set a location first (Settings → Location). We will then open your maps app with a \"mosque\" search centred on it. If your maps app is not available, we will open Google Maps in your browser.",
     "openInMapsApp": "Open Maps and search \"mosque\""
   },
   "journal": {
@@ -2745,8 +2749,8 @@
     "notKeptBody": "The last change could not be kept on this device. Its storage may be full.",
     "noteLabel": "Personal note (private, encrypted)",
     "notYet": "Not yet — its time has not come",
-    "jam": "Jamʿ",
-    "jamA11y": "Combine {{prayer}} with {{with}} (jamʿ): log {{prayer}} as prayed on time",
+    "jam": "Jam'",
+    "jamA11y": "Combine {{prayer}} with {{with}} (jam'): log {{prayer}} as prayed on time",
     "quickLogMark": "Mark {{prayer}} as prayed",
     "quickLogLogged": "{{prayer}} logged: {{status}}. Tap to undo",
     "quickLogNotYet": "{{prayer}} has not come yet",
@@ -2841,7 +2845,7 @@
     "skip": "Skip",
     "welcome": {
       "title": "Welcome to Mihrab",
-      "body": "Prayer times and the Qur’an, with nothing watching you.",
+      "body": "Prayer times and the Quran, with nothing watching you.",
       "salam": "Peace be upon you, and the mercy of Allah and His blessings.",
       "language": "Language"
     },
@@ -2854,7 +2858,9 @@
       "ipBody": "A guess from your internet connection, so it can be a city or more off. Prayer times depend on where you really are.",
       "ipYes": "Yes, that’s right",
       "ipNo": "No, choose my location",
-      "bodyWeb": "Prayer times depend on where you stand. Your location is kept in this browser, not encrypted, and goes only to a service that needs it to answer — the prayer-time source or the map that names your town — never to us."
+      "bodyWeb": "Prayer times depend on where you stand. Your location is kept in this browser, not encrypted, and goes only to a service that needs it to answer — the prayer-time source or the map that names your town — never to us.",
+      "notRight": "Not right?",
+      "another": "Choose another place"
     },
     "salamA11y": "As-salāmu ʿalaykum wa raḥmatu llāhi wa barakātuh",
     "notNow": "Not now",
@@ -2862,12 +2868,12 @@
     "progressA11y": "Setup progress",
     "madhab": {
       "title": "How do you pray?",
-      "body": "This sets when ʿaṣr begins for you.",
-      "asr": "ʿAṣr today",
+      "body": "This sets when asr begins for you.",
+      "asr": "Asr today",
       "unsure": "I’m not sure",
-      "unsureNote": "We’ll use the majority ʿaṣr — you can change this any time in Settings.",
-      "malikiSecond": "Also show the second prayer times (ikhtiyārī and ḍarūrī)",
-      "note": "Only the Hanafi reckoning moves ʿaṣr — the other schools share the majority time."
+      "unsureNote": "We’ll use the majority asr — you can change this any time in Settings.",
+      "malikiSecond": "Also show the second prayer times (ikhtiyari and daruri)",
+      "note": "Only the Hanafi reckoning moves asr — the other schools share the majority time."
     },
     "alerts": {
       "title": "Notify you at prayer times?",
@@ -2891,14 +2897,14 @@
       "groupLook": "Look",
       "layout": "Layout",
       "layoutFull": "Full",
-      "adhkar": "Morning & evening adhkār",
+      "adhkar": "Morning & evening adhkar",
       "theme": "Theme",
       "accent": "Accent",
-      "verseByVerseHelp": "A second way to read a surah: each verse with its translation under it, beside the mushaf page."
+      "verseByVerseHelp": "A second way to read a surah: each ayah with its translation under it, beside the mushaf page."
     },
     "ready": {
       "title": "You’re ready",
-      "body": "Most people change one of these next.",
+      "body": "You may want to change one of these.",
       "method": "Calculation method",
       "alerts": "Per-prayer alerts",
       "widgets": "Widgets"
@@ -2923,7 +2929,7 @@
   "fasting": {
     "todayLabel": "Today",
     "ramadanDayLabel": "Ramadan · Day {{day}}",
-    "statusKept": "Fast kept — barakAllāhu fīk.",
+    "statusKept": "Fast kept — barakAllahu fik.",
     "statusRecommended": "A Sunnah voluntary fast falls on this date.",
     "statusOptional": "No fast logged today.",
     "markCta": "Mark today as fasted",
@@ -3017,8 +3023,8 @@
     "sahihIntl": "Sahih International (English)",
     "pickthall": "Pickthall (English)",
     "mushafMetadata": "Mushaf page metadata",
-    "riwayat": "Warsh, Qālūn, Shuʿbah, al-Dūrī, al-Sūsī, al-Bazzī and Qunbul texts (downloaded, not bundled)",
-    "riwayahLines": "Printed line geometry for those muṣḥafs",
+    "riwayat": "Warsh, Qalun, Shu'bah, al-Duri, al-Susi, al-Bazzi and Qunbul texts (downloaded, not bundled)",
+    "riwayahLines": "Printed line geometry for those mushafs",
     "indopakText": "IndoPak 15-line text (downloaded, not bundled)",
     "indopakFont": "DigitalKhatt IndoPak font (downloaded, not bundled)",
     "amiriFonts": "Amiri & Amiri Quran fonts",
@@ -3033,7 +3039,7 @@
     "wordStudy": "Word meanings, roots and grammar (downloaded, not bundled)",
     "surahHeaderFont": "Surah-header calligraphy",
     "recitationWholeSurah": "Whole-surah recitations (15): mp3quran.net · ayah timings aligned to the audio by Mihrab",
-    "transliteration": "Qur’an transliterations, generated from the Arabic text; checked against it ayah by ayah, {{n}} ayahs corrected",
+    "transliteration": "Quran transliterations, generated from the Arabic text; checked against it ayah by ayah, {{n}} ayahs corrected",
     "transliterationAbay": "Turkish transliteration by Muhammet Abay; checked against the Arabic text ayah by ayah, {{n}} ayahs corrected",
     "groupHadith": "Hadith",
     "hadeethenc": "Hadith texts, translations, explanations and lessons, republished unmodified",
@@ -3107,7 +3113,7 @@
     "riwayahInstalled": "{{pages}} pages · from {{host}}",
     "riwayahNotPinned": "Checked ayah by ayah for completeness, but not the exact file Mihrab publishes.",
     "riwayahPublisher": "Published by {{publisher}}. Credits {{credits}}.",
-    "riwayahBuiltIn": "Built into Mihrab. Nothing to download, and nothing to delete.",
+    "riwayahBuiltIn": "The text is built in. The printed pages are downloaded.",
     "riwayahOpenSource": "Open the source",
     "riwayahDownload": "Download",
     "riwayahPinnedSize": "The 15-line print, page for page and line for line, with its own font · {{size}}. MIT and OFL licensed.",
@@ -3216,7 +3222,7 @@
     "markFasted": "Mark as fasted",
     "unmarkFasted": "Unmark",
     "showOnHome": "Show the graph on Home",
-    "showOnHomeHelp": "Adds your practice squares to the Today screen. Off by default.",
+    "showOnHomeHelp": "Adds your practice squares to the Today screen.",
     "backfillAction": "Fill in earlier days",
     "backfillTitle": "Fill in earlier days?",
     "backfillBody": "This records {{prayers}} prayers across {{days}} days ({{range}}) as prayed on time. Days you have already logged are left alone, and today is not touched.",
@@ -3265,15 +3271,15 @@
   },
   "duaReminders": {
     "channelName": "Morning and evening duas",
-    "morningTitle": "Morning adhkār",
+    "morningTitle": "Morning adhkar",
     "morningBody": "The morning duas — their time runs until sunrise.",
-    "eveningTitle": "Evening adhkār",
+    "eveningTitle": "Evening adhkar",
     "eveningBody": "The evening duas — their time runs until sunset.",
     "groupTitle": "Morning and evening duas",
     "morning": "Morning duas",
     "morningHelp": "A reminder in the morning window — after Fajr, before sunrise.",
     "evening": "Evening duas",
-    "eveningHelp": "A reminder in the evening window — after ʿAṣr, before sunset."
+    "eveningHelp": "A reminder in the evening window — after Asr, before sunset."
   },
   "sunnah": {
     "none": "None",
@@ -3557,7 +3563,7 @@
       },
       "ghunnah": {
         "name": "Ghunnah",
-        "summary": "A hum through the nose, held for about two counts. Every green letter is a nūn or mīm doing this, in one of its forms."
+        "summary": "A hum through the nose, held for about two counts. Every green letter is a nun or mim doing this, in one of its forms."
       },
       "madd": {
         "name": "Madd",
@@ -3568,62 +3574,62 @@
         "summary": "A small bounce on a still ق ط ب ج د, so the letter is heard and not swallowed."
       },
       "tafkheem": {
-        "name": "Tafkhīm",
-        "summary": "A heavy letter, said with the back of the tongue raised: خ ص ض غ ط ق ظ always, the rā after a fatḥah or ḍammah, and the lām of Allah's name after one."
+        "name": "Tafkhim",
+        "summary": "A heavy letter, said with the back of the tongue raised: خ ص ض غ ط ق ظ always, the ra after a fathah or dammah, and the lam of Allah's name after one."
       },
       "warsh": {
         "name": "Warsh's own",
-        "summary": "What the Warsh reading does differently: a hamza that moves or softens, a vowel leaned towards ē, and a rā that stays light."
+        "summary": "What the Warsh reading does differently: a hamza that moves or softens, a vowel leaned towards ē, and a ra that stays light."
       }
     },
     "rule": {
       "ham_wasl": {
-        "name": "Hamzat al-waṣl",
+        "name": "Hamzat al-wasl",
         "help": "The joining alif. It is sounded only when you start on it; joined to the word before, it is skipped."
       },
       "laam_shamsiyah": {
-        "name": "Sun lām",
-        "help": "The lām of ال is not pronounced before a sun letter; that letter is doubled instead."
+        "name": "Sun lam",
+        "help": "The lam of ال is not pronounced before a sun letter; that letter is doubled instead."
       },
       "slnt": {
         "name": "Silent letter",
-        "help": "A letter that is written but never sounded, like the wāw of أُوْلَـٰٓئِكَ."
+        "help": "A letter that is written but never sounded, like the waw of أُوْلَـٰٓئِكَ."
       },
       "idgham_wo_ghunnah": {
-        "name": "Idghām without ghunnah",
-        "help": "A still nūn or tanwīn merges fully into the lām or rā after it, with no hum."
+        "name": "Idgham without ghunnah",
+        "help": "A still nun or tanwin merges fully into the lam or ra after it, with no hum."
       },
       "idgham_mutajanisayn": {
-        "name": "Idghām of like letters",
-        "help": "A still letter merges into the next, which is made in the same place in the mouth — a dāl into a tā."
+        "name": "Idgham of like letters",
+        "help": "A still letter merges into the next, which is made in the same place in the mouth — a dal into a ta."
       },
       "idgham_mutaqaribayn": {
-        "name": "Idghām of near letters",
-        "help": "A still letter merges into a close neighbour — a lām into a rā, a qāf into a kāf."
+        "name": "Idgham of near letters",
+        "help": "A still letter merges into a close neighbour — a lam into a ra, a qaf into a kaf."
       },
       "ghunnah": {
         "name": "Ghunnah",
-        "help": "A doubled nūn or mīm is hummed through the nose for two counts."
+        "help": "A doubled nun or mim is hummed through the nose for two counts."
       },
       "ikhafa": {
-        "name": "Ikhfāʾ",
-        "help": "A still nūn or tanwīn is hidden: the tongue does not touch, and a light hum leads into the next letter."
+        "name": "Ikhfa",
+        "help": "A still nun or tanwin is hidden: the tongue does not touch, and a light hum leads into the next letter."
       },
       "idgham_ghunnah": {
-        "name": "Idghām with ghunnah",
-        "help": "A still nūn or tanwīn merges into a following yā, nūn, mīm or wāw, keeping the hum."
+        "name": "Idgham with ghunnah",
+        "help": "A still nun or tanwin merges into a following ya, nun, mim or waw, keeping the hum."
       },
       "iqlab": {
-        "name": "Iqlāb",
-        "help": "A still nūn or tanwīn before a bā turns into a mīm, hummed with the lips lightly closed."
+        "name": "Iqlab",
+        "help": "A still nun or tanwin before a ba turns into a mim, hummed with the lips lightly closed."
       },
       "ikhafa_shafawi": {
-        "name": "Ikhfāʾ shafawī",
-        "help": "A still mīm before a bā is hidden with a light hum, the lips barely closed."
+        "name": "Ikhfa shafawi",
+        "help": "A still mim before a ba is hidden with a light hum, the lips barely closed."
       },
       "idgham_shafawi": {
-        "name": "Idghām shafawī",
-        "help": "A still mīm merges into the mīm after it, with a hum."
+        "name": "Idgham shafawi",
+        "help": "A still mim merges into the mim after it, with a hum."
       },
       "madda_normal": {
         "name": "Natural madd",
@@ -3631,7 +3637,7 @@
       },
       "madda_permissible": {
         "name": "Permissible madd",
-        "help": "A long vowel before a pause, or a līn letter: two, four or six counts when you stop on it."
+        "help": "A long vowel before a pause, or a lin letter: two, four or six counts when you stop on it."
       },
       "madda_obligatory_mottasel": {
         "name": "Obligatory connected madd",
@@ -3645,43 +3651,43 @@
       },
       "madda_necessary": {
         "name": "Necessary madd",
-        "help": "A long vowel before a sukūn or shaddah that never leaves: hold it six counts. The opening letters of a surah are read this way."
+        "help": "A long vowel before a sukun or shaddah that never leaves: hold it six counts. The opening letters of a surah are read this way."
       },
       "qalaqah": {
         "name": "Qalqalah",
         "help": "A still ق ط ب ج د is given a small bounce so it is clearly heard."
       },
       "tafkheem": {
-        "name": "Tafkhīm",
-        "help": "The letter is made heavy, with the back of the tongue raised — always for خ ص ض غ ط ق ظ, and for the rā after a fatḥah or ḍammah and the lām of Allah's name."
+        "name": "Tafkhim",
+        "help": "The letter is made heavy, with the back of the tongue raised — always for خ ص ض غ ط ق ظ, and for the ra after a fathah or dammah and the lam of Allah's name."
       },
       "madd_badal": {
         "name": "Madd al-badal",
         "help": "A long vowel right after a hamza, as in ءَامَنُواْ. Warsh may hold it for two, four or six counts."
       },
       "leen_mahmooz": {
-        "name": "Līn before a hamza",
-        "help": "A still wāw or yā after a fatḥa, with a hamza after it in the same word — شَےْءٖ. Warsh holds it for four or six counts."
+        "name": "Lin before a hamza",
+        "help": "A still waw or ya after a fatha, with a hamza after it in the same word — شَےْءٖ. Warsh holds it for four or six counts."
       },
       "laam_taghleedh": {
-        "name": "Heavy lām",
-        "help": "An open lām after a ṣād, ṭā or ẓā that is open or still is said heavy in Warsh, as in اَ۬لصَّلَوٰةَ."
+        "name": "Heavy lam",
+        "help": "An open lam after a sad, ta or za that is open or still is said heavy in Warsh, as in اَ۬لصَّلَوٰةَ."
       },
       "raa_tarqeeq": {
-        "name": "Light rā",
-        "help": "Warsh keeps the rā light after a kasra or a still yā — خَيْرٞ — where Ḥafṣ makes it heavy. Foreign names, a heavy letter after it and a few set words stay heavy."
+        "name": "Light ra",
+        "help": "Warsh keeps the ra light after a kasra or a still ya — خَيْرٞ — where Hafs makes it heavy. Foreign names, a heavy letter after it and a few set words stay heavy."
       },
       "naql": {
         "name": "Naql",
-        "help": "The hamza is dropped and its vowel moves onto the still letter before it: قَدَ اَفْلَحَ is read qada-flaḥa."
+        "help": "The hamza is dropped and its vowel moves onto the still letter before it: قَدَ اَفْلَحَ is read qada-flaha."
       },
       "tasheel": {
-        "name": "Tashīl",
+        "name": "Tashil",
         "help": "The second of two hamzas is softened, between a hamza and a long vowel, as in شُهَدَآءَ ا۪ذْ."
       },
       "taqleel": {
-        "name": "Taqlīl",
-        "help": "The long ā is leaned slightly towards ē, between a fatḥa and an imāla. The small dot below the letter marks it: اَ۬لنَّصَٰر۪ىٰ."
+        "name": "Taqlil",
+        "help": "The long ā is leaned slightly towards ē, between a fatha and an imala. The small dot below the letter marks it: اَ۬لنَّصَٰر۪ىٰ."
       }
     },
     "turnOn": "Show the colours in the mushaf",
@@ -3691,10 +3697,10 @@
     "downloadDoneBody": "Every coloured page is on this device.",
     "lightPages": "light pages",
     "darkPages": "dark pages",
-    "attribution": "Colours and page fonts: the King Fahd Glorious Qur'an Printing Complex, Madinah (QPC V4 tajweed), via the Quranic Universal Library. Rule data: quran.com."
+    "attribution": "Colours and page fonts: the King Fahd Glorious Quran Printing Complex, Madinah (QPC V4 tajweed), via the Quranic Universal Library. Rule data: quran.com."
   },
   "helpMihrab": {
-    "intro": "Mihrab grows by word of mouth. If it has been useful to you, here are three ways to pass it on.",
+    "intro": "Mihrab grows by word of mouth. If it has been useful to you, here is how to pass it on.",
     "rateAppStore": "Rate it on the App Store",
     "ratePlay": "Rate it on Google Play",
     "rateStoreHelp": "A rating and a few words help people find it when they search the store.",
@@ -3788,13 +3794,13 @@
     "drilled": "Drilled {{range}} — memorised",
     "reminder": "Hifz daily reminder",
     "reminderHelp": "How many portions are due to recite, on the days any are.",
-    "reminderNoStock": "Mark what you know by heart in the Qur’an tab to use this.",
+    "reminderNoStock": "Mark what you know by heart in the Quran tab to use this.",
     "reminderChannelName": "Hifz reminder",
     "reminderBody": "{{count}} portions to recite from memory today.",
     "holdsDaily": "recited daily",
     "holdsEvery": "every {{count}} days",
     "progress": "Progress",
-    "progressLine": "{{ayahs}} of {{total}} ayahs · {{percent}}% of the Qur’an · {{juz}} of 30 juz’ complete",
+    "progressLine": "{{ayahs}} of {{total}} ayahs · {{percent}}% of the Quran · {{juz}} of 30 juz’ complete",
     "juzCoverage": "Juz' {{number}}: {{memorised}} of {{total}} ayahs",
     "partHint": "Hold to mark part of it",
     "partTitle": "{{surah}} — the part by heart",
@@ -3825,7 +3831,7 @@
     "sheetPick": "Pick the end",
     "pickHint": "Tap the last ayah you know (from ayah {{ayah}})",
     "sheetPicked": "Memorised: {{range}}",
-    "tint": "Show what is by heart on the muṣḥaf",
+    "tint": "Show what is by heart on the mushaf",
     "tintHelp": "A faint green under the ayahs you hold, so the gaps show.",
     "partFrom": "From ayah",
     "partTo": "To ayah",
@@ -3877,7 +3883,7 @@
     "pause": "Pause revision",
     "pauseHelp": "For travel or illness: nothing is asked for and nothing falls behind until you resume.",
     "weekAhead": "The week ahead",
-    "laidNote": "Your revision now goes through what you hold in the order of the muṣḥaf, a stretch a day, instead of pages from all over it. The days below have changed to fit. Tap to dismiss.",
+    "laidNote": "Your revision now goes through what you hold in the order of the mushaf, a stretch a day, instead of pages from all over it. The days below have changed to fit. Tap to dismiss.",
     "rowHint": "Hold for more",
     "actWeak": "It has weakened",
     "actWeakSub": "Recite it tomorrow, and often until it holds again",
@@ -3892,7 +3898,8 @@
     "countItShort": "Count it",
     "showAgain": "Show the text",
     "skipTo": "On to {{name}} ›",
-    "doneThen": "Done, then {{name}} ›"
+    "doneThen": "Done, then {{name}} ›",
+    "sheetTitle": "Memorising"
   },
   "hadith": {
     "learn": "Learn",
@@ -4076,7 +4083,7 @@
       }
     },
     "topic": {
-      "1": "The Qur'an and its sciences",
+      "1": "The Quran and its sciences",
       "2": "Hadith and its sciences",
       "3": "Creed",
       "4": "Jurisprudence",
@@ -4236,7 +4243,7 @@
         "abushuja": "Abu Shuja''s concise text of Shafi'i law (al-Ghaya wa't-Taqrib), from purification to manumission, written to be memorised.",
         "bidaya": "Al-Ghazali's guide for a beginner on the path: the manners of the day from waking to sleep, sins to leave, and keeping company.",
         "nihayatzayn": "Nawawi al-Bantani's commentary on Qurrat al-'Ayn, a full course of Shafi'i law by the Javanese scholar of Makkah.",
-        "tibyan": "An-Nawawi on the manners of those who carry the Qur'an: reciting it, teaching and learning it, and honouring the mushaf.",
+        "tibyan": "An-Nawawi on the manners of those who carry the Quran: reciting it, teaching and learning it, and honouring the mushaf.",
         "fathmuin": "Al-Malibari's own commentary on his Qurrat al-'Ayn: Shafi'i law from prayer to manumission, long taught in the schools of Malabar and Southeast Asia.",
         "quduri": "Al-Quduri's concise handbook of Hanafi law, from purification to inheritance: the school's standard first text for a thousand years.",
         "risala": "Ibn Abi Zayd's epistle for learners: what a Muslim believes, then Maliki law from purification to manners, written to be taught to the young.",
@@ -4261,7 +4268,7 @@
         "pageColour": "Page colour"
       },
       "subject": {
-        "quran": "Qur'an",
+        "quran": "Quran",
         "hadith": "Hadith",
         "sira": "Life of the Prophet",
         "creed": "Creed",
@@ -4305,7 +4312,7 @@
   },
   "excused": {
     "optIn": "Excused days",
-    "optInHelp": "Mark days without prayer, so they count neither for nor against your record. Off by default.",
+    "optInHelp": "Mark days without prayer, so they count neither for nor against your record.",
     "fromNow": "Excused from now",
     "startedEarlier": "Started earlier…",
     "since": "Excused since {{when}}",
@@ -4414,23 +4421,23 @@
       "l_P": "the preposition لِ",
       "f_REM": "the resumption particle فَ",
       "w_REM": "the resumption particle وَ",
-      "l_EMPH": "the emphatic lām لَ",
+      "l_EMPH": "the emphatic lam لَ",
       "f_CONJ": "the conjunction فَ",
       "A_INTG": "the interrogative alif أَ",
       "f_RSLT": "the result particle فَ",
       "ya": "the vocative particle يَا",
-      "l_PRP": "the lām of purpose لِ",
+      "l_PRP": "the lam of purpose لِ",
       "ka": "the preposition كَ",
       "w_CIRC": "the circumstantial وَ",
       "f_SUP": "the supplemental فَ",
       "sa": "the future particle سَ",
       "f_CAUS": "the فَ of cause",
-      "l_IMPV": "the lām of command لِ",
+      "l_IMPV": "the lam of command لِ",
       "w_SUP": "the supplemental وَ",
       "w_P": "the وَ of oath",
       "ha": "the particle of attention هَا",
       "ta": "the تَ of oath",
-      "A_EQ": "the alif of equalization أَ",
+      "A_EQ": "the alif of equalisation أَ",
       "w_COM": "the وَ of accompaniment"
     },
     "f": {
@@ -4492,8 +4499,8 @@
       "kaada": "of the sisters of كاد"
     },
     "part": {
-      "en": "the energetic nūn",
-      "voc": "the vocative mīm",
+      "en": "the energetic nun",
+      "voc": "the vocative mim",
       "subj": "subject pronoun"
     },
     "deriv": {
@@ -4552,7 +4559,7 @@
       "sup": "supplemental",
       "exh": "exhortation",
       "exl": "explanation",
-      "eq": "equalization",
+      "eq": "equalisation",
       "caus": "cause",
       "amd": "amendment",
       "int": "interpretation"
@@ -4576,10 +4583,10 @@
       "P": "implied preposition",
       "T": "implied time adverb"
     },
-    "relations": "Grammar (iʿrāb)",
+    "relations": "Grammar (i'rab)",
     "relationLine": "{{dep}} — {{rel}} → {{head}}",
-    "offerFeature": "In the āyah sheet, tap a word to see its meaning, root and grammar. About 5 MB.",
-    "wordByWordSub": "In the verse view, each āyah word by word, with its meaning or root under each word. Ḥafṣ only. Turning it on downloads word study (about 5 MB) if it is not on this device."
+    "offerFeature": "In the ayah sheet, tap a word to see its meaning, root and grammar. About 5 MB.",
+    "wordByWordSub": "In the ayah view, each ayah word by word, with its meaning or root under each word. Hafs only. Turning it on downloads word study (about 5 MB) if it is not on this device."
   },
   "recite": {
     "downloadDone": "Listening to recitation is on this device. Your voice never leaves it.",
@@ -4594,7 +4601,7 @@
     "couldNotStart": "Listening could not start.",
     "firstTitle": "Recite aloud and Mihrab follows you",
     "firstPrivate": "Your voice never leaves this phone, and nothing is recorded.",
-    "firstLimits": "It hears words, not vowels or tajwīd, and it hears whoever is nearest.",
+    "firstLimits": "It hears words, not vowels or tajwid, and it hears whoever is nearest.",
     "download": "Download",
     "firstSize": "{{mb}} MB, once",
     "noSound": "No sound is coming from the microphone.",
@@ -4674,13 +4681,13 @@
       "dome": "Golden dome",
       "fanous": "Lantern",
       "tasbih": "Tasbih",
-      "quran": "Qur'an"
+      "quran": "Quran"
     }
   },
   "iqamah": {
     "title": "Iqamah",
     "enable": "Iqamah countdown",
-    "enableHelp": "After each adhan, Today counts down to the iqamah at your mosque. Set how long it waits after the adhan for each prayer. There is no countdown for Dhuhr on Fridays, when Jumuʿah has its own time.",
+    "enableHelp": "After each adhan, Today counts down to the iqamah at your mosque. Set how long it waits after the adhan for each prayer. There is no countdown for Dhuhr on Fridays, when Jumu'ah has its own time.",
     "minutesLabel": "Minutes after the adhan",
     "minutesValue": "{{count}} min",
     "off": "Off",
@@ -4732,7 +4739,7 @@
     "pageLabel": "Page {{n}} of {{total}}",
     "tooLong": "Too long for this format. Try another.",
     "tafsirTooLong": "This tafsir is too long for a card in this format.",
-    "riwayahMissing": "Your muṣḥaf’s text isn’t on this device, so this card shows Ḥafṣ.",
+    "riwayahMissing": "Your mushaf’s text isn’t on this device, so this card shows Hafs.",
     "style": "Style",
     "styleAtmospheric": "Atmospheric",
     "stylePaper": "Paper",

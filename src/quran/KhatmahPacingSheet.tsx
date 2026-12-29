@@ -47,6 +47,7 @@ import { TYPE } from '../theme/typography';
 import { RADIUS, SPACING } from '../theme/tokens';
 import { useSheetSides } from '../responsive/sheetSides';
 import { useRenderClock } from '../hooks/useRenderClock';
+import { dateLocale } from '../i18n/dateLocale';
 
 const DAY = 24 * 60 * 60 * 1000;
 /** The longest a new khatmah is made: a page a day. */
@@ -80,7 +81,7 @@ function daysFromToday(at: number, now: number): number {
  */
 export function formatDeadline(deadline: string, language: string): string {
   try {
-    return new Intl.DateTimeFormat(language, {
+    return new Intl.DateTimeFormat(dateLocale(language), {
       day: 'numeric',
       month: 'short',
     }).format(new Date(`${deadline}T12:00:00`));
@@ -199,7 +200,7 @@ export function KhatmahPacingSheet({
   const perDay = Math.max(1, Math.ceil(Math.max(1, toRead) / days));
   const dateLabel = useMemo(() => {
     try {
-      return new Intl.DateTimeFormat(i18n.language, {
+      return new Intl.DateTimeFormat(dateLocale(i18n.language), {
         weekday: 'short',
         day: 'numeric',
         month: 'long',

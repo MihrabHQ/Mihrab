@@ -39,6 +39,8 @@ const mockNavigation = {
 };
 let mockParams: Record<string, unknown> | undefined;
 
+// The printed pages are on this phone, so the page reader is what is toured.
+jest.mock('../src/quran/mushafPagesDownload', () => ({ useMushafPages: () => 'here', startMushafPagesDownload: jest.fn(), FONT_SET_MB: 180 }));
 jest.mock('@react-navigation/native', () => {
   const R = require('react');
   return {

@@ -31,7 +31,8 @@ export const DEFAULT_PRAYER_CHANNEL_ID = 'prayer-times-tone';
 export type NotificationSoundOption = {
   id: NotificationSoundId;
   labelKey: TextKey;
-  helpKey: TextKey;
+  /** Only where there is something to say of it: every built-in adhan said it was built in. */
+  helpKey?: TextKey;
   androidChannelId: string;
   androidSound?: string;
   iosSound: string;
@@ -48,7 +49,6 @@ export const NOTIFICATION_SOUND_OPTIONS: [NotificationSoundOption, ...Notificati
   {
     id: 'adhan_abdul_basit',
     labelKey: 'settings.notificationSoundAbdulBasit',
-    helpKey: 'settings.notificationSoundVoiceHelp',
     androidChannelId: 'prayer-times-adhan-abdul-basit',
     androidSound: 'adhan_abdul_basit',
     iosSound: 'adhan_abdul_basit.caf',
@@ -56,7 +56,6 @@ export const NOTIFICATION_SOUND_OPTIONS: [NotificationSoundOption, ...Notificati
   {
     id: 'adhan_abdul_ghaffar',
     labelKey: 'settings.notificationSoundAbdulGhaffar',
-    helpKey: 'settings.notificationSoundVoiceHelp',
     androidChannelId: 'prayer-times-adhan-abdul-ghaffar',
     androidSound: 'adhan_abdul_ghaffar',
     iosSound: 'adhan_abdul_ghaffar.caf',
@@ -64,7 +63,6 @@ export const NOTIFICATION_SOUND_OPTIONS: [NotificationSoundOption, ...Notificati
   {
     id: 'adhan_abdul_hakam',
     labelKey: 'settings.notificationSoundAbdulHakam',
-    helpKey: 'settings.notificationSoundVoiceHelp',
     androidChannelId: 'prayer-times-adhan-abdul-hakam',
     androidSound: 'adhan_abdul_hakam',
     iosSound: 'adhan_abdul_hakam.caf',
@@ -72,7 +70,6 @@ export const NOTIFICATION_SOUND_OPTIONS: [NotificationSoundOption, ...Notificati
   {
     id: 'adhan_makkah',
     labelKey: 'settings.notificationSoundMakkah',
-    helpKey: 'settings.notificationSoundVoiceHelp',
     androidChannelId: 'prayer-times-adhan-makkah',
     androidSound: 'adhan_makkah',
     iosSound: 'adhan_makkah.caf',
@@ -80,7 +77,6 @@ export const NOTIFICATION_SOUND_OPTIONS: [NotificationSoundOption, ...Notificati
   {
     id: 'adhan_madina',
     labelKey: 'settings.notificationSoundMadina',
-    helpKey: 'settings.notificationSoundVoiceHelp',
     androidChannelId: 'prayer-times-adhan-madina',
     androidSound: 'adhan_madina',
     iosSound: 'adhan_madina.caf',
@@ -88,7 +84,6 @@ export const NOTIFICATION_SOUND_OPTIONS: [NotificationSoundOption, ...Notificati
   {
     id: 'adhan_aqsa',
     labelKey: 'settings.notificationSoundAqsa',
-    helpKey: 'settings.notificationSoundVoiceHelp',
     androidChannelId: 'prayer-times-adhan-aqsa',
     androidSound: 'adhan_aqsa',
     iosSound: 'adhan_aqsa.caf',
@@ -96,7 +91,6 @@ export const NOTIFICATION_SOUND_OPTIONS: [NotificationSoundOption, ...Notificati
   {
     id: 'adhan_egypt',
     labelKey: 'settings.notificationSoundEgypt',
-    helpKey: 'settings.notificationSoundVoiceHelp',
     androidChannelId: 'prayer-times-adhan-egypt',
     androidSound: 'adhan_egypt',
     iosSound: 'adhan_egypt.caf',
@@ -104,7 +98,6 @@ export const NOTIFICATION_SOUND_OPTIONS: [NotificationSoundOption, ...Notificati
   {
     id: 'adhan_halab',
     labelKey: 'settings.notificationSoundHalab',
-    helpKey: 'settings.notificationSoundVoiceHelp',
     androidChannelId: 'prayer-times-adhan-halab',
     androidSound: 'adhan_halab',
     iosSound: 'adhan_halab.caf',
@@ -112,7 +105,6 @@ export const NOTIFICATION_SOUND_OPTIONS: [NotificationSoundOption, ...Notificati
   {
     id: 'adhan_al_hussaini',
     labelKey: 'settings.notificationSoundAlHussaini',
-    helpKey: 'settings.notificationSoundVoiceHelp',
     androidChannelId: 'prayer-times-adhan-al-hussaini',
     androidSound: 'adhan_al_hussaini',
     iosSound: 'adhan_al_hussaini.caf',
@@ -120,7 +112,6 @@ export const NOTIFICATION_SOUND_OPTIONS: [NotificationSoundOption, ...Notificati
   {
     id: 'adhan_bakir_bash',
     labelKey: 'settings.notificationSoundBakirBash',
-    helpKey: 'settings.notificationSoundVoiceHelp',
     androidChannelId: 'prayer-times-adhan-bakir-bash',
     androidSound: 'adhan_bakir_bash',
     iosSound: 'adhan_bakir_bash.caf',
@@ -128,7 +119,6 @@ export const NOTIFICATION_SOUND_OPTIONS: [NotificationSoundOption, ...Notificati
   {
     id: 'adhan_hafez',
     labelKey: 'settings.notificationSoundHafez',
-    helpKey: 'settings.notificationSoundVoiceHelp',
     androidChannelId: 'prayer-times-adhan-hafez',
     androidSound: 'adhan_hafez',
     iosSound: 'adhan_hafez.caf',
@@ -136,7 +126,6 @@ export const NOTIFICATION_SOUND_OPTIONS: [NotificationSoundOption, ...Notificati
   {
     id: 'adhan_hafiz_murad',
     labelKey: 'settings.notificationSoundHafizMurad',
-    helpKey: 'settings.notificationSoundVoiceHelp',
     androidChannelId: 'prayer-times-adhan-hafiz-murad',
     androidSound: 'adhan_hafiz_murad',
     iosSound: 'adhan_hafiz_murad.caf',
@@ -144,7 +133,6 @@ export const NOTIFICATION_SOUND_OPTIONS: [NotificationSoundOption, ...Notificati
   {
     id: 'adhan_minshawi',
     labelKey: 'settings.notificationSoundMinshawi',
-    helpKey: 'settings.notificationSoundVoiceHelp',
     androidChannelId: 'prayer-times-adhan-minshawi',
     androidSound: 'adhan_minshawi',
     iosSound: 'adhan_minshawi.caf',
@@ -152,7 +140,6 @@ export const NOTIFICATION_SOUND_OPTIONS: [NotificationSoundOption, ...Notificati
   {
     id: 'adhan_naghshbandi',
     labelKey: 'settings.notificationSoundNaghshbandi',
-    helpKey: 'settings.notificationSoundVoiceHelp',
     androidChannelId: 'prayer-times-adhan-naghshbandi',
     androidSound: 'adhan_naghshbandi',
     iosSound: 'adhan_naghshbandi.caf',
@@ -160,7 +147,6 @@ export const NOTIFICATION_SOUND_OPTIONS: [NotificationSoundOption, ...Notificati
   {
     id: 'adhan_saber',
     labelKey: 'settings.notificationSoundSaber',
-    helpKey: 'settings.notificationSoundVoiceHelp',
     androidChannelId: 'prayer-times-adhan-saber',
     androidSound: 'adhan_saber',
     iosSound: 'adhan_saber.caf',
@@ -168,7 +154,6 @@ export const NOTIFICATION_SOUND_OPTIONS: [NotificationSoundOption, ...Notificati
   {
     id: 'adhan_sharif_doman',
     labelKey: 'settings.notificationSoundSharifDoman',
-    helpKey: 'settings.notificationSoundVoiceHelp',
     androidChannelId: 'prayer-times-adhan-sharif-doman',
     androidSound: 'adhan_sharif_doman',
     iosSound: 'adhan_sharif_doman.caf',
@@ -176,7 +161,6 @@ export const NOTIFICATION_SOUND_OPTIONS: [NotificationSoundOption, ...Notificati
   {
     id: 'adhan_yusuf_islam',
     labelKey: 'settings.notificationSoundYusufIslam',
-    helpKey: 'settings.notificationSoundVoiceHelp',
     androidChannelId: 'prayer-times-adhan-yusuf-islam',
     androidSound: 'adhan_yusuf_islam',
     iosSound: 'adhan_yusuf_islam.caf',

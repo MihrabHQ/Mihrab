@@ -85,7 +85,7 @@ import {
   useSettledMeasure,
 } from '../../quran/mushafReaderCore';
 import { findPageForAyah } from '../../quran/pages';
-import { surahName } from '../../quran/surahName';
+import { surahMeaning, surahName } from '../../quran/surahName';
 import {
   useQuranState,
   setQuranPrefs,
@@ -139,6 +139,7 @@ import { TafsirRowText, headerSide, styles, LIST_FIRST_ROWS, type AyahRow } from
 import { useRowWindow } from './useRowWindow';
 import { useReviewGrade } from './useReviewGrade';
 import { useOwnRiwayah } from './useOwnRiwayah';
+import { FONT_SET_MB } from '../../quran/mushafPagesDownload';
 
 /** The page font's size for a coloured āyah, dp — the āyah sheet's. */
 const AYAH_GLYPH_SIZE = 30;
@@ -161,6 +162,8 @@ export type Props = {
   /** Switch to the muṣḥaf. */
   /** Given the āyah at the top of the list, so the muṣḥaf opens on its page. */
   onToggleMode: (topAyah?: number | null) => void;
+  /** The printed pages are not on the device: a line offers them, and this fetches them. */
+  onPrintedPages?: () => void;
   /** The recitation this list was following has gone on into another surah. */
   onSurah?: (surah: number, ayah: number) => void;
   /**
@@ -195,6 +198,7 @@ export function TranslationSurahScreen({
   tafsirAyah,
   onTafsirShown,
   onToggleMode,
+  onPrintedPages,
   onSurah,
   hifzReview,
 }: Props) {
@@ -1341,9 +1345,22 @@ export function TranslationSurahScreen({
         </Text>
       ) : null}
       <Text style={[styles.surahMeta, { color: palette.muted }]}>
-        {isArabic ? '' : `${surah.english} · `}
+        {isArabic ? '' : `${surahMeaning(surah, i18n.language)} · `}
         {t('quran.ayahCount', { count: surah.ayahCount })}
       </Text>
+      {onPrintedPages ? (
+        <Pressable
+          testID="printed-pages"
+          accessibilityRole="button"
+          accessibilityHint={t('quran.pagesOfferHint')}
+          onPress={onPrintedPages}
+          style={({ pressed }) => [styles.pagesOffer, { backgroundColor: palette.accentBg }, pressed && { opacity: 0.6 }]}>
+          <QuranBookIcon size={16} color={palette.accentSolid} />
+          <Text style={[styles.pagesOfferText, { color: palette.accentSolid }]}>
+            {t('quran.pagesOffer', { size: FONT_SET_MB })}
+          </Text>
+        </Pressable>
+      ) : null}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('quran.companionTitle', 'Under each verse')}

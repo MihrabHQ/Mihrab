@@ -1,7 +1,6 @@
 // hover-ok: a list-row style pressable, matching the cards it sits among.
 import { useCallback, useEffect, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
@@ -9,9 +8,7 @@ import AsyncStorage from '../../storage/appStorage';
 import { useAppPalette } from '../../hooks/useAppPalette';
 import { useConst } from '../../hooks/useConst';
 import { useReduceMotion } from '../../hooks/useReduceMotion';
-import { useSheetSides } from '../../responsive/sheetSides';
 import { usePlaybackStatus } from '../../quran/audio/playback';
-import { SPACING } from '../../theme/tokens';
 import type { RootStackParamList } from '../../navigation/types';
 import { hasFolderPicker } from '../../sync/folderAccess';
 import { syncIsReady } from '../../sync/runSync';
@@ -53,7 +50,7 @@ import { CloseIcon } from '../../theme/icons';
  * had just acted on, which reads as the app not having noticed.
  */
 
-/** How long the page is on show before the question comes down over it. */
+/** How long the page is on show before the question is asked. */
 const SETTLED_MS = 900;
 
 /** Taken up during this run of the app: not asked again until the next. */
@@ -119,16 +116,14 @@ type Props = {
 };
 
 /**
- * ASKED AS TODAY ASKS (Ramadan's question, Eid's): a card that comes down
- * over the top of the page, a line with its answer beside it. It was a card
- * of the page's own, three lines of it between the reader and the surahs for
- * as long as it stood. Touched, it says the rest; ✕ is the last of it.
+ * A line of the page's own, at its top, with its answer beside it: it pushes
+ * what is under it down. As a card over the page it covered the first of the
+ * page's cards for as long as it stood. Touched, it says the rest; ✕ is the
+ * last of it.
  */
 export function SyncHint({ place, when }: Props) {
   const { t } = useTranslation();
   const { palette } = useAppPalette();
-  const insets = useSafeAreaInsets();
-  const sides = useSheetSides();
   const reduceMotion = useReduceMotion();
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -194,25 +189,13 @@ export function SyncHint({ place, when }: Props) {
   };
 
   return (
-    <Animated.View
-      pointerEvents="box-none"
-      style={[
-        styles.over,
-        {
-          top: insets.top + SPACING.xs,
-          left: SPACING.md + sides.left, // rtl-safe: physical edges
-          right: SPACING.md + sides.right, // rtl-safe: physical edges
-          opacity: down,
-          transform: [{ translateY: down.interpolate({ inputRange: [0, 1], outputRange: [-72, 0] }) }],
-        },
-      ]}>
+    <Animated.View style={{ opacity: down }}>
       <View
         accessibilityLiveRegion="polite"
         style={[
           noticeStyles.banner,
-          noticeStyles.card,
           styles.card,
-          { backgroundColor: palette.card, borderColor: palette.border, shadowColor: palette.text },
+          { backgroundColor: palette.accentBg },
         ]}>
         <Pressable
           accessibilityRole="button"
@@ -253,6 +236,5 @@ export function SyncHint({ place, when }: Props) {
 }
 
 const styles = StyleSheet.create({
-  over: { position: 'absolute', zIndex: 30, elevation: 30 },
-  card: { width: '100%', maxWidth: 520, alignSelf: 'center' },
+  card: { width: '100%' },
 });

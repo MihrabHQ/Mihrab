@@ -37,13 +37,15 @@ import {
 import { getQuranState, hydrateQuranState, useQuranHydrated, useQuranPrefs } from '../quran/quranState';
 import { portionSpan } from '../quran/hifz';
 import { ayahCount } from '../quran/ayahIndex';
-import { coerceRiwayahId, DEFAULT_RIWAYAH, resolveRiwayah } from '../quran/riwayat';
+import { coerceRiwayahId, DEFAULT_RIWAYAH, resolveRiwayah, riwayahById } from '../quran/riwayat';
 import { findPageForAyah, listPlaceOfPage, resolveOpenPage } from '../quran/pages';
 import { activeReaderMode } from '../quran/readerMode';
 import { useReciteAvailable } from '../quran/recite/useReviewRecite';
 import { playFromAyah as startReciting } from '../quran/audio/playback';
 import { usePrayerSettings } from '../context/PrayerSettingsContext';
 import type { RootStackParamList } from '../navigation/types';
+import { IS_WEB_APP } from '../config/webApp';
+import { startMushafPagesDownload, useMushafPages } from '../quran/mushafPagesDownload';
 import { MushafSurahScreen } from './quran/MushafSurahScreen';
 import { TranslationSurahScreen } from './quran/TranslationSurahScreen';
 import { withArabicUi } from '../i18n/ArabicUiScope';
@@ -345,7 +347,17 @@ function QuranSurahScreenPage() {
     [waitingForMushaf, surahNumber, scrollToAyah, initialPage],
   );
 
-  if (waitingForMushaf) {
+  /**
+   * THE TEXT AT ONCE. The first surah a new reader opened, al-Fatihah too, was
+   * a request for 180 MB. The text is in the app: it is what they read, with
+   * the printed pages a line above it, and the page is there from the moment
+   * the download starts. The reading habit is not touched: with the pages on
+   * the device this never shows.
+   */
+  const pages = useMushafPages(isMushaf && !review && riwayahById(riwayah).render === 'glyph' && !IS_WEB_APP);
+  const askForPages = useCallback(() => void startMushafPagesDownload(), []);
+
+  if (waitingForMushaf || (isMushaf && pages === 'checking')) {
     return <View style={[styles.empty, { backgroundColor: palette.bg }]} />;
   }
 
@@ -357,7 +369,7 @@ function QuranSurahScreenPage() {
     );
   }
 
-  return isMushaf ? (
+  return isMushaf && pages === 'here' ? (
     <MushafSurahScreen
       surah={surah}
       surahNumber={surahNumber}
@@ -383,7 +395,8 @@ function QuranSurahScreenPage() {
       scrollToAyah={scrollToAyah}
       tafsirAyah={tafsirToOpen}
       onTafsirShown={onTafsirShown}
-      onToggleMode={toggleFromList}
+      onToggleMode={isMushaf ? askForPages : toggleFromList}
+      onPrintedPages={isMushaf ? askForPages : undefined}
       onSurah={followToSurah}
       hifzReview={review}
     />

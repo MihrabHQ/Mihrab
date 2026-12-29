@@ -172,6 +172,9 @@ const SILENCE_RESYNC_KEY = 'home.prayerSilence';
 /** Today reads whether full-screen alerts are refused; it never changes the switch. */
 const noFullScreenChange = () => {};
 
+/** The hero's first row: the place, Qibla and the settings, at a finger's height. */
+const HERO_TOP_ROW = 48;
+
 export function HomeScreen() {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — bootMark() (reported)
@@ -1958,7 +1961,10 @@ export function HomeScreen() {
         pointerEvents="box-none"
         style={[
           styles.floatingNotices,
-          { top: insets.top + SPACING.xs },
+          // Under the row with the place, Qibla and settings, over the sky:
+          // on that row a notice covered the way to all three. Minimal has no
+          // such row, and beside the Duo's bar it stands in the bar's column.
+          { top: insets.top + SPACING.xs + (minimal || vbar ? 0 : HERO_TOP_ROW) },
           // Beside the Duo's vertical bar the cards end where the page does,
           // clear of the column: running under it, a notice's Dismiss was
           // drawn under the camera and the bar's clock. Off the Duo, as it was.

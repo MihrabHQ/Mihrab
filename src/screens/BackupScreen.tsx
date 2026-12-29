@@ -65,6 +65,7 @@ import { hasFilePicker, pickFile } from '../native/FilePicker';
 import { utf8Decode } from '../sync/secureRandom';
 import { useScrollBottomInset } from '../navigation/pageBottom';
 import { solidColor } from '../theme/appPalette';
+import { useDateTimeLabel } from '../hooks/useDateTimeLabel';
 
 /** Rows in the order someone thinks about their own data. */
 const ROWS: SyncCategory[] = [
@@ -120,6 +121,7 @@ export function BackupScreen() {
   // Pads its own end; the stack reserves nothing here (pageBottom.ts).
   const bottom = useScrollBottomInset();
   const { t } = useTranslation();
+  const when = useDateTimeLabel();
   const { palette } = useAppPalette();
   useBreakpoint();
 
@@ -472,7 +474,7 @@ export function BackupScreen() {
                 {t('sync.importFound', {
                   defaultValue:
                     'Made on {{date}}. Choose what to take from it:',
-                  date: new Date(pending.createdAt).toLocaleDateString(),
+                  date: when(pending.createdAt, { time: false }),
                 })}
               </Text>
               {categoriesIn(pending).map(c => (

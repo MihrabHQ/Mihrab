@@ -129,10 +129,10 @@ describe('a word’s grammar, in English', () => {
       'Relative pronoun',
     ]);
     expect(wordGrammar(t, parseWordLine('POS:V IMPF LEM:>ataY ROOT:Aty 3MS +n:EMPH PRON:2MP'))).toMatchObject({
-      ending: 'the energetic nūn',
+      ending: 'the energetic nun',
       attached: '2nd person masculine plural',
     });
-    expect(wordGrammar(t, parseWordLine('POS:PN LEM:{ll~ahum~a ROOT:Alh ACC +VOC')).ending).toBe('the vocative mīm');
+    expect(wordGrammar(t, parseWordLine('POS:PN LEM:{ll~ahum~a ROOT:Alh ACC +VOC')).ending).toBe('the vocative mim');
     expect(
       wordGrammar(t, parseWordLine('f:RSLT+ sa+ POS:V IMPF LEM:kafaY` ROOT:kfy 3MS PRON:2MS PRON:3MP')),
     ).toMatchObject({

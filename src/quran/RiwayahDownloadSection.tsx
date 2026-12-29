@@ -358,7 +358,8 @@ function RiwayahCard({
             {t('downloads.riwayahPublisher', {
               defaultValue: 'Published by {{publisher}}. Credits {{credits}}.',
               publisher: riwayah.source?.publisher ?? '',
-              credits: riwayah.source?.credits ?? '',
+              // The sentence brings its own full stop: "Tarteel Inc.."
+              credits: (riwayah.source?.credits ?? '').replace(/\.$/, ''),
             })}
           </Text>
           {pinned ? (

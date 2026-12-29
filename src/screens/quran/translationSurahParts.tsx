@@ -171,6 +171,16 @@ export const styles = StyleSheet.create({
   surahArabic: { fontSize: 32, lineHeight: 62, ...arabicTextStyle('body') }, // tokens-ok-line: display or Arabic scale, sized by hand
   surahRomanized: { fontSize: TYPE.title3.fontSize, fontWeight: '500' },
   surahMeta: { fontSize: TYPE.label.fontSize },
+  pagesOffer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.sm,
+    minHeight: 44,
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.sm,
+    borderRadius: RADIUS.full,
+  },
+  pagesOfferText: { flexShrink: 1, fontSize: TYPE.label.fontSize, fontWeight: '600' },
   wordByWordRow: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -19,14 +19,14 @@ it('gives a day the date the rest of the app gives it, whatever language the she
       expect(got.month).toBe(i18n.getFixedT(lng)(`hijri.month_${h.month}` as never));
     }
   }
-  expect(hijriDayMonth(now, now, 'ar').text).toMatch(/^[٠-٩]+ رجب$/);
+  expect(hijriDayMonth(now, now, 'ar').text).toMatch(/^[0-9]+ رجب$/);
   expect(hijriDayMonth(now, now, 'sv').number).toMatch(/^[0-9]+$/);
 });
 
 it('names both Hijri months a month runs through', () => {
   const span = (lng: string) => hijriMonthSpan(new Date(2026, 11, 1), new Date(2026, 11, 31), lng);
   expect(span('en')).toBe('Jumada II – Rajab 1448');
-  expect(span('ar')).toContain('رجب ١٤٤٨');
+  expect(span('ar')).toContain('رجب 1448');
 });
 
 it("never asks the phone for an Islamic date of its own", () => {

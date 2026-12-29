@@ -159,11 +159,12 @@ export const SoundPickerModal = memo(function SoundPickerModal({
               // The custom row is the only one whose subtitle carries
               // information rather than instructions: once a file is imported
               // its name is what tells the user which recording this is.
+              const help = item.helpKey ? t(item.helpKey) : '';
               const subtitle = !isCustom
-                ? t(item.helpKey)
+                ? help
                 : importingCustom
                 ? t('settings.notificationSoundCustomImporting')
-                : customAdhan?.name ?? t(item.helpKey);
+                : customAdhan?.name ?? help;
               // Nothing imported yet means this row is a button, not a
               // choice — selecting a sound that does not exist would schedule
               // a silent prayer.
@@ -202,12 +203,14 @@ export const SoundPickerModal = memo(function SoundPickerModal({
                       >
                         {label}
                       </Text>
-                      <Text
-                        numberOfLines={1}
-                        style={[modalStyles.rowSub, { color: palette.muted }]}
-                      >
-                        {subtitle}
-                      </Text>
+                      {subtitle ? (
+                        <Text
+                          numberOfLines={1}
+                          style={[modalStyles.rowSub, { color: palette.muted }]}
+                        >
+                          {subtitle}
+                        </Text>
+                      ) : null}
                       {isCustom && customAdhan?.trimmed && (
                         // Only iOS ever sets this. Saying so where the file is
                         // named beats letting someone wonder why their

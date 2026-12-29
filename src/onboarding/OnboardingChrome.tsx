@@ -9,7 +9,7 @@
  * See docs/design/onboarding-remake.md §6.
  */
 import type { ReactNode } from 'react';
-import { useEffect } from 'react';
+import { createContext, useContext, useEffect } from 'react';
 import {
   Animated,
   Easing,
@@ -33,6 +33,18 @@ import { typeStyle } from '../theme/typography';
 import { useBookPanePadding } from '../native/FoldPosture';
 import { useWindowSize } from '../responsive/windowSize';
 import { useConst } from '../hooks/useConst';
+import { ChevronIcon } from '../theme/icons';
+
+/**
+ * What every step has over its question: the way back (an iPhone has no
+ * button of its own for it), and on the step after the place, the place that
+ * was found, with the way to put it right. Provided by `OnboardingFlow`.
+ */
+export const OnboardingNav = createContext<{
+  back: (() => void) | null;
+  place: string | null;
+  changePlace: () => void;
+}>({ back: null, place: null, changePlace: () => undefined });
 
 /** The reading measure for a linear flow — narrower than a settings page. */
 export const ONBOARDING_COLUMN = 560;
@@ -149,6 +161,8 @@ export function OnboardingFrame({
   center?: boolean;
 }) {
   const { palette } = useAppPalette();
+  const { t } = useTranslation();
+  const nav = useContext(OnboardingNav);
   const insets = useSafeAreaInsets();
   // Taken apart here: the padding read off an object that also holds the
   // ref is, to the React Compiler, a ref read while rendering.
@@ -202,6 +216,33 @@ export function OnboardingFrame({
           kbPadding,
         ]}
         keyboardShouldPersistTaps="handled">
+        {nav.back || nav.place ? (
+          <CenteredColumn maxWidth={ONBOARDING_COLUMN}>
+            <View style={styles.navRow}>
+              {nav.back ? (
+                <Pressable
+                  testID="onboarding-back"
+                  accessibilityRole="button"
+                  accessibilityLabel={t('common.back', 'Back')}
+                  hitSlop={8}
+                  onPress={nav.back}
+                  style={({ pressed }) => [styles.back, pressed && { opacity: 0.6 }]}>
+                  <ChevronIcon to="back" size={22} color={palette.muted} />
+                </Pressable>
+              ) : null}
+              {nav.place ? (
+                <View style={styles.place}>
+                  <Text numberOfLines={1} style={[typeStyle('callout'), styles.placeName, { color: palette.text }]}>
+                    {nav.place}
+                  </Text>
+                  <Pressable testID="onboarding-place-wrong" accessibilityRole="button" hitSlop={12} onPress={nav.changePlace}>
+                    <Text style={[typeStyle('callout'), { color: palette.accentSolid }]}>{t('onboarding.location.notRight')}</Text>
+                  </Pressable>
+                </View>
+              ) : null}
+            </View>
+          </CenteredColumn>
+        ) : null}
         {topRow && !vbar ? (
           // Outside the centred column: the language chip and the Skip
           // control belong to the top edge of the screen whatever the
@@ -351,6 +392,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     minHeight: 32,
   },
+  navRow: { flexDirection: 'row', alignItems: 'center', minHeight: 44, marginTop: -SPACING.lg },
+  back: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginStart: -SPACING.md },
+  // In the middle of the page, whatever is beside it.
+  place: { flex: 1, flexDirection: 'row', justifyContent: 'center', gap: SPACING.sm, marginEnd: 44 - SPACING.md },
+  placeName: { flexShrink: 1 },
   heading: { gap: SPACING.sm, marginBottom: SPACING.md },
   title: { textAlign: 'center', fontWeight: '500' },
   body: { textAlign: 'center' },

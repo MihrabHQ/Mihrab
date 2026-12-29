@@ -7,6 +7,7 @@ import { pagesForRiwayah } from '../../quran/pages';
 import { useIslamicDay } from '../../hijri/useIslamicDay';
 import { selectQuranCardState } from '../../quran/quranCardState';
 import { activeKhatmah } from '../../quran/khatmahProgress';
+import { surahMeaning } from '../../quran/surahName';
 import { useLayoutRtl } from '../../i18n/useLayoutRtl';
 
 /** The tab's rows: the surahs that match, the juz, the doors to where one was reading. */
@@ -31,6 +32,7 @@ export function useQuranTabRows({
       s =>
         s.romanized.toLowerCase().includes(q) ||
         s.english.toLowerCase().includes(q) ||
+        surahMeaning(s).toLowerCase().includes(q) ||
         s.arabic.includes(query.trim()) ||
         String(s.number) === q,
     );

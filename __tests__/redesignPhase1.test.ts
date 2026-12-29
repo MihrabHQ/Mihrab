@@ -68,8 +68,8 @@ describe('the Quran tab', () => {
     const at = order.map(x => src.indexOf(x, src.indexOf('const topHeader = (')));
     expect(at.every(n => n > 0)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
-    // The question about sync is asked over the page, not in it.
-    expect(src.slice(src.indexOf('const topHeader = ('), src.indexOf('const headerFor = ('))).not.toContain('<SyncHint');
+    // The question about sync stands in the page: over it, it hid the first door.
+    expect(src.slice(src.indexOf('const topHeader = ('), src.indexOf('const headerFor = ('))).toContain('<SyncHint');
     // None of them waits on another: only what is IN them changes.
     expect(src).toMatch(/\n {10}<TilawahRow \/>\n/);
   });

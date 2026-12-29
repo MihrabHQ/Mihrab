@@ -102,6 +102,7 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../navigation/types';
 import { solidColor } from '../theme/appPalette';
+import { useDateTimeLabel } from '../hooks/useDateTimeLabel';
 import type { TextKey } from '../i18n/textKey';
 
 type Palette = ReturnType<typeof useAppPalette>['palette'];
@@ -147,6 +148,7 @@ function PeerRow({
   onAccept: () => void;
 }) {
   const { t } = useTranslation();
+  const when = useDateTimeLabel();
   const [name, setName] = useState(peer.name ?? '');
 
   // A DEVICE WAITING TO BE ACCEPTED: its name and fingerprint, Accept and
@@ -222,9 +224,7 @@ function PeerRow({
         <Text style={[typeStyle('footnote'), { color: palette.muted }]}>
           {peer.dataAt ?? peer.lastSeenAt
             ? t('sync.lastSeen', {
-                when: new Date(
-                  peer.dataAt ?? peer.lastSeenAt ?? 0,
-                ).toLocaleString(),
+                when: when(peer.dataAt ?? peer.lastSeenAt ?? 0),
               })
             : t('sync.neverSeen')}
         </Text>
@@ -275,6 +275,7 @@ export function SyncScreen() {
   // Pads its own end; the stack reserves nothing here (pageBottom.ts).
   const bottom = useScrollBottomInset();
   const { t } = useTranslation();
+  const when = useDateTimeLabel();
   const { palette } = useAppPalette();
 
   const [code, setCode] = useState<string | null>(null);
@@ -597,13 +598,14 @@ export function SyncScreen() {
         // cannot drift apart on it, which they had already begun to.
         const report = reportForRound(result, await listPeers(), {
           unnamedDevice: t('sync.unnamedDevice'),
+          formatWhen: when,
         });
         tell(t(report.title), t(report.body, { defaultValue: report.body, ...report.vars }));
       } finally {
         setSyncing(false);
       }
     })();
-  }, [refreshPeers, syncing, t, tell]);
+  }, [refreshPeers, syncing, t, tell, when]);
 
   const onToggleCategory = useCallback(
     (category: SyncCategory, next: boolean) => {
@@ -823,7 +825,7 @@ export function SyncScreen() {
           <Text style={[typeStyle('footnote'), { color: palette.muted }]}>
             {settings?.lastSyncAt
               ? t('sync.lastSyncedAt', {
-                  when: new Date(settings.lastSyncAt).toLocaleString(),
+                  when: when(settings.lastSyncAt),
                 })
               : t('sync.neverSynced')}
           </Text>

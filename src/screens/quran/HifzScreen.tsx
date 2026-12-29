@@ -86,6 +86,7 @@ import { clearUnconfirmed, joinSittings, useUnconfirmed } from '../../quran/reci
 import { reciteAvailable } from '../../quran/recite/useReviewRecite';
 import { useRenderClock } from '../../hooks/useRenderClock';
 import { withArabicUi } from '../../i18n/ArabicUiScope';
+import { weekdayNames } from '../../utils/shortWeekdays';
 
 /** Pages a day (`hifzPages.ts`). Twenty is a juz'. */
 const BUDGETS = [1, 2, 3, 5, 10, 20] as const;
@@ -467,15 +468,14 @@ function HifzScreenPage() {
               style={styles.week}
               accessibilityLabel={t('hifz.weekAhead', 'The week ahead')}>
               {week.map((w, k) => {
-                // 1 January 2023 was a Sunday.
                 const weekday = new Date(`${w.day}T12:00:00`).getDay();
-                const name = new Date(2023, 0, 1 + weekday).toLocaleDateString(i18n.language, { weekday: 'narrow' });
+                const name = weekdayNames(i18n.language, 'narrow')[weekday];
                 const off = !days.includes(weekday);
                 return (
                   <View
                     key={w.day}
                     style={styles.weekDay}
-                    accessibilityLabel={`${new Date(2023, 0, 1 + weekday).toLocaleDateString(i18n.language, { weekday: 'long' })}: ${pagesText(Math.round(w.pages * 10) / 10)}`}>
+                    accessibilityLabel={`${weekdayNames(i18n.language, 'long')[weekday]}: ${pagesText(Math.round(w.pages * 10) / 10)}`}>
                     <View style={[styles.weekTrack, { borderColor: palette.border }]}>
                       <View
                         style={[
@@ -805,14 +805,13 @@ function HifzScreenPage() {
         <View style={styles.chips}>
           {[1, 2, 3, 4, 5, 6, 0].map(d => {
             const on = days.includes(d);
-            // 1 January 2023 was a Sunday.
-            const name = new Date(2023, 0, 1 + d).toLocaleDateString(i18n.language, { weekday: 'short' });
+            const name = weekdayNames(i18n.language, 'short')[d];
             return (
               <Pressable
                 key={d}
                 testID={`hifz-day-${d}`}
                 accessibilityRole="button"
-                accessibilityLabel={new Date(2023, 0, 1 + d).toLocaleDateString(i18n.language, { weekday: 'long' })}
+                accessibilityLabel={weekdayNames(i18n.language, 'long')[d]}
                 accessibilityState={{ selected: on }}
                 onPress={() => {
                   const next = on ? days.filter(x => x !== d) : [...days, d];

@@ -34,23 +34,14 @@ import { SettingsPage } from '../SettingsPage';
 import { DhikrReminderEditor, type DhikrDraft } from '../DhikrReminderEditor';
 import { sharedSettingsStyles as s } from '../sharedStyles';
 import { solidColor } from '../../../theme/appPalette';
+import { weekdayNames } from '../../../utils/shortWeekdays';
 import { useKeepLatest } from '../../../hooks/useLatest';
 
 /** "Every day", or the days themselves, in the app's language. */
 function daysLabel(reminder: DhikrReminder, everyDay: string): string {
   if (reminder.days.length === 0) return everyDay;
-  return reminder.days
-    .map(index => {
-      const day = new Date(2024, 0, 7 + index);
-      try {
-        return new Intl.DateTimeFormat(i18n.language, {
-          weekday: 'short',
-        }).format(day);
-      } catch {
-        return ['S', 'M', 'T', 'W', 'T', 'F', 'S'][index];
-      }
-    })
-    .join(' · ');
+  const names = weekdayNames(i18n.language, 'short');
+  return reminder.days.map(index => names[index]).join(' · ');
 }
 
 export function DhikrRemindersSettingsScreen() {
@@ -142,6 +133,7 @@ export function DhikrRemindersSettingsScreen() {
               onPress={() => setEditing(reminder)}
               accessory={
                 <Switch
+                  accessibilityLabel={title}
                   value={reminder.enabled}
                   onValueChange={v => onToggle(reminder, v)}
                   trackColor={{ true: palette.accentSolid, false: solidColor(palette, 'border') }}

@@ -1,7 +1,7 @@
 {
   "app": {
     "name": "Mihrab",
-    "tagline": "Waktu sholat terfokus di Swedia — dengan sumber yang disesuaikan dengan kota-kota di Swedia dan pilihan fleksibel di tempat lain."
+    "tagline": "Waktu salat terfokus di Swedia — dengan sumber yang disesuaikan dengan kota-kota di Swedia dan pilihan fleksibel di tempat lain."
   },
   "nav": {
     "home": "Mihrab",
@@ -25,7 +25,7 @@
     "openSettings": "Buka pengaturan",
     "openMonth": "Buka tampilan bulan",
     "openCompass": "Buka kompas kiblat",
-    "openTimesSource": "Ubah sumber waktu sholat",
+    "openTimesSource": "Ubah sumber waktu salat",
     "countdownTo": "Hitung mundur ke salat ini",
     "countdownHere": "Hitung mundur tertuju ke salat ini. Ketuk untuk kembali ke yang berikutnya.",
     "openTodayTimes": "Membuka waktu salat hari ini"
@@ -63,15 +63,15 @@
     "tilawahBack": "Kembali ke waktu salat",
     "tilawahShuffleNew": "Mulai acak baru",
     "tilawahQueue": "Antrean",
-    "loadingPrayer": "Memuat waktu sholat…",
-    "nextPrayer": "Doa selanjutnya",
+    "loadingPrayer": "Memuat waktu salat…",
+    "nextPrayer": "Salat berikutnya",
     "nextIn": "di {{time}}",
     "hanafiSuffix": "Hanafi Ashar",
-    "monthTimesLink": "Waktu sholat sebulan penuh",
+    "monthTimesLink": "Waktu salat sebulan penuh",
     "localFallbackNotice": "Perhitungan lokal — sambungkan untuk memperbarui",
     "lastGpsCoordsNotice": "Menggunakan lokasi terakhir — GPS tidak tersedia",
-    "exactAlarmDenied": "Pengingat shalat membutuhkan izin alarm tepat untuk ketepatan waktu. Ketuk untuk memberikan izin.",
-    "notifPermDenied": "Izin notifikasi ditolak — pengingat shalat tidak akan berbunyi. Ketuk untuk membuka Pengaturan.",
+    "exactAlarmDenied": "Pengingat salat membutuhkan izin alarm tepat untuk ketepatan waktu. Ketuk untuk memberikan izin.",
+    "notifPermDenied": "Izin notifikasi ditolak — pengingat salat tidak akan berbunyi. Ketuk untuk membuka Pengaturan.",
     "updatingLocation": "Memperbarui lokasi",
     "today": "Hari ini",
     "tomorrow": "Besok",
@@ -126,7 +126,7 @@
     "trackLabelSunBelow": "Matahari di bawah cakrawala",
     "trackLabelMoonBelow": "Bulan di bawah cakrawala",
     "trackLabelHorizon": "Cakrawala",
-    "timezoneShiftNotice": "Waktu setempat telah berubah ({{from}} → {{to}}). Waktu sholat sudah diperbarui.",
+    "timezoneShiftNotice": "Waktu setempat telah berubah ({{from}} → {{to}}). Waktu salat sudah diperbarui.",
     "zoneDataStaleNotice": "Data zona waktu ponselmu masih menempatkan Maroko di GMT+1, yang ditinggalkan Maroko pada September 2026, sehingga jam ponsel — dan waktu di sini, yang ditulis menurutnya — satu jam lebih cepat dari waktu kementerian. Pembaruan perangkat lunak ponsel memperbaikinya. Sementara itu, atur zona waktu secara manual ke GMT (Tanggal & waktu → zona waktu otomatis nonaktif): jam menjadi benar dan aplikasi menulis waktu kementerian.",
     "zoneDataStaleFixedNotice": "Data zona waktu ponselmu sudah usang: di tempatmu, jam tetap di {{offset}} sepanjang tahun sejak {{since}}, dan ponselmu tidak mengetahuinya, sehingga jamnya — dan waktu di sini, yang ditulis menurutnya — meleset {{minutes}} menit. Pembaruan perangkat lunak ponsel memperbaikinya. Sementara itu, matikan zona waktu otomatis (Tanggal & waktu) dan pilih zona di {{offset}}: jam dan waktunya pun tepat.",
     "pullToRefresh": "Tarik ke bawah untuk menyegarkan",
@@ -139,7 +139,7 @@
   },
   "errors": {
     "locationNeededTitle": "Lokasi diperlukan",
-    "locationNeededBody": "Waktu sholat menggunakan perkiraan posisi Anda. Berikan akses lokasi di pengaturan sistem, lalu coba lagi.",
+    "locationNeededBody": "Waktu salat menggunakan perkiraan posisi Anda. Berikan akses lokasi di pengaturan sistem, lalu coba lagi.",
     "locationErrorTitle": "Kesalahan lokasi",
     "apiErrorTitle": "Tidak dapat memuat waktu",
     "coordLat": "Lintang harus antara -90 dan 90.",
@@ -164,14 +164,14 @@
     "shareMonth": "Bagikan Gambar",
     "loadError": "Tidak dapat memuat bulan.",
     "empty": "Tidak ada baris untuk ditampilkan.",
-    "refreshData": "Segarkan data yang disimpan",
+    "refreshData": "Muat ulang waktu",
     "refreshing": "Menyegarkan...",
-    "monthsStored": "{{count}} bulan disimpan",
+    "monthsStored": "bulan tersimpan: {{count}}",
     "dayOfWeek": "Hari",
     "date": "Tanggal",
     "hijri": "Hijriah",
     "gregorian": "Gregorian",
-    "prayerTimes": "Waktu Sholat",
+    "prayerTimes": "Waktu Salat",
     "daruriLegend": "Baris kecil di bawah Subuh, Asar, dan Isya adalah kapan waktu pertama (pilihan) masing-masing berakhir. Zuhur berakhir saat Asar masuk dan Magrib saat Isya masuk, jadi keduanya adalah kolom itu sendiri. Milik Subuh dan Asar bersifat perkiraan.",
     "calculatedOnPhone": "hari ini dihitung di ponsel",
     "sunriseShort": "Terbit"
@@ -202,7 +202,7 @@
     "appearance": "Penampilan",
     "theme": "Tema",
     "themeSystem": "Sistem",
-    "themeLight": "Lampu",
+    "themeLight": "Terang",
     "themeDark": "Gelap",
     "themeSky": "Langit",
     "themeSkyHelp": "Langit mewarnai aplikasi dengan warna langit di atas hitung mundur — malam, fajar, siang, dan senja — dan mempertahankan satu tampilan itu baik perangkat Anda dalam mode terang maupun gelap.",
@@ -214,7 +214,7 @@
     "heroLookSky": "Dilukis",
     "heroLookTrack": "Lintasan",
     "heroLookHelp": "Dilukis menampilkan matahari dan bulan di langit. Lintasan menggambar pita sebagai grafik: cakrawala sebagai garis, lintasan matahari hari ini (bulan pada malam hari) sesuai skala di tempat Anda, dan cincin di tempat ia berada pada salat berikutnya.",
-    "themeHelp": "Sistem mencocokkan mode terang atau gelap perangkat Anda. Aktifkan warna Sistem untuk menggunakan palet platform di aplikasi (termasuk Material You di Android). Tombol dan aksen mengikuti warna utama ponsel Anda sehingga aplikasi cocok dengan wallpaper Anda saat warna dinamis tersedia.",
+    "themeHelp": "Sistem mengikuti mode terang atau gelap ponsel. Dengan warna sistem aktif, aplikasi memakai warna ponsel Anda, termasuk Material You di Android.",
     "clockFormat": "Format waktu",
     "clockFormatAuto": "Otomatis",
     "clockFormat12": "12 jam",
@@ -230,7 +230,7 @@
     "tilawahOnToday": "Tilawah di Hari Ini",
     "tilawahOnTodayHelp": "Ikon headphone di halaman Hari Ini yang mengubahnya menjadi pemutar Tilawah: qari, tombol kendali, dan yang diputar berikutnya. Ketuk lagi, atau buka tab lain, untuk waktu salat.",
     "dataSource": "Sumber data",
-    "provider": "Penyedia waktu sholat",
+    "provider": "Penyedia waktu salat",
     "providerAutoLine": "Otomatis · {{label}}",
     "providerAutoHelp": "Di negara yang menerbitkan jadwalnya sendiri — Swedia, Maroko, Aljazair, Singapura, Malaysia — jadwal diambil dari sana; di tempat lain dari AlAdhan. Pilih sumber di bawah untuk mengunci satu penyedia.",
     "zoneDataStale": "Data zona waktu ponselmu sudah usang: masih menempatkan Maroko di GMT+1, yang ditinggalkan Maroko pada September 2026, sehingga jam ponsel dan waktu yang ditulis menurutnya satu jam lebih cepat. Pembaruan perangkat lunak ponsel memperbaikinya; sementara itu, atur zona waktu secara manual ke GMT (Tanggal & waktu → zona waktu otomatis nonaktif).",
@@ -238,25 +238,26 @@
     "providerOverridden": "{{picked}} tidak punya jadwal untuk lokasi Anda, jadi {{used}} yang dipakai.",
     "location": "Lokasi",
     "automatic": "Otomatis",
-    "manual": "petunjuk",
+    "manual": "Manual",
     "automaticLocationHelp": "Mengikuti ponsel Anda: setiap kali dibuka, Mihrab mencari tempat Anda berada dan memindahkan waktu salat, pengingat, dan widget ke sana. Jika Anda tidak ditemukan, tempat itu ditandai “Belum diperbarui” dan waktu tetap pada tempat terakhir yang ditemukan.",
     "latPlaceholder": "Lintang",
     "lngPlaceholder": "Garis bujur",
     "applyCoords": "Terapkan koordinat",
     "calculation": "Perhitungan",
-    "calcHiddenSweden": "Swedia menggunakan waktu sholat per kota yang terdaftar. Posisi Anda diberi kode geografis terbalik agar sesuai dengan kota tersebut; hanya untuk Swedia.",
+    "calcHiddenSweden": "Di Swedia, waktunya mengikuti kota terdekat dalam daftar.",
     "method": "Metode",
     "methodModalTitle": "Metode perhitungan",
     "hanafiAsr": "Hanafi Ashar",
-    "hanafiAsrHelp": "Panjang bayangan Ashar lebih besar (sekolah = 1)",
+    "hanafiAsrHelp": "Asar lebih sore, menurut mazhab Hanafi.",
     "hanafiAsrPublished": "Sumber ini menerbitkan satu waktu Ashar, yaitu Syafi'i (satu panjang bayangan); Ashar Hanafi tidak ditampilkan.",
     "hanafiAsrOnlyPublished": "Sumber ini menerbitkan satu waktu Asar, yang Hanafi (dua panjang bayangan); Asar Syafi’i tidak ditampilkan.",
     "notifications": "Pemberitahuan",
-    "prayerAlerts": "Peringatan doa",
-    "prayerAlertsHelp": "Dijadwalkan untuk shalat lima waktu (Fajr – Isya). Android mungkin memerlukan akses alarm yang tepat agar pengaturan waktu dapat diandalkan.",
+    "prayerAlerts": "Pengingat salat",
+    "prayerAlertsHelp": "Untuk salat lima waktu, Subuh sampai Isya.",
+    "prayerAlertsHelpAndroid": "Untuk salat lima waktu, Subuh sampai Isya. Agar tepat pada menitnya, Android mungkin meminta Anda mengizinkan alarm tepat waktu.",
     "prePrayerReminder": "Pengingat terlebih dahulu",
-    "prePrayerReminderHelp": "Pemberitahuan kedua opsional sebelum setiap doa.",
-    "prePrayerReminderModalTitle": "Beberapa menit sebelum sholat",
+    "prePrayerReminderHelp": "Pemberitahuan kedua sebelum setiap salat, bila diinginkan.",
+    "prePrayerReminderModalTitle": "Beberapa menit sebelum salat",
     "prePrayerReminderOff": "Mati",
     "prePrayerReminderOption": "{{count}} menit sebelumnya",
     "liveActivity": "Aktivitas langsung",
@@ -276,7 +277,7 @@
     "langSv": "Swedia",
     "langAr": "Arab",
     "homeScreenWidget": "Widget layar beranda",
-    "widgetBackgroundOpacity": "Kekuatan latar belakang widget (Android)",
+    "widgetBackgroundOpacity": "Kekuatan latar belakang widget",
     "widgetBackgroundColor": "Warna latar belakang",
     "widgetBackground_app": "Aplikasi",
     "widgetBackgroundHelp": "“Aplikasi” mengikuti aplikasi: tema Langit, rona, serta terang atau gelapnya. “Sistem” terang atau gelap mengikuti ponsel Anda. Gelap, Terang, atau warna pilihan Anda tetap sama.",
@@ -286,7 +287,7 @@
     "widgetHighlightAppAccent": "Aksen aplikasi",
     "widgetTextAccent": "Aksen",
     "widgetBackground_system": "Sistem",
-    "widgetHighlight": "Selanjutnya doa menyorot warna",
+    "widgetHighlight": "Warna sorotan salat berikutnya",
     "widgetHighlight_green": "Hijau",
     "widgetHighlight_teal": "teal",
     "widgetHighlight_blue": "Biru",
@@ -360,7 +361,6 @@
     "notificationSoundSaber": "Adzan - Pedang",
     "notificationSoundSharifDoman": "Adzan - Syarif Doman",
     "notificationSoundYusufIslam": "Adzan - Yusuf Islam",
-    "notificationSoundVoiceHelp": "Suara bawaan disertakan dalam pembuatan aplikasi ini.",
     "notificationSoundCustom": "Azan Anda sendiri",
     "notificationSoundCustomHelp": "Pilih berkas audio dari perangkat ini.",
     "notificationSoundCustomImporting": "Mengimpor…",
@@ -371,9 +371,9 @@
     "versionInstalled": "Versi terinstal: {{version}}",
     "adhanPreviewTitle": "Pratinjau adzan",
     "adhanPreviewBody": "",
-    "prayerOffsets": "Penyesuaian per shalat",
-    "prayerOffsetsTitle": "Penyesuaian per shalat",
-    "prayerOffsetsHelp": "Geser setiap shalat ±{{max}} menit agar sesuai masjid setempat.",
+    "prayerOffsets": "Penyesuaian per salat",
+    "prayerOffsetsTitle": "Penyesuaian per salat",
+    "prayerOffsetsHelp": "Geser setiap salat ±{{max}} menit agar sesuai masjid setempat.",
     "prayerOffsetsNone": "Tidak ada penyesuaian",
     "prayerOffsetsCount_one": "{{count}} waktu salat disesuaikan",
     "prayerOffsetsCount_other": "{{count}} waktu salat disesuaikan",
@@ -412,13 +412,13 @@
     "sunriseTime": "Matahari terbit",
     "sunriseTimeHelp": "Tampilkan matahari terbit di tabel salat, notifikasi, widget, dan Live Activity.",
     "islamicMidnight": "Tengah malam",
-    "islamicMidnightHelp": "Titik tengah malam antara Magrib dan Subuh. Nonaktif secara default.",
+    "islamicMidnightHelp": "Titik tengah malam antara Magrib dan Subuh.",
     "lastThird": "Sepertiga malam terakhir",
-    "lastThirdHelp": "Awal sepertiga malam terakhir — waktu untuk Qiyamul Lail. Nonaktif secara default.",
+    "lastThirdHelp": "Awal sepertiga malam terakhir — waktu untuk Qiyamul Lail.",
     "firstThird": "Sepertiga malam pertama",
-    "firstThirdHelp": "Akhir sepertiga malam pertama — dalam perhitungan Maliki, saat Isya keluar dari waktu utamanya. Nonaktif secara bawaan.",
+    "firstThirdHelp": "Akhir sepertiga malam pertama — dalam perhitungan Maliki, saat Isya keluar dari waktu utamanya.",
     "malikiSecondTimes": "Waktu kedua Maliki",
-    "malikiSecondTimesHelp": "Setiap salat mendapat satu baris di kartu Hari Ini yang menyebutkan kapan waktu pilihannya (ikhtiyari) berakhir dan waktu daruratnya (daruri) dimulai. Dihitung di perangkat Anda dari koordinat Anda, dari sumber mana pun waktu Anda berasal. Memakai bayangan 1:1 untuk Asar tanpa memandang pengaturan mazhab Anda, karena itulah batas Maliki. Nonaktif secara bawaan.",
+    "malikiSecondTimesHelp": "Setiap salat mendapat satu baris di kartu Hari Ini yang menyebutkan kapan waktu pilihannya (ikhtiyari) berakhir dan waktu daruratnya (daruri) dimulai. Dihitung di perangkat Anda dari koordinat Anda, dari sumber mana pun waktu Anda berasal. Memakai bayangan 1:1 untuk Asar tanpa memandang pengaturan mazhab Anda, karena itulah batas Maliki.",
     "malikiSecondTimesHanafiWarning": "Perhatian: ini batas Maliki, tetapi Asar Anda diatur ke Hanafi yang memakai bayangan berbeda. Waktu pertama Zuhur akan berakhir sekitar setengah jam sebelum Asar yang tampil di bawahnya. Matikan Asar Hanafi jika Anda ingin kartu ini konsisten.",
     "malikiSecondTimesSource": "Dari Al-Murshid al-Muin (Ibnu Asyir), sebagaimana dituangkan dalam The Guiding Helper, nyanyian 11.",
     "malikiAlerts": "Beri tahu saya",
@@ -457,7 +457,7 @@
     "laShowFromLabel": "Tampilkan sejak",
     "laShowFromAlways": "Sepanjang hari",
     "laShowFromTitle": "Tampilkan hitung mundur sejak",
-    "laShowFromHelp": "Biarkan kartu, chip bilah status, dan layar selalu aktif kosong sampai selama ini sebelum sholat berikutnya.",
+    "laShowFromHelp": "Biarkan kartu, chip bilah status, dan layar selalu aktif kosong sampai selama ini sebelum salat berikutnya.",
     "laBlockedTitle": "Pembaruan Langsung nonaktif untuk Mihrab",
     "laBlockedAction": "Aktifkan",
     "laBlockedHelp": "Android menampilkan kartu sebagai notifikasi biasa: tanpa chip di bilah status dan tanpa apa pun di layar selalu aktif. Aktifkan Pembaruan Langsung untuk Mihrab di setelan sistem.",
@@ -484,6 +484,7 @@
     "prayerSoundsFooter": "Pilih bagaimana tiap salat memberi tahu Anda. Ini pilihan yang sama dengan tombol di tiap salat pada layar utama, jadi mengubah yang satu mengubah yang lain. Android maupun iOS tidak mengizinkan aplikasi mengatur volume berbeda per notifikasi, jadi volume mengikuti pengaturan ponsel Anda.",
     "prayerSoundsExtrasFooter": "Matahari terbit dan waktu malam bisa berupa notifikasi atau senyap. Azan hanya untuk lima salat. Baris ini muncul saat waktunya diaktifkan di “Waktu tambahan”.",
     "alertModeAdhan": "Azan",
+    "adhanUnused": "Belum dipakai: tidak ada salat yang disetel ke azan.",
     "alertModeNotification": "Notifikasi",
     "alertModeSilent": "Senyap",
     "alertModeHint": "Mengubah cara salat ini memberi tahu Anda",
@@ -522,7 +523,7 @@
     "madhab_maliki": "Maliki",
     "madhab_shafii": "Syafii",
     "madhab_hanbali": "Hanbali",
-    "madhabCustom": "Khusus",
+    "madhabCustom": "Belum dipilih",
     "madhabHelp": "Syafii, Maliki dan Hanbali memakai bayangan asar yang sama, jadi memilih di antaranya tidak mengubah waktu mana pun. Maliki juga menamai salat fajar dengan Subuh dan menyediakan waktu kedua.",
     "dhikrRemindersChannel": "Pengingat zikir",
     "dhikrRemindersSilentChannel": "Pengingat zikir (senyap)",
@@ -699,7 +700,7 @@
     "androidAutoNextPrayer": "Tampilkan salat berikutnya",
     "androidAutoNextPrayerHelp": "Satu baris di bagian atas Tilawah di mobil berisi salat berikutnya dan waktunya.",
     "ishraq": "Isyraq",
-    "ishraqHelp": "Kapan salat setelah matahari terbit boleh dimulai: saat matahari telah naik setinggi tombak. Nonaktif secara default.",
+    "ishraqHelp": "Kapan salat setelah matahari terbit boleh dimulai: saat matahari telah naik setinggi tombak.",
     "ishraqRule": "Isyraq dimulai",
     "ishraqRule_altitude5": "Matahari 5° di atas ufuk",
     "ishraqRule_altitude5Source": "Ukuran yang dipakai di Turki. Yang paling akhir dari ketiganya, dan mengikuti lintang Anda.",
@@ -733,7 +734,7 @@
   },
   "locationSetup": {
     "headline": "Tetapkan lokasi Anda",
-    "sub": "Waktu sholat tergantung di mana Anda berada. Pilih salah satu opsi di bawah — Anda dapat mengubahnya nanti di Pengaturan.",
+    "sub": "Waktu salat tergantung di mana Anda berada. Pilih salah satu opsi di bawah — Anda dapat mengubahnya nanti di Pengaturan.",
     "useAutomatic": "Gunakan lokasi saya",
     "searchCoords": "Cari tempat Anda",
     "manualHeadline": "Di mana Anda?",
@@ -743,7 +744,7 @@
   "provider": {
     "timesSource": "Sumber waktu",
     "automaticByLocation": "Otomatis berdasarkan lokasi",
-    "modalTitle": "Sumber waktu sholat",
+    "modalTitle": "Sumber waktu salat",
     "sectionMainstream": "API arus utama",
     "sectionRegional": "Sumber nasional & regional",
     "autoTitle": "Otomatis",
@@ -751,7 +752,7 @@
     "autoNow": "Di lokasi Anda sekarang, itu berarti {{label}}.",
     "bestHere": "Cocok dengan lokasi Anda",
     "outOfRegion": "Tidak ada jadwal untuk lokasi Anda — {{fallback}} akan dipakai sebagai gantinya.",
-    "footer": "Sumber khusus negara menggunakan tabel doa resmi atau nasional tempat kami mengintegrasikannya. Lebih banyak wilayah dapat ditambahkan seiring waktu.",
+    "footer": "Untuk negara yang memiliki jadwal salat resmi atau nasional, jadwal itu yang dipakai. Wilayah lain dapat ditambahkan nanti.",
     "namazvaktiNoCity": "Tidak ada jadwal untuk kota di dekat Anda — metode kalendernya akan dihitung di ponsel.",
     "diyanetOwn": "Diyanet tidak mencantumkan tempat di dekat Anda — ini metodenya untuk lokasi Anda sendiri.",
     "forLocation": "Untuk {{place}}. Setiap lokasi Anda menyimpan sumbernya sendiri."
@@ -1000,7 +1001,7 @@
   "alertCopy": {
     "coverageEndsTitle": "Buka Mihrab agar pengingat salat tetap berjalan",
     "coverageEndsBody": "Perangkat Anda hanya menyimpan sejumlah terbatas pengingat ke depan. Buka aplikasi sekali dan pengingat berikutnya akan diatur.",
-    "atPrayer": "Waktunya sholat",
+    "atPrayer": "Waktunya salat",
     "prePrayer": "Dimulai dalam {{count}} menit",
     "iqamahIn": "Iqamah dalam {{count}} menit",
     "iqamahNow": "Iqamah sekarang",
@@ -1241,7 +1242,7 @@
       "title": "Ayat al-Kursi setelah setiap salat fardhu"
     },
     "food_before": {
-      "title": "Sebelum makan — bismillāh"
+      "title": "Sebelum makan — bismillah"
     },
     "food_after_min_ghayri_hawlin": {
       "title": "Setelah makan — tanpa daya dan kekuatan dariku"
@@ -1271,7 +1272,7 @@
       "title": "Doa saat dukacita"
     },
     "sleep_three_quls": {
-      "title": "Al-Muʿawwidhāt — al-Ikhlas, al-Falaq, an-Nas"
+      "title": "Al-Mu'awwidhat — al-Ikhlas, al-Falaq, an-Nas"
     },
     "sleep_ayat_kursi": {
       "title": "Ayat al-Kursi sebelum tidur"
@@ -2211,6 +2212,8 @@
     "mushafDownloadTitle": "Unduh mushaf",
     "mushafDownloadBody": "Mushaf Madinah berukuran sekitar {{size}} MB. Tidak disertakan di aplikasi — unduh sekali dan halamannya tetap tersimpan di perangkat.",
     "mushafDownloadReadCta": "Unduh dan mulai membaca (~{{size}} MB)",
+    "pagesOffer": "Halaman cetak · unduh {{size}} MB",
+    "pagesOfferHint": "Baca di halaman mushaf Madinah",
     "mushafDownloadReadHint": "Halaman tampil begitu tiba; sisanya diunduh di latar belakang.",
     "mushafDownloadStrip": "Mengunduh mushaf · {{pct}}%",
     "juzLabel": "Juz {{juz}}",
@@ -2472,7 +2475,7 @@
     "riwayahIndopak": "IndoPak",
     "riwayahPickerTitle": "Riwayat bacaan",
     "riwayahSettingsTitle": "Riwayat bacaan",
-    "riwayahSettingsHelp": "Muṣḥaf mana yang ditampilkan pembaca. Hafs sudah tersedia di aplikasi; riwayat dan mushaf lainnya diunduh sekali dan bisa dihapus lagi. Posisi, penanda, dan khatam Anda disimpan dalam ayat, jadi semuanya ikut berpindah.",
+    "riwayahSettingsHelp": "Mushaf mana yang ditampilkan pembaca. Hafs sudah tersedia di aplikasi; riwayat dan mushaf lainnya diunduh sekali dan bisa dihapus lagi. Posisi, penanda, dan khatam Anda disimpan dalam ayat, jadi semuanya ikut berpindah.",
     "riwayahManage": "Tambah atau hapus riwayat",
     "riwayahOnDevice": "{{count}} di perangkat ini",
     "riwayahPickerOpen": "Riwayat bacaan: {{name}}. Ketuk untuk mengganti.",
@@ -2583,9 +2586,10 @@
     "wordReaderOffline": "Kata itu belum ada di perangkat ini dan tidak ada koneksi untuk mengambilnya.",
     "wordReaderNoTiming": "Pewaktuan kata itu tidak diketahui, jadi tidak dapat dibaca sendiri.",
     "featuresOfferTitle": "Mushaf bisa lebih banyak",
-    "featuresOfferBody": "Masing-masing mati sampai Anda memintanya, dan dapat diubah nanti di Pengaturan.",
+    "featuresOfferBody": "Nyalakan yang Anda inginkan. Semuanya bisa diubah nanti di Pengaturan.",
     "featuresOfferTajweedNote": "Halaman berwarna diunduh di latar belakang lewat Wi‑Fi, sekitar 170 MB.",
     "featuresOfferTurnOn": "Nyalakan",
+    "featuresOfferTurnOnSize": "Nyalakan · unduh {{size}} MB",
     "verseOfDaySettingHelp": "Menampilkan satu ayat di bagian atas halaman Al-Qur'an, dengan terjemahan atau tafsirnya, yang berganti setiap hari. Notifikasi ayat harian terpisah — lihat Notifikasi.",
     "verseOfDayOnQuranPage": "Tampilkan di halaman Al-Qur'an",
     "shortcutToggle": "Halaman Al-Qur'an",
@@ -2664,7 +2668,7 @@
     "voiceHintDismiss": "Tetap pakai suara ini",
     "transliteration": "Transliterasi",
     "transliterationSub": "Ayat dalam huruf Latin, di bawah teks Arab. Bantuan saat belajar membaca: tidak dapat menunjukkan tajwid, dan Al-Qur’an dibaca dari teks Arabnya.",
-    "transliterationHafsOnly": "Ini menuliskan bacaan Ḥafṣ, jadi hanya ditampilkan dengan Ḥafṣ, tidak dengan {{riwayah}}.",
+    "transliterationHafsOnly": "Ini menuliskan bacaan Hafs, jadi hanya ditampilkan dengan Hafs, tidak dengan {{riwayah}}.",
     "transliterationDownloading": "Mengunduh · {{pct}}%",
     "transliterationGet": "Untuk saat ini dibaca secara online. Unduh untuk offline · {{size}}",
     "transliterationDoneBody": "Transliterasi setiap ayat ada di perangkat ini. Sekarang bisa dibaca tanpa koneksi.",
@@ -2854,7 +2858,9 @@
       "ipBody": "Ini perkiraan dari koneksi internet Anda, jadi bisa meleset satu kota atau lebih. Waktu salat bergantung pada tempat Anda sebenarnya.",
       "ipYes": "Ya, benar",
       "ipNo": "Tidak, pilih lokasi saya",
-      "bodyWeb": "Waktu salat bergantung pada tempat Anda berada. Lokasi Anda disimpan di peramban ini tanpa enkripsi dan hanya dikirim ke layanan yang membutuhkannya untuk menjawab — sumber waktu salat atau peta yang menamai kota Anda — tidak pernah kepada kami."
+      "bodyWeb": "Waktu salat bergantung pada tempat Anda berada. Lokasi Anda disimpan di peramban ini tanpa enkripsi dan hanya dikirim ke layanan yang membutuhkannya untuk menjawab — sumber waktu salat atau peta yang menamai kota Anda — tidak pernah kepada kami.",
+      "notRight": "Kurang tepat?",
+      "another": "Pilih tempat lain"
     },
     "salamA11y": "Assalāmu ʿalaikum warahmatullāhi wabarakātuh",
     "notNow": "Nanti saja",
@@ -2866,7 +2872,7 @@
       "asr": "Asar hari ini",
       "unsure": "Saya tidak yakin",
       "unsureNote": "Kami akan memakai asar mayoritas — Anda dapat mengubahnya kapan saja di Pengaturan.",
-      "malikiSecond": "Tampilkan juga waktu salat kedua (ikhtiyārī dan ḍarūrī)",
+      "malikiSecond": "Tampilkan juga waktu salat kedua (ikhtiyari dan daruri)",
       "note": "Hanya perhitungan Hanafi yang menggeser asar — mazhab lainnya memakai waktu mayoritas yang sama."
     },
     "alerts": {
@@ -2898,7 +2904,7 @@
     },
     "ready": {
       "title": "Anda siap",
-      "body": "Kebanyakan orang mengubah salah satu dari ini berikutnya.",
+      "body": "Mungkin Anda ingin mengubah salah satunya.",
       "method": "Metode perhitungan",
       "alerts": "Peringatan tiap salat",
       "widgets": "Widget"
@@ -2923,7 +2929,7 @@
   "fasting": {
     "todayLabel": "Hari ini",
     "ramadanDayLabel": "Ramadan · Hari ke-{{day}}",
-    "statusKept": "Puasa terjaga — barakallāhu fīk.",
+    "statusKept": "Puasa terjaga — barakallahu fik.",
     "statusRecommended": "Hari ini bertepatan dengan puasa Sunnah yang dianjurkan.",
     "statusOptional": "Belum ada puasa tercatat hari ini.",
     "markCta": "Tandai hari ini sebagai puasa",
@@ -3017,7 +3023,7 @@
     "sahihIntl": "Sahih International (Inggris)",
     "pickthall": "Pickthall (Inggris)",
     "mushafMetadata": "Metadata halaman mushaf",
-    "riwayat": "Teks Warsy, Qalun, Syuʿbah, ad-Duri, as-Susi, al-Bazzi, dan Qunbul (diunduh, tidak disertakan)",
+    "riwayat": "Teks Warsy, Qalun, Syu'bah, ad-Duri, as-Susi, al-Bazzi, dan Qunbul (diunduh, tidak disertakan)",
     "riwayahLines": "Geometri baris cetak mushaf-mushaf tersebut",
     "indopakText": "Teks IndoPak 15 baris (diunduh, tidak disertakan)",
     "indopakFont": "Font DigitalKhatt IndoPak (diunduh, tidak disertakan)",
@@ -3051,7 +3057,7 @@
     "soon": "Segera dimulai",
     "channelName": "Hitungan mundur salat",
     "channelDesc": "Notifikasi berkelanjutan tersemat yang menampilkan hitungan mundur ke salat berikutnya.",
-    "fgsText": "Hitung mundur shalat aktif",
+    "fgsText": "Hitung mundur salat aktif",
     "justThisOne": "kali ini",
     "inWord": "Dalam",
     "atWord": "Pukul",
@@ -3107,7 +3113,7 @@
     "riwayahInstalled": "{{pages}} halaman · dari {{host}}",
     "riwayahNotPinned": "Diperiksa ayat demi ayat kelengkapannya, tetapi bukan berkas persis yang diterbitkan Mihrab.",
     "riwayahPublisher": "Diterbitkan oleh {{publisher}}. Mengkredit {{credits}}.",
-    "riwayahBuiltIn": "Sudah ada di Mihrab. Tidak ada yang perlu diunduh atau dihapus.",
+    "riwayahBuiltIn": "Teksnya sudah ada di aplikasi. Halaman cetaknya diunduh.",
     "riwayahOpenSource": "Buka sumber",
     "riwayahDownload": "Unduh",
     "riwayahPinnedSize": "Cetakan 15 baris, halaman demi halaman dan baris demi baris, dengan fontnya sendiri · {{size}}. Berlisensi MIT dan OFL.",
@@ -3216,7 +3222,7 @@
     "markFasted": "Tandai sudah berpuasa",
     "unmarkFasted": "Batalkan tanda",
     "showOnHome": "Tampilkan grafik di Beranda",
-    "showOnHomeHelp": "Menambahkan kotak praktik Anda ke layar Hari Ini. Mati secara bawaan.",
+    "showOnHomeHelp": "Menambahkan kotak praktik Anda ke layar Hari Ini.",
     "backfillAction": "Isi hari-hari sebelumnya",
     "backfillTitle": "Isi hari-hari sebelumnya?",
     "backfillBody": "Ini mencatat {{prayers}} salat selama {{days}} hari ({{range}}) sebagai dikerjakan tepat waktu. Hari yang sudah kamu catat dibiarkan apa adanya, dan hari ini tidak diubah.",
@@ -3581,7 +3587,7 @@
       },
       "warsh": {
         "name": "Khas Warsh",
-        "summary": "Yang dibaca berbeda dalam riwayat Warsh: hamzah yang dipindah atau diringankan, ā yang dicondongkan ke ē, dan rā yang tetap tipis."
+        "summary": "Yang dibaca berbeda dalam riwayat Warsh: hamzah yang dipindah atau diringankan, ā yang dicondongkan ke ē, dan ra yang tetap tipis."
       }
     },
     "rule": {
@@ -3668,33 +3674,33 @@
         "help": "Vokal panjang tepat setelah hamzah, seperti ءَامَنُواْ. Warsh boleh memanjangkannya dua, empat, atau enam harakat."
       },
       "leen_mahmooz": {
-        "name": "Līn sebelum hamzah",
-        "help": "Wāw atau yā sukun setelah fathah, diikuti hamzah dalam kata yang sama — شَےْءٖ. Warsh memanjangkannya empat atau enam harakat."
+        "name": "Lin sebelum hamzah",
+        "help": "Waw atau ya sukun setelah fathah, diikuti hamzah dalam kata yang sama — شَےْءٖ. Warsh memanjangkannya empat atau enam harakat."
       },
       "laam_taghleedh": {
-        "name": "Lām tebal",
-        "help": "Lām berfathah setelah ṣād, ṭā, atau ẓā yang berfathah atau sukun dibaca tebal dalam Warsh, seperti اَ۬لصَّلَوٰةَ."
+        "name": "Lam tebal",
+        "help": "Lam berfathah setelah sad, ta, atau za yang berfathah atau sukun dibaca tebal dalam Warsh, seperti اَ۬لصَّلَوٰةَ."
       },
       "raa_tarqeeq": {
-        "name": "Rā tipis",
-        "help": "Warsh membaca rā tipis setelah kasrah atau yā sukun — خَيْرٞ — padahal Ḥafṣ membacanya tebal. Nama asing, huruf tebal sesudahnya, dan beberapa kata tertentu tetap tebal."
+        "name": "Ra tipis",
+        "help": "Warsh membaca ra tipis setelah kasrah atau ya sukun — خَيْرٞ — padahal Hafs membacanya tebal. Nama asing, huruf tebal sesudahnya, dan beberapa kata tertentu tetap tebal."
       },
       "naql": {
         "name": "Naql",
-        "help": "Hamzah dibuang dan harakatnya pindah ke huruf sukun sebelumnya: قَدَ اَفْلَحَ dibaca qada-flaḥa."
+        "help": "Hamzah dibuang dan harakatnya pindah ke huruf sukun sebelumnya: قَدَ اَفْلَحَ dibaca qada-flaha."
       },
       "tasheel": {
-        "name": "Tashīl",
+        "name": "Tashil",
         "help": "Hamzah kedua dari dua hamzah diringankan, antara hamzah dan huruf mad, seperti شُهَدَآءَ ا۪ذْ."
       },
       "taqleel": {
-        "name": "Taqlīl",
+        "name": "Taqlil",
         "help": "Ā panjang sedikit dicondongkan ke ē, antara fathah dan imalah. Titik kecil di bawah huruf menandainya: اَ۬لنَّصَٰر۪ىٰ."
       }
     }
   },
   "helpMihrab": {
-    "intro": "Mihrab tumbuh dari mulut ke mulut. Jika aplikasi ini bermanfaat bagi Anda, berikut tiga cara untuk meneruskannya.",
+    "intro": "Mihrab tumbuh dari mulut ke mulut. Bila bermanfaat bagi Anda, begini cara membagikannya.",
     "rateAppStore": "Beri nilai di App Store",
     "ratePlay": "Beri nilai di Google Play",
     "rateStoreHelp": "Sebuah nilai dan beberapa kata membantu orang menemukannya saat mencari di toko aplikasi.",
@@ -3892,7 +3898,8 @@
     "countItShort": "Hitung",
     "showAgain": "Tampilkan teks",
     "skipTo": "Lanjut ke {{name}} ›",
-    "doneThen": "Selesai, lalu {{name}} ›"
+    "doneThen": "Selesai, lalu {{name}} ›",
+    "sheetTitle": "Menghafal"
   },
   "hadith": {
     "learn": "Belajar",
@@ -4305,7 +4312,7 @@
   },
   "excused": {
     "optIn": "Hari uzur",
-    "optInHelp": "Tandai hari tanpa salat, agar tidak dihitung untuk maupun melawan catatan Anda. Mati secara bawaan.",
+    "optInHelp": "Tandai hari tanpa salat, agar tidak dihitung untuk maupun melawan catatan Anda.",
     "fromNow": "Uzur mulai sekarang",
     "startedEarlier": "Mulai lebih awal…",
     "since": "Uzur sejak {{when}}",

@@ -133,6 +133,7 @@ import { useSunnahTaps } from './log/useSunnahTaps';
 import { useLogRecords } from './log/useLogRecords';
 import { useDaySwipe } from './log/useDaySwipe';
 import { PenIcon } from '../theme/icons';
+import { dateLocale } from '../i18n/dateLocale';
 
 export function LogScreen() {
   const { t, i18n } = useTranslation();
@@ -564,7 +565,7 @@ export function LogScreen() {
   /** "Sunday 2 August" — the day's own name, not a raw key. */
   const selectedLabel = useMemo(
     () =>
-      selectedDate.toLocaleDateString(i18n.language, {
+      selectedDate.toLocaleDateString(dateLocale(i18n.language), {
         weekday: 'long',
         day: 'numeric',
         month: 'long',
