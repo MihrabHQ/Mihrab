@@ -487,7 +487,8 @@
     "fsAccent": "#e28b62",
     "fsOnAccent": "#21120a",
     "fsNext": "Next: Sunrise at 06:50",
-    "fsLog": "Log prayer"
+    "fsLog": "Log prayer",
+    "fsStay": "end"
    },
    "ios": {
     "foregroundPresentationOptions": {
@@ -570,7 +571,8 @@
     "fsAccent": "#2e66ae",
     "fsOnAccent": "#ffffff",
     "fsNext": "Next: Asr at 15:00",
-    "fsLog": "Log prayer"
+    "fsLog": "Log prayer",
+    "fsStay": "end"
    },
    "ios": {
     "foregroundPresentationOptions": {
@@ -622,7 +624,8 @@
     "fsAccent": "#8d4b8a",
     "fsOnAccent": "#ffffff",
     "fsNext": "Next: Maghrib at 18:00",
-    "fsLog": "Log prayer"
+    "fsLog": "Log prayer",
+    "fsStay": "end"
    },
    "ios": {
     "foregroundPresentationOptions": {
@@ -674,7 +677,8 @@
     "fsAccent": "#e38b64",
     "fsOnAccent": "#21110b",
     "fsNext": "Next: Isha at 19:30",
-    "fsLog": "Log prayer"
+    "fsLog": "Log prayer",
+    "fsStay": "end"
    },
    "ios": {
     "foregroundPresentationOptions": {
@@ -720,7 +724,8 @@
     "fsText": "#e8ebf4",
     "fsAccent": "#88a5da",
     "fsOnAccent": "#0e1624",
-    "fsLog": "Log prayer"
+    "fsLog": "Log prayer",
+    "fsStay": "end"
    },
    "ios": {
     "foregroundPresentationOptions": {

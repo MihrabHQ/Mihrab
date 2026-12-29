@@ -1115,6 +1115,7 @@
     "fsOnAccent": "#21120a",
     "fsNext": "Next: Sunrise at 06:50",
     "fsLog": "Log prayer",
+    "fsStay": "end",
     "fsKeep": "1"
    },
    "android": {
@@ -1282,6 +1283,7 @@
     "fsOnAccent": "#ffffff",
     "fsNext": "Next: Asr at 15:00",
     "fsLog": "Log prayer",
+    "fsStay": "end",
     "fsKeep": "1"
    },
    "android": {
@@ -1389,6 +1391,7 @@
     "fsOnAccent": "#ffffff",
     "fsNext": "Next: Maghrib at 18:00",
     "fsLog": "Log prayer",
+    "fsStay": "end",
     "fsKeep": "1"
    },
    "android": {
@@ -1490,6 +1493,7 @@
     "fsOnAccent": "#21110b",
     "fsNext": "Next: Isha at 19:30",
     "fsLog": "Log prayer",
+    "fsStay": "end",
     "fsKeep": "1"
    },
    "android": {
@@ -1591,6 +1595,7 @@
     "fsAccent": "#88a5da",
     "fsOnAccent": "#0e1624",
     "fsLog": "Log prayer",
+    "fsStay": "end",
     "fsKeep": "1"
    },
    "android": {
