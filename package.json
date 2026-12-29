@@ -21,7 +21,7 @@
     "test": "jest",
     "typecheck": "node node_modules/typescript7/bin/tsc --noEmit && node node_modules/typescript7/bin/tsc --noEmit -p tsconfig.app.json && node node_modules/typescript7/bin/tsc -p scripts/release && node node_modules/typescript7/bin/tsc -p scripts && node node_modules/typescript7/bin/tsc --noEmit -p tools/api-health",
     "test:android": "cd android && ./gradlew :app:testFdroidDebugUnitTest",
-    "preflight": "npm run typecheck && node scripts/ci/desktop-types.mts && npm run lint:errors && node scripts/ci/strict.ts && node scripts/build-site.ts --check && node scripts/build-copy.ts --check && node scripts/sync-methods.ts --check && jest --ci --silent && sh scripts/other-clock.sh && node tools/compiler-differential.ts && sh scripts/pages-check.sh --if-pages-changed && sh scripts/fdroid-check.sh --if-android-changed",
+    "preflight": "npm run typecheck && sh scripts/author-check.sh && node scripts/ci/desktop-types.mts && npm run lint:errors && node scripts/ci/strict.ts && node scripts/build-site.ts --check && node scripts/build-copy.ts --check && node scripts/sync-methods.ts --check && jest --ci --silent && sh scripts/other-clock.sh && node tools/compiler-differential.ts && sh scripts/pages-check.sh --if-pages-changed && sh scripts/fdroid-check.sh --if-android-changed",
     "pages-check": "sh scripts/pages-check.sh",
     "fdroid-check": "sh scripts/fdroid-check.sh",
     "generate-icons": "node scripts/generate-app-icons.ts",
