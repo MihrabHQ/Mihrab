@@ -102,7 +102,7 @@ import { adjacentAyah, findPageForAyah } from '../pages';
 import { ownSideAlign } from '../../i18n/foreignText';
 import { useLayoutRtl } from '../../i18n/useLayoutRtl';
 
-import { CloseIcon, ShareIcon, StarIcon } from '../../theme/icons';
+import { CheckIcon, CloseIcon, ShareIcon, StarIcon } from '../../theme/icons';
 import {
   ayahShareText,
   ayahWithTafsirShareText,
@@ -1507,7 +1507,7 @@ export function AyahActionSheet({
                       ) : null}
                       <View style={[styles.swatch, { backgroundColor: tint }]}>
                         {selected ? (
-                          <Text style={styles.swatchTick}>✓</Text>
+                          <CheckIcon size={13} color={'#fff'} />
                         ) : null}
                       </View>
                     </View>
@@ -1577,7 +1577,7 @@ export function AyahActionSheet({
                 ]}
               >
                 {bookmark.follows ? (
-                  <Text style={styles.followTick}>✓</Text>
+                  <CheckIcon size={13} color={'#fff'} />
                 ) : null}
               </View>
               <Text

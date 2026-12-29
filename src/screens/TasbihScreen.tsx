@@ -8,6 +8,7 @@ import {
   StyleSheet,
   Text,
   View,
+  ScrollView,
 } from 'react-native';
 import { useWindowSize } from '../responsive/windowSize';
 import { useTranslation } from 'react-i18next';
@@ -39,7 +40,9 @@ import { useTabPageTop } from '../navigation/useTabPageTop';
 import { useFoldPosture } from '../native/FoldPosture';
 import { RADIUS, SPACING } from '../theme/tokens';
 import { TYPE } from '../theme/typography';
+import { ChevronIcon } from '../theme/icons';
 import { solidColor } from '../theme/appPalette';
+import { useFontScale } from '../hooks/useFontScale';
 
 /**
  * TasbihScreen — task #19, reworked under #80, redesigned under the design
@@ -75,6 +78,13 @@ export function TasbihScreen({ header }: { header?: ReactNode } = {}) {
   const showPronunciation = i18n.language !== 'ar';
   const { palette } = useAppPalette();
   const { width, height } = useWindowSize();
+  /**
+   * The phone's text is larger than this page can hold at once: it scrolls,
+   * the ring keeps one size, and the words beside the arrows are left to the
+   * arrows. Fitted to the screen, the ring lay over the dhikr above it and
+   * "of 33" over the one below.
+   */
+  const large = useFontScale() > TABULAR_MAX_FONT_SCALE;
   useAndroidSubScreenBack();
   // No manual header offset (v2.8.5) — see the note in DuasScreen. Tasbih
   // is a tab now, and the tab navigator's header is opaque: it insets the
@@ -138,12 +148,13 @@ export function TasbihScreen({ header }: { header?: ReactNode } = {}) {
   const [tapH, setTapH] = useState<number | null>(null);
   const roomForRing = tapH != null ? tapH - (split == null ? 48 : 0) : null;
   const ringSize = useMemo(() => {
+    if (large) return Math.min(220, width - 4 * SPACING.lg);
     const wanted =
       split != null
         ? Math.max(140, Math.min(260, width - 96, split - 150))
         : Math.max(180, Math.min(300, Math.min(width - 96, height * 0.34)));
     return roomForRing != null && roomForRing > 0 ? Math.max(120, Math.min(wanted, roomForRing)) : wanted;
-  }, [width, height, split, roomForRing]);
+  }, [large, width, height, split, roomForRing]);
 
   const onIncrement = useCallback(() => {
     const { reachedTarget } = incrementTasbih();
@@ -219,6 +230,7 @@ export function TasbihScreen({ header }: { header?: ReactNode } = {}) {
       }}
       style={({ pressed }: { pressed: boolean }) => [
         styles.tapTarget,
+        large && styles.tapTargetLarge,
         { transform: [{ scale: pressed ? 0.97 : 1 }] },
       ]}>
       <TasbihRing
@@ -296,9 +308,10 @@ export function TasbihScreen({ header }: { header?: ReactNode } = {}) {
           styles.navBtn,
           pressed && { backgroundColor: palette.controlBg },
         ]}>
-        <Text style={[styles.navLabel, { color: palette.muted }]}>
-          ← {t('tasbih.prev', 'Previous')}
-        </Text>
+        <ChevronIcon to="back" size={large ? 28 : 18} color={palette.muted} />
+        {large ? null : (
+          <Text style={[styles.navLabel, { color: palette.muted }]}>{t('tasbih.prev', 'Previous')}</Text>
+        )}
       </Pressable>
       {/* Reset destroys the count, so it must not look like the two
           buttons that merely move: a link, not a slab. */}
@@ -322,12 +335,28 @@ export function TasbihScreen({ header }: { header?: ReactNode } = {}) {
           styles.navBtn,
           pressed && { backgroundColor: palette.controlBg },
         ]}>
-        <Text style={[styles.navLabel, { color: palette.accentSolid }]}>
-          {t('tasbih.skip')} →
-        </Text>
+        {large ? null : (
+          <Text style={[styles.navLabel, { color: palette.accentSolid }]}>{t('tasbih.skip')}</Text>
+        )}
+        <ChevronIcon size={large ? 28 : 18} color={palette.accentSolid} />
       </Pressable>
     </View>
   );
+
+  if (large) {
+    return (
+      <ScrollView
+        style={{ backgroundColor: palette.bg }}
+        contentContainerStyle={[styles.scroll, { paddingTop: pageTop, paddingBottom: tabBarInset + SPACING.lg }]}
+        contentInsetAdjustmentBehavior="never">
+        {header}
+        {head}
+        {ring}
+        {navRow}
+        {peek}
+      </ScrollView>
+    );
+  }
 
   return (
     <View
@@ -420,6 +449,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: SPACING.lg,
   },
+  tapTargetLarge: { flex: 0, paddingVertical: SPACING.sm },
+  scroll: { gap: SPACING.lg, padding: SPACING.lg },
   // Light, like the hero's countdown: the ring is the emphasis, the
   // figure only has to be read.
   count: { fontWeight: '300', letterSpacing: -1 },
@@ -453,6 +484,8 @@ const styles = StyleSheet.create({
   },
   navBtn: {
     flex: 1,
+    flexDirection: 'row',
+    gap: SPACING.xs,
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.md,
     borderRadius: RADIUS.md,

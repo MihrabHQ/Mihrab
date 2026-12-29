@@ -39,6 +39,7 @@ import { setQuranPrefs, useQuranPrefs } from '../../../quran/quranState';
 import { resolveRiwayah, riwayahById } from '../../../quran/riwayat';
 import { SettingsGroup, SettingsLinkRow, SettingsToggleRow } from '../SettingsGroup';
 import { SettingsPage } from '../SettingsPage';
+import { CheckIcon } from '../../../theme/icons';
 
 type TajweedSet = 'tajweed-light' | 'tajweed-dark';
 const SETS: readonly TajweedSet[] = ['tajweed-light', 'tajweed-dark'];
@@ -131,7 +132,7 @@ export function TajweedSettingsScreen() {
         value={status}
         accessory={
           complete ? (
-            <Text style={[styles.tick, { color: palette.accent }]}>✓</Text>
+            <CheckIcon size={17} color={palette.accent} />
           ) : running ? (
             <ActivityIndicator color={palette.muted} />
           ) : queuedUp ? (

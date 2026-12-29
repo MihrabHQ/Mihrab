@@ -11,6 +11,7 @@ import { formatUtcOffset } from '../../utils/utcOffset';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
 import { tabularNumeralStyle } from '../../theme/textScale';
+import { CloseIcon } from '../../theme/icons';
 
 /**
  * Four banner conditions surfaced above the next-prayer card:
@@ -208,7 +209,7 @@ function PermissionBannersImpl({
         hitSlop={10}
         accessibilityRole="button"
         accessibilityLabel={t('common.dismiss', 'Dismiss')}>
-        <Text style={[styles.close, { color: palette.muted }]}>✕</Text>
+        <View style={styles.close}><CloseIcon size={12} color={palette.muted} /></View>
       </Pressable>
     ) : null;
 

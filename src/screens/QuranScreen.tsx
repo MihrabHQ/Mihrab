@@ -100,6 +100,7 @@ import {
 import { useQuranTabTop, type Tab, TABS } from './quran/useQuranTabTop';
 import { useQuranTabRows } from './quran/useQuranTabRows';
 import { useQuranTabTexts } from './quran/useQuranTabTexts';
+import { ChevronIcon, CloseIcon, MoreIcon, SearchIcon, StarIcon } from '../theme/icons';
 
 /** A page that is not the one in front is a card, set back this far. */
 const CARD_SCALE = 0.92;
@@ -395,7 +396,7 @@ function QuranScreenPage() {
             pageRefs.current[tab]?.scrollToOffset({ offset: 0, animated: false });
           }}
           style={[styles.pageJumpBtn, { backgroundColor: palette.card, ...cardEdgeStyle(palette) }]}>
-          <Text style={[styles.pageJumpGlyph, { color: palette.accentSolid }]}>⌕</Text>
+          <SearchIcon size={20} color={palette.accentSolid} />
         </Pressable>
       )}
       {/* Go to page, sync, and the ways to read the same book differently:
@@ -411,7 +412,7 @@ function QuranScreenPage() {
         {sync.busy ? (
           <ActivityIndicator size="small" color={String(palette.accentSolid)} />
         ) : (
-          <Text style={[styles.pageJumpGlyph, { color: palette.accentSolid }]}>⋯</Text>
+          <MoreIcon size={20} color={palette.accentSolid} />
         )}
       </Pressable>
     </View>
@@ -507,9 +508,7 @@ function QuranScreenPage() {
             styles.pageJumpBtn,
             { backgroundColor: palette.card, ...cardEdgeStyle(palette) },
           ]}>
-          <Text style={[styles.pageJumpGlyph, { color: palette.muted }]}>
-            ✕
-          </Text>
+          <CloseIcon size={15} color={palette.muted} />
         </Pressable>
       </View>
       ) : null}
@@ -545,7 +544,7 @@ function QuranScreenPage() {
               { count: rootHit.n, defaultValue: '{{count}} places' },
             )}`}
           </Text>
-          <Text style={[styles.rootRowLabel, { color: palette.accentSolid }]}>{layoutRtl ? '‹' : '›'}</Text>
+          <ChevronIcon size={13} color={palette.accentSolid} />
         </Pressable>
       ) : null}
 
@@ -793,9 +792,7 @@ function QuranScreenPage() {
             hitSlop={10}
             onPress={() => removeBookmark(b.id)}
             style={styles.deleteBtn}>
-            <Text style={[styles.deleteGlyph, { color: palette.muted }]}>
-              ✕
-            </Text>
+            <CloseIcon size={15} color={palette.muted} />
           </Pressable>
         </Pressable>
         {/* What the bookmark does, per bookmark, where the bookmark is —
@@ -857,13 +854,7 @@ function QuranScreenPage() {
               starred && { backgroundColor: palette.accentBg },
               plan != null && styles.starDisabled,
             ]}>
-            <Text
-              style={[
-                styles.starGlyph,
-                { color: starred ? palette.accentSolid : palette.muted },
-              ]}>
-              {starred ? '★' : '☆'}
-            </Text>
+            <StarIcon size={16} filled={starred} color={starred ? palette.accentSolid : palette.muted} />
             <Text
               style={[
                 styles.followLabel,
@@ -904,7 +895,7 @@ function QuranScreenPage() {
             styles.row,
             { backgroundColor: palette.card, ...cardEdgeStyle(palette) },
           ]}>
-          <Text style={{ color: palette.accentSolid, fontSize: TYPE.body.fontSize }}>★</Text>
+          <StarIcon filled size={16} color={palette.accentSolid} />
           <View style={styles.rowText}>
             <Text style={[styles.romanized, { color: palette.text }]}>
               {`${findSurah(r.surah)?.romanized ?? ''} ${r.surah}:${r.ayah}`}
@@ -916,9 +907,7 @@ function QuranScreenPage() {
             hitSlop={10}
             onPress={() => toggleStar(r.surah, r.ayah)}
             style={styles.deleteBtn}>
-            <Text style={[styles.deleteGlyph, { color: palette.muted }]}>
-              ✕
-            </Text>
+            <CloseIcon size={15} color={palette.muted} />
           </Pressable>
         </Pressable>
       ))}

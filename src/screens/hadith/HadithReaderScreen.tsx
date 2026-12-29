@@ -69,7 +69,7 @@ import { fetchManifest, isPackReady, manifestEntry, usePacksReadyKey } from '../
 import type { PackKey } from '../../hadith/packTypes';
 import { useAppLang, useCategoryTree, useListRows } from '../../hadith/useHadith';
 import { copyToClipboard } from '../../sync/clipboard';
-import { CheckIcon, PenIcon, ShareIcon, StarIcon } from '../../theme/icons';
+import { CheckIcon, ChevronIcon, PenIcon, ShareIcon, StarIcon } from '../../theme/icons';
 import { cardEdgeStyle, inputChromeStyle } from '../../theme/chrome';
 import { TextAction } from '../../quran/downloadsUi';
 import { READING_BASE } from '../../theme/readingText';
@@ -295,7 +295,7 @@ function HadithReaderScreenPage() {
         style={({ pressed }) => [styles.sectionHead, pressed && styles.pressed]}
       >
         <Text style={[styles.sectionTitle, { color: palette.text }]}>{label}</Text>
-        <Text style={[styles.chevron, { color: palette.muted }]}>{open[key] ? '▾' : layoutRtl ? '◂' : '▸'}</Text>
+        <ChevronIcon to={open[key] ? 'down' : 'forward'} size={14} color={palette.muted} />
       </Pressable>
       {open[key] ? <View style={styles.sectionBody}>{body}</View> : null}
     </View>
@@ -649,7 +649,7 @@ function HadithReaderScreenPage() {
                   label={t('hadith.previous')}
                   disabled={!prev}
                   onPress={() => prev && go(prev)}
-                  icon={<Text style={[styles.arrow, { color: prev ? palette.text : palette.muted }]}>{layoutRtl ? '\u200E›\u200E' : '‹'}</Text>}
+                  icon={<ChevronIcon to="back" size={22} color={prev ? palette.text : palette.muted} />}
                 />
                 <BarButton
                   label={marked ? t('hadith.removeBookmark') : t('hadith.bookmark')}
@@ -674,7 +674,7 @@ function HadithReaderScreenPage() {
                   label={t('hadith.next')}
                   disabled={!next}
                   onPress={() => next && go(next)}
-                  icon={<Text style={[styles.arrow, { color: next ? palette.text : palette.muted }]}>{layoutRtl ? '\u200E‹\u200E' : '›'}</Text>}
+                  icon={<ChevronIcon size={22} color={next ? palette.text : palette.muted} />}
                 />
               </Column>
             </View>

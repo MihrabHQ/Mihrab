@@ -32,6 +32,7 @@ import { useBookPaneInset } from '../native/FoldPosture';
 import { ToneIcon } from './ToneIcons';
 import { mushafToneChoice, prefsForTone, type MushafToneChoice } from './mushafTone';
 import { setQuranPrefs, useQuranPrefs } from './quranState';
+import { CheckIcon } from '../theme/icons';
 
 const TONES: readonly MushafToneChoice[] = ['paper', 'sepia', 'night', 'auto'];
 
@@ -173,10 +174,7 @@ export function RiwayahPicker({
                     A view that is not there cannot be mis-coloured. */}
                 <View style={styles.tick}>
                   {here ? (
-                    <Text
-                      style={[styles.tickMark, { color: palette.accentSolid }]}>
-                      ✓
-                    </Text>
+                    <CheckIcon size={16} color={palette.accentSolid} />
                   ) : null}
                 </View>
               </Pressable>

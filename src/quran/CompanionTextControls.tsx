@@ -39,6 +39,7 @@ import { TYPE } from '../theme/typography';
 import { useSheetSides } from '../responsive/sheetSides';
 import { TransliterationSwitch } from './TransliterationSwitch';
 import { useSheetNavigationReserve } from '../hooks/useSheetNavigationReserve';
+import { CheckIcon } from '../theme/icons';
 
 export type CompanionMode = 'translation' | 'tafsir';
 
@@ -209,9 +210,7 @@ export function CompanionTextControls({
                   {ed.label}
                 </Text>
                 {selected ? (
-                  <Text style={[styles.check, { color: palette.accent }]}>
-                    ✓
-                  </Text>
+                  <CheckIcon size={19} color={palette.accent} />
                 ) : null}
               </Pressable>
             );
@@ -254,9 +253,7 @@ export function CompanionTextControls({
                   {ed.label}
                 </Text>
                 {selected ? (
-                  <Text style={[styles.check, { color: palette.accent }]}>
-                    ✓
-                  </Text>
+                  <CheckIcon size={19} color={palette.accent} />
                 ) : null}
               </Pressable>
             );

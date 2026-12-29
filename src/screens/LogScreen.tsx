@@ -112,7 +112,6 @@ import { useClockFormatter } from '../hooks/useClockFormatter';
 import { useTabBarInset } from '../navigation/tabBarInset';
 import { useTabPageTop } from '../navigation/useTabPageTop';
 import { useTabBarScroll } from '../navigation/tabBarVisibility';
-import { TYPE } from '../theme/typography';
 import { useHijriCalendarVersion } from '../hijri/useHijriCalendarVersion';
 import { solidColor } from '../theme/appPalette';
 import { ramadanRows } from '../ramadan/ramadanSettings';
@@ -133,6 +132,7 @@ import { useLogStats } from './log/useLogStats';
 import { useSunnahTaps } from './log/useSunnahTaps';
 import { useLogRecords } from './log/useLogRecords';
 import { useDaySwipe } from './log/useDaySwipe';
+import { PenIcon } from '../theme/icons';
 
 export function LogScreen() {
   const { t, i18n } = useTranslation();
@@ -775,7 +775,7 @@ export function LogScreen() {
                     onPress={() => navigation.navigate('Fasting' as never)}
                     hitSlop={8}>
                     <Text style={[styles.prayerTime, { color: palette.accent }]}>
-                      {`${t('log.allUpcoming', 'All upcoming')} →`}
+                      {`${t('log.allUpcoming', 'All upcoming')} ›`}
                     </Text>
                   </Pressable>
                 </View>
@@ -950,14 +950,7 @@ export function LogScreen() {
                       hitSlop={8}
                       style={styles.noteToggle}
                     >
-                      <Text
-                        style={{
-                          color: savedNote ? palette.accent : palette.muted,
-                          fontSize: TYPE.callout.fontSize,
-                        }}
-                      >
-                        ✎
-                      </Text>
+                      <PenIcon size={15} color={savedNote ? palette.accent : palette.muted} />
                     </Pressable>
                   </View>
                   {/* A prayer whose time has not come cannot be recorded —
@@ -1124,8 +1117,8 @@ export function LogScreen() {
                   ? `${t('log.iftarAt', {
                       defaultValue: 'Iftar {{time}}',
                       time: clock(maghrib),
-                    })} · ${t('log.allUpcoming', 'All upcoming')} →`
-                  : `${t('log.allUpcoming', 'All upcoming')} →`}
+                    })} · ${t('log.allUpcoming', 'All upcoming')} ›`
+                  : `${t('log.allUpcoming', 'All upcoming')} ›`}
               </Text>
             </Pressable>
             {/* A Ramadan day with nothing said has two answers, not one:
@@ -1182,7 +1175,7 @@ export function LogScreen() {
               onPress={() => navigation.navigate('Fasting' as never)}
               style={[styles.panelSection, styles.fastSection]}>
               <Text style={[styles.fastMeta, { color: palette.accent }]}>
-                {`${t('fasting.makeUpLine', { count: makeUp.remaining })} →`}
+                {`${t('fasting.makeUpLine', { count: makeUp.remaining })} ›`}
               </Text>
             </Pressable>
           ) : null}

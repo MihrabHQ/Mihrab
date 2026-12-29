@@ -14,6 +14,7 @@ import { RADIUS, SPACING } from '../../theme/tokens';
 import { typeStyle } from '../../theme/typography';
 import { formatCivilDay } from '../../ramadan/formatDay';
 import type { OfferedDay } from '../../excused/excusedRamadan';
+import { CheckIcon } from '../../theme/icons';
 
 function ExcusedFastsSheetImpl({
   days,
@@ -70,7 +71,7 @@ function ExcusedFastsSheetImpl({
                     styles.box,
                     { borderColor: palette.accentSolid, backgroundColor: on ? palette.accentSolid : 'transparent' },
                   ]}>
-                  {on ? <Text style={[typeStyle('footnote'), styles.tick, { color: palette.onAccent }]}>✓</Text> : null}
+                  {on ? <CheckIcon size={14} color={palette.onAccent} /> : null}
                 </View>
                 <Text style={[typeStyle('callout'), styles.day, { color: palette.text }]}>
                   {formatCivilDay(d.date, i18n.language)}

@@ -1,5 +1,6 @@
 /** How wide the month's columns are, and when they scroll (screens/month/monthLayout.ts). */
-import { bareTime, monthLayout, scrolledTo, scrollX, textWidth } from '../src/screens/month/monthLayout';
+import { bareTime, monthLayout, scrolledTo, scrollX } from '../src/screens/month/monthLayout';
+import { textWidth } from '../src/utils/textWidth';
 import { TABLE_COLUMNS, type DisplayPrayerKey } from '../src/types/prayer';
 import { APP_LANGUAGES } from '../src/i18n/languages';
 import { weekdayNames } from '../src/utils/shortWeekdays';

@@ -11,7 +11,8 @@ import type { MonthDayEntry } from '../../prayer/loadMonthPrayerTimes';
 import { SPACING } from '../../theme/tokens';
 import { typeStyle } from '../../theme/typography';
 import { TABLE_COLUMNS, type DisplayPrayerKey } from '../../types/prayer';
-import { isMark, textWidth } from './monthLayout';
+import { textWidth } from '../../utils/textWidth';
+import { isMark } from './monthLayout';
 
 /** Past this the times no longer stand two to a row on any phone. */
 const MAX = 2;

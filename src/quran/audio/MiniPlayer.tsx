@@ -36,6 +36,7 @@ import {
 } from './playback';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
+import { CloseIcon } from '../../theme/icons';
 
 /** The verse list's. The muṣḥaf has its own, in the page's strip (PagePlayer.tsx). */
 export function MiniPlayer() {
@@ -233,7 +234,7 @@ export function MiniPlayer() {
           // Stop is destructive and sat flush against two harmless transport
           // glyphs. A filled square separates it from them.
           style={[styles.stopBtn, { backgroundColor: palette.controlBg }]}>
-          <Text style={[styles.closeGlyph, { color: palette.muted }]}>✕</Text>
+          <CloseIcon size={14} color={palette.muted} />
         </Pressable>
       </View>
 

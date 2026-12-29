@@ -4,7 +4,7 @@ import { useAppPalette } from '../../hooks/useAppPalette';
 import { TYPE, typeStyle } from '../../theme/typography';
 import { ROW_PADDING } from './Group';
 import { RADIUS, SPACING } from '../../theme/tokens';
-import { useLayoutRtl } from '../../i18n/useLayoutRtl';
+import { ArrowIcon, ChevronIcon } from '../../theme/icons';
 
 /**
  * Row — title, optional subtitle, optional trailing, inside a Group or bare
@@ -48,7 +48,6 @@ function RowImpl({
   titleStyle,
 }: Props) {
   const { palette } = useAppPalette();
-  const rtl = useLayoutRtl();
   const titleColor =
     tone === 'accent' ? palette.accent : tone === 'danger' ? palette.danger : palette.text;
   const body = (
@@ -81,11 +80,11 @@ function RowImpl({
       ) : null}
       {trailing}
       {onPress && !trailing ? (
-        <Text style={[styles.chevron, { color: tone ? titleColor : palette.muted }]}>
-          {/* '›' is mirrored by Unicode in right-to-left text; '→' is not,
-              so the arrow is chosen by the direction. */}
-          {tone ? (rtl ? '←' : '→') : '›'}
-        </Text>
+        tone ? (
+          <ArrowIcon size={18} color={titleColor} />
+        ) : (
+          <ChevronIcon size={16} color={palette.muted} />
+        )
       ) : null}
     </>
   );

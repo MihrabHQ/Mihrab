@@ -47,6 +47,7 @@ import { usePrayerSettings } from '../../../context/PrayerSettingsContext';
 import { SettingsPage } from '../SettingsPage';
 import { SPACING } from '../../../theme/tokens';
 import { TYPE } from '../../../theme/typography';
+import { StarIcon } from '../../../theme/icons';
 
 export function HelpMihrabSettingsScreen() {
   const { t } = useTranslation();
@@ -94,7 +95,7 @@ export function HelpMihrabSettingsScreen() {
           void openRatingPlace(place);
         }}
         accessory={
-          <Text style={[styles.star, { color: palette.accent }]}>★</Text>
+          <StarIcon filled size={18} color={palette.accent} />
         }
       />
     );

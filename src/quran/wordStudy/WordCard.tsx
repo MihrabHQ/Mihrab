@@ -17,7 +17,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useAppPalette } from '../../hooks/useAppPalette';
-import { useLayoutRtl } from '../../i18n/useLayoutRtl';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
 import { PlayIcon } from '../audio/PlaybackIcons';
@@ -27,6 +26,7 @@ import type { WordRecord } from './indexBuild';
 import { isolate, spacedRoot, wordGrammar, wordRoots } from './labels';
 import type { StemSegment } from './parse';
 import { wordStudyRoots } from './wordStudyStore';
+import { ChevronIcon } from '../../theme/icons';
 
 export const WORD_STUDY_CREDIT_URL = 'https://corpus.quran.com';
 
@@ -80,7 +80,6 @@ export function WordCard({
 }) {
   const { t, i18n } = useTranslation();
   const { palette } = useAppPalette();
-  const rtl = useLayoutRtl();
   const arabic = i18n.language === 'ar';
   const glyph = useMemo(
     () => ayahGlyphWords(surah, ayah, glyphs).find(w => !w.isEnd && w.position === position) ?? null,
@@ -121,7 +120,7 @@ export function WordCard({
                 : ''
               : word.m}
           </Text>
-          <Text style={[styles.chevron, { color: palette.muted }]}>{open ? '▴' : '▾'}</Text>
+          <ChevronIcon to={open ? 'up' : 'down'} size={10} color={palette.muted} />
         </Pressable>
       </View>
 
@@ -142,7 +141,7 @@ export function WordCard({
                 style={({ pressed }) => [styles.rootButton, pressed && styles.pressed]}>
                 <Text style={[styles.row, styles.rootLine, { color: palette.accentSolid }]}>{line}</Text>
                 {/* Onward, which is leftward in a right-to-left layout. */}
-                <Text style={[styles.row, { color: palette.accentSolid }]}>{rtl ? '‹' : '›'}</Text>
+                <ChevronIcon size={10} color={palette.accentSolid} />
               </Pressable>
             ) : (
               <Text key={r} style={[styles.row, { color: palette.text }]}>

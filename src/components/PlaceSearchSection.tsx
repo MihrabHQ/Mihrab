@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { searchPlaces, type GeocodedPlace } from '../geocoding/nominatim';
 import { suggestPlaces } from '../geocoding/suggestPlaces';
-import { SearchIcon } from '../theme/icons';
+import { CheckIcon, SearchIcon } from '../theme/icons';
 import {
   bannerEdgeStyle,
   cardEdgeStyle,
@@ -191,9 +191,7 @@ export function PlaceSearchSection({
               ? t('placeSearch.selectedTitle')
               : t('placeSearch.appliedTitle')
           }: ${appliedLabel}`}>
-          <Text style={[styles.appliedCheck, { color: palette.accent }]}>
-            ✓
-          </Text>
+          <CheckIcon size={19} color={palette.accent} />
           <View style={styles.appliedTextWrap}>
             <Text style={[styles.appliedTitle, { color: palette.text }]}>
               {confirmVariant === 'selected'

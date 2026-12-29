@@ -16,7 +16,6 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { IS_WEB_APP } from '../../config/webApp';
 import { useAppPalette } from '../../hooks/useAppPalette';
-import { useLayoutRtl } from '../../i18n/useLayoutRtl';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
 import { onWordReaderRead, subscribeWordReaderSilent } from '../audio/wordReader';
@@ -28,6 +27,7 @@ import { NOTICE_MS } from '../WordReaderNotice';
 import type { WordRecord } from './indexBuild';
 import { isolate, spacedRoot, wordRoots } from './labels';
 import { wordStudyAyah } from './wordStudyStore';
+import { ChevronIcon } from '../../theme/icons';
 
 export const CHIP_MS = 4000;
 
@@ -48,7 +48,6 @@ export function WordReaderChip({
 }) {
   const { t, i18n } = useTranslation();
   const { palette } = useAppPalette();
-  const rtl = useLayoutRtl();
   const [shown, setShown] = useState<Shown | null>(null);
   /** The notice is saying why nothing played: the chip waits for it. */
   const [waiting, setWaiting] = useState(false);
@@ -132,7 +131,7 @@ export function WordReaderChip({
           {text}
         </Text>
       ) : null}
-      <Text style={[styles.more, { color: palette.muted }]}>{rtl ? '‹' : '›'}</Text>
+      <ChevronIcon size={12} color={palette.muted} />
     </Pressable>
   );
 }

@@ -64,8 +64,8 @@ it('every pushed page but the mushaf puts the back chevron on the trailing edge 
   expect(opts).toMatch(/headerLeft: undefined/);
   expect(opts).toMatch(/headerRight: undefined/);
   const f = read('src/navigation/trailingBackOptions.tsx');
-  expect(f).toMatch(/Platform\.OS !== 'ios' \|\| !rtl/);
+  expect(f).toMatch(/Platform\.OS === 'ios' \? rtl : Platform\.OS === 'android' && rtl !== I18nManager\.isRTL/);
   expect(f).toMatch(/headerBackVisible: false/);
   // Glyph follows the app's direction, not the device's.
-  expect(f).toMatch(/<TabBackButton onPress=\{\(\) => navigation\.goBack\(\)\} \/>/);
+  expect(f).toMatch(/<TabBackButton inSystemBar onPress=\{\(\) => navigation\.goBack\(\)\} \/>/);
 });

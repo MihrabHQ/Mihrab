@@ -5,6 +5,7 @@ import Svg, { Path } from 'react-native-svg';
 import { useAppPalette } from '../hooks/useAppPalette';
 import { useLayoutRtl } from '../i18n/useLayoutRtl';
 import { HOME_TAB } from './useAndroidSubScreenBack';
+import { isMacCatalyst } from '../responsive/breakpoints';
 import { SPACING } from '../theme/tokens';
 
 /**
@@ -99,6 +100,7 @@ export function TabBackButton({
   onPress,
   label,
   inNativeHeader = false,
+  inSystemBar = false,
   color,
   chevron = Platform.OS === 'ios',
 }: {
@@ -118,6 +120,8 @@ export function TabBackButton({
    * on `BackArrow`.
    */
   inNativeHeader?: boolean;
+  /** In the system's bar, but on the app's side of it (trailingBackOptions). */
+  inSystemBar?: boolean;
   /**
    * The arrow's ink, when the bar is not the app's own colour — the
    * muṣḥaf's header takes the page's tone, near-black at night.
@@ -133,6 +137,10 @@ export function TabBackButton({
   const { palette } = useAppPalette();
   const navigation = useNavigation();
   const appRtl = useLayoutRtl();
+  // The iPhone and iPad put a back button of their own in a round of glass;
+  // ours, on the pages whose bar is drawn here, is the same shape. In a bar
+  // of the system's (`inSystemBar`) it is given its round by the system.
+  const round = Platform.OS === 'ios' && !isMacCatalyst && !inNativeHeader && !inSystemBar && color === undefined;
   return (
     <Pressable
       accessibilityRole="button"
@@ -142,7 +150,11 @@ export function TabBackButton({
       // selects the Today tab, which is what the hardware button has
       // always done from here.
       onPress={onPress ?? (() => navigation.navigate(HOME_TAB as never))}
-      style={({ pressed }) => [styles.button, pressed && styles.pressed]}>
+      style={({ pressed }) => [
+        styles.button,
+        round && [styles.round, { backgroundColor: palette.card, borderColor: palette.border }],
+        pressed && styles.pressed,
+      ]}>
       {/* `textSolid`, not `text`: under Liquid Glass the semantic colour
           is a PlatformColor, and react-native-svg given one draws nothing
           — the arrow would simply not be there. */}
@@ -162,6 +174,17 @@ const styles = StyleSheet.create({
     paddingStart: SPACING.sm,
     paddingEnd: SPACING.xs,
     paddingVertical: SPACING.xs,
+  },
+  round: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: StyleSheet.hairlineWidth,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingStart: 0,
+    paddingEnd: 0,
+    marginStart: SPACING.sm,
   },
   pressed: { opacity: 0.55 },
 });

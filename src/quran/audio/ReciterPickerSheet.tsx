@@ -78,6 +78,7 @@ import { formatBytes } from '../downloadsUi';
 import { IS_WEB_APP } from '../../config/webApp';
 import { solidColor } from '../../theme/appPalette';
 import { useSheetNavigationReserve } from '../../hooks/useSheetNavigationReserve';
+import { CheckIcon, CloseIcon } from '../../theme/icons';
 
 /**
  * A trash can, drawn.
@@ -308,14 +309,7 @@ export function ReciterPickerSheet({ visible, onClose }: Props) {
           </Text>
         </Pressable>
         {selected ? (
-          <Text
-            style={{
-              color: palette.accentSolid,
-              fontSize: TYPE.title3.fontSize,
-            }}
-          >
-            ✓
-          </Text>
+          <CheckIcon size={19} color={palette.accentSolid} />
         ) : null}
         {/* The audio controls.
             ── ISSUE #55 ────────────────────────────────────────────────
@@ -337,7 +331,7 @@ export function ReciterPickerSheet({ visible, onClose }: Props) {
             onPress={() => cancelQuranDownload()}
             style={[styles.iconBtn, { borderColor: palette.border }]}
           >
-            <Text style={[styles.icon, { color: palette.text }]}>✕</Text>
+            <CloseIcon size={14} color={palette.text} />
           </Pressable>
         ) : stats ? (
           <>

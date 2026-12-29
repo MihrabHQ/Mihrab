@@ -58,6 +58,7 @@ import { Column } from './Column';
 import { HadithPage } from './HadithPage';
 import { PackGate, useManifest } from './PackGate';
 import { keyUnder } from '../../i18n/textKey';
+import { CloseIcon } from '../../theme/icons';
 
 /** How long a place waits before it is written: scrolling passes pages quickly. */
 const PLACE_DELAY_MS = 1000;
@@ -620,7 +621,7 @@ function PdfReader({ id, title, path, pages, ratio, toPage, rtl }: { id: string;
               style={({ pressed }) => [styles.exitFull, { top: insets.top + SPACING.sm, end: insets.right + SPACING.md }, pressed && styles.pressed]}
               testID="library-pdf-exit-full"
             >
-              <Text style={styles.exitFullText}>✕</Text>
+              <CloseIcon size={15} color={PAPER} />
             </Pressable>
           ) : null}
         </View>

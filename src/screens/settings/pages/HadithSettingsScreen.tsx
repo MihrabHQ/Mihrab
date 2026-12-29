@@ -35,6 +35,7 @@ import { NestedPageRows } from '../NestedPageRows';
 import { SettingsGroup, SettingsLinkRow } from '../SettingsGroup';
 import { SettingsPage } from '../SettingsPage';
 import { IS_WEB_APP } from '../../../config/webApp';
+import { CheckIcon } from '../../../theme/icons';
 
 export function HadithSettingsScreen() {
   const { t } = useTranslation();
@@ -70,7 +71,7 @@ export function HadithSettingsScreen() {
                 <Text style={[styles.title, { color: chosen ? palette.accentSolid : palette.text }]}>
                   {t(`hadith.level.${lv}`)}
                 </Text>
-                {chosen ? <Text style={[styles.tick, { color: palette.accentSolid }]}>✓</Text> : null}
+                {chosen ? <CheckIcon size={17} color={palette.accentSolid} /> : null}
               </Pressable>
             );
           })}

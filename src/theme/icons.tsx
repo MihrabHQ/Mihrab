@@ -639,16 +639,17 @@ export function CountIcon({ size = 24, color }: { size?: number; color?: ColorVa
 
 /**
  * An arrowhead. `forward` and `back` follow the page's direction (in Arabic
- * and Urdu forward points left); `down` and `up` are for a row that opens.
+ * and Urdu forward points left); `down` and `up` are for a row that opens,
+ * `left` and `right` for a muṣḥaf's pages, which turn one way in every language.
  *
  * These, and the marks below, were letters ("‹", "⋯", "✎") until they were
  * drawn: a letter grows with the reader's text and is cut by its button,
  * looks different on each phone, and does not turn round in Arabic.
  */
-export function ChevronIcon({ size = 24, color, to = 'forward' }: IconProps & { to?: 'forward' | 'back' | 'down' | 'up' }) {
+export function ChevronIcon({ size = 24, color, to = 'forward' }: IconProps & { to?: 'forward' | 'back' | 'down' | 'up' | 'left' | 'right' }) {
   const rtl = useLayoutRtl();
   const d =
-    to === 'down' ? 'M5 9l7 7 7-7' : to === 'up' ? 'M5 15l7-7 7 7' : (to === 'forward') !== rtl ? 'M9 5l7 7-7 7' : 'M15 5l-7 7 7 7';
+    to === 'down' ? 'M5 9l7 7 7-7' : to === 'up' ? 'M5 15l7-7 7 7' : to === 'right' || (to === 'forward' && !rtl) || (to === 'back' && rtl) ? 'M9 5l7 7-7 7' : 'M15 5l-7 7 7 7';
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
       <Path d={d} fill="none" stroke={color} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />

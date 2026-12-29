@@ -65,7 +65,7 @@ import {
 import { formatDayWhen, khatmahDayWhen } from '../../quran/khatmahDayWhen';
 import type { KhatmahTarget } from '../../quran/khatmahTarget';
 import type { QuranCardKhatmah } from '../../quran/quranCardState';
-import { QuranBookIcon } from '../../theme/icons';
+import { MoreIcon, QuranBookIcon } from '../../theme/icons';
 import { DayRow, DayTick } from './DayRow';
 import { TYPE } from '../../theme/typography';
 import { RADIUS, SPACING } from '../../theme/tokens';
@@ -257,7 +257,7 @@ export function KhatmahCard({
           onPress={() => setKhatmahMenuVisible(true)}
           hitSlop={{ top: 8, bottom: 8, left: 8 }} // rtl-safe: only makes the target larger
           style={styles.khatmahMore}>
-          <Text style={[styles.khatmahMoreGlyph, { color: palette.muted }]}>⋯</Text>
+          <MoreIcon size={17} color={palette.muted} />
         </Pressable>
         {/* Not when pressing would do nothing: with only skipped pages left
             the last portion is already read (`khatmahCanFinish`). Once the

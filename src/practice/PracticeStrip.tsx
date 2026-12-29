@@ -100,7 +100,7 @@ type Props = {
   onReachOldest?: () => void;
 };
 
-function PracticeStripImpl({ days, selectedKey, emphasise, onSelectDay, onReachOldest }: Props) {
+function PracticeStripImpl({ days: given, selectedKey, emphasise, onSelectDay, onReachOldest }: Props) {
   const { t, i18n } = useTranslation();
   const { palette } = useAppPalette();
   const { fontScale } = useWindowDimensions();
@@ -113,6 +113,13 @@ function PracticeStripImpl({ days, selectedKey, emphasise, onSelectDay, onReachO
   const accent = String(palette.accentSolid);
   const danger = solidColor(palette, 'danger');
 
+  // Up to today, and in sevens that end on it. The rest of this week is not
+  // drawn: it stood at the end as a gap of up to six empty days, under the
+  // name of a month that had not begun.
+  const days = useMemo(() => {
+    const past = given.filter(d => !d.future);
+    return past.length > 7 ? past.slice(past.length % 7) : past;
+  }, [given]);
   const [width, setWidth] = useState(0);
   const scale = stripScale(width);
   const week = WEEK * scale;
@@ -288,7 +295,7 @@ function PracticeStripImpl({ days, selectedKey, emphasise, onSelectDay, onReachO
               // A week not on show: its width, and nothing in it.
               return <View key={`blank-${week[0]?.key}`} style={sized.blankWeek} />;
             }
-            return week.map(day => {
+            return week.map((day, d) => {
             const selected = !day.future && day.key === selectedKey;
             const dim = emphasise !== undefined && !emphasise.has(day.key) && !day.future && !selected;
             const endOfWeek = day.weekday === 6;
@@ -321,7 +328,7 @@ function PracticeStripImpl({ days, selectedKey, emphasise, onSelectDay, onReachO
                   {day.monthStart ? (
                     <Text
                       // The last days of the strip have no room after them for the word.
-                      style={[styles.monthText, w === weekCount - 1 && day.weekday > 3 && styles.monthTextLate, { color: palette.muted }]}
+                      style={[styles.monthText, w === weekCount - 1 && d > week.length - 3 && styles.monthTextLate, { color: palette.muted }]}
                       numberOfLines={1}>
                       {monthLabelFor(day.key, i18n.language)}
                     </Text>

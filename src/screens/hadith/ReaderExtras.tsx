@@ -44,6 +44,7 @@ import { inputChromeStyle } from '../../theme/chrome';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
 import type { TFunction } from 'i18next';
+import { CheckIcon, ChevronIcon } from '../../theme/icons';
 
 const now = () => Date.now();
 /** A folder's id: made once, never shown. */
@@ -91,7 +92,7 @@ function Choice({ label, chosen, onPress, testID }: { label: string; chosen?: bo
       style={({ pressed }) => [styles.choice, { borderColor: palette.border ?? palette.muted }, pressed && styles.pressed]}
     >
       <Text style={[styles.choiceText, { color: chosen ? palette.accentSolid : palette.text }]}>{label}</Text>
-      {chosen ? <Text style={[styles.choiceText, { color: palette.accentSolid }]}>✓</Text> : null}
+      {chosen ? <CheckIcon size={17} color={palette.accentSolid} /> : null}
     </Pressable>
   );
 }
@@ -267,7 +268,7 @@ export function ListTools({
               <Text style={[styles.folderName, { color: palette.text }]} numberOfLines={1}>
                 {name}
               </Text>
-              <Text style={[styles.folderCount, { color: palette.muted }]}>›</Text>
+              <ChevronIcon size={13} color={palette.muted} />
             </Pressable>
           ))}
           <Link label={`+ ${t('hadith.folder.new')}`} onPress={() => setNaming('new')} testID="hadith-folders-new" />

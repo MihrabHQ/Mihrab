@@ -17,6 +17,7 @@ import { hasFolderPicker } from '../../sync/folderAccess';
 import { syncIsReady } from '../../sync/runSync';
 import { noticeStyles } from '../home/PermissionBanners';
 import { hasSecureRandom } from '../../sync/secureRandom';
+import { CloseIcon } from '../../theme/icons';
 
 /**
  * "Your record can live on more than one device" — said once, where it is
@@ -244,7 +245,7 @@ export function SyncHint({ place, when }: Props) {
           testID={`sync-hint-dismiss-${place}`}
           onPress={onDismiss}
           hitSlop={10}>
-          <Text style={[noticeStyles.close, { color: palette.muted }]}>✕</Text>
+          <CloseIcon size={15} color={palette.muted} />
         </Pressable>
       </View>
     </Animated.View>

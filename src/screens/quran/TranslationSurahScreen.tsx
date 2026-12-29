@@ -60,7 +60,7 @@ import { useWindowSize } from '../../responsive/windowSize';
 import { useTranslation } from 'react-i18next';
 import { useHeaderHeight } from '@react-navigation/elements';
 import { TilawahIcon } from '../../quran/audio/PlaybackIcons';
-import { QuranBookIcon } from '../../theme/icons';
+import { QuranBookIcon, StarIcon } from '../../theme/icons';
 import { TopActivity } from '../../navigation/TopActivity';
 import { desktopSize } from '../../responsive/desktop';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -1175,7 +1175,7 @@ export function TranslationSurahScreen({
             </View>
           ) : null}
           {starred ? (
-            <Text style={{ color: palette.accentSolid, fontSize: TYPE.footnote.fontSize }}>★</Text>
+            <StarIcon filled size={13} color={palette.accentSolid} />
           ) : null}
           <Text
             style={[

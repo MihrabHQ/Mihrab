@@ -33,6 +33,7 @@ import { TYPE } from '../../../theme/typography';
 import { SettingsGroup } from '../SettingsGroup';
 import { SettingsPage } from '../SettingsPage';
 import { IS_WEB_APP } from '../../../config/webApp';
+import { CheckIcon } from '../../../theme/icons';
 
 /** The languages to offer: named by our copy's manifest, already here, or the app's own. */
 export function offeredHadithLanguages(
@@ -97,7 +98,7 @@ export function HadithLanguageSettingsScreen() {
                 ]}>
                 <Text style={[styles.title, { color: on ? palette.accentSolid : palette.text }]}>{row.title}</Text>
                 {row.count != null ? <Text style={[styles.count, { color: palette.muted }]}>{row.count}</Text> : null}
-                {on ? <Text style={[styles.tick, { color: palette.accentSolid }]}>✓</Text> : null}
+                {on ? <CheckIcon size={17} color={palette.accentSolid} /> : null}
               </Pressable>
             );
           })}

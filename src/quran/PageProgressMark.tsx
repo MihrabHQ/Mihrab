@@ -17,7 +17,7 @@
  * watch; this is a state, and a state that blinks is an alarm.
  */
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useQuranSelector } from './quranState';
 import type { QuranState } from './quranTypes';
 import {
@@ -29,6 +29,7 @@ import { khatmahPageInWindow } from './khatmahSchedule';
 import { toggleKhatmahPageDone } from './khatmahActions';
 import { DEFAULT_RIWAYAH, type RiwayahId } from './riwayat';
 import { useKhatmahSession } from './SessionDot';
+import { CheckIcon } from '../theme/icons';
 
 /**
  * Tokens-ok: these two are a status pair, read at a glance, not theme ink.
@@ -124,7 +125,7 @@ export function PageProgressMark({
       onPress={() => toggleKhatmahPageDone(page, riwayah)}
       style={[styles.slot, { width: size + 3, height: size + 3 }]}>
       {done ? (
-        <Text style={[styles.check, { color: DONE, fontSize: size + 2 }]}>✓</Text>
+        <CheckIcon size={17} color={DONE} />
       ) : (
         <View
           style={[

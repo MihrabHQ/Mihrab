@@ -22,6 +22,7 @@ import {
 } from '../../notifications/prayerNotifications';
 import { modalStyles } from './modalStyles';
 import { useSheetPadding } from '../../responsive/sheetSides';
+import { CloseIcon } from '../../theme/icons';
 
 type Props = {
   visible: boolean;
@@ -236,14 +237,7 @@ export const SoundPickerModal = memo(function SoundPickerModal({
                           { borderColor: palette.border },
                         ]}
                       >
-                        <Text
-                          style={[
-                            modalStyles.soundPreviewIcon,
-                            { color: palette.muted },
-                          ]}
-                        >
-                          ✕
-                        </Text>
+                        <CloseIcon size={14} color={palette.muted} />
                       </Pressable>
                     )}
                     {canPreview && (

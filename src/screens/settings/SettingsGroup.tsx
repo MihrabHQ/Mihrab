@@ -55,6 +55,7 @@ import { HelpText } from '../../components/ui/InfoSheet';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
 import { solidColor } from '../../theme/appPalette';
+import { ChevronIcon } from '../../theme/icons';
 
 /**
  * A titled family of settings, in one card.
@@ -208,13 +209,7 @@ export function SettingsLinkRow({
         ) : null}
       </View>
       {accessory ?? (
-        <Text
-          style={[
-            styles.chevron,
-            { color: destructive ? palette.danger : palette.accentSolid },
-          ]}>
-          ›
-        </Text>
+        <ChevronIcon size={18} color={destructive ? palette.danger : palette.accentSolid} />
       )}
     </Pressable>
   );
@@ -247,7 +242,7 @@ export function SettingsNavRow({
           <Text style={[styles.help, { color: palette.muted }]}>{subtitle}</Text>
         ) : null}
       </View>
-      <Text style={[styles.chevron, { color: palette.accentSolid }]}>›</Text>
+      <ChevronIcon size={18} color={palette.accentSolid} />
     </Pressable>
   );
 }

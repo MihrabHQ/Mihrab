@@ -18,6 +18,7 @@ import { TYPE } from '../../theme/typography';
 import { setQuranPrefs, useQuranPrefs } from '../quranState';
 import { readingOf, resolveRiwayah, riwayahById, type RiwayahId } from '../riwayat';
 import { findReciter, playableReciters, reciterRiwayah, sortedReciters } from './reciters';
+import { CloseIcon } from '../../theme/icons';
 
 const DISMISSED_KEY = 'mihrab.voiceHint.dismissed';
 /** At most this many voices on the line; the picker has the rest. */
@@ -80,7 +81,7 @@ export function ReadingVoiceHint() {
             setDismissed(pageReading);
             void AsyncStorage.setItem(DISMISSED_KEY, pageReading).catch(() => undefined);
           }}>
-          <Text style={[styles.close, { color: palette.muted }]}>✕</Text>
+          <CloseIcon size={14} color={palette.muted} />
         </Pressable>
       </View>
       <View style={styles.voices}>

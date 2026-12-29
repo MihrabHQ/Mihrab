@@ -189,7 +189,7 @@ function OddNightRowsImpl({
               {t('ramadan.oddNightSought', 'Laylat al-Qadr is sought in the odd nights of the last ten.')}
             </Text>
           </View>
-          <Text style={[typeStyle('callout'), { color: palette.accent }]}>{`${t('ramadan.oddNightDua', 'Dua')} →`}</Text>
+          <Text style={[typeStyle('callout'), { color: palette.accent }]}>{`${t('ramadan.oddNightDua', 'Dua')} ›`}</Text>
         </Pressable>
       ) : null}
       <RamadanChoiceSheet<Answer>

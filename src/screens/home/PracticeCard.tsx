@@ -37,6 +37,7 @@ import { PracticeStrip } from '../../practice/PracticeStrip';
 import { HOME_TABLE_RADIUS } from './tokens';
 import { SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
+import { ArrowIcon } from '../../theme/icons';
 
 /** The graph itself, without a card: the Log's card on a wide page has one of its own (LogCard). */
 export function PracticeGraph() {
@@ -128,7 +129,7 @@ function PracticeCardImpl() {
         <Text style={[styles.openLabel, { color: palette.accent }]}>
           {t('log.openLogFromHome', 'Open the Log')}
         </Text>
-        <Text style={{ color: palette.accent, fontSize: TYPE.callout.fontSize }}>→</Text>
+        <ArrowIcon size={15} color={palette.accent} />
       </Pressable>
     </View>
   );

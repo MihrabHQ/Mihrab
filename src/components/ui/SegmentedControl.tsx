@@ -1,9 +1,11 @@
-import { memo } from 'react';
+import { memo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAppPalette } from '../../hooks/useAppPalette';
 import { cardEdgeStyle } from '../../theme/chrome';
 import { RADIUS, SPACING } from '../../theme/tokens';
-import { typeStyle } from '../../theme/typography';
+import { TYPE, typeStyle } from '../../theme/typography';
+import { textWidth } from '../../utils/textWidth';
+import { useFontScale } from '../../hooks/useFontScale';
 
 /**
  * SegmentedControl — one container, several segments, one selected
@@ -51,13 +53,17 @@ function SegmentedControlImpl<K extends string>({
   testID,
 }: Props<K>) {
   const { palette, isDark } = useAppPalette();
+  const fontScale = useFontScale();
+  const [width, setWidth] = useState(0);
+  const stacked = !segmentsFit(segments.map(s => s.label), width, fontScale);
   const chosen = [cardEdgeStyle(palette), { backgroundColor: selectedSegmentFill(palette, isDark) }];
   return (
     <View
       accessibilityRole="radiogroup"
       accessibilityLabel={accessibilityLabel}
       testID={testID}
-      style={[styles.track, { backgroundColor: palette.controlBg }]}>
+      onLayout={e => setWidth(Math.round(e.nativeEvent.layout.width))}
+      style={[styles.track, stacked && styles.trackStacked, { backgroundColor: palette.controlBg }]}>
       {segments.map(seg => {
         const selected = seg.key === value;
         return (
@@ -67,7 +73,7 @@ function SegmentedControlImpl<K extends string>({
             accessibilityState={{ selected, checked: selected }}
             accessibilityLabel={seg.accessibilityLabel ?? seg.label}
             onPress={() => onChange(seg.key)}
-            style={[styles.segment, selected && chosen]}>
+            style={[styles.segment, stacked && styles.segmentStacked, selected && chosen]}>
             <Text
               style={[
                 typeStyle('headline'),
@@ -78,7 +84,7 @@ function SegmentedControlImpl<K extends string>({
               // Last resort for a long word in a narrow window: shrink the
               // type a little rather than cut the word.
               adjustsFontSizeToFit
-              minimumFontScale={0.85}>
+              minimumFontScale={MIN_SCALE}>
               {seg.label}
             </Text>
           </Pressable>
@@ -88,7 +94,21 @@ function SegmentedControlImpl<K extends string>({
   );
 }
 
+/**
+ * Whether the words stand side by side, shrunk by no more than the label
+ * allows. Before the control has a width they are taken to: most do. With the
+ * phone's largest text "Surah" and "Juz" were an "S…" and a "J."
+ */
+export function segmentsFit(labels: readonly string[], width: number, fontScale: number): boolean {
+  if (width <= 0) return true;
+  const words = labels.reduce((sum, l) => sum + textWidth(l, TYPE.headline.fontSize * fontScale) * MIN_SCALE + 2 * SPACING.sm, 0);
+  return words + 2 * SPACING.xs + 2 * (labels.length - 1) <= width;
+}
+
 export const SegmentedControl = memo(SegmentedControlImpl) as typeof SegmentedControlImpl;
+
+/** The most a label shrinks before the segments are stacked instead. */
+const MIN_SCALE = 0.85;
 
 /** The selected segment's surface: the one that stands furthest from `controlBg`. */
 export function selectedSegmentFill<P extends { bg: unknown; card: unknown }>(palette: P, isDark: boolean): P['bg'] | P['card'] {
@@ -115,5 +135,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: SPACING.sm,
   },
+  trackStacked: { flexDirection: 'column' },
+  segmentStacked: { flexGrow: 0, flexShrink: 0, minHeight: 48, paddingVertical: SPACING.xs },
   label: { textAlign: 'center' },
 });

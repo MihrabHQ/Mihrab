@@ -38,8 +38,9 @@ describe('Settings › Quran', () => {
 
 describe('a chevron that leads on points the way the layout reads', () => {
   it('on the card’s root line and on the search’s root row', () => {
-    expect(read('src/quran/wordStudy/WordCard.tsx')).toContain("{rtl ? '‹' : '›'}");
-    expect(sourceOf('src/screens/QuranScreen.tsx')).toContain("{layoutRtl ? '‹' : '›'}");
+    expect(read('src/quran/wordStudy/WordCard.tsx')).toMatch(/<ChevronIcon size/);
+    expect(sourceOf('src/screens/QuranScreen.tsx')).toMatch(/<ChevronIcon size/);
+    // Which turns with the page (theme/icons.tsx); `drawnIcons.test.tsx` holds it.
   });
 });
 

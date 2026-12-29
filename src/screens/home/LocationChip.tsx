@@ -28,6 +28,7 @@ import { useBookPanePadding } from '../../native/FoldPosture';
 import { TABULAR_MAX_FONT_SCALE } from '../../theme/textScale';
 import { TYPE, typeStyle } from '../../theme/typography';
 import { useSheetSides } from '../../responsive/sheetSides';
+import { CheckIcon } from '../../theme/icons';
 
 /** What the page's edges, the pin, the Qibla and the cog take of the hero's row, dp; and a letter of the name, about. */
 const ROW_TAKEN = 218;
@@ -398,12 +399,7 @@ function LocationChipImpl({ compactHeader = false, column = false, ink, besideQi
                 </Text>
               </View>
               {isAuto ? (
-                <Text
-                  accessibilityElementsHidden
-                  importantForAccessibility="no"
-                  style={[typeStyle('headline'), { color: palette.accent }]}>
-                  ✓
-                </Text>
+                <CheckIcon size={17} color={palette.accent} />
               ) : null}
             </Pressable>
             {isAuto && notUpdated ? (
@@ -462,12 +458,7 @@ function LocationChipImpl({ compactHeader = false, column = false, ink, besideQi
                     </Text>
                   </View>
                   {isActive ? (
-                    <Text
-                      accessibilityElementsHidden
-                      importantForAccessibility="no"
-                      style={[typeStyle('headline'), { color: palette.accent }]}>
-                      ✓
-                    </Text>
+                    <CheckIcon size={17} color={palette.accent} />
                   ) : null}
                 </Pressable>
               );

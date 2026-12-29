@@ -21,7 +21,7 @@ import { usePrayerSettings } from '../context/PrayerSettingsContext';
 import type { GeocodedPlace } from '../geocoding/nominatim';
 import { useKeyboardAwareScroll } from '../hooks/useKeyboardAwareScroll';
 import { inputChromeStyle } from '../theme/chrome';
-import { MapPinIcon, SearchIcon } from '../theme/icons';
+import { ChevronIcon, MapPinIcon, SearchIcon } from '../theme/icons';
 import { RADIUS, SPACING } from '../theme/tokens';
 import { CoordinatesFold } from './CoordinatesFold';
 import { PlaceSearchSection } from './PlaceSearchSection';
@@ -350,8 +350,9 @@ export function LocationSetup({ palette, hideIntro, unavailable }: Props) {
         accessibilityLabel={t('common.back')}
         onPress={() => setStep('choose')}
         hitSlop={12}>
+        <ChevronIcon to="back" size={18} color={palette.accent} />
         <Text style={[styles.back, { color: palette.accent }]}>
-          ← {t('common.back')}
+          {t('common.back')}
         </Text>
       </Pressable>
       <Text style={[styles.headline, { color: palette.text }]}>

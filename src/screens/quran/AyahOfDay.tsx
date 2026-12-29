@@ -38,6 +38,7 @@ import { ayahShareText, ayahWithTafsirShareText } from '../../share/shareText';
 import { cardEdgeStyle } from '../../theme/chrome';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE, arabicTextStyle } from '../../theme/typography';
+import { ChevronIcon } from '../../theme/icons';
 
 /** A tafsir longer than this opens at four lines, with "Show more". */
 const LONG_TAFSIR = 220;
@@ -138,7 +139,7 @@ function AyahOfDayShown({ riwayah }: Props) {
         <Text style={[styles.reference, { color: palette.accentSolid }]} numberOfLines={1}>
           {reference}
         </Text>
-        <Text style={[styles.chevron, { color: palette.muted }]}>{open ? '⌃' : '⌄'}</Text>
+        <ChevronIcon to={open ? 'up' : 'down'} size={12} color={palette.muted} />
       </Pressable>
       {open && text ? (
         <>

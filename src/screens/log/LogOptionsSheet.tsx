@@ -49,6 +49,7 @@ import { StripLegend } from '../../practice/PracticeStrip';
 import { solidColor } from '../../theme/appPalette';
 import type { ExcusedPeriod } from '../../excused/excused';
 import { scopeLabel, slotLabel } from './slotLabel';
+import { MoreIcon } from '../../theme/icons';
 
 export type ExcusedOptions = {
   enabled: boolean;
@@ -433,7 +434,7 @@ export function LogOptionsButton({ onPress }: { onPress: () => void }) {
         { backgroundColor: palette.controlBg },
         pressed && styles.pressed,
       ]}>
-      <Text style={[styles.moreGlyph, { color: palette.text }]}>⋯</Text>
+      <MoreIcon size={17} color={palette.text} />
     </Pressable>
   );
 }

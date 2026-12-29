@@ -8,14 +8,14 @@
  * `StartButtons`, further down.
  */
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useAppPalette } from '../../hooks/useAppPalette';
 import { useRenderClock } from '../../hooks/useRenderClock';
 import type { KhatmahTarget } from '../../quran/khatmahTarget';
 import type { QuranCardKhatmah } from '../../quran/quranCardState';
 import { cardEdgeStyle } from '../../theme/chrome';
-import { CheckIcon } from '../../theme/icons';
+import { CheckIcon, ChevronIcon } from '../../theme/icons';
 import { RADIUS } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
 import { DayRow } from './DayRow';
@@ -54,7 +54,7 @@ export function TodayCard({
           label={`${title} · ${sub}`}
           expanded={open}
           onPress={() => setOpen(o => !o)}>
-          <Text style={[styles.chevron, { color: palette.muted }]}>{open ? '⌃' : '⌄'}</Text>
+          <View style={styles.chevron}><ChevronIcon to={open ? 'up' : 'down'} size={12} color={palette.muted} /></View>
         </DayRow>
       ) : null}
       {allDone && !open ? null : (

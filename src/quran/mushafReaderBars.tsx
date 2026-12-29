@@ -21,6 +21,7 @@ import { RADIUS, SPACING } from '../theme/tokens';
 import { TYPE } from '../theme/typography';
 import { useVerticalBarInsets } from '../native/VerticalBar';
 import { sure } from '../utils/sure';
+import { CloseIcon } from '../theme/icons';
 
 // ── Chrome ────────────────────────────────────────────────────────────
 
@@ -149,7 +150,7 @@ export function MushafPageHeader({
           hitSlop={12}
           onPress={onExitFullscreen}
           style={styles.exitBtn}>
-          <Text style={[styles.exitGlyph, { color: ornament }]}>✕</Text>
+          <CloseIcon size={15} color={ornament} />
         </Pressable>
       </View>
     ) : null;

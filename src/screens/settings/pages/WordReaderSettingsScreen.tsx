@@ -16,6 +16,7 @@ import { SettingsGroup, SettingsToggleRow } from '../SettingsGroup';
 import { SettingsPage } from '../SettingsPage';
 import { TYPE, arabicTextStyle } from '../../../theme/typography';
 import { SPACING } from '../../../theme/tokens';
+import { CheckIcon } from '../../../theme/icons';
 
 export function WordReaderSettingsScreen() {
   // Left as written, not compiled: while rendering this reads what React
@@ -69,7 +70,7 @@ export function WordReaderSettingsScreen() {
                     <Text style={[styles.arabic, { color: palette.muted }]}>{r.arabicName}</Text>
                   </View>
                   {selected ? (
-                    <Text style={[styles.tick, { color: palette.accent }]}>✓</Text>
+                    <CheckIcon size={17} color={palette.accent} />
                   ) : null}
                 </Pressable>
               );

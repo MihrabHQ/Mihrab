@@ -105,7 +105,7 @@ import { continueAt, levelOf, resumeTarget, resumeWhere, setProgress, shelfFor, 
 import { lookUpReference, NAWAWI_REF, parseReference, type ReferenceAnswer } from '../hadith/reference';
 import { summarisePacks, useAppLang, useCategoryTree, useListRows } from '../hadith/useHadith';
 import { cardEdgeStyle, inputChromeStyle } from '../theme/chrome';
-import { CloseIcon, SearchIcon } from '../theme/icons';
+import { ChevronIcon, CloseIcon, SearchIcon } from '../theme/icons';
 import { inlineSize, ProgressTrack, TextAction } from '../quran/downloadsUi';
 import { RADIUS, SPACING } from '../theme/tokens';
 import { TYPE } from '../theme/typography';
@@ -359,7 +359,6 @@ function HadithScreenPage() {
 /** A heading that opens and closes what is under it. */
 function Fold({ title, open, onToggle, testID }: { title: string; open: boolean; onToggle: () => void; testID?: string }) {
   const { palette } = useAppPalette();
-  const rtl = useLayoutRtl();
   return (
     <Pressable
       accessibilityRole="button"
@@ -369,7 +368,7 @@ function Fold({ title, open, onToggle, testID }: { title: string; open: boolean;
       style={({ pressed }) => [styles.fold, pressed && styles.pressed]}
     >
       <Text style={[styles.sectionTitle, { color: palette.text }]}>{title}</Text>
-      <Text style={[styles.foldMark, { color: palette.muted }]}>{open ? '▾' : rtl ? '◂' : '▸'}</Text>
+      <ChevronIcon to={open ? 'down' : 'forward'} size={14} color={palette.muted} />
     </Pressable>
   );
 }

@@ -22,6 +22,7 @@ import { EXCUSED_PRAYERS, type ExcusedPeriod, type Slot } from '../../excused/ex
 import { slotLabel } from './slotLabel';
 import { addSlotDays, slotRefusal, type SlotRefusal } from '../../excused/excusedSlots';
 import { formatCivilDay } from '../../ramadan/formatDay';
+import { ChevronIcon } from '../../theme/icons';
 
 const REFUSAL: Record<SlotRefusal, [string, string]> = {
   future: ['excused.refuseFuture', 'That prayer has not come yet.'],
@@ -98,7 +99,7 @@ function ExcusedSlotPickerImpl({
             onPress={() => setSlot(s => ({ ...s, date: addSlotDays(s.date, -1) }))}
             hitSlop={8}
             style={styles.step}>
-            <Text style={[typeStyle('title3'), { color: palette.accent }]}>‹</Text>
+            <ChevronIcon to="back" size={14} color={palette.accent} />
           </Pressable>
           <Text style={[typeStyle('headline'), styles.day, { color: palette.text }]} testID="excused-day">
             {formatCivilDay(slot.date, i18n.language)}
@@ -112,7 +113,7 @@ function ExcusedSlotPickerImpl({
             onPress={() => setSlot(s => ({ ...s, date: addSlotDays(s.date, 1) }))}
             hitSlop={8}
             style={[styles.step, atLatestDay && styles.stepOff]}>
-            <Text style={[typeStyle('title3'), { color: palette.accent }]}>›</Text>
+            <ChevronIcon size={14} color={palette.accent} />
           </Pressable>
         </View>
         <View style={styles.prayers}>

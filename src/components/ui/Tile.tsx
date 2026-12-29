@@ -2,7 +2,7 @@ import { memo } from 'react';
 import { StyleSheet, Text, View, type ColorValue } from 'react-native';
 import { useAppPalette } from '../../hooks/useAppPalette';
 import { TABULAR_MAX_FONT_SCALE } from '../../theme/textScale';
-import { typeStyle } from '../../theme/typography';
+import { TYPE, typeStyle } from '../../theme/typography';
 
 /**
  * Tile — a number on the page, with its label under it
@@ -45,7 +45,7 @@ function TileImpl({ value, unit, label, caption, tone, color, accessibilityLabel
         maxFontSizeMultiplier={TABULAR_MAX_FONT_SCALE}>
         {value}
         {unit ? (
-          <Text style={[typeStyle('footnote'), styles.unit, { color: valueColor }]}>
+          <Text style={[styles.unit, { color: valueColor }]}>
             {unit}
           </Text>
         ) : null}
@@ -67,6 +67,8 @@ export const Tile = memo(TileImpl);
 const styles = StyleSheet.create({
   tile: { flex: 1, minWidth: 0 },
   value: { fontVariant: ['tabular-nums'] },
-  unit: { fontWeight: '400' },
+  // Its size alone: with a line height of its own Android gave the whole line
+  // that one, and the figure beside it lost its top.
+  unit: { fontSize: TYPE.footnote.fontSize, fontWeight: '400' },
   caption: { marginTop: 2 },
 });

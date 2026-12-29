@@ -13,7 +13,7 @@
  */
 import type { ReactNode, RefObject } from 'react';
 import { useLayoutEffect } from 'react';
-import { ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
+import { Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
 import { CommonActions, useNavigation, useRoute } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -25,9 +25,11 @@ import { setSystemBarSurface } from '../../navigation/systemBarSurface';
 import { useAndroidSubScreenBack } from '../../navigation/useAndroidSubScreenBack';
 import { useKeyboardAwareScroll } from '../../hooks/useKeyboardAwareScroll';
 import { SETTINGS_STACK_PAGES } from './subpages';
+import { textWidth } from '../../utils/textWidth';
+import { useFontScale } from '../../hooks/useFontScale';
 import { SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
-import { TITLE_BAND_MAX_FONT_SCALE } from '../../theme/textScale';
+import { TABULAR_MAX_FONT_SCALE } from '../../theme/textScale';
 
 type Props = {
   children: ReactNode;
@@ -54,6 +56,9 @@ export function previousIsSettings(state: NavState): boolean {
   return prev != null && prev.name.startsWith('Settings');
 }
 
+const TITLE_SIZE = Platform.OS === 'ios' ? TYPE.headline.fontSize : TYPE.title2.fontSize;
+const BAR_SIDE = 56;
+
 export function SettingsPage({ children, deferBackRef }: Props) {
   const { t } = useTranslation();
   const { palette } = useAppPalette();
@@ -78,6 +83,12 @@ export function SettingsPage({ children, deferBackRef }: Props) {
   // "‹ Settings" only when back really goes to Settings. A section opened
   // from elsewhere — Downloads from the Quran screen, the reader, a
   // notification — goes back THERE, and its control says so plainly.
+  // Large text ran the title into the back button: it grows a little, and is
+  // drawn smaller where the room between the two sides still will not hold it.
+  const { width } = useWindowDimensions();
+  const fontScale = Math.min(TABULAR_MAX_FONT_SCALE, Math.max(1, useFontScale()));
+  const room = width - 2 * SPACING.lg - 2 * BAR_SIDE - 2 * SPACING.xs;
+  const titleSize = TITLE_SIZE * Math.min(1, Math.max(0.65, room / textWidth(title, TITLE_SIZE * fontScale)));
   const cameFromSettings = previousIsSettings(navigation.getState());
   const backLabel = cameFromSettings
     ? t(page?.backTitleKey ?? 'nav.settings')
@@ -134,9 +145,9 @@ export function SettingsPage({ children, deferBackRef }: Props) {
             />
           </View>
           <Text
-            style={[styles.title, { color: palette.text }]}
+            style={[styles.title, { color: palette.text, fontSize: titleSize }]}
             numberOfLines={1}
-            maxFontSizeMultiplier={TITLE_BAND_MAX_FONT_SCALE}
+            maxFontSizeMultiplier={TABULAR_MAX_FONT_SCALE}
           >
             {title}
           </Text>
@@ -182,11 +193,14 @@ const styles = StyleSheet.create({
   },
   title: {
     flexShrink: 1,
-    fontSize: TYPE.title2.fontSize,
-    fontWeight: '500',
+    // The iPhone's own bars: one header on every page.
+    fontSize: TITLE_SIZE,
+    fontWeight: Platform.OS === 'ios' ? '600' : '500',
     textAlign: 'center',
   },
   barSide: {
+    // The button's own width at the least, on both sides: the title stays in the middle.
+    minWidth: BAR_SIDE,
     flexGrow: 1,
     flexShrink: 0,
     flexBasis: 0,

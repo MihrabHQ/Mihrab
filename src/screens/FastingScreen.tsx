@@ -41,6 +41,7 @@ import { useHijriCalendarVersion } from '../hijri/useHijriCalendarVersion';
 import { solidColor } from '../theme/appPalette';
 import { ramadanRows } from '../ramadan/ramadanSettings';
 import { sure } from '../utils/sure';
+import { ChevronIcon } from '../theme/icons';
 
 /** How many Ramadans back the grid steps (docs/ramadan-excused-plan.md D12). */
 const YEARS_BACK = 5;
@@ -226,7 +227,7 @@ export function FastingScreen() {
               onPress={() => setShownYear(year - 1)}
               hitSlop={12}
               style={[styles.yearStep, year <= latestYear - YEARS_BACK && styles.dim]}>
-              <Text style={[typeStyle('headline'), { color: palette.accent }]}>‹</Text>
+              <ChevronIcon to="back" size={13} color={palette.accent} />
             </Pressable>
             <Text style={[typeStyle('label'), styles.yearLabel, { color: palette.muted }]}>
               {t('fasting.ramadanYear', { year })}
@@ -239,7 +240,7 @@ export function FastingScreen() {
               onPress={() => setShownYear(year + 1)}
               hitSlop={12}
               style={[styles.yearStep, year >= latestYear && styles.dim]}>
-              <Text style={[typeStyle('headline'), { color: palette.accent }]}>›</Text>
+              <ChevronIcon size={13} color={palette.accent} />
             </Pressable>
           </View>
           <View style={styles.grid}>
@@ -334,7 +335,7 @@ export function FastingScreen() {
               hitSlop={8}
               onPress={() => navigation.navigate('HadithReader', { id: TIRMIDHI_747 })}>
               <Text style={[typeStyle('footnote'), { color: palette.accent }]}>
-                {`${t('hadith.book.tirmidhi', "Jami' at-Tirmidhi")} 747 →`}
+                {`${t('hadith.book.tirmidhi', "Jami' at-Tirmidhi")} 747 ›`}
               </Text>
             </Pressable>
           </View>

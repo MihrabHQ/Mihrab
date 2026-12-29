@@ -78,6 +78,7 @@ import { useTilawahPlayer } from '../../quran/useTilawahPlayer';
 import { ReciterArt } from './ReciterArt';
 import { isRtlLanguage } from '../../../i18n/layoutDirection';
 import { TILAWAH_TOGGLE, TilawahToggle, type ToggleSpot } from './TilawahToggle';
+import { ChevronIcon } from '../../../theme/icons';
 
 /** From this width the player and the list stand side by side. */
 export const TWO_COLUMNS = 700;
@@ -226,7 +227,7 @@ const Player = memo(function Player({
             <Text style={[styles.reciterName, { color: ink.text }]} numberOfLines={1} maxFontSizeMultiplier={1.4}>
               {voice}
             </Text>
-            <Text style={[styles.reciterMark, { color: ink.muted }]}>⌄</Text>
+            <ChevronIcon to="down" size={10} color={ink.muted} />
           </Pressable>
           <View style={styles.topIcons}>
           {spot == null && byReader ? <TilawahToggle on color={ink.text} ground={ink.chip} onPress={onBack} /> : null}
@@ -319,7 +320,7 @@ const Player = memo(function Player({
 
         <View style={[player.transport, styles.transport]}>
           <Step label={t('quran.listenPrevious', { defaultValue: 'Previous ayah' })} onPress={() => void skipToPreviousAyah()}>
-            <Text style={[player.ayahStepGlyph, { color: ink.muted }]}>‹</Text>
+            <ChevronIcon to="back" size={13} color={ink.muted} />
           </Step>
           <Step label={t('quran.tilawahPrevSurah', { defaultValue: 'Previous surah' })} onPress={() => void listenPreviousSurah()}>
             <TransportIcon kind="prev" color={ink.text} />
@@ -342,7 +343,7 @@ const Player = memo(function Player({
             <TransportIcon kind="next" color={ink.text} />
           </Step>
           <Step label={t('quran.listenNext', { defaultValue: 'Next ayah' })} onPress={() => void skipToNextAyah()}>
-            <Text style={[player.ayahStepGlyph, { color: ink.muted }]}>›</Text>
+            <ChevronIcon size={13} color={ink.muted} />
           </Step>
         </View>
 

@@ -162,7 +162,7 @@ describe('the Settings companion-text card', () => {
     expect(texts).toContain('Sahih International');
     // A chevron, not a "Change" link: the row opens a sheet, which is
     // what every other row that opens something now looks like.
-    expect(texts).toContain('›');
+    expect(texts).not.toContain('Change');
 
     // ...and nothing else from the picker. Pickthall is an English
     // translation that the inline list always drew; a tafsir edition and

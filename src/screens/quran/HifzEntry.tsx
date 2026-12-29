@@ -43,7 +43,7 @@ import {
 } from '../../quran/hifz';
 import { hifzAyahsName, hifzDueLabel, hifzRunName, hifzRunSoonest, hifzStockLine } from '../../quran/hifzLabels';
 import { updateHifz, useQuranHifz } from '../../quran/quranState';
-import { HifzIcon } from '../../theme/icons';
+import { ChevronIcon, HifzIcon } from '../../theme/icons';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
 import { useRenderClock } from '../../hooks/useRenderClock';
@@ -301,7 +301,7 @@ export function HifzEntry({ divided = false }: { /** Something is above it in th
           style={({ pressed }) => [styles.foot, pressed && styles.pressed]}>
           <Text style={[styles.sub, { color: palette.muted }]} numberOfLines={2}>
             {`${says} · ${then} `}
-            <Text style={{ color: palette.accentSolid }}>›</Text>
+            <ChevronIcon size={13} color={palette.accentSolid} />
           </Text>
         </Pressable>
       )}

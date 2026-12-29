@@ -40,7 +40,7 @@ jest.mock('../src/hooks/useAppPalette', () => ({
 
 jest.mock('react-i18next', () => ({
   ...jest.requireActual('react-i18next'),
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
 }));
 
 // `mock`-prefixed so the factory below may close over them: jest hoists

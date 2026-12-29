@@ -32,7 +32,6 @@ import {
   Pressable,
   StatusBar,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
 import { useWindowSize } from '../responsive/windowSize';
@@ -90,6 +89,7 @@ import {
 } from './spreadPageGeometry';
 import { RADIUS } from '../theme/tokens';
 import { LIST_LAID_OUT_LTR } from '../utils/listLayout';
+import { ChevronIcon, CloseIcon } from '../theme/icons';
 
 /**
  * Pages either side of the one being read whose fonts are registered
@@ -823,7 +823,7 @@ export const MushafSpreadReader = React.memo(function MushafSpreadReader(
                   opacity: hovered ? 0.95 : 0.4,
                 },
               ]}>
-              <Text style={[styles.chevronGlyph, { color: ornament }]}>‹</Text>
+              <ChevronIcon to="left" size={24} color={ornament} />
             </Pressable>
           ) : null}
           {currentIndex > 0 ? (
@@ -840,7 +840,7 @@ export const MushafSpreadReader = React.memo(function MushafSpreadReader(
                   opacity: hovered ? 0.95 : 0.4,
                 },
               ]}>
-              <Text style={[styles.chevronGlyph, { color: ornament }]}>›</Text>
+              <ChevronIcon to="right" size={24} color={ornament} />
             </Pressable>
           ) : null}
         </>
@@ -862,7 +862,7 @@ export const MushafSpreadReader = React.memo(function MushafSpreadReader(
             styles.exitFullscreen,
             { backgroundColor: railChrome.control, opacity: hovered ? 1 : 0.75 },
           ]}>
-          <Text style={[styles.exitFullscreenGlyph, { color: ornament }]}>✕</Text>
+          <CloseIcon size={16} color={ornament} />
         </Pressable>
       ) : null}
 

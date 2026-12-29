@@ -29,6 +29,7 @@ import { TABULAR_MAX_FONT_SCALE, tabularNumeralStyle } from '../../theme/textSca
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
 import { useRenderClock } from '../../hooks/useRenderClock';
+import { CheckIcon } from '../../theme/icons';
 
 /** One line for the calendars that are a timetable's printed dates. */
 const PRINTED = 'The month starts it prints or announces itself. A month it has not published yet is predicted until it does.';
@@ -110,7 +111,7 @@ function HijriCalendarCardImpl() {
               <View style={styles.optionHead}>
                 <Text style={[styles.optionTitle, { color: palette.text }]}>{nameOf(id)}</Text>
                 {selected ? (
-                  <Text style={[styles.check, { color: palette.accent }]}>✓</Text>
+                  <View style={styles.check}><CheckIcon size={17} color={palette.accent} /></View>
                 ) : null}
               </View>
               <Text style={[styles.optionDesc, { color: palette.muted }]}>

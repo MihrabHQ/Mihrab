@@ -74,6 +74,7 @@ jest.mock('react-i18next', () => ({
       vars && typeof vars === 'object' && !Array.isArray(vars)
         ? `${key}:${Object.values(vars).join(',')}`
         : key,
+    i18n: { language: 'en' },
   }),
 }));
 

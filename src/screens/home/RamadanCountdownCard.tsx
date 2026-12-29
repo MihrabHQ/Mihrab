@@ -197,7 +197,7 @@ function RamadanCountdownCardImpl({
               {`${t(eventNameKey)} ${clock.fromDate(event.at)} · ${countdown}`}
             </Text>
           </View>
-          <Text style={[styles.bareDoor, { color: palette.accent }]}>{`${t('ramadan.oddNightDua', 'Dua')} →`}</Text>
+          <Text style={[styles.bareDoor, { color: palette.accent }]}>{`${t('ramadan.oddNightDua', 'Dua')} ›`}</Text>
         </Pressable>
       );
     }

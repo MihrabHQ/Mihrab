@@ -100,6 +100,7 @@ import {
 } from './tilawahParts';
 import { useTilawahPlayer } from './useTilawahPlayer';
 import { SurahListenRow } from './SurahListenRow';
+import { ChevronIcon, CloseIcon } from '../../theme/icons';
 
 /**
  * How much of the page is on screen at once.
@@ -435,7 +436,7 @@ function TilawahScreenPage() {
                   { backgroundColor: palette.controlBg },
                   pressed && styles.pressed,
                 ]}>
-                <Text style={[styles.dismissGlyph, { color: palette.muted }]}>✕</Text>
+                <CloseIcon size={12} color={palette.muted} />
               </Pressable>
             ) : null}
           </View>
@@ -469,7 +470,7 @@ function TilawahScreenPage() {
           <Text style={[styles.reciterName, { color: palette.accentSolid }]} numberOfLines={1}>
             {reciter.name}
           </Text>
-          <Text style={[styles.reciterChevron, { color: palette.accentSolid }]}>›</Text>
+          <ChevronIcon size={13} color={palette.accentSolid} />
         </Pressable>
         {/* The page in one reading and the voice in another: the page's
             voices, a tap away (ReadingVoiceHint). */}
@@ -537,7 +538,7 @@ function TilawahScreenPage() {
               hitSlop={10}
               onPress={() => void skipToPreviousAyah()}
               style={({ pressed }) => [styles.transportBtn, pressed && styles.pressed]}>
-              <Text style={[styles.ayahStepGlyph, { color: palette.muted }]}>‹</Text>
+              <ChevronIcon to="back" size={22} color={palette.muted} />
             </Pressable>
             <Pressable
               accessibilityRole="button"
@@ -590,7 +591,7 @@ function TilawahScreenPage() {
               hitSlop={10}
               onPress={() => void skipToNextAyah()}
               style={({ pressed }) => [styles.transportBtn, pressed && styles.pressed]}>
-              <Text style={[styles.ayahStepGlyph, { color: palette.muted }]}>›</Text>
+              <ChevronIcon size={22} color={palette.muted} />
             </Pressable>
           </View>
 

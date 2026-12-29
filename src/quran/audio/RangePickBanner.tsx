@@ -11,6 +11,7 @@ import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
 import { cancelRangePick, useRangePick } from './rangePick';
 import { HIFZ_COLOR } from '../hifz';
+import { CloseIcon } from '../../theme/icons';
 
 export function RangePickBanner() {
   const pick = useRangePick();
@@ -42,7 +43,7 @@ export function RangePickBanner() {
           accessibilityLabel={t('common.cancel', 'Cancel')}
           hitSlop={12}
           onPress={cancelRangePick}>
-          <Text style={[styles.close, { color: palette.onAccent }]}>✕</Text>
+          <CloseIcon size={14} color={palette.onAccent} />
         </Pressable>
       </View>
     </View>

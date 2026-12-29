@@ -7,7 +7,8 @@
  */
 import type { ReactNode } from 'react';
 import { useCallback, useLayoutEffect, useState } from 'react';
-import { StatusBar, StyleSheet, Text, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { Platform,
+  StatusBar, StyleSheet, Text, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { CommonActions, useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -19,7 +20,7 @@ import { setSystemBarSurface } from '../../navigation/systemBarSurface';
 import { useAndroidSubScreenBack } from '../../navigation/useAndroidSubScreenBack';
 import { SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
-import { TITLE_BAND_MAX_FONT_SCALE } from '../../theme/textScale';
+import { TABULAR_MAX_FONT_SCALE } from '../../theme/textScale';
 
 /** Room for a title to be measured in at full size, on one line. */
 const MEASURE_WIDTH = 4000;
@@ -55,6 +56,9 @@ export function titleScale(room: number, natural: number): number {
   return Math.max(TITLE_MIN_SCALE, Math.floor((room / natural) * 100) / 100 - 0.01);
 }
 
+/** As the iPhone's own bars have it, on the pages whose bar is drawn here (settings, hadith). */
+const TITLE_SIZE = Platform.OS === 'ios' ? TYPE.headline.fontSize : TYPE.title2.fontSize;
+
 export function HadithPage({ title, end, bare, children }: Props) {
   const { t } = useTranslation();
   const { palette } = useAppPalette();
@@ -88,7 +92,7 @@ export function HadithPage({ title, end, bare, children }: Props) {
   const [room, setRoom] = useState(0);
   const [natural, setNatural] = useState<{ title: string; width: number } | null>(null);
   const measured = natural?.title === title ? natural.width : 0;
-  const titleSize = TYPE.title2.fontSize * titleScale(room, measured);
+  const titleSize = TITLE_SIZE * titleScale(room, measured);
 
   // A line under the bar once the page has moved: the bar is the page's own
   // colour, and a line of text cut off by it looked like a fault in the text.
@@ -154,7 +158,7 @@ export function HadithPage({ title, end, bare, children }: Props) {
               <Text
                 style={styles.title}
                 numberOfLines={1}
-                maxFontSizeMultiplier={TITLE_BAND_MAX_FONT_SCALE}
+                maxFontSizeMultiplier={TABULAR_MAX_FONT_SCALE}
                 onLayout={e => {
                   const width = Math.ceil(e.nativeEvent.layout.width);
                   if (natural?.title !== title || natural.width !== width) setNatural({ title, width });
@@ -167,7 +171,7 @@ export function HadithPage({ title, end, bare, children }: Props) {
               style={[styles.title, { color: palette.text, fontSize: titleSize }]}
               numberOfLines={1}
               ellipsizeMode="tail"
-              maxFontSizeMultiplier={TITLE_BAND_MAX_FONT_SCALE}
+              maxFontSizeMultiplier={TABULAR_MAX_FONT_SCALE}
               accessibilityRole="header"
               testID="hadith-page-title"
             >
@@ -188,7 +192,7 @@ const styles = StyleSheet.create({
   barPinned: { paddingHorizontal: SPACING.lg, paddingBottom: SPACING.sm, borderBottomWidth: StyleSheet.hairlineWidth },
   bar: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm, marginStart: -SPACING.sm },
   titleRoom: { flex: 1, minWidth: 0, justifyContent: 'center' },
-  title: { fontSize: TYPE.title2.fontSize, fontWeight: '500', textAlign: 'center' },
+  title: { fontSize: TITLE_SIZE, fontWeight: Platform.OS === 'ios' ? '600' : '500', textAlign: 'center' },
   // Wide enough that no title is cut in it; drawn by nobody.
   measure: { position: 'absolute', top: 0, start: 0, width: MEASURE_WIDTH, flexDirection: 'row', opacity: 0 },
   barSide: { flexGrow: 0, flexShrink: 0, flexDirection: 'row', alignItems: 'center' },

@@ -1,4 +1,4 @@
-import { Platform } from 'react-native';
+import { I18nManager, Platform } from 'react-native';
 import type { NativeStackNavigationOptions } from '@react-navigation/native-stack';
 import { TabBackButton } from './TabBackButton';
 
@@ -25,17 +25,21 @@ import { TabBackButton } from './TabBackButton';
  * Not used by the muṣḥaf reader on purpose: its header is the page's, with
  * the riwayah beside the arrow on the left, and stays as it is.
  *
- * Android is left alone: its toolbar arrow is the platform's own placement
- * and was not part of the drift.
+ * On Android the toolbar places its arrow by the phone's direction too: with
+ * the phone in English and the app in Arabic, Month, Qibla, Fasting, Hifz and
+ * Tilawah had it on the left, Settings and the duas on the right. Where the
+ * two directions differ, ours stands in the toolbar's far slot; where they
+ * agree, the toolbar's own is right already.
  */
 export function trailingBackOptions(
   navigation: { goBack(): void },
   rtl: boolean,
 ): NativeStackNavigationOptions {
-  if (Platform.OS !== 'ios' || !rtl) return {};
+  const ours = Platform.OS === 'ios' ? rtl : Platform.OS === 'android' && rtl !== I18nManager.isRTL;
+  if (!ours) return {};
   return {
     headerBackVisible: false,
     headerLeft: () => null,
-    headerRight: () => <TabBackButton onPress={() => navigation.goBack()} />,
+    headerRight: () => <TabBackButton inSystemBar onPress={() => navigation.goBack()} />,
   };
 }

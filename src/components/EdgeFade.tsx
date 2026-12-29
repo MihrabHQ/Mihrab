@@ -7,7 +7,7 @@ import { useLayoutRtl } from '../i18n/useLayoutRtl';
  * What scrolls sideways fades out at the side there is more behind. Laid
  * over its scroller; it takes no touches.
  */
-export function EdgeFade({ side, color, width = 28 }: { side: 'start' | 'end'; color: ColorValue; width?: number }) {
+export function EdgeFade({ side, color, width = 12 }: { side: 'start' | 'end'; color: ColorValue; width?: number }) {
   const id = `edge-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const rtl = useLayoutRtl();
   // An SVG is not mirrored with the page: which physical side it is.
@@ -17,7 +17,7 @@ export function EdgeFade({ side, color, width = 28 }: { side: 'start' | 'end'; c
       <Svg width="100%" height="100%">
         <Defs>
           <LinearGradient id={id} x1={left ? '0' : '1'} y1="0" x2={left ? '1' : '0'} y2="0">
-            <Stop offset="0" stopColor={color} stopOpacity={0.95} />
+            <Stop offset="0" stopColor={color} stopOpacity={0.85} />
             <Stop offset="1" stopColor={color} stopOpacity={0} />
           </LinearGradient>
         </Defs>

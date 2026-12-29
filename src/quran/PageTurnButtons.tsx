@@ -2,11 +2,12 @@
  * The ‹ › in the margins of a phone on its side (landscapeTurnButtons.ts).
  * The muṣḥaf turns right to left: the left button is the next page.
  */
-import { Pressable, Text } from 'react-native';
+import { Pressable } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { RailPlaces, TurnButtonPlacement } from './landscapeTurnButtons';
 import { styles } from './PhonePageItem';
 import { useUpright } from './recite/pageBar';
+import { ChevronIcon } from '../theme/icons';
 
 export function PageTurnButtons({
   at,
@@ -32,7 +33,7 @@ export function PageTurnButtons({
   const { t } = useTranslation();
   const up = useUpright();
   const line = up && lowered ? { top: lowered[up.tall ? 'tall' : 'four'].button, marginTop: 0 } : top;
-  const button = (side: 'left' | 'right', offset: number, label: string, glyph: string, by: 1 | -1) => (
+  const button = (side: 'left' | 'right', offset: number, label: string, by: 1 | -1) => (
     <Pressable
       testID={`turn-${side}`}
       accessibilityRole="button"
@@ -45,13 +46,13 @@ export function PageTurnButtons({
         side === 'left' ? { left: offset } : { right: offset }, // rtl-safe: the mushaf's page order is physical
         { backgroundColor: ground, opacity: pressed ? 0.95 : 0.5 },
       ]}>
-      <Text style={[styles.turnGlyph, { color: ink }]}>{glyph}</Text>
+      <ChevronIcon to={side} size={22} color={ink} />
     </Pressable>
   );
   return (
     <>
-      {at.left != null && next ? button('left', at.left, t('quran.nextPage', 'Next page'), '‹', 1) : null}
-      {at.right != null && previous ? button('right', at.right, t('quran.prevPage', 'Previous page'), '›', -1) : null}
+      {at.left != null && next ? button('left', at.left, t('quran.nextPage', 'Next page'), 1) : null}
+      {at.right != null && previous ? button('right', at.right, t('quran.prevPage', 'Previous page'), -1) : null}
     </>
   );
 }

@@ -27,6 +27,7 @@ import { AdhanPlayer, AdhanPreview } from '../../native/AdhanPlayer';
 import { useSystemNavigationReserve } from '../../navigation/tabBarInset';
 import { modalStyles } from './modalStyles';
 import { useSheetPadding } from '../../responsive/sheetSides';
+import { CloseIcon } from '../../theme/icons';
 
 type Props = {
   visible: boolean;
@@ -206,7 +207,7 @@ export const ReminderSoundModal = memo(function ReminderSoundModal({
                       }}
                       style={[modalStyles.soundPreviewBtn, { borderColor: palette.border }]}
                     >
-                      <Text style={[modalStyles.soundPreviewIcon, { color: palette.muted }]}>✕</Text>
+                      <CloseIcon size={14} color={palette.muted} />
                     </Pressable>
                     {sound.path ? (
                       <Pressable
