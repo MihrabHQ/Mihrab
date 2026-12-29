@@ -151,7 +151,17 @@ function PracticeStripImpl({ days: given, selectedKey, emphasise, onSelectDay, o
     return out;
   }, [days]);
   const firstOnShow = days.length - 7 * Math.max(1, Math.round(width / WEEK));
-  const nameRunsBack = (at: number) => at > days.length - 3 || (at < firstOnShow && at >= firstOnShow - 3);
+  /**
+   * A month's name stands over its first day. The last two days of the strip
+   * have no room after them for the word, so there it ends on its day; and
+   * where that day is just before the weeks on show it begins with them: its
+   * end alone stood at the edge ("c").
+   */
+  const namePlace = (at: number) => {
+    if (at > days.length - 3) return styles.nameEnds;
+    const before = firstOnShow - at;
+    return { insetInlineStart: before > 0 && before <= 3 ? before * DAY * scale : 0 };
+  };
   const [drawn, setDrawn] = useState<StripWindow>(openingWindow);
   const seen = useRef({ offset: 0, viewport: 0, content: 0, measured: false });
   /** A finger has moved the strip: from then on it is wherever it was left. */
@@ -329,10 +339,7 @@ function PracticeStripImpl({ days: given, selectedKey, emphasise, onSelectDay, o
                 <View style={styles.monthCell}>
                   {day.monthStart ? (
                     <Text
-                      // The last days of the strip have no room after them for the word,
-                      // and just before the weeks on show its end stood alone at the
-                      // edge ("c"): there it runs back from its day, out of sight.
-                      style={[styles.monthText, nameRunsBack(w * 7 + d) && styles.monthTextLate, { color: palette.muted }]}
+                      style={[styles.monthText, namePlace(w * 7 + d), { color: palette.muted }]}
                       maxFontSizeMultiplier={ROW_LABEL_MAX_FONT_SCALE}
                       numberOfLines={1}>
                       {monthLabelFor(day.key, i18n.language)}
@@ -435,13 +442,12 @@ const styles = StyleSheet.create({
   monthCell: { height: MONTH_ROW, alignSelf: 'stretch' },
   monthText: {
     position: 'absolute',
-    insetInlineStart: 0,
     top: 0,
     width: 48,
     fontSize: TYPE.caption.fontSize,
     lineHeight: MONTH_ROW,
   },
-  monthTextLate: { insetInlineStart: undefined, insetInlineEnd: 0, textAlign: 'right' }, // rtl-safe: see monthText
+  nameEnds: { insetInlineEnd: 0, textAlign: 'right' }, // rtl-safe: React Native mirrors it, so it is the end
   lit: {
     position: 'absolute',
     top: MONTH_ROW - 2,
