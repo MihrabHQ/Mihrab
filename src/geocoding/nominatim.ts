@@ -41,7 +41,8 @@ type PhotonFeature = {
   };
 };
 
-const PHOTON_LANGS = new Set(['en', 'de', 'fr', 'it']);
+/** All that Photon answers in; any other `lang` is a 400. */
+const PHOTON_LANGS = new Set(['en', 'de', 'fr']);
 
 function photonLangParam(acceptLanguage?: string): string {
   const lang = (acceptLanguage || '').slice(0, 2).toLowerCase();
@@ -195,6 +196,13 @@ export async function searchPlaces(
 export type ReverseLocality = {
   city: string;
   countryCode: string;
+  /**
+   * Named by the second service, while the first was down. Good enough to
+   * call a new place by; not to rename one the reader is already in, whose
+   * name in another language would read as another town
+   * (`resolveActiveCity`), nor to stop asking for the first one's.
+   */
+  secondary?: true;
 };
 
 /**
@@ -281,7 +289,9 @@ async function reverseNominatim(
         'Accept-Language': localityLanguages(),
       },
     },
-    { maxAttempts: 2, baseDelayMs: 400, timeoutMs: 4000 },
+    // Once: the second service is the retry, and Nominatim allows one
+    // request a second.
+    { maxAttempts: 1, timeoutMs: 4000 },
   );
   if (!res.ok) {
     throw new Error(`Reverse geocode failed (${res.status})`);
@@ -316,20 +326,54 @@ async function reverseNominatim(
   return { city: cleanLocalityName(city), countryCode };
 }
 
+/** The letters each language is read in; a language not here reads Latin. */
+const LETTERS = {
+  latin: 'A-Za-z\u00C0-\u024F\u1E00-\u1EFF',
+  arabic: '\u0600-\u06FF\u0750-\u077F',
+  cyrillic: '\u0400-\u04FF',
+  devanagari: '\u0900-\u097F',
+  bengali: '\u0980-\u09FF',
+  han: '\u4E00-\u9FFF',
+};
+const READS_IN: Record<string, keyof typeof LETTERS | undefined> = {
+  ar: 'arabic',
+  ur: 'arabic',
+  ru: 'cyrillic',
+  hi: 'devanagari',
+  bn: 'bengali',
+  zh: 'han',
+};
+
 /**
- * Photon reverse-geocoding fallback when Nominatim refuses, rate-limits,
- * returns an error, or times out. Sends the same coarse ~1 km coordinates
- * (`coarseForLookup`) as Nominatim.
+ * The part of a place name written in letters this language is read in, or
+ * '' when there is none. A name with no language asked for is the place's own
+ * tag, and that can be `Casablanca ⵜⴰⴷⴷⴰⵔⵜ الدار البيضاء`: Casablanca to a
+ * Swedish reader, الدار البيضاء to an Arabic one.
  */
-async function reversePhoton(
+export function nameInLettersOf(raw: string, language: string): string {
+  const own = new RegExp(`[${LETTERS[READS_IN[language] ?? 'latin']}]`);
+  const letter = /[A-Za-z\u00C0-\u1FFF\u2C00-\uD7FF]/;
+  const kept = raw
+    .split(/\s+/)
+    .filter(word => !letter.test(word) || own.test(word))
+    .join(' ')
+    .replace(/^[\s/|–—,;·-]+|[\s/|–—,;·-]+$/g, '');
+  return own.test(kept) ? kept : '';
+}
+
+/** Photon's features that are a place, whose `name` is therefore one too. */
+const PHOTON_PLACES = new Set(['city', 'locality', 'district', 'county', 'state']);
+
+async function askPhoton(
   latitude: number,
   longitude: number,
-): Promise<ReverseLocality> {
+  langParam: string,
+): Promise<{ name: string; countryCode: string }> {
+  // Ten kilometres: out of town the nearest thing on the map is further than
+  // Photon's own one.
   const url = `https://photon.komoot.io/reverse?lat=${encodeURIComponent(
     coarseForLookup(latitude),
-  )}&lon=${encodeURIComponent(
-    coarseForLookup(longitude),
-  )}${photonLangParam(i18n.language)}`;
+  )}&lon=${encodeURIComponent(coarseForLookup(longitude))}&radius=10${langParam}`;
   const res = await fetchWithRetry(
     url,
     {
@@ -338,57 +382,64 @@ async function reversePhoton(
         Accept: 'application/json',
       },
     },
-    { maxAttempts: 2, baseDelayMs: 400, timeoutMs: 4000 },
+    { maxAttempts: 2, baseDelayMs: 1000, timeoutMs: 4000 },
   );
   if (!res.ok) {
     throw new Error(`Photon reverse geocode failed (${res.status})`);
   }
   const json = (await res.json()) as { features?: PhotonFeature[] } | null;
-  const first = json && typeof json === 'object' && Array.isArray(json.features)
-    ? json.features[0]
-    : undefined;
-  const props = first && typeof first === 'object' ? first.properties : undefined;
+  const props = Array.isArray(json?.features) ? json.features[0]?.properties : undefined;
   if (!props || typeof props !== 'object') {
     throw new Error('Photon reverse geocode returned no address.');
   }
-  const city = firstNonEmptyString(
+  const name = firstNonEmptyString(
     props.city,
-    props.locality,
+    // What Photon finds is the nearest thing on the map: a hotel, a street, a
+    // postcode. Its name is the town's only when the thing is a place.
+    typeof props.type === 'string' && PHOTON_PLACES.has(props.type) ? props.name : '',
     props.district,
-    props.name,
+    props.locality,
     props.county,
     props.state,
   );
-  if (!city) {
+  if (!name) {
     throw new Error('Could not determine a city name from Photon.');
   }
-  const countryCode = firstNonEmptyString(props.countrycode).toUpperCase();
-  return { city: cleanLocalityName(city), countryCode };
+  return { name, countryCode: firstNonEmptyString(props.countrycode).toUpperCase() };
 }
 
 /**
- * Offline last-resort fallback when both Nominatim and Photon fail (e.g.
- * offline or both services unreachable). Lazily queries the bundled
- * worldwide places list (within 25 km) and country shapes so startup stays
- * untouched when online geocoding succeeds.
+ * Photon's answer, for when Nominatim refuses, is too busy, errs or is slow.
+ * Sent the same coarse kilometre (`coarseForLookup`).
  */
-function reverseOffline(latitude: number, longitude: number): ReverseLocality | null {
-  try {
-    const { nearestDiyanetPlace } = require('../providers/diyanetMethod') as typeof import('../providers/diyanetMethod');
-    const place = nearestDiyanetPlace(latitude, longitude);
-    if (!place || typeof place.name !== 'string' || !place.name.trim()) return null;
-    const { countryAt } = require('../utils/countryAt') as typeof import('../utils/countryAt');
-    const countryCode = firstNonEmptyString(countryAt(latitude, longitude)).toUpperCase();
-    return { city: cleanLocalityName(place.name), countryCode };
-  } catch {
-    return null;
+async function reversePhoton(
+  latitude: number,
+  longitude: number,
+): Promise<ReverseLocality> {
+  const language = (i18n.language || 'en').split('-')[0] ?? 'en';
+  const asked = photonLangParam(language);
+  const first = await askPhoton(latitude, longitude, asked);
+  let name = nameInLettersOf(first.name, language);
+  if (!name && !asked) {
+    // The place's own name is in letters this reader does not read (مكة in
+    // Swedish): the English one, as Nominatim is asked to end with.
+    const english = await askPhoton(latitude, longitude, '&lang=en').catch(() => null);
+    name = english ? nameInLettersOf(english.name, 'en') || english.name : '';
   }
+  return {
+    city: cleanLocalityName(name || first.name),
+    countryCode: first.countryCode,
+    secondary: true,
+  };
 }
 
 /**
- * Reverse geocode coordinates to a locality (sent coarse — `coarseForLookup`).
- * Tries OpenStreetMap Nominatim first, falls back to Photon (`photon.komoot.io`),
- * and finally falls back to the nearest bundled place offline.
+ * Reverse geocode coordinates to a locality (sent coarse — `coarseForLookup`):
+ * OpenStreetMap Nominatim, and Photon when it cannot answer.
+ *
+ * With neither, it fails, and says so: the caller's null is what lets the
+ * city registry keep the place the reader is in, offline, instead of moving
+ * them to a listed town near it (`resolveActiveCity`).
  */
 export async function reverseLocality(
   latitude: number,
@@ -397,23 +448,13 @@ export async function reverseLocality(
   if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
     throw new Error('Invalid coordinates for reverse geocode.');
   }
-  let nominatimError: unknown;
   try {
     return await reverseNominatim(latitude, longitude);
-  } catch (e) {
-    nominatimError = e;
+  } catch (nominatimError) {
+    try {
+      return await reversePhoton(latitude, longitude);
+    } catch {
+      throw nominatimError;
+    }
   }
-
-  try {
-    return await reversePhoton(latitude, longitude);
-  } catch {
-    // Fall through to offline lookup below.
-  }
-
-  const offline = reverseOffline(latitude, longitude);
-  if (offline) {
-    return offline;
-  }
-
-  throw nominatimError;
 }

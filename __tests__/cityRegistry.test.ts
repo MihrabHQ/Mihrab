@@ -114,6 +114,50 @@ describe('resolveActiveCity', () => {
   });
 });
 
+describe("the second service's name (Photon, with Nominatim down)", () => {
+  const photon = (city: string, countryCode = 'SE') => ({ city, countryCode, secondary: true as const });
+  const home = () => resolveActiveCity(emptyRegistry(), STHLM.lat, STHLM.lng, loc('ستوكهولم')).registry;
+
+  it('does not rename the place the reader is in, or move its anchor', () => {
+    const r = resolveActiveCity(home(), STHLM.lat + 0.02, STHLM.lng, photon('Stockholm'));
+    expect(r.entry.cityId).toBe('SE:ستوكهولم');
+    expect(r.entry.displayName).toBe('ستوكهولم');
+    expect(r.entry.anchorLat).toBe(STHLM.lat);
+    expect(r.changedCity).toBe(false);
+  });
+
+  it('names a new place, and a place that had only a bucket', () => {
+    expect(resolveActiveCity(home(), GBG.lat, GBG.lng, photon('Göteborg')).entry.displayName).toBe('Göteborg');
+    const unnamed = resolveActiveCity(emptyRegistry(), 21.42, 39.83, null).registry;
+    expect(resolveActiveCity(unnamed, 21.42, 39.83, photon('Mecca', 'SA')).entry.displayName).toBe('Mecca');
+  });
+
+  it('goes to a town it names that is already known, however near another', () => {
+    const both = resolveActiveCity(home(), 59.2, 17.83, loc('Tumba')).registry;
+    const back = resolveActiveCity(both, STHLM.lat, STHLM.lng, loc('ستوكهولم')).registry;
+    expect(resolveActiveCity(back, 59.21, 17.84, photon('Tumba')).entry.cityId).toBe('SE:tumba');
+  });
+});
+
+describe('a new place with no service to name it', () => {
+  it.each([
+    ['Munich', 48.137, 11.575, 'Munchen'],
+    ['Copenhagen, not the Swedish town over the water', 55.676, 12.568, 'Kopenhagen'],
+    ['Malmö in our own spelling', 55.605, 13.0, 'Malmö'],
+    ['Sydney', -33.87, 151.21, 'Sydney'],
+  ])('%s has a name', (_place, lat, lng, name) => {
+    const r = resolveActiveCity(emptyRegistry(), lat, lng, null);
+    expect(r.entry.displayName).toBe(name);
+    // The label only: where the times are computed is the reader's own point.
+    expect(r.entry.cityId).toMatch(/^geo:/);
+    expect([r.entry.anchorLat, r.entry.anchorLng]).toEqual([lat, lng]);
+  });
+
+  it('far from every listed place it is still the coordinates', () => {
+    expect(resolveActiveCity(emptyRegistry(), 0, -160, null).entry.displayName).toMatch(/°/);
+  });
+});
+
 describe('nearestCityWithin', () => {
   it('finds a city within range and rejects far ones', () => {
     const cities: Record<string, CityEntry> = {

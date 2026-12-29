@@ -40,6 +40,7 @@
  */
 import { getNearestIslamiskaForbundetCityWithDistance } from '../providers/islamiskaForbundetNearest';
 import { nearestMoroccoCity } from '../providers/moroccoNearest';
+import { distanceKm } from '../utils/coords';
 
 /** How far a listed city may be and still be what this place is called. */
 export const NAMEABLE_CITY_KM = 75;
@@ -68,4 +69,38 @@ export function nearestKnownCityName(
   }
 
   return km <= NAMEABLE_CITY_KM ? name : null;
+}
+
+/** A listed place this close is where the reader is; further, one of the lists above may know better. */
+const HERE_KM = 25;
+
+/**
+ * The same for the rest of the world, from the places Diyanet lists (some
+ * eight thousand, the file the app already carries): a label for a place no
+ * service could name, in place of "48.14°, 11.58°".
+ *
+ * Their spelling is the timetable's, often Turkish or without its accents
+ * (Munchen, Mekke), so a name of our own lists within reach goes first, and
+ * the shared sheet does not use this. Read only when it is wanted: the file
+ * is 600 KB.
+ */
+export function nearestListedPlaceName(
+  latitude: number,
+  longitude: number,
+): string | null {
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
+  const se = getNearestIslamiskaForbundetCityWithDistance(latitude, longitude);
+  const ma = nearestMoroccoCity(latitude, longitude);
+  const { nearestDiyanetPlace } =
+    require('../providers/diyanetMethod') as typeof import('../providers/diyanetMethod');
+  const listed = nearestDiyanetPlace(latitude, longitude);
+  const near =
+    ma && ma.distanceKm < se.distanceKm
+      ? { name: ma.name, km: ma.distanceKm }
+      : { name: se.city as string, km: se.distanceKm };
+  if (!listed) return near.km <= HERE_KM ? near.name : null;
+  // Our own spelling where both mean the same town, give or take how each
+  // list places its middle.
+  const listedKm = distanceKm(latitude, longitude, listed.lat, listed.lon);
+  return near.km <= HERE_KM && near.km <= listedKm + 5 ? near.name : listed.name;
 }

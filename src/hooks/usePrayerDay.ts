@@ -992,7 +992,9 @@ export function usePrayerDay(settings: PrayerAppSettings, hydrated: boolean) {
             lookup
               .then(late => {
                 if (!late || liveModeRef.current === 'manual') return;
-                lastGeocodeRef.current = { lat: fixLat, lng: fixLng, locality: late, lang: i18n.language };
+                // The second service's name is not the last word: asked again
+                // on the next fix, as after no answer at all.
+                if (!late.secondary) lastGeocodeRef.current = { lat: fixLat, lng: fixLng, locality: late, lang: i18n.language };
                 onFixChain = onFixChain.then(() =>
                   handleFix(fixLat, fixLng, fresh, late).catch(() => {}),
                 );
@@ -1000,7 +1002,7 @@ export function usePrayerDay(settings: PrayerAppSettings, hydrated: boolean) {
               .catch(() => {});
           } else {
             locality = answer;
-            if (locality) {
+            if (locality && !locality.secondary) {
               lastGeocodeRef.current = { lat: fixLat, lng: fixLng, locality, lang: i18n.language };
             }
           }

@@ -2,7 +2,7 @@ import AsyncStorage from '../storage/appStorage';
 import { distanceKm } from '../utils/coords';
 import type { ReverseLocality } from '../geocoding/nominatim';
 import { isCoordinateLabel } from '../widget/shortPlaceLabel';
-import { nearestKnownCityName } from './nearestKnownCity';
+import { nearestKnownCityName, nearestListedPlaceName } from './nearestKnownCity';
 
 /**
  * City registry — task: "be resourceful about location changes".
@@ -137,8 +137,21 @@ export function resolveActiveCity(
 
   let cityId: string;
   let displayName: string;
-  if (locality) {
-    ({ cityId, displayName } = cityIdFromLocality(locality));
+  const named = locality ? cityIdFromLocality(locality) : null;
+  // The second service's name for a place already known here is taken only as
+  // far as it is the same name. It answers in fewer languages, and "Stockholm"
+  // where the registry has "ستوكهولم" would be a second city on the same spot:
+  // a new anchor, and the times fetched again. A place that has no name yet
+  // (a bucket) takes it gladly.
+  const known =
+    named && locality?.secondary && !cities[named.cityId]
+      ? nearestCityWithin(cities, lat, lng)
+      : null;
+  if (known && !known.cityId.startsWith('geo:')) {
+    cityId = known.cityId;
+    displayName = known.displayName;
+  } else if (named) {
+    ({ cityId, displayName } = named);
   } else {
     // Offline: reuse the nearest city we have already been to if we're
     // close to one, else a coarse bucket so we still get stable "same
@@ -158,6 +171,7 @@ export function resolveActiveCity(
       // couple of hundred cities so its datasets can pick one; the nearest
       // of those is a real answer, and free.
       displayName =
+        nearestListedPlaceName(lat, lng) ??
         nearestKnownCityName(lat, lng) ??
         `${lat.toFixed(2)}°, ${lng.toFixed(2)}°`;
     }
