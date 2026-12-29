@@ -13,7 +13,7 @@ name: An ayah's sheet
 - extendedWaitUntil:
     visible:
       id: ayah-sheet
-    timeout: 10000
+    timeout: 60000
 - assertVisible: ".*1:2.*"
 - back
 - assertNotVisible:

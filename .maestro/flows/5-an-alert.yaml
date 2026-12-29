@@ -8,6 +8,7 @@ name: An alert
     element:
       id: alert-Dhuhr
     centerElement: true
+    timeout: 60000
 - assertVisible:
     id: alert-Dhuhr
     text: "Dhuhr — (Alert|Adhan)"
@@ -25,4 +26,4 @@ name: An alert
 - launchApp
 - scrollUntilVisible:
     element: "Dhuhr — Silent"
-    timeout: 20000
+    timeout: 60000

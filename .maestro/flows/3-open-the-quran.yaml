@@ -12,10 +12,11 @@ name: Open the Quran
 - extendedWaitUntil:
     visible:
       id: ayah-1
-    timeout: 20000
+    timeout: 60000
 - scrollUntilVisible:
     element:
       id: ayah-7
+    timeout: 60000
 - back
 - assertVisible:
     id: surah-1

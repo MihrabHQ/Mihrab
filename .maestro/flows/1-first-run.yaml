@@ -12,6 +12,6 @@ name: First run
 - extendedWaitUntil:
     visible:
       id: tab-today
-    timeout: 20000
+    timeout: 60000
 - assertNotVisible:
     id: onboarding-salam-continue

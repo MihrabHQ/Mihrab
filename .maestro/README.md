@@ -26,4 +26,6 @@ Things are found by a fixed name (`testID`: `tab-quran`, `today-month`,
 `alert-Dhuhr`, `surah-1`, `ayah-2`, …), which is the same in every language.
 Such a name is not changed without its flow. Words are looked at only where the
 words are what is being checked. Today's sky never stands still, so a tap there
-says how long to wait for it (`waitToSettleTimeoutMs`).
+says how long to wait for it (`waitToSettleTimeoutMs`). A wait has a minute:
+it ends when the thing is there, and GitHub's machine is some nights three
+times as slow as on others.

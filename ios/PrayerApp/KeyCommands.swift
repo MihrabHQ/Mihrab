@@ -142,10 +142,13 @@ extension AppDelegate {
     // the tasbih. JavaScript has them only where there is something to do
     // (`src/navigation/useKeyAction.ts`), and a text field types them first.
     let find = UIKeyCommand(input: "f", modifierFlags: .command, action: #selector(mihrabFind(_:)))
-    return forward.map { command($0, #selector(mihrabForward(_:))) }
-      + back.map { command($0, #selector(mihrabBack(_:))) }
-      + [" ", "\r"].map { command($0, #selector(mihrabCount(_:))) }
-      + [find]
+    // One at a time: added up in one expression, a slower Mac's compiler gave
+    // up on it (CI, 29 December 2026).
+    var keys: [UIKeyCommand] = [find]
+    for input in forward { keys.append(command(input, #selector(mihrabForward(_:)))) }
+    for input in back { keys.append(command(input, #selector(mihrabBack(_:)))) }
+    for input in [" ", "\r"] { keys.append(command(input, #selector(mihrabCount(_:)))) }
+    return keys
   }
 
   /**

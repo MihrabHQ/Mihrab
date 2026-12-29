@@ -9,15 +9,15 @@ name: Today to the month
 - extendedWaitUntil:
     visible:
       id: month-day-.*
-    timeout: 20000
+    timeout: 60000
 - tapOn: "Next month"
 - extendedWaitUntil:
     visible: "This month"
-    timeout: 20000
+    timeout: 60000
 - extendedWaitUntil:
     visible:
       id: month-day-1
-    timeout: 20000
+    timeout: 60000
 - assertVisible: "[0-9]{1,2}:[0-9]{2}.*"
 - tapOn: "This month"
 - assertVisible: "[A-Z][a-z]+ [0-9]+.*"

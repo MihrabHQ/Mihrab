@@ -23,6 +23,7 @@ appId: com.prayer_times
     element:
       id: location-apply
     centerElement: true
+    timeout: 60000
 - tapOn:
     id: location-apply
 # Sweden's timetable prints one Asr for everybody, so the school is not asked.
@@ -30,7 +31,7 @@ appId: com.prayer_times
 - extendedWaitUntil:
     visible:
       id: onboarding-alerts-(continue|grant)
-    timeout: 20000
+    timeout: 60000
 - tapOn:
     id: onboarding-alerts-grant
     optional: true
@@ -40,6 +41,7 @@ appId: com.prayer_times
     element:
       id: personalise-verse-by-verse
     centerElement: true
+    timeout: 60000
 - tapOn:
     id: personalise-verse-by-verse
 - tapOn:
@@ -50,4 +52,4 @@ appId: com.prayer_times
 - extendedWaitUntil:
     visible:
       id: tab-today
-    timeout: 20000
+    timeout: 60000
