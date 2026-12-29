@@ -26,7 +26,7 @@
  * mis-tap, and a confirmation dialog inside a modal sheet is a stack of
  * two modals, which Android does not reliably draw.
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
   Modal,
@@ -101,6 +101,9 @@ function TrashGlyph({ color }: { color: string }) {
   );
 }
 
+/** How long after opening the list is held at the chosen reciter. */
+const OPENING_MS = 1500;
+
 type Props = {
   visible: boolean;
   onClose: () => void;
@@ -147,6 +150,8 @@ export function ReciterPickerSheet({ visible, onClose }: Props) {
   useEffect(() => {
     if (!visible) {
       setConfirming(null);
+      // The next opening is at the chosen reciter, not at an old search.
+      setQuery('');
       return undefined;
     }
     return refresh();
@@ -170,6 +175,26 @@ export function ReciterPickerSheet({ visible, onClose }: Props) {
     () => searchReciters(query, undefined, readerRiwayah),
     [query, readerRiwayah],
   );
+
+  /**
+   * The list opens at the chosen reciter. The rows are of different heights,
+   * and grow a line each when what is on the device has been read, a moment
+   * after opening: so he is kept in view for that moment, unless the reader
+   * has begun to scroll or to search.
+   */
+  const list = useRef<FlatList<Reciter>>(null);
+  const holdUntil = useRef(0);
+  useEffect(() => {
+    holdUntil.current = visible ? Date.now() + OPENING_MS : 0;
+  }, [visible]);
+  const letGo = () => {
+    holdUntil.current = 0;
+  };
+  const chosenAt = data.findIndex(r => r.id === prefs.reciterId);
+  const showChosen = () => {
+    if (chosenAt < 0 || query !== '' || Date.now() > holdUntil.current) return;
+    list.current?.scrollToIndex({ index: chosenAt, viewPosition: 0.4, animated: false });
+  };
 
   const renderRow = ({ item }: { item: Reciter }) => {
     const selected = item.id === prefs.reciterId;
@@ -465,7 +490,11 @@ export function ReciterPickerSheet({ visible, onClose }: Props) {
         </Text>
         <TextInput
           value={query}
-          onChangeText={setQuery}
+          onChangeText={text => {
+            letGo();
+            setQuery(text);
+            list.current?.scrollToOffset({ offset: 0, animated: false });
+          }}
           placeholder={t('quran.searchReciters', 'Search reciters…')}
           placeholderTextColor={palette.mutedSolid}
           accessibilityLabel={t('quran.searchReciters', 'Search reciters…')}
@@ -480,12 +509,19 @@ export function ReciterPickerSheet({ visible, onClose }: Props) {
           ]}
         />
         <FlatList
+          ref={list}
           data={data}
           keyExtractor={r => r.id}
           renderItem={renderRow}
           style={styles.list}
           keyboardShouldPersistTaps="handled"
-          initialNumToRender={12}
+          // As far as the chosen one from the start: only a row that has been
+          // laid out can be scrolled to.
+          initialNumToRender={Math.max(12, chosenAt + 8)}
+          onContentSizeChange={showChosen}
+          onScrollToIndexFailed={() => undefined /* the next size change asks again */}
+          onTouchStart={letGo}
+          onScrollBeginDrag={letGo}
         />
       </View>
     </Modal>

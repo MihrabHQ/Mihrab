@@ -53,6 +53,7 @@ All notable changes to this project are documented here. The format is inspired 
 - **Three duas whose hadith every grader the app cites calls weak**: for entering the home (*Protection*), “…and made us Muslims” after eating (*Food*), and “By Your Noble Face” before sleeping (*Sleep*).
 
 ### Fixed
+- **The list of reciters opens at the one who is chosen,** and not at the top. The same everywhere it opens, and a search left in it is gone the next time.
 - **Tilawah: a reciter chosen while a surah plays is heard at once,** from the start of the ayah it is on. The old voice went on until another surah was started. If it is paused, the new reciter is the one you hear when you press Play, and after trying voices in the list the surah you were listening to goes on. The same in the mushaf.
 - **The Mac app no longer freezes when its window has changed size.** With the Quran, Hadith or Dhikr tab opened before, a new window size could set the app going round without end the next time Today was opened: it stopped answering, and had to be closed by force. Those three pages were put to sleep while another was in front, and that is what went wrong; they stay awake now, as every other page does. In 3.0.0 and 3.0.1, and possible on phones and tablets too.
 - **Windows, Linux and the browser: Today starts on the right countdown.** For about two seconds after the start it showed the whole time between two prayers (3 h 17 m where 1 h 5 m was left) and then ran down to the true one.
