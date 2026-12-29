@@ -1107,6 +1107,7 @@ export function AyahActionSheet({
                     numberOfLines={1}
                     adjustsFontSizeToFit
                     minimumFontScale={0.6}
+                    maxFontSizeMultiplier={1.1}
                     style={[
                       styles.panelTabLabel,
                       { color: on ? palette.accentSolid : palette.muted },
