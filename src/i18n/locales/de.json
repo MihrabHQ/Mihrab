@@ -463,6 +463,8 @@
     "laShowFromAlways": "Ganztägig",
     "laShowFromTitle": "Countdown anzeigen ab",
     "laShowFromHelp": "Karte, Statusleisten-Chip und Always-on-Display bleiben frei, bis es so lange vor dem nächsten Gebet ist.",
+    "laShowFromHelpApple": "Der Countdown erscheint von selbst so lange vor jedem Adhan, ohne Ton. Öffne Mihrab mindestens einmal am Tag: Dann werden die nächsten eingestellt.",
+    "laNightTimesHelp": "Die islamische Mitternacht und die Nachtdrittel, sofern du sie eingeschaltet hast. Der Sonnenaufgang wird immer angezeigt.",
     "laBlockedTitle": "Live-Updates sind für Mihrab aus",
     "laBlockedAction": "Einschalten",
     "laBlockedHelp": "Android zeigt die Karte als gewöhnliche Benachrichtigung: kein Chip in der Statusleiste, nichts auf dem Always-on-Display. Schalte Live-Updates für Mihrab in den Systemeinstellungen ein.",

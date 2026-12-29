@@ -132,6 +132,8 @@ export type LiveActivityOptions = {
   words: WidgetContractLiveActivityWords;
   /** "Tinted surfaces", from settings — Android reads it here. */
   tinted: boolean;
+  /** Apple's: the night times that are switched on are in it too. */
+  nightTimes: boolean;
 };
 
 /**
@@ -165,6 +167,7 @@ export async function loadLiveActivityOptions(): Promise<LiveActivityOptions> {
       atPrayerBody: i18n.t('alertCopy.atPrayer', 'Prayer time'),
     },
     tinted: false,
+    nightTimes: true,
   };
   try {
     const s = await loadSettings();
@@ -187,6 +190,7 @@ export async function loadLiveActivityOptions(): Promise<LiveActivityOptions> {
       defaultChannelId: resolveSoundTargets('default').androidChannelId,
     };
     out.tinted = s.tintedSurfaces === true;
+    out.nightTimes = s.liveActivityShowNightTimes !== false;
   } catch (quietError) {
     quiet('notifications/liveActivity', quietError);
     // Settings unreadable — the defaults above stand.

@@ -66,6 +66,47 @@ enum LiveActivityV1 {
     return try? JSONSerialization.data(withJSONObject: o)
   }
 
+  /// When the card is up with "Show from" set: only from so long before each
+  /// of the five prayers.
+  struct Windows: Equatable {
+    /// It is to be up now.
+    var open: Bool
+    /// The next of the five.
+    var next: Date?
+    /// When it comes up again, in order. Two prayers closer together than the
+    /// lead share one card, which goes on from the first to the second.
+    var starts: [Date]
+  }
+
+  /// `showBeforeMinutes` is among the Android settings of the contract, which
+  /// had it first; both platforms read the one number.
+  static func windows(
+    _ la: WidgetContract.LiveActivity,
+    now: Date,
+    calendar: Calendar = WallClock.localCalendar
+  ) -> Windows {
+    let lead = TimeInterval(la.android.showBeforeMinutes * 60)
+    let ahead = la.days
+      .flatMap { day in
+        day.prayers.compactMap { row in
+          row.minutes.flatMap { WallClock.date(dateKey: day.dateKey, minutes: $0, calendar: calendar) }
+        }
+      }
+      .filter { $0 > now }
+      .sorted()
+    guard let next = ahead.first else { return Windows(open: false, next: nil, starts: []) }
+    guard lead > 0 else { return Windows(open: true, next: next, starts: []) }
+    let open = next.addingTimeInterval(-lead) <= now
+    var starts: [Date] = []
+    var until = open ? next : now
+    for at in open ? Array(ahead.dropFirst()) : ahead {
+      let from = at.addingTimeInterval(-lead)
+      if from > until { starts.append(from) }
+      until = at
+    }
+    return Windows(open: open, next: next, starts: starts)
+  }
+
   /// A row with `display` always written: ContentState's `Row.display` is
   /// not optional, and one missing key once failed the whole payload.
   private static func row(_ r: WidgetContract.Row, _ clock: WidgetContract.Clock) -> [String: Any] {

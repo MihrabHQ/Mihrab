@@ -463,6 +463,8 @@
     "laShowFromAlways": "All day",
     "laShowFromTitle": "Show the countdown from",
     "laShowFromHelp": "Keep the card, the status-bar chip and the always-on display clear until this long before the next prayer.",
+    "laShowFromHelpApple": "The countdown appears by itself this long before each adhan, without a sound. Open Mihrab at least once a day: that is when the next ones are set.",
+    "laNightTimesHelp": "Islamic midnight and the thirds of the night, where you have switched them on. Sunrise is always shown.",
     "laBlockedTitle": "Live Updates are off for Mihrab",
     "laBlockedAction": "Turn on",
     "laBlockedHelp": "Android is showing the card as an ordinary notification: no chip in the status bar, nothing on the always-on display. Turn Live Updates on for Mihrab in the system's settings.",

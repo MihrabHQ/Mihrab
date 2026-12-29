@@ -78,6 +78,7 @@
 		7301F0C51F8F960B4D9B3A05 /* MihrabGeolocation.mm in Sources */ = {isa = PBXBuildFile; fileRef = 63C2F0C6341E0EECC7836B06 /* MihrabGeolocation.mm */; };
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
 		7B95C61E834EEEF5588B2D91 /* LiveActivityV1.swift in Sources */ = {isa = PBXBuildFile; fileRef = 740F53BC32BAAD6E2D7AC76D /* LiveActivityV1.swift */; };
+		7C1E5A2D94B0436F8D21A0E1 /* silence.caf in Resources */ = {isa = PBXBuildFile; fileRef = 7C1E5A2D94B0436F8D21A0E2 /* silence.caf */; };
 		7E03A6352BAC52EEBCFDD0A5 /* WidgetPayloadV1.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BDC072298C265946EC98634 /* WidgetPayloadV1.swift */; };
 		7FC53BCA2DAF2CDA273E952E /* LiveActivityV1.swift in Sources */ = {isa = PBXBuildFile; fileRef = 740F53BC32BAAD6E2D7AC76D /* LiveActivityV1.swift */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
@@ -274,6 +275,7 @@
 		7B489EDC7485CD1BDA638DC8 /* adhan_sharif_doman.caf */ = {isa = PBXFileReference; lastKnownFileType = "audio.x-caf"; name = adhan_sharif_doman.caf; path = PrayerApp/adhan_sharif_doman.caf; sourceTree = "<group>"; };
 		7BB6BBBA364576409D299287 /* adhan_al_hussaini.caf */ = {isa = PBXFileReference; lastKnownFileType = "audio.x-caf"; name = adhan_al_hussaini.caf; path = PrayerApp/adhan_al_hussaini.caf; sourceTree = "<group>"; };
 		7BBC47479F739320A66C8F1A /* MihrabAppGroup.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; name = MihrabAppGroup.h; path = PrayerApp/MihrabAppGroup.h; sourceTree = "<group>"; };
+		7C1E5A2D94B0436F8D21A0E2 /* silence.caf */ = {isa = PBXFileReference; lastKnownFileType = "audio.x-caf"; name = silence.caf; path = PrayerApp/silence.caf; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = PrayerApp/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		855C9EA0AA25828018309499 /* MihrabPlayer.mm */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.cpp.objcpp; name = MihrabPlayer.mm; path = PrayerApp/MihrabPlayer.mm; sourceTree = "<group>"; };
 		8A1A56F1FEF3275970746B0F /* adhan_abdul_ghaffar.caf */ = {isa = PBXFileReference; lastKnownFileType = "audio.x-caf"; name = adhan_abdul_ghaffar.caf; path = PrayerApp/adhan_abdul_ghaffar.caf; sourceTree = "<group>"; };
@@ -450,6 +452,7 @@
 				2A9B8C7D6E5F4A3B2C1D1D01 /* OwnAlertsCenter.swift */,
 				FA11B0071AC0000000000001 /* RateApp.mm */,
 				2A6B7C8D9E0F1A2B3C4D5E50 /* adhan_makkah.caf */,
+				7C1E5A2D94B0436F8D21A0E2 /* silence.caf */,
 				ADFR0000000000 /* adhan_abdul_basit.mp3 */,
 				ADFR0000000001 /* adhan_abdul_ghaffar.mp3 */,
 				ADFR0000000002 /* adhan_abdul_hakam.mp3 */,
@@ -790,6 +793,7 @@
 				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				2A6B7C8D9E0F1A2B3C4D5E60 /* adhan_makkah.caf in Resources */,
+				7C1E5A2D94B0436F8D21A0E1 /* silence.caf in Resources */,
 				ADBF0000000000 /* adhan_abdul_basit.mp3 in Resources */,
 				ADBF0000000001 /* adhan_abdul_ghaffar.mp3 in Resources */,
 				ADBF0000000002 /* adhan_abdul_hakam.mp3 in Resources */,

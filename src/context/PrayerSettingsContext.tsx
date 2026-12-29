@@ -202,6 +202,7 @@ export type LiveActivitySlice = Pick<
   | 'liveActivityDesign'
   | 'liveActivityLockButton'
   | 'liveActivityShowBeforeMinutes'
+  | 'liveActivityShowNightTimes'
 >;
 
 type SliceCtxValue<S> = {
@@ -602,6 +603,7 @@ export function PrayerSettingsProvider({
       liveActivityDesign: settings.liveActivityDesign,
       liveActivityLockButton: settings.liveActivityLockButton,
       liveActivityShowBeforeMinutes: settings.liveActivityShowBeforeMinutes,
+      liveActivityShowNightTimes: settings.liveActivityShowNightTimes,
     }),
     [
       settings.liveActivityEnabled,
@@ -612,6 +614,7 @@ export function PrayerSettingsProvider({
       settings.liveActivityDesign,
       settings.liveActivityLockButton,
       settings.liveActivityShowBeforeMinutes,
+      settings.liveActivityShowNightTimes,
     ],
   );
 

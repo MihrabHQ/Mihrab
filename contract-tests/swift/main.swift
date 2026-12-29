@@ -211,6 +211,44 @@ for c in section("stale") {
   check(want == have, "stale \(zone) \(canonical(c["day"])): want \(String(describing: want)), have \(have)")
 }
 
+// ── "Show from": when the card is up ──────────────────────────────────────
+
+do {
+  var utc = Calendar(identifier: .gregorian)
+  utc.timeZone = TimeZone(identifier: "UTC")!
+  let five = [("Fajr", 360), ("Dhuhr", 720), ("Asr", 840), ("Maghrib", 960), ("Isha", 1080)]
+  func windows(_ minutes: Int, _ clock: Int) -> LiveActivityV1.Windows? {
+    let days = ["2026-12-29", "2026-12-30"].map { key in
+      ["dateKey": key, "prayers": five.map { ["key": $0.0, "minutes": $0.1] as [String: Any] },
+       "sunrise": ["key": "Sunrise", "minutes": 480] as [String: Any],
+       "extras": [["key": "Midnight", "minutes": 1380] as [String: Any]]] as [String: Any]
+    }
+    let json: [String: Any] = ["schemaVersion": 2, "days": days, "android": ["showBeforeMinutes": minutes]]
+    guard let data = try? JSONSerialization.data(withJSONObject: json),
+          let la = try? JSONDecoder().decode(WidgetContract.LiveActivity.self, from: data),
+          let now = WallClock.date(dateKey: "2026-12-29", minutes: clock, calendar: utc) else { return nil }
+    return LiveActivityV1.windows(la, now: now, calendar: utc)
+  }
+  func at(_ minutes: Int) -> Date { WallClock.date(dateKey: "2026-12-29", minutes: minutes, calendar: utc)! }
+
+  // Half an hour before each of the five; the sunrise and the night mark bring nothing up.
+  let half = windows(30, 400)
+  check(half?.open == false && half?.next == at(720), "show from 30: want it down until Dhuhr's, have \(String(describing: half))")
+  check(
+    half?.starts == [690, 810, 930, 1050, 1440 + 330, 1440 + 690, 1440 + 810, 1440 + 930, 1440 + 1050].map(at),
+    "show from 30: starts, have \(String(describing: half?.starts))")
+  check(windows(30, 690)?.open == true, "show from 30: up at the minute it begins")
+  check(windows(30, 720)?.open == false, "show from 30: down once the prayer has come")
+  // From the prayers' two hours apart: one card from Dhuhr's time on, through ʿIshāʾ.
+  let two = windows(120, 610)
+  check(
+    two?.open == true && two?.starts.first == at(1440 + 240),
+    "show from 120: one card to ʿIshāʾ, then Fajr's, have \(String(describing: two))")
+  // All day is all day.
+  let all = windows(0, 400)
+  check(all?.open == true && all?.starts == [], "show from 0: up, and nothing to wait for")
+}
+
 // ── The device's calendar ─────────────────────────────────────────────────
 //
 // Every case above passes a Gregorian calendar. The widgets use the default,

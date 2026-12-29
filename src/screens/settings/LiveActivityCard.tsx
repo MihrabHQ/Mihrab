@@ -1,10 +1,10 @@
 import { memo, useEffect, useState } from 'react';
 import { AppState, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { useLiveActivitySettings } from '../../context/PrayerSettingsContext';
+import { useLiveActivitySettings, usePrayerSettings } from '../../context/PrayerSettingsContext';
 import { useAppPalette } from '../../hooks/useAppPalette';
 import { isMacCatalyst } from '../../responsive/breakpoints';
-import { liveActivityHere } from '../../liveActivity/liveActivityHere';
+import { liveActivityCanWait, liveActivityHere } from '../../liveActivity/liveActivityHere';
 import {
   SettingsBlock,
   SettingsGroup,
@@ -257,6 +257,8 @@ function LiveActivityCardImpl({
 }) {
   const { t } = useTranslation();
   const { slice: settings, update } = useLiveActivitySettings();
+  const { settings: times } = usePrayerSettings('islamicMidnightEnabled', 'lastThirdEnabled', 'firstThirdEnabled');
+  const nightTimes = times.islamicMidnightEnabled || times.lastThirdEnabled || times.firstThirdEnabled;
   const { palette } = useAppPalette();
   const blocked = useLiveUpdateBlock(settings.liveActivityEnabled);
 
@@ -410,11 +412,24 @@ function LiveActivityCardImpl({
         />
       ) : null}
 
-      {/* "Show from" — Android only. A card that is up all day is a card
-          most people stop seeing; this keeps it — the notification, the
-          status-bar chip, the lock screen and the always-on display — out
-          of sight until the prayer is near. */}
-      {Platform.OS === 'android' && settings.liveActivityEnabled ? (
+      {/* The night times, where any is switched on: in the app's own table
+          they are wanted, on a card with room for seven they may not be. */}
+      {Platform.OS === 'ios' && settings.liveActivityEnabled && nightTimes ? (
+        <SettingsToggleRow
+          testID="live-activity-night-times"
+          title={t('settings.additionalTimes')}
+          help={t('settings.laNightTimesHelp')}
+          value={settings.liveActivityShowNightTimes !== false}
+          onValueChange={v => update({ liveActivityShowNightTimes: v })}
+        />
+      ) : null}
+
+      {/* "Show from". A card that is up all day is a card most people stop
+          seeing; this keeps it — on Android the notification, the status-bar
+          chip, the lock screen and the always-on display — out of sight until
+          the prayer is near. On Apple's devices where the system can bring it
+          up by itself. */}
+      {(Platform.OS === 'android' || liveActivityCanWait) && settings.liveActivityEnabled ? (
         <SettingsLinkRow
           title={t('settings.laShowFromLabel', { defaultValue: 'Show from' })}
           value={
@@ -424,10 +439,7 @@ function LiveActivityCardImpl({
                   count: settings.liveActivityShowBeforeMinutes,
                 })
           }
-          help={t('settings.laShowFromHelp', {
-            defaultValue:
-              'Keep the card, the status-bar chip and the always-on display clear until this long before the next prayer.',
-          })}
+          help={t(Platform.OS === 'ios' ? 'settings.laShowFromHelpApple' : 'settings.laShowFromHelp')}
           onPress={onOpenShowFromPicker}
         />
       ) : null}

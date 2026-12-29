@@ -769,11 +769,18 @@ export type PrayerAppSettings = {
    */
   liveActivityLockButton: boolean;
   /**
-   * Android: keep the Live Activity — the notification, the status-bar
+   * Keep the Live Activity — on Android the notification, the status-bar
    * chip, the lock screen and the always-on display — out of sight until
-   * this many minutes before the next prayer. 0 shows it all day.
+   * this many minutes before the next prayer. 0 shows it all day. On Apple's
+   * devices from iOS 26 and macOS 27.3 (`liveActivityCanWait`).
    */
   liveActivityShowBeforeMinutes: number;
+  /**
+   * iPhone, iPad and Mac: whether the night times that are switched on
+   * (Islamic midnight, the thirds) are in the Live Activity too. Sunrise
+   * always is.
+   */
+  liveActivityShowNightTimes: boolean;
   /**
    * Non-prayer time toggles. Each gates one optional entry across the prayer
    * table, notifications, home-screen widget, and Live Activity. All three use
@@ -1159,6 +1166,7 @@ export const DEFAULT_SETTINGS: PrayerAppSettings = {
   liveActivityDesign: 'countdown',
   liveActivityLockButton: false,
   liveActivityShowBeforeMinutes: 0,
+  liveActivityShowNightTimes: true,
   // Sunrise on by default (unchanged behaviour); the two night times off by
   // default so existing users see no new rows/notifications until they opt in.
   sunriseEnabled: true,

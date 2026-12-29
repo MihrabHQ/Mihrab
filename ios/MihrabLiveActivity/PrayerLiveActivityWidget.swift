@@ -72,7 +72,7 @@ private func prayerActivityConfiguration() -> ActivityConfiguration<PrayerLiveAc
  The small family is what CarPlay's Dashboard draws (iOS 26) and what the
  Apple Watch's Smart Stack does (watchOS 11): a tile, with no room for the
  day's strip. Without it both fall back to the Dynamic Island's two compact
- halves — a moon and a countdown, and no word of WHICH prayer the countdown
+ halves — a mark and a countdown, and no word of WHICH prayer the countdown
  is to. With it the tile says the prayer, its time and how long is left
  (`SmallLiveActivityView`).
 
@@ -325,9 +325,11 @@ private struct LockScreenLiveActivityView: View {
           .foregroundColor(.white)
           .lineLimit(1)
 
-        Text(aim.timeText)
-          .font(.system(size: 13, design: .monospaced))
-          .foregroundColor(Color.white.opacity(0.6))
+        if aim.ahead {
+          Text(aim.timeText)
+            .font(.system(size: 13, design: .monospaced))
+            .foregroundColor(Color.white.opacity(0.6))
+        }
 
         Spacer(minLength: 6)
 
@@ -336,6 +338,7 @@ private struct LockScreenLiveActivityView: View {
           font: .system(.title3, design: .rounded).weight(.semibold),
           color: liveActivityAccent(state: state)
         )
+        .multilineTextAlignment(.trailing)
       }
 
       // Auto-filling progress toward the next prayer.
@@ -351,15 +354,69 @@ private struct LockScreenLiveActivityView: View {
   }
 }
 
+// MARK: - The app's mark
+
+/// The niche with its eight-pointed star: Android's status-bar icon
+/// (res/drawable/ic_stat_prayer.xml), in the same coordinates.
+private struct MihrabNiche: Shape {
+  func path(in rect: CGRect) -> Path {
+    // The drawing's own box: x 5.3–18.7, y 2–22.
+    let k = min(rect.width / 13.4, rect.height / 20)
+    func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
+      CGPoint(x: rect.midX + (x - 12) * k, y: rect.midY + (y - 12) * k)
+    }
+    var path = Path()
+    func arch(_ side: CGFloat, foot: CGFloat, spring: CGFloat, bend: CGFloat, shoulder: (CGFloat, CGFloat), top: CGFloat) {
+      path.move(to: p(12 - side, foot))
+      path.addLine(to: p(12 - side, spring))
+      path.addQuadCurve(to: p(12 - shoulder.0, shoulder.1), control: p(12 - side, bend))
+      path.addLine(to: p(12, top))
+      path.addLine(to: p(12 + shoulder.0, shoulder.1))
+      path.addQuadCurve(to: p(12 + side, spring), control: p(12 + side, bend))
+      path.addLine(to: p(12 + side, foot))
+      path.closeSubpath()
+    }
+    arch(6.7, foot: 22, spring: 10.3, bend: 6.8, shoulder: (3.5, 4.7), top: 2)
+    arch(5.1, foot: 20.9, spring: 10.5, bend: 7.6, shoulder: (2.3, 5.9), top: 4.1)
+    return path
+  }
+}
+
+private struct MihrabStar: Shape {
+  func path(in rect: CGRect) -> Path {
+    let k = min(rect.width / 13.4, rect.height / 20)
+    func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
+      CGPoint(x: rect.midX + (x - 12) * k, y: rect.midY + (y - 12) * k)
+    }
+    var path = Path()
+    path.addLines([p(9.6, 11.2), p(14.4, 11.2), p(14.4, 16), p(9.6, 16)])
+    path.closeSubpath()
+    path.addLines([p(12, 10.2), p(15.4, 13.6), p(12, 17), p(8.6, 13.6)])
+    path.closeSubpath()
+    return path
+  }
+}
+
+private struct MihrabMark: View {
+  let color: Color
+  let height: CGFloat
+  var body: some View {
+    ZStack {
+      MihrabNiche().fill(color, style: FillStyle(eoFill: true))
+      MihrabStar().fill(color)
+    }
+    .frame(width: height * 0.67, height: height)
+    .accessibilityHidden(true)
+  }
+}
+
 // MARK: - Dynamic Island regions
 
 @available(iOS 16.1, macCatalyst 27.3, *)
 private struct DynamicIslandCompactLeading: View {
   let state: PrayerLiveActivityAttributes.ContentState
   var body: some View {
-    Image(systemName: "moon.stars.fill")
-      .imageScale(.medium)
-      .foregroundColor(liveActivityAccent(state: state))
+    MihrabMark(color: liveActivityAccent(state: state), height: 18)
       .padding(.leading, 2)
   }
 }
@@ -372,28 +429,23 @@ private struct DynamicIslandCompactTrailing: View {
     let aim = state.aim(at: now)
     let font = Font.system(.body, design: .rounded).weight(.semibold)
     let countdown = CountdownText(aim: aim, now: now, font: font, color: liveActivityAccent(state: state))
-    #if targetEnvironment(macCatalyst)
-    // A running timer takes all the width it is offered, and the menu bar
-    // offers plenty: it is given the room its digits need.
+    // A running timer takes all the width it is offered: the Dynamic Island
+    // was as wide as it can be, and the Mac's menu bar offers more still. It
+    // is given the room its digits need.
     Text(verbatim: widest(aim, now: now))
       .font(font)
       .monospacedDigit()
       .hidden()
       .overlay(countdown.multilineTextAlignment(.trailing))
       .padding(.trailing, 2)
-    #else
-    countdown.padding(.trailing, 2)
-    #endif
   }
 
-  #if targetEnvironment(macCatalyst)
   /// The longest thing the countdown says until the next redraw.
   private func widest(_ aim: Aim, now: Date) -> String {
     guard let range = countdownRange(aim, now: now) else { return aim.timeText }
     let left = range.upperBound.timeIntervalSince(range.lowerBound)
     return left >= 36_000 ? "00:00:00" : left >= 3_600 ? "0:00:00" : "00:00"
   }
-  #endif
 }
 
 @available(iOS 16.1, macCatalyst 27.3, *)
@@ -415,16 +467,17 @@ private struct DynamicIslandLeading: View {
   var body: some View {
     let aim = state.aim(at: Date())
     HStack(spacing: 8) {
-      Image(systemName: "moon.stars.fill")
-        .font(.system(size: 18))
-        .foregroundColor(liveActivityAccent(state: state))
+      MihrabMark(color: liveActivityAccent(state: state), height: 26)
       VStack(alignment: .leading, spacing: 1) {
         Text(aim.label)
           .font(.system(size: 16, weight: .semibold))
           .lineLimit(1)
-        Text(aim.timeText)
-          .font(.system(size: 12, design: .monospaced))
-          .foregroundColor(.secondary)
+        // Once it has come its time stands where the countdown was.
+        if aim.ahead {
+          Text(aim.timeText)
+            .font(.system(size: 12, design: .monospaced))
+            .foregroundColor(.secondary)
+        }
       }
     }
     .padding(.leading, 6)
@@ -441,6 +494,7 @@ private struct DynamicIslandTrailing: View {
       font: .system(.title2, design: .rounded).weight(.semibold),
       color: liveActivityAccent(state: state)
     )
+    .multilineTextAlignment(.trailing)
     .padding(.trailing, 6)
   }
 }

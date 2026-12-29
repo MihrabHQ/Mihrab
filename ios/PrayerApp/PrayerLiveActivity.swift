@@ -33,6 +33,7 @@
 // resolve `false` (isAvailable) so the JS layer can probe and route.
 
 import Foundation
+import UIKit
 import React
 import BackgroundTasks
 #if canImport(ActivityKit) && !NO_MAC_ACTIVITIES
@@ -107,7 +108,7 @@ final class PrayerLiveActivity: NSObject {
       // If there are already running activities, update them in place.
       // Do NOT stop-then-restart: that pattern races when called concurrently
       // and causes the card to flash off the lock screen.
-      let existing = Activity<PrayerLiveActivityAttributes>.activities
+      let existing = Activity<PrayerLiveActivityAttributes>.activities.filter { !$0.isWaiting }
 
       if !existing.isEmpty {
         Task {
@@ -194,6 +195,18 @@ final class PrayerLiveActivity: NSObject {
       return
     }
     UserDefaults.standard.set(json, forKey: Self.storedV2Key)
+    #if canImport(ActivityKit) && !NO_MAC_ACTIVITIES
+    if #available(iOS 26.0, macCatalyst 27.3, *) {
+      Self.cachedStateJSON = nil
+      Task {
+        // "Show from", or what is left waiting from when it was set.
+        await LiveActivityWindows.settle(la)
+        if la.android.showBeforeMinutes > 0 { resolve(nil) }
+        else { self.start(content, resolver: resolve, rejecter: reject) }
+      }
+      return
+    }
+    #endif
     start(content, resolver: resolve, rejecter: reject)
   }
 
@@ -210,11 +223,14 @@ final class PrayerLiveActivity: NSObject {
   /// The stored shared payload's content at `now`, or nil when there is none
   /// (an activity started by a build from before step 1.5) or nothing ahead.
   static func storedContentJSON(now: Date) -> String? {
-    guard let json = UserDefaults.standard.string(forKey: storedV2Key),
-          let data = json.data(using: .utf8),
-          let la = try? JSONDecoder().decode(WidgetContract.LiveActivity.self, from: data)
-    else { return nil }
-    return contentJSON(from: la, now: now)
+    stored().flatMap { contentJSON(from: $0, now: now) }
+  }
+
+  /// The last shared payload the app stored, or nil.
+  static func stored() -> WidgetContract.LiveActivity? {
+    UserDefaults.standard.string(forKey: storedV2Key)
+      .flatMap { $0.data(using: .utf8) }
+      .flatMap { try? JSONDecoder().decode(WidgetContract.LiveActivity.self, from: $0) }
   }
 
   #if canImport(ActivityKit) && !NO_MAC_ACTIVITIES
@@ -348,6 +364,13 @@ final class PrayerLiveActivity: NSObject {
     rejecter reject: @escaping RCTPromiseRejectBlock
   ) {
     #if canImport(ActivityKit) && !NO_MAC_ACTIVITIES
+    if #available(iOS 26.0, macCatalyst 27.3, *), let la = Self.stored(), la.android.showBeforeMinutes > 0 {
+      Task {
+        await LiveActivityWindows.settle(la)
+        resolve(nil)
+      }
+      return
+    }
     if #available(iOS 16.2, macCatalyst 27.3, *) {
       guard let json = Self.cachedStateJSON,
             let data = json.data(using: .utf8),
@@ -423,6 +446,142 @@ final class PrayerLiveActivity: NSObject {
   }
 }
 
+#if canImport(ActivityKit) && !NO_MAC_ACTIVITIES
+@available(iOS 16.1, macCatalyst 27.3, *)
+private extension Activity {
+  /// Made ahead, for a time still to come.
+  var isWaiting: Bool {
+    if #available(iOS 26.0, macCatalyst 27.3, *) { return activityState == .pending }
+    return false
+  }
+}
+
+// MARK: - "Show from": the card only so long before each prayer
+//
+// iOS 26 and macOS 27.3 bring a Live Activity up at a time given ahead, with
+// the app closed. So the app, whenever it is in front, makes the next few:
+// one for each time the card is to come up. The card names the prayer once it
+// has come, and is taken down when the app next runs — its background refresh
+// asks for just then; on a Mac the app itself is there to do it. Only an app in
+// front may make new ones, so one that is not opened for a day has none left.
+
+@available(iOS 26.0, macCatalyst 27.3, *)
+@MainActor
+enum LiveActivityWindows {
+  private typealias Card = Activity<PrayerLiveActivityAttributes>
+
+  /// What each waiting card was made for, by its id: its start and its content.
+  private static let madeForKey = "PrayerLiveActivity.waiting"
+  /// A day's five prayers. The system's limit on an app's cards counts the
+  /// waiting ones, and is not said; what it refuses is made the next time.
+  private static let most = 5
+
+  private static var last: Task<Void, Never>?
+
+  /// Make what is up and what waits agree with `la`, one call after another.
+  static func settle(_ la: WidgetContract.LiveActivity) async {
+    let before = last
+    let mine = Task {
+      await before?.value
+      await settleNow(la, now: Date())
+    }
+    last = mine
+    await mine.value
+  }
+
+  private static func settleNow(_ la: WidgetContract.LiveActivity, now: Date) async {
+    let minutes = la.android.showBeforeMinutes
+    let plan = LiveActivityV1.windows(la, now: now)
+    let front = UIApplication.shared.applicationState == .active
+    let cards = Card.activities
+
+    if minutes > 0 {
+      let up = cards.filter { !$0.isWaiting }
+      if plan.open, let state = state(la, at: now) {
+        if let card = up.first {
+          if card.content.state != state { await card.update(content(state)) }
+        } else if front {
+          do {
+            _ = try Card.request(attributes: PrayerLiveActivityAttributes(), content: content(state), pushType: nil)
+          } catch {
+            NSLog("[LiveActivityWindows] start refused: \(error.localizedDescription)")
+          }
+        }
+        for card in up.dropFirst() { await card.end(nil, dismissalPolicy: .immediate) }
+      } else {
+        for card in up { await card.end(nil, dismissalPolicy: .immediate) }
+      }
+    }
+
+    // What waits can only be made again with the app in front: in the
+    // background nothing of it is touched.
+    guard front else { return }
+    var wanted: [(key: String, start: Date, state: PrayerLiveActivityAttributes.ContentState)] = []
+    if minutes > 0 {
+      for start in plan.starts.prefix(most) {
+        guard let state = state(la, at: start), let key = key(start, state) else { continue }
+        wanted.append((key, start, state))
+      }
+    }
+    var madeFor = UserDefaults.standard.dictionary(forKey: madeForKey) as? [String: String] ?? [:]
+    var kept = Set<String>()
+    for card in cards where card.isWaiting {
+      if let key = madeFor[card.id], !kept.contains(key), wanted.contains(where: { $0.key == key }) {
+        kept.insert(key)
+      } else {
+        await card.end(nil, dismissalPolicy: .immediate)
+        madeFor[card.id] = nil
+      }
+    }
+    for one in wanted where !kept.contains(one.key) {
+      do {
+        let card = try Card.request(
+          attributes: PrayerLiveActivityAttributes(),
+          content: content(one.state),
+          pushType: nil,
+          style: .standard,
+          // Asked for by the system, which says it on the watch; everywhere
+          // else it opens the card for a moment. The sound is a silent one.
+          alertConfiguration: AlertConfiguration(
+            title: LocalizedStringResource(stringLiteral: one.state.nextLabel),
+            body: LocalizedStringResource(stringLiteral: one.state.nextTimeText),
+            sound: .named("silence.caf")),
+          start: one.start)
+        madeFor[card.id] = one.key
+      } catch {
+        NSLog("[LiveActivityWindows] \(one.start) refused: \(error.localizedDescription)")
+        break
+      }
+    }
+    let there = Set(Card.activities.map(\.id))
+    UserDefaults.standard.set(madeFor.filter { there.contains($0.key) }, forKey: madeForKey)
+    LiveActivityRefresher.scheduleRefresh()
+  }
+
+  private static func state(_ la: WidgetContract.LiveActivity, at now: Date) -> PrayerLiveActivityAttributes.ContentState? {
+    guard let data = PrayerLiveActivity.contentJSON(from: la, now: now)?.data(using: .utf8),
+          var state = try? JSONDecoder().decode(PrayerLiveActivityAttributes.ContentState.self, from: data)
+    else { return nil }
+    state.showBefore = la.android.showBeforeMinutes
+    return state
+  }
+
+  /// The later prayer's card first, should the last one still be up.
+  private static func content(_ state: PrayerLiveActivityAttributes.ContentState) -> ActivityContent<PrayerLiveActivityAttributes.ContentState> {
+    ActivityContent(
+      state: state,
+      staleDate: PrayerLiveActivity.staleDate(nextEpoch: state.nextEpochSeconds),
+      relevanceScore: state.nextEpochSeconds)
+  }
+
+  private static func key(_ start: Date, _ state: PrayerLiveActivityAttributes.ContentState) -> String? {
+    let encoder = JSONEncoder()
+    encoder.outputFormatting = .sortedKeys
+    return (try? encoder.encode(state)).map { "\(Int(start.timeIntervalSince1970)) " + String(decoding: $0, as: UTF8.self) }
+  }
+}
+#endif
+
 // MARK: - LiveActivityRefresher (BGTaskScheduler — local, no server)
 //
 // The app's one background refresh: the Live Activity's, described below,
@@ -468,7 +627,12 @@ enum LiveActivityRefresher {
     var earliest = AlertPlan.exists ? Date().addingTimeInterval(alertsEvery) : nil
     #if canImport(ActivityKit) && !NO_MAC_ACTIVITIES
     if #available(iOS 16.2, macCatalyst 27.3, *), !Activity<PrayerLiveActivityAttributes>.activities.isEmpty {
-      let card = soonestNextPrayerDate() ?? Date().addingTimeInterval(15 * 60)
+      var card = soonestNextPrayerDate() ?? Date().addingTimeInterval(15 * 60)
+      // With "Show from": just after the prayer, to take the card down.
+      if #available(iOS 26.0, macCatalyst 27.3, *), let la = PrayerLiveActivity.stored(),
+         la.android.showBeforeMinutes > 0, let next = LiveActivityV1.windows(la, now: Date()).next {
+        card = next.addingTimeInterval(PrayerLiveActivity.staleAfter)
+      }
       earliest = min(card, earliest ?? card)
     }
     #endif
@@ -514,6 +678,11 @@ enum LiveActivityRefresher {
   @available(iOS 16.2, macCatalyst 27.3, *)
   private static func refreshRunningActivities() async {
     let now = Date()
+    if #available(iOS 26.0, macCatalyst 27.3, *), let la = PrayerLiveActivity.stored(),
+       la.android.showBeforeMinutes > 0 {
+      await LiveActivityWindows.settle(la)
+      return
+    }
     // The shared payload's days, when the app stored them: the card as it
     // stands now, rows and all — after ʿIshāʾ that is tomorrow's.
     if let state = PrayerLiveActivity.storedContentState(now: now) {

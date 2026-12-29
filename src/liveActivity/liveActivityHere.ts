@@ -15,3 +15,11 @@ export function macShowsLiveActivities(version: string | number): boolean {
 }
 
 export const liveActivityHere: boolean = isMacCatalyst ? macShowsLiveActivities(Platform.Version) : !isDesktop;
+
+/**
+ * Whether the system brings the Live Activity up at a time given ahead, with
+ * the app closed — what "Show from" needs on Apple's devices: iOS 26, and the
+ * Mac wherever it has them at all.
+ */
+export const liveActivityCanWait: boolean =
+  Platform.OS === 'ios' && liveActivityHere && (isMacCatalyst || Number.parseInt(String(Platform.Version), 10) >= 26);

@@ -96,6 +96,10 @@ public struct PrayerLiveActivityAttributes: ActivityAttributes {
     /// Optional. Read it as `tinted ?? false`.
     public var tinted: Bool?
 
+    /// "Show from", in minutes: the card is only up so long before each of the
+    /// five prayers. Written natively (`LiveActivityWindows`); nil: all day.
+    public var showBefore: Int?
+
     /// Display knobs from the user's Settings → Live activity card.
     public var compactMode: Bool
     public var showSunrise: Bool
@@ -111,7 +115,7 @@ public struct PrayerLiveActivityAttributes: ActivityAttributes {
       case nextLabel, nextTime, nextTimeDisplay, nextEpochSeconds
       case prevEpochSeconds, nextKey, rows, sunriseRow, extraRows
       case hijriLabel, locationLabel, accentHex, systemTinted, tinted
-      case compactMode, showSunrise, showHijri, showLocation
+      case compactMode, showSunrise, showHijri, showLocation, showBefore
     }
   }
 
@@ -205,6 +209,7 @@ extension PrayerLiveActivityAttributes.ContentState {
     showHijri = try c.decodeIfPresent(Bool.self, forKey: .showHijri) ?? false
     showLocation =
       try c.decodeIfPresent(Bool.self, forKey: .showLocation) ?? false
+    showBefore = try c.decodeIfPresent(Int.self, forKey: .showBefore)
   }
 }
 
@@ -308,11 +313,18 @@ extension PrayerLiveActivityAttributes.ContentState {
       key: nextKey, label: nextLabel, timeText: nextTimeText, time: nextTime,
       epoch: nextEpochSeconds, prevEpoch: prevEpochSeconds, ahead: true)
     if nextEpochSeconds > now.timeIntervalSince1970 { return pushed }
+    let passed = Aim(
+      key: pushed.key, label: pushed.label, timeText: pushed.timeText, time: pushed.time,
+      epoch: pushed.epoch, prevEpoch: pushed.prevEpoch, ahead: false)
     let events = events(calendar: calendar)
-    guard let next = events.first(where: { $0.date > now }) else {
-      return Aim(
-        key: pushed.key, label: pushed.label, timeText: pushed.timeText, time: pushed.time,
-        epoch: pushed.epoch, prevEpoch: pushed.prevEpoch, ahead: false)
+    guard let next = events.first(where: { $0.date > now }) else { return passed }
+    // With "Show from" set, the prayer it was up for has come: it names that
+    // one until it is taken down, and does not start on a countdown of hours.
+    if let showBefore, showBefore > 0 {
+      let five = Set(rows.map(\.key))
+      guard let prayer = events.first(where: { $0.date > now && five.contains($0.row.key) }),
+            prayer.date.timeIntervalSince(now) <= TimeInterval(showBefore * 60)
+      else { return passed }
     }
     let prev = events.last { $0.date <= now }?.date ?? next.date.addingTimeInterval(-3600)
     let row = next.row

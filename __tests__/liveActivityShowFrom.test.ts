@@ -43,9 +43,9 @@ describe('the row in Settings', () => {
   const card = read('src', 'screens', 'settings', 'LiveActivityCard.tsx');
   const page = read('src', 'screens', 'settings', 'pages', 'WidgetsSettingsScreen.tsx');
 
-  it('is Android only, under the Live Activity, with its picker on the page', () => {
+  it('is on Android, and where Apple’s system can bring the card up by itself, with its picker on the page', () => {
     expect(card).toMatch(/laShowFromLabel/);
-    expect(card).toMatch(/Platform\.OS === 'android' && settings\.liveActivityEnabled \?[\s\S]*laShowFromLabel/);
+    expect(card).toMatch(/\(Platform\.OS === 'android' \|\| liveActivityCanWait\) && settings\.liveActivityEnabled \?[\s\S]*laShowFromLabel/);
     expect(page).toMatch(/<LiveActivityCard onOpenShowFromPicker=\{openShowFrom\} \/>/);
     expect(page).toMatch(/options=\{LIVE_ACTIVITY_SHOW_BEFORE_OPTIONS\}/);
     expect(page).toMatch(/updateSettings\(\{ liveActivityShowBeforeMinutes: minutes \}\)/);
@@ -112,5 +112,32 @@ describe('the Android service acts on it', () => {
   it('sleeps on an exact alarm for the window, which onDestroy leaves armed', () => {
     expect(service).toMatch(/am\.setExactAndAllowWhileIdle\(AlarmManager\.RTC_WAKEUP, opens, pi\)/);
     expect(service).toMatch(/if \(!sleepingUntilWindow\) cancelWakeAlarm\(this\)/);
+  });
+});
+
+describe('on Apple’s devices', () => {
+  const swift = read('ios', 'PrayerApp', 'PrayerLiveActivity.swift');
+
+  it('makes the cards ahead only with the app in front, and never where the system has no such thing', () => {
+    const windows = swift.slice(swift.indexOf('enum LiveActivityWindows'), swift.indexOf('enum LiveActivityRefresher'));
+    expect(windows.indexOf('guard front else { return }')).toBeLessThan(windows.indexOf('start: one.start'));
+    expect(swift.slice(0, swift.indexOf('enum LiveActivityWindows'))).toMatch(/@available\(iOS 26\.0, macCatalyst 27\.3, \*\)\n@MainActor\n$/);
+  });
+
+  it('comes up without a sound: the alert the system asks for has a silent one, which is in the app', () => {
+    expect(swift).toContain('sound: .named("silence.caf")');
+    expect(read('ios', 'PrayerApp.xcodeproj', 'project.pbxproj')).toMatch(/silence\.caf in Resources \*\/,/);
+  });
+});
+
+describe('the night times in it', () => {
+  it('are there unless switched off, on Apple’s devices alone', () => {
+    expect(DEFAULT_SETTINGS.liveActivityShowNightTimes).toBe(true);
+    const card = read('src', 'screens', 'settings', 'LiveActivityCard.tsx');
+    expect(card).toMatch(/Platform\.OS === 'ios' && settings\.liveActivityEnabled && nightTimes \?/);
+    expect(sourceOf('src/screens/HomeScreen.tsx')).toMatch(/settings\.liveActivityShowNightTimes,/);
+    expect(read('src', 'liveActivity', 'syncLiveActivity.ts')).toMatch(
+      /Platform\.OS === 'ios' && !options\.nightTimes\) \{\s*la\.days = la\.days\.map\(d => \(\{ \.\.\.d, extras: \[\] \}\)\)/,
+    );
   });
 });

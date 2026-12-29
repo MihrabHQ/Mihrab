@@ -463,6 +463,8 @@
     "laShowFromAlways": "全天",
     "laShowFromTitle": "提前显示倒计时",
     "laShowFromHelp": "在距下一次礼拜还有这么长时间之前，不显示卡片、状态栏芯片和息屏显示。",
+    "laShowFromHelpApple": "倒计时会在每次宣礼前这么长时间自动出现，不发出声音。请每天至少打开一次 Mihrab：届时会安排接下来的几次。",
+    "laNightTimesHelp": "伊斯兰午夜与夜的三分之一（如已开启）。日出始终显示。",
     "laBlockedTitle": "Mihrab 的实时更新已关闭",
     "laBlockedAction": "开启",
     "laBlockedHelp": "Android 正把卡片显示为普通通知：状态栏没有胶囊，息屏显示上也没有内容。请在系统设置中为 Mihrab 开启实时更新。",

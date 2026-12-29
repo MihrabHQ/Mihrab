@@ -463,6 +463,8 @@
     "laShowFromAlways": "Tüm gün",
     "laShowFromTitle": "Geri sayımı şu kadar önce göster",
     "laShowFromHelp": "Bir sonraki namaza bu kadar kalana dek kartı, durum çubuğu çipini ve her zaman açık ekranı boş tut.",
+    "laShowFromHelpApple": "Geri sayım, her ezandan bu kadar önce sessizce kendiliğinden belirir. Mihrab’ı günde en az bir kez açın: sonrakiler o zaman ayarlanır.",
+    "laNightTimesHelp": "Açtıysanız İslami gece yarısı ve gecenin üçte birleri. Güneşin doğuşu her zaman gösterilir.",
     "laBlockedTitle": "Mihrab için Canlı Güncellemeler kapalı",
     "laBlockedAction": "Aç",
     "laBlockedHelp": "Android kartı sıradan bir bildirim olarak gösteriyor: durum çubuğunda çip yok, her zaman açık ekranda da bir şey yok. Sistem ayarlarından Mihrab için Canlı Güncellemeleri açın.",

@@ -218,6 +218,9 @@ async function syncLiveActivityImpl(args: {
     android: options.android,
     words: options.words,
   });
+  if (Platform.OS === 'ios' && !options.nightTimes) {
+    la.days = la.days.map(d => ({ ...d, extras: [] }));
+  }
   const at = {
     todayKey: contractDateKey(now),
     nowMinutes: now.getHours() * 60 + now.getMinutes(),

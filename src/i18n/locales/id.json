@@ -463,6 +463,8 @@
     "laShowFromAlways": "Sepanjang hari",
     "laShowFromTitle": "Tampilkan hitung mundur sejak",
     "laShowFromHelp": "Biarkan kartu, chip bilah status, dan layar selalu aktif kosong sampai selama ini sebelum salat berikutnya.",
+    "laShowFromHelpApple": "Hitung mundur muncul sendiri selama ini sebelum setiap azan, tanpa suara. Buka Mihrab setidaknya sekali sehari: saat itulah yang berikutnya disiapkan.",
+    "laNightTimesHelp": "Tengah malam dan sepertiga malam, jika Anda mengaktifkannya. Matahari terbit selalu ditampilkan.",
     "laBlockedTitle": "Pembaruan Langsung nonaktif untuk Mihrab",
     "laBlockedAction": "Aktifkan",
     "laBlockedHelp": "Android menampilkan kartu sebagai notifikasi biasa: tanpa chip di bilah status dan tanpa apa pun di layar selalu aktif. Aktifkan Pembaruan Langsung untuk Mihrab di setelan sistem.",

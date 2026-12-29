@@ -463,6 +463,8 @@
     "laShowFromAlways": "Hela dagen",
     "laShowFromTitle": "Visa nedräkningen från",
     "laShowFromHelp": "Håll kortet, statusfältets bricka och alltid-på-skärmen fria tills så här långt före nästa bön.",
+    "laShowFromHelpApple": "Nedräkningen dyker upp av sig själv så här långt före varje adhan, utan ljud. Öppna Mihrab minst en gång om dagen: det är då de nästa ställs in.",
+    "laNightTimesHelp": "Islamisk midnatt och nattens tredjedelar, om du har slagit på dem. Soluppgången visas alltid.",
     "laBlockedTitle": "Liveuppdateringar är av för Mihrab",
     "laBlockedAction": "Slå på",
     "laBlockedHelp": "Android visar kortet som en vanlig avisering: ingen bricka i statusfältet och inget på Always-on-skärmen. Slå på Liveuppdateringar för Mihrab i systemets inställningar.",

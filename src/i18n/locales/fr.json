@@ -464,6 +464,8 @@
     "laShowFromAlways": "Toute la journée",
     "laShowFromTitle": "Afficher le compte à rebours à partir de",
     "laShowFromHelp": "Laisse la carte, la pastille de la barre d'état et l'écran toujours allumé vides jusqu'à ce délai avant la prochaine prière.",
+    "laShowFromHelpApple": "Le compte à rebours apparaît de lui-même ce temps avant chaque adhan, sans son. Ouvrez Mihrab au moins une fois par jour : c’est à ce moment que les suivants sont programmés.",
+    "laNightTimesHelp": "Minuit islamique et les tiers de la nuit, si vous les avez activés. Le lever du soleil est toujours affiché.",
     "laBlockedTitle": "Les mises à jour en direct sont désactivées pour Mihrab",
     "laBlockedAction": "Activer",
     "laBlockedHelp": "Android affiche la carte comme une notification ordinaire : pas de pastille dans la barre d’état, rien sur l’écran toujours actif. Activez les mises à jour en direct pour Mihrab dans les réglages du système.",
