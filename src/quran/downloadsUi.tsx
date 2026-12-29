@@ -283,7 +283,7 @@ const styles = StyleSheet.create({
     columnGap: SPACING.xl,
     rowGap: SPACING.xs,
   },
-  textAction: { paddingVertical: 2 },
+  textAction: { paddingVertical: 4 },
   textActionLabel: { fontSize: TYPE.callout.fontSize, fontWeight: '400' },
   track: {
     height: 4,
