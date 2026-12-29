@@ -487,11 +487,12 @@ export async function adhanMuteToggleTask(
 
     // The full-screen alert survives a mode change (issue #63). Read from
     // storage like the reminder above: this runs with no app around it.
-    const fullScreen =
+    const stay =
       isPrayer &&
       (await loadSettings()
-        .then(s => s.prayerAlertFullScreen === true)
-        .catch(() => false));
+        .then(s => s.prayerAlertFullScreen === true && s.prayerAlertStay)
+        .catch(() => false as const));
+    const fullScreen = stay !== false;
 
     await notifee.createTriggerNotification(
       {
@@ -516,6 +517,7 @@ export async function adhanMuteToggleTask(
                 await logOfferedFor(name, ymdLocal(new Date(epoch))),
               )
             : {}),
+          ...(fullScreen ? { fsStay: stay } : {}),
         },
         android: {
           channelId,

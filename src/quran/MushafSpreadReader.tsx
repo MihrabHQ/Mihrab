@@ -486,8 +486,7 @@ export const MushafSpreadReader = React.memo(function MushafSpreadReader(
 
   // Which page each of the per-page things is on, so every other page can
   // be handed null and stay put.
-  const selectedPage =
-    core.sheetVisible && core.selected ? core.selected.page : 0;
+  const selectedPage = core.washed?.page ?? 0;
   const playingPage = useMemo(
     () =>
       core.recitingPage
@@ -499,7 +498,7 @@ export const MushafSpreadReader = React.memo(function MushafSpreadReader(
   );
   const finishPage = core.finish?.page ?? 0;
 
-  const { marks, finish, selected, openSelection, openJump } = core;
+  const { marks, finish, washed: selected, openSelection, openJump } = core;
   const railChrome = useScrubberChrome(tone);
   // The reading lock (#75), the same switch as the phone's.
   const lock = readingLock({

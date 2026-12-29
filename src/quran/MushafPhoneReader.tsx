@@ -349,8 +349,7 @@ export const MushafPhoneReader = React.memo(function MushafPhoneReader(
 
   // Which page each of the per-page things is on, so every other page can
   // be handed null and stay put.
-  const selectedPage =
-    core.sheetVisible && core.selected ? core.selected.page : 0;
+  const selectedPage = core.washed?.page ?? 0;
   const playingPage = useMemo(
     () =>
       core.recitingPage
@@ -362,7 +361,7 @@ export const MushafPhoneReader = React.memo(function MushafPhoneReader(
   );
   const finishPage = core.finish?.page ?? 0;
 
-  const { marks, finish, selected, openSelection, openJump } = core;
+  const { marks, finish, washed: selected, openSelection, openJump } = core;
   const railChrome = useScrubberChrome(tone);
   // The page's accent — its frame, the beginning of a surah, the marks —
   // is the page bar's: the theme rendered for the PAGE's mode, not the

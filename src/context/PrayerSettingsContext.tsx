@@ -127,6 +127,7 @@ export type NotificationsSlice = Pick<
   | 'adhanUsesAlarmStream'
   | 'adhanKeepsPlaying'
   | 'prayerAlertFullScreen'
+  | 'prayerAlertStay'
   | 'sunriseEnabled'
   | 'islamicMidnightEnabled'
   | 'lastThirdEnabled'
@@ -447,6 +448,7 @@ export function PrayerSettingsProvider({
       adhanUsesAlarmStream: settings.adhanUsesAlarmStream,
       adhanKeepsPlaying: settings.adhanKeepsPlaying,
       prayerAlertFullScreen: settings.prayerAlertFullScreen,
+      prayerAlertStay: settings.prayerAlertStay,
       sunriseEnabled: settings.sunriseEnabled,
       islamicMidnightEnabled: settings.islamicMidnightEnabled,
       lastThirdEnabled: settings.lastThirdEnabled,
@@ -496,6 +498,7 @@ export function PrayerSettingsProvider({
       settings.adhanUsesAlarmStream,
       settings.adhanKeepsPlaying,
       settings.prayerAlertFullScreen,
+      settings.prayerAlertStay,
       settings.sunriseEnabled,
       settings.islamicMidnightEnabled,
       settings.lastThirdEnabled,

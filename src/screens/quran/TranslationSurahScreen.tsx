@@ -159,6 +159,8 @@ export type Props = {
   scrollToAyah?: number;
   /** Open this āyah's sheet on its Tafsir tab (#154); `onTafsirShown` once it is. */
   tafsirAyah?: number;
+  /** The āyah that was looked for, shown for a few seconds (#181). */
+  pointedAyah?: number;
   onTafsirShown?: () => void;
   /** Switch to the muṣḥaf. */
   /** Given the āyah at the top of the list, so the muṣḥaf opens on its page. */
@@ -200,6 +202,7 @@ export function TranslationSurahScreen({
   surahNumber,
   scrollToAyah,
   tafsirAyah,
+  pointedAyah,
   onTafsirShown,
   onToggleMode,
   onPrintedPages,
@@ -1156,7 +1159,7 @@ export function TranslationSurahScreen({
         style={[
           styles.ayahCard,
           {
-            backgroundColor: isPlayingThis ? palette.accentBg : palette.card,
+            backgroundColor: isPlayingThis || ayah === pointedAyah ? palette.accentBg : palette.card,
             ...cardEdgeStyle(palette),
           },
         ]}>

@@ -31,6 +31,7 @@ const input = (over: Partial<TodayAlertsInput> = {}): TodayAlertsInput => ({
     notificationSound: 'default' as never,
     adhanUsesAlarmStream: false,
     adhanKeepsPlaying: false,
+    prayerAlertStay: 'end',
     prayerAlertFullScreen: false,
     malikiSecondTimesEnabled: false,
     malikiSecondTimeAlerts: [],

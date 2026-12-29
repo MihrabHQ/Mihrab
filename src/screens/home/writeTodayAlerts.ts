@@ -49,6 +49,7 @@ export type TodayAlertsSettings = Pick<
   | 'adhanUsesAlarmStream'
   | 'adhanKeepsPlaying'
   | 'prayerAlertFullScreen'
+  | 'prayerAlertStay'
   | 'malikiSecondTimesEnabled'
   | 'malikiSecondTimeAlerts'
   | 'malikiSecondTimeAlertMinutes'
@@ -113,6 +114,7 @@ export function todayAlertsJob(
     adhanUsesAlarmStream: s.adhanUsesAlarmStream,
     adhanKeepsPlaying: s.adhanKeepsPlaying,
     prayerAlertFullScreen: s.prayerAlertFullScreen,
+    prayerAlertStay: s.prayerAlertStay,
     // On the phone's clock: the schedule reads every time on it.
     today: i.today,
     tomorrow: i.tomorrow,
@@ -159,7 +161,8 @@ export function todayAlertsJob(
     // Whether each adhan's alert carries the keep-playing mark.
     String(s.adhanKeepsPlaying),
     // The full-screen intent is part of each alert.
-    String(s.prayerAlertFullScreen),
+    // …with how long it stays.
+    s.prayerAlertFullScreen ? `full:${s.prayerAlertStay}` : 'false',
     // Sunrise and the night marks print a clock time in their copy. The
     // resolved answer, so 'auto' following the device counts as a change.
     String(i.hour12),

@@ -237,6 +237,10 @@ function QuranScreenPage() {
     });
   };
 
+  /** One āyah, looked for: the reader opens on it and shows which it is (#181). */
+  const openAyah = (surahNumber: number, ayah: number) =>
+    navigation.navigate('QuranSurah', { surahNumber, scrollToAyah: ayah, pointOut: true });
+
   /**
    * Open the mushaf at a typed page. The reader is addressed by surah, so
    * the page has to name the surah it starts inside — otherwise the header
@@ -598,7 +602,7 @@ function QuranScreenPage() {
               key={`${r.surah}:${r.ayah}`}
               accessibilityRole="button"
               accessibilityLabel={`${findSurah(r.surah)?.romanized ?? ''} ${r.surah}:${r.ayah}`}
-              onPress={() => openSurah(r.surah, r.ayah)}
+              onPress={() => openAyah(r.surah, r.ayah)}
               style={[
                 styles.resultRow,
                 { backgroundColor: palette.card, ...cardEdgeStyle(palette) },
@@ -927,7 +931,7 @@ function QuranScreenPage() {
           key={`${r.surah}:${r.ayah}`}
           accessibilityRole="button"
           accessibilityLabel={`${findSurah(r.surah)?.romanized ?? ''} ${r.surah}:${r.ayah}`}
-          onPress={() => openSurah(r.surah, r.ayah)}
+          onPress={() => openAyah(r.surah, r.ayah)}
           style={[
             styles.row,
             { backgroundColor: palette.card, ...cardEdgeStyle(palette) },
@@ -969,6 +973,8 @@ function QuranScreenPage() {
       return (
         <AnimatedFlatList<SurahIndex>
           automaticallyAdjustKeyboardInsets
+          // The first tap on a result opens it; it only put the keyboard away.
+          keyboardShouldPersistTaps="handled"
           ref={pageRef.surah}
           {...tabBarScroll}
           onScroll={onListScroll.surah}
@@ -989,6 +995,7 @@ function QuranScreenPage() {
       return (
         <AnimatedFlatList<JuzRow>
           automaticallyAdjustKeyboardInsets
+          keyboardShouldPersistTaps="handled"
           ref={pageRef.juz}
           {...tabBarScroll}
           onScroll={onListScroll.juz}
@@ -1006,6 +1013,7 @@ function QuranScreenPage() {
     return (
       <AnimatedFlatList
         automaticallyAdjustKeyboardInsets
+        keyboardShouldPersistTaps="handled"
         ref={pageRef.bookmarks}
         {...tabBarScroll}
         onScroll={onListScroll.bookmarks}

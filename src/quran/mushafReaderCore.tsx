@@ -96,6 +96,8 @@ export type MushafReaderProps = {
   audioSheetSignal?: number;
   /** Open this āyah of the surah in the sheet, on its Tafsir tab (#154: the ayah of the day). */
   tafsirAyah?: number;
+  /** The āyah that was looked for, shown for a few seconds (#181). */
+  pointedAyah?: number;
   /** Called once the sheet above has been opened, so the screen can forget the request. */
   onTafsirShown?: () => void;
   onTitleChange?: (title: string) => void;
@@ -265,6 +267,8 @@ export type MushafReaderCore = {
   /** Cancel a suspension: the user did something that means "follow again". */
   resumeFollow: () => void;
   selected: AyahSelection | null;
+  /** The āyah with the wash on the page: the one whose sheet is open, or the one that was looked for. */
+  washed: AyahSelection | null;
   sheetVisible: boolean;
   /** The same selection, a render behind: what the sheet is given. */
   sheetSelected: AyahSelection | null;
@@ -292,6 +296,7 @@ export function useMushafReaderCore({
   initialPage,
   audioSheetSignal,
   tafsirAyah,
+  pointedAyah,
   onTafsirShown,
   onTitleChange,
   onPageChange,
@@ -301,6 +306,7 @@ export function useMushafReaderCore({
   | 'initialPage'
   | 'audioSheetSignal'
   | 'tafsirAyah'
+  | 'pointedAyah'
   | 'onTafsirShown'
   | 'onTitleChange'
   | 'onPageChange'
@@ -675,6 +681,11 @@ export function useMushafReaderCore({
    * mark first and the sheet straight after, and the readers hand the
    * sheet these, never the urgent ones.
    */
+  const pointed = useMemo(
+    () => (pointedAyah == null ? null : { surah: surahNumber, ayah: pointedAyah, page: findPageForAyah(surahNumber, pointedAyah, riwayah) }),
+    [pointedAyah, surahNumber, riwayah],
+  );
+  const washed = sheetVisible && selected ? selected : pointed;
   const sheetSelected = useDeferredValue(selected);
   const sheetShown = useDeferredValue(sheetVisible);
   const sheetAudio = useDeferredValue(sheetScrollAudio);
@@ -886,6 +897,7 @@ export function useMushafReaderCore({
     suspendFollow,
     resumeFollow,
     selected,
+    washed,
     sheetVisible,
     sheetSelected,
     sheetShown,

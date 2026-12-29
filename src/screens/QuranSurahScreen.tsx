@@ -50,6 +50,9 @@ import { MushafSurahScreen } from './quran/MushafSurahScreen';
 import { TranslationSurahScreen } from './quran/TranslationSurahScreen';
 import { withArabicUi } from '../i18n/ArabicUiScope';
 
+/** Long enough to be seen after the page has opened and drawn. */
+const POINTED_OUT_MS = 5000;
+
 function QuranSurahScreenPage() {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — riwayahDataHydrated() (hydrated); resolveRiwayah() (pageCache)
@@ -65,6 +68,7 @@ function QuranSurahScreenPage() {
     initialPage,
     scrollToAyah,
     tafsirAyah,
+    pointOut,
     playFromAyah,
     sessionBookmarkId,
     sessionKhatmah,
@@ -279,6 +283,7 @@ function QuranSurahScreenPage() {
         surahNumber: place.surah,
         scrollToAyah: place.ayah,
         initialPage: page,
+        pointOut: undefined,
       });
     }
     toggleMode();
@@ -286,7 +291,7 @@ function QuranSurahScreenPage() {
   const toggleFromList = useCallback(
     (topAyah?: number | null) => {
       if (!inReview && typeof topAyah === 'number') {
-        navigation.setParams({ scrollToAyah: topAyah, initialPage: undefined });
+        navigation.setParams({ scrollToAyah: topAyah, initialPage: undefined, pointOut: undefined });
       }
       toggleMode();
     },
@@ -300,6 +305,7 @@ function QuranSurahScreenPage() {
         surahNumber: next,
         scrollToAyah: ayah > 1 ? ayah : undefined,
         initialPage: undefined,
+        pointOut: undefined,
         playFromAyah: undefined,
       }),
     [navigation],
@@ -314,6 +320,18 @@ function QuranSurahScreenPage() {
   }, [navigation]);
   // Not under a review: its ayahs are hidden until checked.
   const tafsirToOpen = inReview ? undefined : tafsirAyah;
+  /**
+   * WHICH ĀYAH IT WAS (#181). A search opened the right page and left the
+   * reader to find the āyah on it. It has the wash of a tapped one for a few
+   * seconds, and then the request is forgotten, so coming back to the page or
+   * turning to the other reader does not show it again.
+   */
+  const pointedAyah = pointOut && !inReview ? scrollToAyah : undefined;
+  useEffect(() => {
+    if (!pointOut) return undefined;
+    const timer = setTimeout(() => navigation.setParams({ pointOut: undefined }), POINTED_OUT_MS);
+    return () => clearTimeout(timer);
+  }, [pointOut, surahNumber, scrollToAyah, navigation]);
 
   /**
    * THE MUṢḤAF IS KNOWN BEFORE THE FIRST PAGE IS CHOSEN.
@@ -380,6 +398,7 @@ function QuranSurahScreenPage() {
       // A review's page is its portion's first ayah, wherever the visit began.
       initialPage={review ? findPageForAyah(surahNumber, review.from, riwayah) : openPage}
       tafsirAyah={tafsirToOpen}
+      pointedAyah={pointedAyah}
       onTafsirShown={onTafsirShown}
       // Undefined, not a no-op: the muṣḥaf header draws the control only
       // when there is somewhere for it to go — and from a review's page
@@ -398,6 +417,7 @@ function QuranSurahScreenPage() {
       surahNumber={surahNumber}
       scrollToAyah={scrollToAyah}
       tafsirAyah={tafsirToOpen}
+      pointedAyah={pointedAyah}
       onTafsirShown={onTafsirShown}
       onToggleMode={isMushaf ? () => setAsking(true) : toggleFromList}
       onPrintedPages={isMushaf ? fetchPages : undefined}

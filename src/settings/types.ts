@@ -1,4 +1,5 @@
 // tokens-ok: default accent hexes for stored settings
+import type { AlertStay } from '../notifications/alertStay';
 import { DEFAULT_IQAMAH_ALERT_LEAD, DEFAULT_IQAMAH_MINUTES, type IqamahMinutes } from '../prayer/iqamah';
 import type { FastCheckUntil } from '../ramadan/fastCheck';
 import type { AuthoritySetting } from '../hijri/authorities';
@@ -330,6 +331,13 @@ export type PrayerAppSettings = {
    * full-screen notifications for an app like this.
    */
   prayerAlertFullScreen: boolean;
+  /**
+   * ANDROID: how long that page stays over the lock screen (#180). It is lit
+   * for ten minutes at most, whatever is chosen; after that the phone goes
+   * dark as it does by itself, and the page is there when it is woken.
+   * See `notifications/alertStay.ts`.
+   */
+  prayerAlertStay: AlertStay;
   /**
    * ANDROID: put the phone on Do Not Disturb around the prayers chosen,
    * for the mosque — issue #60. See `settings/prayerSilence.ts`. Never
@@ -1062,6 +1070,7 @@ export const DEFAULT_SETTINGS: PrayerAppSettings = {
   adhanUsesAlarmStream: false,
   adhanKeepsPlaying: false,
   prayerAlertFullScreen: false,
+  prayerAlertStay: 'end',
   prayerSilence: { ...DEFAULT_PRAYER_SILENCE },
   garminWatch: { ...DEFAULT_GARMIN_WATCH },
   prayerAlertModes: {},

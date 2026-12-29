@@ -23,6 +23,7 @@ import { IqamahCard } from '../IqamahCard';
 import { RamadanAlertsGroup } from '../RamadanAlertsGroup';
 import { NestedPageRows } from '../NestedPageRows';
 import { NotificationsCard } from '../NotificationsCard';
+import { AlertStayModal } from '../AlertStayModal';
 import { PreReminderModal } from '../PreReminderModal';
 import { SettingsPage } from '../SettingsPage';
 import { SoundPickerModal } from '../SoundPickerModal';
@@ -53,6 +54,7 @@ export function NotificationSettingsScreen() {
   const { palette } = useAppPalette();
   const [soundModal, setSoundModal] = useState(false);
   const [preReminderModal, setPreReminderModal] = useState(false);
+  const [alertStayModal, setAlertStayModal] = useState(false);
   const [daruriLeadModal, setDaruriLeadModal] = useState(false);
   const [previewingId, setPreviewingId] = useState<NotificationSoundId | null>(
     null,
@@ -72,6 +74,8 @@ export function NotificationSettingsScreen() {
   const closeSound = useCallback(() => setSoundModal(false), []);
   const openPreReminder = useCallback(() => setPreReminderModal(true), []);
   const closePreReminder = useCallback(() => setPreReminderModal(false), []);
+  const openAlertStay = useCallback(() => setAlertStayModal(true), []);
+  const closeAlertStay = useCallback(() => setAlertStayModal(false), []);
   const openDaruriLead = useCallback(() => setDaruriLeadModal(true), []);
   const closeDaruriLead = useCallback(() => setDaruriLeadModal(false), []);
   const openReminderSound = useCallback(() => setReminderSoundModal(true), []);
@@ -178,6 +182,7 @@ export function NotificationSettingsScreen() {
         <NotificationsCard
           onOpenSoundPicker={openSound}
           onOpenPreReminderPicker={openPreReminder}
+          onOpenAlertStayPicker={openAlertStay}
           onOpenReminderSoundPicker={openReminderSound}
           reminderSoundName={reminderUsesOwn ? reminderSound.name : null}
         />
@@ -220,6 +225,13 @@ export function NotificationSettingsScreen() {
           updateSettings({ prePrayerReminderMinutes: minutes })
         }
         onClose={closePreReminder}
+      />
+      <AlertStayModal
+        visible={alertStayModal}
+        current={settings.prayerAlertStay}
+        palette={palette}
+        onSelect={stay => updateSettings({ prayerAlertStay: stay })}
+        onClose={closeAlertStay}
       />
       <ReminderSoundModal
         visible={reminderSoundModal}

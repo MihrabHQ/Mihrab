@@ -40,6 +40,7 @@ import { JOURNAL_LOG_ACTION_ID } from './prayerLogAction';
 import { AdhanPlayer, AdhanPreview } from '../native/AdhanPlayer';
 import { preReminderSoundTargets } from './reminderSound';
 import { getNextAlertOverride, overrideAppliesTo } from './adhanMute';
+import { DEFAULT_ALERT_STAY, type AlertStay } from './alertStay';
 import { fullScreenAlarmAndroid, fullScreenAlarmData } from './fullScreenAlarm';
 import {
   clearPrayerAlarms,
@@ -577,6 +578,8 @@ async function syncPrayerNotificationsNow(params: {
   /** Android: the five prayers' alerts take the whole screen when the phone
    *  is locked, like an alarm clock (issue #63). See `fullScreenAlarm.ts`. */
   prayerAlertFullScreen?: boolean;
+  /** How long that page stays (`alertStay.ts`). */
+  prayerAlertStay?: AlertStay;
   today: TimingsMap;
   tomorrow?: TimingsMap;
   /**
@@ -1165,6 +1168,7 @@ async function syncPrayerNotificationsNow(params: {
           ...(fullScreen
             ? fullScreenAlarmData(e.name, nextLine, snoozeOptions, endsAt, e.at, logOffered)
             : {}),
+          ...(fullScreen ? { fsStay: params.prayerAlertStay ?? DEFAULT_ALERT_STAY } : {}),
           ...(fullScreen && keepsAdhan ? { fsKeep: '1' } : {}),
         },
         ios: {

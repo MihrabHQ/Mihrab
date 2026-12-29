@@ -16,6 +16,7 @@ import notifee, { AndroidNotificationSetting } from '../../native/Alerts';
 import { useNotificationsSettings, usePrayerSettings } from '../../context/PrayerSettingsContext';
 import { useAppPalette } from '../../hooks/useAppPalette';
 import { getNotificationSoundOption } from '../../notifications/notificationSounds';
+import { alertStayLabel } from './AlertStayModal';
 import { requestNotificationPermission } from '../../notifications/requestNotificationAccess';
 import { useAlertAccess } from '../../notifications/alertAccess';
 import { openFullScreenAlarmSettings } from '../../native/FullScreenAlarm';
@@ -32,6 +33,7 @@ import { adhanVoiceOf } from '../../settings/adhanVoice';
 type NotificationsCardProps = {
   onOpenSoundPicker: () => void;
   onOpenPreReminderPicker: () => void;
+  onOpenAlertStayPicker: () => void;
   onOpenReminderSoundPicker: () => void;
   /**
    * The name of the reader's own reminder sound while it is the one in
@@ -49,6 +51,7 @@ type NotificationsCardProps = {
 function NotificationsCardImpl({
   onOpenSoundPicker,
   onOpenPreReminderPicker,
+  onOpenAlertStayPicker,
   onOpenReminderSoundPicker,
   reminderSoundName,
 }: NotificationsCardProps) {
@@ -237,6 +240,16 @@ function NotificationsCardImpl({
           )}
           value={fullScreenOn}
           onValueChange={v => void onToggleFullScreen(v)}
+        />
+      ) : null}
+      {/* Android's own page; an iPhone's alarm is the system's (#180). */}
+      {on && alarmsOffered && fullScreenOn && Platform.OS === 'android' ? (
+        <SettingsLinkRow
+          testID="alert-stay"
+          title={t('settings.prayerAlertStay')}
+          value={alertStayLabel(t, settings.prayerAlertStay)}
+          help={t('settings.prayerAlertStayHelp')}
+          onPress={onOpenAlertStayPicker}
         />
       ) : null}
       {on && fullScreenOn && fullScreenBlocked ? (

@@ -44,7 +44,7 @@ describe('the swap moves the route first', () => {
   });
 
   test('from the list: the āyah at its top', () => {
-    expect(screen).toContain('navigation.setParams({ scrollToAyah: topAyah, initialPage: undefined });');
+    expect(screen).toContain('navigation.setParams({ scrollToAyah: topAyah, initialPage: undefined, pointOut: undefined });');
     expect(sourceOf('src/screens/quran/TranslationSurahScreen.tsx')).toContain('onToggleMode(topAyahRef.current);');
   });
 

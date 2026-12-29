@@ -1,6 +1,7 @@
 package com.prayer_times
 
 import android.app.Activity
+import android.app.AlarmManager
 import android.app.KeyguardManager
 import android.app.NotificationManager
 import android.content.Context
@@ -10,10 +11,12 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
+import android.media.MediaMetadataRetriever
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -77,6 +80,18 @@ class PrayerAlarmActivity : Activity() {
   private val giveUp = Runnable { finish() }
 
   /**
+   * How long the page stays, and how much of that it is lit (AlarmStay.kt).
+   * By the clock that runs on while the phone sleeps: a handler's own time
+   * stands still then, and most of the wait is spent asleep.
+   */
+  private var shownAt = 0L
+  private var stayUntil = 0L
+  private var litUntil = 0L
+  private val goDark = Runnable { keepLit(false) }
+  /** Takes the page away on a sleeping phone; it wakes nothing up for that. */
+  private val timeIsUp = AlarmManager.OnAlarmListener { finish() }
+
+  /**
    * Re-decides which snoozes are still offered, set by `buildView` when the
    * alert knows when its prayer ends. The screen can sit there for minutes,
    * and an option that fitted when it rang may not now.
@@ -85,18 +100,39 @@ class PrayerAlarmActivity : Activity() {
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
+    shownAt = savedInstanceState?.getLong(SHOWN_AT) ?: 0L
     showOverLockScreen()
     bind(intent)
+  }
+
+  override fun onSaveInstanceState(outState: Bundle) {
+    super.onSaveInstanceState(outState)
+    outState.putLong(SHOWN_AT, shownAt)
+  }
+
+  /** Shown again, the phone woken: is the alert still there, and still wanted? */
+  override fun onStart() {
+    super.onStart()
+    if (stayUntil != 0L) watch()
+  }
+
+  /** The phone went dark: nothing is looked at every few seconds until it is woken. */
+  override fun onStop() {
+    handler.removeCallbacksAndMessages(null)
+    super.onStop()
   }
 
   override fun onNewIntent(intent: Intent) {
     super.onNewIntent(intent)
     setIntent(intent)
+    shownAt = 0L
+    showOverLockScreen()
     bind(intent)
   }
 
   override fun onDestroy() {
     handler.removeCallbacksAndMessages(null)
+    alarms().cancel(timeIsUp)
     super.onDestroy()
   }
 
@@ -117,7 +153,33 @@ class PrayerAlarmActivity : Activity() {
           WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON,
       )
     }
-    window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+  }
+
+  private fun alarms() = getSystemService(Context.ALARM_SERVICE) as AlarmManager
+
+  /** Lit, or left to go dark as the phone does by itself. */
+  private fun keepLit(on: Boolean) {
+    if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    // Not lit again by coming back to the front.
+    if (!on && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) setTurnScreenOn(false)
+  }
+
+  /** How long the adhan of this alert is: its channel's sound. Null where it plays none. */
+  private fun adhanMs(notification: Bundle, data: Bundle): Long? {
+    if (data.getString("usesAdhan") != "1") return null
+    return runCatching {
+      val channel = notification.getBundle("android")?.getString("channelId")
+      val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+      val sound = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) nm.getNotificationChannel(channel)?.sound else null
+      val reader = MediaMetadataRetriever()
+      try {
+        reader.setDataSource(this, sound)
+        reader.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLong()
+      } finally {
+        reader.release()
+      }
+    }.getOrNull() ?: ADHAN_UNKNOWN_MS
   }
 
   private fun bind(intent: Intent?) {
@@ -131,11 +193,32 @@ class PrayerAlarmActivity : Activity() {
     val data = notification.getBundle("data") ?: Bundle()
     setContentView(buildView(notification, data))
 
+    if (shownAt == 0L) shownAt = SystemClock.elapsedRealtime()
+    val end = data.getString("fsDeadline")?.toLongOrNull()?.let { it - System.currentTimeMillis() + SystemClock.elapsedRealtime() }
+    val stay = data.getString("fsStay")
+    stayUntil = AlarmStay.until(stay, shownAt, end, if (stay == "adhan") adhanMs(notification, data) else null)
+    litUntil = AlarmStay.litUntil(shownAt, stayUntil)
+    alarms().cancel(timeIsUp)
+    if (stayUntil > litUntil) {
+      runCatching { alarms().setWindow(AlarmManager.ELAPSED_REALTIME, stayUntil, 60_000L, "MihrabAlertStay", timeIsUp, handler) }
+    }
+    watch()
+  }
+
+  /** What is looked at while the page is seen: its time, its notification, its snoozes. */
+  private fun watch() {
     handler.removeCallbacksAndMessages(null)
+    val now = SystemClock.elapsedRealtime()
+    if (now >= stayUntil) {
+      finish()
+      return
+    }
     // A grace before the first look: the full-screen intent is sent as the
     // notification is posted, and the two can land in either order.
-    handler.postDelayed(watchNotification, FIRST_WATCH_MS)
-    handler.postDelayed(giveUp, MAX_ON_SCREEN_MS)
+    handler.postDelayed(watchNotification, if (now - shownAt < FIRST_WATCH_MS) FIRST_WATCH_MS else 0L)
+    handler.postDelayed(giveUp, stayUntil - now)
+    keepLit(now < litUntil)
+    if (now < litUntil) handler.postDelayed(goDark, litUntil - now)
     refreshSnooze?.let { refresh ->
       handler.post(object : Runnable {
         override fun run() {
@@ -588,7 +671,8 @@ class PrayerAlarmActivity : Activity() {
     /** What a snooze must leave before the prayer ends (see snoozeWindow.ts). */
     private const val SNOOZE_KEEP_MS = 15 * 60_000L
     private const val LAST_CHANCE_MINUTES = -1
-    /** An unanswered alarm screen goes away; the notification stays in the shade. */
-    private const val MAX_ON_SCREEN_MS = 10 * 60_000L
+    /** An adhan whose file does not say how long it is. */
+    private const val ADHAN_UNKNOWN_MS = 5 * 60_000L
+    private const val SHOWN_AT = "shownAt"
   }
 }

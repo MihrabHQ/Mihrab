@@ -101,6 +101,8 @@ type Props = {
   hifzReview?: PageReview;
   /** Open this āyah's sheet on its Tafsir tab (#154); `onTafsirShown` once it is. */
   tafsirAyah?: number;
+  /** The āyah that was looked for, shown for a few seconds (#181). */
+  pointedAyah?: number;
   onTafsirShown?: () => void;
 };
 
@@ -113,6 +115,7 @@ export function MushafSurahScreen({
   onBackAnswer,
   hifzReview,
   tafsirAyah,
+  pointedAyah,
   onTafsirShown,
 }: Props) {
   // Left as written, not compiled: while rendering this reads what React
@@ -873,6 +876,7 @@ export function MushafSurahScreen({
         surahNumber={surahNumber}
         initialPage={initialPage}
         tafsirAyah={tafsirAyah}
+        pointedAyah={pointedAyah}
         onTafsirShown={onTafsirShown}
         isFullscreen={isFullscreen}
         onToggleFullscreen={toggleFullscreen}

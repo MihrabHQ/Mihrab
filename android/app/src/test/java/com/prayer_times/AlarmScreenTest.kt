@@ -183,4 +183,52 @@ class AlarmScreenTest {
     val screen = Robolectric.buildActivity(PrayerAlarmActivity::class.java, Intent()).setup()
     assertTrue(screen.get().isFinishing)
   }
+
+  private fun lit(screen: ActivityController<PrayerAlarmActivity>) =
+    screen.get().window.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON != 0
+  private fun pass(minutes: Long) = shadowOf(android.os.Looper.getMainLooper()).idleFor(minutes, TimeUnit.MINUTES)
+
+  /** #180: lit for ten minutes, and there for as long as was chosen. */
+  @Test
+  fun theScreenIsLeftToGoDarkAndTheAlertStays() {
+    val screen = open("fsStay" to "30")
+    assertTrue(lit(screen))
+    pass(9)
+    assertTrue(lit(screen))
+    pass(2)
+    assertFalse("still lit after ten minutes", lit(screen))
+    assertFalse(screen.get().isFinishing)
+    // Dark, and woken again: still there, and not lit by force.
+    screen.pause().stop().start().resume()
+    assertFalse(lit(screen))
+    assertFalse(screen.get().isFinishing)
+    pass(20)
+    assertTrue("stayed past what was chosen", screen.get().isFinishing)
+    assertTrue("the notification is not the screen's to take", id.hashCode() in posted())
+  }
+
+  @Test
+  fun wokenAfterItsTime_itIsGone() {
+    val screen = open("fsStay" to "30")
+    screen.pause().stop()
+    pass(31)
+    screen.start()
+    assertTrue(screen.get().isFinishing)
+  }
+
+  @Test
+  fun withNoAdhanToPlay_whileTheAdhanPlaysIsAMinute() {
+    val screen = open("fsStay" to "adhan", "usesAdhan" to "0")
+    pass(2)
+    assertTrue(screen.get().isFinishing)
+  }
+
+  @Test
+  fun anAlertFromBeforeTheChoiceStaysTenMinutes() {
+    val screen = open()
+    pass(9)
+    assertFalse(screen.get().isFinishing)
+    pass(2)
+    assertTrue(screen.get().isFinishing)
+  }
 }

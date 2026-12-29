@@ -139,6 +139,7 @@ describe('what the scheduler is handed', () => {
       notificationSound: 'default' as never,
       adhanUsesAlarmStream: false,
     adhanKeepsPlaying: false,
+    prayerAlertStay: 'end' as const,
       prayerAlertFullScreen: false,
       malikiSecondTimesEnabled: false,
       malikiSecondTimeAlerts: [],

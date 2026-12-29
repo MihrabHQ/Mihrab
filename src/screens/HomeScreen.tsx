@@ -896,6 +896,7 @@ export function HomeScreen() {
     settings.adhanUsesAlarmStream,
     settings.adhanKeepsPlaying,
     settings.prayerAlertFullScreen,
+    settings.prayerAlertStay,
     clockHour12,
     alertWording,
     palette.accentSolid,

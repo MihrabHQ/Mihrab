@@ -47,6 +47,8 @@ export type RootStackParamList = {
     initialPage?: number;
     /** Translation mode: scroll to this ayah (search / bookmark deep links). */
     scrollToAyah?: number;
+    /** Show which āyah that is for a few seconds, in either reader (#181: one found by searching). */
+    pointOut?: boolean;
     /**
      * Open this āyah's sheet on its Tafsir tab, in whichever reader opens
      * (#154: the ayah of the day). Consumed once, then cleared from the route.

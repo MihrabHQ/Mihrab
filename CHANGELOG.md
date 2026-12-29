@@ -5,6 +5,8 @@ All notable changes to this project are documented here. The format is inspired 
 ## [Unreleased]
 
 ### Added
+- **Android: how long the full-screen prayer alert stays is yours to choose (#180).** *Settings › Notifications › How long it stays*: while the adhan plays, 10, 30 or 60 minutes, or until half an hour before the prayer's time ends, which is how it starts. The screen is lit for ten minutes at most and then goes dark as usual; the alert is still there when you wake the phone. It closed after ten minutes before, and a missed one was gone.
+- **Quran: an ayah found by searching is shown on the page (#181).** The reader opened on the right page and left you to find the ayah; it is highlighted for a few seconds now, in the muṣḥaf and in the text. The same from *Starred*.
 - **Search the duas, and save the ones you use** (#179). The field at the top of *Dhikr › Duas* finds a dua by its name in your language or in English, by its Arabic with or without vowels, by how it sounds, by its meaning or by its source. The star on a card saves it, and your saved duas are the first row of the page. They are kept in your backup and sync with your hadith bookmarks.
 - **Duas from the Quran** (#179). A group of their own: thirty-nine supplications of the prophets and the believers, from the app's own mushaf text, with the six that were in other groups. In a language other than English, their meaning is your own translation of the ayah.
 - **A dua's source opens.** Tap an ayah to read it in the mushaf, or a hadith to read it whole with its grade; the app offers the book if it is not on your device, and says so where our edition numbers it differently. A hadith the library does not hold stays plain text.

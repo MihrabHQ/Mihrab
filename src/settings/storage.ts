@@ -1,3 +1,4 @@
+import { coerceAlertStay } from '../notifications/alertStay';
 import { minimalLook } from './minimalLook';
 import { DEFAULT_SKY_VARIANT, isSkyVariant } from '../theme/skyMoods';
 import { MADHABS, madhabMatches, type Madhab } from '../prayer/madhab';
@@ -497,6 +498,7 @@ async function loadSettingsUncached(): Promise<PrayerAppSettings> {
   if (typeof merged.prayerAlertFullScreen !== 'boolean') {
     merged.prayerAlertFullScreen = false;
   }
+  merged.prayerAlertStay = coerceAlertStay(parsed.prayerAlertStay);
   // The same kind of guard: this one turns Do Not Disturb on and off on
   // a clock, and a half-shaped blob would be read by a receiver with the
   // app closed, where there is nobody to notice.
