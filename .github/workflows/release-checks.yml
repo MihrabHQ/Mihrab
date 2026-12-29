@@ -14,7 +14,8 @@ name: Release checks
 # has passed there already, and does not go on until it is green (P10,
 # scripts/release/preflight.ts). It also runs once a night, so that what a
 # commit's check leaves out is found the next morning and not on the day of a
-# release. By hand, for a commit that wants it:
+# release. At night Apple's apps are built only when something of theirs has
+# changed since the last time this was green (scripts/ci/native-changes.ts). By hand, for a commit that wants it:
 #
 #   gh workflow run release-checks.yml --ref main
 #
@@ -47,6 +48,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
+      actions: read
 
   # Windows too when it is started by hand or by a release; at night Linux and
   # the browsers. Nothing is published: that is a tag's, or desktop.yml's own.

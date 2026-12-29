@@ -9,7 +9,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import path from 'path';
 
-const { jobsFor, decide } = require('../scripts/ci/native-changes.ts');
+const { jobsFor, decide, tonight } = require('../scripts/ci/native-changes.ts');
 const { verdict, neverStarted, WAITS } = require('../scripts/ci/runner-retry.ts');
 const { dateTests } = require('../scripts/ci/date-tests.ts');
 
@@ -52,6 +52,30 @@ describe('which native builds a pull request needs', () => {
     expect(decide(null)).toMatchObject(all);
     expect(decide(() => Array(100).fill({ filename: 'docs/a.md' }))).toMatchObject(all);
     expect(decide(() => { throw new Error('GitHub not answering'); })).toMatchObject(all);
+  });
+});
+
+describe('which native builds a night needs', () => {
+  const since = (...f: string[]) => () => ({ status: 'ahead', files: f.map(filename => ({ filename })) });
+  it('Android always, Apple when something of its has changed', () => {
+    expect(tonight(since('src/screens/TodayScreen.tsx', 'data/prayer-times/a.json'))).toMatchObject({ ...none, android: true });
+    expect(tonight(since())).toMatchObject({ ...none, android: true });
+    expect(tonight(since('src/a.ts', 'ios/Podfile'))).toMatchObject(all);
+    expect(tonight(since(...Array(150).fill('src/a.ts'), 'package-lock.json'))).toMatchObject(all);
+  });
+  it('everything when it cannot tell', () => {
+    expect(tonight(() => null)).toMatchObject(all);
+    expect(tonight(() => ({ status: 'diverged', files: [] }))).toMatchObject(all);
+    expect(tonight(since(...Array(300).fill('src/a.ts')))).toMatchObject(all);
+    expect(tonight(() => { throw new Error('GitHub not answering'); })).toMatchObject(all);
+  });
+});
+
+describe('what is asked before a push', () => {
+  const { preflight } = JSON.parse(read('package.json')).scripts;
+  it('is what the night and a release would find otherwise', () => {
+    for (const s of ['ci/strict.ts', 'other-clock.sh', 'pages-check.sh', 'compiler-differential.ts', 'fdroid-check.sh', 'desktop-types.mts']) expect(preflight).toContain(s);
+    for (const s of ['budgets.ts bundle', 'budgets.ts web', 'large-text.ts "$lang" --wide', 'web-check.ts']) expect(read('scripts/pages-check.sh')).toContain(s);
   });
 });
 

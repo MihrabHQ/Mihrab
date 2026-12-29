@@ -68,14 +68,20 @@ jobs:
         working-directory: .
       - working-directory: desktop
         run: npx rspack build --mode production --env web
-      - run: node scripts/ci/budgets.ts web
       - working-directory: desktop
-        run: npx playwright-core install --with-deps chromium firefox webkit
+        id: ready
+        run: ../scripts/ci/again.sh npx playwright-core install --with-deps chromium firefox webkit
+      # One that fails does not keep the next from being run: a red run says
+      # everything that is wrong, and not the first of it.
       - working-directory: desktop
         run: node scripts/web-check.ts chromium firefox webkit --shots ${{ runner.temp }}/shots
       # A card and the month's sheet, made in each: the browser draws them anew.
       - working-directory: desktop
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
         run: npm run bundle && node scripts/web-card.ts chromium firefox webkit --shots ${{ runner.temp }}/shots
+      - name: What a first visit weighs
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        run: node scripts/ci/budgets.ts web
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: failure()
         with:
@@ -120,6 +126,7 @@ jobs:
 
       # At night the installer is not the point, the launch is: x64 only.
       - name: Build
+        id: built
         working-directory: desktop
         run: |
           if [ "$RUNNER_OS" = "Linux" ]; then target="--linux AppImage deb"; else target="--win nsis"; fi
@@ -160,10 +167,14 @@ jobs:
             console.log('snapshot ' + s + ' bytes');
           "
 
+      # From here to the installers, each check runs whether or not the one
+      # before it passed: a red run says everything that is wrong.
+
       # A trigger scheduled a few seconds ahead is shown by the system and
       # reported to the page (where the adhan plays); a daily one moves on
       # by a day. On Linux a real notification daemon must receive it.
       - name: Notifications deliver
+        if: ${{ !cancelled() && steps.built.outcome == 'success' }}
         working-directory: desktop
         run: |
           if [ "$RUNNER_OS" = "Linux" ]; then
@@ -176,6 +187,7 @@ jobs:
       # Two copies of the app, two profiles, one folder: each pairs with the
       # other, one logs a prayer and syncs, and the other has to show it.
       - name: Sync between two copies
+        if: ${{ !cancelled() && steps.built.outcome == 'success' }}
         working-directory: desktop
         env:
           SYNC_PAIR_DIR: ${{ runner.temp }}/sync-pair
@@ -203,7 +215,7 @@ jobs:
       # Windows draws scroll bars and letters of its own: every page in two
       # sizes of window there, with the pictures kept to be looked at.
       - name: Every page in a Windows window
-        if: runner.os == 'Windows'
+        if: ${{ !cancelled() && steps.built.outcome == 'success' && runner.os == 'Windows' }}
         working-directory: desktop
         run: |
           mkdir -p "$RUNNER_TEMP/wide"
@@ -220,6 +232,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Backup out and back in
+        if: ${{ !cancelled() && steps.built.outcome == 'success' }}
         working-directory: desktop
         env:
           BACKUP_DIR: ${{ runner.temp }}/backup

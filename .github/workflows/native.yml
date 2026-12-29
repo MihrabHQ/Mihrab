@@ -12,8 +12,8 @@ name: Native builds
 # time, and three builds a push cost 250 hours of machines in three weeks. A
 # commit that changes native code is built on the maintainer's Mac before it is
 # pushed (AGENTS.md); everything is built for a release and every night
-# (release-checks.yml), and a pull request builds what it changes
-# (scripts/ci/native-changes.ts).
+# (release-checks.yml), but for Apple's apps on a night nothing of theirs has
+# changed, and a pull request builds what it changes (scripts/ci/native-changes.ts).
 
 on:
   pull_request:
@@ -32,6 +32,7 @@ concurrency:
 permissions:
   contents: read
   pull-requests: read # the files of a pull request
+  actions: read # the last release checks that were green
 
 jobs:
   changes:

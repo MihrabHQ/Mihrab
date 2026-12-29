@@ -4,8 +4,8 @@ name: Nightly
 # they do):
 #
 #   the whole suite where the clocks move: a release runs only the tests that
-#     have to do with dates there, and this finds one its list leaves out
-#   how much of the prayer times, the providers, the Hijri dates, the
+#     have to do with dates there, and this finds one its list leaves out. And
+#     from it how much of the prayer times, the providers, the Hijri dates, the
 #     notifications and sync the tests run through, held to what it was
 #     (scripts/ci/coverage.json)
 #   the type check by TypeScript 5.9 beside 7: ESLint still reads the code
@@ -22,6 +22,9 @@ name: Nightly
 #   six flows through the app on an Android emulator, as a person taps them
 #     (.maestro/README.md)
 #
+# Most of this can be asked before a push, and `npm run preflight` does: what
+# is red here should be what only this can find.
+#
 # The release's own checks run every night too (release-checks.yml).
 
 on:
@@ -33,15 +36,16 @@ permissions:
   contents: read
 
 jobs:
+  # The whole suite in Stockholm, counting what it runs through as it goes.
   jest-clocks:
     if: github.repository == 'MihrabHQ/Mihrab'
-    name: jest, Stockholm ${{ matrix.shard }}/3
+    name: jest, Stockholm ${{ matrix.shard }}/4
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4]
     env:
       TZ: Europe/Stockholm
     steps:
@@ -51,13 +55,22 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --no-audit
-      - run: npx jest --ci --maxWorkers=100% --shard=${{ matrix.shard }}/3
+      - name: Jest, counting
+        run: |
+          set -f
+          npx jest --ci --silent --maxWorkers=100% --shard=${{ matrix.shard }}/4 --coverage --coverageReporters=json $(node scripts/ci/coverage.ts --from)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: coverage-${{ matrix.shard }}
+          path: coverage/coverage-final.json
+          retention-days: 3
 
   coverage:
     if: github.repository == 'MihrabHQ/Mihrab'
+    needs: jest-clocks
     name: What the tests run through
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
@@ -65,13 +78,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --no-audit
-      - name: jest, counting
-        env:
-          # Some tests run only where the clocks move (furtherAlerts); counted in UTC, what only they reach is missed.
-          TZ: Europe/Stockholm
-        run: |
-          set -f
-          npx jest --ci --silent --maxWorkers=100% --coverage --coverageReporters=json-summary $(node scripts/ci/coverage.ts --from)
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: coverage-*
+          path: coverage
       - run: node scripts/ci/coverage.ts
 
   typescript-both:
@@ -113,7 +123,7 @@ jobs:
         run: npx rspack build --mode production --env web
       - name: A browser
         working-directory: desktop
-        run: npx playwright-core install --with-deps chromium
+        run: ../scripts/ci/again.sh npx playwright-core install --with-deps chromium
       - name: Every page
         working-directory: desktop
         run: |
@@ -166,7 +176,7 @@ jobs:
             --out /tmp/mihrab.apk android/app/build/outputs/apk/fdroid/release/*.apk
       - name: Maestro
         run: |
-          curl -fsSL -o /tmp/maestro.zip "https://github.com/mobile-dev-inc/Maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip"
+          curl -fsSL --retry 5 --retry-all-errors -o /tmp/maestro.zip "https://github.com/mobile-dev-inc/Maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip"
           echo "$(cat .maestro/maestro.sha256)  /tmp/maestro.zip" | sha256sum -c
           unzip -q /tmp/maestro.zip -d "$HOME"
           echo "$HOME/maestro/bin" >> "$GITHUB_PATH"
@@ -189,9 +199,12 @@ jobs:
           "$ANDROID_HOME/platform-tools/adb" install /tmp/mihrab.apk
           # One at a time, and one that fails once more: Maestro sometimes does not
           # reach a new emulator at first. "Second try" in the log says it did not.
+          # Every flow begins with the welcome (the first is no more than that): where
+          # it is not got through twice, the other five are not tried.
           bad=0
           for f in .maestro/flows/*.yaml; do
             maestro test "$f" || { echo "::warning::$f: second try"; sleep 20; maestro test "$f" || { echo "::error::$f"; bad=1; }; }
+            case "$bad $f" in "1 "*/1-*) echo "The welcome is not got through: the others begin with it."; break ;; esac
           done
           exit $bad
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

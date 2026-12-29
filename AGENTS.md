@@ -178,9 +178,17 @@ unsure whether a change touches 1 or 2, assume it does.
 Run, and report what you ran:
 
 ```sh
-npm run preflight        # the type checks (npm run typecheck), lint (errors), the site and copy checks, the whole jest suite,
-                         # and the render tests compiled against as written (CONTRIBUTING.md)
+npm run preflight        # the type checks (npm run typecheck and scripts/ci/strict.ts), lint (errors), the site and copy
+                         # checks, the whole jest suite, the tests with dates on the other clock too, the render tests
+                         # compiled against as written (CONTRIBUTING.md), and, where the pages changed, what they weigh
+                         # and how every one of them looks (scripts/pages-check.sh)
+npm run e2e              # on an emulator, never a phone in use: when the welcome, Today, the month, the surah list or
+                         # an ayah's sheet changed in what is tapped or in what order (.maestro/README.md)
 ```
+
+The night and a release ask the same and more (§7). What is red there should be
+what only they can find: a check that could have been asked before the push
+belongs in `preflight`.
 
 Then:
 

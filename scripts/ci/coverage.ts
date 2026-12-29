@@ -6,12 +6,16 @@
  * the nightly run. It says nothing of how good a test is, only that the code
  * is no longer reached by any.
  *
- *   npx jest --ci --silent --coverage --coverageReporters=json-summary $(node scripts/ci/coverage.ts --from)
+ *   TZ=Europe/Stockholm npx jest --ci --silent --coverage --coverageReporters=json $(node scripts/ci/coverage.ts --from)
  *   node scripts/ci/coverage.ts                 check against coverage.json
  *   node scripts/ci/coverage.ts --write "<why>" set the floor to what it is now
+ *
+ * Reads coverage/coverage-final.json, or one from each part of a suite run in
+ * parts (coverage/<any>/coverage-final.json, as nightly.yml does), added up.
  */
 import fs from 'fs';
 import path from 'path';
+import istanbul from 'istanbul-lib-coverage';
 
 const ROOT = path.join(import.meta.dirname, '..', '..');
 const FLOOR = path.join(import.meta.dirname, 'coverage.json');
@@ -36,6 +40,15 @@ function byPart(summary: { [s: string]: unknown; } | ArrayLike<unknown>, root = 
   return out;
 }
 
+/** The parts of a suite run in parts, as one. */
+function together(dir: string) {
+  const map = istanbul.createCoverageMap({});
+  const files = [dir, ...fs.readdirSync(dir).map(d => path.join(dir, d))].map(d => path.join(d, 'coverage-final.json')).filter(f => fs.existsSync(f));
+  if (!files.length) throw new Error(`no coverage-final.json under ${dir}`);
+  for (const f of files) map.merge(JSON.parse(fs.readFileSync(f, 'utf8')));
+  return Object.fromEntries(map.files().map(f => [f, map.fileCoverageFor(f).toSummary().toJSON()]));
+}
+
 /** What fell by more than the slack, in words. */
 function fallen(floor: { [s: string]: unknown; } | ArrayLike<unknown>, now: { [x: string]: { [x: string]: any; }; }) {
   return Object.entries<any>(floor).flatMap(([part, was]) =>
@@ -45,14 +58,14 @@ function fallen(floor: { [s: string]: unknown; } | ArrayLike<unknown>, now: { [x
   );
 }
 
-export { byPart, fallen, PARTS, SLACK };
+export { byPart, fallen, together, PARTS, SLACK };
 
 if (process.argv[1] === import.meta.filename) {
   if (process.argv.includes('--from')) {
     console.log(PARTS.map(p => `--collectCoverageFrom=src/${p}/**/*.ts`).join(' '));
     process.exit(0);
   }
-  const now = byPart(JSON.parse(fs.readFileSync(path.join(ROOT, 'coverage', 'coverage-summary.json'), 'utf8')));
+  const now = byPart(together(path.join(ROOT, 'coverage')));
   const w = process.argv.indexOf('--write');
   if (w >= 0) {
     const why = process.argv[w + 1];

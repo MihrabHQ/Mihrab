@@ -209,7 +209,8 @@ const day = (back: number) => {
 };
 
 for (const lang of LANGS) {
-  for (const { size, scale, as } of LOOKS) {
+  // Its sizes beside each other: most of the time is waiting for a page to settle.
+  await Promise.all(LOOKS.map(async ({ size, scale, as }) => {
     const context = await browser.newContext({ viewport: size, locale: lang === 'en' ? 'en-GB' : lang, isMobile: !wide, hasTouch: !wide, serviceWorkers: 'block' });
     // Nothing from outside: the pages are the app's own, and the same every night.
     await context.route(u => u.hostname !== 'localhost', r => r.abort());
@@ -286,7 +287,7 @@ for (const lang of LANGS) {
     }
     console.log(`${lang} ${as}: looked`);
     await context.close();
-  }
+  }));
 }
 await browser.close();
 server.close();
