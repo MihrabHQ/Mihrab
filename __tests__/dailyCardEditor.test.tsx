@@ -105,8 +105,8 @@ describe('the screen', () => {
   // Every thumbnail's label is its kind of scene and its id.
   const strip = (r: ReturnType<typeof create>) =>
     r.root
-      .findAll(n => n.props.accessibilityRole === 'button' && typeof n.props.onPress === 'function' && / [a-z]+-[a-z0-9-]+( — .*)?$/.test(n.props.accessibilityLabel ?? ''))
-      .map(n => ({ id: (n.props.accessibilityLabel.match(/ ([a-z]+-[a-z0-9-]+)(?: — .*)?$/) as string[])[1], on: n.props.accessibilityState?.selected === true, press: n.props.onPress as () => void }));
+      .findAll(n => n.props.accessibilityRole === 'button' && typeof n.props.onPress === 'function' && /^card-picture-/.test(n.props.testID ?? ''))
+      .map(n => ({ id: n.props.testID.replace('card-picture-', ''), on: n.props.accessibilityState?.selected === true, press: n.props.onPress as () => void }));
   const once = <T extends { id: string }>(xs: T[]) => xs.filter((x, i) => xs.findIndex(y => y.id === x.id) === i);
 
   it.each([

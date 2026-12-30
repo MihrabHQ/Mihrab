@@ -77,7 +77,7 @@ import type { FitResult } from './fit';
 import { ConfirmModal } from '../../components/ConfirmModal';
 import { CloudDownloadIcon } from '../../theme/icons';
 import { formatBytes } from '../../quran/downloadsUi';
-import { PHOTOS, findPhoto, isBundled, OPENING_PICTURES, photoBackground, photoThumb, photosIn, toCardBackground, type AnyBackground, type PhotoItem } from '../photoBackgrounds';
+import { PHOTOS, findPhoto, isBundled, OPENING_PICTURES, isFramed, photoBackground, photoThumb, photosIn, toCardBackground, type AnyBackground, type PhotoItem } from '../photoBackgrounds';
 import { backgroundStore } from '../backgroundStoreDevice';
 import { tierFiles } from '../backgroundStore';
 import { startBackgroundTier, useBackgroundRun } from '../BackgroundDownloadsSection';
@@ -309,68 +309,6 @@ export function CardEditorScreen({ route }: Props) {
   const cardW = Math.max(1, Math.floor(fmt.w * scale));
   const cardH = Math.max(1, Math.floor(fmt.h * scale));
 
-  // One layout for the fit, the preview and the export: the card is laid out
-  // at the export's own size and the preview is that layout scaled down. Text
-  // does not lay out in proportion across sizes (the Arabic broke into four
-  // lines on the preview and three in the exported file), so a preview laid
-  // out at its own size would not show the file's line breaks.
-  const layout = exportLayout(fmt);
-  const fit = useCardFit({ width: layout.w, height: layout.h, exportWidth: fmt.w, content: content ?? { arabic: [], arabicFont: null, credits: [] } });
-  useEffect(() => {
-    if (fit.result?.kind !== 'tooLong' || !textKey) return;
-    setTooLongIn(prev => {
-      const cur = prev.key === textKey ? prev.formats : [];
-      return cur.includes(format) ? prev : { key: textKey, formats: [...cur, format] };
-    });
-  }, [fit.result, format, textKey]);
-
-  // No shape holds it: two cards, split between ayat, in the shape asked
-  // for (shapes.ts). Not with the tafsir on, which pages on its own.
-  const splitAt = noShapeFits && subject.kind === 'ayah' && !tafsirOn && content ? splitPoint(content.arabic) : null;
-  const [partBases, setPartBases] = useState<{ key: string; a: CardBase; b: CardBase } | null>(null);
-  const partKey = splitAt != null ? `${textKey}|${splitAt}` : '';
-  const partSubjects = useMemo((): [CardSubject, CardSubject] | null => {
-    if (splitAt == null || subject.kind !== 'ayah') return null;
-    return [
-      { ...subject, to: splitAt - 1 },
-      { ...subject, from: splitAt },
-    ];
-  }, [splitAt, subject]);
-  useEffect(() => {
-    if (!partSubjects || !partKey) return;
-    let live = true;
-    const opts = { riwayah, translationId: cardEdition, tafsir: tafsirEdition, language: lang };
-    void Promise.all([loadCardBase(partSubjects[0], opts), loadCardBase(partSubjects[1], opts)])
-      .then(([a, b]) => {
-        if (live && a && b) setPartBases({ key: partKey, a, b });
-      })
-      .catch(() => undefined);
-    return () => {
-      live = false;
-    };
-  }, [partSubjects, partKey, riwayah, cardEdition, tafsirEdition, lang]);
-  const parts = useMemo((): [CardContent, CardContent] | null => {
-    if (!partSubjects || !partBases || partBases.key !== partKey) return null;
-    const opts = { translation: choices.translation, tafsir: false, translationId: cardEdition, tafsirEdition, language: lang };
-    return [composeCard(partSubjects[0], partBases.a, opts), composeCard(partSubjects[1], partBases.b, opts)];
-  }, [partSubjects, partBases, partKey, choices.translation, cardEdition, tafsirEdition, lang]);
-  const EMPTY: CardContent = { arabic: [], arabicFont: null, credits: [] };
-  const fitA = useCardFit({ width: layout.w, height: layout.h, exportWidth: fmt.w, content: parts?.[0] ?? EMPTY });
-  const fitB = useCardFit({ width: layout.w, height: layout.h, exportWidth: fmt.w, content: parts?.[1] ?? EMPTY });
-  const split = splitAt != null;
-  const result: FitResult | null = split
-    ? parts && fitA.result && fitB.result
-      ? fitA.result.kind === 'one' && fitB.result.kind === 'one'
-        ? { kind: 'one', type: smallerType(fitA.result.type, fitB.result.type) }
-        : { kind: 'tooLong' }
-      : null
-    : fit.result;
-  // A card that cannot fit draws nothing: the text overflowing a preview read as a broken card.
-  const pages = split ? (parts && result?.kind === 'one' ? parts : []) : content && result && result.kind !== 'tooLong' ? pagesOf(content, result) : [];
-  const [page, setPage] = useState(0);
-  useEffect(() => setPage(0), [pages.length, format]);
-  const shown = pages[Math.min(page, pages.length - 1)];
-
   // ── Background ──────────────────────────────────────────────────────
   const recommended = useMemo(
     () => recommendedCategories(subject.daily?.area, subject.daily?.scene),
@@ -485,6 +423,71 @@ export function CardEditorScreen({ route }: Props) {
     // (or not read yet): the one the editor would have opened on.
     (opening ? photoBackground(opening, fmt, null) : null) ??
     firstBackground();
+
+  // One layout for the fit, the preview and the export: the card is laid out
+  // at the export's own size and the preview is that layout scaled down. Text
+  // does not lay out in proportion across sizes (the Arabic broke into four
+  // lines on the preview and three in the exported file), so a preview laid
+  // out at its own size would not show the file's line breaks.
+  const layout = exportLayout(fmt);
+  // A paper card draws no picture, so there is no arch to keep to.
+  const framed = choices.style !== 'paper' && isFramed(bg);
+  const fit = useCardFit({ framed, width: layout.w, height: layout.h, exportWidth: fmt.w, content: content ?? { arabic: [], arabicFont: null, credits: [] } });
+  useEffect(() => {
+    if (fit.result?.kind !== 'tooLong' || !textKey) return;
+    setTooLongIn(prev => {
+      const cur = prev.key === textKey ? prev.formats : [];
+      return cur.includes(format) ? prev : { key: textKey, formats: [...cur, format] };
+    });
+  }, [fit.result, format, textKey]);
+
+  // No shape holds it: two cards, split between ayat, in the shape asked
+  // for (shapes.ts). Not with the tafsir on, which pages on its own.
+  const splitAt = noShapeFits && subject.kind === 'ayah' && !tafsirOn && content ? splitPoint(content.arabic) : null;
+  const [partBases, setPartBases] = useState<{ key: string; a: CardBase; b: CardBase } | null>(null);
+  const partKey = splitAt != null ? `${textKey}|${splitAt}` : '';
+  const partSubjects = useMemo((): [CardSubject, CardSubject] | null => {
+    if (splitAt == null || subject.kind !== 'ayah') return null;
+    return [
+      { ...subject, to: splitAt - 1 },
+      { ...subject, from: splitAt },
+    ];
+  }, [splitAt, subject]);
+  useEffect(() => {
+    if (!partSubjects || !partKey) return;
+    let live = true;
+    const opts = { riwayah, translationId: cardEdition, tafsir: tafsirEdition, language: lang };
+    void Promise.all([loadCardBase(partSubjects[0], opts), loadCardBase(partSubjects[1], opts)])
+      .then(([a, b]) => {
+        if (live && a && b) setPartBases({ key: partKey, a, b });
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [partSubjects, partKey, riwayah, cardEdition, tafsirEdition, lang]);
+  const parts = useMemo((): [CardContent, CardContent] | null => {
+    if (!partSubjects || !partBases || partBases.key !== partKey) return null;
+    const opts = { translation: choices.translation, tafsir: false, translationId: cardEdition, tafsirEdition, language: lang };
+    return [composeCard(partSubjects[0], partBases.a, opts), composeCard(partSubjects[1], partBases.b, opts)];
+  }, [partSubjects, partBases, partKey, choices.translation, cardEdition, tafsirEdition, lang]);
+  const EMPTY: CardContent = { arabic: [], arabicFont: null, credits: [] };
+  const fitA = useCardFit({ framed, width: layout.w, height: layout.h, exportWidth: fmt.w, content: parts?.[0] ?? EMPTY });
+  const fitB = useCardFit({ framed, width: layout.w, height: layout.h, exportWidth: fmt.w, content: parts?.[1] ?? EMPTY });
+  const split = splitAt != null;
+  const result: FitResult | null = split
+    ? parts && fitA.result && fitB.result
+      ? fitA.result.kind === 'one' && fitB.result.kind === 'one'
+        ? { kind: 'one', type: smallerType(fitA.result.type, fitB.result.type) }
+        : { kind: 'tooLong' }
+      : null
+    : fit.result;
+  // A card that cannot fit draws nothing: the text overflowing a preview read as a broken card.
+  const pages = split ? (parts && result?.kind === 'one' ? parts : []) : content && result && result.kind !== 'tooLong' ? pagesOf(content, result) : [];
+  const [page, setPage] = useState(0);
+  useEffect(() => setPage(0), [pages.length, format]);
+  const shown = pages[Math.min(page, pages.length - 1)];
+
   // A photo not on the phone is offered for download (§12.7 step 4), and
   // chosen once it arrives.
   const [offer, setOffer] = useState<PhotoItem | null>(null);
@@ -855,14 +858,15 @@ export function CardEditorScreen({ route }: Props) {
         {BACKGROUND_CATEGORIES.map(cat => chip(category === cat, t(categoryKey(cat)), () => setCategory(cat), cat))}
       </ScrollView>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
-        {chosenFirst(inCategory(category), b => b.id === lead).map(b => {
+        {chosenFirst(inCategory(category), b => b.id === lead).map((b, at) => {
           const missing = b.photo != null && !onPhone(b.photo);
           return (
             <Pressable
               key={b.id}
+              testID={`card-picture-${b.id}`}
               accessibilityRole="button"
               accessibilityState={{ selected: b.id === bgId }}
-              accessibilityLabel={`${t(categoryKey(b.category))} ${b.id}${missing ? ` — ${t('dailyCard.photoNotDownloaded')}` : ''}`}
+              accessibilityLabel={`${t(categoryKey(b.category))} ${at + 1}${missing ? ` — ${t('dailyCard.photoNotDownloaded')}` : ''}`}
               onPress={() => (missing && b.photo ? setOffer(b.photo) : setBgId(b.id))}
               style={[styles.thumb, { borderColor: b.id === bgId ? palette.accentSolid : 'transparent' }]}
             >

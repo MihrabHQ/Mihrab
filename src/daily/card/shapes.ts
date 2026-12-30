@@ -54,5 +54,7 @@ export function smallerType(a: CardType, b: CardType): CardType {
     translation: Math.min(a.translation, b.translation),
     tafsir: Math.min(a.tafsir, b.tafsir),
     credits: Math.min(a.credits, b.credits),
+    // Two halves of one card stand alike.
+    ...(a.framed && b.framed ? { framed: true } : {}),
   };
 }

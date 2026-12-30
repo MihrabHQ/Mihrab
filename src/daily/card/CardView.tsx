@@ -58,7 +58,7 @@ export const SCRIM_OVER = 8;
 
 export type CardBackground =
   | { kind: 'generated'; bg: GeneratedBackground }
-  | { kind: 'image'; source: ImageSourcePropType; scrim: string };
+  | { kind: 'image'; source: ImageSourcePropType; scrim: string; framed?: boolean };
 
 export type CardContent = {
   /** The surah, for its calligraphic name above an ayah card; absent for a hadith or a tafsir page. */
@@ -93,6 +93,8 @@ export type CardType = {
   credits: number;
   /** Where the Arabic's lines end, from `lineBreaks`: the words (by index) after which a new line starts. Absent, it wraps as it falls. */
   breaks?: readonly number[];
+  /** Set to stand inside the picture's own arch (`cardMargins`), the text having been fitted there. */
+  framed?: boolean;
 };
 
 export type CardBlocks = { arabic: Box | null; translation: Box | null; tafsir: Box | null; credits: Box };
@@ -177,8 +179,24 @@ const SIDE = 0.08;
 const TOP = 0.08;
 const FOOT = 0.04;
 
-/** The margins for a card of this shape: 9:16 keeps clear of the story apps' own bars (STORY_SAFE). */
-export function cardMargins(width: number, height: number): { side: number; top: number; foot: number } {
+/**
+ * The margins for a card of this shape: 9:16 keeps clear of the story apps'
+ * own bars (STORY_SAFE).
+ *
+ * `framed`: on the niche the text stands inside the arch. At the ordinary
+ * margins its first line lay over the gold, where the arch is still
+ * closing, and in the wide shape every line ran past both its sides. The
+ * figures are the picture's own: how wide the arch is at each height, in
+ * the crop each shape shows of it.
+ */
+export function cardMargins(width: number, height: number, framed = false): { side: number; top: number; foot: number } {
+  if (framed) {
+    const tall = height / width;
+    if (tall > 1.7) return { side: 0.17, top: 0.22, foot: STORY_SAFE.bottom };
+    if (tall > 1.1) return { side: 0.17, top: 0.12, foot: 0.05 };
+    if (tall > 0.9) return { side: 0.17, top: 0.08, foot: 0.05 };
+    return { side: 0.31, top: 0.28, foot: 0.05 };
+  }
   return height / width > 1.7 ? { side: STORY_SAFE.side, top: STORY_SAFE.top, foot: STORY_SAFE.bottom } : { side: SIDE, top: TOP, foot: FOOT };
 }
 
@@ -511,13 +529,17 @@ function DrawnCard(props: CardViewProps & { onHeard: () => void }) {
   };
 
   // The column ends above the credits: their lines, the wordmark, and a gap.
-  const m = cardMargins(width, height);
+  const m = cardMargins(width, height, type.framed);
   const sourceSize = Math.max(TYPE_FLOOR.credits, Math.round(type.credits * 0.85));
   // What the card draws of the credits: the heading's words are not said twice.
   const creditLines = content.credits
     .map((line, i) => (i === 0 && content.heading && content.arabic.length && line.startsWith(content.heading) ? line.slice(content.heading.length).replace(/^\s*·\s*/, '') : line))
     .filter(Boolean);
   const scrimColor = background.kind === 'generated' ? background.bg.scrim : background.scrim;
+  // Words too long for the picture's arch lie across its gold: the picture is
+  // put further back there, so that the edge does not run through the letters.
+  const across = background.kind === 'image' && background.framed && !type.framed && tone >= 0.5;
+  const veil = across ? 0.6 + 0.4 * dim : dim;
   const cx = block.x + block.w / 2;
   const cy = block.y + block.h / 2;
   // The scrim is an ellipse in the block's own proportions: at full strength
@@ -570,7 +592,7 @@ function DrawnCard(props: CardViewProps & { onHeard: () => void }) {
       ) : (
         drawBackground(0, 0, style === 'glass' ? 0 : blur)
       )}
-      {card && style === 'atmospheric' && dim > 0 ? (
+      {card && style === 'atmospheric' && veil > 0 ? (
         // Drawn a little past every edge (the card clips it). At exactly
         // the card's size, the scaled preview rounded the drawing a pixel
         // short of the picture under it, and the picture showed undimmed
@@ -578,9 +600,9 @@ function DrawnCard(props: CardViewProps & { onHeard: () => void }) {
         <Svg width={width + 2 * SCRIM_OVER} height={height + 2 * SCRIM_OVER} style={{ position: 'absolute', left: -SCRIM_OVER, top: -SCRIM_OVER }}>
           <Defs>
             <RadialGradient id="scrim" cx={cx * width + SCRIM_OVER} cy={cy * height + SCRIM_OVER} rx={ax * reach} ry={ay * reach} fx={cx * width + SCRIM_OVER} fy={cy * height + SCRIM_OVER} gradientUnits="userSpaceOnUse">
-              <Stop offset={0} stopColor={scrimColor} stopOpacity={dim} />
-              <Stop offset={inner} stopColor={scrimColor} stopOpacity={dim} />
-              <Stop offset={1} stopColor={scrimColor} stopOpacity={dim * SCRIM_EDGE} />
+              <Stop offset={0} stopColor={scrimColor} stopOpacity={veil} />
+              <Stop offset={inner} stopColor={scrimColor} stopOpacity={veil} />
+              <Stop offset={1} stopColor={scrimColor} stopOpacity={veil * SCRIM_EDGE} />
             </RadialGradient>
           </Defs>
           <Rect x={0} y={0} width={width + 2 * SCRIM_OVER} height={height + 2 * SCRIM_OVER} fill="url(#scrim)" />

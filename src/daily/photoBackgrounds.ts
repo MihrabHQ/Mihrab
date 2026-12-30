@@ -67,6 +67,9 @@ export const OPENING_PICTURES: readonly string[] = [
   'm-rain-hills',
 ];
 
+/** The picture with an arch of its own, which the words stand inside (`cardMargins`). */
+export const isFramed = (bg: AnyBackground): boolean => bg.kind === 'photo' && bg.id === 'm-niche';
+
 /** Wider than tall takes the landscape crop; square and taller, the portrait one. */
 export const orientationFor = (card: { w: number; h: number }): 'portrait' | 'landscape' =>
   card.w > card.h ? 'landscape' : 'portrait';
@@ -89,5 +92,5 @@ export function photoBackground(
 }
 
 export function toCardBackground(bg: AnyBackground): CardBackground {
-  return bg.kind === 'photo' ? { kind: 'image', source: bg.source, scrim: bg.scrim } : { kind: 'generated', bg };
+  return bg.kind === 'photo' ? { kind: 'image', source: bg.source, scrim: bg.scrim, framed: isFramed(bg) } : { kind: 'generated', bg };
 }

@@ -29,10 +29,28 @@ type Rows = Record<string, { words: number[]; row: number }>;
 type Measured = { key: string; whole: (number | undefined)[]; main: (number | undefined)[]; lines: (Line[] | null | undefined)[]; room: number | null; rows: Rows };
 const empty = (key: string): Measured => ({ key, whole: [], main: [], lines: [], room: null, rows: {} });
 
-export function useCardFit(opts: { width: number; height: number; exportWidth: number; content: CardContent }): {
-  result: FitResult | null;
-  measurer: React.ReactElement | null;
-} {
+type FitOptions = { width: number; height: number; exportWidth: number; content: CardContent };
+type Fit = { result: FitResult | null; measurer: React.ReactElement | null };
+
+/**
+ * `framed`: the picture has an arch for the words to stand in. They are
+ * fitted there first; a text too long for it is fitted to the whole card,
+ * as on any other picture, so the arch never costs a reader their card.
+ */
+export function useCardFit(opts: FitOptions & { framed?: boolean }): Fit {
+  const framed = !!opts.framed;
+  const inside = useFitIn(opts, true, framed);
+  const spilt = !!inside.result && inside.result.kind !== 'one';
+  const whole = useFitIn(opts, false, !framed || spilt);
+  const result = useMemo((): FitResult | null => {
+    const r = inside.result;
+    return r?.kind === 'one' ? { kind: 'one', type: { ...r.type, framed: true } } : null;
+  }, [inside.result]);
+  if (!framed || spilt) return whole;
+  return { result, measurer: inside.measurer };
+}
+
+function useFitIn(opts: FitOptions, framed: boolean, on: boolean): Fit {
   const { width, height, exportWidth, content } = opts;
   // The larger sizes a short text may take, then the start sizes down to the floors.
   const grown = useMemo(() => growSteps(), []);
@@ -68,7 +86,7 @@ export function useCardFit(opts: { width: number; height: number; exportWidth: n
 
   // What to measure next: the first step whose number the decision is still missing.
   let trial: Trial | null = null;
-  if (outcome === 'measure-more') {
+  if (on && outcome === 'measure-more') {
     const w = whole.findIndex(v => v === undefined);
     const firstWhole = w < 0 ? whole.length : w;
     // `decide` asks for the whole card at every step in turn before it looks
@@ -108,7 +126,7 @@ export function useCardFit(opts: { width: number; height: number; exportWidth: n
           blur={0}
           tone={1}
           content={trial.phase === 'whole' ? content : { ...content, tafsir: null }}
-          type={steps[trial.step]}
+          type={framed ? { ...steps[trial.step]!, framed } : steps[trial.step]}
           onMeasure={onMeasure(trial, contentKey)}
         />
       </View>
