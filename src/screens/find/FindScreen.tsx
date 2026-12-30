@@ -23,6 +23,9 @@ import { useLayoutRtl } from '../../i18n/useLayoutRtl';
 import { TabBackButton } from '../../navigation/TabBackButton';
 import { useSystemNavigationReserve } from '../../navigation/tabBarInset';
 import type { RootStackParamList } from '../../navigation/types';
+import { dailyAyahCardSubject } from '../../daily/entry';
+import { getQuranState } from '../../quran/quranState';
+import { resolveRiwayah } from '../../quran/riwayat';
 import { isDesktop } from '../../responsive/breakpoints';
 import { CenteredColumn } from '../../responsive/CenteredColumn';
 import { inputChromeStyle } from '../../theme/chrome';
@@ -71,6 +74,10 @@ export function FindScreen() {
   const hits = useMemo(() => findIn(index, asked), [index, asked]);
 
   const open = (to: FindTarget) => {
+    if ('card' in to) {
+      navigation.navigate('CardEditor', { subject: dailyAyahCardSubject(resolveRiwayah(getQuranState().prefs.riwayah)) });
+      return;
+    }
     if ('tab' in to) navigation.dispatch(StackActions.popTo('Home', { screen: to.tab, params: to.params }));
     else navigation.dispatch(StackActions.push(to.screen, to.params));
   };

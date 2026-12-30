@@ -239,11 +239,13 @@ export function OnboardingFrame({
                     <Text style={[typeStyle('callout'), { color: palette.accentSolid }]}>{t('onboarding.location.notRight')}</Text>
                   </Pressable>
                 </View>
+              ) : topRow && !vbar ? (
+                <View style={styles.beside}>{topRow}</View>
               ) : null}
             </View>
           </CenteredColumn>
         ) : null}
-        {topRow && !vbar ? (
+        {topRow && !vbar && (nav.place || !nav.back) ? (
           // Outside the centred column: the language chip and the Skip
           // control belong to the top edge of the screen whatever the
           // body does with the space below them.
@@ -394,6 +396,7 @@ const styles = StyleSheet.create({
   },
   navRow: { flexDirection: 'row', alignItems: 'center', minHeight: 44, marginTop: -SPACING.lg },
   back: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginStart: -SPACING.md },
+  beside: { flex: 1, flexDirection: 'row', justifyContent: 'flex-end' },
   // In the middle of the page, whatever is beside it.
   place: { flex: 1, flexDirection: 'row', justifyContent: 'center', gap: SPACING.sm, marginEnd: 44 - SPACING.md },
   placeName: { flexShrink: 1 },

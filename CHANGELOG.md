@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format is inspired 
 - **Find in Mihrab: one page that lists what the app can do, and one field over all of it.** The magnifying glass on *Today*, the field at the top of *Settings*, or *Search* in the bar at the side of a wide window. Before you type, every feature is there with a line saying what it is, and opens at a tap; type, and it finds features, settings, surahs, groups of duas and hadith sets. Nothing you type is sent or kept. The new texts in twelve languages await native review.
 - **Quran: Khatmah, Hifz, Recite, Tajweed and Riwayat are five buttons, always in sight.** The first two stood in a row that went sideways, and the other three in a menu, a download page and Settings.
 - **The mushaf's options are with the mushaf.** The button for the reading tradition in its header has them: under the page colour are *Tajweed colours* and *Word reader*, which were in Settings and in an offer made once.
+- **Making a card is in the list of what the app can do.** *Find* opens the editor on the ayah of the day; it was only behind *Share*.
 - **Downloads shows what else there is to download:** the hadith, the books, a reciter, the words' meanings.
 - **The first run ends by saying what is behind each tab,** and not only that you are ready.
 - **iPhone, iPad and Mac: when the Live Activity shows is yours to choose.** *Settings › Widgets & live activity › Show from*: from 15 minutes to two hours before each adhan, or all day as before. It comes up by itself, without a sound, with Mihrab closed; the next ones are set whenever you open the app. It needs iOS 26 or macOS 27.3.
@@ -31,7 +32,9 @@ All notable changes to this project are documented here. The format is inspired 
 - **Hadith and Hifz: shorter words before you begin.** The hadith download is said in two lines, the first page of Hifz in one paragraph, and a list of hadith says what it is before it offers a reading plan.
 - **Recite aloud: the first sheet's button is the download,** with its size on it; *Cancel* looked like the main one.
 - **Month: *Share*,** where it said *Shareable*. The number of months saved is in Settings only.
-- **First run: *Search for your place* opens ready to type.**
+- **First run: *Search for your place* opens ready to type,** and *Skip* is beside the way back.
+- **Android: the full-screen prayer alert's small lines are easier to read** over the glow of dawn and dusk.
+- **Android Auto: the surahs have their names from the start.** In a car connected before the app had ever been opened they were "Surah 1", "Surah 2".
 - **Android: widgets are called by their name in the picker,** without "Mihrab ·" before each and the size after it; *Streak* shows its graph there.
 - **iPhone, iPad and Mac: a mihrab beside the Live Activity's countdown,** the app's own mark, where there was a moon. In the Dynamic Island it takes no more width than it needs.
 - **Wide windows and tablets on their side: the tabs stand down the side, and pages use the width.** From about 1,100 points the tabs have their names beside them, with *Settings* under them; from 900 they are icons. They stay while a page is open over them. *Quran* has the surahs in one column and your khatmah, reading and listening in the other; *Hadith* the topics and books beside the rest; *Duas* the groups beside the duas; the *Log* its graph beside the day; *Settings* its sections beside the page that is open. Narrower windows and phones are as they were.
@@ -69,6 +72,10 @@ All notable changes to this project are documented here. The format is inspired 
 - **Three duas whose hadith every grader the app cites calls weak**: for entering the home (*Protection*), “…and made us Muslims” after eating (*Food*), and “By Your Noble Face” before sleeping (*Sleep*).
 
 ### Fixed
+- **iPhone, iPad and Mac: the small widgets show their text whole.** The next prayer's time could read "06:…", and the reading widget cut the page and the percentage: the cards had the system's margins as well as their own. All the widgets use that room now.
+- **Cards: a screen reader says *Night sky 3* for a picture,** not its file name.
+- **Cards on *Niche*: the words stand inside the arch.** The first line lay over its gold edge, and on a wide card every line ran past both sides. A text too long for the arch uses the whole card, over a darker picture so the gold does not run through the letters.
+- **The reading widget no longer says you last read thousands of days ago** where the day is not known.
 - **The list of reciters opens at the one who is chosen,** and not at the top. The same everywhere it opens, and a search left in it is gone the next time.
 - **Tilawah: a reciter chosen while a surah plays is heard at once,** from the start of the ayah it is on. The old voice went on until another surah was started. If it is paused, the new reciter is the one you hear when you press Play, and after trying voices in the list the surah you were listening to goes on. The same in the mushaf.
 - **The Mac app no longer freezes when its window has changed size.** With the Quran, Hadith or Dhikr tab opened before, a new window size could set the app going round without end the next time Today was opened: it stopped answering, and had to be closed by force. Those three pages were put to sleep while another was in front, and that is what went wrong; they stay awake now, as every other page does. In 3.0.0 and 3.0.1, and possible on phones and tablets too.

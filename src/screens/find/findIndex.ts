@@ -13,12 +13,14 @@
 import type { ComponentType } from 'react';
 import { Platform } from 'react-native';
 import { CalendarIcon, CompassIcon } from '../../components/HeaderToolbarIcons';
+import { DAILY_CARDS } from '../../config/features';
 import { IS_WEB_APP } from '../../config/webApp';
 import { DUAS, DUA_CATEGORIES } from '../../duas/duas';
 import { COMPILATIONS, HADITH_HUBS, HADITH_SETS } from '../../hadith/catalog';
 import { LIBRARY_BOOKS, libraryBookLang, libraryOwnLanguages } from '../../hadith/libraryShelf';
 import { keyUnder, type TextKey } from '../../i18n/textKey';
 import type { MainTabParamList, RootStackParamList } from '../../navigation/types';
+import { MihrabRecite } from '../../native/mihrabRecite';
 import { MicIcon, RiwayahIcon, TilawahIcon } from '../../quran/audio/PlaybackIcons';
 import { SURAHS } from '../../quran/quran';
 import { surahMeaning, surahName } from '../../quran/surahName';
@@ -50,8 +52,9 @@ import {
 } from '../../theme/icons';
 import { foldForSearch } from '../../utils/foldForSearch';
 
-/** Where a find leads: a page of the stack, or a tab with what it should open on. */
+/** Where a find leads: a page of the stack, or a tab with what it should open on; or a card of the day's ayah, which is known at the tap. */
 export type FindTarget =
+  | { card: 'today' }
   | { [K in keyof RootStackParamList]: { screen: K; params?: RootStackParamList[K] } }[keyof RootStackParamList]
   | { [K in keyof MainTabParamList]: { tab: K; params?: MainTabParamList[K] } }[keyof MainTabParamList];
 
@@ -69,6 +72,7 @@ export type FindFeature = {
   /** False where this device has no such page. */
   here?: boolean;
 };
+
 
 export const FIND_SECTIONS: ReadonlyArray<{ id: FindSection; title: TextKey }> = [
   { id: 'prayer', title: 'settings.sectionPrayerTimes' },
@@ -93,11 +97,12 @@ const ALL_FEATURES: readonly FindFeature[] = [
   { id: 'places', section: 'prayer', title: 'settings.sectionLocation', blurb: 'settings.sectionLocationBlurb', Icon: MapPinIcon, to: { screen: 'SettingsLocation' }, words: 'city gps travel saved place town' },
 
   { id: 'tilawah', section: 'quran', title: 'quran.listenTitle', blurb: 'find.tilawah', Icon: TilawahIcon, to: { screen: 'QuranListen' }, words: 'listen audio player reciter qari recitation sleep timer shuffle mp3' },
-  { id: 'recite', section: 'quran', title: 'recite.firstTitle', blurb: 'find.recite', Icon: MicIcon, to: { screen: 'QuranSurah', params: { surahNumber: 1 } }, words: 'microphone listen follow voice mistakes', here: phone },
+  { id: 'recite', section: 'quran', title: 'recite.firstTitle', blurb: 'find.recite', Icon: MicIcon, to: { screen: 'QuranSurah', params: { surahNumber: 1 } }, words: 'microphone listen follow voice mistakes', here: MihrabRecite != null },
   { id: 'hifz', section: 'quran', title: 'hifz.title', blurb: 'find.hifz', Icon: HifzIcon, to: { screen: 'Hifz' }, words: 'memorise memorize memorisation revision review by heart hafiz ezber' },
   { id: 'khatmah', section: 'quran', title: 'quran.khatmah', blurb: 'home.startKhatmahHint', Icon: QuranBookIcon, to: { tab: 'QuranTab', params: { khatmah: 'start' } }, words: 'plan finish whole quran 30 days hatim khatam' },
   { id: 'words', section: 'quran', title: 'downloads.wordStudy', blurb: 'find.words', Icon: TranslationIcon, to: { screen: 'QuranSurah', params: { surahNumber: 1 } }, words: 'root irab arabic word by word corpus tafsir translation' },
   { id: 'tajweed', section: 'quran', title: 'tajweed.title', blurb: 'tajweed.settingsBlurb', Icon: AppearanceIcon, to: { screen: 'QuranTajweed' }, words: 'tajwid colours colors rules' },
+  { id: 'card', section: 'quran', title: 'dailyCard.makeCard', blurb: 'find.card', Icon: ShareIcon, to: { card: 'today' }, words: 'image picture photo video story instagram whatsapp status wallpaper share ayah verse hadith', here: DAILY_CARDS },
   { id: 'riwayat', section: 'quran', title: 'downloads.riwayat', blurb: 'find.riwayat', Icon: RiwayahIcon, to: { screen: 'SettingsQuran' }, words: 'riwayah qiraat qira warsh qalun shubah duri susi bazzi qunbul hafs indopak' },
 
   { id: 'learnHadith', section: 'hadith', title: 'hadith.learn', blurb: 'find.learnHadith', Icon: HadithBooksIcon, to: { tab: 'HadithTab', params: { view: 'learn' } }, words: 'nawawi forty sets beginner course' },

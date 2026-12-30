@@ -82,7 +82,6 @@ const styles = StyleSheet.create({
     paddingVertical: SPACING.sm + 2,
     paddingHorizontal: SPACING.md,
     gap: 2,
-    justifyContent: 'center',
   },
   head: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   kicker: { flexShrink: 1, flexGrow: 1, minWidth: 0, fontSize: TYPE.caption.fontSize },
