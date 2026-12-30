@@ -41,6 +41,12 @@ check("after tomorrow's Fajr: Sunrise", a6.key == "Sunrise" && a6.epoch == date(
 // An Isha past midnight (minutes 1442) pushed as next: the shown day stays yesterday.
 var i = s; i.nextKey = "Isha"; i.rows[4] = row("Isha", 1442); i.nextEpochSeconds = date(day, 1442).timeIntervalSince1970
 check("an Isha at 00:02 keeps its own day", i.shownDayKey(calendar: cal) == day)
+// "Show from": over once its prayer has come, until so long before the next.
+var w = s; w.extraRows = nil; w.showBefore = 45
+check("up before its prayer", !w.isOver(at: date(day, 801), calendar: cal))
+check("over a minute after it", w.isOver(at: date(day, 803), calendar: cal))
+check("not when the next is as near as that", !w.isOver(at: date(day, 954 - 40), calendar: cal))
+check("and never when it is up all day", !s.isOver(at: date(day, 803), calendar: cal))
 // Pointed: the pushed state follows the aim.
 let p = s.pointed(at: a2)
 check("pointed state carries the aim", p.nextKey == "Maghrib" && p.nextEpochSeconds == a2.epoch && p.nextLabel == "Maghrib")

@@ -37,6 +37,19 @@ describe('the Live Activity on the Mac', () => {
     }
   });
 
+  it('has the app settle the card once its prayer has come, by one link both sides know', () => {
+    const link = 'mihrab://card-passed';
+    const widget = read('ios/MihrabLiveActivity/PrayerLiveActivityWidget.swift');
+    const app = read('ios/PrayerApp/AppDelegate.swift');
+    expect(widget).toContain(`[URL(string: "${link}")!]`);
+    expect(app).toContain(`static let passed = URL(string: "${link}")!`);
+    // One in use keeps its window; one opened for this alone starts no React Native and quits.
+    expect(widget).toContain('how.setValue(!isRunning, forKey: "hides")');
+    expect(widget).toContain('how.setValue(false, forKey: "activates")');
+    expect(app).toContain('if app.window == nil, MacCard.isHidden {');
+    expect(app).toContain('if isHidden { exit(0) } else { begin() }');
+  });
+
   it('is sandboxed there, and asks for nothing else', () => {
     const keys = [...read('ios/MihrabLiveActivity/Catalyst.entitlements').matchAll(/<key>(.*?)<\/key>/g)].map(m => m[1]);
     expect(keys).toEqual(['com.apple.security.app-sandbox']);

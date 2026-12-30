@@ -36,10 +36,27 @@ import WidgetKit
 #if canImport(ActivityKit) && !NO_MAC_ACTIVITIES
 import ActivityKit
 
+/// Its prayer has come and the card is only up for so long before one: with
+/// nothing drawn in it the island is its own bare shape again, until the app
+/// next runs and takes the card down. Not on the Lock Screen, where a card with
+/// nothing in it is an empty box (that one goes on naming the prayer), nor on
+/// the Mac, whose app is told at once (`CardPassed`).
+@available(iOS 16.1, macCatalyst 27.3, *)
+private func leavesIslandBare(_ state: PrayerLiveActivityAttributes.ContentState) -> Bool {
+  #if targetEnvironment(macCatalyst)
+  return false
+  #else
+  return state.isOver(at: Date())
+  #endif
+}
+
 /// The one configuration, for both widgets below.
 @available(iOS 16.1, macCatalyst 27.3, *)
 private func prayerActivityConfiguration() -> ActivityConfiguration<PrayerLiveActivityAttributes> {
   ActivityConfiguration(for: PrayerLiveActivityAttributes.self) { context in
+    #if targetEnvironment(macCatalyst)
+    let _ = CardPassed.tellApp(context.state)
+    #endif
     LiveActivityContent(state: context.state)
       .activityBackgroundTint(liveActivityBackgroundTint(state: context.state))
       .activitySystemActionForegroundColor(Color.white)
@@ -55,11 +72,16 @@ private func prayerActivityConfiguration() -> ActivityConfiguration<PrayerLiveAc
         DynamicIslandBottom(state: context.state)
       }
     } compactLeading: {
-      DynamicIslandCompactLeading(state: context.state)
+      if !leavesIslandBare(context.state) { DynamicIslandCompactLeading(state: context.state) }
     } compactTrailing: {
-      DynamicIslandCompactTrailing(state: context.state)
+      if !leavesIslandBare(context.state) { DynamicIslandCompactTrailing(state: context.state) }
     } minimal: {
-      DynamicIslandMinimal(state: context.state)
+      // Beside another app's this is a circle of its own, which stays.
+      if leavesIslandBare(context.state) {
+        MihrabMark(color: liveActivityAccent(state: context.state), height: 16)
+      } else {
+        DynamicIslandMinimal(state: context.state)
+      }
     }
     .keylineTint(liveActivityAccent(state: context.state))
   }
@@ -94,6 +116,55 @@ struct PrayerLiveActivityWidget: Widget {
     }
   }
 }
+
+#if targetEnvironment(macCatalyst)
+/**
+ A card whose prayer has come is taken down ("Show from"), or given the next
+ one to count to, and only the app can do either: an extension is shown no
+ activities, and a card that draws nothing is still an empty pill in the menu
+ bar. On a Mac the app is often not running then — closing its window quits it
+ — and macOS never runs its background refresh. This redraw does come, just
+ after the prayer (`staleAfter`), and from it the app may be opened: hidden,
+ by a link that starts nothing but this, after which it quits again
+ (`MacCard`, AppDelegate.swift). One that is running is only told. By name,
+ because AppKit is not there to a Catalyst build.
+ */
+@available(macCatalyst 27.3, *)
+private enum CardPassed {
+  /// The prayer already told of: one redraw draws the card several times.
+  private static var told: Double = 0
+  private static let lock = NSLock()
+
+  static func tellApp(_ state: PrayerLiveActivityAttributes.ContentState) {
+    guard state.nextEpochSeconds <= Date().timeIntervalSince1970 else { return }
+    lock.lock()
+    defer { lock.unlock() }
+    guard told != state.nextEpochSeconds else { return }
+    told = state.nextEpochSeconds
+
+    // Mihrab.app/Contents/PlugIns/MihrabLiveActivity.appex
+    let app = Bundle.main.bundleURL
+      .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+    let appId = (Bundle.main.bundleIdentifier ?? "").split(separator: ".").dropLast().joined(separator: ".")
+    let open = NSSelectorFromString("openURLs:withApplicationAtURL:configuration:completionHandler:")
+    let find = NSSelectorFromString("runningApplicationsWithBundleIdentifier:")
+    guard let workspace = (NSClassFromString("NSWorkspace") as? NSObject.Type)?
+            .value(forKey: "sharedWorkspace") as? NSObject,
+          let how = (NSClassFromString("NSWorkspaceOpenConfiguration") as? NSObject.Type)?.init(),
+          let running = NSClassFromString("NSRunningApplication") as? NSObject.Type,
+          workspace.responds(to: open), running.responds(to: find)
+    else { return }
+    let isRunning = (running.perform(find, with: appId)?.takeUnretainedValue() as? [Any])?.isEmpty == false
+    how.setValue(false, forKey: "activates")
+    how.setValue(false, forKey: "addsToRecentItems")
+    // Not the window of one in use.
+    how.setValue(!isRunning, forKey: "hides")
+    typealias Open = @convention(c) (NSObject, Selector, NSArray, NSURL, NSObject, AnyObject?) -> Void
+    unsafeBitCast(workspace.method(for: open), to: Open.self)(
+      workspace, open, [URL(string: "mihrab://card-passed")!] as NSArray, app as NSURL, how, nil)
+  }
+}
+#endif
 
 /// The card for wherever it is being drawn: the Lock Screen's, or the tile.
 @available(iOS 16.1, macCatalyst 27.3, *)

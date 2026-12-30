@@ -338,6 +338,12 @@ extension PrayerLiveActivityAttributes.ContentState {
       ahead: true)
   }
 
+  /// "Show from" is set and the prayer the card was up for has come: there is
+  /// nothing to show until so long before the next, by a card of its own.
+  func isOver(at now: Date, calendar: Calendar = WallClock.localCalendar) -> Bool {
+    (showBefore ?? 0) > 0 && !aim(at: now, calendar: calendar).ahead
+  }
+
   /// This state re-pointed at `aim` — what the app pushes when it rolls
   /// the card forward, so the stored state and the drawn card agree.
   func pointed(at aim: Aim) -> PrayerLiveActivityAttributes.ContentState {

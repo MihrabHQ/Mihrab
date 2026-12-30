@@ -238,7 +238,35 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     options connectionOptions: UIScene.ConnectionOptions
   ) {
     guard let windowScene = scene as? UIWindowScene, let app else { return }
-    let window = UIWindow(windowScene: windowScene)
+    #if targetEnvironment(macCatalyst)
+    // Started out of sight, it may be for the Live Activity's card alone
+    // (`MacCard`), whose link comes a moment after this: nothing is begun
+    // until then.
+    if app.window == nil, MacCard.isHidden {
+      begin = { [weak self] in self?.open(windowScene, connectionOptions, in: app) }
+      if connectionOptions.urlContexts.contains(where: { $0.url == MacCard.passed }) {
+        MacCard.settle(orBegin: begin)
+        begin = nil
+        return
+      }
+      DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
+        self?.begin?()
+        self?.begin = nil
+      }
+      return
+    }
+    #endif
+    open(windowScene, connectionOptions, in: app)
+  }
+
+  #if targetEnvironment(macCatalyst)
+  private var begin: (() -> Void)?
+  #endif
+
+  private func open(
+    _ scene: UIWindowScene, _ connectionOptions: UIScene.ConnectionOptions, in app: AppDelegate
+  ) {
+    let window = UIWindow(windowScene: scene)
 
     // The key the widgets sign their links with (LinkGuard.swift), made the
     // first time the app has a window. A widget drawn before there was one
@@ -269,7 +297,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     #if targetEnvironment(macCatalyst)
     // Smaller than this and the pages do not fit: Tasbih's ring lay over its
     // words and a sheet's title under the window's own buttons.
-    (scene as? UIWindowScene)?.sizeRestrictions?.minimumSize = MacWindow.smallest
+    scene.sizeRestrictions?.minimumSize = MacWindow.smallest
     // The app's theme from its first frame. The window began in the system's,
     // and a dark theme on a light Mac opened with a flash of cream.
     window.overrideUserInterfaceStyle = MacWindow.lastStyle
@@ -342,6 +370,14 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
   /// module is listening for, so the vetted address is posted the same way
   /// (`__tests__/linkGuardIos.test.ts` holds React Native's source to that).
   func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+    #if targetEnvironment(macCatalyst)
+    if URLContexts.contains(where: { $0.url == MacCard.passed }) {
+      let begin = begin
+      self.begin = nil
+      MacCard.settle(orBegin: begin)
+      return
+    }
+    #endif
     deliver(URLContexts)
   }
 
@@ -374,6 +410,38 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 }
 
 #if targetEnvironment(macCatalyst)
+/**
+ The Live Activity's card, once the prayer it counts to has come: taken down
+ ("Show from"), or moved on to the next. The card's own extension asks for it,
+ by `mihrab://card-passed`: the app is told if it is running, and is otherwise
+ started, hidden, for this alone — no React Native — and quits again
+ (`CardPassed`, PrayerLiveActivityWidget.swift, says why).
+ */
+@MainActor
+enum MacCard {
+  static let passed = URL(string: "mihrab://card-passed")!
+
+  /// The app out of sight, windows and all.
+  static var isHidden: Bool { mac?.value(forKey: "hidden") as? Bool == true }
+  private static var mac: NSObject? {
+    (NSClassFromString("NSApplication") as? NSObject.Type)?.value(forKey: "sharedApplication") as? NSObject
+  }
+
+  /// `begin`: what a start for this alone has held back. It quits instead,
+  /// unless the app was brought up in the meantime.
+  static func settle(orBegin begin: (() -> Void)?) {
+    Task {
+      #if canImport(ActivityKit) && !NO_MAC_ACTIVITIES
+      if #available(macCatalyst 27.3, *) { await LiveActivityRefresher.refreshRunningActivities() }
+      #endif
+      guard let begin else { return }
+      // What was asked of the system goes out after the call returns.
+      try? await Task.sleep(nanoseconds: 1_000_000_000)
+      if isHidden { exit(0) } else { begin() }
+    }
+  }
+}
+
 /** What a Mac window is opened with. */
 enum MacWindow {
   /// In the app's own points, which the Mac draws at about three quarters.

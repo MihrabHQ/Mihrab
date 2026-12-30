@@ -462,7 +462,7 @@ private extension Activity {
 // the app closed. So the app, whenever it is in front, makes the next few:
 // one for each time the card is to come up. The card names the prayer once it
 // has come, and is taken down when the app next runs — its background refresh
-// asks for just then; on a Mac the app itself is there to do it. Only an app in
+// asks for just then; on a Mac the card itself opens the app for it (`MacCard`). Only an app in
 // front may make new ones, so one that is not opened for a day has none left.
 
 @available(iOS 26.0, macCatalyst 27.3, *)
@@ -472,8 +472,8 @@ enum LiveActivityWindows {
 
   /// What each waiting card was made for, by its id: its start and its content.
   private static let madeForKey = "PrayerLiveActivity.waiting"
-  /// A day's five prayers. The system's limit on an app's cards counts the
-  /// waiting ones, and is not said; what it refuses is made the next time.
+  /// The system's limit on an app's cards, which counts the waiting ones: seen
+  /// on macOS 27.3, and said nowhere. What it refuses is made the next time.
   private static let most = 5
 
   private static var last: Task<Void, Never>?
@@ -501,6 +501,12 @@ enum LiveActivityWindows {
         if let card = up.first {
           if card.content.state != state { await card.update(content(state)) }
         } else if front {
+          // The one for now goes before the furthest of those that wait.
+          let waiting = cards.filter(\.isWaiting)
+          if waiting.count >= most {
+            await waiting.max { $0.content.state.nextEpochSeconds < $1.content.state.nextEpochSeconds }?
+              .end(nil, dismissalPolicy: .immediate)
+          }
           do {
             _ = try Card.request(attributes: PrayerLiveActivityAttributes(), content: content(state), pushType: nil)
           } catch {
@@ -518,7 +524,7 @@ enum LiveActivityWindows {
     guard front else { return }
     var wanted: [(key: String, start: Date, state: PrayerLiveActivityAttributes.ContentState)] = []
     if minutes > 0 {
-      for start in plan.starts.prefix(most) {
+      for start in plan.starts.prefix(plan.open ? most - 1 : most) {
         guard let state = state(la, at: start), let key = key(start, state) else { continue }
         wanted.append((key, start, state))
       }
@@ -676,7 +682,7 @@ enum LiveActivityRefresher {
 
   #if canImport(ActivityKit) && !NO_MAC_ACTIVITIES
   @available(iOS 16.2, macCatalyst 27.3, *)
-  private static func refreshRunningActivities() async {
+  static func refreshRunningActivities() async {
     let now = Date()
     if #available(iOS 26.0, macCatalyst 27.3, *), let la = PrayerLiveActivity.stored(),
        la.android.showBeforeMinutes > 0 {

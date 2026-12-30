@@ -44,7 +44,7 @@ describe('iOS scene life cycle', () => {
 
   it('has the SceneDelegate the manifest names, and it makes the window', () => {
     expect(code).toMatch(/class SceneDelegate: UIResponder, UIWindowSceneDelegate/);
-    expect(code).toMatch(/UIWindow\(windowScene: windowScene\)/);
+    expect(code).toMatch(/UIWindow\(windowScene: scene\)/);
     expect(code).toMatch(/startReactNative\(/);
   });
 
@@ -111,7 +111,8 @@ describe('iOS scene life cycle', () => {
     // every link that found the app running was dropped. Since the security
     // review the link is vetted first and posted as that door posts it
     // (`linkGuardIos.test.ts`), from both places a running app is handed one.
-    expect(code).toMatch(/func scene\(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>\) \{\s+deliver\(URLContexts\)/);
+    // But for the one that is no page: the Mac's Live Activity (`MacCard`).
+    expect(code).toMatch(/func scene\(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>\) \{\s+(#if targetEnvironment\(macCatalyst\)\s+if URLContexts\.contains\(where: \{ \$0\.url == MacCard\.passed \}\) \{[^}]*return\s+\}\s+#endif\s+)deliver\(URLContexts\)/);
     expect(code).toMatch(/deliver\(connectionOptions\.urlContexts\)/);
     expect(code).not.toMatch(/RCTLinkingManager\.application\(/);
     // …and the library still has that door, and still shuts the other.

@@ -124,6 +124,12 @@ describe('on Apple’s devices', () => {
     expect(swift.slice(0, swift.indexOf('enum LiveActivityWindows'))).toMatch(/@available\(iOS 26\.0, macCatalyst 27\.3, \*\)\n@MainActor\n$/);
   });
 
+  it('leaves the card for now its place among the five an app may have', () => {
+    expect(swift).toContain('private static let most = 5');
+    expect(swift).toContain('plan.starts.prefix(plan.open ? most - 1 : most)');
+    expect(swift).toMatch(/if waiting\.count >= most \{\s+await waiting\.max/);
+  });
+
   it('comes up without a sound: the alert the system asks for has a silent one, which is in the app', () => {
     expect(swift).toContain('sound: .named("silence.caf")');
     expect(read('ios', 'PrayerApp.xcodeproj', 'project.pbxproj')).toMatch(/silence\.caf in Resources \*\/,/);
