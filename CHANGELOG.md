@@ -75,6 +75,8 @@ All notable changes to this project are documented here. The format is inspired 
 
 ### Fixed
 - **Android: Mihrab no longer closes with an error when the Live Activity is due.** With *Show from* set, on a phone that keeps apps frozen in the background (reported from a Samsung), the card's alarm could end in a crash half a minute later, and no card.
+- **Android: four more ways to that same error are closed.** *Play* on the notification of a recitation that had been paused for a while, the Live Activity switched on and off again at once, an adhan played as an alarm that ended as the next began, and a download stopped just as it started.
+- **iPhone: the background refresh and the Tilawah widget's buttons end in time.** iOS closes an app that goes on past the time it was given.
 - **The list of surahs is there again in a window made wider.** On the Mac, in a foldable opened and on a tablet turned, the Quran page went from one column to two with no room for the list, until the app was started again.
 - **iPhone, iPad and Mac: the small widgets show their text whole.** The next prayer's time could read "06:…", and the reading widget cut the page and the percentage: the cards had the system's margins as well as their own. All the widgets use that room now.
 - **Cards: a screen reader says *Night sky 3* for a picture,** not its file name.

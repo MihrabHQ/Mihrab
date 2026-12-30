@@ -14,6 +14,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
+import android.os.SystemClock
 import android.util.Log
 import androidx.core.app.NotificationManagerCompat
 import com.prayer_times.contract.WallClock
@@ -79,6 +80,9 @@ class MihrabLiveActivityService : Service() {
    * placeholder first.
    */
   private var inForeground = false
+
+  /** The newest start handed over. Stopped by it, a service with another start on its way is left up to answer that one. */
+  private var lastStart = 0
 
   private val handler = Handler(Looper.getMainLooper())
   private var ticker: Runnable? = null
@@ -296,6 +300,21 @@ class MihrabLiveActivityService : Service() {
   }
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+    lastStart = startId
+    if (intent?.hasExtra(EXTRA_PAYLOAD) != true) return begin(intent, startId)
+    val how = if (endOnceUp) START_NOT_STICKY.also { stopWithoutPayload(startId) } else begin(intent, startId)
+    // Answered, and only now: until here a `stop` waits for it.
+    val end = synchronized(startLock) {
+      askedAt = 0L
+      endOnceUp.also { endOnceUp = false }
+    }
+    if (!end) return how
+    cancelWakeAlarm(this)
+    stopSelf(startId)
+    return START_NOT_STICKY
+  }
+
+  private fun begin(intent: Intent?, startId: Int): Int {
     // Payload source: a fresh push from JS (EXTRA_PAYLOAD), or — when the OS or
     // our own wake-alarm restarted us with no extra — the stored one
     // (`currentPayload`). This is what lets the exact alarm below
@@ -314,6 +333,7 @@ class MihrabLiveActivityService : Service() {
       ?: tryAdvanceToNextPrayer(incoming)
       ?: incoming
     lastPayload = payload
+    sleepingUntilWindow = false
     // The wake-alarm path. In doze this is the only advance that runs.
     persistIfAdvanced(payload)
     // Channel safety net — required on Android 8+ before startForeground.
@@ -439,7 +459,7 @@ class MihrabLiveActivityService : Service() {
       am.cancel(minuteAlarmPendingIntent(this))
       if (opens > System.currentTimeMillis()) armAt(am, opens, wakeAlarmPendingIntent(this))
     }.onFailure { Log.w(TAG, "arming the window alarm failed", it) }
-    if (startId != null) stopSelf(startId) else stopSelf()
+    stopSelf(startId ?: lastStart)
   }
 
   /** Re-post the notification once a minute so the progress bar /
@@ -1026,10 +1046,44 @@ class MihrabLiveActivityService : Service() {
       }
       val instance = running
       if (instance != null) Handler(Looper.getMainLooper()).post { instance.take(payload) }
-      else androidx.core.content.ContextCompat.startForegroundService(
-        context, Intent(context, MihrabLiveActivityService::class.java).putExtra(EXTRA_PAYLOAD, payload),
-      )
+      else start(context, payload)
     }
+
+    private val startLock = Any()
+    /** When a start was asked for that `onStartCommand` is not through with yet; 0: none. */
+    @Volatile private var askedAt = 0L
+    @Volatile private var endOnceUp = false
+
+    /** Every start of the service is here: `stop` has to know of one on its way. Refused in the background, it throws. */
+    fun start(context: Context, payload: String) {
+      synchronized(startLock) {
+        endOnceUp = false
+        askedAt = SystemClock.elapsedRealtime()
+      }
+      try {
+        androidx.core.content.ContextCompat.startForegroundService(
+          context, Intent(context, MihrabLiveActivityService::class.java).putExtra(EXTRA_PAYLOAD, payload),
+        )
+      } catch (t: Throwable) {
+        askedAt = 0L
+        throw t
+      }
+    }
+
+    /**
+     * Stopped before it has answered its start with a notification, a service
+     * takes the app down with it: switched on and off again at once, or two
+     * payloads close together, the second with nothing ahead. So one still on
+     * its way is told, and stops as soon as it is up.
+     */
+    fun stop(context: Context) = synchronized(startLock) {
+      val asked = askedAt
+      if (asked != 0L && SystemClock.elapsedRealtime() - asked < START_MS) endOnceUp = true
+      else context.stopService(Intent(context, MihrabLiveActivityService::class.java))
+      Unit
+    }
+    /** How long the system waits for that answer; an older start is not coming. */
+    private const val START_MS = 30_000L
 
     /** MainActivity.onPause: a rich notification held back while the app was in front goes up. */
     fun appPaused() {
@@ -1082,9 +1136,7 @@ class MihrabLiveActivityService : Service() {
         return
       }
       try {
-        androidx.core.content.ContextCompat.startForegroundService(
-          context, Intent(context, MihrabLiveActivityService::class.java).putExtra(EXTRA_PAYLOAD, payload),
-        )
+        start(context, payload)
       } catch (e: IllegalStateException) {
         // Without exact alarms Android lets no service start from here. The
         // card alone, then, and the alarm that moves it on or takes it down.
@@ -1119,7 +1171,7 @@ class MihrabLiveActivityService : Service() {
 
     private fun alarmIntent(context: Context, code: Int): PendingIntent = PendingIntent.getBroadcast(
       context, code,
-      Intent(context, LiveActivityAlarmReceiver::class.java).addFlags(Intent.FLAG_RECEIVER_FOREGROUND),
+      Intent(context, LiveActivityAlarmReceiver::class.java),
       PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 

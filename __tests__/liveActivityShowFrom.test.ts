@@ -123,8 +123,8 @@ describe('the Android service acts on it', () => {
     expect(read('android/app/src/main/AndroidManifest.xml')).toMatch(/android:name="\.LiveActivityAlarmReceiver"\s+android:exported="false"/);
     // One that is up is redrawn, not started again; one that is to stay away is not started.
     const alarm = service.slice(service.indexOf('fun alarm('), service.indexOf('private fun armAt('));
-    expect(alarm.indexOf('instance.onAlarm(payload)')).toBeLessThan(alarm.indexOf('startForegroundService('));
-    expect(alarm.indexOf('hideUntilWindow(context, payload)')).toBeLessThan(alarm.indexOf('startForegroundService('));
+    expect(alarm.indexOf('instance.onAlarm(payload)')).toBeLessThan(alarm.indexOf('start(context, payload)'));
+    expect(alarm.indexOf('hideUntilWindow(context, payload)')).toBeLessThan(alarm.indexOf('start(context, payload)'));
     // And a card that cannot be built still answers the start.
     expect(service).toMatch(/if \(!inForeground\) startOnPlaceholder\(\)/);
   });

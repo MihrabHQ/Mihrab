@@ -98,11 +98,8 @@ class MihrabLiveActivityModule(private val reactContext: ReactApplicationContext
         promise.resolve(null)
         return
       }
-      val intent = Intent(reactContext, MihrabLiveActivityService::class.java).apply {
-        putExtra(MihrabLiveActivityService.EXTRA_PAYLOAD, payloadJson)
-      }
       try {
-        ContextCompat.startForegroundService(reactContext, intent)
+        MihrabLiveActivityService.start(reactContext, payloadJson)
         Log.i(NAME, "display: foreground service started")
         promise.resolve(null)
       } catch (se: SecurityException) {
@@ -433,7 +430,7 @@ class MihrabLiveActivityModule(private val reactContext: ReactApplicationContext
      * start fell back to `notify()`) or has already gone.
      */
     fun takeDown(context: android.content.Context) {
-      context.stopService(Intent(context, MihrabLiveActivityService::class.java))
+      MihrabLiveActivityService.stop(context)
       MihrabLiveActivityService.cancelWakeAlarm(context)
       runCatching { NotificationManagerCompat.from(context).cancel(NOTIF_ID) }
     }

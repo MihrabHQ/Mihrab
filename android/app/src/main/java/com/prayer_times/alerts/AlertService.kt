@@ -9,6 +9,7 @@ import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
+import android.os.SystemClock
 import android.util.Log
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
@@ -29,7 +30,10 @@ import androidx.core.content.IntentCompat
 class AlertService : Service() {
   override fun onBind(intent: Intent?): IBinder? = null
 
+  private var lastStart = 0
+
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+    lastStart = startId
     val shown = intent?.let { IntentCompat.getParcelableExtra(it, SHOWN, Notification::class.java) }
     val notification = intent?.getBundleExtra(BUNDLE)
     if (shown == null || notification == null) {
@@ -40,7 +44,11 @@ class AlertService : Service() {
     when (current) {
       null -> if (toFront(id, shown, notification)) {
         current = id
-        AlertEvents.serviceStarted(this, notification)
+        val end = synchronized(startLock) {
+          askedAt = 0L
+          endOnceUp
+        }
+        if (end) end() else AlertEvents.serviceStarted(this, notification)
       }
       // The same one with its progress further on.
       id -> @Suppress("MissingPermission") NotificationManagerCompat.from(this).notify(id.hashCode(), shown)
@@ -80,7 +88,9 @@ class AlertService : Service() {
   private fun end() {
     ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
     current = null
-    stopSelf()
+    endOnceUp = false
+    // By the newest start: with another on its way the service stays to answer that one.
+    stopSelf(lastStart)
   }
 
   companion object {
@@ -91,8 +101,18 @@ class AlertService : Service() {
     /** The id of the notification it is up with, or null. */
     @Volatile private var current: String? = null
 
-    fun start(context: Context, shown: Notification, notification: Bundle) =
+    private val startLock = Any()
+    /** When a start was asked for that is not up yet; 0: none. */
+    @Volatile private var askedAt = 0L
+    @Volatile private var endOnceUp = false
+
+    fun start(context: Context, shown: Notification, notification: Bundle) {
+      synchronized(startLock) {
+        endOnceUp = false
+        if (current == null) askedAt = SystemClock.elapsedRealtime()
+      }
       ContextCompat.startForegroundService(context, Intent(context, AlertService::class.java).putExtra(SHOWN, shown).putExtra(BUNDLE, notification))
+    }
 
     /** Told as a start is, so that it comes after one still on its way: a service stopped before it has shown itself ends the app. */
     fun stop(context: Context) {
@@ -100,7 +120,12 @@ class AlertService : Service() {
       try {
         context.startService(intent)
       } catch (_: IllegalStateException) {
-        context.stopService(intent)
+        // Refused in the background. One that has not shown itself yet is told to end when it has.
+        synchronized(startLock) {
+          val asked = askedAt
+          if (asked != 0L && SystemClock.elapsedRealtime() - asked < 30_000L) endOnceUp = true
+          else context.stopService(intent)
+        }
       }
     }
   }

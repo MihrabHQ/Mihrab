@@ -88,7 +88,7 @@ describe('the Live Activity service', () => {
 
   it('is taken down with its wake alarm even when it is not running', () => {
     const takeDown = module.slice(module.indexOf('fun takeDown'));
-    expect(takeDown).toMatch(/stopService\([\s\S]*?MihrabLiveActivityService\.cancelWakeAlarm\(context\)/);
+    expect(takeDown).toMatch(/MihrabLiveActivityService\.stop\(context\)\s*MihrabLiveActivityService\.cancelWakeAlarm\(context\)/);
     const cancel = module.slice(module.indexOf('fun cancel(promise: Promise)'));
     expect(cancel).toMatch(/clearPayload\(reactContext\)\s*takeDown\(reactContext\)/);
   });

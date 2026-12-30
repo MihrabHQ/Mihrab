@@ -23,11 +23,16 @@ import WidgetKit
     TilawahPlayer.perform = { control in
       // Kept running a little past the answer: the place a listen stopped at
       // and the shuffle choice are saved a moment after they change.
-      let task = UIApplication.shared.beginBackgroundTask(withName: "Tilawah widget")
-      await CarPlayStore.shared.ask(["action": "control", "control": control.rawValue])
-      DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+      var task = UIBackgroundTaskIdentifier.invalid
+      let end = {
+        guard task != .invalid else { return }
         UIApplication.shared.endBackgroundTask(task)
+        task = .invalid
       }
+      // Out of time with no answer: ended here, or iOS ends the app.
+      task = UIApplication.shared.beginBackgroundTask(withName: "Tilawah widget", expirationHandler: end)
+      await CarPlayStore.shared.ask(["action": "control", "control": control.rawValue])
+      DispatchQueue.main.asyncAfter(deadline: .now() + 3, execute: end)
     }
     NotificationCenter.default.addObserver(
       forName: UIApplication.willTerminateNotification, object: nil, queue: .main

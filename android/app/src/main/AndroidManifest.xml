@@ -824,6 +824,11 @@
         android:name=".MihrabLiveActivityActionReceiver"
         android:exported="false" />
 
+      <!-- Play on the recitation's paused notification. -->
+      <receiver
+        android:name=".player.PlayButtonReceiver"
+        android:exported="false" />
+
       <!-- The Live Activity's alarms: the window it comes up in, the prayer it
            moves on at, the minute on the always-on display. -->
       <receiver

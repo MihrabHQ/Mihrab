@@ -26,7 +26,6 @@ import androidx.media3.datasource.cache.SimpleCache
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.PlayerMessage
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
-import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
 import com.facebook.react.ReactApplication
@@ -147,7 +146,7 @@ class MihrabPlaybackService : MediaLibraryService() {
     exo.addListener(listener)
 
     setMediaNotificationProvider(
-      DefaultMediaNotificationProvider.Builder(this).build().apply { setSmallIcon(R.drawable.ic_stat_prayer) },
+      ListenNotice(this).apply { setSmallIcon(R.drawable.ic_stat_prayer) },
     )
     setListener(object : Listener {
       override fun onForegroundServiceStartNotAllowedException() {

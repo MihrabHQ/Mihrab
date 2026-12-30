@@ -47,7 +47,11 @@ import androidx.media.AudioManagerCompat
 class AdhanAlarmService : Service() {
   override fun onBind(intent: Intent?): IBinder? = null
 
+  /** The newest start handed over. Stopped by it, the service stays up where the next adhan's start is already on its way. */
+  @Volatile private var lastStart = 0
+
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+    lastStart = startId
     val next = synchronized(lock) { waiting.also { waiting = null } }
     if (next == null) {
       if (synchronized(lock) { playing } == null) stopSelf(startId)
@@ -79,7 +83,7 @@ class AdhanAlarmService : Service() {
       next.release()
       ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
       next.instead()
-      stopSelf()
+      stopSelf(startId)
     }
     return START_NOT_STICKY
   }
@@ -210,7 +214,7 @@ class AdhanAlarmService : Service() {
       by?.let {
         ServiceCompat.stopForeground(it, if (removeAlert) ServiceCompat.STOP_FOREGROUND_REMOVE else ServiceCompat.STOP_FOREGROUND_DETACH)
         // Not with the next adhan on its way to it: a service stopped before it has shown itself ends the app.
-        if (stop && synchronized(lock) { waiting } == null) it.stopSelf()
+        if (stop && synchronized(lock) { waiting } == null) it.stopSelf(it.lastStart)
       }
     }
   }

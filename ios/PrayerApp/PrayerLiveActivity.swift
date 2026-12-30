@@ -665,18 +665,30 @@ enum LiveActivityRefresher {
   private static func handle(_ task: BGAppRefreshTask) {
     // Reschedule first so the chain continues even if the work below is cut off.
     scheduleRefresh()
+    // Said once, by whichever comes first. Told that the time is up, an app
+    // that has not said it is done is ended by iOS: heard from the start,
+    // not only once the alerts are made.
+    let lock = NSLock()
+    var said = false
+    func done(_ success: Bool) {
+      lock.lock()
+      defer { lock.unlock() }
+      guard !said else { return }
+      said = true
+      task.setTaskCompleted(success: success)
+    }
+    task.expirationHandler = { done(false) }
     AlertPlan.topUp { _ in
       #if canImport(ActivityKit) && !NO_MAC_ACTIVITIES
       if #available(iOS 16.2, macCatalyst 27.3, *) {
-        let work = Task {
+        Task {
           await refreshRunningActivities()
-          task.setTaskCompleted(success: true)
+          done(true)
         }
-        task.expirationHandler = { work.cancel() }
         return
       }
       #endif
-      task.setTaskCompleted(success: true)
+      done(true)
     }
   }
 

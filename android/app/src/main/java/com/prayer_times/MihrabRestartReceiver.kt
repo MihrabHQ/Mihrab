@@ -4,7 +4,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
-import androidx.core.content.ContextCompat
 import com.facebook.react.HeadlessJsTaskService
 
 /**
@@ -106,11 +105,8 @@ class MihrabRestartReceiver : BroadcastReceiver() {
     Log.i(TAG, "$action — restarting Live Activity service")
     MihrabLiveActivityModule.ensureChannelExists(context)
     MihrabLiveActivityModule.ensureFgsChannelExists(context)
-    val serviceIntent = Intent(context, MihrabLiveActivityService::class.java).apply {
-      putExtra(MihrabLiveActivityService.EXTRA_PAYLOAD, payload)
-    }
     try {
-      ContextCompat.startForegroundService(context, serviceIntent)
+      MihrabLiveActivityService.start(context, payload)
     } catch (t: Throwable) {
       Log.w(TAG, "Failed to restart Live Activity service after $action", t)
     }
