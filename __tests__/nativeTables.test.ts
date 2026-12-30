@@ -28,7 +28,8 @@ it('every file is there, and no two have one name on a disk that does not tell c
 });
 
 it('no table of the prayer times, and no language: those are in the code', () => {
-  expect(files.filter(f => !/^src\/(quran|polish)\//.test(f))).toEqual([]);
+  // Find's words are those of what it lists, in every language, for a search alone.
+  expect(files.filter(f => !/^src\/(quran|polish)\//.test(f) && f !== 'src/screens/find/findWords.json')).toEqual([]);
 });
 
 it('Metro puts a reader in its place on a phone, which gives the same table', () => {

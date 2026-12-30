@@ -5,6 +5,8 @@ All notable changes to this project are documented here. The format is inspired 
 ## [Unreleased]
 
 ### Added
+- **Find understands you.** It finds things by what they do ("count beads after prayer", "make the app dark"), by other words for them, and misspelt ("quibla", "yaseen"). It answers in any of the app's languages whatever the app is set to: *böneutrop*, *القبلة* or *намаз* work with the app in English. It also finds the tabs themselves and more than thirty more settings, and only those your device has. Nothing typed leaves the app.
+- **The search on the Quran page finds a surah however it is spelt,** or by what its name means in any of the app's languages.
 - **Find in Mihrab: one page that lists what the app can do, and one field over all of it.** The magnifying glass on *Today*, the field at the top of *Settings*, or *Search* in the bar at the side of a wide window. Before you type, every feature is there with a line saying what it is, and opens at a tap; type, and it finds features, settings, surahs, groups of duas and hadith sets. Nothing you type is sent or kept. The new texts in twelve languages await native review.
 - **Quran: Khatmah, Hifz, Recite, Tajweed and Riwayat are five buttons, always in sight.** The first two stood in a row that went sideways, and the other three in a menu, a download page and Settings.
 - **The mushaf's options are with the mushaf.** The button for the reading tradition in its header has them: under the page colour are *Tajweed colours* and *Word reader*, which were in Settings and in an offer made once.

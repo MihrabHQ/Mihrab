@@ -8,7 +8,7 @@
  *
  * What is found is `findIndex.ts`; nothing is sent or kept.
  */
-import { useDeferredValue, useMemo, useRef, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputInstance } from 'react-native';
 import { StackActions, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -17,6 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Group } from '../../components/ui';
 import { ROW_PADDING } from '../../components/ui/Group';
 import { useAppPalette } from '../../hooks/useAppPalette';
+import { afterInteractions } from '../../utils/afterInteractions';
 import { useKeyboardInset } from '../../hooks/useKeyboardInset';
 import { ownSideAlign } from '../../i18n/foreignText';
 import { useLayoutRtl } from '../../i18n/useLayoutRtl';
@@ -32,7 +33,7 @@ import { inputChromeStyle } from '../../theme/chrome';
 import { ChevronIcon, CloseIcon, SearchIcon } from '../../theme/icons';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE, typeStyle } from '../../theme/typography';
-import { buildFindIndex, FIND_FEATURES, FIND_SECTIONS, findIn, type FindFeature, type FindTarget } from './findIndex';
+import { buildFindIndex, FIND_FEATURES, FIND_SECTIONS, findIn, loadFindWords, searchSoon, type FindEntry, type FindFeature, type FindTarget } from './findIndex';
 
 const ARABIC = /[\u0600-\u06FF]/;
 
@@ -70,7 +71,24 @@ export function FindScreen() {
   const field = useRef<TextInputInstance>(null);
   const [query, setQuery] = useState('');
   const asked = useDeferredValue(query.trim());
-  const index = useMemo(() => buildFindIndex(key => t(key), i18n.language), [t, i18n.language]);
+  // In the page's language at the first letter; in all of them once that is
+  // made, in the background from when the page stands (`searchSoon`).
+  const asking = asked !== '';
+  const own = useMemo(() => (asking ? buildFindIndex(key => t(key), i18n.language) : []), [t, i18n.language, asking]);
+  const [everywhere, setEverywhere] = useState<{ language: string; index: FindEntry[] } | null>(null);
+  useEffect(() => {
+    let work: { cancel: () => void } | null = null;
+    const language = i18n.language;
+    const later = afterInteractions(() => {
+      const index = buildFindIndex(key => t(key), language, loadFindWords());
+      work = searchSoon(index, () => setEverywhere({ language, index }));
+    });
+    return () => {
+      later.cancel();
+      work?.cancel();
+    };
+  }, [t, i18n.language]);
+  const index = everywhere?.language === i18n.language ? everywhere.index : own;
   const hits = useMemo(() => findIn(index, asked), [index, asked]);
 
   const open = (to: FindTarget) => {
@@ -140,7 +158,7 @@ export function FindScreen() {
                   <FindRow key={h.id} testID={`find-${h.id}`} title={h.title} sub={h.sub} Icon={h.Icon} onPress={() => open(h.to)} />
                 ))}
               </Group>
-            ) : (
+            ) : !everywhere ? null : (
               <Text accessibilityLiveRegion="polite" style={[typeStyle('body'), styles.none, { color: palette.muted }]}>
                 {t('find.none', { query: asked })}
               </Text>

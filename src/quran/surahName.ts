@@ -60,7 +60,12 @@ export function surahName(
  */
 export function surahMeaning(meta: { number: number; english: string }, language: string | undefined = i18n.language): string {
   if (!language || language.startsWith('en')) return meta.english;
-  meanings ??= require('./data/surahMeanings.json') as Record<string, string[]>;
-  return meanings[language.split('-')[0] ?? '']?.[meta.number - 1] ?? meta.english;
+  return meaningsOf()[language.split('-')[0] ?? '']?.[meta.number - 1] ?? meta.english;
 }
 let meanings: Record<string, string[]> | null = null;
+const meaningsOf = () => (meanings ??= require('./data/surahMeanings.json') as Record<string, string[]>);
+
+/** What the name means in every language there is one for. */
+export function allSurahMeanings(number: number): string[] {
+  return [...new Set(Object.values(meaningsOf()).flatMap(list => list[number - 1] ?? []))];
+}

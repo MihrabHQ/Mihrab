@@ -22,3 +22,15 @@ export function foldForSearch(s: string): string {
     .replace(/\s+/g, ' ')
     .trim();
 }
+
+const LETTERS: Readonly<Record<string, string>> = { ı: 'i', ø: 'o', æ: 'ae', œ: 'oe', ß: 'ss', đ: 'd', ł: 'l', ک: 'ك', ی: 'ي', ے: 'ي', ہ: 'ه', ھ: 'ه', ۃ: 'ه', ؤ: 'و', ئ: 'ي', ء: '' };
+
+/** `foldForSearch`, and the letters one keyboard has for another's. */
+export function foldForFind(s: string): string {
+  return foldForSearch(s.replace(/[’'ʿʾ‘`]/g, ''))
+    .replace(/[ıøæœßđłکیےہھۃؤئء]/g, c => LETTERS[c] ?? c)
+    .replace(/[٠-٩۰-۹०-९০-৯]/g, d => {
+      const c = d.charCodeAt(0);
+      return String(c - (c >= 0x9e6 ? 0x9e6 : c >= 0x966 ? 0x966 : c >= 0x6f0 ? 0x6f0 : 0x660));
+    });
+}

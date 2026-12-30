@@ -3,9 +3,10 @@
  * its own, every settings page and the settings on them, the surahs, the
  * duas, and the hadith topics, sets and books.
  *
- * A feature is found by its name, by its line, and by `words`: what people
- * call it who do not know our name for it (azan, ezan, memorise, dark
- * mode). Those are matched and never shown, so they are not translated.
+ * Each is found by its name and by what is said of it, in any of the app's
+ * languages whatever it is set to, by `words` (what people call it who do
+ * not know our name for it: matched, never shown), by words of the same
+ * meaning, and misspelt: `search/match.ts`.
  *
  * The features are also the page itself while nothing is typed
  * (`FindScreen`): the one place that lists what the app can do.
@@ -23,7 +24,8 @@ import type { MainTabParamList, RootStackParamList } from '../../navigation/type
 import { MihrabRecite } from '../../native/mihrabRecite';
 import { MicIcon, RiwayahIcon, TilawahIcon } from '../../quran/audio/PlaybackIcons';
 import { SURAHS } from '../../quran/quran';
-import { surahMeaning, surahName } from '../../quran/surahName';
+import { allSurahMeanings, surahMeaning, surahName } from '../../quran/surahName';
+import { surahNames } from '../../quran/surahSearch';
 import { isDesktop } from '../../responsive/breakpoints';
 import {
   AppearanceIcon,
@@ -50,7 +52,11 @@ import {
   TasbihIcon,
   TranslationIcon,
 } from '../../theme/icons';
-import { foldForSearch } from '../../utils/foldForSearch';
+import { toOrdinarySpelling } from '../../quran/ordinarySpelling';
+import { RECITERS } from '../../quran/audio/reciters';
+import { buildFindSearch, buildSoon, searchThings, wordsOf, type FindSearch, type FindText } from '../../search/match';
+import { STOP_WORDS } from '../../search/sameMeaning';
+import { foldForFind } from '../../utils/foldForSearch';
 
 /** Where a find leads: a page of the stack, or a tab with what it should open on; or a card of the day's ayah, which is known at the tap. */
 export type FindTarget =
@@ -84,6 +90,7 @@ export const FIND_SECTIONS: ReadonlyArray<{ id: FindSection; title: TextKey }> =
 ];
 
 const phone = Platform.OS === 'ios' || Platform.OS === 'android';
+const android = Platform.OS === 'android';
 
 const settingsPageHere = (route: string) => SETTINGS_STACK_PAGES.some(p => p.route === route);
 
@@ -91,9 +98,9 @@ const ALL_FEATURES: readonly FindFeature[] = [
   { id: 'month', section: 'prayer', title: 'nav.month', blurb: 'find.month', Icon: CalendarIcon, to: { screen: 'MonthTimes' }, words: 'calendar timetable schedule monthly hijri takvim jadwal' },
   { id: 'share', section: 'prayer', title: 'helpMihrab.monthTitle', blurb: 'find.share', Icon: ShareIcon, to: { screen: 'MonthTimes', params: { share: true } }, words: 'print pdf image poster mosque timetable' },
   { id: 'qibla', section: 'prayer', title: 'nav.compass', blurb: 'find.qibla', Icon: CompassIcon, to: { screen: 'Compass' }, words: 'kaaba mecca makkah direction compass kible kiblat', here: !isDesktop },
-  { id: 'sounds', section: 'prayer', title: 'settings.prayerSounds', blurb: 'settings.prayerSoundsBlurb', Icon: NotificationsIcon, to: { screen: 'SettingsPrayerSounds' }, words: 'adhan azan athan ezan alarm muezzin mute silent alert' },
+  { id: 'sounds', section: 'prayer', title: 'settings.prayerSounds', blurb: 'settings.prayerSoundsBlurb', Icon: NotificationsIcon, to: { screen: 'SettingsPrayerSounds' }, words: 'adhan azan athan ezan alarm muezzin mute silent alert not working' },
   { id: 'iqamah', section: 'prayer', title: 'iqamah.title', blurb: 'find.iqamah', Icon: MosqueIcon, to: { screen: 'SettingsNotifications' }, words: 'iqama jamaah congregation mosque masjid countdown' },
-  { id: 'silence', section: 'prayer', title: 'settings.silenceTitle', blurb: 'settings.silenceBlurb', Icon: NotificationsIcon, to: { screen: 'SettingsPrayerSilence' }, words: 'do not disturb dnd mute quiet' },
+  { id: 'silence', section: 'prayer', title: 'settings.silenceTitle', blurb: 'settings.silenceBlurb', Icon: NotificationsIcon, to: { screen: 'SettingsPrayerSilence' }, words: 'do not disturb dnd mute quiet silent mode mosque' },
   { id: 'places', section: 'prayer', title: 'settings.sectionLocation', blurb: 'settings.sectionLocationBlurb', Icon: MapPinIcon, to: { screen: 'SettingsLocation' }, words: 'city gps travel saved place town' },
 
   { id: 'tilawah', section: 'quran', title: 'quran.listenTitle', blurb: 'find.tilawah', Icon: TilawahIcon, to: { screen: 'QuranListen' }, words: 'listen audio player reciter qari recitation sleep timer shuffle mp3' },
@@ -130,28 +137,72 @@ export const FIND_FEATURES: readonly FindFeature[] = ALL_FEATURES.filter(
   f => f.here !== false && !('screen' in f.to && f.to.screen.startsWith('Settings') && !settingsPageHere(f.to.screen)),
 );
 
+/** The tabs, and Settings: found by name, and not in the list, which is of what is in them. */
+export const FIND_PAGES: ReadonlyArray<Omit<FindFeature, 'section' | 'blurb'> & { blurb?: TextKey; /** Another name for it, in every language. */ called?: TextKey }> = [
+  { id: 'today', title: 'nav.today', blurb: 'settings.sectionPrayerTimes', Icon: MihrabLogoIcon, to: { tab: 'TodayTab' }, called: 'settings.sectionPrayerTimes', words: 'home next prayer countdown times today salah' },
+  { id: 'quran', title: 'nav.quran', Icon: QuranBookIcon, to: { tab: 'QuranTab' }, words: 'quran read surah juz mushaf' },
+  { id: 'hadith', title: 'nav.hadith', Icon: HadithBooksIcon, to: { tab: 'HadithTab' }, words: 'hadith' },
+  { id: 'dhikr', title: 'nav.dhikr', Icon: TasbihIcon, to: { tab: 'DhikrTab' }, words: 'dhikr' },
+  { id: 'settings', title: 'nav.settings', Icon: DevicesIcon, to: { screen: 'Settings' }, words: 'options preferences' },
+];
+
 type SettingsRoute = Extract<keyof RootStackParamList, `Settings${string}`>;
 
-/** Settings somebody would look for by name, with the page each is on. `findIndex.test.ts` holds that both exist. */
-export const FIND_SETTINGS: ReadonlyArray<{ title: TextKey; on: SettingsRoute; words?: string }> = [
+/** Settings somebody would look for, with the page each is on, what it does, and which devices have it. `findIndex.test.ts` holds that all of it exists. */
+export const FIND_SETTINGS: ReadonlyArray<{ title: TextKey; on: SettingsRoute; help?: TextKey; words?: string; here?: boolean }> = [
   { title: 'settings.provider', on: 'SettingsPrayerTimes', words: 'source authority' },
   { title: 'settings.methodModalTitle', on: 'SettingsPrayerTimes', words: 'angle mwl isna umm al qura karachi egypt' },
-  { title: 'settings.madhab', on: 'SettingsPrayerTimes', words: 'madhab madhhab hanafi maliki shafi hanbali asr' },
-  { title: 'settings.prayerOffsets', on: 'SettingsPrayerTimes', words: 'adjust minutes wrong time' },
-  { title: 'settings.imsakRule', on: 'SettingsPrayerTimes', words: 'suhoor fast' },
-  { title: 'settings.prayerAlerts', on: 'SettingsNotifications', words: 'notification adhan on off' },
-  { title: 'settings.prayerAlertFullScreen', on: 'SettingsNotifications', words: 'lock screen alarm' },
+  { title: 'settings.madhab', on: 'SettingsPrayerTimes', help: 'settings.madhabHelp', words: 'madhab madhhab hanafi maliki shafi hanbali asr' },
+  { title: 'settings.hanafiAsr', on: 'SettingsPrayerTimes', help: 'settings.hanafiAsrHelp', words: 'later asr' },
+  { title: 'settings.highLatitudeRule', on: 'SettingsPrayerTimes', help: 'settings.highLatitudeRuleHelp', words: 'high latitude' },
+  { title: 'settings.prayerOffsets', on: 'SettingsPrayerTimes', help: 'settings.prayerOffsetsHelp', words: 'adjust minutes wrong time' },
+  { title: 'settings.imsakRule', on: 'SettingsPrayerTimes', help: 'settings.imsakRuleHelp', words: 'suhoor fast' },
+  { title: 'settings.malikiSecondTimes', on: 'SettingsPrayerTimes', help: 'settings.malikiSecondTimesHelp', words: 'daruri necessity' },
+  { title: 'settings.sunriseTime', on: 'SettingsExtraTimes', help: 'settings.sunriseTimeHelp', words: 'shuruq' },
+  { title: 'settings.ishraq', on: 'SettingsExtraTimes', help: 'settings.ishraqHelp', words: 'duha' },
+  { title: 'settings.islamicMidnight', on: 'SettingsExtraTimes', help: 'settings.islamicMidnightHelp' },
+  { title: 'settings.lastThird', on: 'SettingsExtraTimes', help: 'settings.lastThirdHelp', words: 'tahajjud qiyam' },
+  { title: 'settings.hijriFromMaghrib', on: 'SettingsCalendar', help: 'settings.hijriFromMaghribHelp', words: 'hijri day sunset' },
+  { title: 'settings.announcementAuthority', on: 'SettingsCalendar', help: 'settings.announcementAuthorityHelp', words: 'ramadan eid moon sighting country' },
+  { title: 'settings.prayerAlerts', on: 'SettingsNotifications', help: 'settings.prayerAlertsHelp', words: 'notification adhan on off not working' },
+  { title: 'settings.prePrayerReminder', on: 'SettingsNotifications', help: 'settings.prePrayerReminderHelp', words: 'before prayer minutes early' },
+  { title: 'settings.prayerAlertFullScreen', on: 'SettingsNotifications', help: 'settings.prayerAlertFullScreenHelp', words: 'lock screen alarm', here: phone },
+  { title: 'settings.adhanAlarmStream', on: 'SettingsNotifications', help: 'settings.adhanAlarmStreamHelp', words: 'volume loud silent mode', here: android },
+  { title: 'settings.adhanKeepsPlaying', on: 'SettingsNotifications', help: 'settings.adhanKeepsPlayingHelp', words: 'adhan stops', here: android },
+  { title: 'settings.ramadanSuhoorAlert', on: 'SettingsNotifications', help: 'settings.ramadanSuhoorAlertHelp', words: 'wake up sehri ramadan' },
+  { title: 'settings.fastMakeUpReminder', on: 'SettingsNotifications', help: 'settings.fastMakeUpReminderHelp', words: 'missed fasts reminder' },
+  { title: 'settings.ayahOfDay', on: 'SettingsDailyReminders', help: 'settings.ayahOfDayHelp', words: 'daily verse notification' },
+  { title: 'settings.hadithOfDay', on: 'SettingsDailyReminders', help: 'settings.hadithOfDayHelp', words: 'daily hadith notification' },
+  { title: 'duaReminders.groupTitle', on: 'SettingsDailyReminders', help: 'duaReminders.morningHelp', words: 'adhkar reminder' },
+  { title: 'surahReminders.kahf', on: 'SettingsDailyReminders', help: 'surahReminders.kahfHelp', words: 'friday reminder' },
+  { title: 'surahReminders.mulk', on: 'SettingsDailyReminders', help: 'surahReminders.mulkHelp', words: 'night reminder' },
+  { title: 'settings.khatmahReminder', on: 'SettingsDailyReminders', help: 'settings.khatmahReminderHelp' },
+  { title: 'hifz.reminder', on: 'SettingsDailyReminders', help: 'hifz.reminderHelp' },
   { title: 'settings.colourTheme', on: 'SettingsAppearance', words: 'accent color' },
-  { title: 'settings.pureBlack', on: 'SettingsAppearance', words: 'amoled dark' },
+  { title: 'settings.pureBlack', on: 'SettingsAppearance', help: 'settings.pureBlackHelp', words: 'amoled dark' },
   { title: 'settings.clockFormat', on: 'SettingsAppearance', words: '12 hour 24 hour am pm' },
-  { title: 'settings.language', on: 'SettingsAppearance', words: 'english arabic svenska deutsch francais turkce bahasa' },
-  { title: 'settings.launchAnimation', on: 'SettingsAppearance' },
-  { title: 'settings.tilawahOnToday', on: 'SettingsAppearance', words: 'headphones' },
+  { title: 'settings.language', on: 'SettingsAppearance', help: 'settings.languageHelp', words: 'english swedish arabic german french spanish turkish indonesian russian urdu hindi bengali chinese svenska العربية deutsch francais espanol turkce bahasa indonesia русский اردو हिन्दी বাংলা 中文' },
+  { title: 'settings.arabicPagesTitle', on: 'SettingsAppearance', words: 'arabic interface' },
+  { title: 'settings.launchAnimation', on: 'SettingsAppearance', help: 'settings.launchAnimationHelp', words: 'splash start', here: phone },
+  { title: 'settings.tilawahOnToday', on: 'SettingsAppearance', help: 'settings.tilawahOnTodayHelp', words: 'headphones' },
   { title: 'quran.viewToggleTranslation', on: 'SettingsQuran', words: 'meaning language' },
-  { title: 'quran.verseByVerse', on: 'SettingsQuran', words: 'verse by verse list' },
-  { title: 'settings.liveActivity', on: 'SettingsWidgets', words: 'dynamic island pinned countdown' },
-  { title: 'settings.garminTitle', on: 'SettingsDevices', words: 'watch gadgetbridge' },
-  { title: 'whatsNew.title', on: 'SettingsAbout', words: 'version changelog update' },
+  { title: 'quran.verseByVerse', on: 'SettingsQuran', help: 'quran.verseByVerseHelp', words: 'verse by verse list' },
+  { title: 'wordStudy.wordByWord', on: 'SettingsQuran', help: 'wordStudy.offerBody', words: 'under each word' },
+  { title: 'quran.keepAwake', on: 'SettingsQuranReading', help: 'quran.keepAwakeHelp', words: 'screen turns off sleep' },
+  { title: 'quran.volumeKeys', on: 'SettingsQuranReading', help: 'quran.volumeKeysHelp', words: 'turn page' },
+  { title: 'quran.touchLock', on: 'SettingsQuranReading', help: 'quran.touchLockHelp', words: 'accidental touch' },
+  { title: 'quran.bookmarksSettingsTitle', on: 'SettingsQuranKhatmah' },
+  { title: 'quran.wordReader', on: 'SettingsWordReader', help: 'quran.wordReaderBlurb', words: 'hear one word' },
+  { title: 'settings.logLateByClock', on: 'SettingsLog', help: 'settings.logLateByClockHelp', words: 'on time late' },
+  { title: 'settings.endOfDayLog', on: 'SettingsLog', help: 'settings.endOfDayLogHelp', words: 'evening reminder' },
+  { title: 'settings.liveActivity', on: 'SettingsWidgets', help: 'settings.liveActivityHelp', words: 'dynamic island pinned countdown', here: !IS_WEB_APP },
+  { title: 'settings.garminTitle', on: 'SettingsDevices', help: 'settings.garminHelp', words: 'watch gadgetbridge', here: android },
+  { title: 'settings.androidAutoTitle', on: 'SettingsDevices', help: 'settings.androidAutoNextPrayerHelp', words: 'car driving', here: android },
+  { title: 'whatsNew.title', on: 'SettingsAbout', help: 'whatsNew.settingsHelp', words: 'version changelog update' },
+  { title: 'settings.contact', on: 'SettingsAbout', help: 'settings.contactHelp', words: 'support help bug feedback' },
+  { title: 'settings.privacyPolicy', on: 'SettingsAbout', help: 'settings.privacyPolicyHelp', words: 'data' },
+  { title: 'settings.replayOnboarding', on: 'SettingsAbout', help: 'settings.replayOnboardingHelp', words: 'first run tour' },
+  { title: 'settings.resetApp', on: 'SettingsAbout', help: 'settings.resetAppHelp', words: 'erase delete' },
 ];
 
 export type FindHit = {
@@ -163,65 +214,117 @@ export type FindHit = {
   to: FindTarget;
 };
 
-export type FindEntry = FindHit & { hay: string; name: string };
 type Translate = (key: TextKey) => string;
 
-function entry(hit: FindHit, words = ''): FindEntry {
-  return { ...hit, name: foldForSearch(hit.title), hay: foldForSearch(`${hit.title} ${hit.sub ?? ''} ${words}`) };
-}
+/** One thing, and all that is known to say it: `texts` for `search/match.ts`. */
+export type FindEntry = FindHit & { name: string; texts: FindText[] };
 
-/** Everything that can be found, in the words of the language on screen. Built when the page opens. */
-export function buildFindIndex(t: Translate, language: string): FindEntry[] {
+/** The app's own words for these things in every language: `scripts/build-find-words.ts`. */
+export type FindWords = { keys: readonly string[]; said: Readonly<Record<string, readonly string[]>> };
+
+/** What a text is worth: the name on screen, other names, the same name in another language, what it does. */
+const NAME = 1;
+const OTHER_NAME = 0.9;
+const FOREIGN_NAME = 0.85;
+const ABOUT = 0.55;
+const FOREIGN_ABOUT = 0.4;
+const SOMEBODY = 0.6;
+const INSIDE = 0.35;
+
+/**
+ * Everything that can be found, shown in the language on screen and found in
+ * any: `others` is every language's words (`loadFindWords`). Without them it
+ * is the short index of the language on screen, quick enough to make at a
+ * keypress, for until the whole one is ready (`searchSoon`).
+ */
+export function buildFindIndex(t: Translate, language: string, others?: FindWords): FindEntry[] {
   const out: FindEntry[] = [];
+  const here = language.split('-')[0] ?? '';
+  const foreign = Object.entries(others?.said ?? {}).filter(([lang]) => lang !== here).map(([, said]) => said);
+  const at = new Map(others?.keys.map((key, i) => [key, i]));
+  const add = (hit: FindHit, say: { name?: TextKey; about?: TextKey | undefined; words?: string | undefined; more?: FindText[] }) => {
+    const texts: FindText[] = [{ text: hit.title, weight: NAME }];
+    if (say.words) texts.push({ text: say.words, weight: OTHER_NAME });
+    if (say.about) texts.push({ text: t(say.about), weight: ABOUT });
+    if (hit.sub) texts.push({ text: hit.sub, weight: ABOUT });
+    const nameAt = at.get(say.name ?? '') ?? -1;
+    const aboutAt = at.get(say.about ?? '') ?? -1;
+    for (const said of foreign) {
+      const name = said[nameAt];
+      const about = said[aboutAt];
+      if (name) texts.push({ text: name, weight: FOREIGN_NAME, folded: true });
+      if (about) texts.push({ text: about, weight: FOREIGN_ABOUT, folded: true });
+    }
+    out.push({ ...hit, name: foldForFind(hit.title), texts: say.more ? texts.concat(say.more) : texts });
+  };
+
+  for (const p of FIND_PAGES) {
+    add({ id: `t:${p.id}`, kind: 'feature', title: t(p.title), ...(p.blurb ? { sub: t(p.blurb) } : {}), Icon: p.Icon, to: p.to }, { name: p.called ?? p.title, words: p.words, ...(p.called ? { more: [{ text: t(p.called), weight: NAME }] } : {}) });
+  }
+  const reciters = [...new Set(RECITERS.map(r => r.name.replace(/\(.*\)/, '').trim()))].join(' ');
   for (const f of FIND_FEATURES) {
-    out.push(entry({ id: `f:${f.id}`, kind: 'feature', title: t(f.title), sub: t(f.blurb), Icon: f.Icon, to: f.to }, f.words));
+    add(
+      { id: `f:${f.id}`, kind: 'feature', title: t(f.title), sub: t(f.blurb), Icon: f.Icon, to: f.to },
+      // A reciter's name leads to where he is listened to.
+      { name: f.title, about: f.blurb, words: f.words, ...(f.id === 'tilawah' ? { more: [{ text: reciters, weight: SOMEBODY }] } : {}) },
+    );
   }
   for (const page of SETTINGS_SUBPAGES) {
     for (const p of [page, ...nestedPagesOf(page.route)]) {
-      out.push(entry({ id: `s:${p.route}`, kind: 'setting', title: t(p.titleKey), sub: t(p.blurbKey), to: { screen: p.route } as FindTarget }));
+      add({ id: `s:${p.route}`, kind: 'setting', title: t(p.titleKey), sub: t(p.blurbKey), to: { screen: p.route } as FindTarget }, { name: p.titleKey, about: p.blurbKey });
     }
   }
   for (const s of FIND_SETTINGS) {
-    const on = SETTINGS_STACK_PAGES.find(p => p.route === s.on)?.titleKey;
-    if (on) out.push(entry({ id: `s:${s.on}:${s.title}`, kind: 'setting', title: t(s.title), sub: t(on), to: { screen: s.on } as FindTarget }, s.words));
+    const on = s.here === false ? undefined : SETTINGS_STACK_PAGES.find(p => p.route === s.on)?.titleKey;
+    if (on) add({ id: `s:${s.on}:${s.title}`, kind: 'setting', title: t(s.title), sub: t(on), to: { screen: s.on } as FindTarget }, { name: s.title, about: s.help, words: s.words });
   }
   for (const s of SURAHS) {
-    out.push(
-      entry(
-        {
-          id: `q:${s.number}`,
-          kind: 'surah',
-          title: `${s.number}. ${surahName(s, language)}`,
-          sub: surahMeaning(s, language) || undefined,
-          to: { screen: 'QuranSurah', params: { surahNumber: s.number } },
-        },
-        `${s.romanized} ${s.romanized.replace(/[^A-Za-z]/g, '')} ${s.arabic} ${s.english}`,
-      ),
+    add(
+      {
+        id: `q:${s.number}`,
+        kind: 'surah',
+        title: `${s.number}. ${surahName(s, language)}`,
+        sub: surahMeaning(s, language) || undefined,
+        to: { screen: 'QuranSurah', params: { surahNumber: s.number } },
+      },
+      {
+        words: surahNames(s),
+        more: foreign.length ? allSurahMeanings(s.number).map(text => ({ text, weight: FOREIGN_NAME })) : [],
+      },
     );
   }
-  const duas = t('nav.duas');
   for (const c of DUA_CATEGORIES) {
-    out.push(entry({ id: `d:${c}`, kind: 'dua', title: t(keyUnder('duas.cat', c)), sub: duas, to: { tab: 'DhikrTab', params: { view: 'duas', category: c } } }));
+    const key = keyUnder('duas.cat', c);
+    add({ id: `d:${c}`, kind: 'dua', title: t(key), sub: t('nav.duas'), to: { tab: 'DhikrTab', params: { view: 'duas', category: c } } }, { name: key, about: 'nav.duas', words: 'dua' });
   }
   for (const d of DUAS) {
-    out.push(entry({ id: `d:${d.id}`, kind: 'dua', title: t(keyUnder('duas', d.id, 'title')), sub: t(keyUnder('duas.cat', d.category)), to: { tab: 'DhikrTab', params: { view: 'duas', category: d.category } } }));
+    const key = keyUnder('duas', d.id, 'title');
+    const group = keyUnder('duas.cat', d.category);
+    add(
+      { id: `d:${d.id}`, kind: 'dua', title: t(key), sub: t(group), to: { tab: 'DhikrTab', params: { view: 'duas', category: d.category } } },
+      // By what it says too: in Arabic, as it sounds, and what it means.
+      { name: key, about: group, words: 'dua', more: foreign.length ? [{ text: () => `${toOrdinarySpelling(d.arabic)} ${d.transliteration} ${d.translation}`, weight: INSIDE }] : [] },
+    );
   }
-  const hadith = t('nav.hadith');
   for (const h of HADITH_HUBS) {
-    out.push(entry({ id: `h:hub:${h.id}`, kind: 'hadith', title: t(keyUnder('hadith.hub', h.id)), sub: hadith, to: { screen: 'HadithList', params: { list: `hub:${h.id}` } } }));
+    const key = keyUnder('hadith.hub', h.id);
+    add({ id: `h:hub:${h.id}`, kind: 'hadith', title: t(key), sub: t('nav.hadith'), to: { screen: 'HadithList', params: { list: `hub:${h.id}` } } }, { name: key, about: 'nav.hadith' });
   }
   for (const s of HADITH_SETS) {
-    out.push(entry({ id: `h:set:${s.id}`, kind: 'hadith', title: t(keyUnder('hadith.set', s.id, 'title')), sub: t(keyUnder('hadith.set', s.id, 'blurb')), to: { screen: 'HadithList', params: { list: `set:${s.id}` } } }));
+    const key = keyUnder('hadith.set', s.id, 'title');
+    const about = keyUnder('hadith.set', s.id, 'blurb');
+    add({ id: `h:set:${s.id}`, kind: 'hadith', title: t(key), sub: t(about), to: { screen: 'HadithList', params: { list: `set:${s.id}` } } }, { name: key, about });
   }
   for (const c of COMPILATIONS) {
-    out.push(entry({ id: `h:comp:${c.id}`, kind: 'hadith', title: t(keyUnder('hadith.comp', c.id, 'title')), sub: hadith, to: { screen: 'HadithList', params: { list: `comp:${c.id}` } } }));
+    const key = keyUnder('hadith.comp', c.id, 'title');
+    add({ id: `h:comp:${c.id}`, kind: 'hadith', title: t(key), sub: t('nav.hadith'), to: { screen: 'HadithList', params: { list: `comp:${c.id}` } } }, { name: key, about: 'nav.hadith' });
   }
   if (!IS_WEB_APP) {
     const own = libraryOwnLanguages(language, 'ar');
     for (const b of LIBRARY_BOOKS) {
       if (!own.includes(libraryBookLang(b))) continue;
       const by = [b.latin, b.authorLatin ?? b.author].filter(Boolean).join(' · ');
-      out.push(entry({ id: `b:${b.id}`, kind: 'hadith', title: b.title, sub: by || t('hadith.library.tab'), to: { screen: 'LibraryBook', params: { id: b.id } } }, b.author));
+      add({ id: `b:${b.id}`, kind: 'hadith', title: b.title, sub: by || t('hadith.library.tab'), to: { screen: 'LibraryBook', params: { id: b.id } } }, { words: [b.latin, b.author, b.authorLatin].filter(Boolean).join(' ') });
     }
   }
   return out;
@@ -229,28 +332,53 @@ export function buildFindIndex(t: Translate, language: string): FindEntry[] {
 
 const KIND_ORDER: Record<FindHit['kind'], number> = { feature: 0, surah: 1, setting: 2, dua: 3, hadith: 4 };
 
+const searches = new WeakMap<readonly FindEntry[], FindSearch>();
+/** The search over an index, made once for it. */
+export function searchOf(index: readonly FindEntry[]): FindSearch {
+  let s = searches.get(index);
+  if (!s) searches.set(index, (s = buildFindSearch(index.map(e => e.texts))));
+  return s;
+}
+
+/** The same, made in the background: `done` when a query of this index costs nothing to begin. */
+export const searchSoon = (index: readonly FindEntry[], done: () => void) =>
+  buildSoon(index.map(e => e.texts), s => {
+    searches.set(index, s);
+    done();
+  });
+
 /**
- * The finds for what was typed: every word of it has to be there. A name
- * that begins with it comes first, then a name with it inside, then the
- * rest; a feature before a setting of the same name, and one thing once.
+ * The finds for what was typed, best first (`search/match.ts`): a name that is
+ * or begins with it before one that holds it, then the rest by how much of
+ * it they answer; far weaker ones are left out where there is a good one. A
+ * feature before a setting of the same name, and one thing once.
  */
 export function findIn(index: readonly FindEntry[], query: string, limit = 40): FindHit[] {
-  const q = foldForSearch(query);
+  const q = foldForFind(query);
   if (!q) return [];
-  const words = q.split(' ');
+  const asked = wordsOf(q).filter(w => !STOP_WORDS.has(w));
   const scored: Array<{ hit: FindEntry; score: number; at: number }> = [];
-  index.forEach((hit, at) => {
-    if (!words.every(w => hit.hay.includes(w))) return;
+  for (const [at, answered] of searchThings(searchOf(index), query)) {
+    const hit = index[at];
+    if (!hit) continue;
     const name = hit.name.replace(/^\d+ /, '');
-    const starts = hit.name.startsWith(q) || name.startsWith(q) || name.replace(/^a[a-z]{1,2} /, '').startsWith(q);
-    const inside = hit.name.includes(q);
-    const atWords = words.every(w => ` ${hit.hay}`.includes(` ${w}`));
-    scored.push({ hit, at, score: (starts ? 0 : inside ? 10 : atWords ? 20 : 30) + KIND_ORDER[hit.kind] });
-  });
-  scored.sort((a, b) => a.score - b.score || a.at - b.at);
+    const bare = name.replace(/^a[a-z]{1,2} /, '');
+    const own =
+      hit.name === q || name === q || bare === q || hit.name.startsWith(`${q} `) ? 0.6
+      : name.startsWith(q) || bare.startsWith(q) ? 0.45
+      : ` ${name}`.includes(` ${q}`) ? 0.3
+      : 0;
+    // And how much of its name was asked for: "For parents" before a longer one that has parents in it.
+    const called = name.split(' ').filter(w => !STOP_WORDS.has(w));
+    const share = called.filter(w => asked.some(a => w === a || (a.length > 2 && w.startsWith(a)))).length / (called.length || 1);
+    scored.push({ hit, at, score: answered + own + share * 0.2 - KIND_ORDER[hit.kind] * 0.05 });
+  }
+  scored.sort((a, b) => b.score - a.score || a.at - b.at);
+  const enough = Math.min(1, scored[0]?.score ?? 0) * 0.45;
   const seen = new Set<string>();
   const out: FindHit[] = [];
-  for (const { hit } of scored) {
+  for (const { hit, score } of scored) {
+    if (score < enough) break;
     // A page that is both a feature and a settings page, a dua beside its category's name.
     const same = `${hit.name}|${JSON.stringify(hit.to)}`;
     if (seen.has(same)) continue;
@@ -259,4 +387,14 @@ export function findIn(index: readonly FindEntry[], query: string, limit = 40): 
     if (out.length === limit) break;
   }
   return out;
+}
+
+/** Every language's words for these things: a file beside the code (`native/tables.txt`), read when Find is opened. */
+export function loadFindWords(): FindWords | undefined {
+  try {
+    return require('./findWords.json') as FindWords;
+  } catch {
+    // Not to be read: Find still answers in the language on screen.
+    return undefined;
+  }
 }

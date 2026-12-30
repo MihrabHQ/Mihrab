@@ -10,3 +10,4 @@ src/quran/data/shubahLines.json
 src/quran/data/duriLines.json
 src/quran/data/recitationEdges/*.json
 src/polish/releaseNotes.generated.json
+src/screens/find/findWords.json

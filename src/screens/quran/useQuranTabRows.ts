@@ -1,13 +1,13 @@
 import type { RiwayahId } from '../../quran/riwayat';
 import type { QuranState } from '../../quran/quranTypes';
 import { useMemo } from 'react';
-import { SURAHS, findSurah } from '../../quran/quran';
+import { findSurah } from '../../quran/quran';
+import { searchSurahs } from '../../quran/surahSearch';
 import type { JuzRow } from './quranScreenParts';
 import { pagesForRiwayah } from '../../quran/pages';
 import { useIslamicDay } from '../../hijri/useIslamicDay';
 import { selectQuranCardState } from '../../quran/quranCardState';
 import { activeKhatmah } from '../../quran/khatmahProgress';
-import { surahMeaning } from '../../quran/surahName';
 import { useLayoutRtl } from '../../i18n/useLayoutRtl';
 
 /** The tab's rows: the surahs that match, the juz, the doors to where one was reading. */
@@ -25,18 +25,7 @@ export function useQuranTabRows({
   // Left as written, as the screen it was part of is (babel.reactCompiler.js).
   'use no memo';
   // ── Surah tab data (name filter applies instantly) ──────────────────
-  const filteredSurahs = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return SURAHS;
-    return SURAHS.filter(
-      s =>
-        s.romanized.toLowerCase().includes(q) ||
-        s.english.toLowerCase().includes(q) ||
-        surahMeaning(s).toLowerCase().includes(q) ||
-        s.arabic.includes(query.trim()) ||
-        String(s.number) === q,
-    );
-  }, [query]);
+  const filteredSurahs = useMemo(() => searchSurahs(query), [query]);
 
   // ── Juz tab data ────────────────────────────────────────────────────
   const juzRows: JuzRow[] = useMemo(() => {
