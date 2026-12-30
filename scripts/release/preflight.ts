@@ -580,6 +580,22 @@ export async function tests(ctx: Ctx): Promise<void> {
   }
 }
 
+// ── P14 ───────────────────────────────────────────────────────────────
+// F-Droid's bot copies the last version's recipe for the next one, so a
+// recipe that no longer fits fails there and nowhere else: 3.0.0 and 3.0.1
+// never reached F-Droid. Said and not held: mending it takes a merge request
+// with the new version in it, after the tag.
+export async function fdroidRecipeFits(ctx: Ctx): Promise<void> {
+  const fits = await ctx.io.exec.run('node', ['scripts/ci/fdroid-recipe.ts', '--upstream'], { cwd: ctx.root });
+  if (fits.code === 0) {
+    ctx.report.ok('P14', "F-Droid's recipe");
+    return;
+  }
+  ctx.report.warn('P14', "F-Droid's recipe no longer fits the app: its bot's build of this version will fail");
+  for (const l of fits.stdout.split('\n').filter(x => x.startsWith('✗'))) ctx.report.warn('P14', `  ${l.replace(/^✗ */, '')}`);
+  ctx.report.warn('P14', '  after the tag, send it by hand: docs/DISTRIBUTION.md §2, "When the recipe has to change"');
+}
+
 // ── P12 ───────────────────────────────────────────────────────────────
 // One workflow, started by a push to main. A second run started while one
 // is live kills both ("An update has been initiated by another request"),
@@ -699,6 +715,7 @@ export async function preflight(ctx: Ctx, rel: Release): Promise<string> {
     () => ciOnMain(ctx),
     () => xcodeCloudIdle(ctx),
   ]);
+  await fdroidRecipeFits(ctx);
   await releaseChecksStarted(ctx);
   await tests(ctx);
   await releaseChecksGreen(ctx);

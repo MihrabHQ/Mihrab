@@ -312,6 +312,23 @@ consequences worth holding on to:
 - Only file an MR by hand if the *recipe* itself has to change — a new NDK, a
   new gradle prop, a new source dependency — not for a version bump.
 
+#### When the recipe has to change
+
+The bot copies the last version's entry, so what is wrong in it is wrong in
+every version after. `node scripts/ci/fdroid-recipe.ts --upstream` holds
+F-Droid's to the app — a file it names that is gone, an NDK we no longer use —
+and a release says so (P14); a test holds our copy. Then, once the new version
+is tagged:
+
+1. On a branch from `upstream/master` in `~/git/fdroiddata`, add one entry for
+   the new version under `Builds:` with our copy's lines (`commit:` the tag's
+   full hash) and set `CurrentVersion` and `CurrentVersionCode`. A version
+   that failed there is left out: F-Droid needs no entry for it, and its tag
+   stays where it is.
+2. `fdroid rewritemeta com.prayer_times`, `fdroid lint com.prayer_times`, and
+   open the merge request. The bot's own one for the failed version can be
+   closed with a link to it.
+
 The manual flow below is kept for that case, and for anyone forking this
 setup from scratch.
 

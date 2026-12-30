@@ -10,6 +10,7 @@
  */
 import fs from 'fs';
 import path from 'path';
+import { appTree, misfits } from '../scripts/ci/fdroid-recipe.ts';
 
 const REPO = path.join(__dirname, '..');
 const read = (f: string) => fs.readFileSync(path.join(REPO, f), 'utf8');
@@ -20,6 +21,22 @@ describe('the F-Droid build is guarded', () => {
 
   it('lowers the SDK in the recipe by lines every guard reads for itself', () => {
     expect(recipe).toMatch(/- sed -i 's\/SdkVersion = \d+\/SdkVersion = \d+\/' \.\.\/build\.gradle/);
+  });
+
+  it('names only what the app has: the bot copies it for every version after', () => {
+    // A failure here is a library taken out or an NDK changed: change our copy, and send it to F-Droid with the
+    // next version (docs/DISTRIBUTION.md §2).
+    expect(misfits(recipe, appTree(REPO))).toEqual([]);
+  });
+
+  it('says what a recipe from before no longer fits (3.0.1, fdroiddata !64577)', () => {
+    const old = recipe
+      .replace('    scanignore:\n', '    scanignore:\n      - node_modules/react-native-track-player/android/build.gradle\n')
+      .replace(/ndk: \S+/, 'ndk: 27.1.12297006');
+    expect(misfits(old, appTree(REPO))).toEqual([
+      'scanignore names node_modules/react-native-track-player/android/build.gradle, which the app no longer has',
+      expect.stringMatching(/^it installs NDK 27\.1\.12297006, and the app is built with \d/),
+    ]);
   });
 
   it('1. before a push: preflight builds the F-Droid release the recipe\'s way when Android has changed', () => {
