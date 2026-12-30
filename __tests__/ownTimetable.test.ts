@@ -9,11 +9,17 @@ import { daysToShow, readFor, templateFor } from '../src/ownTimetable/load';
 import { ownTimetableNote } from '../src/ownTimetable/note';
 import { misfitOf } from '../src/ownTimetable/sunCheck';
 import { getEffectiveDataProvider } from '../src/settings/effectiveProvider';
+import { offsetsFor } from '../src/settings/prayerOffsets';
 import { getMonthSourceLabel } from '../src/settings/providersCatalog';
 import {
   coerceOwnTimetable,
-  newerOwnTimetable,
-  noteOwnTimetable,
+  coerceOwnTimetables,
+  removedTable,
+  tableAt,
+  tableOfPlace,
+  withTable,
+  mergeOwnTimetables,
+  noteOwnTimetables,
   onOwnTimetableChange,
   ownDayAt,
   ownDayCount,
@@ -30,12 +36,12 @@ const HEAD = 'year,month,day,fajr,sunrise,dhuhr,asr,maghrib,isha';
 const DAY = '06:16,07:42,12:50,15:14,17:35,18:57';
 const RULES = { dataProvider: 'aladhan', dataProviderAuto: true, calculationMethod: 'auto', school: 0 } as const;
 const table = (over: Partial<OwnTimetable> = {}): OwnTimetable => ({
-  name: 'Oshnavieh', ...OSHNAVIEH, from: '2026-12-29', days: '061607421250151417351857'.repeat(3), repeats: false, loadedAt: 1, ...over,
+  id: 'a', name: 'Oshnavieh', place: 'Oshnavieh', ...OSHNAVIEH, from: '2026-12-29', days: '061607421250151417351857'.repeat(3), repeats: false, loadedAt: 1, ...over,
 });
 
 beforeEach(() => jest.useFakeTimers({ now: new Date(2026, 11, 30, 12), doNotFake: ['setTimeout', 'setImmediate', 'nextTick', 'queueMicrotask'] }));
 afterEach(() => {
-  noteOwnTimetable(null);
+  noteOwnTimetables(null);
   jest.useRealTimers();
 });
 
@@ -73,11 +79,19 @@ describe('the file', () => {
     expect(readTimetable(text)).toEqual({ ok: false, problem });
   });
 
-  it('a file that follows on keeps the days before it, and any other takes its place', () => {
+  it('a file goes into the table it touches, and takes the place of any other', () => {
     const old = { from: '2026-12-29', days: 'a'.repeat(72) };
-    expect(joinedTo(old, { from: '2027-01-01', days: 'b'.repeat(24) })).toEqual({ from: '2026-12-29', days: 'a'.repeat(72) + 'b'.repeat(24) });
-    expect(joinedTo(old, { from: '2026-12-30', days: 'b'.repeat(24) })).toEqual({ from: '2026-12-29', days: 'a'.repeat(24) + 'b'.repeat(24) });
-    expect(joinedTo(old, { from: '2027-01-02', days: 'b'.repeat(24) }).from).toBe('2027-01-02');
+    const put = (from: string, n: number) => {
+      const r = joinedTo(old, { from, days: 'b'.repeat(24 * n) });
+      return `${r.from} ${r.days.replace(/(.)\1{23}/g, '$1')}`;
+    };
+    expect(put('2027-01-01', 1)).toBe('2026-12-29 aaab');
+    expect(put('2026-12-30', 1)).toBe('2026-12-29 aba');
+    expect(put('2026-12-28', 2)).toBe('2026-12-28 bbaa');
+    expect(put('2026-12-28', 1)).toBe('2026-12-28 baaa');
+    expect(put('2026-12-29', 3)).toBe('2026-12-29 bbb');
+    expect(put('2027-01-02', 1)).toBe('2027-01-02 b');
+    expect(put('2026-12-20', 2)).toBe('2026-12-20 bb');
   });
 });
 
@@ -99,7 +113,7 @@ describe('held to the sun', () => {
     const london = { latitude: 51.5, longitude: -0.12 };
     const r = await readFor(`${HEAD}\n2026,12,30,06:25,08:06,12:08,13:44,16:02,17:40`, london, RULES, 'x', null);
     expect(r).toMatchObject({ ok: true, preview: { table: { zone: 'Europe/London' } } });
-    if (r.ok) noteOwnTimetable(r.preview.table);
+    if (r.ok) noteOwnTimetables([r.preview.table]);
     const got = await fetchPrayerTimesUnified({ provider: 'own_timetable', ...london, date: new Date(2026, 11, 30), calculationMethod: 'auto', school: 0, offline: true });
     expect([got.timings.Dhuhr, got.clock]).toEqual(['12:08', new Date(2026, 11, 30).getTimezoneOffset() === 0 ? 'device' : 'Europe/London']);
   });
@@ -144,7 +158,7 @@ describe('in force', () => {
 
   it('Automatic takes it at its place and nowhere else', async () => {
     const before = at(OSHNAVIEH);
-    noteOwnTimetable(table());
+    noteOwnTimetables([table()]);
     expect(at(OSHNAVIEH)).toBe('own_timetable');
     expect(at(TEHRAN)).toBe(before);
     expect(await times(new Date(2026, 11, 30))).toMatchObject({ Fajr: '06:16', Dhuhr: '12:50', Maghrib: '17:35', Isha: '18:57' });
@@ -153,20 +167,20 @@ describe('in force', () => {
   it('a day it does not have is what Automatic gives without it', async () => {
     const day = new Date(2027, 0, 1);
     const without = await times(day);
-    noteOwnTimetable(table());
+    noteOwnTimetables([table()]);
     const got = await times(day);
     for (const k of ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'] as const) expect(got[k]).toBe(without[k]);
     expect(got.Maghrib).not.toBe('17:35');
   });
 
   it('the days beside the table are at hand like its own', async () => {
-    noteOwnTimetable(table());
+    noteOwnTimetables([table()]);
     const day = await getDatasetPrayerDayOrNull({ provider: 'own_timetable', ...OSHNAVIEH, calculationMethod: 'auto', school: 0, date: new Date(2026, 11, 28) });
     expect(day?.timings.Maghrib).toBe((await times(new Date(2026, 11, 28), 'tehran')).Maghrib);
   });
 
   it('is over the day after its last', () => {
-    noteOwnTimetable(table());
+    noteOwnTimetables([table()]);
     jest.setSystemTime(new Date(2026, 11, 31, 23));
     expect(ownTimetableCovers(37.04, 45.1)).toBe(true);
     jest.setSystemTime(new Date(2027, 0, 1, 0, 5));
@@ -175,8 +189,8 @@ describe('in force', () => {
   });
 
   it('names the month by whose times it shows', () => {
-    noteOwnTimetable(table({ from: '2027-01-01', days: '061607421250151417351857'.repeat(40) }));
-    const label = (y: number, m: number) => getMonthSourceLabel('own_timetable', 'aladhan', y, m);
+    noteOwnTimetables([table({ from: '2027-01-01', days: '061607421250151417351857'.repeat(40) })]);
+    const label = (y: number, m: number) => getMonthSourceLabel('own_timetable', 'aladhan', y, m, OSHNAVIEH);
     expect(label(2027, 0)).toBe('Oshnavieh');
     expect(label(2027, 1)).toMatch(/^Oshnavieh \+ /);
     expect(label(2027, 2)).not.toMatch(/Oshnavieh/);
@@ -184,7 +198,7 @@ describe('in force', () => {
 
   it('says that it is ending and that it is over, and is quiet in between', () => {
     const t = ((k: string, o: { date: string }) => `${k} ${o.date}`) as never;
-    const note = (now: Date, own = table({ days: '061607421250151417351857'.repeat(40) }), p = OSHNAVIEH) => ownTimetableNote({ ownTimetable: own }, p, now.getTime(), t, 'en');
+    const note = (now: Date, own = table({ days: '061607421250151417351857'.repeat(40) }), p = OSHNAVIEH) => ownTimetableNote({ ownTimetables: [own] }, p, now.getTime(), t, 'en');
     expect(note(new Date(2027, 0, 5))).toBeNull();
     expect(note(new Date(2027, 0, 30))?.text).toMatch(/noteEnding .*6/);
     expect(note(new Date(2027, 0, 30), undefined, TEHRAN)).toBeNull();
@@ -196,12 +210,57 @@ describe('in force', () => {
   it('tells its listeners when it changes, and only then', () => {
     const heard = jest.fn();
     const off = onOwnTimetableChange(heard);
-    noteOwnTimetable(table());
-    noteOwnTimetable(table());
-    noteOwnTimetable(table({ loadedAt: 2 }));
-    noteOwnTimetable(table({ days: '', loadedAt: 3 }));
+    noteOwnTimetables([table()]);
+    noteOwnTimetables([table()]);
+    noteOwnTimetables([table({ loadedAt: 2 })]);
+    noteOwnTimetables([table({ days: '', loadedAt: 3 })]);
     off();
     expect(heard).toHaveBeenCalledTimes(3);
+  });
+});
+
+describe('one to a place', () => {
+  const town = { latitude: 37.2, longitude: 45.1 }; // 18 km north
+  const A = table();
+  const B = table({ id: 'b', name: 'Town', ...town });
+  const at = (p: { latitude: number; longitude: number }) => tableAt([A, B], p)?.id;
+
+  it('each place has its own, and a place between them the nearest', () => {
+    expect([at(OSHNAVIEH), at(town), at({ latitude: 37.18, longitude: 45.1 }), at(TEHRAN)]).toEqual(['a', 'b', 'b', undefined]);
+    noteOwnTimetables([A, B]);
+    expect(getMonthSourceLabel('own_timetable', 'aladhan', 2026, 11, town)).toMatch(/^Town/);
+  });
+
+  it('switched off it is kept and not used, and a near place’s does not stand in for it', () => {
+    noteOwnTimetables([{ ...A, off: true }, B]);
+    expect(ownTimetableCovers(37.04, 45.1)).toBe(false);
+    expect(getEffectiveDataProvider(true, 'aladhan', OSHNAVIEH, 'auto')).toBe('tehran');
+    expect(ownTimetableCovers(37.2, 45.1)).toBe(true);
+    expect(ownTimetableNote({ ownTimetables: [{ ...A, off: true }] }, OSHNAVIEH, Date.now(), ((k: string) => k) as never, 'en')).toBeNull();
+  });
+
+  it('a file loaded in the next town is that town’s, and one loaded at home goes on from the table there', async () => {
+    expect(tableOfPlace([A], town)).toBeNull();
+    const next = `${HEAD}\n2027,1,1,${DAY}`;
+    const on = await readFor(next, OSHNAVIEH, RULES, 'City', tableOfPlace([A, B], OSHNAVIEH));
+    expect(on).toMatchObject({ ok: true, preview: { table: { id: 'a', name: 'Oshnavieh', from: '2026-12-29' }, after: { id: 'a' } } });
+    const other = await readFor(`${HEAD}\n2027,2,1,06:08,07:32,13:02,15:44,18:08,19:28`, OSHNAVIEH, RULES, 'City', A);
+    expect(other).toMatchObject({ ok: true, preview: { table: { id: 'a', from: '2027-02-01' }, instead: { id: 'a' } } });
+    const fresh = await readFor(next, town, RULES, 'City', null);
+    if (!fresh.ok) throw new Error('refused');
+    expect(fresh.preview.table).toMatchObject({ name: 'City', place: 'City', ...town });
+    expect(withTable([A, B], fresh.preview.table)).toHaveLength(3);
+  });
+
+  it('keeps the offsets for every other place, and off these times', () => {
+    expect(offsetsFor('own_timetable', { Fajr: 5, Imsak: 3 })).toEqual({ Imsak: 3 });
+    expect(offsetsFor('tehran', { Fajr: 5 })).toEqual({ Fajr: 5 });
+  });
+
+  it('holds no more than it says, and drops what is not a table', () => {
+    const many = Array.from({ length: 12 }, (_, i) => table({ id: `t${i}`, latitude: i * 5, loadedAt: i }));
+    expect(coerceOwnTimetables([...many, null, { id: 'x' }])).toHaveLength(8);
+    expect(coerceOwnTimetables('x')).toBeUndefined();
   });
 });
 
@@ -219,7 +278,7 @@ describe('the same every year', () => {
     const p = { latitude: 59.33, longitude: 18.07 };
     const r = await readFor(await templateFor(p, RULES, 2027), p, RULES, 'x', null);
     if (!r.ok) throw new Error('refused');
-    noteOwnTimetable({ ...r.preview.table, repeats: true });
+    noteOwnTimetables([{ ...r.preview.table, repeats: true }]);
     const day = async (d: Date) => (await fetchPrayerTimesUnified({ provider: 'own_timetable', ...p, date: d, calculationMethod: 'auto', school: 0, offline: true })).timings.Dhuhr;
     expect((await day(new Date(2027, 2, 27))).slice(0, 2)).toBe('11');
     expect((await day(new Date(2028, 2, 27))).slice(0, 2)).toBe('12');
@@ -232,11 +291,20 @@ describe('kept and synced', () => {
     for (const bad of [null, {}, table({ days: '0616' }), table({ days: '9999'.repeat(6) }), table({ from: 'x' }), table({ latitude: NaN })]) expect(coerceOwnTimetable(bad)).toBeUndefined();
   });
 
-  it('the newest of two devices’ wins, a removal too', () => {
-    const gone = table({ days: '', loadedAt: 5 });
-    expect(newerOwnTimetable(table(), gone)).toEqual(gone);
-    expect(newerOwnTimetable(table({ loadedAt: 9 }), gone)?.loadedAt).toBe(9);
-    expect(newerOwnTimetable(undefined, table())).toEqual(table());
+  it('of two devices’ tables the copy changed last wins, a removal too, either way round', () => {
+    const away = table({ id: 'b', latitude: 35.69, longitude: 51.39 });
+    const gone = removedTable(table(), 5);
+    expect(JSON.stringify(gone)).not.toMatch(/Oshnavieh|37\.04/);
+    for (const [x, y] of [[[table(), away], [gone]], [[gone], [away, table()]]]) expect(mergeOwnTimetables(x, y)).toEqual([gone, away]);
+    expect(mergeOwnTimetables([gone], [table({ loadedAt: 9 })])).toEqual([table({ loadedAt: 9 })]);
+    expect(mergeOwnTimetables(undefined, undefined)).toBeUndefined();
+  });
+
+  it('two loaded apart for one place are one after a sync: the later', () => {
+    const later = table({ id: 'b', latitude: 37.05, loadedAt: 9 });
+    const both = mergeOwnTimetables([table()], [later]);
+    expect(both).toEqual(mergeOwnTimetables([later], [table()]));
+    expect(both?.filter(t => t.days)).toEqual([later]);
   });
 
   it('previews today, tomorrow and days across the rest', () => {

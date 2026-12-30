@@ -30,6 +30,6 @@ export function locationSourceLine(
   const c = providerChoiceForKey(s, key);
   const used = getEffectiveDataProvider(c.auto, c.provider, coords, s.calculationMethod);
   return c.auto
-    ? t('settings.providerAutoLine', { label: getProviderLabel(used) })
-    : getProviderLabel(used);
+    ? t('settings.providerAutoLine', { label: getProviderLabel(used, undefined, coords) })
+    : getProviderLabel(used, undefined, coords);
 }

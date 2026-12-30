@@ -4850,10 +4850,9 @@
     "noPlace": "Välj en plats först. En tabell gäller en enda plats.",
     "saveHelp": "1. Spara filen. Den innehåller ett år av Mihrabs tider för platsen, en dag per rad. Ändra tiderna i ett kalkylprogram, och låt datumen och första raden vara som de är.",
     "save": "Spara filen",
-    "openHelp": "2. Öppna den här igen. Spara den som CSV, inte som Excel-fil. Den får innehålla bara några månader; en fil som fortsätter där den nuvarande tabellen slutar läggs till den.",
+    "openHelp": "2. Öppna den här igen. Spara den som CSV, inte som Excel-fil. Den får innehålla bara några månader: de läggs in i tabellen som platsen redan har.",
     "open": "Öppna en fil",
     "paste": "Klistra in filen här",
-    "inUse": "Används nu",
     "everyYear": "Samma varje år",
     "everyYearHelp": "För en tabell som trycks en gång och används varje år. Sommar- och vintertid tas med i beräkningen.",
     "remove": "Ta bort tabellen",
@@ -4863,7 +4862,7 @@
     "check": "Kontrollera innan du använder den",
     "name": "Moské eller stad",
     "appTime": "Mihrab {{time}}",
-    "offsets": "Dina justeringar per bön nollställs, så att du får exakt tiderna i filen.",
+    "offsets": "Justeringar per bön används inte för de här tiderna.",
     "jumps": "De här ändras mer än tio minuter från dagen innan. Kontrollera att de stämmer:",
     "dayLine": "{{date}}: {{prayer}} {{time}}",
     "use": "Använd tiderna",
@@ -4879,6 +4878,12 @@
     "row": "rad {{row}}",
     "cell": "rad {{row}}, {{prayer}}",
     "noteEnding": "{{name}} slutar {{date}}. Läs in nästa tabell i Inställningar › Bönetider.",
-    "noteOver": "{{name}} slutade {{date}}, och du ser Mihrabs egna tider. Läs in nästa tabell i Inställningar › Bönetider."
+    "noteOver": "{{name}} slutade {{date}}, och du ser Mihrabs egna tider. Läs in nästa tabell i Inställningar › Bönetider.",
+    "useHere": "Använd tiderna här",
+    "useHereHelp": "Avstängt ser du Mihrabs egna tider för platsen. Tabellen finns kvar.",
+    "other": "Andra platser",
+    "instead": "Den här ersätter {{name}}.",
+    "after": "Den här läggs till i {{name}}, som då gäller till {{date}}.",
+    "tooMany": "Du har tabeller för {{count}} platser, och fler sparar Mihrab inte. Ta bort en för att läsa in en ny."
   }
 }

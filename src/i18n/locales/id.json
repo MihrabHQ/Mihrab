@@ -4850,10 +4850,9 @@
     "noPlace": "Pilih lokasi dahulu. Satu jadwal berlaku untuk satu tempat.",
     "saveHelp": "1. Simpan berkasnya. Isinya waktu Mihrab selama setahun untuk tempat ini, satu hari per baris. Ubah waktunya di aplikasi lembar kerja, dan biarkan tanggal serta baris pertama apa adanya.",
     "save": "Simpan berkas",
-    "openHelp": "2. Buka lagi di sini. Simpan sebagai CSV, bukan berkas Excel. Isinya boleh hanya beberapa bulan; berkas yang melanjutkan jadwal yang dipakai akan ditambahkan padanya.",
+    "openHelp": "2. Buka lagi di sini. Simpan sebagai CSV, bukan berkas Excel. Isinya boleh hanya beberapa bulan: bulan itu dimasukkan ke jadwal yang sudah ada untuk tempat ini.",
     "open": "Buka berkas",
     "paste": "Tempel berkas di sini",
-    "inUse": "Sedang dipakai",
     "everyYear": "Sama setiap tahun",
     "everyYearHelp": "Untuk jadwal yang dicetak sekali dan dipakai setiap tahun. Perubahan jam musiman diperhitungkan.",
     "remove": "Hapus jadwal",
@@ -4863,7 +4862,7 @@
     "check": "Periksa sebelum dipakai",
     "name": "Masjid atau kota",
     "appTime": "Mihrab {{time}}",
-    "offsets": "Penyesuaian per salat Anda dikembalikan ke nol, agar waktunya persis seperti di berkas.",
+    "offsets": "Penyesuaian per salat tidak dipakai pada waktu ini.",
     "jumps": "Ini berubah lebih dari sepuluh menit dari hari sebelumnya. Pastikan sudah benar:",
     "dayLine": "{{date}}: {{prayer}} {{time}}",
     "use": "Pakai waktu ini",
@@ -4879,6 +4878,12 @@
     "row": "baris {{row}}",
     "cell": "baris {{row}}, {{prayer}}",
     "noteEnding": "{{name}} berakhir pada {{date}}. Muat jadwal berikutnya di Pengaturan › Waktu salat.",
-    "noteOver": "{{name}} berakhir pada {{date}}, dan Anda melihat waktu Mihrab sendiri. Muat jadwal berikutnya di Pengaturan › Waktu salat."
+    "noteOver": "{{name}} berakhir pada {{date}}, dan Anda melihat waktu Mihrab sendiri. Muat jadwal berikutnya di Pengaturan › Waktu salat.",
+    "useHere": "Pakai waktu ini di sini",
+    "useHereHelp": "Jika dimatikan, Anda melihat waktu Mihrab sendiri untuk tempat ini. Jadwalnya tetap disimpan.",
+    "other": "Tempat lain",
+    "instead": "Ini menggantikan {{name}}.",
+    "after": "Ini ditambahkan ke {{name}}, yang kemudian berlaku sampai {{date}}.",
+    "tooMany": "Anda punya jadwal untuk {{count}} tempat, jumlah terbanyak yang disimpan Mihrab. Hapus satu untuk memuat yang lain."
   }
 }

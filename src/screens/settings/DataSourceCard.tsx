@@ -21,6 +21,7 @@ import { zoneDataNotice } from '../../prayer/zoneDataNotice';
 import { refreshStoredPrayerData } from '../../prayer/refreshStoredData';
 import { dateLocale } from '../../i18n/dateLocale';
 import { formatLocalDate } from '../../utils/date';
+import { tableAt } from '../../settings/ownTimetable';
 import { useRenderClock } from '../../hooks/useRenderClock';
 import { MethodUpdatesRow } from './MethodUpdatesRow';
 
@@ -37,7 +38,7 @@ function DataSourceCardImpl({ onOpenProviderPicker }: DataSourceCardProps) {
   // (hooks/useRenderClock.ts): the clock read here directly is kept stale.
   const clock = useRenderClock();
   const { t, i18n } = useTranslation();
-  const { settings } = usePrayerSettings('locationMode', 'manualLatitude', 'manualLongitude', 'lastFetchedLatitude', 'lastFetchedLongitude', 'dataProviderAuto', 'dataProvider', 'calculationMethod', 'school', 'ownTimetable');
+  const { settings } = usePrayerSettings('locationMode', 'manualLatitude', 'manualLongitude', 'lastFetchedLatitude', 'lastFetchedLongitude', 'dataProviderAuto', 'dataProvider', 'calculationMethod', 'school', 'ownTimetables');
 
   const coordsForEffective = useMemo(
     () => resolveCoordsFromSettings(settings),
@@ -184,7 +185,7 @@ function DataSourceCardImpl({ onOpenProviderPicker }: DataSourceCardProps) {
   }, [cacheParams, located, progress, readStatus]);
 
   // The reader's own: where it is from, and from when, where it has yet to begin.
-  const own = settings.ownTimetable?.days ? settings.ownTimetable : null;
+  const own = coordsForEffective ? tableAt(settings.ownTimetables, coordsForEffective, new Date(clock)) : null;
   const ownHelp =
     own && !own.repeats && formatLocalDate(new Date(clock)) < own.from
       ? t('ownTimetable.before', { date: new Date(`${own.from}T12:00:00`).toLocaleDateString(dateLocale(i18n.language), { day: 'numeric', month: 'long', year: 'numeric' }) })
@@ -197,7 +198,7 @@ function DataSourceCardImpl({ onOpenProviderPicker }: DataSourceCardProps) {
         value={
           settings.dataProviderAuto
             ? t('settings.providerAutoLine', {
-                label: getProviderLabel(effectiveProvider),
+                label: getProviderLabel(effectiveProvider, undefined, coordsForEffective),
               })
             : getProviderLabel(
                 overridden ? effectiveProvider : settings.dataProvider,
@@ -208,7 +209,7 @@ function DataSourceCardImpl({ onOpenProviderPicker }: DataSourceCardProps) {
             ? ownHelp
             : tableFallback
             ? t('settings.providerTableFallback', {
-                picked: getProviderLabel(effectiveProvider),
+                picked: getProviderLabel(effectiveProvider, undefined, coordsForEffective),
               })
             : currencyNote
             ? currencyNote
@@ -221,7 +222,7 @@ function DataSourceCardImpl({ onOpenProviderPicker }: DataSourceCardProps) {
                 defaultValue:
                   '{{picked}} has no times for where you are, so {{used}} is answering instead.',
                 picked: getProviderLabel(settings.dataProvider),
-                used: getProviderLabel(effectiveProvider),
+                used: getProviderLabel(effectiveProvider, undefined, coordsForEffective),
               })
             : nvNoCity
             ? t('settings.providerNamazvaktiNoCity')

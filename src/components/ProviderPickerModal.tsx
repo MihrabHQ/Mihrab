@@ -79,6 +79,7 @@ function ProviderPickerModalImpl({
   updateSettings,
   palette,
 }: Props) {
+  'use no memo'; // reads the source in force, the reader's own timetables among them (settings/ownTimetable.ts)
   const { t } = useTranslation();
   const sheetPad = useSheetPadding();
   const navigationReserve = useSystemNavigationReserve();
@@ -117,8 +118,8 @@ function ProviderPickerModalImpl({
   // namazvakti.com has no country outline — it covers the cities it lists,
   // worldwide — so its row asks the city index, and only while open.
   const nvCoverage = useNamazvaktiCoverage(coords, visible);
-  // The timetable the reader loaded, where there is one (settings/ownTimetable.ts).
-  const own = !!settings.ownTimetable?.days;
+  // The timetable the reader loaded for this place, while it is in use (settings/ownTimetable.ts).
+  const own = preferred === 'own_timetable';
   const listData = useMemo<ListItem[]>(
     () => [
       { kind: 'auto' },
@@ -167,7 +168,7 @@ function ProviderPickerModalImpl({
           preferred != null
             ? t('provider.autoNow', {
                 defaultValue: 'Where you are now, that is {{label}}.',
-                label: getProviderLabel(preferred),
+                label: getProviderLabel(preferred, undefined, coords),
               })
             : null;
         return (
@@ -197,7 +198,7 @@ function ProviderPickerModalImpl({
       const opt = PRAYER_DATA_PROVIDERS.find(o => o.id === item.id)!;
       const selected =
         !settings.dataProviderAuto && settings.dataProvider === item.id;
-      const name = item.id === 'own_timetable' ? getProviderLabel(item.id) : t(opt.nameKey, { defaultValue: opt.name });
+      const name = item.id === 'own_timetable' ? getProviderLabel(item.id, undefined, coords) : t(opt.nameKey, { defaultValue: opt.name });
       const desc = t(opt.descriptionKey, { defaultValue: opt.description });
       const fits = preferred != null && preferred === item.id;
       // Only a NATIONAL source can be out of range — the worldwide ones

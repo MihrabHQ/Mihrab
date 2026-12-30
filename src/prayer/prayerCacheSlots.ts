@@ -173,7 +173,7 @@ export function computedByKey(p: Pick<StoredPrayerData, 'provider' | 'latitude' 
 
 function correctionListKey(p: Omit<StoredPrayerData, 'months'>): string[] {
   // Another table loaded is another answer for every day under it.
-  if (p.provider === 'own_timetable') return [`ot=${ownTimetableKey()}`];
+  if (p.provider === 'own_timetable') return [`ot=${ownTimetableKey(p.latitude, p.longitude)}`];
   const a = methodAuthorityFor(p.provider, p.calculationMethod, p.latitude, p.longitude);
   if (!a) return [];
   // A method pack computing this authority's places (`methodPackUse.ts`):

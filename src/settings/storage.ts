@@ -55,7 +55,7 @@ import {
   coerceLocationProviders,
   seedLocationProviders,
 } from './locationProviders';
-import { noteOwnTimetable } from './ownTimetable';
+import { noteOwnTimetables } from './ownTimetable';
 import { coercePrayerOffsets } from './prayerOffsets';
 import {
   DEFAULT_HERO_LOOK,
@@ -316,8 +316,8 @@ export function loadSettings(): Promise<PrayerAppSettings> {
       // And every calculation after this is under the user's high-latitude
       // rule and custom angles, in the same places.
       setCalculationPreferences(s);
-      // …and a mosque's own timetable the reader loaded, where there is one.
-      noteOwnTimetable(s.ownTimetable);
+      // …and the mosques' own timetables the reader loaded.
+      noteOwnTimetables(s.ownTimetables);
       return s;
     })
     .finally(() => {
@@ -807,7 +807,7 @@ async function performSave(settings: PrayerAppSettings): Promise<void> {
   // not be handed the promise that started before it.
   invalidateInflightLoad();
   setCalculationPreferences(settings);
-  noteOwnTimetable(settings.ownTimetable);
+  noteOwnTimetables(settings.ownTimetables);
   let plan: SavePlan = {
     secure: extractSecureFields(settings as unknown as Record<string, unknown>),
     secureTarget: 'store',
@@ -923,7 +923,7 @@ export async function resetAppData(): Promise<void> {
   // Nothing left to protect: the reset is the one write meant to erase it.
   unreadLocation = null;
   unreadPlaintext = null;
-  noteOwnTimetable(null);
+  noteOwnTimetables(null);
   launchClear();
   try {
     await AsyncStorage.multiRemove(asyncKeys);

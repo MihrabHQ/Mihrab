@@ -453,6 +453,7 @@ export function ShareMonthScreen({ route, navigation, embedded }: Props & { navi
           publishedProviderFor(coordsForProvider, settings.calculationMethod === 'auto'),
           year,
           month,
+          coordsForProvider,
           (key, opts) => st(key, opts) as string,
         ),
       }) as string,

@@ -4853,10 +4853,9 @@
     "noPlace": "Choisissez d’abord un lieu. Un tableau d’horaires vaut pour un seul lieu.",
     "saveHelp": "1. Enregistrez le fichier. Il contient un an d’horaires de Mihrab pour ce lieu, un jour par ligne. Modifiez les heures dans un tableur, sans toucher aux dates ni à la première ligne.",
     "save": "Enregistrer le fichier",
-    "openHelp": "2. Rouvrez-le ici. Enregistrez-le en CSV, pas en fichier Excel. Il peut ne contenir que quelques mois ; un fichier qui fait suite au tableau en service lui est ajouté.",
+    "openHelp": "2. Rouvrez-le ici. Enregistrez-le en CSV, pas en fichier Excel. Il peut ne contenir que quelques mois : ils sont ajoutés au tableau que ce lieu a déjà.",
     "open": "Ouvrir un fichier",
     "paste": "Collez le fichier ici",
-    "inUse": "En service",
     "everyYear": "Identique chaque année",
     "everyYearHelp": "Pour un tableau imprimé une fois et utilisé tous les ans. Les changements d’heure sont pris en compte.",
     "remove": "Supprimer le tableau",
@@ -4866,7 +4865,7 @@
     "check": "À vérifier avant de l’utiliser",
     "name": "Mosquée ou ville",
     "appTime": "Mihrab {{time}}",
-    "offsets": "Vos décalages par prière sont remis à zéro, pour que vous ayez exactement les heures du fichier.",
+    "offsets": "Les décalages par prière ne s’appliquent pas à ces horaires.",
     "jumps": "Celles-ci changent de plus de dix minutes par rapport à la veille. Vérifiez qu’elles sont justes :",
     "dayLine": "{{date}} : {{prayer}} {{time}}",
     "use": "Utiliser ces horaires",
@@ -4882,6 +4881,12 @@
     "row": "ligne {{row}}",
     "cell": "ligne {{row}}, {{prayer}}",
     "noteEnding": "{{name}} se termine le {{date}}. Chargez le tableau suivant dans Paramètres › Heures de prière.",
-    "noteOver": "{{name}} s’est terminé le {{date}}, et vous voyez les horaires de Mihrab. Chargez le tableau suivant dans Paramètres › Heures de prière."
+    "noteOver": "{{name}} s’est terminé le {{date}}, et vous voyez les horaires de Mihrab. Chargez le tableau suivant dans Paramètres › Heures de prière.",
+    "useHere": "Utiliser ces horaires ici",
+    "useHereHelp": "Désactivé, vous voyez les horaires de Mihrab pour ce lieu. Le tableau est conservé.",
+    "other": "Autres lieux",
+    "instead": "Il remplace {{name}}.",
+    "after": "Il est ajouté à {{name}}, qui va alors jusqu’au {{date}}.",
+    "tooMany": "Vous avez des tableaux pour {{count}} lieux, le maximum que Mihrab conserve. Supprimez-en un pour en charger un autre."
   }
 }

@@ -22,7 +22,7 @@ import {
   getEffectiveDataProvider,
   resolveCoordsFromSettings,
 } from '../settings/effectiveProvider';
-import { applyOffsets } from '../settings/prayerOffsets';
+import { applyOffsets, offsetsFor } from '../settings/prayerOffsets';
 import { applyImsakRule } from '../providers/imsak';
 import type { PrayerAppSettings } from '../settings/types';
 import type { TimingsMap } from '../types/prayer';
@@ -94,9 +94,9 @@ export function useSourceDay(
         setDay({
           key,
           timings: applyImsakRule(
-            applyOffsets(d.timings, settings.prayerOffsets ?? {}),
+            applyOffsets(d.timings, offsetsFor(provider, settings.prayerOffsets)),
             settings.imsakRule,
-            settings.prayerOffsets,
+            offsetsFor(provider, settings.prayerOffsets),
           ),
         });
       })

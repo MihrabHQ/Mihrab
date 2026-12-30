@@ -24,7 +24,7 @@ import {
   getEffectiveDataProvider,
   resolveCoordsFromSettings,
 } from '../settings/effectiveProvider';
-import { applyOffsets } from '../settings/prayerOffsets';
+import { applyOffsets, offsetsFor } from '../settings/prayerOffsets';
 import { applyImsakRule } from '../providers/imsak';
 import { rescheduleRamadanAlerts } from './ramadanAlerts';
 import { loadSettings } from '../settings/storage';
@@ -118,7 +118,7 @@ export async function alertWindowFromStorage(now: Date): Promise<AlertWindow | n
   const windowWeek = withIshraq(
     injectNightTimes(
       raw.map(day =>
-        applyImsakRule(applyOffsets(day, settings.prayerOffsets), settings.imsakRule, settings.prayerOffsets),
+        applyImsakRule(applyOffsets(day, offsetsFor(source.provider, settings.prayerOffsets)), settings.imsakRule, offsetsFor(source.provider, settings.prayerOffsets)),
       ),
       now,
     ),
@@ -147,7 +147,7 @@ export async function alertWindowFromStorage(now: Date): Promise<AlertWindow | n
   if (rawYesterday) {
     const nights = injectNightTimes(
       [rawYesterday, ...raw.slice(0, 1)].map(day =>
-        applyImsakRule(applyOffsets(day, settings.prayerOffsets), settings.imsakRule, settings.prayerOffsets),
+        applyImsakRule(applyOffsets(day, offsetsFor(source.provider, settings.prayerOffsets)), settings.imsakRule, offsetsFor(source.provider, settings.prayerOffsets)),
       ),
       addDays(now, -1),
     );

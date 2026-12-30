@@ -6,7 +6,7 @@
  * summer hour begins on another date there, so a day on the other side of it
  * is moved by the difference between the two dates' clocks.
  */
-import { OWN_KEYS, keyOfDay, dayOfKey, ownDayAt, ownIndexFor, ownTimetable, ownTimetableCovers } from '../settings/ownTimetable';
+import { OWN_KEYS, keyOfDay, dayOfKey, ownDayAt, ownIndexFor, ownTimetableAt } from '../settings/ownTimetable';
 import type { TimingsMap } from '../types/prayer';
 import { zoneOffsetMinutes } from '../utils/zoneClock';
 import { ProviderError } from './errors';
@@ -31,8 +31,8 @@ const moved = (time: string, by: number): string => {
 
 /** @throws ProviderError('shape') away from its place, and on a day it does not have. */
 export async function getOwnTimetableTimes(p: { latitude: number; longitude: number; date: Date }): Promise<PrayerTimesResult> {
-  const t = ownTimetable();
-  if (!t || !ownTimetableCovers(p.latitude, p.longitude)) throw new ProviderError('own_timetable', 'shape', 'No timetable for this place.');
+  const t = ownTimetableAt(p.latitude, p.longitude);
+  if (!t) throw new ProviderError('own_timetable', 'shape', 'No timetable for this place.');
   const clock = placeZoneFor(p.latitude, p.longitude, p.date, { zone: t.zone });
   const day = placeCivilDay(p.date, clock);
   const n = ownIndexFor(t, day.y, day.m + 1, day.d);

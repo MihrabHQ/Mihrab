@@ -1,6 +1,9 @@
 {
   "compiler": "1.0.0",
   "leftAsWritten": {
+    "src/components/ProviderPickerModal.tsx": {
+      "'use no memo'": 1
+    },
     "src/navigation/MinimalTabBar.tsx": {
       "Cannot access refs during render": 1
     },
@@ -160,6 +163,9 @@
       "Existing memoization could not be preserved": 1
     },
     "src/screens/home/AyahOfDayCard.tsx": {
+      "'use no memo'": 1
+    },
+    "src/screens/home/DataStatsPanel.tsx": {
       "'use no memo'": 1
     },
     "src/screens/home/HeroToday.tsx": {

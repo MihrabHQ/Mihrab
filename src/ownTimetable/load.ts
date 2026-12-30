@@ -63,7 +63,8 @@ export async function templateFor(p: Place, s: Rules, year: number): Promise<str
 }
 
 export type PreviewDay = { key: string; own: Times; app: Times };
-export type Preview = { table: OwnTimetable; days: PreviewDay[]; jumps: OwnJump[] };
+/** `after`: the table of this place it goes on from; `instead`: the one it takes the place of. */
+export type Preview = { table: OwnTimetable; days: PreviewDay[]; jumps: OwnJump[]; after?: OwnTimetable; instead?: OwnTimetable };
 export type LoadResult =
   | { ok: true; preview: Preview }
   | { ok: false; problem: CsvProblem }
@@ -81,10 +82,9 @@ export function daysToShow(t: OwnTimetable, now: Date): string[] {
 }
 
 /** Read a file for a place: what it would put in use, or why it cannot be. */
-export async function readFor(text: string, p: Place, s: Rules, name: string, old: OwnTimetable | null, now: Date = new Date()): Promise<LoadResult> {
+export async function readFor(text: string, p: Place, s: Rules, place: string, old: OwnTimetable | null, now: Date = new Date()): Promise<LoadResult> {
   const read = readTimetable(text);
   if (!read.ok) return read;
-  const here = old && Math.abs(old.latitude - p.latitude) < 0.3 && Math.abs(old.longitude - p.longitude) < 0.3 ? old : null;
   const source = appSource(p, s);
   const ownOn = (key: string, t: Pick<OwnTimetable, 'from' | 'days'>) => ownDayAt(t, dayOfKey(key) - dayOfKey(t.from));
   // Out of order is a slip — unless the app's own times for that day are so too (Tromsø's April).
@@ -98,11 +98,16 @@ export async function readFor(text: string, p: Place, s: Rules, name: string, ol
   }
   if (disorder.length > 0) return { ok: false, problem: { code: 'order', rows: disorder } };
   const zone = await zoneAt(p, s, now);
+  const joined = joinedTo(old && !old.repeats ? old : null, read.value);
+  const goesOn = !!old && joined !== read.value;
   const table: OwnTimetable = {
-    ...p,
+    // A table that goes on stays where it was loaded.
+    ...(old && goesOn ? { latitude: old.latitude, longitude: old.longitude } : p),
     ...(zone ? { zone } : {}),
-    ...joinedTo(here && !here.repeats ? here : null, read.value),
-    name,
+    ...joined,
+    id: old?.id ?? `${now.getTime().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+    name: old?.name || place,
+    place: old?.place || place,
     repeats: false,
     loadedAt: now.getTime(),
   };
@@ -119,5 +124,5 @@ export async function readFor(text: string, p: Place, s: Rules, name: string, ol
     const own = n === null ? null : ownDayAt(table, n);
     if (own) days.push({ key, own, app: await dayBy(source, p, s, date) });
   }
-  return { ok: true, preview: { table, days, jumps } };
+  return { ok: true, preview: { table, days, jumps, ...(old ? (goesOn ? { after: old } : { instead: old }) : {}) } };
 }

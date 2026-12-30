@@ -4850,10 +4850,9 @@
     "noPlace": "Önce bir konum seçin. Bir cetvel tek bir yer içindir.",
     "saveHelp": "1. Dosyayı kaydedin. İçinde bu yer için Mihrab’ın bir yıllık vakitleri vardır, her satırda bir gün. Saatleri bir tablo uygulamasında değiştirin; tarihleri ve ilk satırı olduğu gibi bırakın.",
     "save": "Dosyayı kaydet",
-    "openHelp": "2. Dosyayı burada yeniden açın. Excel dosyası olarak değil, CSV olarak kaydedin. Yalnızca birkaç ay içerebilir; kullanılan cetvelin devamı olan bir dosya ona eklenir.",
+    "openHelp": "2. Dosyayı burada yeniden açın. Excel dosyası olarak değil, CSV olarak kaydedin. Yalnızca birkaç ay içerebilir: bunlar bu yerin mevcut cetveline eklenir.",
     "open": "Dosya aç",
     "paste": "Dosyayı buraya yapıştırın",
-    "inUse": "Kullanımda",
     "everyYear": "Her yıl aynı",
     "everyYearHelp": "Bir kez basılıp her yıl kullanılan bir cetvel için. Saat değişiklikleri hesaba katılır.",
     "remove": "Cetveli kaldır",
@@ -4863,7 +4862,7 @@
     "check": "Kullanmadan önce kontrol edin",
     "name": "Cami veya şehir",
     "appTime": "Mihrab {{time}}",
-    "offsets": "Tam olarak dosyadaki vakitleri görmeniz için vakit başına kaydırmalarınız sıfırlanır.",
+    "offsets": "Vakit başına kaydırmalar bu vakitlere uygulanmaz.",
     "jumps": "Bunlar bir önceki güne göre on dakikadan fazla değişiyor. Doğru olduklarını kontrol edin:",
     "dayLine": "{{date}}: {{prayer}} {{time}}",
     "use": "Bu vakitleri kullan",
@@ -4879,6 +4878,12 @@
     "row": "{{row}}. satır",
     "cell": "{{row}}. satır, {{prayer}}",
     "noteEnding": "{{name}} {{date}} tarihinde bitiyor. Sonraki cetveli Ayarlar › Namaz vakitleri bölümünden yükleyin.",
-    "noteOver": "{{name}} {{date}} tarihinde bitti; Mihrab’ın kendi vakitlerini görüyorsunuz. Sonraki cetveli Ayarlar › Namaz vakitleri bölümünden yükleyin."
+    "noteOver": "{{name}} {{date}} tarihinde bitti; Mihrab’ın kendi vakitlerini görüyorsunuz. Sonraki cetveli Ayarlar › Namaz vakitleri bölümünden yükleyin.",
+    "useHere": "Bu vakitleri burada kullan",
+    "useHereHelp": "Kapalıyken bu yer için Mihrab’ın kendi vakitlerini görürsünüz. Cetvel saklanır.",
+    "other": "Diğer yerler",
+    "instead": "{{name}} yerine geçer.",
+    "after": "{{name}} cetveline eklenir; cetvel o zaman {{date}} tarihine kadar sürer.",
+    "tooMany": "{{count}} yer için cetveliniz var; Mihrab daha fazlasını saklamaz. Yenisini yüklemek için birini kaldırın."
   }
 }

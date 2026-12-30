@@ -4850,10 +4850,9 @@
     "noPlace": "Wähle zuerst einen Ort. Eine Tabelle gilt für einen einzigen Ort.",
     "saveHelp": "1. Speichere die Datei. Sie enthält ein Jahr mit Mihrabs Zeiten für diesen Ort, ein Tag pro Zeile. Ändere die Zeiten in einer Tabellen-App und lass die Daten und die erste Zeile, wie sie sind.",
     "save": "Datei speichern",
-    "openHelp": "2. Öffne sie hier wieder. Speichere sie als CSV, nicht als Excel-Datei. Sie darf auch nur einige Monate enthalten; eine Datei, die an die aktuelle Tabelle anschließt, wird ihr hinzugefügt.",
+    "openHelp": "2. Öffne sie hier wieder. Speichere sie als CSV, nicht als Excel-Datei. Sie darf auch nur einige Monate enthalten: Sie kommen in die Tabelle, die dieser Ort schon hat.",
     "open": "Datei öffnen",
     "paste": "Datei hier einfügen",
-    "inUse": "In Verwendung",
     "everyYear": "Jedes Jahr gleich",
     "everyYearHelp": "Für eine Tabelle, die einmal gedruckt und jedes Jahr benutzt wird. Die Zeitumstellung wird berücksichtigt.",
     "remove": "Tabelle entfernen",
@@ -4863,7 +4862,7 @@
     "check": "Vor der Verwendung prüfen",
     "name": "Moschee oder Stadt",
     "appTime": "Mihrab {{time}}",
-    "offsets": "Deine Gebetsanpassungen werden auf null gesetzt, damit du genau die Zeiten der Datei bekommst.",
+    "offsets": "Gebetsanpassungen gelten für diese Zeiten nicht.",
     "jumps": "Diese ändern sich um mehr als zehn Minuten gegenüber dem Vortag. Prüfe, ob sie stimmen:",
     "dayLine": "{{date}}: {{prayer}} {{time}}",
     "use": "Diese Zeiten verwenden",
@@ -4879,6 +4878,12 @@
     "row": "Zeile {{row}}",
     "cell": "Zeile {{row}}, {{prayer}}",
     "noteEnding": "{{name}} endet am {{date}}. Lade die nächste Tabelle unter Einstellungen › Gebetszeiten.",
-    "noteOver": "{{name}} endete am {{date}}, und du siehst Mihrabs eigene Zeiten. Lade die nächste Tabelle unter Einstellungen › Gebetszeiten."
+    "noteOver": "{{name}} endete am {{date}}, und du siehst Mihrabs eigene Zeiten. Lade die nächste Tabelle unter Einstellungen › Gebetszeiten.",
+    "useHere": "Diese Zeiten hier verwenden",
+    "useHereHelp": "Ausgeschaltet siehst du Mihrabs eigene Zeiten für diesen Ort. Die Tabelle bleibt erhalten.",
+    "other": "Andere Orte",
+    "instead": "Sie ersetzt {{name}}.",
+    "after": "Sie wird {{name}} hinzugefügt; die Tabelle reicht dann bis {{date}}.",
+    "tooMany": "Du hast Tabellen für {{count}} Orte, mehr bewahrt Mihrab nicht auf. Entferne eine, um eine andere zu laden."
   }
 }

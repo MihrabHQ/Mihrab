@@ -4850,10 +4850,9 @@
     "noPlace": "Choose a location first. A timetable is for one place.",
     "saveHelp": "1. Save the file. It holds a year of Mihrab’s times for this place, one day to a row. Change the times in a spreadsheet app, and leave the dates and the first row as they are.",
     "save": "Save the file",
-    "openHelp": "2. Open it here again. Save it as CSV, not as an Excel file. It may hold only some months; a file that follows on from the timetable in use is added to it.",
+    "openHelp": "2. Open it here again. Save it as CSV, not as an Excel file. It may hold only some months: they go into the timetable this place already has.",
     "open": "Open a file",
     "paste": "Paste the file here",
-    "inUse": "In use",
     "everyYear": "Same every year",
     "everyYearHelp": "For a timetable that is printed once and used every year. Clock changes are allowed for.",
     "remove": "Remove the timetable",
@@ -4863,7 +4862,7 @@
     "check": "Check before you use it",
     "name": "Mosque or city",
     "appTime": "Mihrab {{time}}",
-    "offsets": "Your per-prayer offsets are set to zero, so that you get exactly the times in the file.",
+    "offsets": "Per-prayer offsets are not used with these times.",
     "jumps": "These move by more than ten minutes from the day before. Check that they are right:",
     "dayLine": "{{date}}: {{prayer}} {{time}}",
     "use": "Use these times",
@@ -4879,6 +4878,12 @@
     "row": "row {{row}}",
     "cell": "row {{row}}, {{prayer}}",
     "noteEnding": "{{name}} ends on {{date}}. Load the next timetable in Settings › Prayer times.",
-    "noteOver": "{{name}} ended on {{date}}, and you see Mihrab’s own times. Load the next timetable in Settings › Prayer times."
+    "noteOver": "{{name}} ended on {{date}}, and you see Mihrab’s own times. Load the next timetable in Settings › Prayer times.",
+    "useHere": "Use these times here",
+    "useHereHelp": "Switched off, you see Mihrab’s own times for this place. The timetable is kept.",
+    "other": "Other places",
+    "instead": "This takes the place of {{name}}.",
+    "after": "This is added to {{name}}, which then runs until {{date}}.",
+    "tooMany": "You have timetables for {{count}} places, which is the most Mihrab keeps. Remove one to load another."
   }
 }

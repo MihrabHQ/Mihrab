@@ -59,7 +59,7 @@ export function useMonthTable(stamp?: string) {
   );
   // The reader's own timetable says whose the month's days are by name (`sourceLabel`).
   const tableFallback = useTableFallback(effectiveProvider, coordsForProvider, settings.calculationMethod, settings.school) === true && effectiveProvider !== 'own_timetable';
-  const sourceLabel = getMonthSourceLabel(effectiveProvider, publishedProviderFor(coordsForProvider, settings.calculationMethod === 'auto'), viewYear, viewMonth);
+  const sourceLabel = getMonthSourceLabel(effectiveProvider, publishedProviderFor(coordsForProvider, settings.calculationMethod === 'auto'), viewYear, viewMonth, coordsForProvider);
   // The month's last day: a month that runs past the correction list says so.
   const currency = useMethodCurrency(effectiveProvider, coordsForProvider, settings.calculationMethod, new Date(viewYear, viewMonth + 1, 0));
   const methodNote = currency ? methodCurrencyNote(t, currency, i18n.language, true) : null;

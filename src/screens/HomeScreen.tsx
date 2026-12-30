@@ -1395,7 +1395,7 @@ export function HomeScreen() {
     // Whose times: the method when the reader chose one, else the source.
     minimalSource = provider
       ? providerHidesCalculationMethod(provider) || settings.calculationMethod === 'auto'
-        ? getProviderLabel(provider)
+        ? getProviderLabel(provider, undefined, refreshParams)
         : getMethodLabel(settings.calculationMethod)
       : undefined;
     // The city alone: a saved place carries its region and country too.

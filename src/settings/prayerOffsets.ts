@@ -54,6 +54,16 @@ export function coercePrayerOffsets(input: unknown): PrayerOffsetMinutes {
   return out;
 }
 
+/**
+ * The offsets that go on a source's times. A mosque's own timetable is
+ * already the minute it prays at, so none — and they are kept for every
+ * other place. Imsak is not in such a table, and keeps its own.
+ */
+export function offsetsFor(provider: string, offsets: PrayerOffsetMinutes | undefined): PrayerOffsetMinutes {
+  if (provider !== 'own_timetable') return offsets ?? {};
+  return offsets?.Imsak ? { Imsak: offsets.Imsak } : {};
+}
+
 /** Add minutes to a HH:MM string, wrapping past midnight if needed. */
 function addMinutesToHhmm(hhmm: string, minutes: number): string {
   const m = hhmm.match(/^(\d{2}):(\d{2})$/);

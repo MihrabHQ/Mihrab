@@ -141,6 +141,7 @@ const WARN_AMBER = '#d99a2b';
  * `showDataStats` flag is on — unlocked via 5 taps on the version in Settings).
  */
 function DataStatsPanelImpl() {
+  'use no memo'; // reads the source in force, the reader's own timetables among them (settings/ownTimetable.ts)
   const { t, i18n } = useTranslation();
   const { settings, updateSettings } = usePrayerSettings('locationMode', 'manualLatitude', 'manualLongitude', 'lastFetchedLatitude', 'lastFetchedLongitude', 'dataProviderAuto', 'dataProvider', 'calculationMethod', 'school', 'dataStatsExpanded');
   const { palette } = useAppPalette();

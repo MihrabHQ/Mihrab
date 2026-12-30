@@ -1,3 +1,4 @@
+import { offsetsFor } from '../settings/prayerOffsets';
 import { bootMark } from '../boot/bootTimeline';
 import { afterFirstPaint, firstPaintDone, startAfterFirstPaint } from '../boot/firstPaint';
 import { keepDay, keptDay, sameDay, type ReadyDay } from './keptDay';
@@ -275,7 +276,7 @@ export function usePrayerDay(settings: PrayerAppSettings, hydrated: boolean) {
           longitude,
           calculationMethod: settings.calculationMethod,
           school: settings.school,
-          prayerOffsets: settings.prayerOffsets,
+          prayerOffsets: offsetsFor(provider, settings.prayerOffsets),
           imsakRule: settings.imsakRule,
           now: provisionalNow,
           provider,
@@ -381,7 +382,7 @@ export function usePrayerDay(settings: PrayerAppSettings, hydrated: boolean) {
         // Apply offsets first, then derive the night times (Islamic Midnight +
         // Last Third) from the adjusted Maghrib/Fajr so they track any nudge.
         const offsettedWeek = injectNightTimes(
-          applyOffsetsToWeek(weekTimings, settings.prayerOffsets, settings.imsakRule),
+          applyOffsetsToWeek(weekTimings, offsetsFor(provider, settings.prayerOffsets), settings.imsakRule),
           now,
           clock,
         );
@@ -458,7 +459,7 @@ export function usePrayerDay(settings: PrayerAppSettings, hydrated: boolean) {
               ? injectNightTimes(
                   applyOffsetsToWeek(
                     weekTimings.concat(widgetExtra),
-                    settings.prayerOffsets,
+                    offsetsFor(provider, settings.prayerOffsets),
                     settings.imsakRule,
                   ),
                   now,
@@ -498,7 +499,7 @@ export function usePrayerDay(settings: PrayerAppSettings, hydrated: boolean) {
             ? injectNightTimes(
                 applyOffsetsToWeek(
                   pastRaw.slice().reverse().concat(weekTimings.slice(0, 1)),
-                  settings.prayerOffsets,
+                  offsetsFor(provider, settings.prayerOffsets),
                   settings.imsakRule,
                 ),
                 addDays(now, -pastRaw.length),
@@ -648,7 +649,7 @@ export function usePrayerDay(settings: PrayerAppSettings, hydrated: boolean) {
           const offsettedLocalSpan = injectNightTimes(
             applyOffsetsToWeek(
               localPast.concat(localWeek),
-              settings.prayerOffsets,
+              offsetsFor(provider, settings.prayerOffsets),
               settings.imsakRule,
             ),
             addDays(now, -localPast.length),

@@ -56,7 +56,7 @@ import {
   resolveCoordsFromSettings,
 } from '../settings/effectiveProvider';
 import { findPreset } from '../settings/locationPresets';
-import { applyOffsets } from '../settings/prayerOffsets';
+import { applyOffsets, offsetsFor } from '../settings/prayerOffsets';
 import { applyImsakRule } from '../providers/imsak';
 import { loadSettings } from '../settings/storage';
 import type { PrayerAppSettings } from '../settings/types';
@@ -304,7 +304,7 @@ export async function republishWidgetPayload(
     // once, in this order, before anything is sliced off it.
     const window = injectNightTimes(
       raw.map(day =>
-        applyImsakRule(applyOffsets(day, settings.prayerOffsets), settings.imsakRule, settings.prayerOffsets),
+        applyImsakRule(applyOffsets(day, offsetsFor(params.provider, settings.prayerOffsets)), settings.imsakRule, offsetsFor(params.provider, settings.prayerOffsets)),
       ),
       now,
     );
@@ -331,7 +331,7 @@ export async function republishWidgetPayload(
       ? withIshraq(
           injectNightTimes(
             [rawYesterday, ...raw.slice(0, 1)].map(day =>
-              applyImsakRule(applyOffsets(day, settings.prayerOffsets), settings.imsakRule, settings.prayerOffsets),
+              applyImsakRule(applyOffsets(day, offsetsFor(params.provider, settings.prayerOffsets)), settings.imsakRule, offsetsFor(params.provider, settings.prayerOffsets)),
             ),
             addDays(now, -1),
           ).slice(0, 1),

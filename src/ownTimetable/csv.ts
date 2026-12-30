@@ -123,15 +123,18 @@ export function readTimetable(text: string): CsvResult {
 }
 
 /**
- * A file that goes on from the table in use — next month's, next year's —
- * keeps the days before it; any other takes its place.
+ * The table of a place with a file put into it: the file's days stand for its
+ * own, and the days before and after them are kept — next month's, next
+ * year's, or one month corrected. A file that covers all of it, or that leaves
+ * a gap between them, takes its place.
  */
 export function joinedTo(old: OwnDays | null, next: OwnDays): OwnDays {
   if (!old || !old.days) return next;
-  const start = dayOfKey(old.from);
-  const at = dayOfKey(next.from) - start;
-  if (at <= 0 || at > old.days.length / 24) return next;
-  const days = old.days.slice(0, at * 24) + next.days;
-  const over = Math.max(0, days.length / 24 - OWN_MAX_DAYS);
-  return { from: keyOfDay(start + over), days: days.slice(over * 24) };
+  const DAY = 24;
+  const [a, b] = [dayOfKey(old.from), dayOfKey(next.from)];
+  const [aEnd, bEnd] = [a + old.days.length / DAY, b + next.days.length / DAY];
+  if (b > aEnd || a > bEnd || (b <= a && bEnd >= aEnd)) return next;
+  const days = old.days.slice(0, Math.max(0, b - a) * DAY) + next.days + old.days.slice(Math.max(0, bEnd - a) * DAY);
+  const over = Math.max(0, days.length / DAY - OWN_MAX_DAYS);
+  return { from: keyOfDay(Math.min(a, b) + over), days: days.slice(over * DAY) };
 }

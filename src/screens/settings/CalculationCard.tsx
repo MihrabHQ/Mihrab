@@ -391,7 +391,9 @@ function CalculationCardImpl({
       <SettingsLinkRow
         title={t('settings.prayerOffsets')}
         value={
-          countNonZero(settings.prayerOffsets) === 0
+          effectiveProvider === 'own_timetable'
+            ? t('ownTimetable.offsets')
+            : countNonZero(settings.prayerOffsets) === 0
             ? t('settings.prayerOffsetsNone')
             : t('settings.prayerOffsetsCount', {
                 count: countNonZero(settings.prayerOffsets),

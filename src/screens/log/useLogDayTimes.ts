@@ -7,7 +7,7 @@ import { getEffectiveDataProvider } from '../../settings/effectiveProvider';
 import { dateFromKey } from './logScreenParts';
 import { injectNightTimes } from '../../utils/nightTimes';
 import { applyImsakRule } from '../../providers/imsak';
-import { applyOffsets } from '../../settings/prayerOffsets';
+import { applyOffsets, offsetsFor } from '../../settings/prayerOffsets';
 
 /** The prayer times of the day the Log is on. */
 export function useLogDayTimes({
@@ -47,13 +47,15 @@ export function useLogDayTimes({
       return;
     }
     let cancelled = false;
+    const provider = getEffectiveDataProvider(
+      settings.dataProviderAuto,
+      settings.dataProvider,
+      { latitude: lat, longitude: lon },
+      settings.calculationMethod,
+    );
+    const offsets = offsetsFor(provider, settings.prayerOffsets);
     void getCachedPrayerTimes({
-      provider: getEffectiveDataProvider(
-        settings.dataProviderAuto,
-        settings.dataProvider,
-        { latitude: lat, longitude: lon },
-        settings.calculationMethod,
-      ),
+      provider,
       latitude: lat,
       longitude: lon,
       date: dateFromKey(selected),
@@ -65,7 +67,7 @@ export function useLogDayTimes({
         setPastTimes(
           raw
             ? injectNightTimes([
-                applyImsakRule(applyOffsets(raw, settings.prayerOffsets), settings.imsakRule, settings.prayerOffsets),
+                applyImsakRule(applyOffsets(raw, offsets), settings.imsakRule, offsets),
               ])[0] ?? null
             : null,
         );

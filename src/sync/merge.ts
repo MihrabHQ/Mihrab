@@ -42,7 +42,7 @@
  * symmetric in those three fields on purpose. Everything that travels is
  * still commutative.
  */
-import { newerOwnTimetable } from '../settings/ownTimetable';
+import { mergeOwnTimetables } from '../settings/ownTimetable';
 import type { JournalEntry } from '../journal/journal';
 import { onePerDate, type FastEntry } from '../fasting/fasting';
 import { LEGACY_SUNNAH_TOTAL, type SunnahDay, type SunnahLog } from '../journal/sunnah';
@@ -997,9 +997,9 @@ export function mergeLocation(
   incoming: Record<string, unknown>,
 ): Record<string, unknown> {
   const out = mergeShallow(local, incoming);
-  // The one loaded last, whichever device is syncing: taking the other's would bring back a table replaced or removed here.
-  const own = newerOwnTimetable(local.ownTimetable, incoming.ownTimetable);
-  if (own) out.ownTimetable = own;
+  // Each the copy changed last, whichever device is syncing: taking the other's would bring back a table replaced or removed here.
+  const own = mergeOwnTimetables(local.ownTimetables, incoming.ownTimetables);
+  if (own) out.ownTimetables = own;
   const theirs = incoming.locationPresets;
   const ours = local.locationPresets;
   if (Array.isArray(theirs) && Array.isArray(ours)) {

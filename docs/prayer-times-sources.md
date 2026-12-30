@@ -179,10 +179,12 @@ day, none left out. A file is refused, with the rows named, where a date or a
 time cannot be read, a day is missing, the times are out of order, or a time is
 one the sun over the place does not allow; a time close to the app's own for
 that day is always allowed, because far to the north a timetable leaves the sun
-by convention. Automatic takes the table within 30 km of the place it was
-loaded for, before any other source. A day it does not have, and every day
-after its last, is what Automatic gives without it. It is kept with the
-location in the encrypted storage and travels with it in a backup or a sync.
+by convention. Each place may have one, eight in all: a
+file loaded within 10 km of a table goes on from it or takes its place, and one
+loaded further away is another place's. Automatic takes the nearest within
+30 km, before any other source, unless it is switched off. A day it does not have, and every day
+after its last, is what Automatic gives without it. Per-prayer offsets are not added to it. The tables are kept with the
+location in the encrypted storage and travel with it in a backup or a sync.
 
 ### Free APIs, mirrored, the API as backup
 

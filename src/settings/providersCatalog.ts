@@ -1,5 +1,5 @@
 import i18n from '../i18n';
-import { ownTimetable, ownTimetableMonth } from './ownTimetable';
+import { ownTimetableAt, ownTimetableMonth } from './ownTimetable';
 import type { PrayerDataProviderId } from './types';
 import type { TextKey } from '../i18n/textKey';
 
@@ -358,9 +358,11 @@ export function getProviderLabel(
     key,
     opts,
   ) => i18n.t(key, opts),
+  /** The place it is asked for: a timetable of the reader's own goes by the name they gave it. */
+  at?: { latitude: number; longitude: number } | null,
 ): string {
-  // By the name the reader gave it.
-  if (id === 'own_timetable' && ownTimetable()?.name) return ownTimetable()!.name;
+  const own = id === 'own_timetable' && at ? ownTimetableAt(at.latitude, at.longitude)?.name : undefined;
+  if (own) return own;
   const found = PRAYER_DATA_PROVIDERS.find(p => p.id === id);
   if (!found) return id;
   return translate(found.nameKey, { defaultValue: found.name });
@@ -376,11 +378,12 @@ export function getMonthSourceLabel(
   published: PrayerDataProviderId,
   year: number,
   month: number,
+  at: { latitude: number; longitude: number } | null,
   translate?: (key: string, opts: { defaultValue: string }) => string,
 ): string {
-  const label = (p: PrayerDataProviderId) => (translate ? getProviderLabel(p, translate) : getProviderLabel(p));
+  const label = (p: PrayerDataProviderId) => getProviderLabel(p, translate, at);
   if (id !== 'own_timetable') return label(id);
-  const has = ownTimetableMonth(year, month);
+  const has = ownTimetableMonth(at && ownTimetableAt(at.latitude, at.longitude), year, month);
   if (has === 'all') return label(id);
   return has === 'some' ? `${label(id)} + ${label(published)}` : label(published);
 }

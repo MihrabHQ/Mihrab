@@ -4853,10 +4853,9 @@
     "noPlace": "Elige primero una ubicación. Una tabla vale para un solo lugar.",
     "saveHelp": "1. Guarda el archivo. Contiene un año de los horarios de Mihrab para este lugar, un día por fila. Cambia las horas en una hoja de cálculo y deja las fechas y la primera fila como están.",
     "save": "Guardar el archivo",
-    "openHelp": "2. Ábrelo aquí de nuevo. Guárdalo como CSV, no como archivo de Excel. Puede tener solo algunos meses; un archivo que continúa la tabla en uso se le añade.",
+    "openHelp": "2. Ábrelo aquí de nuevo. Guárdalo como CSV, no como archivo de Excel. Puede tener solo algunos meses: se incorporan a la tabla que este lugar ya tiene.",
     "open": "Abrir un archivo",
     "paste": "Pega el archivo aquí",
-    "inUse": "En uso",
     "everyYear": "Igual todos los años",
     "everyYearHelp": "Para una tabla que se imprime una vez y se usa cada año. Se tienen en cuenta los cambios de hora.",
     "remove": "Quitar la tabla",
@@ -4866,7 +4865,7 @@
     "check": "Comprueba antes de usarla",
     "name": "Mezquita o ciudad",
     "appTime": "Mihrab {{time}}",
-    "offsets": "Tus ajustes por oración se ponen a cero, para que tengas exactamente las horas del archivo.",
+    "offsets": "Los ajustes por oración no se aplican a estos horarios.",
     "jumps": "Estas cambian más de diez minutos respecto al día anterior. Comprueba que son correctas:",
     "dayLine": "{{date}}: {{prayer}} {{time}}",
     "use": "Usar estos horarios",
@@ -4882,6 +4881,12 @@
     "row": "fila {{row}}",
     "cell": "fila {{row}}, {{prayer}}",
     "noteEnding": "{{name}} termina el {{date}}. Carga la siguiente tabla en Ajustes › Horarios de oración.",
-    "noteOver": "{{name}} terminó el {{date}} y ves los horarios de Mihrab. Carga la siguiente tabla en Ajustes › Horarios de oración."
+    "noteOver": "{{name}} terminó el {{date}} y ves los horarios de Mihrab. Carga la siguiente tabla en Ajustes › Horarios de oración.",
+    "useHere": "Usar estos horarios aquí",
+    "useHereHelp": "Si lo desactivas, ves los horarios de Mihrab para este lugar. La tabla se conserva.",
+    "other": "Otros lugares",
+    "instead": "Sustituye a {{name}}.",
+    "after": "Se añade a {{name}}, que llega entonces hasta el {{date}}.",
+    "tooMany": "Tienes tablas para {{count}} lugares, el máximo que guarda Mihrab. Quita una para cargar otra."
   }
 }

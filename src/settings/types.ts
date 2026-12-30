@@ -496,8 +496,8 @@ export type PrayerAppSettings = {
    * edits coords directly or picks a new place, this is cleared.
    */
   activeLocationPresetId?: string;
-  /** A mosque's own timetable the reader loaded (`ownTimetable.ts`), kept with the coordinates. */
-  ownTimetable?: OwnTimetable;
+  /** Mosques' own timetables the reader loaded, one to a place (`ownTimetable.ts`), kept with the coordinates. */
+  ownTimetables?: OwnTimetable[];
   /**
    * Each location's own prayer-time source (`locationProviders.ts`), keyed
    * by `locationKeyOf`: "My location", each saved location, an unsaved
