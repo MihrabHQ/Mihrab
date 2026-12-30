@@ -1,0 +1,20 @@
+• Hitta i Mihrab: en sida med allt appen kan, och ett sökfält över alltihop. Den hittar saker efter vad de gör, med andra ord för dem, felstavade och på alla appens språk. Förstoringsglaset på Idag eller fältet överst i Inställningar.
+• Din moskés egna bönetider: Inställningar › Bönetider › Din moskés bönetider. Spara en fil med Mihrabs tider för din plats, ändra dem till moskéns i ett kalkylprogram och öppna den igen. Varje plats kan ha sina egna, och platsbladet på Idag växlar mellan dem och Mihrabs.
+• Duor: 188 nya, med nya grupper för själva bönen, fastan, hajj och umrah med mera, och trettionio från Koranen. Sök bland dem, spara dem du använder, och tryck på en källa för att läsa versen eller hadithen i sin helhet.
+• Duor: dagens adhkar för stunden kommer först, långa grupper är indelade, och du väljer en gång vad varje kort visar.
+• Koransidan: Khatmah, Hifz, Recitera, Tajweed och Läsarter syns alltid, och sökningen hittar en sura hur den än stavas eller efter vad namnet betyder.
+• En vers blad öppnas på betydelsen, med uppspelning direkt under versen.
+• Den första suran du öppnar finns där genast, som text, och de tryckta sidorna när du vill ha dem.
+• Tilawah: en recitatör du väljer medan en sura spelas hörs genast, och listan öppnas vid din.
+• Hitta en plats: förslag medan du skriver, också utan uppkoppling.
+• Android: Böneaviseringar: du väljer hur länge helskärmsaviseringen ligger kvar, och Idag säger till när ingen avisering kan nå dig.
+• iPhone, iPad och Mac: Live-aktiviteten: välj hur långt före varje adhan den visas, och utelämna nattens tider.
+• Mac: nästa bön i menyraden, med macOS 27.3 eller senare. Inställningar › Widgetar och live-aktivitet.
+• Surfplattor, breda fönster och Mac: flikarna står längs sidan och sidorna använder bredden.
+• Inställningar, loggen och första starten är lugnare och lättare att hitta i.
+• Stor text, små telefoner, arabiska och urdu: genomgånget sida för sida.
+• Rättat: appen kunde stänga sig själv när OpenStreetMaps ortnamn låg nere.
+• Android: Rättat: appen kunde stängas med ett fel när live-aktiviteten skulle visas.
+• Rättat: Mac-appen kunde sluta svara när fönstret ändrat storlek, och den följer nu sitt fönster.
+• iPhone, iPad och Mac: Rättat: de små widgetarna visar hela sin text, och arbete i bakgrunden avslutas inom den tid iOS ger.
+• Windows, Linux och webbläsaren: Rättat: Idag börjar på rätt nedräkning, klockan är datorns, och mus och tangentbord fungerar som väntat.

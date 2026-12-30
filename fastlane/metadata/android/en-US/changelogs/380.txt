@@ -1,0 +1,7 @@
+• Find in Mihrab: search all the app can do, in your own words.
+• Duas: 188 more, a search, favourites, and every source opens.
+• Your mosque's own timetable, loaded from a file.
+• The full-screen prayer alert: choose how long it stays.
+• A calmer Quran page and ayah sheet, and tablets use their width.
+• Mihrab says when no prayer alert can reach you.
+• Fixed: the app could close when a place-name service was down, or when the countdown card was due.

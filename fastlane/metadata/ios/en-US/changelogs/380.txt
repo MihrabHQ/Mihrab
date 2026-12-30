@@ -1,0 +1,33 @@
+• Find in Mihrab: one page that lists what the app can do, and one field over all of it. It finds things by what they do, by other words for them, misspelt, and in any of the app's languages. The magnifying glass on Today, or the field at the top of Settings.
+• Your mosque's own timetable: Settings › Prayer times › Your mosque's timetable. Save a file of Mihrab's times for your place, change them to your mosque's in a spreadsheet, and open it again. Each place can have its own, and the location sheet on Today switches between them and Mihrab's.
+• Duas: 188 more, with new groups for the prayer itself, fasting, Hajj and umrah, and more, and thirty-nine from the Quran. Search them, save the ones you use, and tap a source to read the ayah or the hadith whole.
+• Duas: the adhkar of the hour come first, long groups are in parts, and you choose once what every card shows.
+• The Quran page: Khatmah, Hifz, Recite, Tajweed and Riwayat are always in sight, and the search finds a surah however it is spelt or by what its name means.
+• An ayah's sheet opens on its meaning, with Play right under the ayah.
+• The first surah you open is there at once, as text, and the printed pages when you want them.
+• Tilawah: a reciter chosen while a surah plays is heard at once, and the list opens at yours.
+• Finding a place: suggestions as you type, also without a connection.
+• The Live Activity: choose from when before each adhan it shows, and leave the night times out of it.
+• Mac: the next prayer in the menu bar, on macOS 27.3 or later. Settings › Widgets & live activity.
+• Tablets, wide windows and the Mac: the tabs stand down the side and pages use the width.
+• Settings, the Log and the first run are quieter and easier to find your way in.
+• Large text, small phones, Arabic and Urdu: gone through page by page.
+• Fixed: the app could close itself when OpenStreetMap's place names were down.
+• Fixed: the Mac app could stop answering after its window changed size, and follows its window now.
+• Fixed: the small widgets show their text whole, and background work ends in the time iOS gives it.
+• Prayer sounds by day of the week: a prayer can be the adhan, a plain alert or silent on the days you pick. Settings › Notifications.
+• The month's times mark the Islamic dates.
+• Tilawah on Today: press the headphones, and the countdown becomes the player and the prayer times its queue.
+• A Tilawah widget for the Home Screen, in two sizes.
+• The Hijri date follows the authority your prayer times come from, where it prints its own calendar. Settings › Prayer times.
+• Prayer alerts are made a month ahead and go on much longer without opening Mihrab.
+• The month's times: roomier, with the Hijri date under each day.
+• iPad and Mac: a new Today laid out for its window, and ⌘, opens Settings. The System theme follows the Mac.
+• Recitation without gaps between ayahs that follow on in a recording, a sleep timer that stays on, and a shuffle that shows what comes next.
+• Security, from Mihrab's own review: a link from a web page can only open a page of the app, a corrected calculation is checked against its signature at every start, and the place kept for background updates and this device's sync identity stay out of backups. A device set up from a backup is paired again for sync.
+• Today waits for Isha: tomorrow's times come once Isha is logged or its time is over, and the countdown shows when Isha ends. Settings › Prayer times lets you choose.
+• Sweden: Islamiska Förbundet and Diyanet are both offered.
+• A logged prayer clears its waiting reminders and alerts.
+• Share cards: make a picture of an ayah or a hadith, or a video of ayat with their recitation and each word lit as it is recited, ready for a story or a reel. Choose the shape, style, background, translation language and reciter.
+• Advance reminder: choose its sound, a file of your own included.
+• Iqamah: after the adhan, Today counts down to it.
