@@ -99,8 +99,8 @@ Optional: hold a finger on a word in the muṣḥaf and, when you lift it, that 
 ### Read your way
 Volume buttons turn the pages (opt-in on Android), a reading lock — its own switch on every platform, with a lock button on the page when you want one — keeps the page from turning under your hand while a tap on a word still opens its āyah (hold the lock to unlock; or freeze the words too, for a pocket or a child), the screen stays awake while you read, the translation and tafsir take the size you set with `A− A+`, and bookmarks come in colours you choose.
 
-### Four riwāyāt
-Ḥafṣ from the KFGQPC page fonts, and Warsh, Qālūn and Shuʿbah as bundled-typeface muṣḥafs downloaded on request from Quranpedia; Warsh can be heard as well as read. Your place carries across a switch: the ayah is the coordinate, not the page number.
+### Eight riwāyāt
+Ḥafṣ from the KFGQPC page fonts, and Warsh, Qālūn, Shuʿbah, ad-Dūrī, as-Sūsī, al-Bazzī and Qunbul as bundled-typeface muṣḥafs downloaded on request; Warsh can be heard as well as read. Your place carries across a switch: the ayah is the coordinate, not the page number.
 
 ### The IndoPak muṣḥaf
 A second way to read Ḥafṣ: the 15-line IndoPak print, 610 pages line for line as the Taj Company sets it, in the Indo-Pakistani script with its own stop signs and rukūʿ marks. About 2.2 MB, checked against the app's Ḥafṣ text at every one of the 6,236 ayahs before a word is drawn; recitation, translation, tafsir, bookmarks and the khatmah carry over by ayah.
@@ -222,6 +222,9 @@ No ads, no analytics, no tracking, no account, and nothing sent to the developer
 ---
 
 ## The app itself
+
+### Find in Mihrab
+One page that lists what the app can do, each with a line and one tap away, and one field over all of it: features, settings, surahs, groups of duas and hadith sets. From the magnifying glass on Today, the top of Settings, or the side bar. It looks only at the app's own list, on the device.
 
 ### Yours to look at
 Light, dark or system, pure-black for OLED, six colour themes (green, teal, blue, amber, rose, violet) or your own hex, and the platform's own palette when you want it: **Material You** on Android, **Liquid Glass** on iOS. Or **Sky**, the look a new install starts in, which paints the whole app from the sky over the countdown and follows the sun — its height by day and its depth below the horizon by night, so a low winter sun keeps its gold and a moonlit night is lighter — in two colourings: **Realistic** (the default), the sky as it looks over a nearly neutral page, and **Vibrant**, bold colours for each hour. Each is shown by its six skies in the walkthrough and under Appearance, and the full-screen alert and the widgets follow the choice. On Android the app's icon is yours too (Settings → Appearance & language → App icon): Mihrab's own, six in the style of a phone's system, and six more — the hilāl, the Kaʿbah, a golden dome, the fanous, a tasbih, the Qur'an on its stand — each in four colours.
