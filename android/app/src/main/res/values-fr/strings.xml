@@ -5,21 +5,21 @@
          are. "Mihrab (Medium)" and "Mihrab (Large)" sat next to each other
          claiming the same 4x2 footprint, so the only way to find out which
          one you wanted was to place one and look. -->
-    <string name="widget_name_small">Mihrab · Prochaine prière</string>
+    <string name="widget_name_small">Prochaine prière</string>
     <!-- After the phase 0 merge this is the one prayer-times entry: strip at
          4x2, list at 4x3, list plus the practice graph at 4x4. -->
-    <string name="widget_name_medium">Mihrab · Heures de prière</string>
+    <string name="widget_name_medium">Heures de prière</string>
     <!-- Retired from the picker, kept registered so nobody's placed widget
          vanishes. See prayer_widget_large_info.xml. -->
-    <string name="widget_name_large">Mihrab · Heures de prière (ancien)</string>
+    <string name="widget_name_large">Heures de prière (ancien)</string>
     <string name="widget_description">Les heures du jour sur une ligne, prochaine prière en surbrillance</string>
-    <string name="widget_description_small">Seulement la prochaine prière et son heure. 2×1.</string>
-    <string name="widget_description_medium">Les six heures en colonnes sur une large ligne, prochaine prière en surbrillance. 4×2, redimensionnable.</string>
-    <string name="widget_description_prayer_times">Les six heures du jour sur une ligne, avec la ville et la date hégirienne. 4×1.</string>
+    <string name="widget_description_small">Seulement la prochaine prière et son heure.</string>
+    <string name="widget_description_medium">Les six heures en colonnes sur une large ligne, prochaine prière en surbrillance.</string>
+    <string name="widget_description_prayer_times">Les six heures du jour sur une ligne, avec la ville et la date hégirienne.</string>
     <string name="widget_description_large_retired">L\'ancien widget des heures de prière. Il affiche désormais le même modèle que l\'actuel ; inutile d\'en placer un nouveau.</string>
     <string name="widget_description_large">Les six heures en liste à côté de la prochaine prière. 4×3 — réduisez sous trois lignes pour obtenir la bande à une ligne.</string>
-    <string name="widget_name_log">Mihrab · Journal du jour</string>
-    <string name="widget_description_log">Touchez une prière pour la consigner à l\'heure, avec le compte à rebours jusqu\'à la suivante. 4×1.</string>
+    <string name="widget_name_log">Journal du jour</string>
+    <string name="widget_description_log">Touchez une prière pour la consigner à l\'heure, avec le compte à rebours jusqu\'à la suivante.</string>
     <string name="widget_log_today">Aujourd\'hui</string>
     <!-- "2 of 5" — logged out of loggable. -->
     <string name="widget_log_count">%1$d sur %2$d</string>
@@ -69,8 +69,8 @@
     <string name="live_activity_countdown_active">Compte à rebours de la prière actif</string>
 
     <!-- ── Streak and Practice ────────────────────────────────────────── -->
-    <string name="widget_name_streak">Mihrab · Série</string>
-    <string name="widget_description_streak">Votre série à l\'heure et les dernières semaines du graphique de pratique. 4×2.</string>
+    <string name="widget_name_streak">Série</string>
+    <string name="widget_description_streak">Votre série à l\'heure et les dernières semaines du graphique de pratique.</string>
     <string name="widget_streak_title">SÉRIE</string>
     <string name="widget_streak_best">Meilleure %1$d</string>
     <string name="widget_streak_logged">%1$d sur 5 aujourd\'hui</string>
@@ -93,8 +93,8 @@
     </plurals>
 
     <!-- ── Continue Reading ──────────────────────────────────────────── -->
-    <string name="widget_name_reading">Mihrab · Continuer la lecture</string>
-    <string name="widget_description_reading">Où vous en étiez, et ce que demande la portion du khatmah d\'aujourd\'hui. 4×1, redimensionnable.</string>
+    <string name="widget_name_reading">Continuer la lecture</string>
+    <string name="widget_description_reading">Où vous en étiez, et ce que demande la portion du khatmah d\'aujourd\'hui.</string>
     <string name="widget_reading_continue">CONTINUER</string>
     <string name="widget_reading_play">Lire à partir d\'ici</string>
     <string name="widget_reading_khatmah_day">KHATMAH · JOUR %1$d/%2$d</string>
@@ -129,8 +129,8 @@
     </plurals>
 
     <!-- ── Tasbih ────────────────────────────────────────────────────── -->
-    <string name="widget_name_tasbih">Mihrab · Tasbih</string>
-    <string name="widget_description_tasbih">Comptez le dhikr sans ouvrir l\'application. 4×2.</string>
+    <string name="widget_name_tasbih">Tasbih</string>
+    <string name="widget_description_tasbih">Comptez le dhikr sans ouvrir l\'application.</string>
     <string name="widget_tasbih_of">sur %1$d</string>
     <string name="widget_tasbih_today">Aujourd\'hui %1$d</string>
     <string name="widget_tasbih_inc">+1</string>
@@ -161,8 +161,8 @@
     <!-- The plan's 4x3 mock carries this under the location. -->
     <string name="widget_logged_line">%1$d sur %2$d noté aujourd\'hui</string>
     <!-- ── Hijri Date ────────────────────────────────────────────────── -->
-    <string name="widget_name_hijri">Mihrab · Date hégirienne</string>
-    <string name="widget_description_hijri">La date hégirienne du jour, et la distance jusqu\'au mois prochain. 2×1, redimensionnable.</string>
+    <string name="widget_name_hijri">Date hégirienne</string>
+    <string name="widget_description_hijri">La date hégirienne du jour, et la distance jusqu\'au mois prochain.</string>
     <string name="widget_hijri_day_month">%1$d %2$s</string>
     <string name="widget_hijri_next">SUIVANT</string>
     <string name="widget_hijri_in_days">%1$s · %2$dj</string>
@@ -224,17 +224,17 @@
     <string name="widget_streak_inline">Série %1$dj</string>
     <string name="widget_preview_tap_to_log">Touchez \u2713 pour noter Asr à l\'heure</string>
     <string name="widget_preview_practice_second">jours de série \u00b7 Meilleure 31 \u00b7 2 sur 5 aujourd\'hui</string>
-    <string name="widget_name_tall">Mihrab \u00b7 Heures de prière (haut)</string>
-    <string name="widget_description_tall">Les six heures du jour avec la ville, la date hégirienne et le graphique de pratique. 4×2.</string>
-    <string name="widget_name_log_tall">Mihrab \u00b7 Journal du jour (haut)</string>
-    <string name="widget_description_log_tall">Touchez une prière pour la consigner à l\'heure, avec le compte à rebours jusqu\'à la suivante et le graphique de pratique. 4×2.</string>
+    <string name="widget_name_tall">Heures de prière (haut)</string>
+    <string name="widget_description_tall">Les six heures du jour avec la ville, la date hégirienne et le graphique de pratique.</string>
+    <string name="widget_name_log_tall">Journal du jour (haut)</string>
+    <string name="widget_description_log_tall">Touchez une prière pour la consigner à l\'heure, avec le compte à rebours jusqu\'à la suivante et le graphique de pratique.</string>
     <string name="widget_configure_all_title">Tous les widgets</string>
     <string name="widget_configure_since_adhan">Temps depuis l’adhan</string>
     <string name="widget_configure_since_adhan_off">Désactivé</string>
     <string name="widget_configure_since_adhan_minutes">%1$d min</string>
     <!-- The Tilawah widget (TilawahGlanceWidget) -->
-    <string name="widget_name_tilawah">Mihrab · Tilawah</string>
-    <string name="widget_description_tilawah">Lancez la tilawah depuis l\'écran d\'accueil. 4×2.</string>
+    <string name="widget_name_tilawah">Tilawah</string>
+    <string name="widget_description_tilawah">Lancez la tilawah depuis l\'écran d\'accueil.</string>
     <string name="widget_tilawah_title">Tilawah</string>
     <string name="widget_tilawah_empty">Appuyez sur lecture pour écouter</string>
     <string name="widget_tilawah_play">Lecture</string>

@@ -106,22 +106,24 @@ describe('the previews show what 4×2 actually draws', () => {
   });
 });
 
-describe('the picker descriptions match the placement', () => {
+describe('the picker says a name and a size once', () => {
   const LOCALES = [
     'values', 'values-ar', 'values-bn', 'values-de', 'values-es', 'values-fr',
     'values-hi', 'values-in', 'values-ru', 'values-sv', 'values-tr',
     'values-ur', 'values-zh',
   ];
 
-  it.each(LOCALES)('%s says 4×2, in every language', locale => {
+  // The launcher lists the widgets under the app's name and prints each
+  // one's size itself: a description with a size of its own was the size
+  // twice, and wrong whenever a placement changed.
+  it.each(LOCALES)('%s leaves both to it', locale => {
     const strings = xml(locale, 'strings');
-    for (const name of ['widget_description_tall', 'widget_description_log_tall']) {
-      const line = new RegExp(`<string name="${name}">([\\s\\S]*?)</string>`).exec(strings)?.[1];
-      expect(line).toBeDefined();
-      // × is ×. A description still reading 4×3 is a translation that
-      // was left behind, which is the usual way this kind of change rots.
-      expect(line).toMatch(/4(\\u00d7|×)2/);
-      expect(line).not.toMatch(/4(\\u00d7|×)3/);
+    const all = [...strings.matchAll(/<string name="(widget_(?:name|description)_\w+)">([\s\S]*?)<\/string>/g)];
+    expect(all.length).toBeGreaterThan(15);
+    for (const [, name = '', line = ''] of all) {
+      // The retired list widget, in no picker, explains how it shrinks.
+      if (name === 'widget_description_large') continue;
+      expect(`${name}: ${line}`).not.toMatch(/\d(?:\\u00d7|×)\d|·|\\u00b7/);
     }
   });
 });

@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Mihrab</string>
-    <string name="widget_name_small">Mihrab · Nächstes Gebet</string>
-    <string name="widget_name_medium">Mihrab · Gebetszeiten</string>
-    <string name="widget_name_large">Mihrab · Gebetszeiten (alt)</string>
+    <string name="widget_name_small">Nächstes Gebet</string>
+    <string name="widget_name_medium">Gebetszeiten</string>
+    <string name="widget_name_large">Gebetszeiten (alt)</string>
     <string name="widget_description">Die heutigen Zeiten in einer Zeile, nächstes Gebet hervorgehoben</string>
-    <string name="widget_description_small">Nur das nächste Gebet und seine Zeit. 2×1.</string>
-    <string name="widget_description_medium">Alle sechs Zeiten als Spalten in einer breiten Zeile, nächstes Gebet hervorgehoben. 4×2, skalierbar.</string>
-    <string name="widget_description_prayer_times">Die sechs Zeiten des Tages in einer Reihe, mit Stadt und Hidschri-Datum. 4×1.</string>
+    <string name="widget_description_small">Nur das nächste Gebet und seine Zeit.</string>
+    <string name="widget_description_medium">Alle sechs Zeiten als Spalten in einer breiten Zeile, nächstes Gebet hervorgehoben.</string>
+    <string name="widget_description_prayer_times">Die sechs Zeiten des Tages in einer Reihe, mit Stadt und Hidschri-Datum.</string>
     <string name="widget_description_large_retired">Das frühere Gebetszeiten-Widget. Es zeigt jetzt dasselbe Design wie das aktuelle; es gibt keinen Grund, ein neues zu platzieren.</string>
     <string name="widget_description_large">Alle sechs Zeiten als Liste neben dem nächsten Gebet. 4×3 — unter drei Zeilen wird daraus der einzeilige Streifen.</string>
-    <string name="widget_name_log">Mihrab · Heute eintragen</string>
-    <string name="widget_description_log">Tippe auf ein Gebet, um es pünktlich einzutragen, mit Countdown zum nächsten. 4×1.</string>
+    <string name="widget_name_log">Heute eintragen</string>
+    <string name="widget_description_log">Tippe auf ein Gebet, um es pünktlich einzutragen, mit Countdown zum nächsten.</string>
     <string name="widget_log_today">Heute</string>
     <string name="widget_log_count">%1$d von %2$d</string>
     <string name="widget_log_waiting">%1$s noch nicht eingetragen</string>
@@ -59,8 +59,8 @@
     <string name="live_activity_countdown_active">Gebets-Countdown aktiv</string>
 
     <!-- ── Streak &amp; Practice ────────────────────────────────────────── -->
-    <string name="widget_name_streak">Mihrab · Serie</string>
-    <string name="widget_description_streak">Deine Pünktlichkeitsserie und die letzten Wochen der Praxisgrafik. 4×2.</string>
+    <string name="widget_name_streak">Serie</string>
+    <string name="widget_description_streak">Deine Pünktlichkeitsserie und die letzten Wochen der Praxisgrafik.</string>
     <string name="widget_streak_title">SERIE</string>
     <string name="widget_streak_best">Beste %1$d</string>
     <string name="widget_streak_logged">%1$d von 5 heute</string>
@@ -81,8 +81,8 @@
     </plurals>
 
     <!-- ── Continue Reading ──────────────────────────────────────────── -->
-    <string name="widget_name_reading">Mihrab · Weiterlesen</string>
-    <string name="widget_description_reading">Wo du aufgehört hast, und was das heutige Khatmah-Pensum vorsieht. 4×1, skalierbar.</string>
+    <string name="widget_name_reading">Weiterlesen</string>
+    <string name="widget_description_reading">Wo du aufgehört hast, und was das heutige Khatmah-Pensum vorsieht.</string>
     <string name="widget_reading_continue">WEITER</string>
     <string name="widget_reading_play">Ab hier abspielen</string>
     <string name="widget_reading_khatmah_day">KHATMAH · TAG %1$d/%2$d</string>
@@ -117,8 +117,8 @@
     </plurals>
 
     <!-- ── Tasbih ────────────────────────────────────────────────────── -->
-    <string name="widget_name_tasbih">Mihrab · Tasbih</string>
-    <string name="widget_description_tasbih">Dhikr zählen, ohne die App zu öffnen. 4×2.</string>
+    <string name="widget_name_tasbih">Tasbih</string>
+    <string name="widget_description_tasbih">Dhikr zählen, ohne die App zu öffnen.</string>
     <string name="widget_tasbih_of">von %1$d</string>
     <string name="widget_tasbih_today">Heute %1$d</string>
     <string name="widget_tasbih_inc">+1</string>
@@ -144,8 +144,8 @@
     <string name="widget_since_adhan_format">%1$s seit %2$s</string>
     <string name="widget_logged_line">%1$d von %2$d heute eingetragen</string>
     <!-- ── Hijri Date ────────────────────────────────────────────────── -->
-    <string name="widget_name_hijri">Mihrab · Hidschri-Datum</string>
-    <string name="widget_description_hijri">Das heutige Hidschri-Datum und wie weit der nächste Monat entfernt ist. 2×1, skalierbar.</string>
+    <string name="widget_name_hijri">Hidschri-Datum</string>
+    <string name="widget_description_hijri">Das heutige Hidschri-Datum und wie weit der nächste Monat entfernt ist.</string>
     <string name="widget_hijri_day_month">%1$d %2$s</string>
     <string name="widget_hijri_next">NÄCHSTE</string>
     <string name="widget_hijri_in_days">%1$s · %2$dT</string>
@@ -202,17 +202,17 @@
     <string name="widget_streak_inline">Serie %1$dT</string>
     <string name="widget_preview_tap_to_log">\u2713 tippen, um Asr pünktlich einzutragen</string>
     <string name="widget_preview_practice_second">Tage-Serie \u00b7 Beste 31 \u00b7 2 von 5 heute</string>
-    <string name="widget_name_tall">Mihrab \u00b7 Gebetszeiten (hoch)</string>
-    <string name="widget_description_tall">Die sechs Zeiten des Tages mit Stadt, Hidschri-Datum und der Praxisgrafik. 4×2.</string>
-    <string name="widget_name_log_tall">Mihrab \u00b7 Heute eintragen (hoch)</string>
-    <string name="widget_description_log_tall">Tippe auf ein Gebet, um es pünktlich einzutragen, mit Countdown zum nächsten und der Praxisgrafik. 4×2.</string>
+    <string name="widget_name_tall">Gebetszeiten (hoch)</string>
+    <string name="widget_description_tall">Die sechs Zeiten des Tages mit Stadt, Hidschri-Datum und der Praxisgrafik.</string>
+    <string name="widget_name_log_tall">Heute eintragen (hoch)</string>
+    <string name="widget_description_log_tall">Tippe auf ein Gebet, um es pünktlich einzutragen, mit Countdown zum nächsten und der Praxisgrafik.</string>
     <string name="widget_configure_all_title">Alle Widgets</string>
     <string name="widget_configure_since_adhan">Zeit seit dem Adhan</string>
     <string name="widget_configure_since_adhan_off">Aus</string>
     <string name="widget_configure_since_adhan_minutes">%1$d Min.</string>
     <!-- The Tilawah widget (TilawahGlanceWidget) -->
-    <string name="widget_name_tilawah">Mihrab · Tilawah</string>
-    <string name="widget_description_tilawah">Tilawah vom Startbildschirm abspielen. 4×2.</string>
+    <string name="widget_name_tilawah">Tilawah</string>
+    <string name="widget_description_tilawah">Tilawah vom Startbildschirm abspielen.</string>
     <string name="widget_tilawah_title">Tilawah</string>
     <string name="widget_tilawah_empty">Zum Zuhören auf Abspielen tippen</string>
     <string name="widget_tilawah_play">Abspielen</string>

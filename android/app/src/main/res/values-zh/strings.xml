@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Mihrab</string>
-    <string name="widget_name_small">Mihrab · 下一次礼拜</string>
-    <string name="widget_name_medium">Mihrab · 礼拜时间</string>
-    <string name="widget_name_large">Mihrab · 礼拜时间（旧版）</string>
+    <string name="widget_name_small">下一次礼拜</string>
+    <string name="widget_name_medium">礼拜时间</string>
+    <string name="widget_name_large">礼拜时间（旧版）</string>
     <string name="widget_description">今日礼拜时间一行显示，突出显示下一次礼拜</string>
-    <string name="widget_description_small">仅显示下一次礼拜及其时间。2×1。</string>
-    <string name="widget_description_medium">六个礼拜时间以列的形式排列在一行中，突出显示下一次礼拜。4×2，可调整大小。</string>
-    <string name="widget_description_prayer_times">今天的六个时间排成一行，含城市与伊历日期。4×1。</string>
+    <string name="widget_description_small">仅显示下一次礼拜及其时间。</string>
+    <string name="widget_description_medium">六个礼拜时间以列的形式排列在一行中，突出显示下一次礼拜。</string>
+    <string name="widget_description_prayer_times">今天的六个时间排成一行，含城市与伊历日期。</string>
     <string name="widget_description_large_retired">早期的礼拜时间小部件。它现在与当前版本的设计相同，没有理由再添加新的。</string>
     <string name="widget_description_large">六个礼拜时间以列表形式显示在下一次礼拜旁边。4×3——缩小到三行以下会变为单行条形。</string>
-    <string name="widget_name_log">Mihrab · 记录今日</string>
-    <string name="widget_description_log">点按一次礼拜以记录按时完成，并显示到下一次的倒计时。4×1。</string>
+    <string name="widget_name_log">记录今日</string>
+    <string name="widget_description_log">点按一次礼拜以记录按时完成，并显示到下一次的倒计时。</string>
     <string name="widget_log_today">今天</string>
     <string name="widget_log_count">%1$d/%2$d</string>
     <string name="widget_log_waiting">%1$s 尚未记录</string>
@@ -56,8 +56,8 @@
     <string name="live_activity_fgs_channel_name">礼拜倒计时（系统）</string>
     <string name="live_activity_fgs_channel_desc">礼拜倒计时的内部服务通道。用户不可见。</string>
     <string name="live_activity_countdown_active">礼拜倒计时进行中</string>
-    <string name="widget_name_streak">Mihrab · 连续记录</string>
-    <string name="widget_description_streak">你的按时连续记录和功课图表的最近几周。4×2。</string>
+    <string name="widget_name_streak">连续记录</string>
+    <string name="widget_description_streak">你的按时连续记录和功课图表的最近几周。</string>
     <string name="widget_streak_title">连续</string>
     <string name="widget_streak_best">最佳 %1$d</string>
     <string name="widget_streak_logged">今日 %1$d/5</string>
@@ -73,8 +73,8 @@
     <plurals name="widget_streak_fasts">
         <item quantity="other">本月封斋 %1$d 次</item>
     </plurals>
-    <string name="widget_name_reading">Mihrab · 继续阅读</string>
-    <string name="widget_description_reading">显示您上次阅读到的位置，以及今日通读计划的诵读任务。4×1，可调整大小。</string>
+    <string name="widget_name_reading">继续阅读</string>
+    <string name="widget_description_reading">显示您上次阅读到的位置，以及今日通读计划的诵读任务。</string>
     <string name="widget_reading_continue">继续</string>
     <string name="widget_reading_play">从这里播放</string>
     <string name="widget_reading_khatmah_day">通读 · %1$d/%2$d 天</string>
@@ -103,8 +103,8 @@
     <plurals name="widget_reading_bookmarks">
         <item quantity="other">%1$d 个书签</item>
     </plurals>
-    <string name="widget_name_tasbih">Mihrab · 泰斯比哈</string>
-    <string name="widget_description_tasbih">无需打开应用即可记数记主。4×2。</string>
+    <string name="widget_name_tasbih">泰斯比哈</string>
+    <string name="widget_description_tasbih">无需打开应用即可记数记主。</string>
     <string name="widget_tasbih_of">共 %1$d 次</string>
     <string name="widget_tasbih_today">今日 %1$d</string>
     <string name="widget_tasbih_inc">+1</string>
@@ -126,8 +126,8 @@
     <string name="widget_countdown_format">还有 %1$s</string>
     <string name="widget_since_adhan_format">%2$s已过 %1$s</string>
     <string name="widget_logged_line">今日已记录 %1$d/%2$d</string>
-    <string name="widget_name_hijri">Mihrab · 希吉来历</string>
-    <string name="widget_description_hijri">显示今日希吉来历日期，以及距离下月还有多久。2×1，可调整大小。</string>
+    <string name="widget_name_hijri">希吉来历</string>
+    <string name="widget_description_hijri">显示今日希吉来历日期，以及距离下月还有多久。</string>
     <string name="widget_hijri_day_month">%1$d %2$s</string>
     <string name="widget_hijri_next">下一次</string>
     <string name="widget_hijri_in_days">%1$s · %2$d天</string>
@@ -182,17 +182,17 @@
     <string name="widget_streak_inline">连续 %1$d天</string>
     <string name="widget_preview_tap_to_log">点击 \u2713 记录 Asr 按时礼拜</string>
     <string name="widget_preview_practice_second">天连续 \u00b7 最佳 31 \u00b7 今日 2/5</string>
-    <string name="widget_name_tall">Mihrab \u00b7 礼拜时间（高）</string>
-    <string name="widget_description_tall">今天的六个时间，含城市、伊历日期和功课图表。4×2。</string>
-    <string name="widget_name_log_tall">Mihrab \u00b7 记录今日（高）</string>
-    <string name="widget_description_log_tall">点按一次礼拜以记录按时完成，并显示到下一次的倒计时和功课图表。4×2。</string>
+    <string name="widget_name_tall">礼拜时间（高）</string>
+    <string name="widget_description_tall">今天的六个时间，含城市、伊历日期和功课图表。</string>
+    <string name="widget_name_log_tall">记录今日（高）</string>
+    <string name="widget_description_log_tall">点按一次礼拜以记录按时完成，并显示到下一次的倒计时和功课图表。</string>
     <string name="widget_configure_all_title">所有小组件</string>
     <string name="widget_configure_since_adhan">宣礼后的时间</string>
     <string name="widget_configure_since_adhan_off">关闭</string>
     <string name="widget_configure_since_adhan_minutes">%1$d 分钟</string>
     <!-- The Tilawah widget (TilawahGlanceWidget) -->
-    <string name="widget_name_tilawah">Mihrab · 诵读</string>
-    <string name="widget_description_tilawah">在主屏幕上播放诵读。4×2。</string>
+    <string name="widget_name_tilawah">诵读</string>
+    <string name="widget_description_tilawah">在主屏幕上播放诵读。</string>
     <string name="widget_tilawah_title">诵读</string>
     <string name="widget_tilawah_empty">点按播放开始收听</string>
     <string name="widget_tilawah_play">播放</string>

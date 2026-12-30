@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Mihrab</string>
-    <string name="widget_name_small">Mihrab · Nästa bön</string>
-    <string name="widget_name_medium">Mihrab · Bönetider</string>
-    <string name="widget_name_large">Mihrab · Bönetider (gammal)</string>
+    <string name="widget_name_small">Nästa bön</string>
+    <string name="widget_name_medium">Bönetider</string>
+    <string name="widget_name_large">Bönetider (gammal)</string>
     <string name="widget_description">Dagens tider på en rad, nästa bön markerad</string>
-    <string name="widget_description_small">Bara nästa bön och dess tid. 2×1.</string>
-    <string name="widget_description_medium">Alla sex tider som kolumner i en bred rad, nästa bön markerad. 4×2, storleken kan ändras.</string>
-    <string name="widget_description_prayer_times">Dagens sex tider på en rad, med stad och hijridatum. 4×1.</string>
+    <string name="widget_description_small">Bara nästa bön och dess tid.</string>
+    <string name="widget_description_medium">Alla sex tider som kolumner i en bred rad, nästa bön markerad.</string>
+    <string name="widget_description_prayer_times">Dagens sex tider på en rad, med stad och hijridatum.</string>
     <string name="widget_description_large_retired">Den tidigare widgeten för bönetider. Den visar nu samma design som den aktuella; det finns ingen anledning att lägga till en ny.</string>
     <string name="widget_description_large">Alla sex tider som en lista bredvid nästa bön. 4×3 — krymp den under tre rader så blir den enradsremsan.</string>
-    <string name="widget_name_log">Mihrab · Logga idag</string>
-    <string name="widget_description_log">Tryck på en bön för att logga den i tid, med nedräkning till nästa. 4×1.</string>
+    <string name="widget_name_log">Logga idag</string>
+    <string name="widget_description_log">Tryck på en bön för att logga den i tid, med nedräkning till nästa.</string>
     <string name="widget_log_today">Idag</string>
     <string name="widget_log_count">%1$d av %2$d</string>
     <string name="widget_log_waiting">%1$s inte loggad än</string>
@@ -59,8 +59,8 @@
     <string name="live_activity_countdown_active">Bönnedräkning aktiv</string>
 
     <!-- ── Streak &amp; Practice ────────────────────────────────────────── -->
-    <string name="widget_name_streak">Mihrab · Räcka</string>
-    <string name="widget_description_streak">Din räcka i tid och de senaste veckorna i aktivitetsgrafen. 4×2.</string>
+    <string name="widget_name_streak">Räcka</string>
+    <string name="widget_description_streak">Din räcka i tid och de senaste veckorna i aktivitetsgrafen.</string>
     <string name="widget_streak_title">RÄCKA</string>
     <string name="widget_streak_best">Bäst %1$d</string>
     <string name="widget_streak_logged">%1$d av 5 idag</string>
@@ -81,8 +81,8 @@
     </plurals>
 
     <!-- ── Continue Reading ─────────────────────────────────────────── -->
-    <string name="widget_name_reading">Mihrab · Fortsätt läsa</string>
-    <string name="widget_description_reading">Var du slutade, och vad dagens khatmah-portion kräver. 4×1, storleken kan ändras.</string>
+    <string name="widget_name_reading">Fortsätt läsa</string>
+    <string name="widget_description_reading">Var du slutade, och vad dagens khatmah-portion kräver.</string>
     <string name="widget_reading_continue">FORTSÄTT</string>
     <string name="widget_reading_play">Spela upp härifrån</string>
     <string name="widget_reading_khatmah_day">KHATMAH · DAG %1$d/%2$d</string>
@@ -117,8 +117,8 @@
     </plurals>
 
     <!-- ── Tasbih ────────────────────────────────────────────────────── -->
-    <string name="widget_name_tasbih">Mihrab · Tasbih</string>
-    <string name="widget_description_tasbih">Räkna dhikr utan att öppna appen. 4×2.</string>
+    <string name="widget_name_tasbih">Tasbih</string>
+    <string name="widget_description_tasbih">Räkna dhikr utan att öppna appen.</string>
     <string name="widget_tasbih_of">av %1$d</string>
     <string name="widget_tasbih_today">Idag %1$d</string>
     <string name="widget_tasbih_inc">+1</string>
@@ -149,8 +149,8 @@
     <!-- The plan's 4x3 mock carries this under the location. -->
     <string name="widget_logged_line">%1$d av %2$d loggade idag</string>
     <!-- ── Hijri Date ────────────────────────────────────────────────── -->
-    <string name="widget_name_hijri">Mihrab · Hijridatum</string>
-    <string name="widget_description_hijri">Dagens hijridatum, och hur långt bort nästa månad är. 2×1, storleken kan ändras.</string>
+    <string name="widget_name_hijri">Hijridatum</string>
+    <string name="widget_description_hijri">Dagens hijridatum, och hur långt bort nästa månad är.</string>
     <string name="widget_hijri_day_month">%1$d %2$s</string>
     <string name="widget_hijri_next">NÄSTA</string>
     <string name="widget_hijri_in_days">%1$s · %2$dd</string>
@@ -212,17 +212,17 @@
     <string name="widget_streak_inline">Räcka %1$dd</string>
     <string name="widget_preview_tap_to_log">Tryck \u2713 för att logga Asr i tid</string>
     <string name="widget_preview_practice_second">dagars räcka \u00b7 Bäst 31 \u00b7 2 av 5 idag</string>
-    <string name="widget_name_tall">Mihrab \u00b7 Bönetider (hög)</string>
-    <string name="widget_description_tall">Dagens sex tider med stad, hijridatum och aktivitetsgrafen. 4×2.</string>
-    <string name="widget_name_log_tall">Mihrab \u00b7 Logga idag (hög)</string>
-    <string name="widget_description_log_tall">Tryck på en bön för att logga den i tid, med nedräkning till nästa och aktivitetsgrafen. 4×2.</string>
+    <string name="widget_name_tall">Bönetider (hög)</string>
+    <string name="widget_description_tall">Dagens sex tider med stad, hijridatum och aktivitetsgrafen.</string>
+    <string name="widget_name_log_tall">Logga idag (hög)</string>
+    <string name="widget_description_log_tall">Tryck på en bön för att logga den i tid, med nedräkning till nästa och aktivitetsgrafen.</string>
     <string name="widget_configure_all_title">Alla widgetar</string>
     <string name="widget_configure_since_adhan">Tid sedan adhan</string>
     <string name="widget_configure_since_adhan_off">Av</string>
     <string name="widget_configure_since_adhan_minutes">%1$d min</string>
     <!-- The Tilawah widget (TilawahGlanceWidget) -->
-    <string name="widget_name_tilawah">Mihrab · Tilawah</string>
-    <string name="widget_description_tilawah">Spela tilawah från hemskärmen. 4×2.</string>
+    <string name="widget_name_tilawah">Tilawah</string>
+    <string name="widget_description_tilawah">Spela tilawah från hemskärmen.</string>
     <string name="widget_tilawah_title">Tilawah</string>
     <string name="widget_tilawah_empty">Tryck på spela för att börja lyssna</string>
     <string name="widget_tilawah_play">Spela upp</string>

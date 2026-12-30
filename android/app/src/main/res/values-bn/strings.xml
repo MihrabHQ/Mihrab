@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Mihrab</string>
-    <string name="widget_name_small">Mihrab · পরবর্তী নামায</string>
-    <string name="widget_name_medium">Mihrab · নামাযের সময়</string>
-    <string name="widget_name_large">Mihrab · নামাযের সময় (পুরনো)</string>
+    <string name="widget_name_small">পরবর্তী নামায</string>
+    <string name="widget_name_medium">নামাযের সময়</string>
+    <string name="widget_name_large">নামাযের সময় (পুরনো)</string>
     <string name="widget_description">আজকের সময়সূচি এক সারিতে, পরবর্তী নামায হাইলাইট করা থাকে</string>
-    <string name="widget_description_small">শুধু পরের নামাজ ও তার সময়। 2×1।</string>
-    <string name="widget_description_medium">ছয়টি সময়ই একটি প্রশস্ত সারি জুড়ে কলাম আকারে, পরবর্তী নামায হাইলাইট করা। 4×2, আকার পরিবর্তনযোগ্য।</string>
-    <string name="widget_description_prayer_times">আজকের ছয়টি সময় এক সারিতে, শহর ও হিজরি তারিখসহ। 4×1।</string>
+    <string name="widget_description_small">শুধু পরের নামাজ ও তার সময়।</string>
+    <string name="widget_description_medium">ছয়টি সময়ই একটি প্রশস্ত সারি জুড়ে কলাম আকারে, পরবর্তী নামায হাইলাইট করা।</string>
+    <string name="widget_description_prayer_times">আজকের ছয়টি সময় এক সারিতে, শহর ও হিজরি তারিখসহ।</string>
     <string name="widget_description_large_retired">নামাযের সময়ের পুরনো উইজেট। এটি এখন বর্তমান উইজেটের মতোই দেখায়; নতুন করে এটি বসানোর কোনো কারণ নেই।</string>
     <string name="widget_description_large">ছয়টি সময়ই পরবর্তী নামাযের পাশে তালিকা আকারে। 4×3 — তিন সারির নিচে ছোট করলে এটি এক-সারির স্ট্রিপ হয়ে যায়।</string>
-    <string name="widget_name_log">Mihrab · আজকের লগ</string>
-    <string name="widget_description_log">সময়মতো লগ করতে একটি নামাজে ট্যাপ করুন, পরেরটির কাউন্টডাউনসহ। 4×1।</string>
+    <string name="widget_name_log">আজকের লগ</string>
+    <string name="widget_description_log">সময়মতো লগ করতে একটি নামাজে ট্যাপ করুন, পরেরটির কাউন্টডাউনসহ।</string>
     <string name="widget_log_today">আজ</string>
     <string name="widget_log_count">%2$d-এর মধ্যে %1$d</string>
     <string name="widget_log_waiting">%1$s এখনও লগ করা হয়নি</string>
@@ -58,8 +58,8 @@
     <string name="live_activity_fgs_channel_desc">নামাযের কাউন্টডাউনের জন্য অভ্যন্তরীণ পরিষেবা চ্যানেল। ব্যবহারকারী-মুখী নয়।</string>
     <string name="live_activity_countdown_active">নামাযের কাউন্টডাউন সক্রিয়</string>
 
-    <string name="widget_name_streak">Mihrab · ধারাবাহিকতা</string>
-    <string name="widget_description_streak">আপনার সময়মতো ধারা ও আমলের গ্রাফের শেষ সপ্তাহগুলো। 4×2।</string>
+    <string name="widget_name_streak">ধারাবাহিকতা</string>
+    <string name="widget_description_streak">আপনার সময়মতো ধারা ও আমলের গ্রাফের শেষ সপ্তাহগুলো।</string>
     <string name="widget_streak_title">ধারাবাহিকতা</string>
     <string name="widget_streak_best">সেরা %1$d</string>
     <string name="widget_streak_logged">আজ 5-এর মধ্যে %1$d</string>
@@ -79,8 +79,8 @@
         <item quantity="other">এই মাসে %1$d রোজা</item>
     </plurals>
 
-    <string name="widget_name_reading">Mihrab · পড়া চালিয়ে যান</string>
-    <string name="widget_description_reading">আপনি যেখানে থেমেছিলেন, এবং আজকের খতমের অংশ কী চায়। 4×1, আকার পরিবর্তনযোগ্য।</string>
+    <string name="widget_name_reading">পড়া চালিয়ে যান</string>
+    <string name="widget_description_reading">আপনি যেখানে থেমেছিলেন, এবং আজকের খতমের অংশ কী চায়।</string>
     <string name="widget_reading_continue">চালিয়ে যান</string>
     <string name="widget_reading_play">এখান থেকে চালান</string>
     <string name="widget_reading_khatmah_day">খতম · দিন %1$d/%2$d</string>
@@ -114,8 +114,8 @@
         <item quantity="other">%1$d বুকমার্ক</item>
     </plurals>
 
-    <string name="widget_name_tasbih">Mihrab · তাসবিহ</string>
-    <string name="widget_description_tasbih">অ্যাপ না খুলে জিকির গণনা করুন। 4×2।</string>
+    <string name="widget_name_tasbih">তাসবিহ</string>
+    <string name="widget_description_tasbih">অ্যাপ না খুলে জিকির গণনা করুন।</string>
     <string name="widget_tasbih_of">%1$d-এর মধ্যে</string>
     <string name="widget_tasbih_today">আজ %1$d</string>
     <string name="widget_tasbih_inc">+1</string>
@@ -139,8 +139,8 @@
     <string name="widget_countdown_format">%1$s পরে</string>
     <string name="widget_since_adhan_format">%2$s থেকে %1$s</string>
     <string name="widget_logged_line">আজ %2$d-এর মধ্যে %1$d লগ করা হয়েছে</string>
-    <string name="widget_name_hijri">Mihrab · হিজরি তারিখ</string>
-    <string name="widget_description_hijri">আজকের হিজরি তারিখ, এবং পরবর্তী মাস কত দূরে। 2×1, আকার পরিবর্তনযোগ্য।</string>
+    <string name="widget_name_hijri">হিজরি তারিখ</string>
+    <string name="widget_description_hijri">আজকের হিজরি তারিখ, এবং পরবর্তী মাস কত দূরে।</string>
     <string name="widget_hijri_day_month">%1$d %2$s</string>
     <string name="widget_hijri_next">পরবর্তী</string>
     <string name="widget_hijri_in_days">%1$s · %2$dd</string>
@@ -197,17 +197,17 @@
     <string name="widget_streak_inline">ধারাবাহিকতা %1$dদি</string>
     <string name="widget_preview_tap_to_log">সময়মতো আসর লগ করতে \u2713-এ ট্যাপ করুন</string>
     <string name="widget_preview_practice_second">দিনের ধারাবাহিকতা \u00b7 সেরা 31 \u00b7 আজ 5-এর মধ্যে 2</string>
-    <string name="widget_name_tall">Mihrab \u00b7 নামাযের সময় (উঁচু)</string>
-    <string name="widget_description_tall">আজকের ছয়টি সময়, শহর, হিজরি তারিখ ও আমলের গ্রাফসহ। 4×2।</string>
-    <string name="widget_name_log_tall">Mihrab \u00b7 আজকের লগ (উঁচু)</string>
-    <string name="widget_description_log_tall">সময়মতো লগ করতে একটি নামাজে ট্যাপ করুন, পরেরটির কাউন্টডাউন ও আমলের গ্রাফসহ। 4×2।</string>
+    <string name="widget_name_tall">নামাযের সময় (উঁচু)</string>
+    <string name="widget_description_tall">আজকের ছয়টি সময়, শহর, হিজরি তারিখ ও আমলের গ্রাফসহ।</string>
+    <string name="widget_name_log_tall">আজকের লগ (উঁচু)</string>
+    <string name="widget_description_log_tall">সময়মতো লগ করতে একটি নামাজে ট্যাপ করুন, পরেরটির কাউন্টডাউন ও আমলের গ্রাফসহ।</string>
     <string name="widget_configure_all_title">সব উইজেট</string>
     <string name="widget_configure_since_adhan">আজানের পর থেকে সময়</string>
     <string name="widget_configure_since_adhan_off">বন্ধ</string>
     <string name="widget_configure_since_adhan_minutes">%1$d মিনিট</string>
     <!-- The Tilawah widget (TilawahGlanceWidget) -->
-    <string name="widget_name_tilawah">Mihrab · তিলাওয়াত</string>
-    <string name="widget_description_tilawah">হোম স্ক্রিন থেকে তিলাওয়াত চালান। 4×2।</string>
+    <string name="widget_name_tilawah">তিলাওয়াত</string>
+    <string name="widget_description_tilawah">হোম স্ক্রিন থেকে তিলাওয়াত চালান।</string>
     <string name="widget_tilawah_title">তিলাওয়াত</string>
     <string name="widget_tilawah_empty">শুনতে শুরু করতে প্লে চাপুন</string>
     <string name="widget_tilawah_play">চালান</string>

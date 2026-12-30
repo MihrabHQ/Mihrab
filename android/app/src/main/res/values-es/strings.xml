@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Mihrab</string>
-    <string name="widget_name_small">Mihrab · Próxima oración</string>
-    <string name="widget_name_medium">Mihrab · Horarios de oración</string>
-    <string name="widget_name_large">Mihrab · Horarios de oración (antiguo)</string>
+    <string name="widget_name_small">Próxima oración</string>
+    <string name="widget_name_medium">Horarios de oración</string>
+    <string name="widget_name_large">Horarios de oración (antiguo)</string>
     <string name="widget_description">Los horarios de hoy en una fila, con la próxima oración resaltada</string>
-    <string name="widget_description_small">Solo la próxima oración y su hora. 2×1.</string>
-    <string name="widget_description_medium">Los seis horarios en columnas en una fila ancha, con la próxima oración resaltada. 4×2, redimensionable.</string>
-    <string name="widget_description_prayer_times">Las seis horas de hoy en una fila, con la ciudad y la fecha hiyrí. 4×1.</string>
+    <string name="widget_description_small">Solo la próxima oración y su hora.</string>
+    <string name="widget_description_medium">Los seis horarios en columnas en una fila ancha, con la próxima oración resaltada.</string>
+    <string name="widget_description_prayer_times">Las seis horas de hoy en una fila, con la ciudad y la fecha hiyrí.</string>
     <string name="widget_description_large_retired">El widget de horarios de oración anterior. Ahora usa el mismo diseño que el actual; no hay motivo para colocar uno nuevo.</string>
     <string name="widget_description_large">Los seis horarios en lista junto a la próxima oración. 4×3 — redúcelo a menos de tres filas y se convierte en la franja de una fila.</string>
-    <string name="widget_name_log">Mihrab · Registrar hoy</string>
-    <string name="widget_description_log">Toca una oración para registrarla a tiempo, con la cuenta atrás hasta la siguiente. 4×1.</string>
+    <string name="widget_name_log">Registrar hoy</string>
+    <string name="widget_description_log">Toca una oración para registrarla a tiempo, con la cuenta atrás hasta la siguiente.</string>
     <string name="widget_log_today">Hoy</string>
     <string name="widget_log_count">%1$d de %2$d</string>
     <string name="widget_log_waiting">%1$s aún sin registrar</string>
@@ -59,8 +59,8 @@
     <string name="live_activity_countdown_active">Cuenta regresiva de oración activa</string>
 
     <!-- ── Streak & Practice ────────────────────────────────────────── -->
-    <string name="widget_name_streak">Mihrab · Racha</string>
-    <string name="widget_description_streak">Tu racha a tiempo y las últimas semanas del gráfico de práctica. 4×2.</string>
+    <string name="widget_name_streak">Racha</string>
+    <string name="widget_description_streak">Tu racha a tiempo y las últimas semanas del gráfico de práctica.</string>
     <string name="widget_streak_title">RACHA</string>
     <string name="widget_streak_best">Mejor %1$d</string>
     <string name="widget_streak_logged">%1$d de 5 hoy</string>
@@ -81,8 +81,8 @@
     </plurals>
 
     <!-- ── Continue Reading ──────────────────────────────────────────── -->
-    <string name="widget_name_reading">Mihrab · Seguir leyendo</string>
-    <string name="widget_description_reading">Dónde lo dejaste y qué pide la porción del khatmah de hoy. 4×1, redimensionable.</string>
+    <string name="widget_name_reading">Seguir leyendo</string>
+    <string name="widget_description_reading">Dónde lo dejaste y qué pide la porción del khatmah de hoy.</string>
     <string name="widget_reading_continue">CONTINUAR</string>
     <string name="widget_reading_play">Reproducir desde aquí</string>
     <string name="widget_reading_khatmah_day">KHATMAH · DÍA %1$d/%2$d</string>
@@ -117,8 +117,8 @@
     </plurals>
 
     <!-- ── Tasbih ────────────────────────────────────────────────────── -->
-    <string name="widget_name_tasbih">Mihrab · Tasbih</string>
-    <string name="widget_description_tasbih">Cuenta dhikr sin abrir la app. 4×2.</string>
+    <string name="widget_name_tasbih">Tasbih</string>
+    <string name="widget_description_tasbih">Cuenta dhikr sin abrir la app.</string>
     <string name="widget_tasbih_of">de %1$d</string>
     <string name="widget_tasbih_today">Hoy %1$d</string>
     <string name="widget_tasbih_inc">+1</string>
@@ -144,8 +144,8 @@
     <string name="widget_since_adhan_format">%2$s hace %1$s</string>
     <string name="widget_logged_line">%1$d de %2$d registradas hoy</string>
     <!-- ── Hijri Date ────────────────────────────────────────────────── -->
-    <string name="widget_name_hijri">Mihrab · Fecha hijri</string>
-    <string name="widget_description_hijri">La fecha hijri de hoy y cuánto falta para el próximo mes. 2×1, redimensionable.</string>
+    <string name="widget_name_hijri">Fecha hijri</string>
+    <string name="widget_description_hijri">La fecha hijri de hoy y cuánto falta para el próximo mes.</string>
     <string name="widget_hijri_day_month">%1$d %2$s</string>
     <string name="widget_hijri_next">PRÓXIMO</string>
     <string name="widget_hijri_in_days">%1$s · %2$dd</string>
@@ -202,17 +202,17 @@
     <string name="widget_streak_inline">Racha %1$dd</string>
     <string name="widget_preview_tap_to_log">Toca \u2713 para registrar Asr a tiempo</string>
     <string name="widget_preview_practice_second">días de racha \u00b7 Mejor 31 \u00b7 2 de 5 hoy</string>
-    <string name="widget_name_tall">Mihrab \u00b7 Horarios de oración (alto)</string>
-    <string name="widget_description_tall">Las seis horas de hoy con la ciudad, la fecha hiyrí y el gráfico de práctica. 4×2.</string>
-    <string name="widget_name_log_tall">Mihrab \u00b7 Registrar hoy (alto)</string>
-    <string name="widget_description_log_tall">Toca una oración para registrarla a tiempo, con la cuenta atrás hasta la siguiente y el gráfico de práctica. 4×2.</string>
+    <string name="widget_name_tall">Horarios de oración (alto)</string>
+    <string name="widget_description_tall">Las seis horas de hoy con la ciudad, la fecha hiyrí y el gráfico de práctica.</string>
+    <string name="widget_name_log_tall">Registrar hoy (alto)</string>
+    <string name="widget_description_log_tall">Toca una oración para registrarla a tiempo, con la cuenta atrás hasta la siguiente y el gráfico de práctica.</string>
     <string name="widget_configure_all_title">Todos los widgets</string>
     <string name="widget_configure_since_adhan">Tiempo desde el adhan</string>
     <string name="widget_configure_since_adhan_off">Desactivado</string>
     <string name="widget_configure_since_adhan_minutes">%1$d min</string>
     <!-- The Tilawah widget (TilawahGlanceWidget) -->
-    <string name="widget_name_tilawah">Mihrab · Tilawah</string>
-    <string name="widget_description_tilawah">Reproduce la tilawah desde la pantalla de inicio. 4×2.</string>
+    <string name="widget_name_tilawah">Tilawah</string>
+    <string name="widget_description_tilawah">Reproduce la tilawah desde la pantalla de inicio.</string>
     <string name="widget_tilawah_title">Tilawah</string>
     <string name="widget_tilawah_empty">Pulsa reproducir para empezar a escuchar</string>
     <string name="widget_tilawah_play">Reproducir</string>

@@ -4,21 +4,21 @@
          are. "Mihrab (Medium)" and "Mihrab (Large)" sat next to each other
          claiming the same 4x2 footprint, so the only way to find out which
          one you wanted was to place one and look. -->
-    <string name="widget_name_small">Mihrab · Next prayer</string>
+    <string name="widget_name_small">Next prayer</string>
     <!-- After the phase 0 merge this is the one prayer-times entry: strip at
          4x2, list at 4x3, list plus the practice graph at 4x4. -->
-    <string name="widget_name_medium">Mihrab · Prayer times</string>
+    <string name="widget_name_medium">Prayer times</string>
     <!-- Retired from the picker, kept registered so nobody's placed widget
          vanishes. See prayer_widget_large_info.xml. -->
-    <string name="widget_name_large">Mihrab · Prayer times (old)</string>
+    <string name="widget_name_large">Prayer times (old)</string>
     <string name="widget_description">Today\'s times in one row, next prayer highlighted</string>
-    <string name="widget_description_small">Just the next prayer and its time. 2×1.</string>
-    <string name="widget_description_medium">All six times as columns across one wide row, next prayer highlighted. 4×2, resizable.</string>
-    <string name="widget_description_prayer_times">Today\'s six times in one row, with the city and the Hijri date. 4×1.</string>
+    <string name="widget_description_small">Just the next prayer and its time.</string>
+    <string name="widget_description_medium">All six times as columns across one wide row, next prayer highlighted.</string>
+    <string name="widget_description_prayer_times">Today\'s six times in one row, with the city and the Hijri date.</string>
     <string name="widget_description_large_retired">The earlier prayer-times widget. It now draws the same design as the current one; there is no reason to place a new one.</string>
     <string name="widget_description_large">All six times as a list beside the next prayer. 4×3 — shrink it below three rows and it becomes the one-row strip.</string>
-    <string name="widget_name_log">Mihrab · Log today</string>
-    <string name="widget_description_log">Tap a prayer to log it on time, with the countdown to the next. 4×1.</string>
+    <string name="widget_name_log">Log today</string>
+    <string name="widget_description_log">Tap a prayer to log it on time, with the countdown to the next.</string>
     <string name="widget_log_today">Today</string>
     <!-- "2 of 5" — logged out of loggable. -->
     <string name="widget_log_count">%1$d of %2$d</string>
@@ -68,8 +68,8 @@
     <string name="live_activity_countdown_active">Prayer countdown active</string>
 
     <!-- ── Streak &amp; Practice ────────────────────────────────────────── -->
-    <string name="widget_name_streak">Mihrab · Streak</string>
-    <string name="widget_description_streak">Your on-time streak and the last weeks of the practice graph. 4×2.</string>
+    <string name="widget_name_streak">Streak</string>
+    <string name="widget_description_streak">Your on-time streak and the last weeks of the practice graph.</string>
     <string name="widget_streak_title">STREAK</string>
     <string name="widget_streak_best">Best %1$d</string>
     <string name="widget_streak_logged">%1$d of 5 today</string>
@@ -92,8 +92,8 @@
     </plurals>
 
     <!-- ── Continue Reading ──────────────────────────────────────────── -->
-    <string name="widget_name_reading">Mihrab · Continue reading</string>
-    <string name="widget_description_reading">Where you left off, and what today\'s khatmah portion asks. 4×1, resizable.</string>
+    <string name="widget_name_reading">Continue reading</string>
+    <string name="widget_description_reading">Where you left off, and what today\'s khatmah portion asks.</string>
     <string name="widget_reading_continue">CONTINUE</string>
     <string name="widget_reading_play">Play from here</string>
     <string name="widget_reading_khatmah_day">KHATMAH · DAY %1$d/%2$d</string>
@@ -128,8 +128,8 @@
     </plurals>
 
     <!-- ── Tasbih ────────────────────────────────────────────────────── -->
-    <string name="widget_name_tasbih">Mihrab · Tasbih</string>
-    <string name="widget_description_tasbih">Count dhikr without opening the app. 4×2.</string>
+    <string name="widget_name_tasbih">Tasbih</string>
+    <string name="widget_description_tasbih">Count dhikr without opening the app.</string>
     <string name="widget_tasbih_of">of %1$d</string>
     <string name="widget_tasbih_today">Today %1$d</string>
     <string name="widget_tasbih_inc">+1</string>
@@ -160,8 +160,8 @@
     <!-- The plan's 4x3 mock carries this under the location. -->
     <string name="widget_logged_line">%1$d of %2$d logged today</string>
     <!-- ── Hijri Date ────────────────────────────────────────────────── -->
-    <string name="widget_name_hijri">Mihrab · Hijri date</string>
-    <string name="widget_description_hijri">Today\'s Hijri date, and how far off the next month is. 2×1, resizable.</string>
+    <string name="widget_name_hijri">Hijri date</string>
+    <string name="widget_description_hijri">Today\'s Hijri date, and how far off the next month is.</string>
     <string name="widget_hijri_day_month">%1$d %2$s</string>
     <string name="widget_hijri_next">NEXT</string>
     <string name="widget_hijri_in_days">%1$s · %2$dd</string>
@@ -220,11 +220,10 @@
     <string name="widget_intent_refresh">Refresh widget</string>
     <string name="widget_intent_tasbih">Count dhikr</string>
     <string name="widget_intent_tilawah">Play Tilawah from the home screen</string>
-    <!-- The picker blurbs, iOS's own. Android's say "4×2, resizable" because
-         that is what a launcher grid is; iOS has families, not cells, and a
-         widget that offers to be resized on a phone that cannot resize it is
-         worse than a widget that says nothing. Everything else in this file is
-         shared between the two platforms. -->
+    <!-- The gallery blurbs, iOS's own: the families there show different
+         things from Android's cells. Everything else in this file is shared
+         between the two platforms. No name or size in either: the picker
+         says both itself. -->
     <string name="widget_ios_description_prayer_times">Today\'s prayer times including Sunrise. After Isha, shows tomorrow.</string>
     <string name="widget_ios_description_hijri">Today\'s Hijri date. On the Lock Screen, with the next prayer.</string>
     <string name="widget_ios_description_log">Tap a prayer to log it on time. Tap again within a minute to undo.</string>
@@ -245,17 +244,17 @@
     <!-- The tall picker entries. Android's picker lists one preview per
          provider at one size, so a widget that means something different at
          one row and at three needs two entries to say so. -->
-    <string name="widget_name_tall">Mihrab \u00b7 Prayer times (tall)</string>
-    <string name="widget_description_tall">Today\'s six times with the city, the Hijri date and the practice graph. 4×2.</string>
-    <string name="widget_name_log_tall">Mihrab \u00b7 Log today (tall)</string>
-    <string name="widget_description_log_tall">Tap a prayer to log it on time, with the countdown to the next and the practice graph. 4×2.</string>
+    <string name="widget_name_tall">Prayer times (tall)</string>
+    <string name="widget_description_tall">Today\'s six times with the city, the Hijri date and the practice graph.</string>
+    <string name="widget_name_log_tall">Log today (tall)</string>
+    <string name="widget_description_log_tall">Tap a prayer to log it on time, with the countdown to the next and the practice graph.</string>
     <string name="widget_configure_all_title">All widgets</string>
     <string name="widget_configure_since_adhan">Time since the adhan</string>
     <string name="widget_configure_since_adhan_off">Off</string>
     <string name="widget_configure_since_adhan_minutes">%1$d min</string>
     <!-- The Tilawah widget (TilawahGlanceWidget) -->
-    <string name="widget_name_tilawah">Mihrab · Tilawah</string>
-    <string name="widget_description_tilawah">Play Tilawah from the home screen. 4×2.</string>
+    <string name="widget_name_tilawah">Tilawah</string>
+    <string name="widget_description_tilawah">Play Tilawah from the home screen.</string>
     <string name="widget_tilawah_title">Tilawah</string>
     <string name="widget_tilawah_empty">Press play to start listening</string>
     <string name="widget_tilawah_play">Play</string>

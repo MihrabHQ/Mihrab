@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Mihrab</string>
-    <string name="widget_name_small">Mihrab · Sıradaki namaz</string>
-    <string name="widget_name_medium">Mihrab · Namaz vakitleri</string>
-    <string name="widget_name_large">Mihrab · Namaz vakitleri (eski)</string>
+    <string name="widget_name_small">Sıradaki namaz</string>
+    <string name="widget_name_medium">Namaz vakitleri</string>
+    <string name="widget_name_large">Namaz vakitleri (eski)</string>
     <string name="widget_description">Bugünün vakitleri tek satırda, sıradaki namaz vurgulanır</string>
-    <string name="widget_description_small">Yalnızca sonraki namaz ve vakti. 2×1.</string>
-    <string name="widget_description_medium">Altı vaktin tümü geniş tek satırda sütunlar halinde, sıradaki namaz vurgulanır. 4×2, yeniden boyutlandırılabilir.</string>
-    <string name="widget_description_prayer_times">Bugünün altı vakti tek satırda, şehir ve hicri tarihle. 4×1.</string>
+    <string name="widget_description_small">Yalnızca sonraki namaz ve vakti.</string>
+    <string name="widget_description_medium">Altı vaktin tümü geniş tek satırda sütunlar halinde, sıradaki namaz vurgulanır.</string>
+    <string name="widget_description_prayer_times">Bugünün altı vakti tek satırda, şehir ve hicri tarihle.</string>
     <string name="widget_description_large_retired">Önceki namaz vakitleri widget\'ı. Artık güncel widget\'la aynı tasarımı kullanıyor; yenisini eklemenin bir anlamı yok.</string>
     <string name="widget_description_large">Altı vaktin tümü sıradaki namazın yanında liste halinde. 4×3 — üç satırın altına küçültüldüğünde tek satırlık şeride dönüşür.</string>
-    <string name="widget_name_log">Mihrab · Bugünü kaydet</string>
-    <string name="widget_description_log">Vaktinde kaydetmek için bir namaza dokunun, sonrakine geri sayımla. 4×1.</string>
+    <string name="widget_name_log">Bugünü kaydet</string>
+    <string name="widget_description_log">Vaktinde kaydetmek için bir namaza dokunun, sonrakine geri sayımla.</string>
     <string name="widget_log_today">Bugün</string>
     <string name="widget_log_count">%2$d üzerinden %1$d</string>
     <string name="widget_log_waiting">%1$s henüz kaydedilmedi</string>
@@ -56,8 +56,8 @@
     <string name="live_activity_fgs_channel_name">Namaz geri sayımı (sistem)</string>
     <string name="live_activity_fgs_channel_desc">Namaz geri sayımı için dahili hizmet kanalı. Kullanıcıya görünmez.</string>
     <string name="live_activity_countdown_active">Namaz geri sayımı etkin</string>
-    <string name="widget_name_streak">Mihrab · Seri</string>
-    <string name="widget_description_streak">Vaktinde kılma seriniz ve ibadet grafiğinin son haftaları. 4×2.</string>
+    <string name="widget_name_streak">Seri</string>
+    <string name="widget_description_streak">Vaktinde kılma seriniz ve ibadet grafiğinin son haftaları.</string>
     <string name="widget_streak_title">SERİ</string>
     <string name="widget_streak_best">En iyi %1$d</string>
     <string name="widget_streak_logged">Bugün 5 üzerinden %1$d</string>
@@ -76,8 +76,8 @@
         <item quantity="one">Bu ay %1$d oruç</item>
         <item quantity="other">Bu ay %1$d oruç</item>
     </plurals>
-    <string name="widget_name_reading">Mihrab · Okumaya devam et</string>
-    <string name="widget_description_reading">Kaldığınız yer ve bugünün vird miktarı. 4×1, yeniden boyutlandırılabilir.</string>
+    <string name="widget_name_reading">Okumaya devam et</string>
+    <string name="widget_description_reading">Kaldığınız yer ve bugünün vird miktarı.</string>
     <string name="widget_reading_continue">DEVAM ET</string>
     <string name="widget_reading_play">Buradan oynat</string>
     <string name="widget_reading_khatmah_day">HATİM · GÜN %1$d/%2$d</string>
@@ -110,8 +110,8 @@
         <item quantity="one">%1$d yer imi</item>
         <item quantity="other">%1$d yer imi</item>
     </plurals>
-    <string name="widget_name_tasbih">Mihrab · Tesbih</string>
-    <string name="widget_description_tasbih">Uygulamayı açmadan zikir sayın. 4×2.</string>
+    <string name="widget_name_tasbih">Tesbih</string>
+    <string name="widget_description_tasbih">Uygulamayı açmadan zikir sayın.</string>
     <string name="widget_tasbih_of">%1$d üzerinden</string>
     <string name="widget_tasbih_today">Bugün %1$d</string>
     <string name="widget_tasbih_inc">+1</string>
@@ -134,8 +134,8 @@
     <string name="widget_countdown_format">%1$s kaldı</string>
     <string name="widget_since_adhan_format">%2$s, %1$s önce</string>
     <string name="widget_logged_line">Bugün %2$d üzerinden %1$d kaydedildi</string>
-    <string name="widget_name_hijri">Mihrab · Hicri tarih</string>
-    <string name="widget_description_hijri">Bugünün hicri tarihi ve sıradaki aya ne kadar kaldığı. 2×1, yeniden boyutlandırılabilir.</string>
+    <string name="widget_name_hijri">Hicri tarih</string>
+    <string name="widget_description_hijri">Bugünün hicri tarihi ve sıradaki aya ne kadar kaldığı.</string>
     <string name="widget_hijri_day_month">%1$d %2$s</string>
     <string name="widget_hijri_next">SIRADAKİ</string>
     <string name="widget_hijri_in_days">%1$s · %2$dg</string>
@@ -192,17 +192,17 @@
     <string name="widget_streak_inline">Seri %1$dg</string>
     <string name="widget_preview_tap_to_log">Asr namazını vaktinde kaydetmek için \u2713\'a dokunun</string>
     <string name="widget_preview_practice_second">gün serisi \u00b7 En iyi 31 \u00b7 Bugün 5 üzerinden 2</string>
-    <string name="widget_name_tall">Mihrab \u00b7 Namaz vakitleri (yüksek)</string>
-    <string name="widget_description_tall">Bugünün altı vakti; şehir, hicri tarih ve ibadet grafiğiyle. 4×2.</string>
-    <string name="widget_name_log_tall">Mihrab \u00b7 Bugünü kaydet (yüksek)</string>
-    <string name="widget_description_log_tall">Vaktinde kaydetmek için bir namaza dokunun, sonrakine geri sayım ve ibadet grafiğiyle. 4×2.</string>
+    <string name="widget_name_tall">Namaz vakitleri (yüksek)</string>
+    <string name="widget_description_tall">Bugünün altı vakti; şehir, hicri tarih ve ibadet grafiğiyle.</string>
+    <string name="widget_name_log_tall">Bugünü kaydet (yüksek)</string>
+    <string name="widget_description_log_tall">Vaktinde kaydetmek için bir namaza dokunun, sonrakine geri sayım ve ibadet grafiğiyle.</string>
     <string name="widget_configure_all_title">Tüm widget’lar</string>
     <string name="widget_configure_since_adhan">Ezandan bu yana geçen süre</string>
     <string name="widget_configure_since_adhan_off">Kapalı</string>
     <string name="widget_configure_since_adhan_minutes">%1$d dk</string>
     <!-- The Tilawah widget (TilawahGlanceWidget) -->
-    <string name="widget_name_tilawah">Mihrab · Tilavet</string>
-    <string name="widget_description_tilawah">Tilaveti ana ekrandan çalın. 4×2.</string>
+    <string name="widget_name_tilawah">Tilavet</string>
+    <string name="widget_description_tilawah">Tilaveti ana ekrandan çalın.</string>
     <string name="widget_tilawah_title">Tilavet</string>
     <string name="widget_tilawah_empty">Dinlemeye başlamak için oynat\'a basın</string>
     <string name="widget_tilawah_play">Oynat</string>

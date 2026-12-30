@@ -8,8 +8,8 @@
   Log Today widget.
 
   The grid is an ImageView the provider fills with a Bitmap, and the picker
-  has no provider, so the preview draws the shape of the thing in text
-  instead of pretending to a graph it cannot render.
+  has no provider: the preview shows the drawable the tall ones show. Without
+  it half the card stood empty, and the widget is its graph.
 
   HEIGHT IS match_parent, NOT A NUMBER.
 
@@ -21,10 +21,6 @@
   targets two, which is taller, so its chips were laid out in 110dp and the
   prayer names and times underneath them were sliced in half by the divider —
   the one widget in the picker that shows what it DOES, showing it broken.
-
-  Three lines, because three is what the card shows at the size it ships at:
-  the label, the number, and the one summary line beneath it. The fourth line
-  this used to carry was the overflow.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
@@ -75,5 +71,14 @@
         android:textSize="11sp"
         android:maxLines="1"
         android:ellipsize="end" />
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="8dp"
+        android:scaleType="fitStart"
+        android:contentDescription="@string/widget_streak_grid_description"
+        android:src="@drawable/widget_preview_graph" />
 
 </LinearLayout>

@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">محراب</string>
-    <string name="widget_name_small">محراب · الصلاة التالية</string>
-    <string name="widget_name_medium">محراب · أوقات الصلاة</string>
-    <string name="widget_name_large">محراب · أوقات الصلاة (القديم)</string>
+    <string name="widget_name_small">الصلاة التالية</string>
+    <string name="widget_name_medium">أوقات الصلاة</string>
+    <string name="widget_name_large">أوقات الصلاة (القديم)</string>
     <string name="widget_description">أوقات اليوم في صف واحد، الصلاة التالية مميزة</string>
-    <string name="widget_description_small">الصلاة التالية ووقتها فقط. 2×1.</string>
-    <string name="widget_description_medium">الأوقات الستة جميعها كأعمدة في صف عريض واحد، مع تمييز الصلاة التالية. 4×2، قابل لتغيير الحجم.</string>
-    <string name="widget_description_prayer_times">أوقات اليوم الستة في صف واحد، مع المدينة والتاريخ الهجري. 4×1.</string>
+    <string name="widget_description_small">الصلاة التالية ووقتها فقط.</string>
+    <string name="widget_description_medium">الأوقات الستة جميعها كأعمدة في صف عريض واحد، مع تمييز الصلاة التالية.</string>
+    <string name="widget_description_prayer_times">أوقات اليوم الستة في صف واحد، مع المدينة والتاريخ الهجري.</string>
     <string name="widget_description_large_retired">ودجة أوقات الصلاة السابقة. أصبحت الآن تعرض نفس تصميم الودجة الحالية؛ فلا داعٍ لإضافة واحدة جديدة.</string>
     <string name="widget_description_large">الأوقات الستة جميعها كقائمة إلى جانب الصلاة التالية. 4×3 — قلّصها إلى أقل من ثلاثة صفوف لتصبح الشريط ذا الصف الواحد.</string>
-    <string name="widget_name_log">محراب · سجل اليوم</string>
-    <string name="widget_description_log">اضغط على صلاة لتسجيلها في وقتها، مع العد التنازلي للصلاة التالية. 4×1.</string>
+    <string name="widget_name_log">سجل اليوم</string>
+    <string name="widget_description_log">اضغط على صلاة لتسجيلها في وقتها، مع العد التنازلي للصلاة التالية.</string>
     <string name="widget_log_today">اليوم</string>
     <string name="widget_log_count">%1$d من %2$d</string>
     <string name="widget_log_waiting">لم يُسجَّل %1$s بعد</string>
@@ -58,8 +58,8 @@
     <string name="live_activity_fgs_channel_desc">قناة خدمة داخلية للعد التنازلي للصلاة. غير مرئية للمستخدم.</string>
     <string name="live_activity_countdown_active">العد التنازلي للصلاة نشط</string>
 
-    <string name="widget_name_streak">محراب · التتابع</string>
-    <string name="widget_description_streak">تتابعك في الالتزام بالوقت، والأسابيع الأخيرة من الرسم البياني للالتزام. 4×2.</string>
+    <string name="widget_name_streak">التتابع</string>
+    <string name="widget_description_streak">تتابعك في الالتزام بالوقت، والأسابيع الأخيرة من الرسم البياني للالتزام.</string>
     <string name="widget_streak_title">التتابع</string>
     <string name="widget_streak_best">الأفضل %1$d</string>
     <string name="widget_streak_logged">%1$d من 5 اليوم</string>
@@ -91,8 +91,8 @@
         <item quantity="other">%1$d يوم صيام هذا الشهر</item>
     </plurals>
 
-    <string name="widget_name_reading">محراب · متابعة القراءة</string>
-    <string name="widget_description_reading">من حيث توقفت، ومقدار وِرد الختمة لليوم. 4×1، قابل لتغيير الحجم.</string>
+    <string name="widget_name_reading">متابعة القراءة</string>
+    <string name="widget_description_reading">من حيث توقفت، ومقدار وِرد الختمة لليوم.</string>
     <string name="widget_reading_continue">متابعة</string>
     <string name="widget_reading_play">التشغيل من هنا</string>
     <string name="widget_reading_khatmah_day">الختمة · اليوم %1$d/%2$d</string>
@@ -142,8 +142,8 @@
         <item quantity="other">%1$d إشارة مرجعية</item>
     </plurals>
 
-    <string name="widget_name_tasbih">محراب · التسبيح</string>
-    <string name="widget_description_tasbih">عدّ الذكر دون فتح التطبيق. 4×2.</string>
+    <string name="widget_name_tasbih">التسبيح</string>
+    <string name="widget_description_tasbih">عدّ الذكر دون فتح التطبيق.</string>
     <string name="widget_tasbih_of">من %1$d</string>
     <string name="widget_tasbih_today">اليوم %1$d</string>
     <string name="widget_tasbih_inc">+1</string>
@@ -171,8 +171,8 @@
     <string name="widget_countdown_format">بعد %1$s</string>
     <string name="widget_since_adhan_format">%2$s منذ %1$s</string>
     <string name="widget_logged_line">%1$d من %2$d مسجلة اليوم</string>
-    <string name="widget_name_hijri">محراب · التاريخ الهجري</string>
-    <string name="widget_description_hijri">التاريخ الهجري لليوم، والمدة المتبقية حتى الشهر القادم. 2×1، قابل لتغيير الحجم.</string>
+    <string name="widget_name_hijri">التاريخ الهجري</string>
+    <string name="widget_description_hijri">التاريخ الهجري لليوم، والمدة المتبقية حتى الشهر القادم.</string>
     <string name="widget_hijri_day_month">%1$d %2$s</string>
     <string name="widget_hijri_next">القادم</string>
     <string name="widget_hijri_in_days">%1$s · %2$dي</string>
@@ -237,17 +237,17 @@
     <string name="widget_streak_inline">التتابع %1$dي</string>
     <string name="widget_preview_tap_to_log">اضغط \u2713 لتسجيل العصر في وقتها</string>
     <string name="widget_preview_practice_second">يومًا متتاليًا \u00b7 الأفضل 31 \u00b7 2 من 5 اليوم</string>
-    <string name="widget_name_tall">محراب \u00b7 أوقات الصلاة (الطويل)</string>
-    <string name="widget_description_tall">أوقات اليوم الستة مع المدينة والتاريخ الهجري والرسم البياني للالتزام. 4×2.</string>
-    <string name="widget_name_log_tall">محراب \u00b7 سجل اليوم (الطويل)</string>
-    <string name="widget_description_log_tall">اضغط على صلاة لتسجيلها في وقتها، مع العد التنازلي للصلاة التالية والرسم البياني للالتزام. 4×2.</string>
+    <string name="widget_name_tall">أوقات الصلاة (الطويل)</string>
+    <string name="widget_description_tall">أوقات اليوم الستة مع المدينة والتاريخ الهجري والرسم البياني للالتزام.</string>
+    <string name="widget_name_log_tall">سجل اليوم (الطويل)</string>
+    <string name="widget_description_log_tall">اضغط على صلاة لتسجيلها في وقتها، مع العد التنازلي للصلاة التالية والرسم البياني للالتزام.</string>
     <string name="widget_configure_all_title">كل الودجات</string>
     <string name="widget_configure_since_adhan">الوقت منذ الأذان</string>
     <string name="widget_configure_since_adhan_off">إيقاف</string>
     <string name="widget_configure_since_adhan_minutes">%1$d د</string>
     <!-- The Tilawah widget (TilawahGlanceWidget) -->
-    <string name="widget_name_tilawah">محراب · تلاوة</string>
-    <string name="widget_description_tilawah">شغّل التلاوة من الشاشة الرئيسية. 4×2.</string>
+    <string name="widget_name_tilawah">تلاوة</string>
+    <string name="widget_description_tilawah">شغّل التلاوة من الشاشة الرئيسية.</string>
     <string name="widget_tilawah_title">تلاوة</string>
     <string name="widget_tilawah_empty">اضغط تشغيل لتبدأ الاستماع</string>
     <string name="widget_tilawah_play">تشغيل</string>
