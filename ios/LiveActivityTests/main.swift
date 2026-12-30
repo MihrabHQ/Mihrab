@@ -57,4 +57,12 @@ d.nextEpochSeconds = date(dst, 320).timeIntervalSince1970
 check("on the clock-change day the shown day is still right", d.shownDayKey(calendar: cal) == dst)
 let a7 = d.aim(at: date(dst, 321), calendar: cal)
 check("and the next event after it is placed on the clock", a7.key == "Dhuhr" && cal.component(.hour, from: Date(timeIntervalSince1970: a7.epoch)) == 11)
+// The accent on a dark card: Mihrab's green, black, a deep blue, and one that reads as it is.
+for c in [(0.122, 0.373, 0.290), (0, 0, 0), (0.05, 0.1, 0.5), (0.04, 0.52, 1)] as [CardInk.RGB] {
+  let x = CardInk.readable(c)
+  check("an accent is readable on the card (\(CardInk.contrast(c, CardInk.ground)) to \(CardInk.contrast(x, CardInk.ground)), rgb \(Int(x.r * 255)) \(Int(x.g * 255)) \(Int(x.b * 255)))",
+    CardInk.contrast(x, CardInk.ground) >= CardInk.enough && max(x.r, x.g, x.b) <= 1)
+}
+let gold: CardInk.RGB = (0.95, 0.8, 0.4)
+check("one that already is stays as it is", CardInk.readable(gold) == gold)
 print(ok ? "AIM OK" : "AIM FAILED"); exit(ok ? 0 : 1)

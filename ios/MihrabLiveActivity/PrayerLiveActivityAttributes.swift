@@ -213,6 +213,50 @@ extension PrayerLiveActivityAttributes.ContentState {
   }
 }
 
+// MARK: - The accent, readable on the card
+
+/// The card, the Dynamic Island and the Mac's menu bar are dark whatever the
+/// theme, and the pill in a light menu bar is a grey (`ground`). An accent made
+/// for a light page — Mihrab's own green — was all but lost there.
+enum CardInk {
+  typealias RGB = (r: Double, g: Double, b: Double)
+  /// The lightest thing the accent is drawn on.
+  static let ground: RGB = (0.29, 0.29, 0.29)
+  /// WCAG's figure for text.
+  static let enough = 4.5
+
+  static func contrast(_ a: RGB, _ b: RGB) -> Double {
+    let x = luminance(a), y = luminance(b)
+    return (max(x, y) + 0.05) / (min(x, y) + 0.05)
+  }
+
+  /// `c` as it is where it can be read; otherwise the same hue brighter, and
+  /// then paler, only as far as it takes.
+  static func readable(_ c: RGB) -> RGB {
+    func reads(_ x: RGB) -> Bool { contrast(x, ground) >= enough && luminance(x) > luminance(ground) }
+    if reads(c) { return c }
+    let top = max(c.r, c.g, c.b)
+    let most = top > 0 ? max(1, 0.85 / top) : 1
+    for i in 1...20 {
+      let k = 1 + (most - 1) * Double(i) / 20
+      let x: RGB = (c.r * k, c.g * k, c.b * k)
+      if reads(x) { return x }
+    }
+    let bright: RGB = (c.r * most, c.g * most, c.b * most)
+    for i in 1...20 {
+      let t = Double(i) / 20
+      let x: RGB = (bright.r + (1 - bright.r) * t, bright.g + (1 - bright.g) * t, bright.b + (1 - bright.b) * t)
+      if reads(x) { return x }
+    }
+    return (1, 1, 1)
+  }
+
+  private static func luminance(_ c: RGB) -> Double {
+    func linear(_ v: Double) -> Double { v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4) }
+    return 0.2126 * linear(c.r) + 0.7152 * linear(c.g) + 0.0722 * linear(c.b)
+  }
+}
+
 // MARK: - What the card aims at, worked out when it is drawn
 
 /**

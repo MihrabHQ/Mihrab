@@ -78,12 +78,12 @@ private func prayerActivityConfiguration() -> ActivityConfiguration<PrayerLiveAc
     } minimal: {
       // Beside another app's this is a circle of its own, which stays.
       if leavesIslandBare(context.state) {
-        MihrabMark(color: liveActivityAccent(state: context.state), height: 16)
+        MihrabMark(color: liveActivityInk(state: context.state), height: 16)
       } else {
         DynamicIslandMinimal(state: context.state)
       }
     }
-    .keylineTint(liveActivityAccent(state: context.state))
+    .keylineTint(liveActivityInk(state: context.state))
   }
 }
 
@@ -204,6 +204,7 @@ private struct FamilyContent: View {
 private struct SmallLiveActivityView: View {
   let state: PrayerLiveActivityAttributes.ContentState
   private let now = Date()
+  @Environment(\.colorScheme) private var scheme
 
   init(state: PrayerLiveActivityAttributes.ContentState) {
     self.state = state
@@ -228,7 +229,7 @@ private struct SmallLiveActivityView: View {
       CountdownText(
         aim: aim, now: now,
         font: .system(.title3, design: .rounded).weight(.semibold),
-        color: liveActivityAccent(state: state)
+        color: scheme == .dark ? liveActivityInk(state: state) : liveActivityAccent(state: state)
       )
       .multilineTextAlignment(.trailing)
     }
@@ -315,7 +316,7 @@ private struct PrayerProgressBar: View {
         label: { EmptyView() }, currentValueLabel: { EmptyView() }
       )
       .progressViewStyle(.linear)
-      .tint(liveActivityAccent(state: state))
+      .tint(liveActivityInk(state: state))
       .frame(height: height)
     } else {
       Capsule()
@@ -345,7 +346,7 @@ private struct PrayerStrip: View {
               .font(.system(size: nameSize, weight: .medium))
               .foregroundColor(
                 row.key == lit
-                  ? liveActivityAccent(state: state)
+                  ? liveActivityInk(state: state)
                   : Color.white.opacity(0.5)
               )
               .lineLimit(1)
@@ -387,7 +388,7 @@ private struct LockScreenLiveActivityView: View {
       // pinned to the trailing edge.
       HStack(alignment: .firstTextBaseline, spacing: 8) {
         Circle()
-          .fill(liveActivityAccent(state: state))
+          .fill(liveActivityInk(state: state))
           .frame(width: 8, height: 8)
           .alignmentGuide(.firstTextBaseline) { d in d[.bottom] - 1 }
 
@@ -407,7 +408,7 @@ private struct LockScreenLiveActivityView: View {
         CountdownText(
           aim: aim, now: now,
           font: .system(.title3, design: .rounded).weight(.semibold),
-          color: liveActivityAccent(state: state)
+          color: liveActivityInk(state: state)
         )
         .multilineTextAlignment(.trailing)
       }
@@ -487,7 +488,7 @@ private struct MihrabMark: View {
 private struct DynamicIslandCompactLeading: View {
   let state: PrayerLiveActivityAttributes.ContentState
   var body: some View {
-    MihrabMark(color: liveActivityAccent(state: state), height: 18)
+    MihrabMark(color: liveActivityInk(state: state), height: 18)
       .padding(.leading, 2)
   }
 }
@@ -499,7 +500,7 @@ private struct DynamicIslandCompactTrailing: View {
     let now = Date()
     let aim = state.aim(at: now)
     let font = Font.system(.body, design: .rounded).weight(.semibold)
-    let countdown = CountdownText(aim: aim, now: now, font: font, color: liveActivityAccent(state: state))
+    let countdown = CountdownText(aim: aim, now: now, font: font, color: liveActivityInk(state: state))
     // A running timer takes all the width it is offered: the Dynamic Island
     // was as wide as it can be, and the Mac's menu bar offers more still. It
     // is given the room its digits need.
@@ -527,7 +528,7 @@ private struct DynamicIslandMinimal: View {
     CountdownText(
       aim: state.aim(at: now), now: now,
       font: .system(.caption, design: .rounded).weight(.semibold),
-      color: liveActivityAccent(state: state)
+      color: liveActivityInk(state: state)
     )
   }
 }
@@ -538,7 +539,7 @@ private struct DynamicIslandLeading: View {
   var body: some View {
     let aim = state.aim(at: Date())
     HStack(spacing: 8) {
-      MihrabMark(color: liveActivityAccent(state: state), height: 26)
+      MihrabMark(color: liveActivityInk(state: state), height: 26)
       VStack(alignment: .leading, spacing: 1) {
         Text(aim.label)
           .font(.system(size: 16, weight: .semibold))
@@ -563,7 +564,7 @@ private struct DynamicIslandTrailing: View {
     CountdownText(
       aim: state.aim(at: now), now: now,
       font: .system(.title2, design: .rounded).weight(.semibold),
-      color: liveActivityAccent(state: state)
+      color: liveActivityInk(state: state)
     )
     .multilineTextAlignment(.trailing)
     .padding(.trailing, 6)
@@ -598,6 +599,18 @@ private func liveActivityAccent(
     return Color(uiColor: .systemBlue)
   }
   return Color(hex: state.accentHex) ?? Color(red: 0.13, green: 0.77, blue: 0.37) // green-500
+}
+
+/// The accent for what is drawn in it — the mark, the countdown, the bar —
+/// on a card that is dark in every theme (`CardInk`).
+@available(iOS 16.1, macCatalyst 27.3, *)
+private func liveActivityInk(state: PrayerLiveActivityAttributes.ContentState) -> Color {
+  let accent = UIColor(liveActivityAccent(state: state))
+    .resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark))
+  var (r, g, b, a): (CGFloat, CGFloat, CGFloat, CGFloat) = (0, 0, 0, 0)
+  guard accent.getRed(&r, green: &g, blue: &b, alpha: &a) else { return .white }
+  let ink = CardInk.readable((Double(r), Double(g), Double(b)))
+  return Color(red: ink.r, green: ink.g, blue: ink.b)
 }
 
 /// The Lock Screen card's background tint.
