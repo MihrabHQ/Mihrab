@@ -7,6 +7,8 @@ import { fetchPrayerTimesUnified } from '../src/providers/fetchPrayerTimes';
 import { joinedTo, minutesOf, readTimetable, writeTemplate } from '../src/ownTimetable/csv';
 import { daysToShow, readFor, templateFor } from '../src/ownTimetable/load';
 import { ownTimetableNote } from '../src/ownTimetable/note';
+import { savedPlace, switched, tableHere } from '../src/ownTimetable/use';
+import type { PrayerAppSettings } from '../src/settings/types';
 import { misfitOf } from '../src/ownTimetable/sunCheck';
 import { getEffectiveDataProvider } from '../src/settings/effectiveProvider';
 import { offsetsFor } from '../src/settings/prayerOffsets';
@@ -248,7 +250,7 @@ describe('one to a place', () => {
     expect(other).toMatchObject({ ok: true, preview: { table: { id: 'a', from: '2027-02-01' }, instead: { id: 'a' } } });
     const fresh = await readFor(next, town, RULES, 'City', null);
     if (!fresh.ok) throw new Error('refused');
-    expect(fresh.preview.table).toMatchObject({ name: 'City', place: 'City', ...town });
+    expect(fresh.preview.table).toMatchObject({ name: '', place: 'City', ...town });
     expect(withTable([A, B], fresh.preview.table)).toHaveLength(3);
   });
 
@@ -261,6 +263,29 @@ describe('one to a place', () => {
     const many = Array.from({ length: 12 }, (_, i) => table({ id: `t${i}`, latitude: i * 5, loadedAt: i }));
     expect(coerceOwnTimetables([...many, null, { id: 'x' }])).toHaveLength(8);
     expect(coerceOwnTimetables('x')).toBeUndefined();
+  });
+});
+
+describe('put in use', () => {
+  const settings = { locationMode: 'manual', manualLatitude: 37.04, manualLongitude: 45.1, locationPresets: [], ownTimetables: [table()], dataProvider: 'own_timetable', dataProviderAuto: true, calculationMethod: 'auto' } as never as PrayerAppSettings;
+
+  it('one switch goes to the app’s times and back, and the table stays', () => {
+    noteOwnTimetables(settings.ownTimetables);
+    expect(tableHere(settings, new Date())).toMatchObject({ table: { id: 'a' }, used: true });
+    const off = { ...settings, ...switched(settings.ownTimetables, table(), false, 7) };
+    expect(tableHere(off, new Date())).toMatchObject({ table: { id: 'a', off: true }, used: false });
+    const on = { ...off, ...switched(off.ownTimetables, off.ownTimetables![0]!, true, 8) };
+    expect(tableHere(on, new Date())).toMatchObject({ table: { id: 'a', days: table().days }, used: true });
+  });
+
+  it('its place is saved, once, and is the one in use where it was set by hand', () => {
+    const saved = savedPlace(settings, table());
+    expect(saved.locationPresets).toMatchObject([{ name: 'Oshnavieh', ...OSHNAVIEH }]);
+    expect(saved.activeLocationPresetId).toBe(saved.locationPresets![0]!.id);
+    expect(savedPlace({ ...settings, ...saved }, table({ latitude: 37.06 }))).toEqual({});
+    expect(savedPlace({ ...settings, locationMode: 'automatic' }, table()).activeLocationPresetId).toBeUndefined();
+    const full = Array.from({ length: 12 }, (_, i) => ({ id: `${i}`, name: 'x', latitude: i, longitude: 0 }));
+    expect(savedPlace({ ...settings, locationPresets: full }, table())).toEqual({});
   });
 });
 

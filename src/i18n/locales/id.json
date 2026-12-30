@@ -4860,7 +4860,7 @@
     "before": "Mulai pada {{date}}. Sampai saat itu Anda melihat waktu Mihrab sendiri.",
     "over": "Berakhir pada {{date}}. Anda melihat waktu Mihrab sendiri sampai memuat yang baru.",
     "check": "Periksa sebelum dipakai",
-    "name": "Masjid atau kota",
+    "name": "Nama masjid (opsional)",
     "appTime": "Mihrab {{time}}",
     "offsets": "Penyesuaian per salat tidak dipakai pada waktu ini.",
     "jumps": "Ini berubah lebih dari sepuluh menit dari hari sebelumnya. Pastikan sudah benar:",

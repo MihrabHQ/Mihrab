@@ -22,8 +22,9 @@ import type { TextKey } from '../../../i18n/textKey';
 import { hasFilePicker, pickFile } from '../../../native/FilePicker';
 import type { CsvProblem, OwnCell } from '../../../ownTimetable/csv';
 import { readFor, templateFor, yearToFill, type LoadResult, type Preview } from '../../../ownTimetable/load';
-import { getEffectiveDataProvider, resolveCoordsFromSettings } from '../../../settings/effectiveProvider';
-import { MOST_TABLES, OWN_KEYS, WHOLE_YEAR, dateOfKey, liveTables, noteOwnTimetables, ownDayCount, ownLastDay, removedTable, standingOf, tableAt, tableOfPlace, withTable, type OwnTimetable } from '../../../settings/ownTimetable';
+import { resolveCoordsFromSettings } from '../../../settings/effectiveProvider';
+import { MOST_TABLES, OWN_KEYS, WHOLE_YEAR, dateOfKey, liveTables, ownDayCount, ownLastDay, removedTable, standingOf, tableOfPlace, type OwnTimetable } from '../../../settings/ownTimetable';
+import { savedPlace, switched, tableChange, tableHere } from '../../../ownTimetable/use';
 import type { PrayerAppSettings } from '../../../settings/types';
 import { discardExportFile, handOver, writeTextFile } from '../../../sync/exportFile';
 import { utf8Decode } from '../../../sync/secureRandom';
@@ -82,9 +83,8 @@ export function OwnTimetableSettingsScreen() {
   const place = placeName(settings);
   const tables = settings.ownTimetables;
   // The one that answers for this place — its own, or a near place's — and the rest.
-  const here = coords ? tableAt(tables, coords, new Date(now)) : null;
+  const { table: here, used } = tableHere(settings, new Date(now));
   const others = liveTables(tables).filter(o => o.id !== here?.id).sort((a, b) => a.place.localeCompare(b.place));
-  const used = !!coords && getEffectiveDataProvider(settings.dataProviderAuto, settings.dataProvider, coords, settings.calculationMethod) === 'own_timetable';
 
   const [busy, setBusy] = useState<'save' | 'open' | null>(null);
   const [wrong, setWrong] = useState<string[] | null>(null);
@@ -158,19 +158,12 @@ export function OwnTimetableSettingsScreen() {
     }
   };
 
-  /** Told before the settings change, so the screens that answer to them find it. */
-  const put = (table: OwnTimetable, patch: Partial<PrayerAppSettings> = {}) => {
-    const ownTimetables = withTable(tables, table);
-    noteOwnTimetables(ownTimetables);
-    updateSettings({ ownTimetables, ...patch });
-  };
-  /** Automatic takes the table for its place; named as well, for the screens that watch the source. */
-  const ON = { dataProvider: 'own_timetable', dataProviderAuto: true } as const;
-  const OFF = { dataProvider: 'aladhan', dataProviderAuto: true } as const;
+  const put = (table: OwnTimetable) => updateSettings(tableChange(tables, table));
 
   const onUse = () => {
     if (!preview) return;
-    put({ ...preview.table, name: name.trim(), off: undefined, loadedAt: Date.now() }, ON);
+    const table = { ...preview.table, name: name.trim() };
+    updateSettings({ ...switched(tables, table, true, Date.now()), ...savedPlace(settings, table) });
     setPreview(null);
     setPasted('');
   };
@@ -178,7 +171,7 @@ export function OwnTimetableSettingsScreen() {
   const onRemove = (table: OwnTimetable) => {
     Alert.alert(`${t('ownTimetable.remove')} · ${titleOf(table)}`, t('ownTimetable.removeHelp'), [
       { text: t('common.cancel'), style: 'cancel' },
-      { text: t('ownTimetable.remove'), style: 'destructive', onPress: () => put(removedTable(table, Date.now()), table.id === here?.id && used ? OFF : {}) },
+      { text: t('ownTimetable.remove'), style: 'destructive', onPress: () => updateSettings({ ...tableChange(tables, removedTable(table, Date.now())), ...(table.id === here?.id && used ? { dataProvider: 'aladhan', dataProviderAuto: true } : {}) }) },
     ]);
   };
 
@@ -272,7 +265,7 @@ export function OwnTimetableSettingsScreen() {
               title={t('ownTimetable.useHere')}
               help={t('ownTimetable.useHereHelp')}
               value={used}
-              onValueChange={on => put({ ...here, off: on ? undefined : true, loadedAt: Date.now() }, on ? ON : OFF)}
+              onValueChange={on => updateSettings(switched(tables, here, on, Date.now()))}
             />
           )}
           {ownDayCount(here) >= WHOLE_YEAR ? (

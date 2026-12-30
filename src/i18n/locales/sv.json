@@ -4860,7 +4860,7 @@
     "before": "Den börjar {{date}}. Till dess ser du Mihrabs egna tider.",
     "over": "Den slutade {{date}}. Du ser Mihrabs egna tider tills du läser in en ny.",
     "check": "Kontrollera innan du använder den",
-    "name": "Moské eller stad",
+    "name": "Moskéns namn (valfritt)",
     "appTime": "Mihrab {{time}}",
     "offsets": "Justeringar per bön används inte för de här tiderna.",
     "jumps": "De här ändras mer än tio minuter från dagen innan. Kontrollera att de stämmer:",

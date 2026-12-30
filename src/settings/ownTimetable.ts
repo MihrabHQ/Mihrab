@@ -235,7 +235,7 @@ export function ownTimetableKey(latitude: number, longitude: number): string {
   return t ? keyOf(t) : '';
 }
 
-function kmBetween(a: Point, b: Point): number {
+export function kmBetween(a: Point, b: Point): number {
   const rad = Math.PI / 180;
   const h = Math.sin(((b.latitude - a.latitude) * rad) / 2) ** 2 + Math.cos(a.latitude * rad) * Math.cos(b.latitude * rad) * Math.sin(((b.longitude - a.longitude) * rad) / 2) ** 2;
   return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(h)));

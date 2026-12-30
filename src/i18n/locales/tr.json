@@ -4860,7 +4860,7 @@
     "before": "{{date}} tarihinde başlıyor. O güne kadar Mihrab’ın kendi vakitlerini görürsünüz.",
     "over": "{{date}} tarihinde bitti. Yenisini yükleyene kadar Mihrab’ın kendi vakitlerini görürsünüz.",
     "check": "Kullanmadan önce kontrol edin",
-    "name": "Cami veya şehir",
+    "name": "Caminin adı (isteğe bağlı)",
     "appTime": "Mihrab {{time}}",
     "offsets": "Vakit başına kaydırmalar bu vakitlere uygulanmaz.",
     "jumps": "Bunlar bir önceki güne göre on dakikadan fazla değişiyor. Doğru olduklarını kontrol edin:",

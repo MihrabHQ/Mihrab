@@ -4863,7 +4863,7 @@
     "before": "Empieza el {{date}}. Hasta entonces ves los horarios de Mihrab.",
     "over": "Terminó el {{date}}. Ves los horarios de Mihrab hasta que cargues una nueva.",
     "check": "Comprueba antes de usarla",
-    "name": "Mezquita o ciudad",
+    "name": "Nombre de la mezquita (opcional)",
     "appTime": "Mihrab {{time}}",
     "offsets": "Los ajustes por oración no se aplican a estos horarios.",
     "jumps": "Estas cambian más de diez minutos respecto al día anterior. Comprueba que son correctas:",

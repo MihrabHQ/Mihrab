@@ -106,7 +106,8 @@ export async function readFor(text: string, p: Place, s: Rules, place: string, o
     ...(zone ? { zone } : {}),
     ...joined,
     id: old?.id ?? `${now.getTime().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
-    name: old?.name || place,
+    // The mosque's, for the reader to give; without one it is "your mosque's timetable", not the city again.
+    name: old?.name ?? '',
     place: old?.place || place,
     repeats: false,
     loadedAt: now.getTime(),

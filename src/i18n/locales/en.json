@@ -4860,7 +4860,7 @@
     "before": "It begins on {{date}}. Until then you see Mihrab’s own times.",
     "over": "It ended on {{date}}. You see Mihrab’s own times until you load a new one.",
     "check": "Check before you use it",
-    "name": "Mosque or city",
+    "name": "Mosque’s name (optional)",
     "appTime": "Mihrab {{time}}",
     "offsets": "Per-prayer offsets are not used with these times.",
     "jumps": "These move by more than ten minutes from the day before. Check that they are right:",

@@ -111,6 +111,7 @@ export type LocationSlice = Pick<
   | 'locationPresets'
   | 'activeLocationPresetId'
   // Each location's own source, shown in the location lists.
+  | 'ownTimetables'
   | 'locationProviders'
   | 'dataProvider'
   | 'dataProviderAuto'
@@ -417,6 +418,7 @@ export function PrayerSettingsProvider({
       locationOnboardingComplete: settings.locationOnboardingComplete,
       locationPresets: settings.locationPresets,
       activeLocationPresetId: settings.activeLocationPresetId,
+      ownTimetables: settings.ownTimetables,
       locationProviders: settings.locationProviders,
       dataProvider: settings.dataProvider,
       dataProviderAuto: settings.dataProviderAuto,
@@ -434,6 +436,7 @@ export function PrayerSettingsProvider({
       settings.locationPresets,
       settings.activeLocationPresetId,
       settings.calculationMethod,
+      settings.ownTimetables,
       settings.locationProviders,
       settings.dataProvider,
       settings.dataProviderAuto,

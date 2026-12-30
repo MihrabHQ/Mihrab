@@ -3,7 +3,7 @@
 // feedback (pressed opacity / ripple) is the right affordance here.
 import { useLocationFreshness } from '../../prayer/locationFreshness';
 import { askLiveRecheck } from '../../location/liveMove';
-import { memo, useCallback, useMemo, useState } from 'react';
+import { Fragment, memo, useCallback, useMemo, useState } from 'react';
 import {
   Modal,
   Platform,
@@ -19,6 +19,9 @@ import { useAppPalette } from '../../hooks/useAppPalette';
 import { useFontScale } from '../../hooks/useFontScale';
 import { findPreset } from '../../settings/locationPresets';
 import { locationSourceLine } from '../../settings/locationSourceLine';
+import { standingOf } from '../../settings/ownTimetable';
+import { switched, tableHere } from '../../ownTimetable/use';
+import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import { MY_LOCATION_KEY } from '../../settings/locationProviders';
 import { cardEdgeStyle } from '../../theme/chrome';
 import { RADIUS, SPACING } from '../../theme/tokens';
@@ -219,6 +222,29 @@ function LocationChipImpl({ compactHeader = false, column = false, ink, besideQi
     askLiveRecheck();
     setOpen(false);
   }, []);
+
+  /**
+   * The mosque's own timetable or the app's times, for the place on show and
+   * under its row: only where the reader has loaded one that is not over
+   * (Settings › Prayer times › Your mosque's timetable).
+   */
+  const now = new Date();
+  const { table, used } = open ? tableHere(settings, now) : { table: null, used: false };
+  const timesHere =
+    table && standingOf(table, now).state !== 'over' ? (
+      <View style={styles.timesHere}>
+        <SegmentedControl
+          testID="location-own-timetable"
+          accessibilityLabel={t('ownTimetable.useHere')}
+          segments={[
+            { key: 'own', label: table.name || t('providers.own_timetable.name') },
+            { key: 'app', label: t('ownTimetable.appTime', { time: '' }).trim() },
+          ]}
+          value={used ? 'own' : 'app'}
+          onChange={key => updateSettings(switched(settings.ownTimetables, table, key === 'own', Date.now()))}
+        />
+      </View>
+    ) : null;
 
   const onPick = useCallback(
     (id: string) => {
@@ -438,6 +464,8 @@ function LocationChipImpl({ compactHeader = false, column = false, ink, besideQi
                 {t('locations.empty')}
               </Text>
             ) : null}
+            {isAuto ? timesHere : null}
+            {!isAuto && !activePreset ? timesHere : null}
             {presets.map(preset => {
               // Only while the app is actually on it. On automatic the
               // stored id is a memory of the last one used, not a claim
@@ -445,8 +473,8 @@ function LocationChipImpl({ compactHeader = false, column = false, ink, besideQi
               const isActive =
                 !isAuto && preset.id === settings.activeLocationPresetId;
               return (
+                <Fragment key={preset.id}>
                 <Pressable
-                  key={preset.id}
                   accessibilityRole="button"
                   accessibilityLabel={preset.name}
                   accessibilityState={{ selected: isActive }}
@@ -468,6 +496,8 @@ function LocationChipImpl({ compactHeader = false, column = false, ink, besideQi
                     <CheckIcon size={17} color={palette.accent} />
                   ) : null}
                 </Pressable>
+                {isActive ? timesHere : null}
+                </Fragment>
               );
             })}
 
@@ -495,6 +525,7 @@ function LocationChipImpl({ compactHeader = false, column = false, ink, besideQi
 export const LocationChip = memo(LocationChipImpl);
 
 const styles = StyleSheet.create({
+  timesHere: { paddingHorizontal: SPACING.sm, paddingVertical: SPACING.xs },
   notUpdated: {
     paddingHorizontal: SPACING.sm,
     paddingTop: SPACING.xs,
