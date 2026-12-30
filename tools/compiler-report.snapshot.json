@@ -13,8 +13,14 @@
     "src/navigation/tabBarPress.ts": {
       "'use no memo'": 1
     },
+    "src/onboarding/OnboardingFlow.tsx": {
+      "'use no memo'": 1
+    },
     "src/onboarding/screens/AlertsScreen.tsx": {
       "Support value blocks (conditional, logical, optional chaining, etc) within a try/catch statement": 1
+    },
+    "src/onboarding/screens/MadhabScreen.tsx": {
+      "'use no memo'": 1
     },
     "src/onboarding/sourceDay.ts": {
       "(BuildHIR::node.lowerReorderableExpression) Expression type `MemberExpression` cannot be safely reordered": 1
@@ -159,6 +165,9 @@
     "src/screens/home/HeroToday.tsx": {
       "Cannot access refs during render": 1
     },
+    "src/screens/home/LocationChip.tsx": {
+      "'use no memo'": 1
+    },
     "src/screens/home/PermissionBanners.tsx": {
       "'use no memo'": 1
     },
@@ -290,6 +299,12 @@
     },
     "src/screens/settings/QuranWhileReadingCard.tsx": {
       "'use no memo'": 1
+    },
+    "src/screens/settings/SavedLocationsCard.tsx": {
+      "'use no memo'": 1
+    },
+    "src/screens/settings/pages/OwnTimetableSettingsScreen.tsx": {
+      "(BuildHIR::lowerStatement) Handle TryStatement with a finalizer ('finally') clause": 1
     },
     "src/screens/settings/pages/TajweedSettingsScreen.tsx": {
       "'use no memo'": 1

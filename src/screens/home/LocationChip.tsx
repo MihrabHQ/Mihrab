@@ -112,6 +112,7 @@ type Props = {
 };
 
 function LocationChipImpl({ compactHeader = false, column = false, ink, besideQibla = false, onAddLocation }: Props) {
+  'use no memo'; // reads the source in force, the reader's own timetable among them (settings/ownTimetable.ts)
   const { t } = useTranslation();
   const { palette } = useAppPalette();
   /**

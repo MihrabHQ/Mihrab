@@ -922,6 +922,10 @@
     "oman": {
       "name": "Oman (Ministry of Endowments and Religious Affairs)",
       "desc": "The prayer times Oman's Ministry of Endowments and Religious Affairs publishes for 86 places, calculated on your device by the Ministry's own method — Fajr and Isha at 18°, Dhuhr, Asr and Maghrib five minutes after the moment — matching the published times to the minute. Elsewhere in the country, the same method for where you are."
+    },
+    "own_timetable": {
+      "name": "Your mosque’s timetable",
+      "desc": "The timetable you loaded from a file for this place."
     }
   },
   "compass": {
@@ -4838,5 +4842,43 @@
     "fasting": "Ramadan, the sunnah fasts ahead, and fasts to make up",
     "widgets": "The next prayer, your log and more on the home screen",
     "card": "An ayah as a picture or a video, to share or to keep"
+  },
+  "ownTimetable": {
+    "title": "Your mosque’s timetable",
+    "blurb": "Load prayer times of your own from a file",
+    "intro": "If your mosque prays by its own times, Mihrab can use them for this place: in the app, the alerts and the widgets.",
+    "noPlace": "Choose a location first. A timetable is for one place.",
+    "saveHelp": "1. Save the file. It holds a year of Mihrab’s times for this place, one day to a row. Change the times in a spreadsheet app, and leave the dates and the first row as they are.",
+    "save": "Save the file",
+    "openHelp": "2. Open it here again. Save it as CSV, not as an Excel file. It may hold only some months; a file that follows on from the timetable in use is added to it.",
+    "open": "Open a file",
+    "paste": "Paste the file here",
+    "inUse": "In use",
+    "everyYear": "Same every year",
+    "everyYearHelp": "For a timetable that is printed once and used every year. Clock changes are allowed for.",
+    "remove": "Remove the timetable",
+    "removeHelp": "Mihrab goes back to its own times for this place.",
+    "before": "It begins on {{date}}. Until then you see Mihrab’s own times.",
+    "over": "It ended on {{date}}. You see Mihrab’s own times until you load a new one.",
+    "check": "Check before you use it",
+    "name": "Mosque or city",
+    "appTime": "Mihrab {{time}}",
+    "offsets": "Your per-prayer offsets are set to zero, so that you get exactly the times in the file.",
+    "jumps": "These move by more than ten minutes from the day before. Check that they are right:",
+    "dayLine": "{{date}}: {{prayer}} {{time}}",
+    "use": "Use these times",
+    "errSpreadsheet": "This is a spreadsheet file. Open it and save it as CSV.",
+    "errEmpty": "There are no days in this file.",
+    "errHeadings": "The first row is not the one Mihrab writes. Save the file above and put your times in that one.",
+    "errTooLong": "This file holds more than two years.",
+    "errDate": "No date can be read in:",
+    "errTime": "No time can be read in:",
+    "errOrder": "The times are out of order in:",
+    "errGap": "The days must follow one another. One is missing or out of place before:",
+    "errSun": "These times can’t be right for {{place}}. Check the city, the clock changes and the columns:",
+    "row": "row {{row}}",
+    "cell": "row {{row}}, {{prayer}}",
+    "noteEnding": "{{name}} ends on {{date}}. Load the next timetable in Settings › Prayer times.",
+    "noteOver": "{{name}} ended on {{date}}, and you see Mihrab’s own times. Load the next timetable in Settings › Prayer times."
   }
 }

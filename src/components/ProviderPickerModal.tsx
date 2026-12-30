@@ -117,9 +117,12 @@ function ProviderPickerModalImpl({
   // namazvakti.com has no country outline — it covers the cities it lists,
   // worldwide — so its row asks the city index, and only while open.
   const nvCoverage = useNamazvaktiCoverage(coords, visible);
+  // The timetable the reader loaded, where there is one (settings/ownTimetable.ts).
+  const own = !!settings.ownTimetable?.days;
   const listData = useMemo<ListItem[]>(
     () => [
       { kind: 'auto' },
+      ...(own ? [{ kind: 'provider' as const, id: 'own_timetable' as const }] : []),
       { kind: 'section', title: t('provider.sectionMainstream') },
       ...MAINSTREAM_PRAYER_PROVIDERS.map(p => ({
         kind: 'provider' as const,
@@ -132,7 +135,7 @@ function ProviderPickerModalImpl({
       })),
       { kind: 'footer', text: t('provider.footer') },
     ],
-    [t],
+    [t, own],
   );
 
   // Memoised renderItem so FlatList doesn't recreate row components on every
@@ -194,7 +197,7 @@ function ProviderPickerModalImpl({
       const opt = PRAYER_DATA_PROVIDERS.find(o => o.id === item.id)!;
       const selected =
         !settings.dataProviderAuto && settings.dataProvider === item.id;
-      const name = t(opt.nameKey, { defaultValue: opt.name });
+      const name = item.id === 'own_timetable' ? getProviderLabel(item.id) : t(opt.nameKey, { defaultValue: opt.name });
       const desc = t(opt.descriptionKey, { defaultValue: opt.description });
       const fits = preferred != null && preferred === item.id;
       // Only a NATIONAL source can be out of range — the worldwide ones

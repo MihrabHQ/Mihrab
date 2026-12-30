@@ -37,6 +37,7 @@ function MonthCard({ stamp }: { stamp: string }) {
         isCurrentMonth={m.isCurrentMonth}
         isShareView={false}
         effectiveProvider={m.effectiveProvider}
+        sourceLabel={m.sourceLabel}
         calculationMethod={m.settings.calculationMethod}
         school={m.settings.school}
         tableFallback={m.tableFallback === true}

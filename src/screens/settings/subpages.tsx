@@ -101,6 +101,13 @@ const ALL_SUBPAGES: readonly SettingsSubpage[] = [
         blurbKey: 'settings.additionalTimesBlurb',
         getComponent: () => (require('./pages/ExtraTimesSettingsScreen') as typeof import('./pages/ExtraTimesSettingsScreen')).ExtraTimesSettingsScreen,
       },
+      // A mosque that prays by times of its own: loaded from a file.
+      {
+        route: 'SettingsOwnTimetable',
+        titleKey: 'ownTimetable.title',
+        blurbKey: 'ownTimetable.blurb',
+        getComponent: () => (require('./pages/OwnTimetableSettingsScreen') as typeof import('./pages/OwnTimetableSettingsScreen')).OwnTimetableSettingsScreen,
+      },
       // The date, as against the clock: the Hijri day and Ramadan's.
       {
         route: 'SettingsCalendar',

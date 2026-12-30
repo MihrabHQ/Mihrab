@@ -1,4 +1,5 @@
 import i18n from '../i18n';
+import { ownTimetable, ownTimetableMonth } from './ownTimetable';
 import type { PrayerDataProviderId } from './types';
 import type { TextKey } from '../i18n/textKey';
 
@@ -65,6 +66,15 @@ export const MAINSTREAM_PRAYER_PROVIDERS: ProviderOption[] = [
     descriptionKey: 'providers.local_adhan.desc',
   },
 ];
+
+/** The timetable the reader loaded; the picker lists it only where there is one. */
+const OWN_PRAYER_PROVIDER: ProviderOption = {
+  id: 'own_timetable',
+  name: 'Your mosque’s timetable',
+  description: 'The timetable you loaded from a file, for this place.',
+  nameKey: 'providers.own_timetable.name',
+  descriptionKey: 'providers.own_timetable.desc',
+};
 
 /**
  * Official or national-style tables where the app integrates a dedicated source.
@@ -333,6 +343,7 @@ export const REGIONAL_PRAYER_PROVIDERS: ProviderOption[] = [
 export const PRAYER_DATA_PROVIDERS: ProviderOption[] = [
   ...MAINSTREAM_PRAYER_PROVIDERS,
   ...REGIONAL_PRAYER_PROVIDERS,
+  OWN_PRAYER_PROVIDER,
 ];
 
 /**
@@ -348,7 +359,28 @@ export function getProviderLabel(
     opts,
   ) => i18n.t(key, opts),
 ): string {
+  // By the name the reader gave it.
+  if (id === 'own_timetable' && ownTimetable()?.name) return ownTimetable()!.name;
   const found = PRAYER_DATA_PROVIDERS.find(p => p.id === id);
   if (!found) return id;
   return translate(found.nameKey, { defaultValue: found.name });
+}
+
+/**
+ * Whose times a month's table shows. A timetable the reader loaded may end in
+ * the middle of it, or not reach it: the source that answers for the other
+ * days (`published`) is then named beside it, or alone.
+ */
+export function getMonthSourceLabel(
+  id: PrayerDataProviderId,
+  published: PrayerDataProviderId,
+  year: number,
+  month: number,
+  translate?: (key: string, opts: { defaultValue: string }) => string,
+): string {
+  const label = (p: PrayerDataProviderId) => (translate ? getProviderLabel(p, translate) : getProviderLabel(p));
+  if (id !== 'own_timetable') return label(id);
+  const has = ownTimetableMonth(year, month);
+  if (has === 'all') return label(id);
+  return has === 'some' ? `${label(id)} + ${label(published)}` : label(published);
 }

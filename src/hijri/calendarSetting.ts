@@ -13,7 +13,7 @@
  * change, the widget's headless refresh), so every Hijri date — screen,
  * notification, widget — is read in the same one.
  */
-import { getEffectiveDataProvider, resolveCoordsFromSettings } from '../settings/effectiveProvider';
+import { getEffectiveDataProvider, publishedProviderFor, resolveCoordsFromSettings } from '../settings/effectiveProvider';
 import type { PrayerAppSettings, PrayerDataProviderId } from '../settings/types';
 import { coerceHijriCalendarId, setHijriCalendar, type HijriCalendarId } from './calendar';
 import { feedCalendarFor } from './feedCalendars';
@@ -52,7 +52,9 @@ export function resolveHijriCalendar(
   if (setting !== 'auto') return setting;
   const coords = resolveCoordsFromSettings(settings as PrayerAppSettings);
   const country = coords ? countryAt(coords.latitude, coords.longitude) : null;
-  return calendarForSource(getEffectiveDataProvider(settings.dataProviderAuto, settings.dataProvider, coords, settings.calculationMethod), country);
+  const source = getEffectiveDataProvider(settings.dataProviderAuto, settings.dataProvider, coords, settings.calculationMethod);
+  // A timetable the reader loaded has prayer times and no calendar: the place's own stays.
+  return calendarForSource(source === 'own_timetable' ? publishedProviderFor(coords, settings.calculationMethod === 'auto') : source, country);
 }
 
 let lastSettings: PrayerAppSettings | null = null;

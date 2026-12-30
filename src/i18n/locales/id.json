@@ -922,6 +922,10 @@
     "oman": {
       "name": "Oman (Kementerian Wakaf dan Urusan Agama)",
       "desc": "Jadwal salat yang diterbitkan Kementerian Wakaf dan Urusan Agama Oman untuk 86 tempat, dihitung di perangkat Anda dengan metode Kementerian sendiri — Subuh dan Isya pada 18°, Zuhur, Asar, dan Magrib lima menit setelah saatnya — sama persis hingga menit dengan jadwal yang diterbitkan. Di tempat lain di negara itu, metode yang sama untuk lokasi Anda."
+    },
+    "own_timetable": {
+      "name": "Jadwal masjid Anda",
+      "desc": "Jadwal yang Anda muat dari berkas untuk tempat ini."
     }
   },
   "compass": {
@@ -4838,5 +4842,43 @@
     "fasting": "Ramadan, puasa sunah mendatang, dan puasa yang harus diqada",
     "widgets": "Salat berikutnya, catatan Anda, dan lainnya di layar utama",
     "card": "Satu ayat sebagai gambar atau video, untuk dibagikan atau disimpan"
+  },
+  "ownTimetable": {
+    "title": "Jadwal masjid Anda",
+    "blurb": "Muat waktu salat Anda sendiri dari berkas",
+    "intro": "Jika masjid Anda memakai waktunya sendiri, Mihrab dapat memakainya untuk tempat ini: di aplikasi, pemberitahuan, dan widget.",
+    "noPlace": "Pilih lokasi dahulu. Satu jadwal berlaku untuk satu tempat.",
+    "saveHelp": "1. Simpan berkasnya. Isinya waktu Mihrab selama setahun untuk tempat ini, satu hari per baris. Ubah waktunya di aplikasi lembar kerja, dan biarkan tanggal serta baris pertama apa adanya.",
+    "save": "Simpan berkas",
+    "openHelp": "2. Buka lagi di sini. Simpan sebagai CSV, bukan berkas Excel. Isinya boleh hanya beberapa bulan; berkas yang melanjutkan jadwal yang dipakai akan ditambahkan padanya.",
+    "open": "Buka berkas",
+    "paste": "Tempel berkas di sini",
+    "inUse": "Sedang dipakai",
+    "everyYear": "Sama setiap tahun",
+    "everyYearHelp": "Untuk jadwal yang dicetak sekali dan dipakai setiap tahun. Perubahan jam musiman diperhitungkan.",
+    "remove": "Hapus jadwal",
+    "removeHelp": "Mihrab kembali memakai waktunya sendiri untuk tempat ini.",
+    "before": "Mulai pada {{date}}. Sampai saat itu Anda melihat waktu Mihrab sendiri.",
+    "over": "Berakhir pada {{date}}. Anda melihat waktu Mihrab sendiri sampai memuat yang baru.",
+    "check": "Periksa sebelum dipakai",
+    "name": "Masjid atau kota",
+    "appTime": "Mihrab {{time}}",
+    "offsets": "Penyesuaian per salat Anda dikembalikan ke nol, agar waktunya persis seperti di berkas.",
+    "jumps": "Ini berubah lebih dari sepuluh menit dari hari sebelumnya. Pastikan sudah benar:",
+    "dayLine": "{{date}}: {{prayer}} {{time}}",
+    "use": "Pakai waktu ini",
+    "errSpreadsheet": "Ini berkas lembar kerja. Buka lalu simpan sebagai CSV.",
+    "errEmpty": "Tidak ada hari di berkas ini.",
+    "errHeadings": "Baris pertama bukan yang ditulis Mihrab. Simpan berkas di atas dan isikan waktu Anda di sana.",
+    "errTooLong": "Berkas ini berisi lebih dari dua tahun.",
+    "errDate": "Tanggal tidak terbaca di:",
+    "errTime": "Waktu tidak terbaca di:",
+    "errOrder": "Urutan waktunya salah di:",
+    "errGap": "Harinya harus berurutan. Ada yang hilang atau salah tempat sebelum:",
+    "errSun": "Waktu ini tidak mungkin benar untuk {{place}}. Periksa kota, perubahan jam, dan kolomnya:",
+    "row": "baris {{row}}",
+    "cell": "baris {{row}}, {{prayer}}",
+    "noteEnding": "{{name}} berakhir pada {{date}}. Muat jadwal berikutnya di Pengaturan › Waktu salat.",
+    "noteOver": "{{name}} berakhir pada {{date}}, dan Anda melihat waktu Mihrab sendiri. Muat jadwal berikutnya di Pengaturan › Waktu salat."
   }
 }

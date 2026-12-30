@@ -922,6 +922,10 @@
     "oman": {
       "name": "Umman (Vakıflar ve Din İşleri Bakanlığı)",
       "desc": "Umman Vakıflar ve Din İşleri Bakanlığı'nın 86 yer için yayımladığı namaz vakitleri, Bakanlığın kendi yöntemiyle cihazınızda hesaplanır — sabah ve yatsı 18°'de, öğle, ikindi ve akşam o andan beş dakika sonra — ve yayımlanan vakitlerle dakikası dakikasına aynıdır. Ülkenin başka yerlerinde, bulunduğunuz yer için aynı yöntem."
+    },
+    "own_timetable": {
+      "name": "Caminizin vakitleri",
+      "desc": "Bu yer için bir dosyadan yüklediğiniz cetvel."
     }
   },
   "compass": {
@@ -4838,5 +4842,43 @@
     "fasting": "Ramazan, yaklaşan sünnet oruçları ve kaza oruçları",
     "widgets": "Ana ekranda sıradaki namaz, kaydın ve daha fazlası",
     "card": "Bir ayet resim veya video olarak, paylaşmak ya da saklamak için"
+  },
+  "ownTimetable": {
+    "title": "Caminizin vakitleri",
+    "blurb": "Kendi namaz vakitlerinizi bir dosyadan yükleyin",
+    "intro": "Caminiz kendi vakitlerine uyuyorsa Mihrab bu yer için onları kullanabilir: uygulamada, bildirimlerde ve widget’larda.",
+    "noPlace": "Önce bir konum seçin. Bir cetvel tek bir yer içindir.",
+    "saveHelp": "1. Dosyayı kaydedin. İçinde bu yer için Mihrab’ın bir yıllık vakitleri vardır, her satırda bir gün. Saatleri bir tablo uygulamasında değiştirin; tarihleri ve ilk satırı olduğu gibi bırakın.",
+    "save": "Dosyayı kaydet",
+    "openHelp": "2. Dosyayı burada yeniden açın. Excel dosyası olarak değil, CSV olarak kaydedin. Yalnızca birkaç ay içerebilir; kullanılan cetvelin devamı olan bir dosya ona eklenir.",
+    "open": "Dosya aç",
+    "paste": "Dosyayı buraya yapıştırın",
+    "inUse": "Kullanımda",
+    "everyYear": "Her yıl aynı",
+    "everyYearHelp": "Bir kez basılıp her yıl kullanılan bir cetvel için. Saat değişiklikleri hesaba katılır.",
+    "remove": "Cetveli kaldır",
+    "removeHelp": "Mihrab bu yer için kendi vakitlerine döner.",
+    "before": "{{date}} tarihinde başlıyor. O güne kadar Mihrab’ın kendi vakitlerini görürsünüz.",
+    "over": "{{date}} tarihinde bitti. Yenisini yükleyene kadar Mihrab’ın kendi vakitlerini görürsünüz.",
+    "check": "Kullanmadan önce kontrol edin",
+    "name": "Cami veya şehir",
+    "appTime": "Mihrab {{time}}",
+    "offsets": "Tam olarak dosyadaki vakitleri görmeniz için vakit başına kaydırmalarınız sıfırlanır.",
+    "jumps": "Bunlar bir önceki güne göre on dakikadan fazla değişiyor. Doğru olduklarını kontrol edin:",
+    "dayLine": "{{date}}: {{prayer}} {{time}}",
+    "use": "Bu vakitleri kullan",
+    "errSpreadsheet": "Bu bir hesap tablosu dosyası. Açın ve CSV olarak kaydedin.",
+    "errEmpty": "Bu dosyada hiç gün yok.",
+    "errHeadings": "İlk satır Mihrab’ın yazdığı satır değil. Yukarıdaki dosyayı kaydedip vakitlerinizi ona yazın.",
+    "errTooLong": "Bu dosya iki yıldan uzun.",
+    "errDate": "Tarih okunamıyor:",
+    "errTime": "Saat okunamıyor:",
+    "errOrder": "Vakitlerin sırası yanlış:",
+    "errGap": "Günler birbirini izlemeli. Şundan önce bir gün eksik veya yanlış yerde:",
+    "errSun": "Bu vakitler {{place}} için doğru olamaz. Şehri, saat değişikliklerini ve sütunları kontrol edin:",
+    "row": "{{row}}. satır",
+    "cell": "{{row}}. satır, {{prayer}}",
+    "noteEnding": "{{name}} {{date}} tarihinde bitiyor. Sonraki cetveli Ayarlar › Namaz vakitleri bölümünden yükleyin.",
+    "noteOver": "{{name}} {{date}} tarihinde bitti; Mihrab’ın kendi vakitlerini görüyorsunuz. Sonraki cetveli Ayarlar › Namaz vakitleri bölümünden yükleyin."
   }
 }

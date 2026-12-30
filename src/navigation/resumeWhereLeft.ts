@@ -123,6 +123,7 @@ export const RESTORABLE: Readonly<Record<string, Readonly<Record<string, ParamKi
   SettingsDevices: {},
   SettingsAbout: {},
   SettingsExtraTimes: {},
+  SettingsOwnTimetable: {},
   SettingsDailyReminders: {},
   SettingsPrayerSounds: {},
   SettingsDhikrReminders: {},

@@ -46,6 +46,7 @@ export function MonthTimesScreen() {
     goNextMonth,
     goThisMonth,
     effectiveProvider,
+    sourceLabel,
     tableFallback,
     methodNote,
     refreshingCache,
@@ -110,6 +111,7 @@ export function MonthTimesScreen() {
       isCurrentMonth={isCurrentMonth}
       isShareView={isShareView}
       effectiveProvider={effectiveProvider}
+      sourceLabel={sourceLabel}
       calculationMethod={settings.calculationMethod}
       school={settings.school}
       tableFallback={tableFallback === true}

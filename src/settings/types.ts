@@ -13,6 +13,7 @@ import type { PrePrayerReminderMinutes } from './prePrayerReminder';
 import type { NotificationSoundId } from '../notifications/notificationSounds';
 import type { PrayerOffsetMinutes } from './prayerOffsets';
 import type { AlertModeMap } from './alertModes';
+import type { OwnTimetable } from './ownTimetable';
 import { DEFAULT_PRAYER_SILENCE, type PrayerSilenceSettings } from './prayerSilence';
 import { DEFAULT_GARMIN_WATCH, type GarminWatchSettings } from './garminWatch';
 import type { ClockFormat } from '../utils/clockFormat';
@@ -62,6 +63,8 @@ export const PRAYER_DATA_PROVIDER_IDS = [
   'igmg',
   'iggo',
   'local_adhan',
+  // The timetable the reader loaded for their own mosque (settings/ownTimetable.ts).
+  'own_timetable',
 ] as const;
 export type PrayerDataProviderId = (typeof PRAYER_DATA_PROVIDER_IDS)[number];
 
@@ -493,6 +496,8 @@ export type PrayerAppSettings = {
    * edits coords directly or picks a new place, this is cleared.
    */
   activeLocationPresetId?: string;
+  /** A mosque's own timetable the reader loaded (`ownTimetable.ts`), kept with the coordinates. */
+  ownTimetable?: OwnTimetable;
   /**
    * Each location's own prayer-time source (`locationProviders.ts`), keyed
    * by `locationKeyOf`: "My location", each saved location, an unsaved

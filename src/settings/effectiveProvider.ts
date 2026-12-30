@@ -3,6 +3,7 @@ import {
   regionalProviderForCoords,
 } from './regionalProviders';
 import { isCoordinateInTurkey } from '../utils/turkeyRegion';
+import { ownTimetableCovers } from './ownTimetable';
 import type { PrayerAppSettings, PrayerDataProviderId } from './types';
 
 /** When automatic mode is on and coordinates are outside Sweden, use this source. */
@@ -52,6 +53,17 @@ export function resolveCoordsFromSettings(
   );
 }
 
+/**
+ * What Automatic takes with no timetable of the reader's own: also what
+ * answers for the days such a timetable does not have (`fetchPrayerTimes.ts`).
+ */
+export function publishedProviderFor(
+  coords: { latitude: number; longitude: number } | null,
+  methodIsAutomatic: boolean,
+): PrayerDataProviderId {
+  return regionalProviderForCoords(coords, methodIsAutomatic) ?? AUTO_DEFAULT_OUTSIDE_SWEDEN;
+}
+
 export function getEffectiveDataProvider(
   dataProviderAuto: boolean,
   dataProvider: PrayerDataProviderId,
@@ -71,10 +83,9 @@ export function getEffectiveDataProvider(
     // default. Switches as the user moves.
     // The countries live in `regionalProviders.ts` — this branch does not
     // name any of them, which is the point of the table.
-    return (
-      regionalProviderForCoords(coords, methodIsAutomatic) ??
-      AUTO_DEFAULT_OUTSIDE_SWEDEN
-    );
+    // Before any of them, the timetable the reader loaded for this place.
+    if (coords && ownTimetableCovers(coords.latitude, coords.longitude)) return 'own_timetable';
+    return publishedProviderFor(coords, methodIsAutomatic);
   }
 
   // Manual provider — honour the user's pick, with ONE safety guard. A
@@ -89,10 +100,7 @@ export function getEffectiveDataProvider(
   // Not covered: what Automatic picks there — the source that fits best
   // (`locationProviders.ts` also turns the location's setting to Automatic).
   if (!regionalProviderCovers(dataProvider, coords)) {
-    return (
-      regionalProviderForCoords(coords, methodIsAutomatic) ??
-      AUTO_DEFAULT_OUTSIDE_SWEDEN
-    );
+    return publishedProviderFor(coords, methodIsAutomatic);
   }
   return dataProvider;
 }

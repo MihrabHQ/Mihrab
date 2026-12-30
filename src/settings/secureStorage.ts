@@ -34,6 +34,7 @@ import {
   unprotectedSet,
 } from '../storage/unprotectedStore';
 import { coerceLocationPresets } from './locationPresets';
+import { coerceOwnTimetable, type OwnTimetable } from './ownTimetable';
 import type { LocationPreset } from './types';
 
 /** Single key under which we store the JSON-encoded sensitive settings blob. */
@@ -71,6 +72,8 @@ export type SecureSettings = {
   autoLocationLabel?: string;
   /** User-saved location presets — task #18. PII (coordinates), encrypted at rest. */
   locationPresets?: LocationPreset[];
+  /** A mosque's own timetable: its place, and times that give the place away. */
+  ownTimetable?: OwnTimetable;
 };
 
 /** The set of fields that this module owns. Used by the migration to know
@@ -84,6 +87,7 @@ export const SECURE_FIELD_NAMES: ReadonlyArray<keyof SecureSettings> = [
   'lastFetchedLongitude',
   'autoLocationLabel',
   'locationPresets',
+  'ownTimetable',
 ];
 
 async function readFallback(): Promise<SecureSettings | null> {
@@ -227,6 +231,8 @@ function sanitize(input: Partial<SecureSettings>): SecureSettings {
   if (input.locationPresets !== undefined) {
     out.locationPresets = coerceLocationPresets(input.locationPresets);
   }
+  const own = coerceOwnTimetable(input.ownTimetable);
+  if (own) out.ownTimetable = own;
   return out;
 }
 

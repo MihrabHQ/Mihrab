@@ -923,6 +923,10 @@
     "oman": {
       "name": "Oman (ministère des Biens religieux et des Affaires religieuses)",
       "desc": "Les horaires de prière que le ministère des Biens religieux et des Affaires religieuses d’Oman publie pour 86 lieux, calculés sur votre appareil par la méthode du ministère lui-même — Fajr et Icha à 18°, Dhuhr, Asr et Maghrib cinq minutes après l’instant — identiques à la minute aux horaires publiés. Ailleurs dans le pays, la même méthode pour l’endroit où vous êtes."
+    },
+    "own_timetable": {
+      "name": "Les horaires de votre mosquée",
+      "desc": "Le tableau que vous avez chargé depuis un fichier pour ce lieu."
     }
   },
   "compass": {
@@ -4841,5 +4845,43 @@
     "fasting": "Ramadan, les jeûnes surérogatoires à venir et ceux à rattraper",
     "widgets": "La prochaine prière, votre journal et plus sur l’écran d’accueil",
     "card": "Une ayah en image ou en vidéo, à partager ou à garder"
+  },
+  "ownTimetable": {
+    "title": "Les horaires de votre mosquée",
+    "blurb": "Charger vos propres horaires depuis un fichier",
+    "intro": "Si votre mosquée suit ses propres horaires, Mihrab peut les utiliser pour ce lieu : dans l’app, les alertes et les widgets.",
+    "noPlace": "Choisissez d’abord un lieu. Un tableau d’horaires vaut pour un seul lieu.",
+    "saveHelp": "1. Enregistrez le fichier. Il contient un an d’horaires de Mihrab pour ce lieu, un jour par ligne. Modifiez les heures dans un tableur, sans toucher aux dates ni à la première ligne.",
+    "save": "Enregistrer le fichier",
+    "openHelp": "2. Rouvrez-le ici. Enregistrez-le en CSV, pas en fichier Excel. Il peut ne contenir que quelques mois ; un fichier qui fait suite au tableau en service lui est ajouté.",
+    "open": "Ouvrir un fichier",
+    "paste": "Collez le fichier ici",
+    "inUse": "En service",
+    "everyYear": "Identique chaque année",
+    "everyYearHelp": "Pour un tableau imprimé une fois et utilisé tous les ans. Les changements d’heure sont pris en compte.",
+    "remove": "Supprimer le tableau",
+    "removeHelp": "Mihrab reprend ses propres horaires pour ce lieu.",
+    "before": "Il commence le {{date}}. D’ici là, vous voyez les horaires de Mihrab.",
+    "over": "Il s’est terminé le {{date}}. Vous voyez les horaires de Mihrab jusqu’à ce que vous en chargiez un nouveau.",
+    "check": "À vérifier avant de l’utiliser",
+    "name": "Mosquée ou ville",
+    "appTime": "Mihrab {{time}}",
+    "offsets": "Vos décalages par prière sont remis à zéro, pour que vous ayez exactement les heures du fichier.",
+    "jumps": "Celles-ci changent de plus de dix minutes par rapport à la veille. Vérifiez qu’elles sont justes :",
+    "dayLine": "{{date}} : {{prayer}} {{time}}",
+    "use": "Utiliser ces horaires",
+    "errSpreadsheet": "C’est un fichier de tableur. Ouvrez-le et enregistrez-le en CSV.",
+    "errEmpty": "Ce fichier ne contient aucun jour.",
+    "errHeadings": "La première ligne n’est pas celle que Mihrab écrit. Enregistrez le fichier ci-dessus et mettez-y vos heures.",
+    "errTooLong": "Ce fichier contient plus de deux ans.",
+    "errDate": "Date illisible :",
+    "errTime": "Heure illisible :",
+    "errOrder": "Les heures ne sont pas dans l’ordre :",
+    "errGap": "Les jours doivent se suivre. Il en manque un, ou il est mal placé, avant :",
+    "errSun": "Ces heures ne peuvent pas être justes pour {{place}}. Vérifiez la ville, les changements d’heure et les colonnes :",
+    "row": "ligne {{row}}",
+    "cell": "ligne {{row}}, {{prayer}}",
+    "noteEnding": "{{name}} se termine le {{date}}. Chargez le tableau suivant dans Paramètres › Heures de prière.",
+    "noteOver": "{{name}} s’est terminé le {{date}}, et vous voyez les horaires de Mihrab. Chargez le tableau suivant dans Paramètres › Heures de prière."
   }
 }

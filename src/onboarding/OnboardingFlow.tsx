@@ -63,6 +63,7 @@ function asksNoSchool(settings: Parameters<typeof effectiveProviderFor>[0]): boo
 }
 
 export function OnboardingFlow() {
+  'use no memo'; // reads the source in force, the reader's own timetable among them (settings/ownTimetable.ts)
   // Subscribe to width changes so the tablet column cap re-evaluates on
   // rotation without a forced remount.
   useBreakpoint();

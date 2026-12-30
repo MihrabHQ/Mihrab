@@ -57,6 +57,7 @@ import {
 import { nearestDiyanetPlace } from '../providers/diyanetMethod';
 import { isInCountry } from '../utils/countryAt';
 import { autoMethodAheadOfListedPlace } from '../providers/autoMethod';
+import { ownTimetableCovers } from './ownTimetable';
 import type { PrayerDataProviderId } from './types';
 
 export type RegionalProviderRegion = {
@@ -236,7 +237,7 @@ export function regionalProviderForCoords(
 
 /** Is this a country-specific source, i.e. one that only has data for its own region? */
 export function isRegionalProvider(id: PrayerDataProviderId): boolean {
-  return REGIONAL_PROVIDER_REGIONS.some(r => r.id === id);
+  return id === 'own_timetable' || REGIONAL_PROVIDER_REGIONS.some(r => r.id === id);
 }
 
 /** Does this regional source cover these coordinates? True for non-regional ones. */
@@ -244,6 +245,8 @@ export function regionalProviderCovers(
   id: PrayerDataProviderId,
   coords: { latitude: number; longitude: number } | null,
 ): boolean {
+  // The reader's own is of the one place it was loaded for.
+  if (id === 'own_timetable') return !coords || ownTimetableCovers(coords.latitude, coords.longitude);
   const region = REGIONAL_PROVIDER_REGIONS.find(r => r.id === id);
   if (!region) return true;
   if (!coords) return true; // unknown location: leave the user's pick alone

@@ -347,9 +347,10 @@ function register(getWindow) {
   ipcMain.handle('sync:pickFile', async () => {
     const { canceled, filePaths } = await dialog.showOpenDialog(getWindow() ?? undefined, {
       properties: ['openFile'],
-      // What the app opens through here is a backup; any file can still be
-      // chosen, and one that is not a backup is answered in the app.
-      filters: fileFilters('.json'),
+      // What the app opens through here is a backup or a mosque's timetable;
+      // any file can still be chosen, and one that is neither is answered in
+      // the app.
+      filters: [{ name: 'JSON, CSV', extensions: ['json', 'csv'] }, ...fileFilters('')],
     });
     if (canceled || !filePaths[0]) return null;
     // The size before the read, as the phones do: a mis-click on a film

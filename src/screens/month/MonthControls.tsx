@@ -19,7 +19,6 @@ import {
   providerHidesHanafiAsr,
   providerPrintsHanafiAsrOnly,
 } from '../../settings/providerUi';
-import { getProviderLabel } from '../../settings/providersCatalog';
 import type { PrayerDataProviderId } from '../../settings/types';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { typeStyle } from '../../theme/typography';
@@ -42,6 +41,8 @@ type Props = {
   isCurrentMonth: boolean;
   isShareView: boolean;
   effectiveProvider: PrayerDataProviderId;
+  /** Whose times the month's are, named (`getMonthSourceLabel`). */
+  sourceLabel: string;
   calculationMethod: number | 'auto';
   school: number;
   /** The table in use has no row for today, so the phone is computing. */
@@ -69,6 +70,7 @@ function MonthControlsImpl({
   isCurrentMonth,
   isShareView,
   effectiveProvider,
+  sourceLabel,
   calculationMethod,
   school,
   tableFallback,
@@ -100,7 +102,7 @@ function MonthControlsImpl({
         title={monthTitle}
         subtitle={
           (hijriSpan ? `${hijriSpan}\n` : '') +
-          getProviderLabel(effectiveProvider) +
+          sourceLabel +
           (!providerHidesCalculationMethod(effectiveProvider)
             ? ` · ${getMethodLabel(calculationMethod)}`
             : '') +

@@ -19,6 +19,8 @@ import { getSrilankaTimes } from './srilankaTimetable';
 import { getMjcTimes } from './mjcTimetable';
 import { iggoCityAt } from '../utils/iggoRegion';
 import { getOmanTimes } from './omanTimetable';
+import { getOwnTimetableTimes } from './ownTimetableDay';
+import { publishedProviderFor } from '../settings/effectiveProvider';
 import {
   computeNamazvaktiMethodTimes,
   getNamazvaktiTimes,
@@ -316,6 +318,21 @@ export async function fetchPrayerTimesUnified(
 ): Promise<PrayerTimesResult> {
   let result: PrayerTimesResult;
   switch (p.provider) {
+    case 'own_timetable': {
+      // The timetable the reader loaded for their mosque. A day it does not
+      // have, or a place that is not its own, is answered as Automatic would
+      // answer without it.
+      try {
+        result = await getOwnTimetableTimes(p);
+        break;
+      } catch {
+        /* past its days, or away from its place */
+      }
+      return fetchPrayerTimesUnified({
+        ...p,
+        provider: publishedProviderFor({ latitude: p.latitude, longitude: p.longitude }, p.calculationMethod === 'auto'),
+      });
+    }
     case 'aladhan': {
       const onDevice = await onDeviceMethod(p);
       if (onDevice) return onDevice;

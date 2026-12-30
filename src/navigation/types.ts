@@ -199,6 +199,8 @@ export type RootStackParamList = {
    * are declared here beside their parents.
    */
   SettingsExtraTimes: undefined;
+  /** Settings → Prayer times → Your mosque's timetable. */
+  SettingsOwnTimetable: undefined;
   SettingsDailyReminders: undefined;
   SettingsPrayerSounds: undefined;
   SettingsDhikrReminders: undefined;

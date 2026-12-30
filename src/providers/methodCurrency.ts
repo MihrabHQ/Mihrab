@@ -70,6 +70,7 @@ import { isCoordinateInMorocco } from '../utils/moroccoRegion';
 import { isCoordinateInAlgeria } from '../utils/algeriaRegion';
 import { isCoordinateInIndonesia } from '../utils/indonesiaRegion';
 import { iggoCityAt } from '../utils/iggoRegion';
+import { onOwnTimetableChange } from '../settings/ownTimetable';
 import type { PrayerDataProviderId } from '../settings/types';
 
 const STATE_KEY = 'methods.certification.v1';
@@ -116,6 +117,8 @@ const changed = () => listeners.forEach(l => l());
 // A method pack coming into use, or going out of it, changes the times as a
 // newer list does: the same listeners hear of it.
 onMethodPackUseChange(changed);
+// And so does the reader's own timetable, loaded, replaced or removed.
+onOwnTimetableChange(changed);
 
 /** Listen for a change to what is known (a list put in force, a certification read). */
 export function onMethodCurrencyChange(listener: () => void): () => void {

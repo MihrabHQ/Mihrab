@@ -5,6 +5,7 @@ import { useMethodCurrency } from '../../hooks/useMethodCurrency';
 import { useState, useEffect, useCallback } from 'react';
 import AsyncStorage from '../../storage/appStorage';
 import { methodCurrencyNote } from '../../prayer/methodCurrencyNote';
+import { ownTimetableNote } from '../../ownTimetable/note';
 import { zoneDataNoticeKey, zoneDataNotice } from '../../prayer/zoneDataNotice';
 import { useLocationFreshness, showsTravelNotice } from '../../prayer/locationFreshness';
 import type { useHomeRefresh } from './useHomeRefresh';
@@ -40,10 +41,14 @@ export function useHomeNotes({
     refreshParams ? { latitude: refreshParams.latitude, longitude: refreshParams.longitude } : null,
     settings.calculationMethod,
   );
+  // …and a timetable of the reader's own in its last days, or just over: said
+  // in the same place, since it is the same question.
+  const own = ownTimetableNote(settings, refreshParams, clock, t, i18n.language);
   const currencyKey =
-    currency && currency.state !== 'current'
+    own?.key ??
+    (currency && currency.state !== 'current'
       ? `${currency.state}:${currency.state === 'beyond' ? currency.to : ''}`
-      : null;
+      : null);
   const [currencyDismissed, setCurrencyDismissed] = useState<string | null | undefined>(undefined);
   useEffect(() => {
     AsyncStorage.getItem(METHOD_NOTE_DISMISSED_KEY)
@@ -51,8 +56,8 @@ export function useHomeNotes({
       .catch(() => setCurrencyDismissed(null));
   }, []);
   const methodNote =
-    currency && currencyKey && currencyDismissed !== undefined && currencyKey !== currencyDismissed
-      ? methodCurrencyNote(t, currency, i18n.language)
+    currencyKey && currencyDismissed !== undefined && currencyKey !== currencyDismissed
+      ? own?.text ?? (currency ? methodCurrencyNote(t, currency, i18n.language) : null)
       : null;
   const dismissMethodNote = useCallback(() => {
     if (!currencyKey) return;

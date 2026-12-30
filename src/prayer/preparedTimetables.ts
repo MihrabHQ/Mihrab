@@ -20,6 +20,9 @@ import { getMaldivesTimes } from '../providers/maldivesTimetable';
 import { getSrilankaTimes } from '../providers/srilankaTimetable';
 import { getMjcTimes } from '../providers/mjcTimetable';
 import { getOmanTimes } from '../providers/omanTimetable';
+import { getOwnTimetableTimes } from '../providers/ownTimetableDay';
+import type { PrayerTimesResult } from '../providers/types';
+import { publishedProviderFor } from '../settings/effectiveProvider';
 import { nationalTableFor, nationalTablePlaceId } from '../providers/nationalTables';
 import { getNamazvaktiTimes } from '../providers/namazvakti';
 import { inPrayerOrder } from '../providers/validateTimings';
@@ -57,6 +60,8 @@ export function hasPreparedDataset(provider: PrayerDataProviderId): boolean {
     provider === 'srilanka' ||
     provider === 'mjc' ||
     provider === 'oman' ||
+    // The timetable the reader loaded: read from the settings, never cached.
+    provider === 'own_timetable' ||
     nationalTableFor(provider) != null ||
     // Not a dataset of times but the same arrangement: a published year
     // held on the phone that overtakes any day cached from a fallback.
@@ -74,7 +79,7 @@ export function hasPreparedDataset(provider: PrayerDataProviderId): boolean {
  */
 export async function datasetTimesFor(
   provider: PrayerDataProviderId,
-  params: { latitude: number; longitude: number; date: Date; school: number },
+  params: { latitude: number; longitude: number; date: Date; school: number; calculationMethod?: StoredPrayerData['calculationMethod'] },
   offline = false,
 ) {
   // What was last downloaded for the methods — a newer correction list, a
@@ -105,14 +110,22 @@ const CLOCK = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 function rawDatasetTimesFor(
   provider: PrayerDataProviderId,
-  params: { latitude: number; longitude: number; date: Date; school: number },
+  params: { latitude: number; longitude: number; date: Date; school: number; calculationMethod?: StoredPrayerData['calculationMethod'] },
   offline = false,
-) {
+): Promise<PrayerTimesResult> {
   const q = {
     latitude: params.latitude,
     longitude: params.longitude,
     date: params.date,
   };
+  if (provider === 'own_timetable') {
+    return getOwnTimetableTimes(q).catch((miss: unknown) => {
+      // A day it does not have, as `fetchPrayerTimesUnified` answers it — here where that is a table too.
+      const other = publishedProviderFor(q, params.calculationMethod === 'auto');
+      if (!hasPreparedDataset(other)) throw miss;
+      return rawDatasetTimesFor(other, params, offline);
+    });
+  }
   if (provider === 'namazvakti') {
     return getNamazvaktiTimes({ ...q, school: params.school, offline });
   }

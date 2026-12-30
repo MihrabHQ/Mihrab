@@ -50,6 +50,7 @@ export function providerHidesCalculationMethod(
     id === 'srilanka' ||
     id === 'mjc' ||
     id === 'oman' ||
+    id === 'own_timetable' ||
     // The calendar is its own method; the Hanafi Asr toggle still applies
     // (it picks the calendar's Asr-ı sânî).
     id === 'namazvakti' ||
@@ -91,7 +92,9 @@ export function providerHidesHanafiAsr(id: PrayerDataProviderId): boolean {
     // Kazakhstan's too.
     id === 'kazakhstan' ||
     // Norway's calendar has one Asr of its own: one shadow in summer time and two in winter in the south, half-way to sunset in the north.
-    id === 'norway'
+    id === 'norway' ||
+    // The one Asr the reader's mosque prints.
+    id === 'own_timetable'
   );
 }
 

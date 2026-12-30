@@ -21,6 +21,7 @@
  * screen says so rather than implying a protection that is not there.
  */
 import ReactNativeBlobUtil from 'react-native-blob-util';
+import { isMacCatalyst } from '../responsive/breakpoints';
 import RNShare from 'react-native-share';
 import { Platform } from 'react-native';
 import { buildSnapshot, readSnapshot, type Snapshot, type SyncSelection } from './snapshot';
@@ -111,6 +112,37 @@ export async function shareExportFile(result: ExportResult): Promise<boolean> {
       failOnCancel: false,
     });
     return true;
+  } catch (quietError) {
+    quiet('sync/exportFile', quietError);
+    return false;
+  }
+}
+
+/** A small text file of another kind, on its way out by the same road (`handOver`). */
+export type TextFile = { path: string; fileName: string; text: string; mime: string };
+
+export async function writeTextFile(fileName: string, text: string, mime: string): Promise<TextFile> {
+  const dir = exportDir();
+  if (!(await ReactNativeBlobUtil.fs.isDir(dir))) await ReactNativeBlobUtil.fs.mkdir(dir);
+  const path = `${dir}/${fileName}`;
+  await discardExportFile(path);
+  await ReactNativeBlobUtil.fs.writeFile(path, text, 'utf8');
+  return { path, fileName, text, mime };
+}
+
+/**
+ * Give it to the user: a save dialog where the platform has one (Android,
+ * Windows, Linux, and the Mac, whose share menu has no "Save"), else the share
+ * sheet, which has "Save to Files" and the spreadsheet apps in it.
+ * True only where it is known to have been saved.
+ */
+export async function handOver(file: TextFile): Promise<boolean> {
+  if (Platform.OS === 'android' && SyncFolderNative?.saveFile) {
+    return Boolean(await SyncFolderNative.saveFile(file.fileName, file.text, file.mime));
+  }
+  try {
+    await RNShare.open({ url: `file://${file.path}`, type: file.mime, filename: file.fileName, saveToFiles: isMacCatalyst, failOnCancel: false });
+    return Platform.OS === 'web';
   } catch (quietError) {
     quiet('sync/exportFile', quietError);
     return false;

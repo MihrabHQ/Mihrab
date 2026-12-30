@@ -83,6 +83,7 @@ function SavedLocationsCardImpl({
    */
   activateOnAdd?: boolean;
 }) {
+  'use no memo'; // reads the source in force, the reader's own timetable among them (settings/ownTimetable.ts)
   const { t } = useTranslation();
   const { slice: settings, update: updateSettings } = useLocationSettings();
   const { palette } = useAppPalette();

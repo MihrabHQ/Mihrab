@@ -19,6 +19,8 @@ import { useMethodCurrency } from '../../hooks/useMethodCurrency';
 import { methodCurrencyNote } from '../../prayer/methodCurrencyNote';
 import { zoneDataNotice } from '../../prayer/zoneDataNotice';
 import { refreshStoredPrayerData } from '../../prayer/refreshStoredData';
+import { dateLocale } from '../../i18n/dateLocale';
+import { formatLocalDate } from '../../utils/date';
 import { useRenderClock } from '../../hooks/useRenderClock';
 import { MethodUpdatesRow } from './MethodUpdatesRow';
 
@@ -35,7 +37,7 @@ function DataSourceCardImpl({ onOpenProviderPicker }: DataSourceCardProps) {
   // (hooks/useRenderClock.ts): the clock read here directly is kept stale.
   const clock = useRenderClock();
   const { t, i18n } = useTranslation();
-  const { settings } = usePrayerSettings('locationMode', 'manualLatitude', 'manualLongitude', 'lastFetchedLatitude', 'lastFetchedLongitude', 'dataProviderAuto', 'dataProvider', 'calculationMethod', 'school');
+  const { settings } = usePrayerSettings('locationMode', 'manualLatitude', 'manualLongitude', 'lastFetchedLatitude', 'lastFetchedLongitude', 'dataProviderAuto', 'dataProvider', 'calculationMethod', 'school', 'ownTimetable');
 
   const coordsForEffective = useMemo(
     () => resolveCoordsFromSettings(settings),
@@ -181,6 +183,13 @@ function DataSourceCardImpl({ onOpenProviderPicker }: DataSourceCardProps) {
       });
   }, [cacheParams, located, progress, readStatus]);
 
+  // The reader's own: where it is from, and from when, where it has yet to begin.
+  const own = settings.ownTimetable?.days ? settings.ownTimetable : null;
+  const ownHelp =
+    own && !own.repeats && formatLocalDate(new Date(clock)) < own.from
+      ? t('ownTimetable.before', { date: new Date(`${own.from}T12:00:00`).toLocaleDateString(dateLocale(i18n.language), { day: 'numeric', month: 'long', year: 'numeric' }) })
+      : t('providers.own_timetable.desc');
+
   return (
     <SettingsGroup title={t('settings.dataSource')}>
       <SettingsLinkRow
@@ -195,7 +204,9 @@ function DataSourceCardImpl({ onOpenProviderPicker }: DataSourceCardProps) {
               )
         }
         help={
-          tableFallback
+          effectiveProvider === 'own_timetable'
+            ? ownHelp
+            : tableFallback
             ? t('settings.providerTableFallback', {
                 picked: getProviderLabel(effectiveProvider),
               })

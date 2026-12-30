@@ -82,6 +82,8 @@ const DELEGATES_TO_HOST: Record<string, string> = {
     'a settings card (the custom widget text colour) — SettingsPage owns the ScrollView',
   'screens/settings/WidgetBackground.tsx':
     'a settings card (the custom widget background colour) — SettingsPage owns the ScrollView',
+  'screens/settings/pages/OwnTimetableSettingsScreen.tsx':
+    'the mosque\'s name and a pasted file — SettingsPage owns the ScrollView',
   'screens/settings/GarminWatchCard.tsx':
     'a settings card (the watch\'s Bluetooth address) — SettingsPage owns the ScrollView',
   'quran/RiwayahDownloadSection.tsx':

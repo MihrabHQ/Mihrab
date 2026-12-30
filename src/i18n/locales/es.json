@@ -923,6 +923,10 @@
     "oman": {
       "name": "Omán (Ministerio de Dotaciones y Asuntos Religiosos)",
       "desc": "Los horarios de oración que el Ministerio de Dotaciones y Asuntos Religiosos de Omán publica para 86 lugares, calculados en tu dispositivo con el propio método del Ministerio — Fajr e Isha a 18°, Dhuhr, Asr y Maghrib cinco minutos después del momento — coincidiendo al minuto con los horarios publicados. En el resto del país, el mismo método para donde estés."
+    },
+    "own_timetable": {
+      "name": "Los horarios de tu mezquita",
+      "desc": "La tabla que cargaste desde un archivo para este lugar."
     }
   },
   "compass": {
@@ -4841,5 +4845,43 @@
     "fasting": "Ramadán, los próximos ayunos sunnah y los que hay que recuperar",
     "widgets": "La próxima oración, tu registro y más en la pantalla de inicio",
     "card": "Una ayah en imagen o en vídeo, para compartir o guardar"
+  },
+  "ownTimetable": {
+    "title": "Los horarios de tu mezquita",
+    "blurb": "Cargar tus propios horarios desde un archivo",
+    "intro": "Si tu mezquita sigue sus propios horarios, Mihrab puede usarlos para este lugar: en la app, en los avisos y en los widgets.",
+    "noPlace": "Elige primero una ubicación. Una tabla vale para un solo lugar.",
+    "saveHelp": "1. Guarda el archivo. Contiene un año de los horarios de Mihrab para este lugar, un día por fila. Cambia las horas en una hoja de cálculo y deja las fechas y la primera fila como están.",
+    "save": "Guardar el archivo",
+    "openHelp": "2. Ábrelo aquí de nuevo. Guárdalo como CSV, no como archivo de Excel. Puede tener solo algunos meses; un archivo que continúa la tabla en uso se le añade.",
+    "open": "Abrir un archivo",
+    "paste": "Pega el archivo aquí",
+    "inUse": "En uso",
+    "everyYear": "Igual todos los años",
+    "everyYearHelp": "Para una tabla que se imprime una vez y se usa cada año. Se tienen en cuenta los cambios de hora.",
+    "remove": "Quitar la tabla",
+    "removeHelp": "Mihrab vuelve a sus propios horarios para este lugar.",
+    "before": "Empieza el {{date}}. Hasta entonces ves los horarios de Mihrab.",
+    "over": "Terminó el {{date}}. Ves los horarios de Mihrab hasta que cargues una nueva.",
+    "check": "Comprueba antes de usarla",
+    "name": "Mezquita o ciudad",
+    "appTime": "Mihrab {{time}}",
+    "offsets": "Tus ajustes por oración se ponen a cero, para que tengas exactamente las horas del archivo.",
+    "jumps": "Estas cambian más de diez minutos respecto al día anterior. Comprueba que son correctas:",
+    "dayLine": "{{date}}: {{prayer}} {{time}}",
+    "use": "Usar estos horarios",
+    "errSpreadsheet": "Es un archivo de hoja de cálculo. Ábrelo y guárdalo como CSV.",
+    "errEmpty": "No hay ningún día en este archivo.",
+    "errHeadings": "La primera fila no es la que escribe Mihrab. Guarda el archivo de arriba y pon tus horas en él.",
+    "errTooLong": "Este archivo tiene más de dos años.",
+    "errDate": "No se puede leer la fecha en:",
+    "errTime": "No se puede leer la hora en:",
+    "errOrder": "Las horas no están en orden en:",
+    "errGap": "Los días deben ir seguidos. Falta uno o está mal colocado antes de:",
+    "errSun": "Estas horas no pueden ser correctas para {{place}}. Revisa la ciudad, los cambios de hora y las columnas:",
+    "row": "fila {{row}}",
+    "cell": "fila {{row}}, {{prayer}}",
+    "noteEnding": "{{name}} termina el {{date}}. Carga la siguiente tabla en Ajustes › Horarios de oración.",
+    "noteOver": "{{name}} terminó el {{date}} y ves los horarios de Mihrab. Carga la siguiente tabla en Ajustes › Horarios de oración."
   }
 }

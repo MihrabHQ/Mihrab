@@ -169,6 +169,21 @@ does).
 
 **IGMG** (`igmg`) is not a source of its own data: its prayer calendar is Diyanet's tables for its cities, and the app answers it with the Diyanet calculation (`isDiyanetSource`, `fetchPrayerTimes.ts`). Nothing is fetched from igmg.org.
 
+### A timetable the reader loads
+
+`own_timetable` is a mosque's own table, loaded from a file under *Settings ›
+Prayer times › Your mosque's timetable* (`src/ownTimetable/`,
+`src/settings/ownTimetable.ts`). The app writes the file and reads back that
+one format: `year,month,day,fajr,sunrise,dhuhr,asr,maghrib,isha`, one row to a
+day, none left out. A file is refused, with the rows named, where a date or a
+time cannot be read, a day is missing, the times are out of order, or a time is
+one the sun over the place does not allow; a time close to the app's own for
+that day is always allowed, because far to the north a timetable leaves the sun
+by convention. Automatic takes the table within 30 km of the place it was
+loaded for, before any other source. A day it does not have, and every day
+after its last, is what Automatic gives without it. It is kept with the
+location in the encrypted storage and travels with it in a backup or a sync.
+
 ### Free APIs, mirrored, the API as backup
 
 | Source | Into the repo by | Phone's backup | Calculation behind it |

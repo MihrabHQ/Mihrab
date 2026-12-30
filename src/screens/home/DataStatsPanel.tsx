@@ -1,4 +1,5 @@
 // tokens-ok: status semaphore (ok / warning) in a diagnostics panel — universal, not the accent
+import { getProviderLabel } from '../../settings/providersCatalog';
 import { memo, useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
@@ -258,6 +259,8 @@ function DataStatsPanelImpl() {
         return t('dataStats.sourceNamazvakti');
       case 'aladhan':
         return t('dataStats.sourceAladhan');
+      case 'own':
+        return getProviderLabel('own_timetable');
       case 'local':
         return t('dataStats.sourceLocal');
       default:

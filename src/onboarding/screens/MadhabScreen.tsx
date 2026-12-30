@@ -56,6 +56,7 @@ export function MadhabScreen({
   progress: { now: number; total: number } | null;
   onAdvance: () => void;
 }) {
+  'use no memo'; // reads the source in force, the reader's own timetable among them (settings/ownTimetable.ts)
   const { t } = useTranslation();
   const { palette } = useAppPalette();
   const { settings, updateSettings } = usePrayerSettings(

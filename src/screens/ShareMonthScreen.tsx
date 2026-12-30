@@ -30,9 +30,9 @@ import {
   loadMonthPrayerTimes,
   type MonthDayEntry,
 } from '../prayer/loadMonthPrayerTimes';
-import { getEffectiveDataProvider } from '../settings/effectiveProvider';
+import { getEffectiveDataProvider, publishedProviderFor } from '../settings/effectiveProvider';
 import { getMethodLabel } from '../settings/methods';
-import { getProviderLabel } from '../settings/providersCatalog';
+import { getMonthSourceLabel } from '../settings/providersCatalog';
 import {
   providerHidesCalculationMethod,
   providerHidesHanafiAsr,
@@ -448,11 +448,15 @@ export function ShareMonthScreen({ route, navigation, embedded }: Props & { navi
     () =>
       st('share.source', {
         defaultValue: 'Times from {{source}}',
-        source: getProviderLabel(effectiveProvider, (key, opts) =>
-          st(key, opts) as string,
+        source: getMonthSourceLabel(
+          effectiveProvider,
+          publishedProviderFor(coordsForProvider, settings.calculationMethod === 'auto'),
+          year,
+          month,
+          (key, opts) => st(key, opts) as string,
         ),
       }) as string,
-    [effectiveProvider, st],
+    [effectiveProvider, coordsForProvider, settings.calculationMethod, year, month, st],
   );
 
   if (!hydrated || loading) {

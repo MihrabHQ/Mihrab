@@ -11,6 +11,7 @@ export type DataSource =
   | 'seed' // bundled offline seed
   | 'namazvakti' // a year fetched from namazvakti.com (Türkiye Takvimi)
   | 'live' // the authority's own API, asked as a backup to the repo's copy
+  | 'own' // the timetable the reader loaded (settings/ownTimetable.ts)
   | 'aladhan' // AlAdhan API
   | 'local'; // on-device calculation
 

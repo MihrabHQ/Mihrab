@@ -15,7 +15,8 @@ import { injectDaruriTimes } from '../../prayer/daruriTimes';
 import { loadMonthPrayerTimes, type MonthDayEntry } from '../../prayer/loadMonthPrayerTimes';
 import { methodCurrencyNote } from '../../prayer/methodCurrencyNote';
 import { refreshStoredPrayerData } from '../../prayer/refreshStoredData';
-import { getEffectiveDataProvider } from '../../settings/effectiveProvider';
+import { getEffectiveDataProvider, publishedProviderFor } from '../../settings/effectiveProvider';
+import { getMonthSourceLabel } from '../../settings/providersCatalog';
 import { injectNightTimes } from '../../utils/nightTimes';
 import { monthRowHeight } from './MonthTable';
 import { dateLocale } from '../../i18n/dateLocale';
@@ -56,7 +57,9 @@ export function useMonthTable(stamp?: string) {
     () => getEffectiveDataProvider(settings.dataProviderAuto, settings.dataProvider, coordsForProvider, settings.calculationMethod),
     [settings.dataProviderAuto, settings.dataProvider, coordsForProvider, settings.calculationMethod],
   );
-  const tableFallback = useTableFallback(effectiveProvider, coordsForProvider, settings.calculationMethod, settings.school);
+  // The reader's own timetable says whose the month's days are by name (`sourceLabel`).
+  const tableFallback = useTableFallback(effectiveProvider, coordsForProvider, settings.calculationMethod, settings.school) === true && effectiveProvider !== 'own_timetable';
+  const sourceLabel = getMonthSourceLabel(effectiveProvider, publishedProviderFor(coordsForProvider, settings.calculationMethod === 'auto'), viewYear, viewMonth);
   // The month's last day: a month that runs past the correction list says so.
   const currency = useMethodCurrency(effectiveProvider, coordsForProvider, settings.calculationMethod, new Date(viewYear, viewMonth + 1, 0));
   const methodNote = currency ? methodCurrencyNote(t, currency, i18n.language, true) : null;
@@ -208,6 +211,7 @@ export function useMonthTable(stamp?: string) {
     goNextMonth,
     goThisMonth,
     effectiveProvider,
+    sourceLabel,
     tableFallback,
     methodNote,
     refreshingCache,

@@ -4,6 +4,7 @@
  * value, writing it within its limits, and throwing out the slots an update has
  * made wrong. What goes into a slot, and when, is prayerStorage.ts's.
  */
+import { ownTimetableKey } from '../settings/ownTimetable';
 import AsyncStorage from '../storage/appStorage';
 import { bootMark } from '../boot/bootTimeline';
 import { asksAladhan } from '../providers/fetchPrayerTimes';
@@ -171,6 +172,8 @@ export function computedByKey(p: Pick<StoredPrayerData, 'provider' | 'latitude' 
 }
 
 function correctionListKey(p: Omit<StoredPrayerData, 'months'>): string[] {
+  // Another table loaded is another answer for every day under it.
+  if (p.provider === 'own_timetable') return [`ot=${ownTimetableKey()}`];
   const a = methodAuthorityFor(p.provider, p.calculationMethod, p.latitude, p.longitude);
   if (!a) return [];
   // A method pack computing this authority's places (`methodPackUse.ts`):

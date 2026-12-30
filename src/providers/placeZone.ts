@@ -140,6 +140,9 @@ function countryClock(
   }
 }
 
+/** Whether the app knows the clock of a point by its country, with nothing told it. */
+export const knowsClockAt = (latitude: number, longitude: number): boolean => countryClock(latitude, longitude) !== undefined;
+
 /** The longitude's hour as a fixed-offset zone: `Etc/GMT-1` for 15° E. */
 export function longitudeZone(longitude: number): string {
   const hours = Math.max(-12, Math.min(14, Math.round(longitude / 15)));

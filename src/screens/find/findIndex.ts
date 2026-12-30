@@ -156,6 +156,7 @@ export const FIND_SETTINGS: ReadonlyArray<{ title: TextKey; on: SettingsRoute; h
   { title: 'settings.hanafiAsr', on: 'SettingsPrayerTimes', help: 'settings.hanafiAsrHelp', words: 'later asr' },
   { title: 'settings.highLatitudeRule', on: 'SettingsPrayerTimes', help: 'settings.highLatitudeRuleHelp', words: 'high latitude' },
   { title: 'settings.prayerOffsets', on: 'SettingsPrayerTimes', help: 'settings.prayerOffsetsHelp', words: 'adjust minutes wrong time' },
+  { title: 'ownTimetable.title', on: 'SettingsOwnTimetable', help: 'ownTimetable.blurb', words: 'csv import load file mosque masjid local timetable custom times' },
   { title: 'settings.imsakRule', on: 'SettingsPrayerTimes', help: 'settings.imsakRuleHelp', words: 'suhoor fast' },
   { title: 'settings.malikiSecondTimes', on: 'SettingsPrayerTimes', help: 'settings.malikiSecondTimesHelp', words: 'daruri necessity' },
   { title: 'settings.sunriseTime', on: 'SettingsExtraTimes', help: 'settings.sunriseTimeHelp', words: 'shuruq' },

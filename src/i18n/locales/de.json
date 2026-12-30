@@ -922,6 +922,10 @@
     "oman": {
       "name": "Oman (Ministerium für Stiftungen und religiöse Angelegenheiten)",
       "desc": "Die Gebetszeiten, die Omans Ministerium für Stiftungen und religiöse Angelegenheiten für 86 Orte veröffentlicht, auf deinem Gerät nach der eigenen Methode des Ministeriums berechnet — Fajr und Isha bei 18°, Dhuhr, Asr und Maghrib fünf Minuten nach dem Zeitpunkt — und auf die Minute gleich den veröffentlichten Zeiten. Anderswo im Land dieselbe Methode für deinen Standort."
+    },
+    "own_timetable": {
+      "name": "Gebetszeiten deiner Moschee",
+      "desc": "Die Tabelle, die du für diesen Ort aus einer Datei geladen hast."
     }
   },
   "compass": {
@@ -4838,5 +4842,43 @@
     "fasting": "Ramadan, die nächsten Sunnah-Fasten und nachzuholende Tage",
     "widgets": "Das nächste Gebet, dein Protokoll und mehr auf dem Startbildschirm",
     "card": "Eine Ayah als Bild oder Video, zum Teilen oder Aufbewahren"
+  },
+  "ownTimetable": {
+    "title": "Gebetszeiten deiner Moschee",
+    "blurb": "Eigene Gebetszeiten aus einer Datei laden",
+    "intro": "Wenn deine Moschee eigene Zeiten hat, kann Mihrab sie für diesen Ort verwenden: in der App, bei den Benachrichtigungen und in den Widgets.",
+    "noPlace": "Wähle zuerst einen Ort. Eine Tabelle gilt für einen einzigen Ort.",
+    "saveHelp": "1. Speichere die Datei. Sie enthält ein Jahr mit Mihrabs Zeiten für diesen Ort, ein Tag pro Zeile. Ändere die Zeiten in einer Tabellen-App und lass die Daten und die erste Zeile, wie sie sind.",
+    "save": "Datei speichern",
+    "openHelp": "2. Öffne sie hier wieder. Speichere sie als CSV, nicht als Excel-Datei. Sie darf auch nur einige Monate enthalten; eine Datei, die an die aktuelle Tabelle anschließt, wird ihr hinzugefügt.",
+    "open": "Datei öffnen",
+    "paste": "Datei hier einfügen",
+    "inUse": "In Verwendung",
+    "everyYear": "Jedes Jahr gleich",
+    "everyYearHelp": "Für eine Tabelle, die einmal gedruckt und jedes Jahr benutzt wird. Die Zeitumstellung wird berücksichtigt.",
+    "remove": "Tabelle entfernen",
+    "removeHelp": "Mihrab verwendet für diesen Ort wieder seine eigenen Zeiten.",
+    "before": "Sie beginnt am {{date}}. Bis dahin siehst du Mihrabs eigene Zeiten.",
+    "over": "Sie endete am {{date}}. Du siehst Mihrabs eigene Zeiten, bis du eine neue lädst.",
+    "check": "Vor der Verwendung prüfen",
+    "name": "Moschee oder Stadt",
+    "appTime": "Mihrab {{time}}",
+    "offsets": "Deine Gebetsanpassungen werden auf null gesetzt, damit du genau die Zeiten der Datei bekommst.",
+    "jumps": "Diese ändern sich um mehr als zehn Minuten gegenüber dem Vortag. Prüfe, ob sie stimmen:",
+    "dayLine": "{{date}}: {{prayer}} {{time}}",
+    "use": "Diese Zeiten verwenden",
+    "errSpreadsheet": "Das ist eine Tabellendatei. Öffne sie und speichere sie als CSV.",
+    "errEmpty": "In dieser Datei sind keine Tage.",
+    "errHeadings": "Die erste Zeile ist nicht die, die Mihrab schreibt. Speichere die Datei oben und trage deine Zeiten dort ein.",
+    "errTooLong": "Diese Datei enthält mehr als zwei Jahre.",
+    "errDate": "Kein Datum lesbar in:",
+    "errTime": "Keine Zeit lesbar in:",
+    "errOrder": "Die Reihenfolge der Zeiten stimmt nicht in:",
+    "errGap": "Die Tage müssen aufeinander folgen. Einer fehlt oder steht falsch vor:",
+    "errSun": "Diese Zeiten können für {{place}} nicht stimmen. Prüfe die Stadt, die Zeitumstellung und die Spalten:",
+    "row": "Zeile {{row}}",
+    "cell": "Zeile {{row}}, {{prayer}}",
+    "noteEnding": "{{name}} endet am {{date}}. Lade die nächste Tabelle unter Einstellungen › Gebetszeiten.",
+    "noteOver": "{{name}} endete am {{date}}, und du siehst Mihrabs eigene Zeiten. Lade die nächste Tabelle unter Einstellungen › Gebetszeiten."
   }
 }
