@@ -39,7 +39,7 @@ describe('media ids', () => {
   it('is what the Kotlin side falls back to, and searches numbers into', () => {
     const kt = read('android/app/src/main/java/com/prayer_times/CarCatalogue.kt');
     expect(kt).toContain(`const val ID_RESUME = "${CAR_ID_RESUME}"`);
-    expect(kt).toContain('make("s:$n", "Surah $n", "play")');
+    expect(kt).toContain('make("s:${i + 1}", name, "play")');
     expect(kt).toContain('exact += "s:$n"');
     expect(kt).toContain('exact += "j:$n"');
   });

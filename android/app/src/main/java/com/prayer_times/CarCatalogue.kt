@@ -256,7 +256,7 @@ object CarCatalogue {
     return out
   }
 
-  /** Before JavaScript has written anything: the surahs by number, and one tab. */
+  /** Before JavaScript has written anything: the surahs, and one tab. */
   private fun fallback(context: Context, parentId: String): MutableList<MediaItem> {
     val out = ArrayList<MediaItem>()
     fun make(id: String, title: String, k: String, icon: String = "") =
@@ -264,7 +264,8 @@ object CarCatalogue {
     when (parentId) {
       ROOT -> make("tab:quran", "Quran", "dir", "ic_car_quran")
       RECENT_ROOT -> make(ID_RESUME, "Tilawah", "play")
-      "tab:quran" -> for (n in 1..114) make("s:$n", "Surah $n", "play")
+      "tab:quran" -> context.resources.getStringArray(R.array.surah_names)
+        .forEachIndexed { i, name -> make("s:${i + 1}", name, "play") }
     }
     return out
   }

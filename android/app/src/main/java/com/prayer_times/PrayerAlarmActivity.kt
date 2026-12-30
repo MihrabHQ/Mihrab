@@ -340,7 +340,7 @@ class PrayerAlarmActivity : Activity() {
     // (onNewIntent) with a different sky, and the ink must follow it.
     val darkInk = data.getString("fsInk") == "dark"
     ink = moodText ?: if (darkInk) Color.BLACK else CREAM
-    inkSoft = moodText?.let { withAlpha(it, 190) } ?: if (darkInk) Color.argb(168, 0, 0, 0) else CREAM_SOFT
+    inkSoft = moodText?.let { withAlpha(it, 235) } ?: if (darkInk) Color.argb(168, 0, 0, 0) else CREAM_SOFT
     inkLine = moodText?.let { withAlpha(it, 150) } ?: if (darkInk) Color.argb(140, 0, 0, 0) else CREAM_LINE
     buttonFill = moodAccent ?: ink
     buttonText = if (moodAccent != null) (moodOnAccent ?: skyTop) else skyTop
@@ -602,6 +602,9 @@ class PrayerAlarmActivity : Activity() {
   private fun text(value: String, sp: Float, color: Int, bold: Boolean) = TextView(this).apply {
     text = value
     setTextColor(color)
+    // The horizon's glow lies behind the small lines at dawn and dusk, and light
+    // ink on it was hard to read: a soft shade under the letters, unseen elsewhere.
+    if (Color.luminance(color) > 0.5f) setShadowLayer(10f, 0f, 1f, Color.argb(110, 0, 0, 0))
     setTextSize(TypedValue.COMPLEX_UNIT_SP, sp)
     gravity = Gravity.CENTER
     if (bold) typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)

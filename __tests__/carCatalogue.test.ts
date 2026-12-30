@@ -212,3 +212,10 @@ describe('where a juz begins', () => {
     expect(carJuzStart(31)).toBeNull();
   });
 });
+
+it('a car connected before the app was ever opened names the surahs as the app does', () => {
+  const xml = read('android/app/src/main/res/values/surah_names.xml');
+  const names = [...xml.matchAll(/<item>(.*?)<\/item>/g)].map(m => (m[1] ?? '').replace(/\\'/g, "'").replace(/&amp;/g, '&'));
+  expect(names).toEqual(SURAHS.map(s => s.romanized));
+  expect(kotlin).toContain('getStringArray(R.array.surah_names)');
+});
