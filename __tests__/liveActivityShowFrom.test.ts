@@ -110,8 +110,23 @@ describe('the Android service acts on it', () => {
   });
 
   it('sleeps on an exact alarm for the window, which onDestroy leaves armed', () => {
-    expect(service).toMatch(/am\.setExactAndAllowWhileIdle\(AlarmManager\.RTC_WAKEUP, opens, pi\)/);
+    expect(service).toMatch(/am\.setExactAndAllowWhileIdle\(AlarmManager\.RTC_WAKEUP, at, pi\)/);
+    expect(service.match(/armAt\(am, opens, wakeAlarmPendingIntent\(/g)).toHaveLength(2);
     expect(service).toMatch(/if \(!sleepingUntilWindow\) cancelWakeAlarm\(this\)/);
+  });
+
+  it('is woken by a broadcast, never by the system starting the service (30 Dec 2026)', () => {
+    // The system's own start gives the app 30 seconds to show a notification,
+    // and an app the phone keeps frozen is killed for it before it has run.
+    expect(service).not.toMatch(/PendingIntent\.get(Foreground)?Service/);
+    expect(service).toMatch(/PendingIntent\.getBroadcast\(\s*context, code,\s*Intent\(context, LiveActivityAlarmReceiver::class\.java\)/);
+    expect(read('android/app/src/main/AndroidManifest.xml')).toMatch(/android:name="\.LiveActivityAlarmReceiver"\s+android:exported="false"/);
+    // One that is up is redrawn, not started again; one that is to stay away is not started.
+    const alarm = service.slice(service.indexOf('fun alarm('), service.indexOf('private fun armAt('));
+    expect(alarm.indexOf('instance.onAlarm(payload)')).toBeLessThan(alarm.indexOf('startForegroundService('));
+    expect(alarm.indexOf('hideUntilWindow(context, payload)')).toBeLessThan(alarm.indexOf('startForegroundService('));
+    // And a card that cannot be built still answers the start.
+    expect(service).toMatch(/if \(!inForeground\) startOnPlaceholder\(\)/);
   });
 });
 

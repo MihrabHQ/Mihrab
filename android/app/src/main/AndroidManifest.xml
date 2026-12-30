@@ -824,6 +824,12 @@
         android:name=".MihrabLiveActivityActionReceiver"
         android:exported="false" />
 
+      <!-- The Live Activity's alarms: the window it comes up in, the prayer it
+           moves on at, the minute on the always-on display. -->
+      <receiver
+        android:name=".LiveActivityAlarmReceiver"
+        android:exported="false" />
+
       <!-- HeadlessJS service that re-creates the next prayer's notifee trigger
            silently / with the adhan when the mute toggle is pressed. Runs with
            the app closed. specialUse FGS subtype matches the Live Activity. -->

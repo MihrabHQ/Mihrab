@@ -74,6 +74,7 @@ All notable changes to this project are documented here. The format is inspired 
 - **Three duas whose hadith every grader the app cites calls weak**: for entering the home (*Protection*), “…and made us Muslims” after eating (*Food*), and “By Your Noble Face” before sleeping (*Sleep*).
 
 ### Fixed
+- **Android: Mihrab no longer closes with an error when the Live Activity is due.** With *Show from* set, on a phone that keeps apps frozen in the background (reported from a Samsung), the card's alarm could end in a crash half a minute later, and no card.
 - **The list of surahs is there again in a window made wider.** On the Mac, in a foldable opened and on a tablet turned, the Quran page went from one column to two with no room for the list, until the app was started again.
 - **iPhone, iPad and Mac: the small widgets show their text whole.** The next prayer's time could read "06:…", and the reading widget cut the page and the percentage: the cards had the system's margins as well as their own. All the widgets use that room now.
 - **Cards: a screen reader says *Night sky 3* for a picture,** not its file name.

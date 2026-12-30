@@ -173,6 +173,16 @@ class MihrabLiveActivityService : Service() {
     }
   }
 
+  /** An alarm, with the card up: on to what is current now, or out of sight. */
+  private fun onAlarm(stored: String) {
+    val payload = recomputeFromDays(stored) ?: tryAdvanceToNextPrayer(stored) ?: stored
+    if (MihrabLiveActivityModule.windowHides(JSONObject(payload), System.currentTimeMillis())) {
+      sleepUntilWindow(payload, null)
+      return
+    }
+    take(payload)
+  }
+
   /** Another city's days, on the card that is up. */
   private fun take(payload: String) {
     lastPayload = payload
@@ -200,6 +210,8 @@ class MihrabLiveActivityService : Service() {
       Log.i(TAG, "startForeground posted rich notification id=${MihrabLiveActivityModule.NOTIF_ID}")
     } catch (t: Throwable) {
       Log.w(TAG, "startForeground failed", t)
+      // A start not answered with one kills the app 30 seconds on.
+      if (!inForeground) startOnPlaceholder()
     }
   }
 
@@ -393,8 +405,8 @@ class MihrabLiveActivityService : Service() {
    * foreground service always has one, and even the quietest shows in the
    * shade and in the system's "running in background" list. So the rich
    * notification comes down, an exact alarm is armed for the moment the
-   * window opens — the same restart the prayer's own wake alarm uses, which
-   * is allowed to start a foreground service from the background — and the
+   * window opens — the prayer's own wake alarm, after which a service may
+   * be started from the background (`alarm`) — and the
    * service ends. A service started with `startForegroundService` must reach
    * `startForeground` before it stops, hence the placeholder first.
    *
@@ -425,14 +437,7 @@ class MihrabLiveActivityService : Service() {
     runCatching {
       val am = getSystemService(Context.ALARM_SERVICE) as AlarmManager
       am.cancel(minuteAlarmPendingIntent(this))
-      if (opens > System.currentTimeMillis()) {
-        val pi = wakeAlarmPendingIntent(this)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !am.canScheduleExactAlarms()) {
-          am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, opens, pi)
-        } else {
-          am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, opens, pi)
-        }
-      }
+      if (opens > System.currentTimeMillis()) armAt(am, opens, wakeAlarmPendingIntent(this))
     }.onFailure { Log.w(TAG, "arming the window alarm failed", it) }
     if (startId != null) stopSelf(startId) else stopSelf()
   }
@@ -917,8 +922,8 @@ class MihrabLiveActivityService : Service() {
   /**
    * The ambient re-post, when the phone sleeps. The Handler ticker runs on
    * uptime and stops while the CPU does, which on the always-on display is
-   * most of the time; this alarm restarts the service at the next change of
-   * the card's text (`untilAmbientChange`), and onStartCommand re-posts from
+   * most of the time; this alarm comes at the next change of
+   * the card's text (`untilAmbientChange`), and `onAlarm` re-posts from
    * the stored payload and arms the next one. Only with the screen off: with
    * it on the chronometer ticks by itself.
    *
@@ -936,12 +941,7 @@ class MihrabLiveActivityService : Service() {
         am.cancel(pi)
         return
       }
-      val triggerAt = System.currentTimeMillis() + untilAmbientChange()
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !am.canScheduleExactAlarms()) {
-        am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pi)
-      } else {
-        am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pi)
-      }
+      armAt(am, System.currentTimeMillis() + untilAmbientChange(), pi)
     }.onFailure { Log.w(TAG, "scheduleMinuteAlarm failed", it) }
   }
 
@@ -949,9 +949,9 @@ class MihrabLiveActivityService : Service() {
    * Schedule an exact, wake-the-device alarm at the next prayer instant. The
    * Handler ticker (SystemClock.uptimeMillis based) is suspended while the
    * device sleeps, so without this the countdown/progress would freeze
-   * overnight until the screen next turned on. The alarm restarts this service
-   * (no payload extra → it reloads the persisted payload and re-advances),
-   * guaranteeing the notification rolls over exactly when a prayer passes.
+   * overnight until the screen next turned on. The alarm (`alarm`) draws from
+   * the stored payload as it stands then, so the notification rolls over
+   * exactly when a prayer passes.
    */
   private fun scheduleWakeAlarm(payload: String) {
     try {
@@ -959,15 +959,7 @@ class MihrabLiveActivityService : Service() {
       val now = System.currentTimeMillis()
       if (nextEpochMs <= now) return
       val am = getSystemService(Context.ALARM_SERVICE) as AlarmManager
-      val pi = wakeAlarmPendingIntent(this)
-      val triggerAt = nextEpochMs + 1000L
-      // setExactAndAllowWhileIdle fires even in Doze. Fall back to the inexact
-      // allow-while-idle variant when the exact-alarm permission is withheld.
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !am.canScheduleExactAlarms()) {
-        am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pi)
-      } else {
-        am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pi)
-      }
+      armAt(am, nextEpochMs + 1000L, wakeAlarmPendingIntent(this))
     } catch (t: Throwable) {
       Log.w(TAG, "scheduleWakeAlarm failed", t)
     }
@@ -1021,14 +1013,7 @@ class MihrabLiveActivityService : Service() {
       runCatching {
         val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         am.cancel(minuteAlarmPendingIntent(context))
-        if (opens > System.currentTimeMillis()) {
-          val pi = wakeAlarmPendingIntent(context)
-          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !am.canScheduleExactAlarms()) {
-            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, opens, pi)
-          } else {
-            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, opens, pi)
-          }
-        }
+        if (opens > System.currentTimeMillis()) armAt(am, opens, wakeAlarmPendingIntent(context))
       }.onFailure { Log.w(TAG, "arming the window alarm failed", it) }
       Log.i(TAG, "out of sight until $opens, without a service start")
     }
@@ -1067,30 +1052,76 @@ class MihrabLiveActivityService : Service() {
     /** How long the card says "<prayer> · Now" after a prayer — the builder's `justArrived`. */
     const val ARRIVED_MS = 90_000L
 
-    /** PendingIntent that restarts this foreground service. Uses
-     *  getForegroundService on API 26+ (exact alarms grant a brief FGS-start
-     *  allowlist window). */
-    fun wakeAlarmPendingIntent(context: Context): PendingIntent {
-      val intent = Intent(context, MihrabLiveActivityService::class.java)
-      val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-      return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-        PendingIntent.getForegroundService(context, ALARM_REQUEST_CODE, intent, flags)
-      } else {
-        PendingIntent.getService(context, ALARM_REQUEST_CODE, intent, flags)
+    /**
+     * An alarm of the card's has gone off (`LiveActivityAlarmReceiver`).
+     *
+     * THE ALARMS STARTED THE SERVICE ITSELF, and that killed the app on some
+     * phones: `startForegroundService` gives the process 30 seconds to put
+     * its notification up from the moment the SYSTEM starts it, and a phone
+     * that keeps an app frozen in the background (reported from a Samsung,
+     * 30 Dec 2026, at the opening of a "show from" window) lets them run out
+     * before one line of ours has run. A broadcast has no such promise in it:
+     * by the time this is called the process is awake, and only then is the
+     * service started. And mostly it is not: the card that is up is redrawn
+     * by the instance that has it, and one that is to stay out of sight
+     * needs no start at all.
+     */
+    fun alarm(context: Context) {
+      val payload = MihrabLiveActivityModule.currentPayload(context)
+      if (payload == null) {
+        MihrabLiveActivityModule.takeDown(context)
+        return
+      }
+      val instance = running?.takeIf { it.inForeground }
+      if (instance != null) {
+        instance.onAlarm(payload)
+        return
+      }
+      if (MihrabLiveActivityModule.windowHides(JSONObject(payload), System.currentTimeMillis())) {
+        hideUntilWindow(context, payload)
+        return
+      }
+      try {
+        androidx.core.content.ContextCompat.startForegroundService(
+          context, Intent(context, MihrabLiveActivityService::class.java).putExtra(EXTRA_PAYLOAD, payload),
+        )
+      } catch (e: IllegalStateException) {
+        // Without exact alarms Android lets no service start from here. The
+        // card alone, then, and the alarm that moves it on or takes it down.
+        Log.w(TAG, "alarm: the service was refused; the card alone", e)
+        runCatching {
+          val p = JSONObject(payload)
+          NotificationManagerCompat.from(context)
+            .notify(MihrabLiveActivityModule.NOTIF_ID, MihrabLiveActivityModule.buildNotificationFromPayload(context, p))
+          val now = System.currentTimeMillis()
+          val arrived = p.optLong("prevEpochMs", 0L) + ARRIVED_MS + 500L
+          val next = p.optLong("nextEpochMs", 0L) + 1000L
+          val at = if (arrived > now) minOf(arrived, next) else next
+          if (at > now) armAt(context.getSystemService(Context.ALARM_SERVICE) as AlarmManager, at, wakeAlarmPendingIntent(context))
+        }.onFailure { Log.w(TAG, "alarm: the card alone failed", it) }
       }
     }
 
-    /** The same restart as the wake alarm, under its own request code so the
-     *  two never replace each other. */
-    fun minuteAlarmPendingIntent(context: Context): PendingIntent {
-      val intent = Intent(context, MihrabLiveActivityService::class.java)
-      val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-      return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-        PendingIntent.getForegroundService(context, MINUTE_ALARM_REQUEST_CODE, intent, flags)
+    /** To the millisecond and through Doze; as near as it is let without the exact-alarm permission. */
+    private fun armAt(am: AlarmManager, at: Long, pi: PendingIntent) {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !am.canScheduleExactAlarms()) {
+        am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
       } else {
-        PendingIntent.getService(context, MINUTE_ALARM_REQUEST_CODE, intent, flags)
+        am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
       }
     }
+
+    /** What the deep-sleep alarm sends: `LiveActivityAlarmReceiver`, and so `alarm`. */
+    fun wakeAlarmPendingIntent(context: Context): PendingIntent = alarmIntent(context, ALARM_REQUEST_CODE)
+
+    /** The same under its own request code, so the two never replace each other. */
+    fun minuteAlarmPendingIntent(context: Context): PendingIntent = alarmIntent(context, MINUTE_ALARM_REQUEST_CODE)
+
+    private fun alarmIntent(context: Context, code: Int): PendingIntent = PendingIntent.getBroadcast(
+      context, code,
+      Intent(context, LiveActivityAlarmReceiver::class.java).addFlags(Intent.FLAG_RECEIVER_FOREGROUND),
+      PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
 
     /**
      * Cancel the deep-sleep wake alarm. A companion function so turning the

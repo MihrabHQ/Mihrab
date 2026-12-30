@@ -228,14 +228,14 @@ describe('with the screen off, hours and minutes that keep moving', () => {
   it('wakes the phone only when the ambient text changes, and stops when it wakes', () => {
     // Once an hour while an hour or more is left; once a minute in the last.
     expect(service).toMatch(/val step = if \(left >= 3_600_000L\) 3_600_000L else 60_000L/);
-    expect(service).toContain('val triggerAt = System.currentTimeMillis() + untilAmbientChange()');
+    expect(service).toContain('armAt(am, System.currentTimeMillis() + untilAmbientChange(), pi)');
     // The handler ticker runs only with the screen on: the alarm is the one
     // screen-off re-post, never both for the same change.
     expect(service).toContain('if (next != null && screenOn) handler.postDelayed(next, tickDelay())');
     expect(service).toContain('if (screenOn) handler.postDelayed(tick, tickDelay())');
     expect(service).not.toMatch(/untilNextMinute|tickInterval\(\)/);
     expect(service).toMatch(/if \(screenOn \|\| lastPayload == null\) \{\s*am\.cancel\(pi\)/);
-    expect(service).toMatch(/setExactAndAllowWhileIdle\(AlarmManager\.RTC_WAKEUP, triggerAt, pi\)/);
+    expect(service).toMatch(/setExactAndAllowWhileIdle\(AlarmManager\.RTC_WAKEUP, at, pi\)/);
     // Its own request code, and cancelled with the wake alarm.
     expect(service).toMatch(/MINUTE_ALARM_REQUEST_CODE = 0xA1B5/);
     expect(service).toMatch(/am\.cancel\(minuteAlarmPendingIntent\(context\)\)/);
