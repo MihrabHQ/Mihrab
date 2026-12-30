@@ -515,5 +515,8 @@ struct LogTodayWidget: Widget {
     .configurationDisplayName(widgetGalleryName("widget_name_log"))
     .description(widgetString("widget_ios_description_log"))
     .supportedFamilies([.systemMedium])
+    // The card pads itself. With the system\'s margins as well it had both, and the
+    // small one had no room for the time of the next prayer ("06:…").
+    .contentMarginsDisabled()
   }
 }

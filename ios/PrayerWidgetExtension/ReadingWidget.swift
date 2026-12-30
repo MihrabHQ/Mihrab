@@ -445,7 +445,7 @@ struct ReadingEntryView: View {
 
   /// "today" / "yesterday" / "4 days ago". Never "0 days ago".
   private func lastReadPhrase(_ r: WidgetPayload.Reading) -> String? {
-    guard let ms = r.lastReadAt else { return nil }
+    guard let ms = r.lastReadAt, ms > 0 else { return nil }
     let then = Date(timeIntervalSince1970: ms / 1000)
     let cal = Calendar.current
     let days = cal.dateComponents([.day], from: cal.startOfDay(for: then), to: cal.startOfDay(for: entry.date)).day ?? 0
@@ -519,6 +519,9 @@ struct ReadingWidget: Widget {
     .configurationDisplayName(widgetGalleryName("widget_name_reading"))
     .description(widgetString("widget_ios_description_reading"))
     .supportedFamilies(readingFamilies())
+    // The card pads itself. With the system\'s margins as well it had both, and the
+    // small one had no room for the time of the next prayer ("06:…").
+    .contentMarginsDisabled()
   }
 
   private func readingFamilies() -> [WidgetFamily] {
