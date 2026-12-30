@@ -74,6 +74,13 @@ All notable changes to this project are documented here. The format is inspired 
 - **Three duas whose hadith every grader the app cites calls weak**: for entering the home (*Protection*), “…and made us Muslims” after eating (*Food*), and “By Your Noble Face” before sleeping (*Sleep*).
 
 ### Fixed
+- **Android: the Log's graph opens on today.** On many phones and tablets it opened about a week short of it.
+- **The Mac app follows its window.** Made wider or narrower, by hand or by a tiling window manager, Hadith's topics and the Log's two columns kept the shape they had before.
+- **iPhone, iPad and Mac: the top of *Make a card*, and the download offered on a word's root, no longer lie under the page's title.**
+- **Tasbih in half a phone's screen, or on a phone on its side, scrolls.** The ring lay over the dhikr above it and the next one below.
+- **A link or a search result for Hadith's *Look up* or *Library* opens it,** and not the part used last.
+- **Windows, Linux and the browser: the dhikr on Tasbih is in the app's own Arabic,** clear of the line above it, and a search field no longer has an orange frame inside its box.
+- **iPad: the note on the sync folder says “On My iPad”.** It said iPhone.
 - **Android: Mihrab no longer closes with an error when the Live Activity is due.** With *Show from* set, on a phone that keeps apps frozen in the background (reported from a Samsung), the card's alarm could end in a crash half a minute later, and no card.
 - **Android: four more ways to that same error are closed.** *Play* on the notification of a recitation that had been paused for a while, the Live Activity switched on and off again at once, an adhan played as an alarm that ended as the next began, and a download stopped just as it started.
 - **iPhone: the background refresh and the Tilawah widget's buttons end in time.** iOS closes an app that goes on past the time it was given.

@@ -4,6 +4,9 @@
  * without clearing it). The Quran page's list of surahs had one, and in a
  * window made wide enough for two columns it had no width at all
  * (30 December 2026). A width is taken every time.
+ *
+ * One in per cent is worked out as well, of the window it was first drawn in:
+ * the hadith's topics stood in one column in a Mac window tiled wider.
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -13,7 +16,7 @@ const files = (dir: string): string[] =>
 
 test('no flexBasis is worked out while running: a width is', () => {
   const found = files(join(__dirname, '..', 'src')).flatMap(f =>
-    [...readFileSync(f, 'utf8').matchAll(/flexBasis:\s*([^,}\n]+)/g)].filter(m => !/^(\d+$|'[^']*')/.test((m[1] ?? '').trim())).map(m => `${f}: ${m[0]}`),
+    [...readFileSync(f, 'utf8').matchAll(/flexBasis:\s*([^,}\n]+)/g)].filter(m => !/^(\d+$|'auto')/.test((m[1] ?? '').trim())).map(m => `${f}: ${m[0]}`),
   );
   expect(found).toEqual([]);
 });

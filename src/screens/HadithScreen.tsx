@@ -190,17 +190,21 @@ function HadithScreenPage() {
   const statuses = usePackStatuses();
 
   const [mode, setMode] = useState<Mode>('learn');
+  // Chosen on this visit: the page left open last time, read a moment later, does not take its place.
+  const chosen = useRef(false);
   // A wide window: the topics and the books in a column of their own, beside the rest.
   const split = useSplit();
   const page: Mode = split.on && mode === 'browse' ? 'learn' : mode;
   useEffect(() => {
     AsyncStorage.getItem(MODE_KEY)
       .then(v => {
+        if (chosen.current) return;
         if (v === 'learn' || v === 'browse' || (v === 'library' && !IS_WEB_APP)) setMode(v);
       })
       .catch(() => undefined);
   }, []);
   const choose = useCallback((m: Mode) => {
+    chosen.current = true;
     setMode(m);
     // The other page from its top: it opened wherever this one had been scrolled to.
     scrollRef.current?.scrollTo({ y: 0, animated: false });
@@ -1216,7 +1220,7 @@ const styles = StyleSheet.create({
   sectionTitle: { fontSize: TYPE.headline.fontSize, fontWeight: '500', marginTop: SPACING.sm },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.sm },
   topic: {
-    flexBasis: '47%',
+    width: '47%',
     flexGrow: 1,
     borderRadius: RADIUS.md,
     paddingHorizontal: SPACING.md,

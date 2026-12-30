@@ -33,6 +33,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   ActivityIndicator,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -134,6 +135,12 @@ const FREQUENCY_LABELS: Record<SyncFrequency, TextKey> = {
   daily: 'sync.freqDaily',
   off: 'sync.freqOff',
 };
+
+/** The Files app names its own shelf after the device: "On My iPad" there, in the texts "On My iPhone". */
+const onThisDevice = (text: string): string =>
+  Platform.OS === 'ios' && Platform.isPad
+    ? text.replace('iPhone', 'iPad').replace('الآيفون', 'الآيباد').replace('آئی فون', 'آئی پیڈ').replace('আইফোনে', 'আইপ্যাডে')
+    : text;
 
 function PeerRow({
   peer,
@@ -775,7 +782,7 @@ export function SyncScreen() {
           {settings?.folder ? (
             <Text style={[typeStyle('footnote'), { color: palette.muted }]}>
               {settings.folder.kind === 'app'
-                ? t('sync.folderAppHint', { value: settings.folder.label })
+                ? onThisDevice(t('sync.folderAppHint', { value: settings.folder.label }))
                 : t('sync.folderChosen', { value: settings.folder.label })}
             </Text>
           ) : null}

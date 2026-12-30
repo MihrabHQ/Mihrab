@@ -136,8 +136,13 @@ export function useHistoryScroll({
     const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
     const x = fromLeft(contentOffset.x, maxOffset(contentSize.width, layoutMeasurement.width), rtl, WEB);
     offset.current = x;
-    contentWidth.current = contentSize.width;
-    viewportWidth.current = layoutMeasurement.width;
+    // The sizes are the layout's to say (onContentSizeChange, onLayout). An
+    // event can arrive after them and describe the row as it was before: the
+    // Log on a 411 dp Android phone drew its days a little wider once it knew
+    // its width, the old width came back with the last event, and the graph
+    // was parked at the old end, nine days short of today.
+    if (contentWidth.current <= 0) contentWidth.current = contentSize.width;
+    if (viewportWidth.current <= 0) viewportWidth.current = layoutMeasurement.width;
     if (parked.current && !touched.current) {
       const want = restingOffset(contentSize.width, layoutMeasurement.width);
       if (Math.abs(x - want) > columnWidth / 2) {

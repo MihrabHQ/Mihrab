@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.sm },
   // Two to a row; an odd last one takes the row.
   tile: {
-    flexBasis: '47%',
+    width: '47%',
     flexGrow: 1,
     borderRadius: RADIUS.md,
     borderWidth: StyleSheet.hairlineWidth,

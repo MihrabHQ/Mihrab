@@ -505,7 +505,7 @@ const styles = StyleSheet.create({
     paddingVertical: SPACING.sm,
     alignItems: 'center',
   },
-  stepLarge: { flexGrow: 1, flexShrink: 1, flexBasis: '40%' },
+  stepLarge: { flexGrow: 1, flexShrink: 1, width: '40%' },
   stepLabel: { fontSize: TYPE.footnote.fontSize, fontWeight: '400' },
   presets: {
     flexDirection: 'row',

@@ -55,7 +55,7 @@ import { quickLogPhase } from '../journal/quickLog';
 import { UpcomingFasts } from './log/UpcomingFasts';
 import { PracticeStatsRow } from './log/PracticeStatsRow';
 import { IshaExtras } from './log/IshaExtras';
-import { useSplit } from '../responsive/wideLayout';
+import { SPLIT_GAP, useSplit } from '../responsive/wideLayout';
 import { CenteredColumn } from '../responsive/CenteredColumn';
 import { useAndroidSubScreenBack } from '../navigation/useAndroidSubScreenBack';
 import { useAllPrayerSettings } from '../context/PrayerSettingsContext';
@@ -156,6 +156,8 @@ export function LogScreen() {
   const kb = useKeyboardAwareScroll<ScrollViewInstance>(scrollRef);
   const tabBarInset = useTabBarInset();
   const split = useSplit();
+  // A width and not `flex: 1`: a window made wide keeps the basis a column had before it (noChangingFlexBasis.test.ts).
+  const half = { width: (split.width - SPLIT_GAP) / 2 };
   const pageTop = useTabPageTop();
   /**
    * A SHORT PHONE. Under 760dp of window the page cannot hold the graph
@@ -629,7 +631,7 @@ export function LogScreen() {
             containers (redesign-plan P3). */}
         {/* The graph and the day, one over the other; side by side in a wide window. */}
         <View style={split.on ? styles.beside : styles.stack}>
-        <View style={[styles.graphBlock, split.on && styles.half]}>
+        <View style={[styles.graphBlock, split.on && half]}>
           {/* The caption this replaces read "5-day streak (best 12) · 0-day
               sunnah · 1 fasts" — three statistics in prose under a chart,
               with the middle one a puzzle. See PracticeStatsRow. */}
@@ -715,7 +717,7 @@ export function LogScreen() {
           }}
           style={[
             styles.dayPanel,
-            split.on && styles.half,
+            split.on && half,
             {
               backgroundColor: palette.card,
               ...cardEdgeStyle(palette),

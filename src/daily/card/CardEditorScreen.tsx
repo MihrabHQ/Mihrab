@@ -1051,7 +1051,8 @@ export function CardEditorScreen({ route }: Props) {
           {controls}
         </>
       ) : (
-        <ScrollView contentContainerStyle={styles.narrow}>
+        // Under the see-through header on iOS, as the other pushed pages are: without this the top of the card lay behind the title.
+        <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.narrow}>
           {preview}
           {controls}
         </ScrollView>

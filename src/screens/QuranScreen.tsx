@@ -121,7 +121,7 @@ const splitStyles = StyleSheet.create({
   panes: { flex: 1, flexDirection: 'row', alignSelf: 'center', gap: SPLIT_GAP },
   beside: { gap: SPACING.md, paddingBottom: SPACING.xl },
   tabsWrap: { flexWrap: 'wrap', justifyContent: 'flex-end' },
-  tabsLine: { flexGrow: 1, flexShrink: 0, flexBasis: '100%' },
+  tabsLine: { flexGrow: 1, flexShrink: 0, width: '100%' },
 });
 
 function QuranScreenPage() {

@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { HostInstance } from 'react-native';
 import {
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -40,7 +41,7 @@ import { useKeyAction } from '../navigation/useKeyAction';
 import { useTabPageTop } from '../navigation/useTabPageTop';
 import { useFoldPosture } from '../native/FoldPosture';
 import { RADIUS, SPACING } from '../theme/tokens';
-import { TYPE } from '../theme/typography';
+import { arabicTextStyle, TYPE } from '../theme/typography';
 import { ChevronIcon } from '../theme/icons';
 import { solidColor } from '../theme/appPalette';
 import { useFontScale } from '../hooks/useFontScale';
@@ -83,15 +84,17 @@ export function TasbihScreen({ header }: { header?: ReactNode } = {}) {
    * The phone's text is larger than this page can hold at once: it scrolls,
    * the ring keeps one size, and the words beside the arrows are left to the
    * arrows. Fitted to the screen, the ring lay over the dhikr above it and
-   * "of 33" over the one below.
+   * "of 33" over the one below. The same where the page is too short for all
+   * of it at any size: half a phone's screen, or a phone on its side.
    */
-  const large = useFontScale() > 1.15;
+  const largeText = useFontScale() > 1.15;
   useAndroidSubScreenBack();
   // No manual header offset (v2.8.5) — see the note in DuasScreen. Tasbih
   // is a tab now, and the tab navigator's header is opaque: it insets the
   // content itself, so reserving its height here counted it twice.
   const tabBarInset = useTabBarInset();
   const pageTop = useTabPageTop();
+  const large = largeText || height - pageTop - tabBarInset < ALL_OF_IT;
 
   // The count now outlives this screen — it is the same store the home-screen
   // widget reads, so unmounting must not zero it and a reboot must not either.
@@ -149,13 +152,13 @@ export function TasbihScreen({ header }: { header?: ReactNode } = {}) {
   const [tapH, setTapH] = useState<number | null>(null);
   const roomForRing = tapH != null ? tapH - (split == null ? 48 : 0) : null;
   const ringSize = useMemo(() => {
-    if (large) return Math.min(220, width - 4 * SPACING.lg);
+    if (large) return Math.min(largeText ? 220 : 148, width - 4 * SPACING.lg);
     const wanted =
       split != null
         ? Math.max(140, Math.min(260, width - 96, split - 150))
         : Math.max(180, Math.min(300, Math.min(width - 96, height * 0.34)));
     return roomForRing != null && roomForRing > 0 ? Math.max(120, Math.min(wanted, roomForRing)) : wanted;
-  }, [large, width, height, split, roomForRing]);
+  }, [large, largeText, width, height, split, roomForRing]);
 
   const onIncrement = useCallback(() => {
     const { reachedTarget } = incrementTasbih();
@@ -311,8 +314,8 @@ export function TasbihScreen({ header }: { header?: ReactNode } = {}) {
           styles.navBtn,
           pressed && { backgroundColor: palette.controlBg },
         ]}>
-        <ChevronIcon to="back" size={large ? 28 : 18} color={palette.muted} />
-        {large ? null : (
+        <ChevronIcon to="back" size={largeText ? 28 : 18} color={palette.muted} />
+        {largeText ? null : (
           <Text style={[styles.navLabel, { color: palette.muted }]}>{t('tasbih.prev', 'Previous')}</Text>
         )}
       </Pressable>
@@ -338,10 +341,10 @@ export function TasbihScreen({ header }: { header?: ReactNode } = {}) {
           styles.navBtn,
           pressed && { backgroundColor: palette.controlBg },
         ]}>
-        {large ? null : (
+        {largeText ? null : (
           <Text style={[styles.navLabel, { color: palette.accentSolid }]}>{t('tasbih.skip')}</Text>
         )}
-        <ChevronIcon size={large ? 28 : 18} color={palette.accentSolid} />
+        <ChevronIcon size={largeText ? 28 : 18} color={palette.accentSolid} />
       </Pressable>
     </View>
   );
@@ -418,6 +421,11 @@ export function TasbihScreen({ header }: { header?: ReactNode } = {}) {
   );
 }
 
+/** The least height that holds the words, the smallest ring, the next dhikr and the arrows, one under another. */
+const ALL_OF_IT = 460;
+/** A browser's own Arabic, and a Windows or Linux computer's, set the marks into the line above. */
+const WEB_ARABIC = Platform.OS === 'web' ? arabicTextStyle('body') : null;
+
 const styles = StyleSheet.create({
   // Cap the counter column on iPad/Mac so the big number stays centered
   // instead of stretching across a wide window.
@@ -444,6 +452,7 @@ const styles = StyleSheet.create({
     fontWeight: '400',
     textAlign: 'center',
     writingDirection: 'rtl',
+    ...WEB_ARABIC,
   },
   subtitle: { fontSize: TYPE.callout.fontSize, fontWeight: '400', textAlign: 'center' },
   tapTarget: {
@@ -473,7 +482,7 @@ const styles = StyleSheet.create({
   },
   peekBody: { flex: 1, minWidth: 0, alignItems: 'flex-end' },
   peekMeta: { fontSize: TYPE.label.fontSize, fontWeight: '400' },
-  peekArabic: { fontSize: TYPE.title3.fontSize, fontWeight: '400', writingDirection: 'rtl' },
+  peekArabic: { fontSize: TYPE.title3.fontSize, fontWeight: '400', writingDirection: 'rtl', ...WEB_ARABIC },
   navRow: {
     flexDirection: 'row',
     gap: SPACING.md,

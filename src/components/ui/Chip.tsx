@@ -132,7 +132,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   grow: { flex: 1 },
-  half: { flexGrow: 1, flexShrink: 1, flexBasis: '45%' },
+  half: { flexGrow: 1, flexShrink: 1, width: '45%' },
   fit: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto', paddingHorizontal: SPACING.xs + 2 },
   compact: { minHeight: 28, paddingVertical: SPACING.xs, paddingHorizontal: SPACING.sm },
   labelCompact: { fontWeight: '400' },

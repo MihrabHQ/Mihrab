@@ -19,6 +19,8 @@
       }
       /* A sheet's own frame takes the focus when it opens; that is not a place to show a ring. */
       [tabindex="-1"]:focus { outline: none; }
+      /* A field shows where you are by its caret; the ring stood inside the search box, in the system's orange. */
+      :is(input, textarea):focus { outline: none; }
     </style>
   </head>
   <body>

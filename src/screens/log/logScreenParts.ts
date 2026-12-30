@@ -69,7 +69,6 @@ export const styles = StyleSheet.create({
   stack: { gap: SPACING.md },
   // A wide window: the graph and the day beside each other.
   beside: { flexDirection: 'row', alignItems: 'flex-start', gap: SPLIT_GAP },
-  half: { flex: 1, minWidth: 0 },
   card: { borderRadius: RADIUS.xl, padding: SPACING.lg },
   graphBlock: { gap: SPACING.md, paddingHorizontal: 2 },
   /**

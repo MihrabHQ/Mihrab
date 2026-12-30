@@ -17,7 +17,7 @@
  * on screen); no request. Without the set, it says what it is and offers it.
  */
 import React, { memo, useEffect, useMemo, useState } from 'react';
-import { Linking, Platform, Pressable, SectionList, StyleSheet, Text, View } from 'react-native';
+import { Linking, Platform, Pressable, ScrollView, SectionList, StyleSheet, Text, View } from 'react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
@@ -176,7 +176,11 @@ function QuranRootScreenPage() {
 
   if (entry === null) {
     return (
-      <View style={[styles.fill, styles.empty, { backgroundColor: palette.bg }]}>
+      // A scroll view for its inset: under the see-through header on iOS, as the list below.
+      <ScrollView
+        style={[styles.fill, { backgroundColor: palette.bg }]}
+        contentInsetAdjustmentBehavior="automatic"
+        contentContainerStyle={styles.empty}>
         <Text style={[styles.summary, { color: palette.text }]}>
           {t('wordStudy.offerBody', 'The meaning, root and grammar of every word, from the Quranic Arabic Corpus. About 5 MB.')}
         </Text>
@@ -188,7 +192,7 @@ function QuranRootScreenPage() {
             {t('downloads.riwayahDownload', 'Download')}
           </Text>
         </Pressable>
-      </View>
+      </ScrollView>
     );
   }
 
