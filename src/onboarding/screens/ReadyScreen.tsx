@@ -42,6 +42,7 @@ import {
   SettingsLinkRow,
 } from '../../screens/settings/SettingsGroup';
 import { getNextPrayerDisplay } from '../../utils/prayerTimes';
+import { HadithBooksIcon, PenIcon, QuranBookIcon, TasbihIcon } from '../../theme/icons';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { typeStyle } from '../../theme/typography';
 import { tabularNumeralStyle } from '../../theme/textScale';
@@ -170,6 +171,21 @@ export function ReadyScreen({
         </View>
       ) : null}
 
+      {/* What else there is, by the tab it is behind. The first run asked
+          about sunrise and the theme and never said that the app has a
+          Qur'an that listens, hadith, books, duas and a log. */}
+      <View style={[styles.card, styles.tabs, { backgroundColor: palette.card, borderRadius: RADIUS.lg }]}>
+        {TABS.map(({ id, title, says, Icon }) => (
+          <View key={id} style={styles.tab} accessible>
+            <Icon size={22} color={String(palette.accentSolid)} />
+            <View style={styles.tabWords}>
+              <Text style={[typeStyle('headline'), { color: palette.text }]}>{t(title)}</Text>
+              <Text style={[typeStyle('footnote'), { color: palette.muted }]}>{t(says)}</Text>
+            </View>
+          </View>
+        ))}
+      </View>
+
       <Text style={[typeStyle('footnote'), styles.lead, { color: palette.muted }]}>
         {t('onboarding.ready.body', 'Most people change one of these next.')}
       </Text>
@@ -202,6 +218,13 @@ export function ReadyScreen({
   );
 }
 
+const TABS = [
+  { id: 'quran', title: 'nav.quran', says: 'onboarding.ready.quran', Icon: QuranBookIcon },
+  { id: 'hadith', title: 'nav.hadith', says: 'onboarding.ready.hadith', Icon: HadithBooksIcon },
+  { id: 'dhikr', title: 'nav.dhikr', says: 'onboarding.ready.dhikr', Icon: TasbihIcon },
+  { id: 'log', title: 'log.title', says: 'onboarding.ready.log', Icon: PenIcon },
+] as const;
+
 const styles = StyleSheet.create({
   card: {
     paddingHorizontal: SPACING.lg,
@@ -216,5 +239,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: SPACING.xs,
   },
+  tabs: { marginTop: 0, gap: SPACING.md },
+  tab: { flexDirection: 'row', alignItems: 'center', gap: SPACING.md },
+  tabWords: { flex: 1, minWidth: 0 },
   lead: { textAlign: 'center', marginBottom: SPACING.sm },
 });

@@ -10,7 +10,8 @@
  * makes the feature feel more dangerous than it is.
  *
  * PAIRING IS TWO-WAY, AND THE CONFIRMATION SAYS SO. The user carries one
- * code in one direction, which reads like a one-way import — so the dialog
+ * code in one direction, which reads like a one-way import { Toggle } from '../components/ui/Toggle';
+import — so the dialog
  * before pairing states plainly that both devices will sync afterwards, what
  * happens where the two disagree, and — since removals travel now
  * (docs/sync-conflict-rules.md) — that a deletion on one is a deletion on
@@ -27,6 +28,7 @@
  * to do it on both, because the alternative is a phone that keeps writing
  * files nobody opens and a user who thinks it did not work.
  */
+import { Toggle } from '../components/ui/Toggle';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import {
@@ -34,8 +36,7 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Switch,
-  Text,
+    Text,
   TextInput,
   View,
   type ScrollViewInstance,
@@ -261,7 +262,7 @@ function BackupRow() {
       <SettingsLinkRow
         testID="sync-backup-row"
         title={t('nav.backup')}
-        help={t('backup.exportSection')}
+        help={t('settings.backupHelp')}
         onPress={() => navigation.navigate('Backup')}
       />
     </SettingsGroup>
@@ -755,6 +756,9 @@ export function SyncScreen() {
           </View>
         ) : null}
 
+        {/* The backup first: one file, no second device, and what most people come here for. It was under the last switch. */}
+        <BackupRow />
+
         <HelpText
           title={t('sync.folderSection')}
           text={`${t('sync.pairIntro')}\n\n${t('sync.folderHelp')}`}
@@ -1073,12 +1077,10 @@ export function SyncScreen() {
                   {t(`sync.categoryHint.${category}`)}
                 </Text>
               </View>
-              <Switch
+              <Toggle
                 accessibilityLabel={t(`sync.category.${category}`)}
                 value={settings?.selection[category] ?? false}
                 onValueChange={next => onToggleCategory(category, next)}
-                trackColor={{ true: palette.accentSolid, false: solidColor(palette, 'border') }}
-                thumbColor="#ffffff" // tokens-ok-line: a Switch thumb stays light in both states so it reads against an accent track
               />
             </View>
           ))}
@@ -1093,9 +1095,6 @@ export function SyncScreen() {
           {t('sync.privacyNoteP2p')}
         </Text>
 
-        {/* The backup: the other way this device's data leaves it. Its row
-            was under About › Data & privacy, two sections from sync. */}
-        <BackupRow />
 
         {/* Settings → Devices is everything Mihrab talks to beyond this
             device, so the Garmin watch (garmin/README.md) is here too.

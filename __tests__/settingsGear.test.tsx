@@ -167,7 +167,7 @@ describe('the cog on the full page, at the row’s right-hand end, the Qibla and
   });
 
   it('is there with or without a place: the same corner before a Qibla chip exists', () => {
-    expect(card).toContain('onOpenSettings && !sideBar ? <SettingsChip ink={ink} onPress={onOpenSettings} /> : null;');
+    expect(card).toMatch(/onOpenSettings && !sideBar \? \(\s*<View style=\{styles\.heroDoors\}>\s*\{minimal \? null : <FindChip ink=\{ink\} \/>\}\s*<SettingsChip ink=\{ink\} onPress=\{onOpenSettings\} \/>/);
     // Beside the iPhone's vertical bar the column has it, and the row is not drawn.
     expect(hero).toContain(') : topRow && fill && vbar ? null : topRow ? (');
   });

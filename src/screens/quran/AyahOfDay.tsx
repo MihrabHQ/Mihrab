@@ -43,18 +43,22 @@ import { ChevronIcon } from '../../theme/icons';
 /** A tafsir longer than this opens at four lines, with "Show more". */
 const LONG_TAFSIR = 220;
 
-type Props = { riwayah: RiwayahId };
+type Props = {
+  riwayah: RiwayahId;
+  /** Beside the list, on a wide page: open, with nothing to fold it for. */
+  roomy?: boolean;
+};
 
-export function AyahOfDay({ riwayah }: Props) {
+export function AyahOfDay({ riwayah, roomy }: Props) {
   // Compiled beside one that is not, its cache takes the name fast refresh
   // gives the other (`_c`), and a development build stops on it.
   'use no memo';
   // Off, nothing is mounted under this, and so nothing is read.
   if (!useQuranState().prefs.verseOfDay) return null;
-  return <AyahOfDayShown riwayah={riwayah} />;
+  return <AyahOfDayShown riwayah={riwayah} roomy={roomy} />;
 }
 
-function AyahOfDayShown({ riwayah }: Props) {
+function AyahOfDayShown({ riwayah, roomy = false }: Props) {
   'use no memo'; // reads on every render what the React Compiler
   // cannot see change — surahName() (i18n.language), findPageForAyah() (pageCache)
   const { t, i18n } = useTranslation();
@@ -75,7 +79,7 @@ function AyahOfDayShown({ riwayah }: Props) {
   const edition = settings.language === 'ar' ? null : active;
   const tafsirEdition = resolveTafsirEdition(prefs.tafsirEditionId, settings.language);
   const withTafsir = prefs.companionMode === 'tafsir';
-  const open = prefs.verseOfDayOpen;
+  const open = roomy || prefs.verseOfDayOpen;
   const [allTafsir, setAllTafsir] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [rangeOpen, setRangeOpen] = useState(false);
@@ -127,7 +131,8 @@ function AyahOfDayShown({ riwayah }: Props) {
     <View style={[styles.card, { backgroundColor: palette.card, ...cardEdgeStyle(palette) }]}>
       <Pressable
         accessibilityRole="button"
-        accessibilityState={{ expanded: open }}
+        accessibilityState={{ expanded: open, disabled: roomy }}
+        disabled={roomy}
         accessibilityLabel={`${title} · ${reference}`}
         testID="quran-ayah-of-day"
         hitSlop={8}
@@ -139,7 +144,7 @@ function AyahOfDayShown({ riwayah }: Props) {
         <Text style={[styles.reference, { color: palette.accentSolid }]} numberOfLines={1}>
           {reference}
         </Text>
-        <ChevronIcon to={open ? 'up' : 'down'} size={12} color={palette.muted} />
+        {roomy ? null : <ChevronIcon to={open ? 'up' : 'down'} size={12} color={palette.muted} />}
       </Pressable>
       {open && text ? (
         <>

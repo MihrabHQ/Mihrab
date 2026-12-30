@@ -52,6 +52,7 @@ import { JamButton } from './log/JamButton';
 import { JAM_PARTNER, jamOfferAfter } from '../journal/jam';
 import { useJamOffer } from '../journal/useJamOffer';
 import { quickLogPhase } from '../journal/quickLog';
+import { UpcomingFasts } from './log/UpcomingFasts';
 import { PracticeStatsRow } from './log/PracticeStatsRow';
 import { IshaExtras } from './log/IshaExtras';
 import { useSplit } from '../responsive/wideLayout';
@@ -67,7 +68,7 @@ import {
   dayKey,
   primePractice
 } from '../practice/practiceStore';
-import { PracticeStrip } from '../practice/PracticeStrip';
+import { PracticeStrip, StripLegend } from '../practice/PracticeStrip';
 import { formatHijriLabel } from '../hijri/formatHijriLabel';
 import { owedDays } from '../practice/practiceStats';
 import {
@@ -646,6 +647,9 @@ export function LogScreen() {
             onSelectDay={onSelectDayFromGrid}
             onReachOldest={showMore}
           />
+          {/* Beside the day, on a wide page: what the colours are, and the fasts ahead, where there was nothing. */}
+          {split.on ? <StripLegend showExcused={excusedStore.enabled} /> : null}
+          {split.on ? <UpcomingFasts /> : null}
           {showOwed ? (
             <View
               style={[
@@ -969,10 +973,13 @@ export function LogScreen() {
                       Anything already recorded keeps the chips, so a mis-tap
                       stays undoable. */}
                   {notYet && !current ? (
-                    <Text
-                      style={[styles.notYet, { color: palette.muted }]}>
-                      {t('journal.notYet', 'Not yet — its time has not come')}
-                    </Text>
+                    // Once, on the first of them: five rows each saying it was a
+                    // morning's whole page.
+                    prayer === PRAYERS.find(p => upcoming.has(p)) ? (
+                      <Text style={[styles.notYet, { color: palette.muted }]}>
+                        {t('journal.notYet', 'Not yet — its time has not come')}
+                      </Text>
+                    ) : null
                   ) : (
                     <View style={[styles.statusRow, wrapChips && styles.statusWrap]}>
                       {STATUSES.map(s => (

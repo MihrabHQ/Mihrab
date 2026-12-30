@@ -146,7 +146,6 @@ describe('every string the mode needs, in every language', () => {
     'khatmahPacingDateHelp',
     'khatmahPacingDaysHelp',
     'khatmahPacingHelp',
-    'khatmahPacingNone',
     'khatmahByDate',
     'khatmahInDays',
     'khatmahPerDay',
@@ -217,8 +216,8 @@ describe('the wiring, where a sheet that remembers is a bug', () => {
   });
 
   it('and Settings says where a khatmah comes from when there is none', () => {
-    // A pacing row with no plan under it is a setting for nothing.
-    expect(settings).toMatch(/plan\s*\?[\s\S]{0,900}khatmahPacingNone/);
+    // A pacing row with no plan under it is a setting for nothing: there it starts one.
+    expect(settings).toMatch(/\{plan \?[\s\S]{0,900}settings-khatmah-start/);
     expect(settings).toMatch(/\{plan \?[\s\S]{0,200}settings-khatmah-pacing/);
   });
 

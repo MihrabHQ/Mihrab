@@ -22,6 +22,7 @@ import {
   SettingsToggleRow,
 } from './SettingsGroup';
 import {
+  MIHRAB_CONTACT,
   MIHRAB_INSTAGRAM_HANDLE,
   MIHRAB_INSTAGRAM_NAME,
   MIHRAB_WEBSITE,
@@ -138,6 +139,63 @@ function AboutCardImpl() {
 
   return (
     <>
+      <SettingsGroup title={t('settings.sectionAbout')}>
+        {/* "Rate Mihrab" was the first row here. It is on its own page
+            now, Help Mihrab (below), beside the other ways to pass the
+            app on: telling people, and the month's printable sheet. */}
+        {/* "Show the app tour" was here. The tour is gone from first
+            launch — the setup flow's last screen shows the user their own
+            times instead of four slides describing them — and what it
+            became is the sheet this row opens: the same one an update
+            raises by itself, with nothing marked new because from here
+            nothing is. See docs/design/onboarding-remake.md §9. */}
+        <SettingsLinkRow
+          title={t('whatsNew.title', 'What’s new')}
+          help={t(
+            'whatsNew.settingsHelp',
+            'Everything that has changed, release by release.',
+          )}
+          onPress={() => setChangelogOpen(true)}
+        />
+        {crash ? (
+          <SettingsLinkRow
+            title={t('crash.aboutRow', 'Send the crash report')}
+            help={t('crash.aboutRowHelp', {
+              defaultValue: 'Mihrab closed unexpectedly on {{date}}. Email the report, or delete it.',
+              date: new Date(crash.at).toLocaleDateString(dateLocale(i18n.language), { day: 'numeric', month: 'long' }),
+            })}
+            onPress={() =>
+              offerCrashReport(
+                crash,
+                (key, fallback) => t(key, fallback),
+                i18n.language,
+                () => {
+                  setCrash(null);
+                  void clearCrash();
+                },
+              )
+            }
+          />
+        ) : null}
+        <SettingsLinkRow
+          testID="about-contact"
+          title={t('settings.contact')}
+          help={t('settings.contactHelp')}
+          onPress={() => void Linking.openURL(`mailto:${MIHRAB_CONTACT}`).catch(() => undefined)}
+        />
+        <SettingsLinkRow
+          testID="about-privacy"
+          title={t('settings.privacyPolicy')}
+          help={t('settings.privacyPolicyHelp')}
+          onPress={() => void Linking.openURL(`${MIHRAB_WEBSITE}/#privacy`).catch(() => undefined)}
+        />
+      </SettingsGroup>
+
+      {/* Help Mihrab and Attributions, on their own pages. Eleven-point
+          centred text under the version number read as small print; it is
+          not small print. */}
+      <NestedPageRows parent="SettingsAbout" />
+
       <SettingsGroup title={t('settings.dataAndPrivacy')}>
         {/* The backup's row is on Settings → Sync & backup, with sync:
             two answers to one question. It stays here only on a build
@@ -178,50 +236,6 @@ function AboutCardImpl() {
         />
       </SettingsGroup>
 
-      <SettingsGroup title={t('settings.sectionAbout')}>
-        {/* "Rate Mihrab" was the first row here. It is on its own page
-            now, Help Mihrab (below), beside the other ways to pass the
-            app on: telling people, and the month's printable sheet. */}
-        {/* "Show the app tour" was here. The tour is gone from first
-            launch — the setup flow's last screen shows the user their own
-            times instead of four slides describing them — and what it
-            became is the sheet this row opens: the same one an update
-            raises by itself, with nothing marked new because from here
-            nothing is. See docs/design/onboarding-remake.md §9. */}
-        <SettingsLinkRow
-          title={t('whatsNew.title', 'What’s new')}
-          help={t(
-            'whatsNew.settingsHelp',
-            'Everything that has changed, release by release.',
-          )}
-          onPress={() => setChangelogOpen(true)}
-        />
-        {crash ? (
-          <SettingsLinkRow
-            title={t('crash.aboutRow', 'Send the crash report')}
-            help={t('crash.aboutRowHelp', {
-              defaultValue: 'Mihrab closed unexpectedly on {{date}}. Email the report, or delete it.',
-              date: new Date(crash.at).toLocaleDateString(dateLocale(i18n.language), { day: 'numeric', month: 'long' }),
-            })}
-            onPress={() =>
-              offerCrashReport(
-                crash,
-                (key, fallback) => t(key, fallback),
-                i18n.language,
-                () => {
-                  setCrash(null);
-                  void clearCrash();
-                },
-              )
-            }
-          />
-        ) : null}
-      </SettingsGroup>
-
-      {/* Help Mihrab and Attributions, on their own pages. Eleven-point
-          centred text under the version number read as small print; it is
-          not small print. */}
-      <NestedPageRows parent="SettingsAbout" />
       <View style={styles.versionBlock}>
         <Text
           suppressHighlighting

@@ -1,5 +1,6 @@
+import { Toggle } from '../components/ui/Toggle';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -38,7 +39,6 @@ import { TYPE, typeStyle } from '../theme/typography';
 import { TABULAR_MAX_FONT_SCALE, tabularNumeralStyle } from '../theme/textScale';
 import { useScrollBottomInset } from '../navigation/pageBottom';
 import { useHijriCalendarVersion } from '../hijri/useHijriCalendarVersion';
-import { solidColor } from '../theme/appPalette';
 import { ramadanRows } from '../ramadan/ramadanSettings';
 import { sure } from '../utils/sure';
 import { ChevronIcon } from '../theme/icons';
@@ -309,12 +309,10 @@ export function FastingScreen() {
                 : t('fasting.reminderToggleOff')}
             </Text>
           </View>
-          <Switch
+          <Toggle
             accessibilityLabel={t('fasting.reminderToggleA11y', 'Enable day-before fasting reminders')}
             value={settings.fastingRemindersEnabled}
             onValueChange={next => updateSettings({ fastingRemindersEnabled: next })}
-            trackColor={{ true: palette.accentSolid, false: solidColor(palette, 'border') }}
-            thumbColor={'#ffffff'} // tokens-ok-line: a fixed light thumb, visible on both tracks
           />
         </View>
 

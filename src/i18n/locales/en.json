@@ -56,7 +56,8 @@
     "learnMore": "Learn more",
     "dismiss": "Dismiss",
     "hide": "Hide",
-    "save": "Save"
+    "save": "Save",
+    "clear": "Clear"
   },
   "home": {
     "tilawahOpen": "Tilawah on this page",
@@ -166,7 +167,7 @@
     "empty": "No rows to show.",
     "refreshData": "Reload the times",
     "refreshing": "Refreshing...",
-    "monthsStored": "months saved: {{count}}",
+    "monthsStored": "Months saved: {{count}}",
     "dayOfWeek": "Day",
     "date": "Date",
     "hijri": "Hijri",
@@ -737,7 +738,12 @@
     "adhanKeepsPlayingHelp": "Logging the prayer, snoozing it or opening the alert lets the adhan play on. The alert stays until you swipe it away, which stops the adhan.",
     "prayerSoundsDayOwn": "has its own choices",
     "prayerSoundsDayFollow": "Same as every day",
-    "prayerSoundsDayFooter": "These choices are for the days you picked only. A prayer you leave alone sounds as it does every day."
+    "prayerSoundsDayFooter": "These choices are for the days you picked only. A prayer you leave alone sounds as it does every day.",
+    "backupHelp": "Save everything to a file, or bring it back",
+    "contact": "Write to us",
+    "contactHelp": "A question, a mistake or an idea, by email",
+    "privacyPolicy": "Privacy",
+    "privacyPolicyHelp": "What stays on this device, and what is asked of the internet"
   },
   "locationSetup": {
     "headline": "Set your location",
@@ -2581,7 +2587,6 @@
     "khatmahPacingDaysHelp": "A length rather than a date, so the portions wait for you. Change it, or finish by a date instead.",
     "khatmahPacingSettingsTitle": "Khatmah",
     "khatmahPacingHelp": "A khatmah is paced either by a length — the portions wait for you — or by a date, which re-cuts what is left over the days that remain. You can move between the two at any point; nothing you have read is affected.",
-    "khatmahPacingNone": "Start a khatmah on the Quran page and how it is paced — a number of days, or a date to finish by — can be changed here.",
     "khatmahDays_one": "{{count}} day",
     "downloadStoppedTitle": "Download stopped",
     "downloadStoppedBodyAyahs": "{{done}} of {{total}} ayahs kept. Tap to continue, or it resumes by itself on Wi-Fi.",
@@ -2706,7 +2711,9 @@
     "listenToPage": "Listen to this page",
     "playModePage": "This page",
     "playPageN": "Play page {{page}}",
-    "repeatPage": "Repeat the page"
+    "repeatPage": "Repeat the page",
+    "doorRecite": "Recite",
+    "doorRiwayat": "Riwayat"
   },
   "reading": {
     "textSize": "Text size",
@@ -2918,7 +2925,11 @@
       "body": "You may want to change one of these.",
       "method": "Calculation method",
       "alerts": "Per-prayer alerts",
-      "widgets": "Widgets"
+      "widgets": "Widgets",
+      "quran": "Read, listen, memorise, or recite and be followed",
+      "hadith": "Sound hadith explained, and a library of books",
+      "dhikr": "Duas for every occasion, and a tasbih counter",
+      "log": "Your prayers and fasts, kept on this device"
     }
   },
   "backup": {
@@ -3165,7 +3176,9 @@
     "backgroundsPhotos": "{{count}} photos",
     "backgroundsProgress": "{{done}} of {{total}} files",
     "backgroundsFooter": "Photos for the cards you make. A few come with the app; these are downloaded from Mihrab’s own GitHub.",
-    "backgroundsStopped": "The download stopped: the connection was lost. Continue when you are back online."
+    "backgroundsStopped": "The download stopped: the connection was lost. Continue when you are back online.",
+    "moreTitle": "More to download",
+    "moreReciter": "Choose a reciter, then download the surahs or the whole Quran"
   },
   "dataStats": {
     "title": "Data statistics",
@@ -3789,7 +3802,7 @@
     "overdue": "{{count}} days overdue",
     "dueIn": "In {{count}} days",
     "remove": "Remove",
-    "empty": "Mark what you know by heart. Mihrab spreads it over the days so that each surah comes round at least once a month. What you are memorising now — marked from the reader, or after a drill — comes round every day at first, then less often as it holds.",
+    "empty": "Mark what you know by heart, and Mihrab shares it out so that each surah comes round at least once a month.",
     "sheetSurah": "I know this surah by heart",
     "sheetUpTo": "Memorised up to here",
     "sheetKnown": "By heart · {{when}}",
@@ -3994,7 +4007,7 @@
       "depth": "Deeper study"
     },
     "welcomeTitle": "Download the hadith",
-    "welcomeBody": "One download brings HadeethEnc's hadith in your language, each with its meaning and explanation, and an-Nawawi's Forty. Every set, topic and search then works offline. The books in Arabic are separate downloads.",
+    "welcomeBody": "Each in your language, with its meaning and an explanation. Then everything here works offline.",
     "continueReading": "Continue reading",
     "bookmarks": "Bookmarks",
     "noBookmarks": "Nothing bookmarked yet. Tap the star under a hadith to keep it here.",
@@ -4802,5 +4815,27 @@
     "titleNew": "Follow Mihrab on Instagram",
     "bodyNew": "If Mihrab has been useful to you, @mihrabhq is where new features are announced. Following also helps other people find the app.",
     "open": "Open Instagram"
+  },
+  "find": {
+    "title": "Find in Mihrab",
+    "placeholder": "Features, settings, surahs, duas…",
+    "none": "Nothing found for “{{query}}”.",
+    "month": "Every prayer time of the month, up to a year ahead",
+    "share": "The month as a picture or a PDF to print",
+    "qibla": "A compass that says which way to turn",
+    "iqamah": "Counts down to the iqamah at your mosque",
+    "tilawah": "Listen surah after surah, with the screen off",
+    "recite": "The microphone in the reader: the words light up as you say them",
+    "hifz": "Memorise, and keep what you know with a little revision a day",
+    "words": "Tap an ayah, then Words: the meaning, root and grammar of each",
+    "riwayat": "Warsh, Qalun, ad-Duri and others, and the IndoPak print",
+    "learnHadith": "Short sets to begin with, each hadith explained",
+    "topics": "Hadith by topic, and the books of al-Bukhari, Muslim and others",
+    "library": "Whole books on fiqh, creed and character, read offline",
+    "tasbih": "Count the dhikr after prayer",
+    "duas": "For morning and evening, after prayer, travel, hardship and more",
+    "log": "Your prayers day by day, and what is still owed",
+    "fasting": "Ramadan, the sunnah fasts ahead, and fasts to make up",
+    "widgets": "The next prayer, your log and more on the home screen"
   }
 }

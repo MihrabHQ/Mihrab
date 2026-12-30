@@ -256,19 +256,6 @@ function HadithListScreenPage() {
   const listed = contents && !q ? NO_ROWS : shown ?? NO_ROWS;
   const header = (
     <Column style={styles.headInner}>
-      {/* A plan on a list that is read through; the folders over the bookmarks; a folder's own actions. */}
-      {!q ? (
-        <ListTools
-          list={list}
-          kind={ref?.kind === 'bookmarks' ? 'bookmarks' : ref?.kind === 'folder' ? 'folder' : 'other'}
-          folder={ref?.kind === 'folder' ? ref.id : undefined}
-          plannable={ref?.kind === 'set' || ref?.kind === 'comp' || ref?.kind === 'book'}
-          rowIds={ids}
-          rec={rec}
-          onOpenFolder={id => navigation.push('HadithList', { list: `folder:${id}` })}
-          onFolderGone={() => navigation.goBack()}
-        />
-      ) : null}
       {rulings ? (
         <Text
           style={[styles.ruling, { color: palette.text, backgroundColor: palette.controlBg }]}
@@ -303,6 +290,19 @@ function HadithListScreenPage() {
             ? ` ${t('hadith.comp.more', { more: compilationWaiting(comp, rows) })}`
             : ''}
         </Text>
+      ) : null}
+      {/* A plan on a list that is read through; the folders over the bookmarks; a folder's own actions. */}
+      {!q ? (
+        <ListTools
+          list={list}
+          kind={ref?.kind === 'bookmarks' ? 'bookmarks' : ref?.kind === 'folder' ? 'folder' : 'other'}
+          folder={ref?.kind === 'folder' ? ref.id : undefined}
+          plannable={ref?.kind === 'set' || ref?.kind === 'comp' || ref?.kind === 'book'}
+          rowIds={ids}
+          rec={rec}
+          onOpenFolder={id => navigation.push('HadithList', { list: `folder:${id}` })}
+          onFolderGone={() => navigation.goBack()}
+        />
       ) : null}
       {/* Why the book is shorter here than in print, said where it is: the rule, in a sentence. */}
       {comp && rows && rows.length < comp.of ? (

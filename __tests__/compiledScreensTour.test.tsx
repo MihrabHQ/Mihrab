@@ -123,6 +123,7 @@ const SCREENS: Screen[] = [
   { route: 'DhikrTab', get: () => require('../src/screens/DhikrScreen').DhikrScreen },
   { route: '(page) Duas', get: () => require('../src/screens/DhikrScreen').DhikrScreen, params: { view: 'duas' } },
   { route: 'LogTab', get: () => require('../src/screens/LogScreen').LogScreen },
+  { route: 'Find', get: () => require('../src/screens/find/FindScreen').FindScreen },
   { route: 'Settings', get: () => require('../src/screens/SettingsScreen').SettingsScreen },
   { route: 'HadithList', get: () => require('../src/screens/hadith/HadithListScreen').HadithListScreen, params: { list: 'set:nawawi40' } },
   { route: 'LibraryBook', get: () => require('../src/screens/hadith/LibraryBookScreen').LibraryBookScreen, params: { id: 'maqamat' } },

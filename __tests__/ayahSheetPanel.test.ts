@@ -24,8 +24,9 @@ const sheet = [readFileSync(
 beforeEach(() => __resetQuranStateForTests());
 
 describe('the kept choice', () => {
-  it('is none by default, and none for a blob from before it or with nonsense in it', () => {
-    expect(DEFAULT_QURAN_STATE.prefs.ayahSheetPanel).toBe('none');
+  it('is the translation for a new reader, and none for a blob from before it or with nonsense in it', () => {
+    // A tap on an āyah asks what it means; whoever has used the sheet keeps what they left.
+    expect(DEFAULT_QURAN_STATE.prefs.ayahSheetPanel).toBe('translation');
     expect(
       coerceQuranState({ version: 1, prefs: {} }).prefs.ayahSheetPanel,
     ).toBe('none');

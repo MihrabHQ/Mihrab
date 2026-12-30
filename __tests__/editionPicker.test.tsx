@@ -38,6 +38,9 @@ describe('EditionPicker', () => {
         onSelect={onSelect}
       />,
     );
+    // Folded to the edition that is open: the text is what the tab is for.
+    expect(screen.queryAllByRole('radio')).toHaveLength(0);
+    await fireEvent.press(screen.getByTestId('translation-picker-open'));
     expect(chip('Turkish — Diyanet İşleri')).toBeTruthy();
     expect(chip('Turkish — Diyanet Vakfı')).toBeTruthy();
     expect(chip('Turkish — Elmalılı Hamdi Yazır')).toBeTruthy();
@@ -46,6 +49,8 @@ describe('EditionPicker', () => {
     expect(screen.getAllByRole('radio').length).toBeLessThan(QURAN_TRANSLATIONS.length);
     await fireEvent.press(chip('Turkish — Elmalılı Hamdi Yazır')!);
     expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ id: 'tr.yazir' }));
+    // Chosen, it folds again.
+    expect(screen.queryAllByRole('radio')).toHaveLength(0);
   });
 
   it("tapping a language opens that language's first edition", async () => {
@@ -59,6 +64,7 @@ describe('EditionPicker', () => {
         onSelect={onSelect}
       />,
     );
+    await fireEvent.press(screen.getByTestId('tafsir-picker-open'));
     await fireEvent.press(chip('Indonesian')!);
     expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ id: 'indonesian-mokhtasar' }));
     onSelect.mockClear();
@@ -76,6 +82,7 @@ describe('EditionPicker', () => {
         onSelect={() => {}}
       />,
     );
+    await fireEvent.press(screen.getByTestId('translation-picker-open'));
     expect(screen.queryByTestId('translation-picker-editions')).toBeNull();
     expect(screen.getByTestId('translation-picker-languages')).toBeTruthy();
   });

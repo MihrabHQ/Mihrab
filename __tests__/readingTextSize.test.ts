@@ -253,8 +253,10 @@ describe('where the size control is', () => {
     // than sharing it, so the arrow is drawn here — the app's own, the
     // one a tab's header uses, popping rather than going to Today.
     expect(src).toMatch(
-      /headerLeft: \(\) => \([\s\S]{0,900}?<TabBackButton\b[\s\S]{0,600}?onPress=\{\(\) => navigation\.goBack\(\)\}[\s\S]{0,600}?\/>[\s\S]{0,200}?<TextSizeStepper \/>/,
+      /headerLeft: \(\) => \([\s\S]{0,900}?<TabBackButton\b[\s\S]{0,600}?onPress=\{\(\) => navigation\.goBack\(\)\}[\s\S]{0,600}?\/>[\s\S]{0,900}?<TextSizeStepper \/>/,
     );
+    // Where the bar has no room for it, one button there and the same control on a sheet.
+    expect(src).toMatch(/narrowHeader \? \(\s*<Pressable\s*testID="reader-text-size"/);
     // Drawn into the platform's toolbar, which places this slot by the
     // device's direction and not the app's — so the glyph follows the
     // device here. See `tabBackArrowDirection.test.tsx`.
@@ -274,13 +276,10 @@ describe('where the size control is', () => {
   it('is not at the top of the text it sizes, on either screen', () => {
     // The regression this exists to catch: a control put back among the
     // things it resizes scrolls away with them.
-    for (const file of [
-      ['screens', 'quran', 'TranslationSurahScreen.tsx'],
-      ['screens', 'DuasScreen.tsx'],
-    ]) {
-      const src = read(...file);
-      // Exactly one, and the tests above say where that one is.
-      expect(src.match(/<TextSizeStepper/g) ?? []).toHaveLength(1);
-    }
+    // Exactly one in the duas; the reader's bar has it, or a button for its sheet.
+    expect(read('screens', 'DuasScreen.tsx').match(/<TextSizeStepper/g) ?? []).toHaveLength(1);
+    const reader = read('screens', 'quran', 'TranslationSurahScreen.tsx');
+    expect(reader.match(/<TextSizeStepper/g) ?? []).toHaveLength(2);
+    expect(reader).toMatch(/<InfoSheet visible=\{sizeOpen\}[^\n]*>\s*<TextSizeStepper \/>/);
   });
 });

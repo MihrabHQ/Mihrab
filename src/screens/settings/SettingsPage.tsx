@@ -26,6 +26,7 @@ import { useSystemNavigationReserve } from '../../navigation/tabBarInset';
 import { setSystemBarSurface } from '../../navigation/systemBarSurface';
 import { useAndroidSubScreenBack } from '../../navigation/useAndroidSubScreenBack';
 import { useKeyboardAwareScroll } from '../../hooks/useKeyboardAwareScroll';
+import { SettingsPageTitle } from './SettingsGroup';
 import { sectionOf, SettingsIndex } from './SettingsIndex';
 import { SETTINGS_STACK_PAGES } from './subpages';
 import { textWidth } from '../../utils/textWidth';
@@ -205,7 +206,9 @@ export function SettingsPage({ children, deferBackRef }: Props) {
           keyboardShouldPersistTaps="handled"
         >
           <CenteredColumn>
-            <View style={styles.stack}>{children}</View>
+            <SettingsPageTitle.Provider value={title}>
+              <View style={styles.stack}>{children}</View>
+            </SettingsPageTitle.Provider>
           </CenteredColumn>
         </ScrollView>
       </View>

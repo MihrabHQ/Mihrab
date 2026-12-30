@@ -5,9 +5,9 @@
  * here they take one row, and the next card shows at the edge, so that it is
  * seen to go on.
  *
- * ONE ORDER, whatever is running: the khatmah, then hifz (what has not been
- * begun of the two, and the hifz to practise before it is due), then what is
- * recommended now. A recommendation is never before either.
+ * ONE ORDER, whatever is running: the hifz to practise before it is due, then
+ * what is recommended now. The khatmah and hifz themselves are doors of their
+ * own, above it (`QuranDoors`).
  */
 import { useRef } from 'react';
 import { ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
@@ -19,7 +19,6 @@ import { useWindowSize } from '../../responsive/windowSize';
 import { SPACING } from '../../theme/tokens';
 import { LIST_PADDING } from './quranScreenParts';
 import { ReadRecommendations } from './ReadRecommendations';
-import { StartButtons } from './StartButtons';
 
 /** A card's width: never the whole row, so the next one shows. */
 export const shelfTileWidth = (window: number) => Math.round(Math.min(220, Math.max(168, window * 0.52)));
@@ -27,9 +26,12 @@ export const shelfTileWidth = (window: number) => Math.round(Math.min(220, Math.
 export function QuranShelf({
   onRead,
   onPractise,
+  lines = desktopLayout,
 }: {
   onRead: (surah: number, ayah: number) => void;
   onPractise: (run: HifzRun) => void;
+  /** In as many lines as they need: beside the list, on a wide page, there is room. */
+  lines?: boolean;
 }) {
   const rtl = useLayoutRtl();
   const tile = shelfTileWidth(useWindowSize().width);
@@ -42,11 +44,10 @@ export function QuranShelf({
   };
   // A mouse has no way along a row: on a computer the cards stand in as many
   // lines as they need.
-  if (desktopLayout) {
+  if (lines) {
     return (
       <View testID="quran-shelf" style={styles.lines}>
-        <StartButtons width={tile} />
-        <ReadRecommendations width={tile} onRead={onRead} onPractise={onPractise} />
+        <ReadRecommendations width={tile} grow onRead={onRead} onPractise={onPractise} />
       </View>
     );
   }
@@ -66,7 +67,6 @@ export function QuranShelf({
         }}
         style={styles.shelf}
         contentContainerStyle={styles.row}>
-        <StartButtons width={tile} />
         <ReadRecommendations width={tile} onRead={onRead} onPractise={onPractise} />
       </ScrollView>
     </KeepsSideways>

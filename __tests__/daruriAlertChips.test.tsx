@@ -19,6 +19,7 @@ import * as React from 'react';
 import { act } from 'react';
 import { create, type ReactTestRenderer } from '../jest/tree';
 
+jest.mock('@react-navigation/native', () => ({ useNavigation: () => ({ navigate: jest.fn() }) }));
 jest.mock('../src/hooks/useAppPalette', () => ({
   useAppPalette: () => ({
     isDark: false,
@@ -142,12 +143,13 @@ beforeEach(() => {
 });
 
 describe('the alert chips', () => {
-  it('are absent until the second times are on, and say why', () => {
+  it('are absent until the second times are on, and a Maliki is told where', () => {
     const texts = textsOf(render({ malikiSecondTimesEnabled: false }));
     expect(texts).not.toContain('settings.malikiAlerts');
-    // Not simply gone: a card that vanishes leaves a reader hunting for a
-    // control they remember, on the screen it is supposed to be on.
-    expect(texts).toContain('settings.malikiAlertsDisabled');
+    // Nobody else is told of a reckoning they did not ask for.
+    expect(texts).toEqual([]);
+    const maliki = textsOf(render({ malikiSecondTimesEnabled: false, madhab: 'maliki' }));
+    expect(maliki).toContain('settings.malikiAlertsDisabled');
   });
 
   it('appear once they are, with none of them lit', () => {

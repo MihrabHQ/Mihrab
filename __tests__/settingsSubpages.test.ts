@@ -223,8 +223,9 @@ describe('where things are', () => {
     const about = read('src/screens/settings/AboutCard.tsx');
     expect(about).toContain('{IS_WEB_APP || devicesSectionShown() ? null : (');
     expect(about).not.toContain("navigate('SettingsDevices')");
-    // Set up again and Reset are with the data, not under the version's heading.
-    const data = about.slice(about.indexOf("t('settings.dataAndPrivacy')"), about.indexOf("t('settings.sectionAbout')"));
+    // What is new, writing to us and privacy first; set up again and Reset are with the data, last.
+    expect(about.indexOf("t('settings.sectionAbout')")).toBeLessThan(about.indexOf("t('settings.dataAndPrivacy')"));
+    const data = about.slice(about.indexOf("t('settings.dataAndPrivacy')"), about.indexOf('styles.versionBlock'));
     expect(data).toContain("t('settings.replayOnboarding')");
     expect(data).toContain("t('settings.resetApp'");
   });

@@ -44,6 +44,8 @@ export type Choice = {
   title: string;
   /** What picking this one actually does. */
   subtitle?: string;
+  /** The answer the sheet is there for: a filled button under the note, not a row among equals. */
+  primary?: boolean;
   onPress: () => void;
 };
 
@@ -76,6 +78,9 @@ export function ChoiceSheet({
     choice.onPress();
   };
 
+  const rows = choices.filter(c => !c.primary);
+  const main = choices.find(c => c.primary);
+
   return (
     <ResponsiveModal
       visible={visible}
@@ -98,8 +103,9 @@ export function ChoiceSheet({
             </Text>
           ) : null}
         </View>
+        {rows.length > 0 ? (
         <Group>
-          {choices.map(choice => (
+          {rows.map(choice => (
             <Row
               key={choice.id}
               tone="accent"
@@ -109,11 +115,23 @@ export function ChoiceSheet({
             />
           ))}
         </Group>
+        ) : null}
         {note ? (
           <Text
             style={[typeStyle('footnote'), styles.note, { color: palette.muted }]}>
             {note}
           </Text>
+        ) : null}
+        {main ? (
+          <Pressable
+            testID={`choice-${main.id}`}
+            accessibilityRole="button"
+            onPress={pick(main)}
+            style={({ pressed }) => [styles.close, { backgroundColor: palette.accentSolid }, pressed ? styles.pressed : null]}>
+            <Text style={[typeStyle('headline'), { color: palette.onAccent }]}>
+              {main.subtitle ? `${main.title} · ${main.subtitle}` : main.title}
+            </Text>
+          </Pressable>
         ) : null}
         <Pressable
           accessibilityRole="button"

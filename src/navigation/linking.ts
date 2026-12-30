@@ -108,6 +108,7 @@ const TAB_UNDER: Readonly<Record<string, string>> = {
   CardEditor: 'QuranTab',
   // Settings is opened from Today's cog.
   Settings: 'TodayTab',
+  Find: 'TodayTab',
   Backup: 'TodayTab',
 };
 
@@ -297,6 +298,7 @@ export const linking: LinkingOptions<RootStackParamList> = {
       },
       /** mihrab://settings — the Settings index, over Today. */
       Settings: 'settings',
+      Find: 'find',
       /** mihrab://hadith/read/<id> — one hadith. */
       HadithReader: 'hadith/read/:id',
       /**

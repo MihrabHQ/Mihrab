@@ -39,8 +39,9 @@ export function AppearanceSettingsScreen() {
   return (
     <>
       <SettingsPage deferBackRef={deferBack}>
-        <AppearanceCard />
+        {/* First: whoever has to find it cannot read the rest of the page. */}
         <LanguageCard onOpenLanguagePicker={open} />
+        <AppearanceCard />
         {/* The app's icon, where it can be changed (Android). */}
         {MihrabAppIcon ? <NestedPageRows parent="SettingsAppearance" /> : null}
       </SettingsPage>

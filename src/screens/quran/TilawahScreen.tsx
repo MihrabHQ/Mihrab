@@ -188,7 +188,7 @@ function TilawahScreenPage() {
       void resumePlayback();
       return;
     }
-    if (listened) void listenFrom(listened.surah, listened.ayah);
+    void listenFrom(listened?.surah ?? 1, listened?.ayah ?? 1);
   }, [listened, status.active]);
   const shuffleNew = useCallback(() => {
     setQuranPrefs({ shuffleSurahs: true });
@@ -671,6 +671,7 @@ function TilawahScreenPage() {
       {offerAgain ? (
         <ListenAgainPanel
           progress={listened}
+          first={shownSurah.number}
           maghrib={todaysMaghrib()}
           onContinue={carryOn}
           onShuffle={shuffleNew}

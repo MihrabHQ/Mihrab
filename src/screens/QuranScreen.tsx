@@ -74,6 +74,7 @@ import { useSyncNow } from './sync/useSyncNow';
 import { TilawahRow } from './quran/TilawahRow';
 import { AyahOfDay } from './quran/AyahOfDay';
 import { ContinueCard } from './quran/ContinueCard';
+import { QuranDoors } from './quran/QuranDoors';
 import { QuranShelf } from './quran/QuranShelf';
 import { TodayCard } from './quran/TodayCard';
 import { reviewPortions } from './quran/HifzEntry';
@@ -479,7 +480,14 @@ function QuranScreenPage() {
         onOpenBookmark={b => openSurah(b.surah, b.ayah, b.page, b.id)}
       />
       <TilawahRow />
+      <QuranDoors
+        onRecite={() => {
+          const at = quran.lastRead;
+          openSurah(at?.surah ?? 1, at?.ayah, at?.page);
+        }}
+      />
       <QuranShelf
+        lines={split.on || undefined}
         onRead={(surah, ayah) => openSurah(surah, ayah > 1 ? ayah : undefined)}
         // What is due today is its revision, from this door as from any:
         // only what is still ahead of its day is practice.
@@ -489,7 +497,7 @@ function QuranScreenPage() {
         }}
       />
       {/* One line, and the whole passage once opened: as it was left. */}
-      <AyahOfDay riwayah={listRiwayah} />
+      <AyahOfDay riwayah={listRiwayah} roomy={split.on} />
     </>
   );
 

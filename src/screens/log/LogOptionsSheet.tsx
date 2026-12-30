@@ -29,9 +29,10 @@
  * (`maxHeightRatio`), the title stays put, the rows scroll under it, and
  * Close is pinned at the foot — ChangelogSheet's shape.
  */
+import { Toggle } from '../../components/ui/Toggle';
 import { hasFolderPicker } from '../../sync/folderAccess';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
@@ -46,7 +47,6 @@ import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE, typeStyle } from '../../theme/typography';
 import { useSyncDialog } from '../sync/useSyncDialog';
 import { StripLegend } from '../../practice/PracticeStrip';
-import { solidColor } from '../../theme/appPalette';
 import type { ExcusedPeriod } from '../../excused/excused';
 import { scopeLabel, slotLabel } from './slotLabel';
 import { MoreIcon } from '../../theme/icons';
@@ -106,10 +106,6 @@ export function LogOptionsSheet({
   const when = useDateTimeLabel();
   const { palette } = useAppPalette();
   const navigation = useNavigation();
-  const switchColours = {
-    trackColor: { true: palette.accentSolid, false: solidColor(palette, 'border') },
-    thumbColor: '#ffffff', // tokens-ok-line: a Switch thumb stays light in both states so it reads against an accent track
-  };
   const { tell, dialog } = useSyncDialog();
   const insets = useSafeAreaInsets();
   const wide = useBreakpoint() !== 'compact';
@@ -255,11 +251,11 @@ export function LogOptionsSheet({
                   title={t('excused.optIn', 'Excused days')}
                   subtitle={t('excused.optInHelp')}
                   trailing={
-                    <Switch
+                    <Toggle
                       testID="excused-opt-in"
                       accessibilityLabel={t('excused.optIn', 'Excused days')}
                       value={excused.enabled}
-                      {...switchColours}
+                     
                       onValueChange={excused.onEnabled}
                     />
                   }
@@ -333,9 +329,9 @@ export function LogOptionsSheet({
                       title={t('excused.pauseAlerts', 'Pause prayer alerts while excused')}
                       subtitle={t('excused.pauseAlertsHelp')}
                       trailing={
-                        <Switch
+                        <Toggle
                           value={excused.pauseAlerts}
-                          {...switchColours}
+                         
                           onValueChange={excused.onPauseAlerts}
                           accessibilityLabel={t('excused.pauseAlerts', 'Pause prayer alerts while excused')}
                         />
@@ -345,7 +341,7 @@ export function LogOptionsSheet({
                       title={t('excused.thisDeviceOnly', 'Keep on this device only')}
                       subtitle={t('excused.thisDeviceOnlyHelp')}
                       trailing={
-                        <Switch accessibilityLabel={t('excused.thisDeviceOnly', 'Keep on this device only')} value={excused.thisDeviceOnly} {...switchColours} onValueChange={excused.onThisDeviceOnly} />
+                        <Toggle accessibilityLabel={t('excused.thisDeviceOnly', 'Keep on this device only')} value={excused.thisDeviceOnly} onValueChange={excused.onThisDeviceOnly} />
                       }
                     />
                     <Row
@@ -367,11 +363,9 @@ export function LogOptionsSheet({
                 title={t('settings.endOfDayLog')}
                 subtitle={t('settings.endOfDayLogHelp')}
                 trailing={
-                  <Switch
+                  <Toggle
                     accessibilityLabel={t('settings.endOfDayLog')}
                     value={reminderOn}
-                    trackColor={{ true: palette.accentSolid, false: solidColor(palette, 'border') }}
-                    thumbColor="#ffffff" // tokens-ok-line: a Switch thumb stays light in both states so it reads against an accent track
                     onValueChange={onReminderChange}
                   />
                 }

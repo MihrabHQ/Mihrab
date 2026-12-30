@@ -15,7 +15,7 @@ const files = (dir: string): string[] =>
 /** The tag's own text, from `<Switch` to the bracket that ends it. */
 function tags(text: string): string[] {
   const out: string[] = [];
-  for (const m of text.matchAll(/<(?:Switch|AppSwitch)\b(?!\.)/g)) {
+  for (const m of text.matchAll(/<(?:Switch|Toggle|AppSwitch)\b(?!\.)/g)) {
     let depth = 0;
     let i = m.index + m[0].length;
     for (; i < text.length; i++) {

@@ -27,10 +27,11 @@
  * download the same way the Settings switch does — see
  * `tajweedAutoDownload`.
  */
+import { Toggle } from '../components/ui/Toggle';
 import { IS_WEB_APP } from '../config/webApp';
 import { COLOUR_FONTS_DRAWN } from './tajweed/tajweedSupport';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import AsyncStorage from '../storage/appStorage';
 import { Group } from '../components/ui/Group';
@@ -41,7 +42,6 @@ import { RADIUS, SPACING } from '../theme/tokens';
 import { typeStyle } from '../theme/typography';
 import { setQuranPrefs, useQuranPrefs } from './quranState';
 import { resolveRiwayah, riwayahById } from './riwayat';
-import { solidColor } from '../theme/appPalette';
 import { queueQuranDownload, quranDownloadState } from './quranDownloadManager';
 import { hasWordStudyFiles } from './wordStudy/wordStudyStore';
 
@@ -219,13 +219,11 @@ export function QuranFeaturesOfferSheet({
               title={label(f).title}
               subtitle={label(f).subtitle}
               trailing={
-                <Switch
+                <Toggle
                   testID={`quran-offer-switch-${f}`}
                   accessibilityLabel={label(f).title}
                   value={picked[f]}
                   onValueChange={v => setPicked(p => ({ ...p, [f]: v }))}
-                  trackColor={{ true: palette.accentSolid, false: solidColor(palette, 'border') }}
-                  thumbColor="#ffffff" // tokens-ok-line: a Switch thumb stays light in both states so it reads against an accent track
                 />
               }
             />

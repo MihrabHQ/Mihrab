@@ -12,7 +12,8 @@ export type MainTabParamList = {
   TodayTab: undefined;
   /** `khatmah: 'start'` opens the sheet that starts one (mihrab://khatmah). */
   QuranTab: { khatmah?: 'start' } | undefined;
-  HadithTab: undefined;
+  /** `view` opens that page of it, whichever was left open (Find). */
+  HadithTab: { view?: 'learn' | 'browse' | 'library' } | undefined;
   /**
    * Tasbih unless `view` says Duas. `category` opens that dua category
    * rather than the index — the morning and evening adhkār reminders,
@@ -151,6 +152,8 @@ export type RootStackParamList = {
    * every section below is pushed over it.
    */
   Settings: undefined;
+  /** Find in Mihrab: every feature, and a search over them, the settings, the surahs, the duas and the hadith. */
+  Find: undefined;
   /**
    * The settings subpages — one destination per section, pushed from the
    * Settings index.

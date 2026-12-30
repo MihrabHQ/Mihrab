@@ -39,6 +39,7 @@ function nameOf(n: number, language: string): string {
 
 function ListenAgainPanelImpl({
   progress,
+  first,
   maghrib,
   onContinue,
   onShuffle,
@@ -46,6 +47,8 @@ function ListenAgainPanelImpl({
 }: {
   /** Where the last listen got to; null if nothing has been listened to. */
   progress: ListenProgress | null;
+  /** The surah on the card above: what Play begins with when nothing has been. */
+  first: number;
   /** Today's maghrib, if known — when the evening's suggestions begin. */
   maghrib: Date | null;
   onContinue: () => void;
@@ -61,43 +64,36 @@ function ListenAgainPanelImpl({
     [maghrib],
   );
   const shuffleLabel = t('quran.listenAgain.shuffle', 'Shuffle');
+  const resume = progress
+    ? t('quran.listenAgain.resume', {
+        defaultValue: 'Continue {{surah}}',
+        surah: nameOf(progress.surah, i18n.language),
+      })
+    : `${t('quran.play', 'Play')} · ${nameOf(first, i18n.language)}`;
 
   return (
     <View style={styles.wrap}>
       <View style={styles.actions}>
-        {progress ? (
-          <Pressable
-            testID="listen-again-continue"
-            accessibilityRole="button"
-            accessibilityLabel={`${t('quran.listenAgain.resume', {
-              defaultValue: 'Continue {{surah}}',
-              surah: nameOf(progress.surah, i18n.language),
-            })} — ${t('quran.listenAgain.resumeSub', {
-              defaultValue: 'From ayah {{ayah}}, where you stopped listening',
-              ayah: progress.ayah,
-            })}`}
-            onPress={onContinue}
-            style={({ pressed }) => [
-              styles.continueBtn,
-              { backgroundColor: palette.accentSolid },
-              pressed && styles.pressed,
-            ]}>
-            <PlayIcon color={String(palette.onAccent)} size={16} />
-            <Text
-              style={[styles.continueText, { color: palette.onAccent }]}
-              numberOfLines={1}>
-              {t('quran.listenAgain.resume', {
-                defaultValue: 'Continue {{surah}}',
-                surah: nameOf(progress.surah, i18n.language),
-              })}
-            </Text>
-            <Text
-              style={[styles.continueAyah, { color: palette.onAccent }]}
-              numberOfLines={1}>
+        {/* The one button the page is for, whether or not there is a place to go back to. */}
+        <Pressable
+          testID="listen-again-continue"
+          accessibilityRole="button"
+          accessibilityLabel={progress ? `${resume} — ${t('quran.listenAgain.resumeSub', {
+            defaultValue: 'From ayah {{ayah}}, where you stopped listening',
+            ayah: progress.ayah,
+          })}` : resume}
+          onPress={onContinue}
+          style={({ pressed }) => [styles.continueBtn, { backgroundColor: palette.accentSolid }, pressed && styles.pressed]}>
+          <PlayIcon color={String(palette.onAccent)} size={16} />
+          <Text style={[styles.continueText, { color: palette.onAccent }]} numberOfLines={2}>
+            {resume}
+          </Text>
+          {progress ? (
+            <Text style={[styles.continueAyah, { color: palette.onAccent }]} numberOfLines={1}>
               {`· ${progress.ayah}`}
             </Text>
-          </Pressable>
-        ) : null}
+          ) : null}
+        </Pressable>
         <Pressable
           testID="listen-again-shuffle"
           accessibilityRole="button"
@@ -107,16 +103,11 @@ function ListenAgainPanelImpl({
           )}`}
           onPress={onShuffle}
           style={({ pressed }) => [
-            progress ? styles.shuffleBtn : styles.shuffleWide,
+            styles.shuffleBtn,
             { backgroundColor: palette.controlBg },
             pressed && styles.pressed,
           ]}>
           <ShuffleIcon color={String(palette.accentSolid)} size={18} />
-          {progress ? null : (
-            <Text style={[styles.shuffleText, { color: palette.text }]} numberOfLines={1}>
-              {shuffleLabel}
-            </Text>
-          )}
         </Pressable>
       </View>
 
@@ -166,7 +157,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: SPACING.sm,
-    height: 44,
+    minHeight: 44,
+    paddingVertical: SPACING.xs,
     borderRadius: 22,
     paddingHorizontal: SPACING.md,
   },
@@ -179,16 +171,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  shuffleWide: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: SPACING.sm,
-    height: 44,
-    borderRadius: 22,
-  },
-  shuffleText: { fontSize: TYPE.callout.fontSize, fontWeight: '400' },
   suggestHead: {
     flexDirection: 'row',
     alignItems: 'center',

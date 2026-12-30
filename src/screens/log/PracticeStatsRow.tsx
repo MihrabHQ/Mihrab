@@ -23,7 +23,7 @@
  * because it is the one thing here that asks for something.
  */
 import { memo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { AppPalette } from '../../theme/appPalette';
 import type { PracticeStats } from '../../practice/practiceStats';
@@ -31,7 +31,6 @@ import { Tile } from '../../components/ui/Tile';
 import { useFontScale } from '../../hooks/useFontScale';
 import { TABULAR_MAX_FONT_SCALE } from '../../theme/textScale';
 import { RADIUS, SPACING } from '../../theme/tokens';
-import { typeStyle } from '../../theme/typography';
 
 type Props = {
   stats: PracticeStats;
@@ -60,12 +59,9 @@ function PracticeStatsRowImpl({
       ? '—'
       : String(Math.round(stats.sunnahRate * 100));
 
-  // Said once, over the two numbers that are this month's.
-  const month = (
-    <Text numberOfLines={1} maxFontSizeMultiplier={TABULAR_MAX_FONT_SCALE} style={[styles.month, { color: palette.muted }]}>
-      {t('stats.thisMonth', 'this month')}
-    </Text>
-  );
+  // Under each of the two numbers that are this month's: as a line of its own
+  // it hung under one of them, and lower still where a label took two lines.
+  const month = t('stats.thisMonth', 'this month');
   const streak = (
       <Tile
         value={String(stats.streak)}
@@ -83,6 +79,7 @@ function PracticeStatsRowImpl({
         value={rate}
         unit={stats.sunnahRate === null ? undefined : '%'}
         label={t('stats.sunnahLabel', 'Sunnah kept')}
+        caption={month}
       />
   );
   const fasted = (
@@ -90,6 +87,7 @@ function PracticeStatsRowImpl({
         value={String(stats.fastsThisMonth)}
         unit={t('stats.daysUnit', ' days', { count: stats.fastsThisMonth })}
         label={t('stats.fastedLabel', 'Fasted')}
+        caption={month}
       />
   );
   const owing = (
@@ -137,7 +135,6 @@ function PracticeStatsRowImpl({
           {streak}
           {owing}
         </View>
-        {month}
         <View style={styles.row}>
           {sunnah}
           {fasted}
@@ -146,20 +143,11 @@ function PracticeStatsRowImpl({
     );
   }
   return (
-    <View style={styles.wrap}>
-      <View style={styles.row}>
-        <View style={styles.one} />
-        <View style={styles.two}>{month}</View>
-        <View style={styles.one} />
-      </View>
-      <View style={styles.row}>
-        {streak}
-        <View style={[styles.row, styles.two]}>
-          {sunnah}
-          {fasted}
-        </View>
-        {owing}
-      </View>
+    <View style={[styles.wrap, styles.row]}>
+      {streak}
+      {sunnah}
+      {fasted}
+      {owing}
     </View>
   );
 }
@@ -169,9 +157,5 @@ export const PracticeStatsRow = memo(PracticeStatsRowImpl);
 const styles = StyleSheet.create({
   wrap: { gap: 2, marginBottom: SPACING.sm },
   row: { flexDirection: 'row', gap: SPACING.md },
-  one: { flex: 1 },
-  // As wide as two tiles and the gap between them.
-  two: { flex: 2, minWidth: 0 },
-  month: typeStyle('caption'),
   owed: { flex: 1, minWidth: 0, borderRadius: RADIUS.md, marginHorizontal: -4, paddingHorizontal: SPACING.xs },
 });

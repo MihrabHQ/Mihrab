@@ -18,12 +18,19 @@
  * current one opens that language's first edition; tapping the current
  * language does nothing.
  *
+ * FOLDED TO ONE LINE. Under a tafsir the two rows were five lines of chips
+ * before its first word, on every āyah, for a choice made once. The line says
+ * which edition is open, in what language, and opens the rows; it folds again
+ * when one is picked. `beside` is what shares the line: the text size.
+ *
  * Chip labels are the editions' own names, words held together
  * (`tafsirChipLabel`): Android has cut an Arabic name to its first word
  * at an ordinary space.
  */
+import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAppPalette } from '../../hooks/useAppPalette';
+import { ChevronIcon } from '../../theme/icons';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
 import { tafsirChipLabel } from '../tafsir';
@@ -55,6 +62,7 @@ export function EditionPicker({
   onSelect,
   appLocale,
   kind,
+  beside,
 }: {
   editions: ReadonlyArray<PickableEdition>;
   selectedId: string;
@@ -62,8 +70,10 @@ export function EditionPicker({
   appLocale: string;
   /** Only for the accessibility labels and test ids. */
   kind: 'translation' | 'tafsir';
+  beside?: ReactNode;
 }) {
   const { palette } = useAppPalette();
+  const [open, setOpen] = useState(false);
   const selected = editions.find(e => e.id === selectedId) ?? editions[0];
   if (!selected) return null;
   const languages = pickerLanguages(editions, appLocale);
@@ -105,6 +115,23 @@ export function EditionPicker({
 
   return (
     <View style={styles.rows} testID={`${kind}-picker`}>
+      <View style={styles.line}>
+        <Pressable
+          testID={`${kind}-picker-open`}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: open }}
+          accessibilityLabel={`${selected.language} — ${selected.label}`}
+          hitSlop={8}
+          onPress={() => setOpen(v => !v)}
+          style={({ pressed }) => [styles.current, pressed && styles.pressed]}>
+          <Text style={[styles.currentName, { color: palette.accentSolid }]} numberOfLines={2}>
+            {tafsirChipLabel(selected.label)}
+          </Text>
+          <ChevronIcon to={open ? 'up' : 'down'} size={13} color={palette.accentSolid} />
+        </Pressable>
+        {beside}
+      </View>
+      {open ? (
       <View style={styles.chips} testID={`${kind}-picker-languages`}>
         {languages.map(language =>
           chip(
@@ -115,12 +142,16 @@ export function EditionPicker({
             () => {
               if (language === selected.language) return;
               const first = editions.find(e => e.language === language);
-              if (first) onSelect(first);
+              if (!first) return;
+              onSelect(first);
+              // One edition in it: nothing left to choose.
+              if (editions.filter(e => e.language === language).length === 1) setOpen(false);
             },
           ),
         )}
       </View>
-      {within.length > 1 ? (
+      ) : null}
+      {open && within.length > 1 ? (
         <View style={styles.chips} testID={`${kind}-picker-editions`}>
           {within.map(ed =>
             chip(
@@ -128,7 +159,10 @@ export function EditionPicker({
               tafsirChipLabel(ed.label),
               ed.id === selected.id,
               `${ed.language} — ${ed.label}`,
-              () => onSelect(ed),
+              () => {
+                onSelect(ed);
+                setOpen(false);
+              },
               ed.rtl,
             ),
           )}
@@ -142,6 +176,10 @@ const styles = StyleSheet.create({
   // A wider gap between the two rows than within them, so the editions
   // read as a row of their own and not as more languages.
   rows: { gap: SPACING.md },
+  line: { flexDirection: 'row', alignItems: 'center', gap: SPACING.md },
+  current: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: SPACING.xs },
+  currentName: { flexShrink: 1, fontSize: TYPE.footnote.fontSize, fontWeight: '500' },
+  pressed: { opacity: 0.6 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.sm },
   chip: {
     paddingHorizontal: SPACING.md,

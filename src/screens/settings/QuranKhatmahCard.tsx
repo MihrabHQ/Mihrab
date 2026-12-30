@@ -1,3 +1,4 @@
+import { StackActions, useNavigation } from '@react-navigation/native';
 import { memo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePrayerSettings } from '../../context/PrayerSettingsContext';
@@ -38,6 +39,7 @@ function QuranKhatmahCardImpl() {
   // The time as of this render, as a value the React Compiler sees change
   // (hooks/useRenderClock.ts): the clock read here directly is kept stale.
   const clock = useRenderClock();
+  const navigation = useNavigation();
   const { t, i18n } = useTranslation();
   const { settings, updateSettings } = usePrayerSettings('islamicDayFromMaghrib');
   const quran = useQuranState();
@@ -67,10 +69,7 @@ function QuranKhatmahCardImpl() {
                 defaultValue:
                   'A khatmah is paced either by a length — the portions wait for you — or by a date, which re-cuts what is left over the days that remain. You can move between the two at any point; nothing you have read is affected.',
               })
-            : t('quran.khatmahPacingNone', {
-                defaultValue:
-                  'Start a khatmah on the Quran page and how it is paced — a number of days, or a date to finish by — can be changed here.',
-              })
+            : undefined
         }>
         {plan ? (
           <SettingsLinkRow
@@ -89,7 +88,14 @@ function QuranKhatmahCardImpl() {
             }
             onPress={() => setPacingVisible(true)}
           />
-        ) : null}
+        ) : (
+          <SettingsLinkRow
+            testID="settings-khatmah-start"
+            title={t('quran.startKhatmah', 'Start a khatmah')}
+            help={t('home.startKhatmahHint', 'The whole Qurʼan, at your pace')}
+            onPress={() => navigation.dispatch(StackActions.popTo('Home', { screen: 'QuranTab', params: { khatmah: 'start' } }))}
+          />
+        )}
       </SettingsGroup>
       {/**
        * WHEN A DAY BEGINS, for the khatmah's own counting.

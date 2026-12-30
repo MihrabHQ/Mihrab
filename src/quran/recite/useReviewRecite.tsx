@@ -347,6 +347,7 @@ export function ReciteFirstSheet(props: { visible: boolean; onClose: () => void 
       choices={[
         {
           id: 'download',
+          primary: true,
           title: t('recite.download', 'Download'),
           subtitle: t('recite.firstSize', { defaultValue: '{{mb}} MB, once', mb }),
           onPress: () => {

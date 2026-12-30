@@ -56,7 +56,8 @@
     "learnMore": "Más información",
     "dismiss": "Descartar",
     "hide": "Ocultar",
-    "save": "Guardar"
+    "save": "Guardar",
+    "clear": "Borrar"
   },
   "home": {
     "tilawahOpen": "Tilawah en esta página",
@@ -166,7 +167,7 @@
     "empty": "No hay filas para mostrar.",
     "refreshData": "Volver a cargar los horarios",
     "refreshing": "Actualizando...",
-    "monthsStored": "meses guardados: {{count}}",
+    "monthsStored": "Meses guardados: {{count}}",
     "dayOfWeek": "Día",
     "date": "Fecha",
     "hijri": "Hijri",
@@ -738,7 +739,12 @@
     "adhanKeepsPlayingHelp": "Registrar la oración, posponer el aviso o abrirlo deja que el adhan siga sonando. El aviso se queda hasta que lo deslizas para descartarlo, y entonces el adhan se detiene.",
     "prayerSoundsDayOwn": "tiene sus propias opciones",
     "prayerSoundsDayFollow": "Igual que todos los días",
-    "prayerSoundsDayFooter": "Estas opciones son solo para los días elegidos. La oración que no cambies suena como todos los días."
+    "prayerSoundsDayFooter": "Estas opciones son solo para los días elegidos. La oración que no cambies suena como todos los días.",
+    "backupHelp": "Guarda todo en un archivo, o recupéralo",
+    "contact": "Escríbenos",
+    "contactHelp": "Una pregunta, un error o una idea, por correo",
+    "privacyPolicy": "Privacidad",
+    "privacyPolicyHelp": "Qué se queda en este dispositivo y qué se pide a internet"
   },
   "locationSetup": {
     "headline": "Establece tu ubicación",
@@ -2582,7 +2588,6 @@
     "khatmahPacingDaysHelp": "Una duración en vez de una fecha, así las porciones te esperan. Cámbiala, o termina en una fecha.",
     "khatmahPacingSettingsTitle": "Khatmah",
     "khatmahPacingHelp": "Un jatma se reparte o bien por una duración — las porciones te esperan — o bien por una fecha, que vuelve a repartir lo que queda entre los días restantes. Puedes pasar de una a otra en cualquier momento; nada de lo que has leído se ve afectado.",
-    "khatmahPacingNone": "Inicia una jatma en la pestaña del Corán y aquí podrás cambiar cómo se reparte — un número de días, o una fecha para terminar.",
     "khatmahDays_one": "{{count}} día",
     "downloadStoppedTitle": "La descarga se detuvo",
     "downloadStoppedBodyAyahs": "{{done}} de {{total}} aleyas se conservan. Toca para continuar, o se reanudará sola con Wi-Fi.",
@@ -2707,7 +2712,9 @@
     "listenToPage": "Escuchar esta página",
     "playModePage": "Esta página",
     "playPageN": "Reproducir la página {{page}}",
-    "repeatPage": "Repetir la página"
+    "repeatPage": "Repetir la página",
+    "doorRecite": "Recitar",
+    "doorRiwayat": "Riwayat"
   },
   "reading": {
     "textSize": "Tamaño del texto",
@@ -2919,7 +2926,11 @@
       "body": "Quizá quieras cambiar algo de esto.",
       "method": "Método de cálculo",
       "alerts": "Avisos por oración",
-      "widgets": "Widgets"
+      "widgets": "Widgets",
+      "quran": "Lee, escucha, memoriza, o recita y la app te sigue",
+      "hadith": "Hadices auténticos explicados y una biblioteca de libros",
+      "dhikr": "Súplicas para cada ocasión y un contador de tasbih",
+      "log": "Tus oraciones y ayunos, guardados en este dispositivo"
     }
   },
   "backup": {
@@ -3166,7 +3177,9 @@
     "backgroundsPhotos": "{{count}} fotos",
     "backgroundsProgress": "{{done}} de {{total}} archivos",
     "backgroundsFooter": "Fotos para las tarjetas que creas. Algunas vienen con la app; estas se descargan del GitHub de Mihrab.",
-    "backgroundsStopped": "La descarga se detuvo: se perdió la conexión. Continúa cuando vuelvas a estar en línea."
+    "backgroundsStopped": "La descarga se detuvo: se perdió la conexión. Continúa cuando vuelvas a estar en línea.",
+    "moreTitle": "Más para descargar",
+    "moreReciter": "Elige un recitador y descarga suras o el Corán entero"
   },
   "dataStats": {
     "title": "Estadísticas de datos",
@@ -3790,7 +3803,7 @@
     "overdue": "{{count}} días de retraso",
     "dueIn": "En {{count}} días",
     "remove": "Quitar",
-    "empty": "Marca lo que sabes de memoria. Mihrab lo reparte entre los días para que cada sura vuelva al menos una vez al mes. Lo que memorizas ahora — marcado en el lector o tras una práctica — vuelve cada día al principio y luego con menos frecuencia a medida que se afianza.",
+    "empty": "Marca lo que sabes de memoria y Mihrab lo reparte para que cada sura vuelva al menos una vez al mes.",
     "sheetSurah": "Sé esta sura de memoria",
     "sheetUpTo": "Memorizado hasta aquí",
     "sheetKnown": "De memoria · {{when}}",
@@ -3995,7 +4008,7 @@
       "depth": "Estudio más profundo"
     },
     "welcomeTitle": "Descarga los hadices",
-    "welcomeBody": "Una sola descarga trae los hadices de HadeethEnc en tu idioma, cada uno con su significado y su explicación, y los Cuarenta de an-Nawawi. Después, todas las colecciones, los temas y la búsqueda funcionan sin conexión. Los libros en árabe se descargan por separado.",
+    "welcomeBody": "Cada uno en tu idioma, con su significado y una explicación. Después, todo aquí funciona sin conexión.",
     "continueReading": "Seguir leyendo",
     "bookmarks": "Marcadores",
     "noBookmarks": "Aún no hay marcadores. Toca la estrella bajo un hadiz para guardarlo aquí.",
@@ -4805,5 +4818,27 @@
     "titleNew": "Sigue a Mihrab en Instagram",
     "bodyNew": "Si Mihrab te ha sido útil, en @mihrabhq se anuncian las novedades. Seguirla también ayuda a que otras personas encuentren la app.",
     "open": "Abrir Instagram"
+  },
+  "find": {
+    "title": "Buscar en Mihrab",
+    "placeholder": "Funciones, ajustes, suras, súplicas…",
+    "none": "No se encontró nada para «{{query}}».",
+    "month": "Todos los horarios del mes, hasta un año por delante",
+    "share": "El mes como imagen o PDF para imprimir",
+    "qibla": "Una brújula que dice hacia dónde girar",
+    "iqamah": "Cuenta atrás hasta la iqama de tu mezquita",
+    "tilawah": "Escucha sura tras sura, con la pantalla apagada",
+    "recite": "El micrófono del lector: las palabras se iluminan al decirlas",
+    "hifz": "Memoriza y conserva lo que sabes con un poco de repaso al día",
+    "words": "Toca una aleya y luego Palabras: significado, raíz y gramática",
+    "riwayat": "Warsh, Qalun, ad-Duri y otras, y la impresión IndoPak",
+    "learnHadith": "Colecciones breves para empezar, cada hadiz explicado",
+    "topics": "Hadices por tema y los libros de al-Bujari, Muslim y otros",
+    "library": "Libros completos de fiqh, credo y carácter, sin conexión",
+    "tasbih": "Cuenta el dhikr después de la oración",
+    "duas": "Para la mañana y la noche, tras la oración, viajes, dificultad y más",
+    "log": "Tus oraciones día a día, y lo que queda por recuperar",
+    "fasting": "Ramadán, los próximos ayunos sunnah y los que hay que recuperar",
+    "widgets": "La próxima oración, tu registro y más en la pantalla de inicio"
   }
 }

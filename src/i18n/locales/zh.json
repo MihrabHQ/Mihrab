@@ -56,7 +56,8 @@
     "learnMore": "了解更多",
     "dismiss": "关闭",
     "hide": "隐藏",
-    "save": "保存"
+    "save": "保存",
+    "clear": "清除"
   },
   "home": {
     "tilawahOpen": "在此页诵读",
@@ -737,7 +738,12 @@
     "adhanKeepsPlayingHelp": "记录礼拜、稍后提醒或打开通知不会停止宣礼。通知会一直保留，直到你滑动关闭它，此时宣礼停止。",
     "prayerSoundsDayOwn": "有单独的设置",
     "prayerSoundsDayFollow": "与每天相同",
-    "prayerSoundsDayFooter": "这些选择仅用于所选的日子。未更改的礼拜与每天相同。"
+    "prayerSoundsDayFooter": "这些选择仅用于所选的日子。未更改的礼拜与每天相同。",
+    "backupHelp": "将全部内容保存到文件，或从文件恢复",
+    "contact": "联系我们",
+    "contactHelp": "通过电子邮件提问、报错或提建议",
+    "privacyPolicy": "隐私",
+    "privacyPolicyHelp": "哪些内容留在本机，哪些会向互联网请求"
   },
   "locationSetup": {
     "headline": "设置您的位置",
@@ -2581,7 +2587,6 @@
     "khatmahPacingDaysHelp": "按时长而不是按日期，份额会等着你。可以改动时长，也可以改为在某个日期前读完。",
     "khatmahPacingSettingsTitle": "古兰经完读",
     "khatmahPacingHelp": "完读计划可以按时长来分配 — 份额会等着你 — 也可以按日期，剩下的部分会在余下的天数里重新分配。你随时可以在两者之间切换，已读的内容不会受影响。",
-    "khatmahPacingNone": "先在古兰经页面开始一次完读计划，之后就可以在这里更改进度安排 — 按天数，或按读完的日期。",
     "khatmahDays_one": "{{count}} 天",
     "downloadStoppedTitle": "下载已停止",
     "downloadStoppedBodyAyahs": "{{total}} 节中的 {{done}} 节已保留。点按可继续，或在 Wi-Fi 下自动续传。",
@@ -2706,7 +2711,9 @@
     "listenToPage": "收听本页",
     "playModePage": "本页",
     "playPageN": "播放第 {{page}} 页",
-    "repeatPage": "重复本页"
+    "repeatPage": "重复本页",
+    "doorRecite": "诵念",
+    "doorRiwayat": "传述"
   },
   "reading": {
     "textSize": "文字大小",
@@ -2918,7 +2925,11 @@
       "body": "您可能想改改其中一项。",
       "method": "计算方法",
       "alerts": "各礼拜提醒",
-      "widgets": "小组件"
+      "widgets": "小组件",
+      "quran": "阅读、聆听、背诵，或诵念并由应用跟随",
+      "hadith": "附讲解的可靠圣训，以及书库",
+      "dhikr": "各种场合的祈祷文与念珠计数",
+      "log": "你的礼拜与斋戒，保存在本机"
     }
   },
   "backup": {
@@ -3165,7 +3176,9 @@
     "backgroundsPhotos": "{{count}} 张照片",
     "backgroundsProgress": "{{done}}/{{total}} 个文件",
     "backgroundsFooter": "用于您制作的卡片的照片。部分随应用提供；这些从 Mihrab 自己的 GitHub 下载。",
-    "backgroundsStopped": "连接中断，下载已停止。恢复联网后可继续。"
+    "backgroundsStopped": "连接中断，下载已停止。恢复联网后可继续。",
+    "moreTitle": "更多下载",
+    "moreReciter": "选择诵读者，再下载章节或整部《古兰经》"
   },
   "dataStats": {
     "title": "数据统计",
@@ -3789,7 +3802,7 @@
     "overdue": "已逾期 {{count}} 天",
     "dueIn": "{{count}} 天后",
     "remove": "移除",
-    "empty": "标记你已背熟的内容。Mihrab 会把它们分散到各天，让每一章每月至少复习一次。你正在背的内容——在阅读器中或练习后标记的——起初每天复习，记牢后逐渐减少。",
+    "empty": "标记你已熟记的内容，Mihrab 会合理分配，让每章每月至少复习一次。",
     "sheetSurah": "我已熟记本章",
     "sheetUpTo": "熟记至此",
     "sheetKnown": "已熟记 · {{when}}",
@@ -3994,7 +4007,7 @@
       "depth": "深入学习"
     },
     "welcomeTitle": "下载圣训",
-    "welcomeBody": "一次下载，即可获得 HadeethEnc 提供的你所用语言的圣训，每段都附有释义和讲解，另含《奈瓦维四十段圣训》。此后，所有合集、主题和搜索均可离线使用。阿拉伯文典籍需分别单独下载。",
+    "welcomeBody": "每则均为你的语言，附释义和讲解。之后此处一切均可离线使用。",
     "continueReading": "继续阅读",
     "bookmarks": "书签",
     "noBookmarks": "还没有书签。点按圣训下方的星标，即可将其保存在这里。",
@@ -4802,5 +4815,27 @@
     "titleNew": "在 Instagram 上关注 Mihrab",
     "bodyNew": "如果 Mihrab 对你有帮助，新功能会在 @mihrabhq 发布。你的关注也能帮助更多人找到这款应用。",
     "open": "打开 Instagram"
+  },
+  "find": {
+    "title": "在 Mihrab 中查找",
+    "placeholder": "功能、设置、章节、祈祷文…",
+    "none": "没有找到“{{query}}”。",
+    "month": "整个月的礼拜时间，最多可看一年",
+    "share": "将整月导出为图片或可打印的 PDF",
+    "qibla": "告诉你该往哪边转的指南针",
+    "iqamah": "倒数至你所在清真寺的伊卡麦",
+    "tilawah": "熄屏也能一章接一章地聆听",
+    "recite": "阅读器中的麦克风：你念到哪里，字词就亮到哪里",
+    "hifz": "背诵，并以每天少量的复习来巩固",
+    "words": "点按经文，再点“词语”：每个词的含义、词根与语法",
+    "riwayat": "沃尔什、卡伦、杜里等传述，以及印巴版",
+    "learnHadith": "适合入门的短篇选集，每则圣训均有讲解",
+    "topics": "按主题查看圣训，以及布哈里、穆斯林等圣训集",
+    "library": "教法、信仰与品德方面的完整书籍，可离线阅读",
+    "tasbih": "计数礼拜后的赞念",
+    "duas": "早晚、礼拜后、旅行、困难等场合的祈祷文",
+    "log": "逐日记录你的礼拜，以及尚需补礼的",
+    "fasting": "莱麦丹、即将到来的圣行斋戒与需补的斋戒",
+    "widgets": "在主屏幕上查看下一次礼拜、你的记录等"
   }
 }

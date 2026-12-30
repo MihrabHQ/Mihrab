@@ -34,6 +34,8 @@ type Palette = {
 };
 
 type Props = {
+  /** Straight to the typing: on a page opened by asking to search. */
+  autoFocus?: boolean;
   palette: Palette;
   onSelectPlace: (place: GeocodedPlace) => void;
   /**
@@ -51,6 +53,7 @@ export function PlaceSearchSection({
   palette,
   onSelectPlace,
   confirmVariant = 'applied',
+  autoFocus = false,
 }: Props) {
   const { t, i18n } = useTranslation();
   const [query, setQuery] = useState('');
@@ -134,6 +137,7 @@ export function PlaceSearchSection({
       <View style={styles.field}>
         <TextInput
           testID="place-search"
+          autoFocus={autoFocus}
           accessibilityLabel={t('placeSearch.label')}
           value={query}
           onChangeText={onType}

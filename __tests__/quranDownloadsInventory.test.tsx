@@ -47,6 +47,8 @@ function mockChildrenOf(dir: string): Entry[] {
 /** What `fs.df()` answers, Android's shape; null = the platform will not say. */
 let mockDf: { internal_free: string; internal_total: string } | null = null;
 
+// What else can be downloaded is a list of its own, not this inventory.
+jest.mock('../src/screens/settings/MoreToDownload', () => ({ MoreToDownload: () => null }));
 jest.mock('react-native-blob-util', () => ({
   __esModule: true,
   default: {

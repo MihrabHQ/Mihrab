@@ -81,6 +81,7 @@ import {
 } from '../quran/wordMeanings';
 import { deleteWordStudy, wordStudyStats } from '../quran/wordStudy/wordStudyStore';
 import { deleteReciteModel, reciteModelStats } from '../quran/recite/reciteStore';
+import { MoreToDownload } from './settings/MoreToDownload';
 import { RiwayahDownloadSection } from '../quran/RiwayahDownloadSection';
 import { OngoingDownloads } from '../quran/OngoingDownloads';
 import { HadithDownloadsSection, hadithBytes } from '../hadith/HadithDownloadsSection';
@@ -643,6 +644,8 @@ export function QuranDownloadsContent() {
           )}
         </SettingsGroup>
       ) : null}
+
+      <MoreToDownload />
 
       <RiwayahDownloadSection onChanged={onRiwayahChanged} />
 

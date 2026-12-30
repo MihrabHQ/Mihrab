@@ -39,7 +39,6 @@ function MonthCard({ stamp }: { stamp: string }) {
         effectiveProvider={m.effectiveProvider}
         calculationMethod={m.settings.calculationMethod}
         school={m.settings.school}
-        cacheStatus={m.cacheStatus}
         tableFallback={m.tableFallback === true}
         methodNote={m.methodNote}
         refreshingCache={m.refreshingCache}

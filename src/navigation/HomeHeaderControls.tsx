@@ -20,6 +20,7 @@ import { StyleSheet, View, Platform } from 'react-native';
 import { LocationChip } from '../screens/home/LocationChip';
 import { useSideBarUp } from '../responsive/wideLayout';
 import { SettingsChip } from '../screens/home/SettingsChip';
+import { FindChip } from '../screens/find/FindDoors';
 import { SPACING } from '../theme/tokens';
 import type { MainTabParamList, RootStackParamList } from './types';
 
@@ -55,6 +56,7 @@ export function HomeHeaderControls() {
         }
       />
       {/* Not twice: a wide window has Settings in the bar at its side. */}
+      {sideBar ? null : <FindChip />}
       {sideBar ? null : <SettingsChip onPress={() => navigation.navigate('Settings')} />}
     </View>
   );

@@ -185,7 +185,7 @@ export const DEFAULT_QURAN_STATE: QuranState = {
     verseOfDayOpen: false,
     recommendedOpen: false,
     practiseOpen: false,
-    ayahSheetPanel: 'none',
+    ayahSheetPanel: 'translation',
     wordByWord: false,
     wordByWordLine: 'auto',
     // For a new install. A state kept from before says so itself (`coerce`).

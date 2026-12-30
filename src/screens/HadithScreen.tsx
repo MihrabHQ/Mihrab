@@ -64,7 +64,8 @@ import {
   type ScrollViewInstance,
   type TextInputInstance,
 } from 'react-native';
-import { useFocusEffect, useNavigation, useScrollToTop } from '@react-navigation/native';
+import type { MainTabParamList } from '../navigation/types';
+import { useFocusEffect, useNavigation, useRoute, useScrollToTop, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import AsyncStorage from '../storage/appStorage';
@@ -205,6 +206,13 @@ function HadithScreenPage() {
     scrollRef.current?.scrollTo({ y: 0, animated: false });
     AsyncStorage.setItem(MODE_KEY, m).catch(() => undefined);
   }, []);
+  // Find opens the tab on one of its pages: once, then off the route.
+  const askedView = useRoute<RouteProp<MainTabParamList, 'HadithTab'>>().params?.view;
+  useEffect(() => {
+    if (!askedView) return;
+    choose(askedView);
+    (navigation as unknown as { setParams: (p: MainTabParamList['HadithTab']) => void }).setParams({ view: undefined });
+  }, [askedView, choose, navigation]);
 
   const [query, setQuery] = useState('');
   const searchField = useRef<TextInputInstance>(null);

@@ -2,6 +2,9 @@
 // treatment would visually noise these dense surfaces; the touch
 // feedback (pressed opacity / ripple) is the right affordance here.
 import { memo } from 'react';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { RootStackParamList } from '../../navigation/types';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { usePrayerSettings } from '../../context/PrayerSettingsContext';
@@ -14,6 +17,7 @@ import {
 import {
   SettingsBlock,
   SettingsGroup,
+  SettingsLinkRow,
   SettingsToggleRow,
 } from './SettingsGroup';
 import { sharedSettingsStyles as s } from './sharedStyles';
@@ -51,8 +55,9 @@ type MalikiAlertsCardProps = {
 function MalikiAlertsCardImpl({
   onOpenDaruriLeadPicker,
 }: MalikiAlertsCardProps) {
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { t } = useTranslation();
-  const { settings, updateSettings } = usePrayerSettings('malikiSecondTimeAlerts', 'malikiSecondTimesEnabled', 'malikiSecondTimeAlertMinutes', 'malikiSecondTimeEndAlerts', 'malikiSecondTimeAlertsSilent');
+  const { settings, updateSettings } = usePrayerSettings('malikiSecondTimeAlerts', 'malikiSecondTimesEnabled', 'madhab', 'malikiSecondTimeAlertMinutes', 'malikiSecondTimeEndAlerts', 'malikiSecondTimeAlertsSilent');
   const { palette } = useAppPalette();
   const alerts = settings.malikiSecondTimeAlerts;
 
@@ -68,13 +73,23 @@ function MalikiAlertsCardImpl({
     updateSettings({ malikiSecondTimeAlerts: next });
   };
 
+  // With the reckoning off there is nothing to announce. A Maliki is led to
+  // where it is switched on; for everyone else this was a heading and a
+  // sentence about something they had not asked for.
+  if (!settings.malikiSecondTimesEnabled) {
+    if (settings.madhab !== 'maliki') return null;
+    return (
+      <SettingsGroup title={t('settings.malikiSecondTimes', 'Maliki second times')}>
+        <SettingsLinkRow
+          title={t('settings.malikiSecondTimes', 'Maliki second times')}
+          help={t('settings.malikiAlertsDisabled')}
+          onPress={() => navigation.navigate('SettingsPrayerTimes')}
+        />
+      </SettingsGroup>
+    );
+  }
   return (
     <SettingsGroup title={t('settings.malikiSecondTimes', 'Maliki second times')}>
-      {/* SAYS SO RATHER THAN VANISHING. With the reckoning off there is
-          nothing here to announce, and a card that simply disappeared
-          would leave a reader looking for a control they remember, on the
-          screen it is supposed to be on. */}
-      {settings.malikiSecondTimesEnabled ? (
         <SettingsBlock>
       {/* Alerts, chosen one prayer at a time.
        *
@@ -192,13 +207,6 @@ function MalikiAlertsCardImpl({
         ) : null}
       </View>
         </SettingsBlock>
-      ) : (
-        <SettingsBlock>
-          <Text style={[s.help, { color: palette.muted }]}>
-            {t('settings.malikiAlertsDisabled')}
-          </Text>
-        </SettingsBlock>
-      )}
     </SettingsGroup>
   );
 }

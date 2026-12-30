@@ -56,7 +56,8 @@
     "learnMore": "Läs mer",
     "dismiss": "Avfärda",
     "hide": "Dölj",
-    "save": "Spara"
+    "save": "Spara",
+    "clear": "Rensa"
   },
   "home": {
     "tilawahOpen": "Tilawah på den här sidan",
@@ -166,7 +167,7 @@
     "empty": "Inget att visa.",
     "refreshData": "Ladda om tiderna",
     "refreshing": "Uppdaterar...",
-    "monthsStored": "sparade månader: {{count}}",
+    "monthsStored": "Sparade månader: {{count}}",
     "dayOfWeek": "Dag",
     "date": "Datum",
     "hijri": "Hijri",
@@ -737,7 +738,12 @@
     "adhanKeepsPlayingHelp": "När du loggar bönen, snoozar den eller öppnar notisen fortsätter adhan att spelas. Notisen ligger kvar tills du sveper bort den, och då stoppas adhan.",
     "prayerSoundsDayOwn": "har egna val",
     "prayerSoundsDayFollow": "Samma som varje dag",
-    "prayerSoundsDayFooter": "Valen gäller bara de dagar du har markerat. En bön du inte ändrar låter som den gör varje dag."
+    "prayerSoundsDayFooter": "Valen gäller bara de dagar du har markerat. En bön du inte ändrar låter som den gör varje dag.",
+    "backupHelp": "Spara allt i en fil, eller hämta tillbaka det",
+    "contact": "Skriv till oss",
+    "contactHelp": "En fråga, ett fel eller en idé, via e-post",
+    "privacyPolicy": "Integritet",
+    "privacyPolicyHelp": "Vad som stannar på enheten, och vad som hämtas från internet"
   },
   "locationSetup": {
     "headline": "Ange din plats",
@@ -2581,7 +2587,6 @@
     "khatmahPacingDaysHelp": "En längd i stället för ett datum, så portionerna väntar på dig. Ändra längden, eller bli klar till ett datum i stället.",
     "khatmahPacingSettingsTitle": "Khatmah",
     "khatmahPacingHelp": "En khatmah läggs upp antingen efter en längd — portionerna väntar på dig — eller efter ett datum, som delar om det som återstår över de dagar som är kvar. Du kan byta mellan de två när som helst; inget du redan läst påverkas.",
-    "khatmahPacingNone": "Starta en khatmah i Koran-fliken, så kan du ändra hur den läggs upp här — ett antal dagar, eller ett datum att bli klar till.",
     "khatmahDays_one": "{{count}} dag",
     "downloadStoppedTitle": "Nedladdningen stannade",
     "downloadStoppedBodyAyahs": "{{done}} av {{total}} verser är kvar. Tryck för att fortsätta, annars återupptas den av sig själv på Wi-Fi.",
@@ -2706,7 +2711,9 @@
     "listenToPage": "Lyssna på den här sidan",
     "playModePage": "Den här sidan",
     "playPageN": "Spela sida {{page}}",
-    "repeatPage": "Upprepa sidan"
+    "repeatPage": "Upprepa sidan",
+    "doorRecite": "Recitera",
+    "doorRiwayat": "Läsarter"
   },
   "reading": {
     "textSize": "Textstorlek",
@@ -2918,7 +2925,11 @@
       "body": "Du kanske vill ändra något av det här.",
       "method": "Beräkningsmetod",
       "alerts": "Aviseringar per bön",
-      "widgets": "Widgetar"
+      "widgets": "Widgetar",
+      "quran": "Läs, lyssna, memorera eller recitera medan appen följer med",
+      "hadith": "Autentiska hadither med förklaring, och ett bibliotek",
+      "dhikr": "Duor för varje tillfälle, och en tasbih-räknare",
+      "log": "Dina böner och fastor, sparade på enheten"
     }
   },
   "backup": {
@@ -3165,7 +3176,9 @@
     "backgroundsPhotos": "{{count}} foton",
     "backgroundsProgress": "{{done}} av {{total}} filer",
     "backgroundsFooter": "Foton till korten du gör. Några följer med appen; de här laddas ner från Mihrabs eget GitHub.",
-    "backgroundsStopped": "Nedladdningen avbröts: anslutningen försvann. Fortsätt när du är uppkopplad igen."
+    "backgroundsStopped": "Nedladdningen avbröts: anslutningen försvann. Fortsätt när du är uppkopplad igen.",
+    "moreTitle": "Mer att ladda ner",
+    "moreReciter": "Välj en recitatör och ladda ner suror eller hela Koranen"
   },
   "dataStats": {
     "title": "Datastatistik",
@@ -3789,7 +3802,7 @@
     "overdue": "{{count}} dagar försenad",
     "dueIn": "Om {{count}} dagar",
     "remove": "Ta bort",
-    "empty": "Markera det du kan utantill. Mihrab sprider ut det över dagarna så att varje sura kommer tillbaka minst en gång i månaden. Det du memorerar nu — markerat i läsaren eller efter en övning — kommer tillbaka varje dag i början, sedan mer sällan allt eftersom det sitter.",
+    "empty": "Markera det du kan utantill, så fördelar Mihrab det så att varje sura återkommer minst en gång i månaden.",
     "sheetSurah": "Jag kan den här suran utantill",
     "sheetUpTo": "Memorerad hit",
     "sheetKnown": "Utantill · {{when}}",
@@ -3994,7 +4007,7 @@
       "depth": "Djupare studier"
     },
     "welcomeTitle": "Ladda ner haditherna",
-    "welcomeBody": "En enda nedladdning ger dig HadeethEncs hadither på ditt språk, var och en med sin betydelse och förklaring, samt an-Nawawis fyrtio. Sedan fungerar alla samlingar, ämnen och sökningar offline. Böckerna på arabiska laddas ner var för sig.",
+    "welcomeBody": "Var och en på ditt språk, med betydelse och förklaring. Sedan fungerar allt här offline.",
     "continueReading": "Fortsätt läsa",
     "bookmarks": "Bokmärken",
     "noBookmarks": "Inga bokmärken än. Tryck på stjärnan under en hadith för att spara den här.",
@@ -4802,5 +4815,27 @@
     "titleNew": "Följ Mihrab på Instagram",
     "bodyNew": "Om du har haft nytta av Mihrab: på @mihrabhq berättar vi om nya funktioner. Att du följer hjälper också andra att hitta appen.",
     "open": "Öppna Instagram"
+  },
+  "find": {
+    "title": "Hitta i Mihrab",
+    "placeholder": "Funktioner, inställningar, suror, duor…",
+    "none": "Inget hittades för ”{{query}}”.",
+    "month": "Månadens alla bönetider, upp till ett år framåt",
+    "share": "Månaden som bild eller PDF att skriva ut",
+    "qibla": "En kompass som säger åt vilket håll du ska vända dig",
+    "iqamah": "Räknar ner till iqamah i din moské",
+    "tilawah": "Lyssna sura efter sura, med skärmen släckt",
+    "recite": "Mikrofonen i läsaren: orden lyser upp när du säger dem",
+    "hifz": "Memorera, och behåll det du kan med lite repetition om dagen",
+    "words": "Tryck på en ayah, sedan Ord: betydelse, rot och grammatik",
+    "riwayat": "Warsh, Qalun, ad-Duri med flera, och IndoPak-trycket",
+    "learnHadith": "Korta samlingar att börja med, varje hadith förklarad",
+    "topics": "Hadither efter ämne, och böckerna av al-Bukhari, Muslim med flera",
+    "library": "Hela böcker om fiqh, tro och karaktär, att läsa offline",
+    "tasbih": "Räkna dhikr efter bönen",
+    "duas": "För morgon och kväll, efter bönen, resa, svårigheter och mer",
+    "log": "Dina böner dag för dag, och vad som återstår att ta igen",
+    "fasting": "Ramadan, kommande sunnah-fastor och fastor att ta igen",
+    "widgets": "Nästa bön, din logg och mer på hemskärmen"
   }
 }

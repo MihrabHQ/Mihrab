@@ -56,7 +56,8 @@
     "learnMore": "Pelajari lebih lanjut",
     "dismiss": "Tutup",
     "hide": "Sembunyikan",
-    "save": "Simpan"
+    "save": "Simpan",
+    "clear": "Hapus"
   },
   "home": {
     "tilawahOpen": "Tilawah di halaman ini",
@@ -166,7 +167,7 @@
     "empty": "Tidak ada baris untuk ditampilkan.",
     "refreshData": "Muat ulang waktu",
     "refreshing": "Menyegarkan...",
-    "monthsStored": "bulan tersimpan: {{count}}",
+    "monthsStored": "Bulan tersimpan: {{count}}",
     "dayOfWeek": "Hari",
     "date": "Tanggal",
     "hijri": "Hijriah",
@@ -737,7 +738,12 @@
     "adhanKeepsPlayingHelp": "Mencatat salat, menunda pengingat, atau membuka notifikasi tidak menghentikan azan. Notifikasi tetap ada sampai Anda menggesernya, dan saat itu azan berhenti.",
     "prayerSoundsDayOwn": "punya pilihan sendiri",
     "prayerSoundsDayFollow": "Sama seperti setiap hari",
-    "prayerSoundsDayFooter": "Pilihan ini hanya untuk hari yang Anda tandai. Salat yang tidak diubah tetap seperti setiap hari."
+    "prayerSoundsDayFooter": "Pilihan ini hanya untuk hari yang Anda tandai. Salat yang tidak diubah tetap seperti setiap hari.",
+    "backupHelp": "Simpan semuanya ke satu berkas, atau pulihkan",
+    "contact": "Tulis kepada kami",
+    "contactHelp": "Pertanyaan, kesalahan, atau ide, lewat email",
+    "privacyPolicy": "Privasi",
+    "privacyPolicyHelp": "Apa yang tetap di perangkat ini, dan apa yang diminta dari internet"
   },
   "locationSetup": {
     "headline": "Tetapkan lokasi Anda",
@@ -2581,7 +2587,6 @@
     "khatmahPacingDaysHelp": "Durasi, bukan tanggal, sehingga bagiannya menunggu Anda. Ubah durasinya, atau selesaikan pada tanggal tertentu.",
     "khatmahPacingSettingsTitle": "Khataman",
     "khatmahPacingHelp": "Khataman dibagi berdasarkan durasi — bagiannya menunggu Anda — atau berdasarkan tanggal, yang membagi ulang sisanya ke hari-hari yang tersisa. Anda bisa berpindah di antara keduanya kapan saja; tidak ada bacaan Anda yang terpengaruh.",
-    "khatmahPacingNone": "Mulai khatam di halaman Al-Qur’an, lalu di sini Anda bisa mengubah pembagiannya — sejumlah hari, atau tanggal untuk menyelesaikannya.",
     "khatmahDays_one": "{{count}} hari",
     "downloadStoppedTitle": "Unduhan berhenti",
     "downloadStoppedBodyAyahs": "{{done}} dari {{total}} ayat tersimpan. Ketuk untuk melanjutkan, atau akan dilanjutkan sendiri saat ada Wi-Fi.",
@@ -2706,7 +2711,9 @@
     "listenToPage": "Dengarkan halaman ini",
     "playModePage": "Halaman ini",
     "playPageN": "Putar halaman {{page}}",
-    "repeatPage": "Ulangi halaman"
+    "repeatPage": "Ulangi halaman",
+    "doorRecite": "Melafalkan",
+    "doorRiwayat": "Riwayat"
   },
   "reading": {
     "textSize": "Ukuran teks",
@@ -2918,7 +2925,11 @@
       "body": "Mungkin Anda ingin mengubah salah satunya.",
       "method": "Metode perhitungan",
       "alerts": "Peringatan tiap salat",
-      "widgets": "Widget"
+      "widgets": "Widget",
+      "quran": "Baca, dengarkan, hafalkan, atau lafalkan dan aplikasi mengikuti",
+      "hadith": "Hadis sahih dengan penjelasan, dan perpustakaan buku",
+      "dhikr": "Doa untuk setiap keadaan, dan penghitung tasbih",
+      "log": "Salat dan puasa Anda, tersimpan di perangkat ini"
     }
   },
   "backup": {
@@ -3165,7 +3176,9 @@
     "backgroundsPhotos": "{{count}} foto",
     "backgroundsProgress": "{{done}} dari {{total}} berkas",
     "backgroundsFooter": "Foto untuk kartu yang Anda buat. Beberapa sudah ada di aplikasi; yang ini diunduh dari GitHub milik Mihrab.",
-    "backgroundsStopped": "Unduhan berhenti karena koneksi terputus. Lanjutkan setelah kembali online."
+    "backgroundsStopped": "Unduhan berhenti karena koneksi terputus. Lanjutkan setelah kembali online.",
+    "moreTitle": "Unduhan lainnya",
+    "moreReciter": "Pilih qari, lalu unduh surah atau seluruh Al-Qur’an"
   },
   "dataStats": {
     "title": "Statistik data",
@@ -3789,7 +3802,7 @@
     "overdue": "Terlambat {{count}} hari",
     "dueIn": "{{count}} hari lagi",
     "remove": "Hapus",
-    "empty": "Tandai yang Anda hafal. Mihrab menyebarkannya ke beberapa hari agar setiap surah muncul setidaknya sebulan sekali. Yang sedang Anda hafal — ditandai dari pembaca atau setelah latihan — muncul setiap hari pada awalnya, lalu makin jarang seiring makin kuat.",
+    "empty": "Tandai yang Anda hafal, dan Mihrab membaginya agar tiap surah terulang setidaknya sebulan sekali.",
     "sheetSurah": "Saya hafal surah ini",
     "sheetUpTo": "Hafal sampai di sini",
     "sheetKnown": "Dihafal · {{when}}",
@@ -3994,7 +4007,7 @@
       "depth": "Kajian lebih dalam"
     },
     "welcomeTitle": "Unduh hadis",
-    "welcomeBody": "Satu unduhan menghadirkan hadis-hadis HadeethEnc dalam bahasa Anda, masing-masing dengan makna dan penjelasannya, beserta Arbain Nawawi. Setelah itu, semua kumpulan, topik, dan pencarian berfungsi secara offline. Kitab-kitab berbahasa Arab diunduh terpisah.",
+    "welcomeBody": "Masing-masing dalam bahasa Anda, dengan makna dan penjelasannya. Setelah itu semua di sini berfungsi luring.",
     "continueReading": "Lanjutkan membaca",
     "bookmarks": "Penanda",
     "noBookmarks": "Belum ada penanda. Ketuk bintang di bawah hadis untuk menyimpannya di sini.",
@@ -4802,5 +4815,27 @@
     "titleNew": "Ikuti Mihrab di Instagram",
     "bodyNew": "Jika Mihrab bermanfaat bagi Anda, fitur baru diumumkan di @mihrabhq. Mengikutinya juga membantu orang lain menemukan aplikasi ini.",
     "open": "Buka Instagram"
+  },
+  "find": {
+    "title": "Cari di Mihrab",
+    "placeholder": "Fitur, setelan, surah, doa…",
+    "none": "Tidak ada hasil untuk “{{query}}”.",
+    "month": "Semua waktu salat sebulan, hingga setahun ke depan",
+    "share": "Sebulan sebagai gambar atau PDF untuk dicetak",
+    "qibla": "Kompas yang menunjukkan ke mana harus berputar",
+    "iqamah": "Hitung mundur ke iqamah di masjid Anda",
+    "tilawah": "Dengarkan surah demi surah, dengan layar mati",
+    "recite": "Mikrofon di pembaca: kata-kata menyala saat Anda mengucapkannya",
+    "hifz": "Menghafal, dan menjaga hafalan dengan sedikit murajaah tiap hari",
+    "words": "Ketuk ayat, lalu Kata: makna, akar, dan tata bahasanya",
+    "riwayat": "Warsy, Qalun, ad-Duri, dan lainnya, serta cetakan IndoPak",
+    "learnHadith": "Kumpulan pendek untuk memulai, tiap hadis dijelaskan",
+    "topics": "Hadis per topik, serta kitab al-Bukhari, Muslim, dan lainnya",
+    "library": "Buku utuh tentang fikih, akidah, dan akhlak, dibaca luring",
+    "tasbih": "Hitung zikir setelah salat",
+    "duas": "Untuk pagi dan petang, setelah salat, perjalanan, kesulitan, dan lainnya",
+    "log": "Salat Anda hari demi hari, dan yang masih harus diqada",
+    "fasting": "Ramadan, puasa sunah mendatang, dan puasa yang harus diqada",
+    "widgets": "Salat berikutnya, catatan Anda, dan lainnya di layar utama"
   }
 }

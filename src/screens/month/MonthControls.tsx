@@ -44,7 +44,6 @@ type Props = {
   effectiveProvider: PrayerDataProviderId;
   calculationMethod: number | 'auto';
   school: number;
-  cacheStatus: { monthsStored: number; isExpired: boolean } | null;
   /** The table in use has no row for today, so the phone is computing. */
   tableFallback?: boolean;
   /** The calculation is not current for this month (`methodCurrency.ts`): a short note, or null. */
@@ -72,7 +71,6 @@ function MonthControlsImpl({
   effectiveProvider,
   calculationMethod,
   school,
-  cacheStatus,
   tableFallback,
   methodNote,
   refreshingCache,
@@ -111,9 +109,6 @@ function MonthControlsImpl({
           // table that does not vary by madhab.
           (providerPrintsHanafiAsrOnly(effectiveProvider) || (!providerHidesHanafiAsr(effectiveProvider) && school === 1)
             ? ` · ${t('home.hanafiSuffix')}`
-            : '') +
-(cacheStatus && cacheStatus.monthsStored > 0 && !refreshingCache
-            ? ` · ${t('month.monthsStored', { count: cacheStatus.monthsStored })}`
             : '') +
           // Past the published table, the phone stands in: say so here,
           // where the times are read, not only in Settings.
@@ -160,12 +155,12 @@ function MonthControlsImpl({
         {onToggleShareView ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={t('month.shareView', 'Share')}
+            accessibilityLabel={t('common.share', 'Share')}
             accessibilityState={{ selected: isShareView }}
             onPress={onToggleShareView}
             style={[styles.action, isShareView && { backgroundColor: palette.accentBg }]}>
             <Text style={[styles.pillLabel, { color: palette.accent }]}>
-              {t('month.shareView', 'Share')}
+              {t('common.share', 'Share')}
             </Text>
           </Pressable>
         ) : null}

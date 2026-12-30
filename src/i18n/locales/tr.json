@@ -56,7 +56,8 @@
     "learnMore": "Daha fazla bilgi",
     "dismiss": "Kapat",
     "hide": "Gizle",
-    "save": "Kaydet"
+    "save": "Kaydet",
+    "clear": "Temizle"
   },
   "home": {
     "tilawahOpen": "Bu sayfada tilavet",
@@ -166,7 +167,7 @@
     "empty": "Gösterilecek satır yok.",
     "refreshData": "Vakitleri yeniden yükle",
     "refreshing": "Yenileniyor...",
-    "monthsStored": "kayıtlı ay: {{count}}",
+    "monthsStored": "Kayıtlı ay: {{count}}",
     "dayOfWeek": "Gün",
     "date": "Tarih",
     "hijri": "Hicri",
@@ -737,7 +738,12 @@
     "adhanKeepsPlayingHelp": "Namazı kaydetmek, bildirimi ertelemek veya açmak ezanı durdurmaz. Bildirim siz kaydırıp kapatana kadar kalır; kapattığınızda ezan durur.",
     "prayerSoundsDayOwn": "kendi seçimleri var",
     "prayerSoundsDayFollow": "Her günkü gibi",
-    "prayerSoundsDayFooter": "Bu seçimler yalnızca işaretlediğiniz günler içindir. Değiştirmediğiniz namaz her günkü gibi kalır."
+    "prayerSoundsDayFooter": "Bu seçimler yalnızca işaretlediğiniz günler içindir. Değiştirmediğiniz namaz her günkü gibi kalır.",
+    "backupHelp": "Her şeyi bir dosyaya kaydet ya da geri getir",
+    "contact": "Bize yazın",
+    "contactHelp": "Bir soru, bir hata ya da bir fikir, e-postayla",
+    "privacyPolicy": "Gizlilik",
+    "privacyPolicyHelp": "Bu cihazda ne kalır, internetten ne istenir"
   },
   "locationSetup": {
     "headline": "Konumunuzu ayarlayın",
@@ -2581,7 +2587,6 @@
     "khatmahPacingDaysHelp": "Tarih yerine bir süre; bölümler sizi bekler. Süreyi değiştirin ya da bunun yerine bir tarihe kadar bitirin.",
     "khatmahPacingSettingsTitle": "Hatim",
     "khatmahPacingHelp": "Hatim ya bir süreye göre bölünür — bölümler sizi bekler — ya da bir tarihe göre; o zaman kalanlar kalan günlere yeniden dağıtılır. İkisi arasında istediğiniz zaman geçiş yapabilirsiniz; okuduklarınızın hiçbiri etkilenmez.",
-    "khatmahPacingNone": "Kur’an sayfasında bir hatim başlatın; nasıl bölüneceğini — gün sayısı ya da bitirilecek tarih — buradan değiştirebilirsiniz.",
     "khatmahDays_one": "{{count}} gün",
     "downloadStoppedTitle": "İndirme durdu",
     "downloadStoppedBodyAyahs": "{{total}} ayetin {{done}} tanesi korundu. Devam etmek için dokunun, ya da Wi-Fi varken kendiliğinden sürer.",
@@ -2706,7 +2711,9 @@
     "listenToPage": "Bu sayfayı dinle",
     "playModePage": "Bu sayfa",
     "playPageN": "{{page}}. sayfayı oynat",
-    "repeatPage": "Sayfayı tekrarla"
+    "repeatPage": "Sayfayı tekrarla",
+    "doorRecite": "Sesli oku",
+    "doorRiwayat": "Rivayetler"
   },
   "reading": {
     "textSize": "Metin boyutu",
@@ -2918,7 +2925,11 @@
       "body": "Bunlardan birini değiştirmek isteyebilirsiniz.",
       "method": "Hesaplama yöntemi",
       "alerts": "Namaz başına uyarılar",
-      "widgets": "Widget’lar"
+      "widgets": "Widget’lar",
+      "quran": "Oku, dinle, ezberle ya da sesli oku, uygulama seni izlesin",
+      "hadith": "Açıklamalı sahih hadisler ve bir kitaplık",
+      "dhikr": "Her durum için dualar ve bir tesbih sayacı",
+      "log": "Namazların ve oruçların, bu cihazda"
     }
   },
   "backup": {
@@ -3165,7 +3176,9 @@
     "backgroundsPhotos": "{{count}} fotoğraf",
     "backgroundsProgress": "{{total}} dosyadan {{done}}",
     "backgroundsFooter": "Oluşturduğunuz kartlar için fotoğraflar. Birkaçı uygulamayla gelir; bunlar Mihrab’ın kendi GitHub’ından indirilir.",
-    "backgroundsStopped": "Bağlantı koptuğu için indirme durdu. Yeniden çevrimiçi olduğunuzda devam edin."
+    "backgroundsStopped": "Bağlantı koptuğu için indirme durdu. Yeniden çevrimiçi olduğunuzda devam edin.",
+    "moreTitle": "İndirilebilecekler",
+    "moreReciter": "Bir kâri seç, sonra sureleri ya da tüm Kur’an’ı indir"
   },
   "dataStats": {
     "title": "Veri istatistikleri",
@@ -3789,7 +3802,7 @@
     "overdue": "{{count}} gün gecikti",
     "dueIn": "{{count}} gün sonra",
     "remove": "Kaldır",
-    "empty": "Ezberinizdekileri işaretleyin. Mihrab bunları günlere yayar; her sure ayda en az bir kez sıraya gelir. Şu an ezberledikleriniz — okuyucudan ya da bir tekrardan sonra işaretlenenler — önce her gün, oturdukça daha seyrek gelir.",
+    "empty": "Ezberinde olanı işaretle, Mihrab her sure ayda en az bir kez gelecek şekilde dağıtsın.",
     "sheetSurah": "Bu sure ezberimde",
     "sheetUpTo": "Buraya kadar ezberde",
     "sheetKnown": "Ezberde · {{when}}",
@@ -3994,7 +4007,7 @@
       "depth": "Daha derin çalışma"
     },
     "welcomeTitle": "Hadisleri indirin",
-    "welcomeBody": "Tek bir indirmeyle HadeethEnc’in hadisleri kendi dilinizde, her biri anlamı ve açıklamasıyla, Nevevî’nin Kırk Hadisi ile birlikte gelir. Ardından tüm setler, konular ve arama çevrimdışı çalışır. Arapça kitaplar ayrı ayrı indirilir.",
+    "welcomeBody": "Her biri kendi dilinde, anlamı ve açıklamasıyla. Sonra buradaki her şey çevrimdışı çalışır.",
     "continueReading": "Okumaya devam et",
     "bookmarks": "Yer imleri",
     "noBookmarks": "Henüz yer imi yok. Bir hadisi burada tutmak için altındaki yıldıza dokunun.",
@@ -4802,5 +4815,27 @@
     "titleNew": "Mihrab'ı Instagram'da takip edin",
     "bodyNew": "Mihrab işinize yaradıysa, yeni özellikler @mihrabhq hesabında duyurulur. Takip etmeniz, başkalarının da uygulamayı bulmasına yardımcı olur.",
     "open": "Instagram'ı aç"
+  },
+  "find": {
+    "title": "Mihrab’da bul",
+    "placeholder": "Özellikler, ayarlar, sureler, dualar…",
+    "none": "“{{query}}” için bir şey bulunamadı.",
+    "month": "Ayın bütün namaz vakitleri, bir yıl ileriye kadar",
+    "share": "Ay, resim ya da yazdırılacak PDF olarak",
+    "qibla": "Hangi yöne döneceğini söyleyen pusula",
+    "iqamah": "Camindeki kamete geri sayar",
+    "tilawah": "Ekran kapalıyken bile sure sure dinle",
+    "recite": "Okuyucudaki mikrofon: sen okudukça kelimeler aydınlanır",
+    "hifz": "Ezberle ve her gün biraz tekrarla bildiğini koru",
+    "words": "Bir ayete, sonra Kelimeler’e dokun: anlam, kök ve dil bilgisi",
+    "riwayat": "Verş, Kalun, ed-Duri ve diğerleri, bir de IndoPak baskısı",
+    "learnHadith": "Başlangıç için kısa derlemeler, her hadis açıklamalı",
+    "topics": "Konuya göre hadisler ve Buhârî, Müslim ve diğerlerinin kitapları",
+    "library": "Fıkıh, akaid ve ahlak üzerine bütün kitaplar, çevrimdışı",
+    "tasbih": "Namazdan sonraki zikri say",
+    "duas": "Sabah ve akşam, namazdan sonra, yolculuk, sıkıntı ve daha fazlası için",
+    "log": "Gün gün namazların ve kalan kazaların",
+    "fasting": "Ramazan, yaklaşan sünnet oruçları ve kaza oruçları",
+    "widgets": "Ana ekranda sıradaki namaz, kaydın ve daha fazlası"
   }
 }

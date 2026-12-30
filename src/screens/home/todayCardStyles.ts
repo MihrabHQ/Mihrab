@@ -118,6 +118,8 @@ export const styles = StyleSheet.create({
    * move with the language. Its chips are laid out the same way:
    * the pin and the compass on the left of their words in every language.
    */
+  /** Find and the cog, a pair at the row's end. */
+  heroDoors: { flexDirection: 'row', alignItems: 'center', gap: SPACING.md },
   heroTopRow: {
     flexDirection: 'row',
     direction: 'ltr',

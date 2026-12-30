@@ -57,7 +57,7 @@ jest.mock('react-native-safe-area-context', () => ({
 }));
 
 
-import { StartButtons } from '../src/screens/quran/StartButtons';
+import { QuranDoors } from '../src/screens/quran/QuranDoors';
 import { TodayCard } from '../src/screens/quran/TodayCard';
 import { QuranShelf, shelfTileWidth } from '../src/screens/quran/QuranShelf';
 import { dockUntilFor } from '../src/screens/quran/useQuranTabTop';
@@ -135,8 +135,9 @@ describe('today, in every state', () => {
     const all = ['Done for today', 'Continue khatmah', "Today's reading done", 'Al-Falaq', 'Nothing to revise today'];
     expect(all.filter(x => shown.includes(x))).toEqual(rows);
 
-    const starts = texts(render(<StartButtons width={180} />).root).filter(x => x.startsWith('Start'));
-    expect(starts).toEqual([...(k === 'none' ? ['Start a khatmah'] : []), ...(h === 'none' ? ['Start hifz'] : [])]);
+    // The doors stand still: begun or not, the khatmah and hifz are where they were.
+    const doors = render(<QuranDoors onRecite={jest.fn()} />).root;
+    expect(texts(doors)).toEqual(expect.arrayContaining(['Khatmah', 'Hifz', 'Tajweed', 'Riwayat']));
   });
 
   it('done, it opens to what was done, and closes again', () => {
@@ -156,15 +157,15 @@ describe('the shelf', () => {
   // Asked for 28 Dec 2026: with one of the two running, a recommendation came
   // before the other, and before the hifz to practise.
   it.each([
-    ['none', 'none', ['khatmah', 'hifz', 'read']],
-    ['none', 'due', ['khatmah', 'practise', 'read']],
-    ['none', 'done', ['khatmah', 'practise', 'read']],
-    ['running', 'none', ['hifz', 'read']],
+    ['none', 'none', ['read']],
+    ['none', 'due', ['practise', 'read']],
+    ['none', 'done', ['practise', 'read']],
+    ['running', 'none', ['read']],
     ['running', 'due', ['practise', 'read']],
     ['running', 'done', ['practise', 'read']],
-    ['done', 'none', ['hifz', 'read']],
+    ['done', 'none', ['read']],
     ['done', 'done', ['practise', 'read']],
-  ] as const)('khatmah %s, hifz %s: khatmah and hifz first, always', (k, h, order) => {
+  ] as const)('khatmah %s, hifz %s: what to practise first, always', (k, h, order) => {
     act(() => {
       khatmah[k]();
       hifz[h]();
@@ -173,7 +174,7 @@ describe('the shelf', () => {
     const cards = shelf
       .findAll(n => typeof n.props.onPress === 'function' && typeof n.props.accessibilityLabel === 'string')
       .map(n => String(n.props.accessibilityLabel))
-      .map(l => (l === 'Start a khatmah' ? 'khatmah' : l.startsWith('Start hifz') ? 'hifz' : l.startsWith('Practise') ? 'practise' : l.startsWith('Recommended') ? 'read' : l));
+      .map(l => (l.startsWith('Practise') ? 'practise' : l.startsWith('Recommended') ? 'read' : l));
     expect(cards.filter((c, i) => c !== cards[i - 1])).toEqual(order);
   });
 });
@@ -204,13 +205,16 @@ describe('the khatmah row', () => {
 describe('mihrab://khatmah', () => {
   it('opens the sheet once, and nothing over a running plan', () => {
     mockParams = { khatmah: 'start' };
-    const tree = render(<StartButtons width={180} />);
+    const tree = render(<QuranDoors onRecite={jest.fn()} />);
     expect(texts(tree.root).some(x => x.startsWith('A khatmah is a reading'))).toBe(true);
     expect(mockSetParams).toHaveBeenCalledWith({ khatmah: undefined });
     __resetQuranStateForTests();
     act(() => khatmah.running());
-    expect(texts(render(<StartButtons width={180} />).root).filter(x => x.startsWith('Start'))).toEqual(['Start hifz']);
-    expect(texts(render(<StartButtons width={180} />).root).some(x => x.startsWith('A khatmah is a reading'))).toBe(false);
+    const again = render(<QuranDoors onRecite={jest.fn()} />);
+    expect(texts(again.root).some(x => x.startsWith('A khatmah is a reading'))).toBe(false);
+    // The door leads to the plan that runs.
+    act(() => byLabel(again.root, /^Khatmah/).props.onPress());
+    expect(mockNavigate).toHaveBeenCalledWith('SettingsQuranKhatmah');
   });
 });
 

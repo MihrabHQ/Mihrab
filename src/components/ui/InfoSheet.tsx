@@ -124,9 +124,12 @@ function HelpTextImpl({
   if (!long) {
     return <Text style={[style, { color } as object]}>{text}</Text>;
   }
+  // The text's own margins go on the row: on the text alone they lowered it
+  // and left the ⓘ behind, touching the card above a group's footer.
+  const { marginTop, marginStart, marginEnd, marginBottom, ...own } = (StyleSheet.flatten(style) ?? {}) as Record<string, unknown>;
   return (
-    <View style={styles.helpRow}>
-      <Text style={[style, styles.helpClamped, { color } as object]}>
+    <View style={[styles.helpRow, { marginTop, marginStart, marginEnd, marginBottom } as object]}>
+      <Text style={[own, styles.helpClamped, { color } as object]}>
         {leadOf(text)}
       </Text>
       <InfoButton title={title} body={text} />
@@ -151,7 +154,7 @@ const styles = StyleSheet.create({
     // With the hit slop, a finger's 48.
     width: 32,
     height: 32,
-    marginVertical: -6,
+    marginVertical: -7,
     borderRadius: RADIUS.full,
     alignItems: 'center',
     justifyContent: 'center',

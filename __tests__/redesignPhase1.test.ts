@@ -64,7 +64,7 @@ describe('the Quran tab', () => {
     expect(src).not.toContain("t('quran.companionTitle'");
     expect(src).not.toContain("t('quran.khatmahIntro'");
     // One order, whatever is running (quranTabToday.test.tsx draws it).
-    const order = ['<TodayCard', '<ContinueCard', '<TilawahRow />', '<QuranShelf', '<AyahOfDay', '{tabsRow(false)}'];
+    const order = ['<TodayCard', '<ContinueCard', '<TilawahRow />', '<QuranDoors', '<QuranShelf', '<AyahOfDay', '{tabsRow(false)}'];
     const at = order.map(x => src.indexOf(x, src.indexOf('const cards = (')));
     expect(at.every(n => n > 0)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);

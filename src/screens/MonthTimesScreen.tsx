@@ -48,7 +48,6 @@ export function MonthTimesScreen() {
     effectiveProvider,
     tableFallback,
     methodNote,
-    cacheStatus,
     refreshingCache,
     refreshProgress,
     handleRefreshCache,
@@ -113,7 +112,6 @@ export function MonthTimesScreen() {
       effectiveProvider={effectiveProvider}
       calculationMethod={settings.calculationMethod}
       school={settings.school}
-      cacheStatus={cacheStatus}
       tableFallback={tableFallback === true}
       methodNote={methodNote}
       refreshingCache={refreshingCache}

@@ -16,13 +16,14 @@
  * are — available, once the text is on the device.
  */
 import React from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useAppPalette } from '../hooks/useAppPalette';
 import { TYPE, arabicTextStyle } from '../theme/typography';
 import {
   DEFAULT_RIWAYAH,
   riwayahAvailable,
+  riwayahById,
   RIWAYAT,
   type RiwayahId,
 } from './riwayat';
@@ -33,6 +34,10 @@ import { ToneIcon } from './ToneIcons';
 import { mushafToneChoice, prefsForTone, type MushafToneChoice } from './mushafTone';
 import { setQuranPrefs, useQuranPrefs } from './quranState';
 import { CheckIcon } from '../theme/icons';
+import { Toggle } from '../components/ui/Toggle';
+import { IS_WEB_APP } from '../config/webApp';
+import { COLOUR_FONTS_DRAWN } from './tajweed/tajweedSupport';
+import { offerableQuranFeatures } from './QuranFeaturesOffer';
 
 const TONES: readonly MushafToneChoice[] = ['paper', 'sepia', 'night', 'auto'];
 
@@ -57,7 +62,20 @@ export function RiwayahPicker({
   const { t } = useTranslation();
   const { palette } = useAppPalette();
   const bookInset = useBookPaneInset(SPACING.xl);
-  const toneChoice = mushafToneChoice(useQuranPrefs());
+  const prefs = useQuranPrefs();
+  const toneChoice = mushafToneChoice(prefs);
+  // A card shorter than this keeps no room for the list above fixed
+  // options: a phone on its side scrolls them with it.
+  const short = useWindowDimensions().height < 640;
+  // What this muṣḥaf can do beyond being read, on or off: these were only
+  // under Settings, and in an offer made once.
+  const options = offerableQuranFeatures({
+    hafs: riwayahById(current).render === 'glyph',
+    warsh: current === 'warsh',
+    tajweedColours: false,
+    wordReader: false,
+    colourFontsDrawn: COLOUR_FONTS_DRAWN,
+  });
   const toneName = (tone: MushafToneChoice) =>
     tone === 'sepia'
       ? t('quran.sepiaShort', 'Sepia')
@@ -75,6 +93,77 @@ export function RiwayahPicker({
   // a fair price for chrome that keeps working; the jump-to-page card has
   // always unmounted itself the same way.
   if (!visible) return null;
+
+  const pageOptions = (
+    <View style={styles.options}>
+      {/* The page's colour, with the muṣḥaf it colours: on a phone this
+          is where it is chosen (the header keeps to what is used every
+          sitting). All four at once, not a cycle. */}
+      <Text style={[styles.title, styles.toneTitle, { color: palette.text }]}>
+        {t('quran.pageColour', 'Page colour')}
+      </Text>
+      <View style={styles.tones} accessibilityRole="radiogroup">
+        {TONES.map(tone => {
+          const on = tone === toneChoice;
+          return (
+            <Pressable
+              key={tone}
+              testID={`page-colour-${tone}`}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: on }}
+              accessibilityLabel={toneName(tone)}
+              onPress={() => setQuranPrefs(prefsForTone(tone))}
+              style={[
+                styles.tone,
+                { borderColor: on ? palette.accentSolid : palette.border },
+                on && { backgroundColor: palette.accentBg },
+              ]}>
+              <ToneIcon tone={tone} color={String(on ? palette.accentSolid : palette.textSolid)} size={20} />
+              <Text style={[styles.toneName, { color: on ? palette.accentSolid : palette.text }]} numberOfLines={1}>
+                {toneName(tone)}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      {options.length > 0 ? (
+        <View>
+          {options.includes('tajweedColours') ? (
+            <View style={styles.option}>
+              <View style={styles.rowText}>
+                <Text style={[styles.name, { color: palette.text }]}>{t('tajweed.title', 'Tajweed colours')}</Text>
+                {current !== 'warsh' && !IS_WEB_APP && !prefs.tajweedColours ? (
+                  <Text style={[styles.note, { color: palette.muted }]}>{t('quran.featuresOfferTajweedNote')}</Text>
+                ) : null}
+              </View>
+              <Toggle
+                testID="page-option-tajweed"
+                accessibilityLabel={t('tajweed.title', 'Tajweed colours')}
+                value={prefs.tajweedColours}
+                onValueChange={v => setQuranPrefs({ tajweedColours: v })}
+              />
+            </View>
+          ) : null}
+          {options.includes('wordReader') ? (
+            <View style={styles.option}>
+              <View style={styles.rowText}>
+                <Text style={[styles.name, { color: palette.text }]}>{t('quran.wordReaderTitle', 'Word reader')}</Text>
+                <Text style={[styles.note, { color: palette.muted }]}>
+                  {t('quran.wordReaderBlurb', 'Hold a word in the mushaf to hear it on its own')}
+                </Text>
+              </View>
+              <Toggle
+                testID="page-option-words"
+                accessibilityLabel={t('quran.wordReaderTitle', 'Word reader')}
+                value={prefs.wordReader}
+                onValueChange={v => setQuranPrefs({ wordReader: v })}
+              />
+            </View>
+          ) : null}
+        </View>
+      ) : null}
+    </View>
+  );
 
   return (
     <Modal
@@ -180,43 +269,15 @@ export function RiwayahPicker({
               </Pressable>
             );
           })}
+          {short ? pageOptions : null}
           </ScrollView>
-          {/* The page's colour, with the muṣḥaf it colours: on a phone this
-              is where it is chosen (the header keeps to what is used every
-              sitting). All four at once, not a cycle. */}
-          <Text style={[styles.title, styles.toneTitle, { color: palette.text }]}>
-            {t('quran.pageColour', 'Page colour')}
-          </Text>
-          <View style={styles.tones} accessibilityRole="radiogroup">
-            {TONES.map(tone => {
-              const on = tone === toneChoice;
-              return (
-                <Pressable
-                  key={tone}
-                  testID={`page-colour-${tone}`}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected: on }}
-                  accessibilityLabel={toneName(tone)}
-                  onPress={() => setQuranPrefs(prefsForTone(tone))}
-                  style={[
-                    styles.tone,
-                    { borderColor: on ? palette.accentSolid : palette.border },
-                    on && { backgroundColor: palette.accentBg },
-                  ]}>
-                  <ToneIcon tone={tone} color={String(on ? palette.accentSolid : palette.textSolid)} size={20} />
-                  <Text style={[styles.toneName, { color: on ? palette.accentSolid : palette.text }]} numberOfLines={1}>
-                    {toneName(tone)}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
+          {short ? null : pageOptions}
           <Pressable
             accessibilityRole="button"
             onPress={onClose}
             style={styles.cancel}>
             <Text style={{ color: palette.accentSolid, fontWeight: '500' }}>
-              {t('common.cancel', 'Cancel')}
+              {t('common.close', 'Close')}
             </Text>
           </Pressable>
         </View>
@@ -260,6 +321,8 @@ const styles = StyleSheet.create({
   tick: { width: 16, alignItems: 'center' },
   tickMark: { fontSize: TYPE.callout.fontSize, fontWeight: '500' },
   toneTitle: { marginTop: SPACING.sm },
+  options: { gap: SPACING.sm },
+  option: { flexDirection: 'row', alignItems: 'center', gap: SPACING.md, paddingVertical: SPACING.sm },
   tones: { flexDirection: 'row', gap: SPACING.sm },
   tone: {
     flex: 1,

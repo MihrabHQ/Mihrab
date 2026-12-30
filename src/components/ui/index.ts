@@ -11,6 +11,7 @@
  * Controls: `Button`, `Chip`, `SegmentedControl`, `Stepper`,
  * `TextSizeStepper`.
  */
+export { Toggle } from './Toggle';
 export { BackToTopButton, useBackToTop } from './BackToTop';
 export { Banner } from './Banner';
 export type { BannerVariant } from './Banner';

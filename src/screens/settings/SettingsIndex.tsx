@@ -9,6 +9,7 @@ import { useLayoutRtl } from '../../i18n/useLayoutRtl';
 import { cardEdgeStyle } from '../../theme/chrome';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
+import { FindField } from '../find/FindDoors';
 import { ChevronIcon } from './SettingsSectionIcons';
 import { SETTINGS_SUBPAGES } from './subpages';
 
@@ -31,6 +32,8 @@ export function SettingsIndex({
   const { palette } = useAppPalette();
   const isRtl = useLayoutRtl();
   return (
+    <>
+    <FindField />
     <View
       style={[
         styles.group,
@@ -78,6 +81,7 @@ export function SettingsIndex({
         </Pressable>
       ))}
     </View>
+    </>
   );
 }
 

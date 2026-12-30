@@ -52,6 +52,7 @@ const PAGES = new Set([
   'downloads',
   'duas',
   'fasting',
+  'find',
   'hadith',
   'help',
   'hifz',

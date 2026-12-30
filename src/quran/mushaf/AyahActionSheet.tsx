@@ -262,7 +262,8 @@ export function AyahActionSheet({
   /**
    * TRANSLATION · TAFSIR · TAJWĪD — tabs, one text at a time, or none.
    *
-   * None to begin with; the reader's pick is kept in the prefs, so the
+   * The translation to begin with, since a tap on an āyah is most often to
+   * ask what it means; the reader's pick is kept in the prefs, so the
    * tafsir someone opened on one āyah is open on the next, and tomorrow.
    * Tapping the open tab again puts the text away. Tajwīd is offered only
    * where the muṣḥaf has it; a remembered tajwīd tab in a recitation
@@ -1132,8 +1133,8 @@ export function AyahActionSheet({
                 selectedId={edition}
                 appLocale={settings.language}
                 onSelect={ed => updateSettings({ quranTranslationEdition: ed.id })}
+                beside={<TextSizeStepper />}
               />
-              <TextSizeStepper style={styles.sizeStepper} />
               {translation ? (
                 <>
                   <Text
@@ -1213,8 +1214,8 @@ export function AyahActionSheet({
                 selectedId={tafsirEdition.id}
                 appLocale={settings.language}
                 onSelect={setTafsirEdition}
+                beside={<TextSizeStepper />}
               />
-              <TextSizeStepper style={styles.sizeStepper} />
               {tafsirLoading ? (
                 <Text style={[styles.tafsirMeta, { color: palette.muted }]}>
                   {t('quran.loading', 'Loading…')}

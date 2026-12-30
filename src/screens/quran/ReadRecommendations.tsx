@@ -35,13 +35,15 @@ import { ShelfTile } from './ShelfTile';
 type Props = {
   /** A card's. */
   width: number;
+  /** Share out what is left of a line. */
+  grow?: boolean;
   /** Open the reader at a surah and ayah. */
   onRead: (surah: number, ayah: number) => void;
   /** Open a run of hifz portions to practise from memory. */
   onPractise: (run: HifzRun) => void;
 };
 
-function ReadRecommendationsImpl({ width, onRead, onPractise }: Props) {
+function ReadRecommendationsImpl({ width, grow, onRead, onPractise }: Props) {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — todaysMaghrib() (published); hifzSurahName() (i18n.language  [src/i18n/index.ts)
   // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
@@ -80,6 +82,7 @@ function ReadRecommendationsImpl({ width, onRead, onPractise }: Props) {
             key={id}
             testID={`practise-${id}`}
             width={width}
+            grow={grow}
             icon={<HifzIcon color={ink} size={12} />}
             kicker={practising}
             title={title}
@@ -97,6 +100,7 @@ function ReadRecommendationsImpl({ width, onRead, onPractise }: Props) {
             key={s.id}
             testID={`read-now-${s.id}`}
             width={width}
+            grow={grow}
             icon={<SparkIcon color={String(palette.accentSolid)} size={11} />}
             kicker={reading}
             title={title}

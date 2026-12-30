@@ -378,7 +378,7 @@ export function LocationSetup({ palette, hideIntro, unavailable, manual, onManua
       <Text style={[styles.sub, { color: palette.muted }]}>
         {t('locationSetup.manualSub')}
       </Text>
-      <PlaceSearchSection palette={searchPalette} onSelectPlace={onSelectPlace} />
+      <PlaceSearchSection palette={searchPalette} onSelectPlace={onSelectPlace} autoFocus />
       <CoordinatesFold palette={palette}>
         <TextInput
           value={draftLat}

@@ -432,6 +432,16 @@ export function RootNavigator() {
         // kept. Leaving the book, the app is upright again.
         options={{ title: t('nav.hadith'), headerShown: false, orientation: 'default', contentStyle: { backgroundColor: theme.colors.background, paddingBottom: 0 } }}
       />
+      {/* Every feature and a search over the app, in its own bar: its field is the bar. */}
+      <Stack.Screen
+        name="Find"
+        getComponent={() => (require('../screens/find/FindScreen') as typeof import('../screens/find/FindScreen')).FindScreen}
+        options={{
+          title: t('find.title'),
+          headerShown: false,
+          contentStyle: { backgroundColor: theme.colors.background, paddingBottom: 0 },
+        }}
+      />
       {/* The Settings index, pushed from Today's cog. Drawn in SettingsPage's
           own bar, like the sections below. */}
       <Stack.Screen

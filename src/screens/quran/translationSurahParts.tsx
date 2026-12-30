@@ -272,6 +272,9 @@ export const styles = StyleSheet.create({
   markerDot: { width: 6, height: 6, borderRadius: RADIUS.full },
   markerLabel: { fontSize: TYPE.label.fontSize, fontWeight: '500' },
   ayahNumber: { fontSize: TYPE.footnote.fontSize, fontWeight: '500', fontVariant: ['tabular-nums'] },
+  basmalah: { textAlign: 'center' },
+  sizeButton: { height: 36, minWidth: 36, alignItems: 'center', justifyContent: 'center' },
+  sizeGlyph: { fontSize: TYPE.headline.fontSize, fontWeight: '500' },
   ayahArabic: {
     fontSize: TYPE.title2.fontSize,
     // Amiri Quran carries tall stacked diacritics — ~2.2× line height

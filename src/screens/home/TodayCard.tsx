@@ -98,6 +98,7 @@ import { HelpMihrabChip } from './HelpMihrabChip';
 import { TilawahToggle } from './tilawah/TilawahToggle';
 import { useSideBarUp } from '../../responsive/wideLayout';
 import { SettingsChip } from './SettingsChip';
+import { FindChip } from '../find/FindDoors';
 import { ExtraTimesStrip } from './ExtraTimesStrip';
 import { PrayerRow } from './PrayerRow';
 import {
@@ -863,7 +864,12 @@ function TodayCardImpl({
     : undefined;
   const renderSettings = (ink: SkyInkColors) =>
     // Not twice: a wide window has Settings in the bar at its side.
-    onOpenSettings && !sideBar ? <SettingsChip ink={ink} onPress={onOpenSettings} /> : null;
+    onOpenSettings && !sideBar ? (
+      <View style={styles.heroDoors}>
+        {minimal ? null : <FindChip ink={ink} />}
+        <SettingsChip ink={ink} onPress={onOpenSettings} />
+      </View>
+    ) : null;
 
   /**
    * One day's table. Today's rows carry the live things — the next-prayer

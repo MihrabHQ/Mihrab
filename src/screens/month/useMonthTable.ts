@@ -14,7 +14,6 @@ import { useHijriCalendarVersion } from '../../hijri/useHijriCalendarVersion';
 import { injectDaruriTimes } from '../../prayer/daruriTimes';
 import { loadMonthPrayerTimes, type MonthDayEntry } from '../../prayer/loadMonthPrayerTimes';
 import { methodCurrencyNote } from '../../prayer/methodCurrencyNote';
-import { getCacheStatus } from '../../prayer/prayerStorage';
 import { refreshStoredPrayerData } from '../../prayer/refreshStoredData';
 import { getEffectiveDataProvider } from '../../settings/effectiveProvider';
 import { injectNightTimes } from '../../utils/nightTimes';
@@ -37,7 +36,6 @@ export function useMonthTable(stamp?: string) {
   const [rows, setRows] = useState<MonthDayEntry[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [cacheStatus, setCacheStatus] = useState<{ monthsStored: number; isExpired: boolean } | null>(null);
   const [refreshingCache, setRefreshingCache] = useState(false);
   const [refreshProgress, setRefreshProgress] = useState<{ current: number; total: number } | null>(null);
   const needsGpsPrime =
@@ -85,16 +83,6 @@ export function useMonthTable(stamp?: string) {
     setViewMonth(today.month);
   }, [today]);
 
-  const updateCacheStatus = useCallback(() => {
-    if (!hydrated || needsGpsPrime) return;
-    getCacheStatus({
-      provider: effectiveProvider, latitude: lat, longitude: lng,
-      calculationMethod: settings.calculationMethod, school: settings.school,
-    }).then(setCacheStatus).catch(e => console.warn('getCacheStatus:', e));
-  }, [hydrated, needsGpsPrime, effectiveProvider, lat, lng, settings.calculationMethod, settings.school]);
-
-  useEffect(() => { updateCacheStatus(); }, [updateCacheStatus]);
-
   const handleRefreshCache = useCallback(async () => {
     if (!hydrated || needsGpsPrime) return;
     setRefreshingCache(true);
@@ -126,7 +114,6 @@ export function useMonthTable(stamp?: string) {
         month: new Date(viewYear, viewMonth, 1),
         onProgress: (current, total) => setRefreshProgress({ current, total }),
       });
-      updateCacheStatus();
       setRows(null);
       setLoading(true);
       const data = await loadMonthPrayerTimes(viewYear, viewMonth, {
@@ -141,7 +128,7 @@ export function useMonthTable(stamp?: string) {
       setRefreshProgress(null);
       setLoading(false);
     }
-  }, [hydrated, needsGpsPrime, effectiveProvider, lat, lng, settings.calculationMethod, settings.school, viewYear, viewMonth, updateCacheStatus, t]);
+  }, [hydrated, needsGpsPrime, effectiveProvider, lat, lng, settings.calculationMethod, settings.school, viewYear, viewMonth, t]);
 
   useEffect(() => {
     if (!hydrated || needsGpsPrime) {
@@ -223,7 +210,6 @@ export function useMonthTable(stamp?: string) {
     effectiveProvider,
     tableFallback,
     methodNote,
-    cacheStatus,
     refreshingCache,
     refreshProgress,
     handleRefreshCache,

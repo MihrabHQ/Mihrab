@@ -15,6 +15,7 @@
  * share a route and a toggle; `QuranSurahScreen` is the route now, and this
  * is the translation reader on its own.
  */
+import { Toggle } from '../../components/ui/Toggle';
 import { NO_TEXT_SELECTION } from '../../quran/noTextSelection';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
@@ -50,8 +51,7 @@ import {
   FlatList,
   Platform,
   Pressable,
-  Switch,
-  Text,
+    Text,
   View,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
@@ -105,7 +105,8 @@ import { rowsOfPlaying, useFollowPlayback } from './useFollowPlayback';
 import { ActiveWordProbe } from '../../quran/audio/ActiveWordProbe';
 import { RecitedWords } from '../../quran/audio/RecitedWords';
 import { useIsActive } from '../../hooks/useIsActive';
-import { countedWordIndices } from '../../quran/audio/countedWords';
+import { countedWordIndices, startsWithBasmalah } from '../../quran/audio/countedWords';
+import { InfoSheet } from '../../components/ui/InfoSheet';
 import { RangePickBanner } from '../../quran/audio/RangePickBanner';
 import { AyahActionSheet } from '../../quran/mushaf/AyahActionSheet';
 import { MiniPlayer } from '../../quran/audio/MiniPlayer';
@@ -252,6 +253,10 @@ export function TranslationSurahScreen({
   // Each line against its own edge in either layout: the Arabic on the
   // right, a Latin translation on the left (foreignText.ts).
   const columnPad = useVerticalBarInsets();
+  // − A + took the room of the surah's name where the bar is narrow: "Al-…" on
+  // the iPhone Duo. There it is one button, and the same control on a sheet.
+  const narrowHeader = win.width - (columnPad ? (columnPad.paddingLeft ?? 0) + (columnPad.paddingRight ?? 0) : 0) < 412; // rtl-safe: the vertical bar is on a physical side
+  const [sizeOpen, setSizeOpen] = useState(false);
   const layoutRtl = useLayoutRtl();
   const arabicAlign = ownSideAlign(true, layoutRtl);
   const translationSide = foreignText(findTranslationEdition(edition)?.rtl ? 'ar' : 'en', i18n.language);
@@ -480,7 +485,21 @@ export function TranslationSurahScreen({
               inNativeHeader
             />
           ) : null}
-          <TextSizeStepper />
+          {narrowHeader ? (
+            <Pressable
+              testID="reader-text-size"
+              accessibilityRole="button"
+              accessibilityLabel={t('reading.textSize', 'Text size')}
+              hitSlop={10}
+              onPress={() => setSizeOpen(true)}
+              style={({ pressed }) => [styles.sizeButton, pressed && { opacity: 0.6 }]}>
+              <Text style={[styles.sizeGlyph, { color: palette.accentSolid }]} allowFontScaling={false}>
+                Aa
+              </Text>
+            </Pressable>
+          ) : (
+            <TextSizeStepper />
+          )}
         </View>
       ),
       headerRight: () => (
@@ -575,6 +594,7 @@ export function TranslationSurahScreen({
     reciteActive,
     reciteStart,
     reciteStop,
+    narrowHeader,
     headerW,
     headerH,
   ]);
@@ -1012,7 +1032,14 @@ export function TranslationSurahScreen({
         ? ownText.ayahs.flatMap((a, i) => warshAyahWords(warshData, a, ownText.parts[i] ?? ''))
         : null;
 
-    const words = arabic.split(' ');
+    // The bundled text opens every surah but al-Tawbah with the basmalah run
+    // into its first āyah. It is not part of that āyah: it has a line of its
+    // own above it, in plain ink, as on the page — whatever draws the āyah.
+    const tokens = arabic.split(' ');
+    const leadingBasmalah =
+      !ownText && ayah === 1 && surahNumber !== 1 && startsWithBasmalah(tokens) ? tokens.slice(0, 4).join(' ') : null;
+    const words = leadingBasmalah ? tokens.slice(4) : tokens;
+    const ayahText = leadingBasmalah ? words.join(' ') : arabic;
     // The tajwīd colours, when the muṣḥaf is in them: the āyah is drawn
     // from the page's own colour fonts, word for word, as the page and the
     // āyah sheet draw it (`TajweedAyahGlyphs`) — the bundled text has no
@@ -1020,18 +1047,11 @@ export function TranslationSurahScreen({
     // While listening the text is drawn word by word so heard words can be lit.
     const reciteStates = reciteOn ? recite.states.get(ayah) : undefined;
     const coloured = hafsColours && !ownText && !reciteStates;
-    // The bundled text opens a surah's first āyah with the basmalah; the
-    // page fonts' first āyah is the āyah alone, with the basmalah a line
-    // of its own above it, in plain ink — as on the page.
-    const leadingBasmalah =
-      coloured && ayah === 1 && surahNumber !== 1 && surahNumber !== 9 && words.length > 4
-        ? words.slice(0, 4).join(' ')
-        : null;
     const plainArabic = (
       <Text
         style={[styles.ayahArabic, { color: palette.text, textAlign: arabicAlign }]}
-        accessibilityLabel={arabic}>
-        {arabic}
+        accessibilityLabel={ayahText}>
+        {ayahText}
       </Text>
     );
     // Word by word, where it can be: not over a hidden āyah, nor under a
@@ -1040,8 +1060,8 @@ export function TranslationSurahScreen({
     // Never in a hifz view: roots and meanings under each word are for
     // studying a passage, and this is the page it is recited from.
     const studyBlocks = wordByWord && !ownText && joinedInto == null && !maskArabic && !hifzReview && !reciteStates;
-    const arabicNode = coloured ? (
-      <View accessible accessibilityLabel={arabic} style={styles.ayahGlyphs}>
+    const ayahNode = coloured ? (
+      <View accessible accessibilityLabel={ayahText} style={styles.ayahGlyphs}>
         <TajweedAyahGlyphs
           surah={surahNumber}
           ayah={ayah}
@@ -1049,13 +1069,6 @@ export function TranslationSurahScreen({
           color={palette.textSolid}
           glyphs="tajweed"
           fallback={plainArabic}
-          header={
-            leadingBasmalah ? (
-              <Text style={[styles.ayahArabic, { color: palette.text, textAlign: arabicAlign }]}>
-                {leadingBasmalah}
-              </Text>
-            ) : null
-          }
         />
       </View>
     ) : (
@@ -1096,8 +1109,18 @@ export function TranslationSurahScreen({
                 );
               });
             })()
-          : <RecitedWords surah={surahNumber} ayah={ayah} arabic={arabic} />}
+          : <RecitedWords surah={surahNumber} ayah={ayah} arabic={ayahText} />}
       </Text>
+    );
+    const arabicNode = leadingBasmalah ? (
+      <>
+        <Text testID="basmalah" style={[styles.ayahArabic, styles.basmalah, { color: palette.text }]}>
+          {leadingBasmalah}
+        </Text>
+        {ayahNode}
+      </>
+    ) : (
+      ayahNode
     );
 
     return (
@@ -1396,15 +1419,13 @@ export function TranslationSurahScreen({
           <Text style={[styles.editionLabel, { color: palette.muted }]}>
             {t('wordStudy.wordByWord', 'Word by word')}
           </Text>
-          <Switch
+          <Toggle
             accessibilityLabel={t('wordStudy.wordByWord', 'Word by word')}
             value={wordByWord}
             onValueChange={next => {
               if (next && !studyHere) setWordByWordAsk(true);
               else setQuranPrefs({ wordByWord: next });
             }}
-            trackColor={{ true: palette.accentSolid, false: solidColor(palette, 'border') }}
-            thumbColor="#ffffff" // tokens-ok-line: a Switch thumb stays light in both states, as SettingsToggleRow's
           />
         </View>
       ) : null}
@@ -1724,6 +1745,9 @@ export function TranslationSurahScreen({
           onMemorise={reciteOn ? (_s, a) => void memorise.start(a) : undefined}
         />
       ) : null}
+      <InfoSheet visible={sizeOpen} onClose={() => setSizeOpen(false)} title={t('reading.textSize', 'Text size')}>
+        <TextSizeStepper />
+      </InfoSheet>
       <ChoiceSheet
         visible={wordByWordAsk}
         title={t('wordStudy.wordByWord', 'Word by word')}

@@ -11,16 +11,18 @@
  * The session pauses while the āyah sheet is open and ends when the screen is
  * left; the bar at the foot says what it is doing and stops it.
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useAppPalette } from '../../hooks/useAppPalette';
+import { useKeepLatest } from '../../hooks/useLatest';
 import { TYPE } from '../../theme/typography';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import type { WordState } from './marks';
 import { ayahAtIndex } from '../ayahIndex';
 import { appReciteSession } from './nativeEngine';
 import { hasReciteModel } from './reciteStore';
+import { takeReciteAsk } from './reciteAsk';
 import { useReciteSnapshot } from './sessionStore';
 import { ReciteNoticeButton, useReciteAvailable, useReciteLine } from './useReviewRecite';
 import { pageOfWord } from './mushafRecite';
@@ -288,6 +290,14 @@ export function ReciteHeaderButton(props: {
   const { palette } = useAppPalette();
   const ink = props.color ?? String(palette.accentSolid);
   const s = props.size;
+  // "Recite" on the Qur'an tab (reciteAsk.ts): pressed for them, once the page has settled under it.
+  const press = useRef(props.onPress);
+  useKeepLatest(press, props.onPress);
+  useEffect(() => {
+    if (!takeReciteAsk()) return undefined;
+    const timer = setTimeout(() => press.current(), 700);
+    return () => clearTimeout(timer);
+  }, []);
   return (
     <Pressable
       testID="recite-header-mic"

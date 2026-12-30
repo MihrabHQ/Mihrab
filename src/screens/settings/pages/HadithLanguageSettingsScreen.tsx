@@ -97,7 +97,7 @@ export function HadithLanguageSettingsScreen() {
                   pressed && styles.pressed,
                 ]}>
                 <Text style={[styles.title, { color: on ? palette.accentSolid : palette.text }]}>{row.title}</Text>
-                {row.count != null ? <Text style={[styles.count, { color: palette.muted }]}>{row.count}</Text> : null}
+                {row.count != null ? <Text style={[styles.count, { color: palette.muted }]}>{t('hadith.entries', { count: row.count })}</Text> : null}
                 {on ? <CheckIcon size={17} color={palette.accentSolid} /> : null}
               </Pressable>
             );

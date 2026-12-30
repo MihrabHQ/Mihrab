@@ -17,6 +17,7 @@ export function ShelfTile({
   text,
   textLines = 4,
   width,
+  grow = false,
   label,
   onPress,
   testID,
@@ -28,6 +29,7 @@ export function ShelfTile({
   text?: string;
   textLines?: number;
   width: number;
+  grow?: boolean;
   label: string;
   onPress: () => void;
   testID?: string;
@@ -41,7 +43,9 @@ export function ShelfTile({
       testID={testID}
       style={({ pressed }) => [
         styles.tile,
-        { width, backgroundColor: palette.card, ...cardEdgeStyle(palette) },
+        // In lines the cards share out what is left of theirs.
+        grow ? { flexGrow: 1, flexBasis: width } : { width },
+        { backgroundColor: palette.card, ...cardEdgeStyle(palette) },
         pressed && styles.pressed,
       ]}>
       {kicker ? (

@@ -39,23 +39,24 @@
  * that paints its own draws a box inside a box, which is what the first
  * attempt at this looked like.
  */
-import type { ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 import {
   Pressable,
   StyleSheet,
-  Switch,
   Text,
   View,
   type ColorValue,
 } from 'react-native';
 import { useAppPalette } from '../../hooks/useAppPalette';
 import { cardEdgeStyle } from '../../theme/chrome';
-import { RowDivider } from '../../components/ui';
+import { RowDivider, Toggle } from '../../components/ui';
 import { HelpText } from '../../components/ui/InfoSheet';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
-import { solidColor } from '../../theme/appPalette';
 import { ChevronIcon } from '../../theme/icons';
+
+/** The title of the page the groups are on: a first group named as its page is does not say it twice. */
+export const SettingsPageTitle = createContext<string | null>(null);
 
 /**
  * A titled family of settings, in one card.
@@ -79,9 +80,10 @@ export function SettingsGroup({
   // hairline under a row that is not there.
   const rows = Array.isArray(children) ? children : [children];
   const visible = rows.flat().filter(Boolean);
+  const pageTitle = useContext(SettingsPageTitle);
   return (
     <View style={styles.group}>
-      {title ? (
+      {title && title !== pageTitle ? (
         <Text style={[styles.groupTitle, { color: palette.muted }]}>
           {title}
         </Text>
@@ -151,15 +153,13 @@ export function SettingsToggleRow({
           />
         ) : null}
       </View>
-      <Switch
+      <Toggle
         testID={testID}
         // Without it a screen reader says "switch, on" and not of what.
         accessibilityLabel={title}
         value={value}
         disabled={disabled}
         onValueChange={onValueChange}
-        trackColor={{ true: palette.accentSolid, false: solidColor(palette, 'border') }}
-        thumbColor="#ffffff" // tokens-ok-line: a Switch thumb stays light in both states so it reads against an accent track
       />
     </View>
   );

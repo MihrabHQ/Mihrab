@@ -62,7 +62,7 @@ export function useHistoryScroll({
   const parkOnToday = () => {
     const apply = () => go(restingOffset());
     apply();
-    for (const delay of [0, 120]) {
+    for (const delay of [0, 120, 600]) {
       timers.current.push(
         setTimeout(() => {
           if (!touched.current) apply();
@@ -140,7 +140,7 @@ export function useHistoryScroll({
     viewportWidth.current = layoutMeasurement.width;
     if (parked.current && !touched.current) {
       const want = restingOffset(contentSize.width, layoutMeasurement.width);
-      if (Math.abs(x - want) > columnWidth) {
+      if (Math.abs(x - want) > columnWidth / 2) {
         go(want, contentSize.width, layoutMeasurement.width);
         return;
       }

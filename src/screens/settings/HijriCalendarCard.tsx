@@ -96,7 +96,7 @@ function HijriCalendarCardImpl() {
           <View key={id}>
             {id === others[0] ? (
               <Text style={[styles.label, styles.othersLabel, { color: palette.muted }]}>
-                {t('settings.hijriCalendarOthers', 'Other calendars')}
+                {`${t('settings.hijriCalendarOthers', 'Other calendars')}. ${t('settings.hijriCalendarDesc_printed', PRINTED)}`}
               </Text>
             ) : null}
             <Pressable
@@ -105,7 +105,6 @@ function HijriCalendarCardImpl() {
               onPress={() => updateSettings({ hijriCalendar: id })}
               style={({ pressed }) => [
                 styles.option,
-                { borderColor: selected ? palette.accent : palette.border },
                 pressed ? styles.pressed : null,
               ]}>
               <View style={styles.optionHead}>
@@ -114,6 +113,7 @@ function HijriCalendarCardImpl() {
                   <View style={styles.check}><CheckIcon size={17} color={palette.accent} /></View>
                 ) : null}
               </View>
+              {others.includes(id) ? null : (
               <Text style={[styles.optionDesc, { color: palette.muted }]}>
                 {id === 'auto'
                   ? t('settings.hijriCalendarDesc_auto', {
@@ -122,6 +122,7 @@ function HijriCalendarCardImpl() {
                     })
                   : descOf(id)}
               </Text>
+              )}
             </Pressable>
           </View>
         );
@@ -187,12 +188,7 @@ function HijriCalendarCardImpl() {
 export const HijriCalendarCard = memo(HijriCalendarCardImpl);
 
 const styles = StyleSheet.create({
-  option: {
-    borderWidth: 1,
-    borderRadius: RADIUS.md,
-    padding: SPACING.md,
-    marginBottom: SPACING.sm,
-  },
+  option: { paddingHorizontal: SPACING.lg, paddingVertical: SPACING.md },
   pressed: { opacity: 0.7 },
   optionHead: { flexDirection: 'row', alignItems: 'center' },
   optionTitle: { flex: 1, fontSize: TYPE.body.fontSize, fontWeight: '400' },
@@ -200,7 +196,7 @@ const styles = StyleSheet.create({
   optionDesc: { fontSize: TYPE.footnote.fontSize, lineHeight: 18, marginTop: SPACING.xs },
   label: { fontSize: TYPE.footnote.fontSize, marginBottom: SPACING.xs },
   // In line with the group's own title above the calendars, with air before it.
-  othersLabel: { marginTop: SPACING.md, paddingHorizontal: SPACING.sm },
+  othersLabel: { marginTop: SPACING.md, paddingHorizontal: SPACING.lg },
   stepRow: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -8,25 +8,46 @@
  * over them; a page that is only for reading (the muṣḥaf, a book) has the
  * window to itself.
  */
-import { memo, useSyncExternalStore, type ReactNode } from 'react';
+import { Fragment, memo, useSyncExternalStore, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { CommonActions, StackActions, type NavigationContainerRefWithCurrent } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useAppPalette } from '../hooks/useAppPalette';
 import { useVerticalBar } from '../native/VerticalBar';
-import { isMacCatalyst } from '../responsive/breakpoints';
+import { isDesktop, isMacCatalyst } from '../responsive/breakpoints';
 import { desktopSize } from '../responsive/desktop';
 import { SideBarUp, sideBarFor, sideBarWidth, type SideBarKind } from '../responsive/wideLayout';
 import { useWindowSize, WindowPart } from '../responsive/windowSize';
-import { HadithBooksIcon, MihrabLogoIcon, PenIcon, QuranBookIcon, SettingsGearIcon, TasbihIcon } from '../theme/icons';
+import { HadithBooksIcon, MihrabLogoIcon, PenIcon, QuranBookIcon, SearchIcon, SettingsGearIcon, TasbihIcon } from '../theme/icons';
 import { RADIUS, SPACING } from '../theme/tokens';
 import { TYPE } from '../theme/typography';
 import { useMinimalUi, useSettingsHydrated } from './tabBarInset';
+import { tabUnder } from './linking';
 import type { MainTabParamList, RootStackParamList } from './types';
 
 type Tab = keyof MainTabParamList;
 type Nav = NavigationContainerRefWithCurrent<RootStackParamList>;
+
+/**
+ * The pages worth a line of their own under their tab, where the bar has
+ * names and the window has the height: at a desk nobody should have to know
+ * that Tilawah is a card on the Qur'an tab.
+ */
+type Door = { screen: 'MonthTimes' | 'Compass' | 'QuranListen' | 'Hifz' | 'Fasting'; label: 'nav.month' | 'nav.compass' | 'quran.listenTitle' | 'hifz.title' | 'nav.fasting'; testID: string };
+const DOORS: Partial<Record<Tab, readonly Door[]>> = {
+  TodayTab: [
+    { screen: 'MonthTimes', label: 'nav.month', testID: 'side-month' },
+    ...(isDesktop ? [] : [{ screen: 'Compass' as const, label: 'nav.compass' as const, testID: 'side-qibla' }]),
+  ],
+  QuranTab: [
+    { screen: 'QuranListen', label: 'quran.listenTitle', testID: 'side-tilawah' },
+    { screen: 'Hifz', label: 'hifz.title', testID: 'side-hifz' },
+  ],
+  LogTab: [{ screen: 'Fasting', label: 'nav.fasting', testID: 'side-fasting' }],
+};
+/** The bar's height with every door in it, dp: below it, the five tabs alone. */
+const DOORS_MIN_HEIGHT = 560;
 
 const TABS = [
   { name: 'TodayTab', label: 'nav.today', Icon: MihrabLogoIcon, testID: 'side-today' },
@@ -75,6 +96,13 @@ export function openTab(nav: Nav, name: Tab): void {
   nav.dispatch(onTabs ? CommonActions.navigate('Home', { screen: name }) : StackActions.popTo('Home', { screen: name }));
 }
 
+/** A tab's own page, over that tab: whatever else was open goes. */
+function openDoor(nav: Nav, tab: Tab, screen: Door['screen']): void {
+  if (!nav.isReady()) return;
+  openTab(nav, tab);
+  nav.dispatch(StackActions.push(screen));
+}
+
 /** The navigator, with the bar beside it where the window has the width. */
 export function BesideSideBar({ nav, children }: { nav: Nav; children: ReactNode }) {
   const { width } = useWindowSize();
@@ -101,8 +129,11 @@ const SideBar = memo(function SideBar({ kind, nav }: { kind: SideBarKind; nav: N
   const { palette } = useAppPalette();
   const insets = useSafeAreaInsets();
   const { tab, top } = usePlace();
-  const inSettings = top.startsWith('Settings');
-  const item = (key: string, label: string, Icon: typeof PenIcon, on: boolean, press: () => void) => {
+  const inSettings = top.startsWith('Settings') || top === 'Backup';
+  const doorsFit = useWindowSize().height - insets.top - insets.bottom >= desktopSize(DOORS_MIN_HEIGHT);
+  // The page on show belongs to a tab whichever one it was opened from: a link to Tilawah lit the Log.
+  const under = top === 'Home' ? tab : tabUnder(top);
+  const item = (key: string, label: string, Icon: typeof PenIcon | null, on: boolean, press: () => void) => {
     const ink = on ? palette.accentSolid : palette.mutedSolid;
     return (
       <Pressable
@@ -110,22 +141,30 @@ const SideBar = memo(function SideBar({ kind, nav }: { kind: SideBarKind; nav: N
         testID={key}
         accessibilityRole="tab"
         accessibilityState={{ selected: on }}
-        // A browser reads this one.
         aria-selected={on}
         accessibilityLabel={label}
         onPress={press}
         style={({ pressed }) => [
           styles.item,
           kind === 'icons' && styles.itemIcon,
+          !Icon && styles.door,
           on && { backgroundColor: palette.accentBg },
           pressed && styles.pressed,
         ]}>
-        <Icon color={ink} size={desktopSize(22)} />
+        {Icon ? <Icon color={ink} size={desktopSize(22)} /> : null}
         {kind === 'names' ? (
-          <Text numberOfLines={1} style={[styles.label, { color: on ? palette.accentSolid : palette.text }]}>
+          <Text
+            numberOfLines={1}
+            style={[styles.label, !Icon && styles.doorLabel, { color: on ? palette.accentSolid : Icon ? palette.text : palette.muted }]}>
             {label}
           </Text>
-        ) : null}
+        ) : (
+          // The narrow bar says the names too, small, under the icons: five
+          // drawings and a cog were a guess on an iPad held upright.
+          <Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={[styles.under, { color: on ? palette.accentSolid : palette.mutedSolid }]}>
+            {label}
+          </Text>
+        )}
       </Pressable>
     );
   };
@@ -143,8 +182,20 @@ const SideBar = memo(function SideBar({ kind, nav }: { kind: SideBarKind; nav: N
           borderEndColor: palette.border ?? palette.muted,
         },
       ]}>
-      {TABS.map(x => item(x.testID, t(x.label), x.Icon, !inSettings && tab === x.name, () => openTab(nav, x.name)))}
+      {TABS.map(x => {
+        const doors = kind === 'names' && doorsFit ? (DOORS[x.name] ?? []) : [];
+        const inDoor = doors.some(d => d.screen === top);
+        return (
+          <Fragment key={x.name}>
+            {item(x.testID, t(x.label), x.Icon, !inSettings && top !== 'Find' && under === x.name && !inDoor, () => openTab(nav, x.name))}
+            {doors.map(d => item(d.testID, t(d.label), null, d.screen === top, () => (d.screen === top ? undefined : openDoor(nav, x.name, d.screen))))}
+          </Fragment>
+        );
+      })}
       <View style={styles.rest} />
+      {item('side-find', t('placeSearch.search', 'Search'), SearchIcon, top === 'Find', () => {
+        if (nav.isReady() && top !== 'Find') nav.dispatch(CommonActions.navigate('Find'));
+      })}
       {item('side-settings', t('nav.settings'), SettingsGearIcon, inSettings, () => {
         if (nav.isReady() && !inSettings) nav.dispatch(CommonActions.navigate('Settings'));
       })}
@@ -164,7 +215,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.md,
     borderRadius: RADIUS.md,
   },
-  itemIcon: { justifyContent: 'center', paddingHorizontal: 0 },
+  itemIcon: { flexDirection: 'column', justifyContent: 'center', gap: 3, height: desktopSize(54), paddingHorizontal: 0 },
+  under: { fontSize: desktopSize(10.5), fontWeight: '500' },
+  // Under the tab's name, not its icon.
+  door: { height: desktopSize(34), paddingStart: SPACING.md + desktopSize(22) + SPACING.md },
+  doorLabel: { fontSize: desktopSize(TYPE.footnote.fontSize), fontWeight: '400' },
   label: { flexShrink: 1, fontSize: desktopSize(TYPE.callout.fontSize), fontWeight: '500' },
   pressed: { opacity: 0.7 },
 });

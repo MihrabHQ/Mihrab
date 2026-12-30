@@ -8,8 +8,9 @@
  * and under the translation in the ayah sheet, which is the one place a
  * reader of the muṣḥaf meets any text beside the page.
  */
+import { Toggle } from '../components/ui/Toggle';
 import { useEffect, useState } from 'react';
-import { Linking, Pressable, StyleSheet, Switch, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Linking, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { IS_WEB_APP } from '../config/webApp';
 import { useAppPalette } from '../hooks/useAppPalette';
@@ -28,7 +29,6 @@ import {
   resolveTransliteration,
   transliterationFits,
 } from './transliteration';
-import { solidColor } from '../theme/appPalette';
 import { transliterationReportUrl } from './transliterationReport';
 
 export function TransliterationSwitch({
@@ -84,12 +84,10 @@ export function TransliterationSwitch({
     <View style={[styles.block, style]}>
       <View style={styles.row}>
         <Text style={[styles.label, { color: palette.text }]}>{label}</Text>
-        <Switch
+        <Toggle
           accessibilityLabel={label}
           value={on}
           onValueChange={next => setQuranPrefs({ transliteration: next })}
-          trackColor={{ true: palette.accentSolid, false: solidColor(palette, 'border') }}
-          thumbColor="#ffffff" // tokens-ok-line: a Switch thumb stays light in both states so it reads against an accent track
         />
       </View>
       <Text style={[styles.sub, { color: palette.muted }]}>

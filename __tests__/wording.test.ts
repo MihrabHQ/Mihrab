@@ -89,7 +89,7 @@ it('what was mistranslated once is not again', () => {
   // "Manual" is by hand; not the book.
   expect(at('de', 'settings.manual')).not.toMatch(/Handbuch/);
   // The afternoon prayer is the salah, not a supplication.
-  const aboutDuas = /^(nav\.duas|duas\.|duaReminders\.|ramadan\.oddNightDua|sync\.categoryHint\.|hadith\.)/;
+  const aboutDuas = /^(nav\.duas|duas\.|duaReminders\.|ramadan\.oddNightDua|sync\.categoryHint\.|hadith\.|find\.(placeholder|duas)$|onboarding\.ready\.dhikr$)/;
   expect(texts('zh').filter(([k, v]) => v.includes('祈祷') && !aboutDuas.test(k)).map(([k]) => k)).toEqual([]);
 });
 
