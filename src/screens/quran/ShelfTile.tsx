@@ -44,7 +44,7 @@ export function ShelfTile({
       style={({ pressed }) => [
         styles.tile,
         // In lines the cards share out what is left of theirs.
-        grow ? { flexGrow: 1, flexBasis: width } : { width },
+        grow ? { flexGrow: 1, width } : { width },
         { backgroundColor: palette.card, ...cardEdgeStyle(palette) },
         pressed && styles.pressed,
       ]}>

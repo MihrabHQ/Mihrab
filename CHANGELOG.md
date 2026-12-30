@@ -72,6 +72,7 @@ All notable changes to this project are documented here. The format is inspired 
 - **Three duas whose hadith every grader the app cites calls weak**: for entering the home (*Protection*), “…and made us Muslims” after eating (*Food*), and “By Your Noble Face” before sleeping (*Sleep*).
 
 ### Fixed
+- **The list of surahs is there again in a window made wider.** On the Mac, in a foldable opened and on a tablet turned, the Quran page went from one column to two with no room for the list, until the app was started again.
 - **iPhone, iPad and Mac: the small widgets show their text whole.** The next prayer's time could read "06:…", and the reading widget cut the page and the percentage: the cards had the system's margins as well as their own. All the widgets use that room now.
 - **Cards: a screen reader says *Night sky 3* for a picture,** not its file name.
 - **Cards on *Niche*: the words stand inside the arch.** The first line lay over its gold edge, and on a wide card every line ran past both sides. A text too long for the arch uses the whole card, over a darker picture so the gold does not run through the letters.

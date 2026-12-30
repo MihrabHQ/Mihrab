@@ -68,7 +68,7 @@ export function QuranDoors({ onRecite }: { onRecite: () => void }) {
       onPress={onPress}
       style={({ pressed }) => [
         styles.door,
-        { flexBasis: DOOR_MIN * Math.max(1, scale), backgroundColor: palette.card, ...cardEdgeStyle(palette) },
+        { width: DOOR_MIN * Math.max(1, scale), backgroundColor: palette.card, ...cardEdgeStyle(palette) },
         pressed && styles.pressed,
       ]}>
       {icon}
@@ -110,7 +110,7 @@ export function QuranDoors({ onRecite }: { onRecite: () => void }) {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.sm },
   door: {
-    // A basis, not flex: 1 — at none, Yoga counts one line for the row and
+    // With a width, not flex: 1 — at none, Yoga counts one line for the row and
     // the doors that wrap lie over what is under it.
     flexGrow: 1,
     alignItems: 'center',

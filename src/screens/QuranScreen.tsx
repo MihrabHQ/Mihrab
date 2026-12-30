@@ -1043,7 +1043,10 @@ function QuranScreenPage() {
           while searching: the results belong to the page they were typed
           on, and the field must not slide away under the keyboard. */}
       <View
-        style={[styles.pagerArea, split.on && { flexGrow: 0, flexShrink: 0, flexBasis: split.first }]}
+        // A width, never a `flexBasis`: the layout engine keeps the basis it
+        // first worked out for a view, so in a window made wider the list had
+        // the width of the narrower one, or, from one column, none at all.
+        style={split.on ? { width: split.first } : styles.pagerArea}
         onLayout={e => {
           const w = Math.round(e.nativeEvent.layout.width);
           const h = Math.round(e.nativeEvent.layout.height);
