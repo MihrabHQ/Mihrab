@@ -2189,6 +2189,11 @@
       "title": "Pedir perdón al Viviente, el Sustentador"
     },
     "gradersDiffer": "los evaluadores difieren",
+    "hideButtons": "Ocultar los demás",
+    "oneAtATime": "De una en una",
+    "asList": "Mostrar como lista",
+    "next": "Siguiente",
+    "needsHadith": "Los hadices aún no están en tu dispositivo.",
     "showOnEvery": "Mostrar en cada dua",
     "forNow": "Para este momento del día",
     "part": {

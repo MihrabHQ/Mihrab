@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format is inspired 
 
 ## [Unreleased]
 
+### Added
+
+- **Duas one at a time.** A group of duas (morning, evening, after prayer and
+  the rest) can be read one dua to a page, with a bar that says how far you
+  are, and the counter and Next always under your thumb. "Show as a list"
+  brings the list back; the choice is kept.
+- **The hadith of a dua, on its card.** 133 duas have a Hadith button that
+  shows why the dua is said and what is promised for it, in your hadith
+  language, with who reported it, its grade and the way to its explanation.
+  It is read from the hadith you download in the Hadith tab.
+- **Fewer buttons on the duas.** "Hide the other buttons" leaves on each card
+  only what you chose to show on every dua.
+
 ### Fixed
 
 - **A long date in the Log is no longer cut at the largest text sizes.** On a

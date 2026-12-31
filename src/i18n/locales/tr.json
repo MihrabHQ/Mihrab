@@ -2188,6 +2188,11 @@
       "title": "Allah’a tövbe ile yönelmek"
     },
     "gradersDiffer": "hükümler farklı",
+    "hideButtons": "Diğer düğmeleri gizle",
+    "oneAtATime": "Tek tek",
+    "asList": "Liste olarak göster",
+    "next": "Sonraki",
+    "needsHadith": "Hadisler henüz cihazınızda değil.",
     "showOnEvery": "Her duada göster",
     "forNow": "Günün bu vakti için",
     "part": {

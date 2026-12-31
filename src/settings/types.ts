@@ -587,9 +587,14 @@ export type PrayerAppSettings = {
    * duas too, and one pair of eyes should not have to set it twice.
    */
   readingTextScale: number;
-  /** Every dua's card shows how it is pronounced, and what it means, without being asked. */
+  /** Every dua's card shows how it is pronounced, what it means, and its hadith, without being asked. */
   duaShowPronunciation: boolean;
   duaShowTranslation: boolean;
+  duaShowHadith: boolean;
+  /** What is not shown on every dua has no button on the card either. */
+  duaHideButtons: boolean;
+  /** A group of duas opens one dua at a time, not as a list. */
+  duaOneAtATime: boolean;
   /**
    * Day-before fasting reminder — task #98.
    *
@@ -1132,6 +1137,9 @@ export const DEFAULT_SETTINGS: PrayerAppSettings = {
   readingTextScale: DEFAULT_READING_SCALE,
   duaShowPronunciation: false,
   duaShowTranslation: false,
+  duaShowHadith: false,
+  duaHideButtons: false,
+  duaOneAtATime: false,
   fastingRemindersEnabled: false,
   // 8 PM by default — late enough to land after isha, early enough that
   // the user notices before sleeping.

@@ -37,6 +37,7 @@ import {
 import { cardEdgeStyle, inputChromeStyle } from '../theme/chrome';
 import {
   BackToTopButton,
+  Button,
   Chip,
   Group,
   Row,
@@ -53,6 +54,7 @@ import { sourceInArabic } from '../duas/duaSourceAr';
 import { sourceParts } from '../duas/duaSourceParts';
 import { partsOf, titleUnder, type DuaPart } from '../duas/duaParts';
 import { DuaPartsBar } from '../duas/DuaPartsBar';
+import { DuaHadith, DuaHadithGate, duaEntries, useDuaHadithMissing } from './hadith/DuaHadith';
 import { useAdhkarNow } from '../duas/adhkarNow';
 import { usePrayerSettingsOrDefaults } from '../context/PrayerSettingsContext';
 import { QuranMeaning } from '../duas/QuranMeaning';
@@ -78,6 +80,7 @@ import {
 } from '../navigation/tabBarVisibility';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { RADIUS, SPACING } from '../theme/tokens';
+import { ProgressTrack } from '../quran/downloadsUi';
 import { findSurah, loadSurah } from '../quran/quran';
 import { surahName } from '../quran/surahName';
 
@@ -86,6 +89,8 @@ const RESULTS_MAX = 40;
 
 /** A surah of the three Quls as the card shows it, read from the muṣḥaf. */
 type SurahBody = { basmalah: string | null; arabic: string; translation: string };
+
+const HADITH_AID = { part: 'hadith', label: 'nav.hadith' } as const;
 
 /** How near the top a part's heading is when the part is the one being read. */
 const PART_REACHED = 80;
@@ -197,6 +202,16 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
   const { settings, updateSettings } = usePrayerSettingsOrDefaults();
   const sayAll = showTranslit && settings.duaShowPronunciation;
   const meanAll = showTranslation && settings.duaShowTranslation;
+  /** In every language: an Arabic reader's hadith is the Arabic one. */
+  const hadithAll = settings.duaShowHadith;
+  const hadithMissing = useDuaHadithMissing();
+  /** Only what is shown on every dua, then: no button for the rest. */
+  const buttons = !settings.duaHideButtons;
+  /** The aids a card offers of its own: those that are not on for every dua. */
+  const aids = [
+    ...(showTranslit && !sayAll ? [{ part: 'say', label: 'duas.pronunciation' } as const] : []),
+    ...(showTranslation && !meanAll ? [{ part: 'mean', label: 'quran.viewToggleTranslation' } as const] : []),
+  ];
   /**
    * Both aids are Latin script, in every language the app speaks.
    *
@@ -330,6 +345,19 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
     if (open !== null) return duasByCategory(open);
     return index ? searchDuas(asked, index).slice(0, RESULTS_MAX) : null;
   }, [open, parts, saved, index, asked]);
+  /**
+   * ONE AT A TIME: a group is read dua by dua, the bar saying how far, the
+   * count and the way on under the thumb (a reader's letter, 2026-12-31). The
+   * card is the list's own; a search's results are always a list. Where each
+   * group was left is kept as the counts are, until it is finished.
+   */
+  const one = settings.duaOneAtATime && open !== null && !!shown?.length;
+  const [oneAt, setOneAt] = useState<Partial<Record<DuaCategory | 'saved', number>>>({});
+  const at = one ? Math.min(oneAt[open] ?? 0, shown.length - 1) : 0;
+  const single = one ? shown[at] : undefined;
+  const goTo = (to: number) => {
+    if (open !== null) setOneAt(prev => ({ ...prev, [open]: to }));
+  };
   const onSave = useCallback((dua: Dua, on: boolean) => {
     void updateHadithRecord(r => setDuaSaved(r, dua.id, on, Date.now()));
   }, []);
@@ -354,6 +382,10 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
   useLayoutEffect(() => {
     scrollRef.current?.scrollTo({ y: open === null && !split.on ? indexY.current : 0, animated: false });
   }, [open, split.on]);
+  // The next dua is read from its top.
+  useLayoutEffect(() => {
+    if (one) scrollRef.current?.scrollTo({ y: 0, animated: false });
+  }, [one, at]);
   /** Where each part begins in the list, and the one being read. */
   const partY = useRef<Record<string, number>>({});
   const [partAt, setPartAt] = useState('');
@@ -361,10 +393,14 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
     partY.current = {};
     setPartAt(parts?.[0]?.id ?? '');
   }, [parts]);
-  const goToPart = useCallback((id: string) => {
+  const goToPart = (id: string) => {
+    if (one) {
+      goTo(shown.findIndex(d => headings.get(d.id)?.id === id));
+      return;
+    }
     const y = partY.current[id];
     if (y !== undefined) scrollRef.current?.scrollTo({ y, animated: true });
-  }, []);
+  };
   const followBackToTop = backToTop.onScroll;
   const onScroll = useCallback(
     (e: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -645,7 +681,112 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
     </Group>
   </View>
 ));
-  const cards = shown?.map(dua => {
+  /** Said as often as it is to be: nothing left but the next one. */
+  const countedOut = (dua: Dua) => {
+    if ((dua.repeat ?? 0) <= 1) return true;
+    return dua.parts ? partsDone(dua, counts).every(Boolean) : (counts[dua.id] ?? 0) >= (dua.repeat ?? 0);
+  };
+  const last = one && at === shown.length - 1;
+  /** On to the next; after the last the group is done, and its next reading begins at the first, uncounted. */
+  const onNext = () => {
+    if (!one) return;
+    if (!last) {
+      goTo(at + 1);
+      return;
+    }
+    const ids = new Set(shown.map(d => d.id));
+    setCounts(prev => Object.fromEntries(Object.entries(prev).filter(([key]) => !ids.has(key.split('|')[0]!))));
+    setPartSel(prev => Object.fromEntries(Object.entries(prev).filter(([id]) => !ids.has(id))));
+    goTo(0);
+    setSelected(null);
+  };
+  /** The space bar counts, and once counted out goes on. */
+  useKeyAction(
+    'count',
+    () => {
+      if (single && !countedOut(single)) onTap(single, partSel[single.id] ?? 0);
+      else if (!last) onNext();
+    },
+    one,
+  );
+  /**
+   * Tap-to-count for a dua with a recommended repetition (×3, ×100): the
+   * count over its target, a haptic on each tap, and a reset. On the card in
+   * the list; under the page where one dua is read at a time.
+   */
+  const counterOf = (dua: Dua) => {
+    const partIndex = partSel[dua.id] ?? 0;
+    const countKey = countKeyOf(dua, partIndex);
+    const countNow = counts[countKey] ?? 0;
+    const target = dua.repeat ?? 0;
+    const onCount = () => onTap(dua, partIndex);
+    return (
+      <View style={styles.counterRow}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t(
+            'duas.tapToCount',
+            'Tap to count',
+          )}
+          accessibilityValue={{
+            now: countNow,
+            min: 0,
+            max: dua.repeat,
+            text: `${countNow} / ${dua.repeat}`,
+          }}
+          onPress={onCount}
+          style={[
+            styles.counterBtn,
+            {
+              backgroundColor:
+                countNow >= target
+                  ? palette.accentBg
+                  : palette.bg,
+              borderColor:
+                countNow >= target
+                  ? palette.accent
+                  : palette.border,
+            },
+          ]}
+        >
+          <Text
+            style={[
+              styles.counterValue,
+              tabularNumeralStyle,
+              { color: palette.text },
+            ]}
+          >
+            {countNow}
+          </Text>
+          <Text
+            style={[
+              styles.counterTarget,
+              { color: palette.muted },
+            ]}
+          >
+            / {dua.repeat}
+          </Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('tasbih.reset', 'Reset')}
+          onPress={() => onResetCount(dua, countKey)}
+          hitSlop={8}
+          style={styles.counterReset}
+        >
+          <Text
+            style={[
+              styles.counterResetLabel,
+              { color: palette.muted },
+            ]}
+          >
+            {t('tasbih.reset', 'Reset')}
+          </Text>
+        </Pressable>
+      </View>
+    );
+  };
+  const cards = (single ? [single] : shown)?.map(dua => {
                 const partIndex = partSel[dua.id] ?? 0;
                 const part = dua.parts?.[partIndex];
                 const body = part ? surahText[part.surah] : undefined;
@@ -654,10 +795,6 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
                   ? body?.arabic ?? dua.arabic.split(' · ')[partIndex] ?? dua.arabic
                   : dua.arabic;
                 const translitShown = part ? part.transliteration : dua.transliteration;
-                const countKey = countKeyOf(dua, partIndex);
-                const countNow = counts[countKey] ?? 0;
-                const target = dua.repeat ?? 0;
-                const onCount = () => onTap(dua, partIndex);
                 const tabsDone = partsDone(dua, counts);
                 const kept = savedIds.has(dua.id);
                 const link = navigation?.navigate ? duaSourceLink(dua) : null;
@@ -667,13 +804,15 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
                 const title = t(`duas.${dua.id}.title`, { defaultValue: dua.titleEn });
                 const heading = headings.get(dua.id);
                 const headed = heading ? t(`duas.part.${heading.id}`) : '';
-                const sayOpen = sayAll || (showTranslit && !!openParts[`${dua.id}|say`]);
-                const meanOpen = meanAll || (showTranslation && !!openParts[`${dua.id}|mean`]);
+                const sayOpen = sayAll || (showTranslit && buttons && !!openParts[`${dua.id}|say`]);
+                const meanOpen = meanAll || (showTranslation && buttons && !!openParts[`${dua.id}|mean`]);
+                const entries = duaEntries(dua.id);
+                const hadithOpen = entries.length > 0 && (hadithAll || (buttons && !!openParts[`${dua.id}|hadith`]));
                 // Said once, there is nothing to count.
                 const counted = (dua.repeat ?? 0) > 1;
                 return (
                 <Fragment key={dua.id}>
-                {heading?.first ? (
+                {heading && (heading.first || one) ? (
                   <Text
                     accessibilityRole="header"
                     onLayout={e => {
@@ -797,44 +936,24 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
                 Pronunciation is a Latin transliteration for readers who
                 cannot read the Arabic line; both are hidden outright for
                 Arabic readers, who need neither. */}
-                  {(showTranslit && !sayAll) || (showTranslation && !meanAll) ? (
+                  {buttons && (aids.length > 0 || (entries.length > 0 && !hadithAll)) ? (
                     <View style={styles.aidRow}>
-                      {showTranslit && !sayAll ? (
-                        <Pressable
-                          accessibilityRole="button"
-                          accessibilityState={{
-                            expanded: sayOpen,
-                          }}
-                          onPress={() => togglePart(`${dua.id}|say`)}
-                          style={[
-                            styles.aidChip,
-                            { backgroundColor: palette.controlBg },
-                          ]}
-                        >
-                          <ChevronIcon to={sayOpen ? 'down' : 'forward'} size={11} color={palette.accentSolid} />
-                          <Text style={[styles.aidChipText, { color: palette.accentSolid }]}>
-                            {t('duas.pronunciation', 'Pronunciation')}
-                          </Text>
-                        </Pressable>
-                      ) : null}
-                      {showTranslation && !meanAll ? (
-                        <Pressable
-                          accessibilityRole="button"
-                          accessibilityState={{
-                            expanded: meanOpen,
-                          }}
-                          onPress={() => togglePart(`${dua.id}|mean`)}
-                          style={[
-                            styles.aidChip,
-                            { backgroundColor: palette.controlBg },
-                          ]}
-                        >
-                          <ChevronIcon to={meanOpen ? 'down' : 'forward'} size={11} color={palette.accentSolid} />
-                          <Text style={[styles.aidChipText, { color: palette.accentSolid }]}>
-                            {t('quran.viewToggleTranslation', 'Translation')}
-                          </Text>
-                        </Pressable>
-                      ) : null}
+                      {[...aids, ...(entries.length > 0 && !hadithAll ? [HADITH_AID] : [])].map(aid => {
+                        const isOpen = !!openParts[`${dua.id}|${aid.part}`];
+                        return (
+                          <Pressable
+                            key={aid.part}
+                            accessibilityRole="button"
+                            accessibilityState={{ expanded: isOpen }}
+                            onPress={() => togglePart(`${dua.id}|${aid.part}`)}
+                            style={[styles.aidChip, { backgroundColor: palette.controlBg }]}
+                            testID={`dua-${aid.part}-${dua.id}`}
+                          >
+                            <ChevronIcon to={isOpen ? 'down' : 'forward'} size={11} color={palette.accentSolid} />
+                            <Text style={[styles.aidChipText, { color: palette.accentSolid }]}>{t(aid.label)}</Text>
+                          </Pressable>
+                        );
+                      })}
                     </View>
                   ) : null}
                   {sayOpen ? (
@@ -882,75 +1001,15 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
                       {latin.close}
                     </Text>
                   ) : null}
-                  {counted ? (
-                    // Tap-to-count counter for duas with a recommended
-                    // repetition (e.g. ×3, ×100). Mirrors the Tasbih pattern:
-                    // big number + target, haptic on each tap, reset
-                    // affordance, persists across the screen session.
-                    <View style={styles.counterRow}>
-                      <Pressable
-                        accessibilityRole="button"
-                        accessibilityLabel={t(
-                          'duas.tapToCount',
-                          'Tap to count',
-                        )}
-                        accessibilityValue={{
-                          now: countNow,
-                          min: 0,
-                          max: dua.repeat,
-                          text: `${countNow} / ${dua.repeat}`,
-                        }}
-                        onPress={onCount}
-                        style={[
-                          styles.counterBtn,
-                          {
-                            backgroundColor:
-                              countNow >= target
-                                ? palette.accentBg
-                                : palette.bg,
-                            borderColor:
-                              countNow >= target
-                                ? palette.accent
-                                : palette.border,
-                          },
-                        ]}
-                      >
-                        <Text
-                          style={[
-                            styles.counterValue,
-                            tabularNumeralStyle,
-                            { color: palette.text },
-                          ]}
-                        >
-                          {countNow}
-                        </Text>
-                        <Text
-                          style={[
-                            styles.counterTarget,
-                            { color: palette.muted },
-                          ]}
-                        >
-                          / {dua.repeat}
-                        </Text>
-                      </Pressable>
-                      <Pressable
-                        accessibilityRole="button"
-                        accessibilityLabel={t('tasbih.reset', 'Reset')}
-                        onPress={() => onResetCount(dua, countKey)}
-                        hitSlop={8}
-                        style={styles.counterReset}
-                      >
-                        <Text
-                          style={[
-                            styles.counterResetLabel,
-                            { color: palette.muted },
-                          ]}
-                        >
-                          {t('tasbih.reset', 'Reset')}
-                        </Text>
-                      </Pressable>
-                    </View>
-                  ) : null}
+                  {!hadithOpen ? null : !hadithMissing ? (
+                    <DuaHadith
+                      ids={entries}
+                      onOpen={navigation?.navigate ? id => navigation.navigate?.('HadithReader', { id }) : undefined}
+                    />
+                  ) : hadithAll ? null : (
+                    <DuaHadithGate packs={hadithMissing} />
+                  )}
+                  {counted && !one ? counterOf(dua) : null}
                   <View style={styles.metaRow}>
                     {link ? (
                       <Pressable
@@ -1081,10 +1140,34 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
               <TextSizeStepper />
             </View>
           </View>
+          {one ? (
+            <View style={styles.oneBar} testID="duas-one">
+              <Text
+                style={[styles.meta, tabularNumeralStyle, { color: palette.muted }]}
+                maxFontSizeMultiplier={TITLE_BAND_MAX_FONT_SCALE}
+              >
+                {t('hadith.position', { n: at + 1, total: shown.length })}
+              </Text>
+              <View style={styles.oneTrack}>
+                <ProgressTrack progress={(at + 1) / shown.length} />
+              </View>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => updateSettings({ duaOneAtATime: false })}
+                hitSlop={12}
+                style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
+                testID="duas-as-list"
+              >
+                <Text style={[styles.meta, { color: palette.accentSolid }]} maxFontSizeMultiplier={TITLE_BAND_MAX_FONT_SCALE}>
+                  {t('duas.asList')}
+                </Text>
+              </Pressable>
+            </View>
+          ) : null}
           {parts ? (
             <DuaPartsBar
               parts={parts.map(p => ({ id: p.id, label: t(`duas.part.${p.id}`) }))}
-              current={partAt}
+              current={single ? headings.get(single.id)?.id ?? partAt : partAt}
               rtl={rtl}
               onPick={goToPart}
             />
@@ -1127,33 +1210,83 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
           {shown?.length === 0 && (open !== null || asked.trim().length > 1) ? (
             <Text style={[styles.none, { color: palette.muted }]}>{t('duas.noResults')}</Text>
           ) : null}
-          {open !== null && shown?.length && (showTranslit || showTranslation) ? (
+          {open !== null && shown?.length && !one ? (
             <View style={styles.showRow}>
               <Text style={[styles.showLabel, { color: palette.muted }]}>{t('duas.showOnEvery')}</Text>
+              {showTranslit ? (
+                <Chip
+                  compact
+                  label={t('duas.pronunciation', 'Pronunciation')}
+                  selected={sayAll}
+                  suggested
+                  onPress={() => updateSettings({ duaShowPronunciation: !sayAll })}
+                  testID="duas-show-say"
+                />
+              ) : null}
+              {showTranslation ? (
+                <Chip
+                  compact
+                  label={t('quran.viewToggleTranslation', 'Translation')}
+                  selected={meanAll}
+                  suggested
+                  onPress={() => updateSettings({ duaShowTranslation: !meanAll })}
+                  testID="duas-show-mean"
+                />
+              ) : null}
               <Chip
                 compact
-                label={t('duas.pronunciation', 'Pronunciation')}
-                selected={sayAll}
+                label={t('nav.hadith')}
+                selected={hadithAll}
                 suggested
-                onPress={() => updateSettings({ duaShowPronunciation: !sayAll })}
-                testID="duas-show-say"
+                onPress={() => updateSettings({ duaShowHadith: !hadithAll })}
+                testID="duas-show-hadith"
               />
               <Chip
                 compact
-                label={t('quran.viewToggleTranslation', 'Translation')}
-                selected={meanAll}
-                suggested
-                onPress={() => updateSettings({ duaShowTranslation: !meanAll })}
-                testID="duas-show-mean"
+                label={t('duas.hideButtons')}
+                selected={!buttons}
+                onPress={() => updateSettings({ duaHideButtons: buttons })}
+                testID="duas-hide-buttons"
               />
             </View>
           ) : null}
+          {open !== null && shown?.length && !one ? (
+            <Button
+              variant="secondary"
+              label={t('duas.oneAtATime')}
+              onPress={() => updateSettings({ duaOneAtATime: true })}
+            />
+          ) : null}
+          {open !== null && hadithAll && hadithMissing && (!single || duaEntries(single.id).length > 0) ? <DuaHadithGate packs={hadithMissing} /> : null}
           {shown === null ? sections : cards}
         </CenteredColumn>
       </ScrollView>
+      {single ? (
+        <CenteredColumn
+          style={[
+            styles.oneFoot,
+            { borderTopColor: palette.border, backgroundColor: palette.bg, paddingBottom: SPACING.md + (split.on ? tabBarInset : insets.bottom) },
+          ]}
+          innerStyle={styles.stack}
+        >
+          {(single.repeat ?? 0) > 1 ? counterOf(single) : null}
+          <View style={styles.oneSteps}>
+            <View style={styles.oneStep}>
+              <Button variant="secondary" label={t('tasbih.prev', 'Previous')} disabled={at === 0} onPress={() => goTo(at - 1)} />
+            </View>
+            <View style={styles.oneStep}>
+              <Button
+                variant={countedOut(single) ? 'primary' : 'secondary'}
+                label={t(last ? 'common.done' : 'duas.next')}
+                onPress={onNext}
+              />
+            </View>
+          </View>
+        </CenteredColumn>
+      ) : null}
       </View>
       </View>
-      {open !== null ? (
+      {open !== null && !one ? (
         <BackToTopButton
           visible={backToTop.show}
           onPress={backToTop.onPress}
@@ -1264,6 +1397,12 @@ const styles = StyleSheet.create({
   stack: { gap: SPACING.md },
   partTitle: { fontSize: TYPE.title3.fontSize, fontWeight: '500', paddingTop: SPACING.md, paddingHorizontal: SPACING.xs },
   showRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: SPACING.xs },
+  oneBar: { flexDirection: 'row', alignItems: 'center', gap: SPACING.md, paddingTop: SPACING.sm },
+  // The track hangs a step under what is above it (a download's row): not here.
+  oneTrack: { flex: 1, marginTop: -SPACING.sm },
+  oneFoot: { gap: SPACING.md, paddingHorizontal: SPACING.lg, paddingTop: SPACING.md, borderTopWidth: StyleSheet.hairlineWidth },
+  oneSteps: { flexDirection: 'row', gap: SPACING.md },
+  oneStep: { flex: 1 },
   showLabel: { fontSize: TYPE.label.fontSize, marginEnd: SPACING.xs },
   card: { borderRadius: RADIUS.lg, padding: SPACING.lg, gap: SPACING.sm },
   titleRow: {
