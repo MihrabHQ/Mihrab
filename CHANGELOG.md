@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format is inspired 
 
 ## [Unreleased]
 
+### Fixed
+
+- **A long date in the Log is no longer cut at the largest text sizes.** On a
+  small phone "Donnerstag, 31. Dezember" and its Hijri date could end in an
+  ellipsis; the heading now has the lines it needs, as the month's has.
+
 ## [3.1.0] — 2026-12-31
 
 ### Added

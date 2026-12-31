@@ -732,7 +732,7 @@ export function LogScreen() {
             <Stepper
               title={isToday ? t('journal.todayLabel') : selectedLabel}
               subtitle={selectedHijriLine}
-              subtitleLines={4}
+              subtitleLines={6}
               prevLabel={t('log.previousDay')}
               nextLabel={t('log.nextDay')}
               onPrev={() => stepDay(-1)}

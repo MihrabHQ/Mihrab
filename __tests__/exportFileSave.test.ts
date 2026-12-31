@@ -82,6 +82,49 @@ describe('saveExportToFiles', () => {
   });
 });
 
+describe('a text file of another kind (the timetable importer\'s)', () => {
+  const file = { path: '/mock/cache/exports/times.csv', fileName: 'times.csv', text: 'Date,Fajr', mime: 'text/csv' };
+
+  test('is written where the exports are, making the folder when there is none', async () => {
+    let fs!: Record<'isDir' | 'mkdir' | 'writeFile', jest.Mock>;
+    let writeTextFile!: typeof import('../src/sync/exportFile').writeTextFile;
+    jest.isolateModules(() => {
+      fs = require('react-native-blob-util').default.fs;
+      ({ writeTextFile } = require('../src/sync/exportFile'));
+    });
+    fs.isDir = jest.fn().mockResolvedValue(false);
+    const written = await writeTextFile('times.csv', 'Date,Fajr', 'text/csv');
+    expect(written).toMatchObject({ fileName: 'times.csv', text: 'Date,Fajr', mime: 'text/csv' });
+    expect(written.path.endsWith('/times.csv')).toBe(true);
+    expect(fs.mkdir).toHaveBeenCalled();
+    expect(fs.writeFile).toHaveBeenCalledWith(written.path, 'Date,Fajr', 'utf8');
+  });
+
+  test('Android: goes to the save dialog as what it is, and a cancel is not saved', async () => {
+    Platform.OS = 'android';
+    const saveFile = jest.fn().mockResolvedValueOnce({ name: 'times.csv' }).mockResolvedValueOnce(null);
+    (NativeModules as { SyncFolder?: unknown }).SyncFolder = { saveFile };
+    const { handOver } = load();
+    await expect(handOver(file)).resolves.toBe(true);
+    await expect(handOver(file)).resolves.toBe(false);
+    expect(saveFile).toHaveBeenCalledWith('times.csv', 'Date,Fajr', 'text/csv');
+    expect(RNShare.open).not.toHaveBeenCalled();
+  });
+
+  test('iPhone: the share sheet, which does not say whether it was saved', async () => {
+    Platform.OS = 'ios';
+    const { handOver } = load();
+    await expect(handOver(file)).resolves.toBe(false);
+    expect(RNShare.open).toHaveBeenCalledWith(expect.objectContaining({ url: `file://${file.path}`, type: 'text/csv', filename: 'times.csv' }));
+  });
+
+  test('a share that fails is not saved, and does not throw', async () => {
+    Platform.OS = 'ios';
+    (RNShare.open as jest.Mock).mockRejectedValueOnce(new Error('no'));
+    await expect(load().handOver(file)).resolves.toBe(false);
+  });
+});
+
 describe('hasFileSaver', () => {
   test('always true off Android', () => {
     Platform.OS = 'ios';
