@@ -1713,3 +1713,19 @@ changes"), as the API can do neither that nor put an older build back; in App
 Store Connect the submission is cancelled and the same version given the new
 number. The checks took two hours, not one: GitHub had no Mac free for the
 iPhone job. `gh run rerun <run> --failed` runs only that job again.
+
+## 3.1.0 (380) — 2026-12-31
+
+Ran clean on the first attempt.
+
+Changed the release cycle itself:
+
+  - `.github/workflows/desktop.yml`
+  - `.github/workflows/native.yml`
+  - `.github/workflows/nightly.yml`
+  - `.github/workflows/release-checks.yml`
+  - `docs/DISTRIBUTION.md`
+  - `scripts/release/catalyst.ts`
+  - `scripts/release/preflight.ts`
+
+**Lesson:** _(unfilled)_
