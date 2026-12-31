@@ -66,9 +66,9 @@
 <!-- accuracy:start -->
 <div align="center">
 
-<a href="https://github.com/MihrabHQ/mihrab-methods"><img src="branding/badges/certification.svg" alt="certified: 0 of 83,740,865 times off the printed minute"></a>
+<a href="https://github.com/MihrabHQ/mihrab-methods"><img src="branding/badges/certification.svg" alt="certified: 0 of 83,916,101 times off the printed minute"></a>
 
-Prayer times computed with **[mihrab-methods](https://github.com/MihrabHQ/mihrab-methods)**, the authorities’ own methods checked against every time they have published across **28 authorities** (**83,740,865** times checked, **0** off the printed minute).
+Prayer times computed with **[mihrab-methods](https://github.com/MihrabHQ/mihrab-methods)**, the authorities’ own methods checked against every time they have published across **28 authorities** (**83,916,101** times checked, **0** off the printed minute).
 
 </div>
 
@@ -78,12 +78,12 @@ Prayer times computed with **[mihrab-methods](https://github.com/MihrabHQ/mihrab
 |---|---:|---:|
 | Islamiska Förbundet (Sweden) | 467,916 | **0** |
 | Diyanet: Türkiye, Sweden and worldwide | 73,023,872 | **0** |
-| Morocco’s Ministry of Habous and Islamic Affairs | 124,668 | **0** |
+| Morocco’s Ministry of Habous and Islamic Affairs | 133,470 | **0** |
 | Algeria’s Ministry of Religious Affairs and Wakfs | 101,184 | **0** |
 | Indonesia’s Kemenag | 449,790 | **0** |
 | Türkiye Takvimi (namazvakti.com) | 3,608,568 | **0** |
 | Spiritual Administration of Muslims of Kazakhstan | 551,880 | **0** |
-| Egyptian General Authority of Survey | 168,630 | **0** |
+| Egyptian General Authority of Survey | 335,064 | **0** |
 | Brunei Ministry of Religious Affairs | 17,064 | **0** |
 | Qatar Calendar House | 1,194 | **0** |
 | Kuwait Ministry of Awqaf and Islamic Affairs | 201,480 | **0** |
@@ -107,7 +107,7 @@ Prayer times computed with **[mihrab-methods](https://github.com/MihrabHQ/mihrab
 
 </details>
 
-<sub>Last checked 28 December 2026. Generated from mihrab-methods’ <code>certification.json</code> by <code>scripts/build-copy.ts</code>. Mihrab is independent and not affiliated with any of these authorities.</sub>
+<sub>Last checked 31 December 2026. Generated from mihrab-methods’ <code>certification.json</code> by <code>scripts/build-copy.ts</code>. Mihrab is independent and not affiliated with any of these authorities.</sub>
 <!-- accuracy:end -->
 
 ---
