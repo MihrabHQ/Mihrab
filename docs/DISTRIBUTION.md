@@ -442,6 +442,17 @@ After `release.sh` has built the bundle, `node scripts/play-release.ts publish` 
 - **The release steps over those numbers.** Play never takes a code twice, and says so only at the upload, which is after the tag. `release.sh` (and `scripts/release/common.ts` `nextCode`) take the first code after `build.gradle`'s and after every one in the file: 2.43.0 (306), then internal 307, makes the next release 308.
 - **A release goes to the internal track too.** `publish` puts the release on production and, in the same edit, on the internal track, whole. A phone that installs from the internal track therefore has every test build and every release, each the moment it is published, and is never left on a test build while the release waits for Google's review. The codes only go up, so Play always offers it the newest of the two.
 
+### The testing channel on GitHub (the same builds, for Obtainium)
+
+[MihrabHQ/Mihrab-testing](https://github.com/MihrabHQ/Mihrab-testing) is a README and releases, and no code. `play-release.ts internal` publishes there what it put on the internal track, the same commit under the same number, and so does a release (`scripts/release/stores.ts`, G4). `scripts/github-testing.ts` does it: it builds the `github` flavour, holds the APK to its number and to the release key, and writes the notes from the lines `CHANGELOG.md` gained since the last test build.
+
+- **Another repository**, because F-Droid finds versions among this one's tags (`UpdateCheckMode: Tags`), and everyone who watches it is mailed for each release.
+- **The number is in the name**, `3.1.0-381`, on the release and in the APK (`-PinternalVersionName`). Obtainium compares the two, and stops comparing where they cannot be matched.
+- **Only a commit that is on `main`** is published: the build is public, and says which commit it is of.
+- **Who can take it**: a phone with the GitHub APK (Obtainium's), in place, both ways round: the next release has a higher number and installs over a test build. A copy from Play or F-Droid is signed with another key and would have to be uninstalled.
+
+### Copies from elsewhere
+
 A copy installed from anywhere else (F-Droid, GitHub, `adb`) is signed with another key than Play's, so Play cannot update it: it has to be uninstalled first, which loses its data unless it was exported, and its Do Not Disturb access. The same holds the other way: once the phone runs Play's copy, a locally built APK will not install over it.
 
 **API access is set up (2026-11-28).** Google Play Developer API (Android

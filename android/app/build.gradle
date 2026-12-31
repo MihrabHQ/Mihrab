@@ -281,6 +281,11 @@ android {
         if (project.hasProperty("internalBuildNumber")) {
             setVersionCode(Integer.parseInt(project.property("internalBuildNumber").toString()))
         }
+        // The same build for Obtainium carries the number in its name too,
+        // "3.1.0-381" (scripts/github-testing.ts has why).
+        if (project.hasProperty("internalVersionName")) {
+            setVersionName(project.property("internalVersionName").toString())
+        }
     }
     flavorDimensions += "distribution"
     productFlavors {

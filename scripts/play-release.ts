@@ -19,6 +19,9 @@
 //       every one Play holds), builds the bundle with it, uploads, and writes
 //       the number into that file: commit it, the release tool reads it to
 //       step over the numbers spent here (docs/DISTRIBUTION.md §3).
+//       The same commit and number then go to the testing channel on GitHub,
+//       for Obtainium (scripts/github-testing.ts), so what is built is
+//       committed and pushed first. --play-only leaves that one alone.
 //
 // The version is read from the bundle that is uploaded and must be the one
 // build.gradle names — an edit that is not committed changes nothing, so
@@ -31,6 +34,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { playApi, PASSING } from './play-api.ts';
+import { publishTesting, readyToPublish } from './github-testing.ts';
 import type { WithImplicitCoercion } from 'node:buffer';
 const require = createRequire(import.meta.url);
 
@@ -180,6 +184,8 @@ async function publish(edit: any, tracks: any) {
 }
 
 async function internal(edit: any, tracks: any) {
+  const both = !dry && !argv.includes('--play-only');
+  if (both) readyToPublish();
   const shipped = gradleVersion();
   const code = Math.max(shipped.code, ...spentCodes(), ...heldBy(tracks)) + 1;
   const sha = git(['rev-parse', '--short', 'HEAD']);
@@ -218,10 +224,17 @@ async function internal(edit: any, tracks: any) {
   fs.appendFileSync(CODES, `${code} ${new Date().toISOString().slice(0, 10)} ${sha}\n`);
   console.log(`${shipped.name} (${code}) is on the internal track, with no review.`);
   console.log(`${path.relative(ROOT, CODES)} has the number: commit it, so the next release steps over it.`);
+  if (!both) return;
+  try {
+    // The line just added to the list of numbers is of this build, and not in it.
+    publishTesting(code, false, [path.relative(ROOT, CODES)]);
+  } catch (e) {
+    throw new Error(`Play has the build, and the GitHub testing channel does not: ${String(e)}\nagain, once that is put right: node scripts/github-testing.ts ${code}`);
+  }
 }
 
 async function main() {
-  if (!['status', 'publish', 'internal'].includes(mode)) throw new Error('usage: play-release.ts status | publish [--track T] [--fraction F] [--dry-run] | internal [--dry-run]');
+  if (!['status', 'publish', 'internal'].includes(mode)) throw new Error('usage: play-release.ts status | publish [--track T] [--fraction F] [--dry-run] | internal [--dry-run] [--play-only]');
   const edit = (await call('POST', `${API}/edits`, {})).id;
   try {
     const tracks = (await call('GET', `${API}/edits/${edit}/tracks`)).tracks ?? [];

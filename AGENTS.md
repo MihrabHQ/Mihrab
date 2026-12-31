@@ -374,11 +374,18 @@ test, or a reader left on the old times.
   with N arguments" screen: rebuild it (`installFdroidDebug`), do not work
   round it. The emulator's GPS often ignores `geo fix`; set the place in
   the app, Location › Manual, by coordinates.
-- **The maintainer's phone** takes its builds from Play's internal testing
-  track: `node scripts/play-release.ts internal` builds the tree, uploads it
+- **The testing channel is two places with the same build**: Play's internal
+  testing track, which the maintainer's phone takes, and
+  [Mihrab-testing](https://github.com/MihrabHQ/Mihrab-testing) on GitHub, for
+  anyone with Obtainium. `node scripts/play-release.ts internal` feeds both:
+  it builds the commit (pushed first: the GitHub one is public), uploads it
   with the next free build number and records the number in
-  `android/play-internal-codes.txt` — commit that file. Only when asked; a
-  503 from Play before the build is Play's, try again.
+  `android/play-internal-codes.txt` — commit that file. "Update the testing
+  channel" means both, always. Only when asked; a 503 from Play before the
+  build is Play's, try again. Where GitHub alone failed:
+  `node scripts/github-testing.ts <that number>`. A release reaches both by
+  itself. No tag and no pre-release for a test build in this repository:
+  F-Droid reads its tags.
 - **A release** (`scripts/release.sh`, only when asked): cut the
   changelog's Unreleased section to `## [X.Y.Z] — date` (done since 3.0.0),
   after holding it against `git log vX.Y.Z..HEAD`: a fault that was never in

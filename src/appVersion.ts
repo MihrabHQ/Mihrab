@@ -15,7 +15,11 @@ function fromNative(): InstalledAppVersion {
 
 export function getInstalledAppVersionLabel(): string {
   const v = fromNative();
-  return v.buildNumber ? `${v.versionName} (${v.buildNumber})` : v.versionName;
+  if (!v.buildNumber) return v.versionName;
+  // A test build from GitHub is called "3.1.0-381" (scripts/github-testing.ts): the number once.
+  const own = `-${v.buildNumber}`;
+  const name = v.versionName.endsWith(own) ? v.versionName.slice(0, -own.length) : v.versionName;
+  return `${name} (${v.buildNumber})`;
 }
 
 /**

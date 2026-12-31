@@ -11,11 +11,12 @@ import { ROOT, World, lines, stopOf } from './fixtures/releaseWorld';
 
 const rel = { version: '2.28.0', tag: 'v2.28.0', oldVersion: '2.27.1', oldCode: 282, code: 283 };
 const PLAY = `node ${ROOT}/scripts/play-release.ts publish`;
+const TESTING = `node ${ROOT}/scripts/github-testing.ts 283`;
 const SUBMIT = `${ROOT}/scripts/appstore-submit.py 2.28.0`;
 const META = /main\.ts appstore-metadata --create 2\.28\.0$/;
 const REPLACE = /main\.ts appstore-replace-pending 2\.28\.0 --wait-min \d+$/;
 
-const world = () => new World().on(PLAY, {}).on(REPLACE, {}).on(META, {}).on(SUBMIT, {});
+const world = () => new World().on(PLAY, {}).on(TESTING, {}).on(REPLACE, {}).on(META, {}).on(SUBMIT, {});
 
 describe('G1 Play, before anything is public', () => {
   it('uploads, validates and deletes the edit — a dry run of the publish', async () => {
@@ -47,6 +48,7 @@ describe('G2 and G3, after the release is out', () => {
     expect(await stores(ctx, rel, 'local')).toEqual({ play: 'published', appStore: 'submitted' });
     expect(w.calls.map(c => c.line.replace(/^.*main\.ts /, 'main.ts '))).toEqual([
       PLAY,
+      TESTING,
       'main.ts appstore-replace-pending 2.28.0 --wait-min 60',
       'main.ts appstore-metadata --create 2.28.0',
       `${SUBMIT} --dry-run`,
@@ -115,7 +117,17 @@ describe('G2 and G3, after the release is out', () => {
     const sold = await stores(w.ctx(), rel, ios);
     expect(sold).toEqual({ play: 'published', appStore: 'skipped' });
     expect(storesDone(sold)).toBe(true);
-    expect(w.calls.map(c => c.line)).toEqual([PLAY]);
+    expect(w.calls.map(c => c.line)).toEqual([PLAY, TESTING]);
+  });
+
+  it('the GitHub testing channel gets the release after Play has it, and its refusal is a line and no more', async () => {
+    const w = world().on(TESTING, { code: 1, stderr: 'Error: gh release: HTTP 502\n' });
+    const sold = await stores(w.ctx(), rel, 'none');
+    expect(storesDone(sold)).toBe(true);
+    expect(w.err.join('\n')).toContain('node scripts/github-testing.ts 283');
+    const refused = world().on(PLAY, { code: 1, stderr: 'no\n' });
+    await stores(refused.ctx(), rel, 'none');
+    expect(refused.ran(TESTING)).toEqual([]);
   });
 
   it('NO_STORE_SUBMIT=1 sends nothing to either store', async () => {
@@ -139,6 +151,7 @@ describe('G2 and G3, after the release is out', () => {
     expect(w.calls).toEqual([]);
     expect(ctx.wouldDo).toEqual([
       'upload the bundle to Google Play and send it for review',
+      'build the release for the GitHub testing channel and publish it there',
       'replace a version still waiting for App Review with 2.28.0, once its build is VALID',
       'write the App Store listing and What’s New for 2.28.0',
       'submit 2.28.0 to App Review',

@@ -11,6 +11,9 @@
  *       here costs nothing; after the tag it is a release Play never gets.
  *   G2  after the release is out: the bundle to Play's production track
  *       (and its internal track), sent for review.
+ *   G4  and to the testing channel on GitHub, which holds what the internal
+ *       track holds: whoever takes test builds with Obtainium is not left
+ *       on one behind the release. It decides nothing.
  *   G3  the App Store's listing and What's New written, the build waited
  *       for, and the version submitted for review. A version of the last
  *       release still waiting for review is replaced first, once this
@@ -49,6 +52,7 @@ export interface Stores {
 const OK: ExecResult = { code: 0, stdout: '', stderr: '' };
 const lastLine = (res: ExecResult) => (res.stderr.trim() || res.stdout.trim()).split('\n').pop() ?? '';
 const playScript = (ctx: Ctx) => `${ctx.root}/scripts/play-release.ts`;
+const testingScript = (ctx: Ctx) => `${ctx.root}/scripts/github-testing.ts`;
 
 // ── G1 ────────────────────────────────────────────────────────────────
 // Play says no for reasons nothing on this Mac can see: a versionCode it
@@ -88,6 +92,14 @@ async function play(ctx: Ctx, rel: Release): Promise<PlayState> {
     return 'failed';
   }
   r.ok('G2', `${rel.version} (${rel.code}) is with Google for review, and on the internal track`);
+  const testing = await irreversible(
+    ctx,
+    'build the release for the GitHub testing channel and publish it there',
+    () => ctx.io.exec.run('node', [testingScript(ctx), String(rel.code)], { cwd: ctx.root }),
+    OK,
+  );
+  if (testing.code === 0) r.ok('G4', `${rel.version}-${rel.code} is on the GitHub testing channel`);
+  else r.warn('G4', `the GitHub testing channel does not have the release: ${lastLine(testing)} — retry with: node scripts/github-testing.ts ${rel.code}`);
   return 'published';
 }
 
