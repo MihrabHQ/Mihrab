@@ -20,7 +20,8 @@ type Props = {
   title: string;
   /** Counted among today's dhikr. */
   recorded: boolean;
-  onClose: () => void;
+  /** Absent beside the groups, which are there to be chosen from. */
+  onClose?: () => void;
   onAgain: () => void;
 };
 
@@ -49,8 +50,8 @@ export function DuaFinished({ group, title, recorded, onClose, onAgain }: Props)
           <DuaReminderRow kind={group} />
         </SettingsGroup>
       ) : null}
-      <Button label={t('duas.allCategories', 'All duas')} onPress={onClose} />
-      <Button variant="tertiary" label={t('duas.again')} onPress={onAgain} />
+      {onClose ? <Button label={t('duas.allCategories', 'All duas')} onPress={onClose} /> : null}
+      <Button variant={onClose ? 'tertiary' : 'secondary'} label={t('duas.again')} onPress={onAgain} />
     </View>
   );
 }

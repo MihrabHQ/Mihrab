@@ -13,7 +13,7 @@ import { typeStyle } from '../../theme/typography';
  * Button — task #39 component library.
  *
  * Four variants:
- *   • `primary`     — filled accent, white label. Used for the most prominent
+ *   • `primary`     — filled accent, the label in what reads on it. Used for the most prominent
  *                     action on a screen (Save, Apply, Continue).
  *   • `secondary`   — outlined accent label. Used as the second-priority
  *                     action paired with a primary.
@@ -54,7 +54,8 @@ function ButtonImpl({
   const isFilled = variant === 'primary' || isDestructive;
   const fill = isDestructive ? palette.danger : palette.accent;
   const bg = isFilled ? fill : 'transparent';
-  const fg = isFilled ? '#fff' : isDestructive ? palette.danger : palette.accent;
+  // On a light accent (a dark page's, a wallpaper's) white is not to be read: the palette knows what is.
+  const fg = isDestructive ? (isFilled ? '#fff' : palette.danger) : isFilled ? palette.onAccent : palette.accent;
   const borderColor = variant === 'secondary' ? palette.accent : 'transparent';
   const inactive = loading || disabled;
   return (

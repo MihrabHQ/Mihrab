@@ -10,7 +10,7 @@ import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useAppPalette } from '../../hooks/useAppPalette';
-import { ChevronIcon } from '../../theme/icons';
+import { CheckIcon, ChevronIcon } from '../../theme/icons';
 import { TABULAR_MAX_FONT_SCALE, tabularNumeralStyle } from '../../theme/textScale';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
@@ -20,16 +20,18 @@ type Props = {
   counter: { count: number; target: number; onCount: () => void; onReset: () => void } | null;
   /** Said as often as it is to be. */
   ready: boolean;
+  /** Little height to stand in: a lower button, and the reset on its line. */
+  short: boolean;
   first: boolean;
   last: boolean;
   onBack: () => void;
   /** The big button, once `ready`. */
   onNext: () => void;
-  /** The small one: past this dua, counted or not. */
+  /** The small one: past this dua, counted or not; past the last, to the end. */
   onSkip: () => void;
 };
 
-export const DuaFoot = memo(function DuaFoot({ counter, ready, first, last, onBack, onNext, onSkip }: Props) {
+export const DuaFoot = memo(function DuaFoot({ counter, ready, short, first, last, onBack, onNext, onSkip }: Props) {
   const { t } = useTranslation();
   const { palette } = useAppPalette();
   const side = (to: 'back' | 'forward', label: string, off: boolean, onPress: () => void) => (
@@ -39,15 +41,17 @@ export const DuaFoot = memo(function DuaFoot({ counter, ready, first, last, onBa
       accessibilityState={{ disabled: off }}
       disabled={off}
       onPress={onPress}
-      style={({ pressed }) => [styles.side, pressed && { backgroundColor: palette.controlBg }, off && styles.off]}
+      style={({ pressed }) => [styles.side, short && styles.low, pressed && { backgroundColor: palette.controlBg }, off && styles.off]}
       testID={`duas-${to}`}
     >
-      <ChevronIcon to={to} size={22} color={palette.accentSolid} />
+      {to === 'forward' && last ? (
+        <CheckIcon size={22} color={palette.accentSolid} />
+      ) : (
+        <ChevronIcon to={to} size={22} color={palette.accentSolid} />
+      )}
     </Pressable>
   );
-  return (
-    <View style={styles.foot}>
-      {counter ? (
+  const reset = counter ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('tasbih.reset', 'Reset')}
@@ -61,8 +65,12 @@ export const DuaFoot = memo(function DuaFoot({ counter, ready, first, last, onBa
             {t('tasbih.reset', 'Reset')}
           </Text>
         </Pressable>
-      ) : null}
+      ) : null;
+  return (
+    <View style={styles.foot}>
+      {short ? null : reset}
       <View style={styles.row}>
+        {short ? reset : null}
         {side('back', t('tasbih.prev', 'Previous'), first, onBack)}
         {counter && !ready ? (
           <Pressable
@@ -70,7 +78,7 @@ export const DuaFoot = memo(function DuaFoot({ counter, ready, first, last, onBa
             accessibilityLabel={t('duas.tapToCount', 'Tap to count')}
             accessibilityValue={{ now: counter.count, min: 0, max: counter.target, text: `${counter.count} / ${counter.target}` }}
             onPress={counter.onCount}
-            style={({ pressed }) => [styles.main, { backgroundColor: pressed ? palette.controlBg : palette.accentBg }]}
+            style={({ pressed }) => [styles.main, short && styles.low, { backgroundColor: pressed ? palette.controlBg : palette.accentBg }]}
             testID="duas-main"
           >
             <View style={styles.count}>
@@ -88,7 +96,7 @@ export const DuaFoot = memo(function DuaFoot({ counter, ready, first, last, onBa
             accessibilityRole="button"
             accessibilityLabel={t(last ? 'common.done' : 'duas.next')}
             onPress={onNext}
-            style={({ pressed }) => [styles.main, { backgroundColor: palette.accentSolid, opacity: pressed ? 0.85 : 1 }]}
+            style={({ pressed }) => [styles.main, short && styles.low, { backgroundColor: palette.accentSolid, opacity: pressed ? 0.85 : 1 }]}
             testID="duas-main"
           >
             <Text style={[styles.next, { color: palette.onAccent }]} maxFontSizeMultiplier={TABULAR_MAX_FONT_SCALE}>
@@ -96,7 +104,7 @@ export const DuaFoot = memo(function DuaFoot({ counter, ready, first, last, onBa
             </Text>
           </Pressable>
         )}
-        {side('forward', t('tasbih.skip'), last, onSkip)}
+        {side('forward', t(last ? 'common.done' : 'tasbih.skip'), last && ready, onSkip)}
       </View>
     </View>
   );
@@ -108,6 +116,7 @@ const styles = StyleSheet.create({
   side: { width: 48, height: 64, borderRadius: RADIUS.lg, alignItems: 'center', justifyContent: 'center' },
   off: { opacity: 0.25 },
   main: { flex: 1, minHeight: 72, borderRadius: RADIUS.lg, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  low: { minHeight: 48, height: 48 },
   // "1 / 3" is read from the left in every language.
   count: { direction: 'ltr', flexDirection: 'row', alignItems: 'baseline', gap: SPACING.sm },
   number: { fontSize: TYPE.title1.fontSize, fontWeight: '500' },

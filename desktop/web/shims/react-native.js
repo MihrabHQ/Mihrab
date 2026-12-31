@@ -116,6 +116,10 @@ export const AppRegistry = new Proxy(RNW.AppRegistry, {
  * so the app's own back rules (useAndroidSubScreenBack) and React
  * Navigation's goBack apply unchanged. Esc in a text field is left to the
  * field.
+ *
+ * A sheet that is open has it first, as on a phone, and the page under it
+ * stays: Esc closed the sheet (react-native-web, as the key comes up) and
+ * stepped back from its page as well.
  */
 const backHandlers = [];
 
@@ -130,16 +134,28 @@ function pressBack() {
   return false;
 }
 
+const sheetOpen = () => document.querySelector('[role="dialog"][aria-modal="true"]') !== null;
+/** Esc is the only word react-native-web's Modal takes for "close". */
+const closeSheet = () => document.dispatchEvent(new KeyboardEvent('keyup', { key: 'Escape', bubbles: true }));
+
 if (typeof document !== 'undefined') {
   document.addEventListener('keydown', e => {
     const t = e.target instanceof Element ? e.target : null;
     const typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
     const esc = e.key === 'Escape' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey;
     const altLeft = e.key === 'ArrowLeft' && e.altKey && !e.metaKey && !e.ctrlKey;
+    if ((esc || altLeft) && sheetOpen()) {
+      e.preventDefault();
+      if (altLeft) closeSheet();
+      return;
+    }
     if ((esc || altLeft) && pressBack()) e.preventDefault();
   });
   document.addEventListener('mouseup', e => {
-    if (e.button === 3 && pressBack()) e.preventDefault();
+    if (e.button !== 3) return;
+    if (sheetOpen()) closeSheet();
+    else if (!pressBack()) return;
+    e.preventDefault();
   });
 }
 

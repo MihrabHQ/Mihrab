@@ -36,6 +36,15 @@ All notable changes to this project are documented here. The format is inspired 
 
 ### Fixed
 
+- **Text on a coloured button is dark where the colour is light.** In the
+  dark, and with a phone's own light colours, buttons such as Done and Save
+  had white words on pale pink or lilac.
+- **The tabs stay on Today when a window is made narrow** or a foldable is
+  folded. With a group of duas left open on the Dhikr tab, the bar at the foot
+  of Today could disappear.
+- **Esc closes a sheet and nothing more**, in the browser and on Windows and
+  Linux. It also stepped back from the page under the sheet; Alt+← and the
+  mouse's back button now close the sheet first too.
 - **A long date in the Log is no longer cut at the largest text sizes.** On a
   small phone "Donnerstag, 31. Dezember" and its Hijri date could end in an
   ellipsis; the heading now has the lines it needs, as the month's has.

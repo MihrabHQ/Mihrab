@@ -3,6 +3,7 @@
 // feedback (pressed opacity / ripple) is the right affordance here.
 import { memo, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, Fragment, type ReactNode } from 'react';
 import {
+  AccessibilityInfo,
   Platform,
   Pressable,
   ScrollView,
@@ -21,6 +22,7 @@ import { useScrollToTop } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { useKeyAction } from '../navigation/useKeyAction';
 import { SPLIT_GAP, useSplit } from '../responsive/wideLayout';
+import { useWindowSize } from '../responsive/windowSize';
 import { useAppPalette } from '../hooks/useAppPalette';
 import { useBreakpoint } from '../responsive/breakpoints';
 import { CenteredColumn } from '../responsive/CenteredColumn';
@@ -110,6 +112,9 @@ const GO_ON_MS = 700;
 /** and a tap too many, on the way to a hundred, neither skips the next dua nor counts it. */
 const SETTLE_MS = 500;
 
+/** Points of height under which a page is read in one column, whatever its width. */
+const SHORT_BELOW = 480;
+
 /** How near the top a part's heading is when the part is the one being read. */
 const PART_REACHED = 80;
 
@@ -145,6 +150,12 @@ export function surahBody(
   };
 }
 
+/** Said as often as it is to be: nothing left but the next one. */
+function countedOut(dua: Dua, counts: Readonly<Record<string, number>>): boolean {
+  if ((dua.repeat ?? 0) <= 1) return true;
+  return dua.parts ? partsDone(dua, counts).every(Boolean) : (counts[dua.id] ?? 0) >= (dua.repeat ?? 0);
+}
+
 /**
  * Dua library screen — task #26.
  *
@@ -156,12 +167,6 @@ export function surahBody(
  * about four of the categories at a time, on the one screen in the app that
  * scrolled sideways.
  */
-/** Said as often as it is to be: nothing left but the next one. */
-function countedOut(dua: Dua, counts: Readonly<Record<string, number>>): boolean {
-  if ((dua.repeat ?? 0) <= 1) return true;
-  return dua.parts ? partsDone(dua, counts).every(Boolean) : (counts[dua.id] ?? 0) >= (dua.repeat ?? 0);
-}
-
 /**
  * Only what this screen needs from the navigator, and optional.
  *
@@ -181,6 +186,7 @@ type DuasScreenProps = {
     setParams?: (params: { category?: string }) => void;
     /** Where a source opens: its ayah in the muṣḥaf, its hadith in the reader. */
     navigate?: (name: string, params: object) => void;
+    isFocused?: () => boolean;
     /** Returns its own unsubscribe, which is what the effect cleans up. */
     addListener?: (event: 'focus', cb: () => void) => (() => void) | undefined;
   };
@@ -282,6 +288,9 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
    * way everything else does — and a category name opens that category.
    */
   const linked = route?.params?.category;
+  const [finished, setFinished] = useState<DuaCategory | 'saved' | null>(null);
+  /** The group is being put in the reader's own order: its titles, and no card. */
+  const [ordering, setOrdering] = useState<DuaCategory | 'saved' | null>(null);
   const [selected, setSelected] = useState<DuaCategory | 'saved' | null>(
     isDuaCategory(linked) ? linked : null,
   );
@@ -304,9 +313,19 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
   useEffect(() => {
     if (!isDuaCategory(linked)) return;
     setSelected(linked);
+    // Asked for again on its last page, or while it is put in order: to be read, then.
+    setFinished(null);
+    setOrdering(null);
     navigation?.setParams?.({ category: undefined });
   }, [linked, navigation]);
-  const split = useSplit();
+  /**
+   * A window with no height to it (a phone on its side, a browser's strip) has
+   * no room for a second column's bars over the dua: one column there, whose
+   * page has the whole window, and a lower button under it.
+   */
+  const short = useWindowSize().height < SHORT_BELOW;
+  const wide = useSplit();
+  const split = short ? { ...wide, on: false } : wide;
   const beside = split.on;
   /**
    * A CATEGORY IS A PAGE OF ITS OWN. Inside one the tab bar goes away —
@@ -320,7 +339,9 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
       showTabBar();
       return;
     }
-    hideTabBar();
+    // Only from the page on show: a window made narrow, or a phone folded, on
+    // Today left Today without its bar, for a group open on the page behind.
+    if (navigation?.isFocused?.() ?? true) hideTabBar();
     /**
      * The navigator shows the bar as a tab takes focus, and that focus
      * arrives AFTER this screen has mounted when a reminder opened a
@@ -333,6 +354,8 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
     return navigation?.addListener?.('focus', hideTabBar);
   }, [selected, navigation, beside]);
   const insets = useSafeAreaInsets();
+  /** Beside the groups the tabs may be under the page or down the window's side: there the home bar is what is under it. */
+  const footInset = split.on ? Math.max(tabBarInset, insets.bottom) : insets.bottom;
   /**
    * WHAT THE PAGE HOLDS: the groups, or a list of duas — a group's, the
    * reader's own, or what a search found. A search is of the whole library,
@@ -379,13 +402,11 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
    * card is the list's own; a search's results are always a list. Where each
    * group was left is kept as the counts are, until it is finished.
    */
-  /** The group is being put in the reader's own order: its titles, and no card. */
-  const [ordering, setOrdering] = useState<DuaCategory | 'saved' | null>(null);
   const sorting = open !== null && ordering === open;
   const one = settings.duaOneAtATime && open !== null && !sorting && !!shown?.length;
   const progress = useDuaProgress();
-  const [finished, setFinished] = useState<DuaCategory | 'saved' | null>(null);
-  const ended = one && finished === open;
+  /** For as long as it is today's: a page left open over night is the next morning's to read. */
+  const ended = one && finished === open && !!progress.done[open];
   /** Where the group was left, by its dua: another order moves nothing. */
   const left = open !== null && shown ? Math.max(0, shown.findIndex(d => d.id === progress.at[open]?.[0])) : 0;
   const at = one ? left : 0;
@@ -406,11 +427,22 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
     if (goingOn.current) clearTimeout(goingOn.current);
     goingOn.current = null;
   };
-  useEffect(() => stay, []);
+  // What was begun in one group is not the next one's: its step, its end, its putting in order.
+  useEffect(
+    () => () => {
+      stay();
+      setFinished(null);
+      setOrdering(null);
+    },
+    [open],
+  );
+  /** Beside the groups, the hour's own is open unasked: once it is being read, the hour turning does not change it. */
+  const hold = () => setSelected(open);
   const goTo = (to: number) => {
     stay();
     const dua = shown?.[to];
     if (open === null || !dua) return;
+    hold();
     if (to === 0) forgetDuaPlace(open);
     else setDuaPlace(open, dua.id);
   };
@@ -440,8 +472,8 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
   }, [open, split.on]);
   // The next dua is read from its top.
   useLayoutEffect(() => {
-    if (one) scrollRef.current?.scrollTo({ y: 0, animated: false });
-  }, [one, at, ended]);
+    if (one || sorting) scrollRef.current?.scrollTo({ y: 0, animated: false });
+  }, [one, at, ended, sorting]);
   /** Where each part begins in the list, and the one being read. */
   const partY = useRef<Record<string, number>>({});
   const [partAt, setPartAt] = useState('');
@@ -555,6 +587,7 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
     const now = duaCounts();
     const tap = tapCount(dua, partIndex, now);
     if (tap.step === 'none') return;
+    if (open !== null) hold();
     void (tap.step === 'done' ? hapticCelebrate() : hapticTick());
     if (tap.step !== 'part') setDuaCount(tap.key, tap.count);
     setPartSel(prev => ({ ...prev, [dua.id]: tap.part }));
@@ -563,7 +596,12 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
     if (!settings.duaAutoNext) return;
     quietUntil.current += GO_ON_MS;
     stay();
-    goingOn.current = setTimeout(() => latest.current.onNext(), GO_ON_MS);
+    const following = shown?.[at + 1];
+    goingOn.current = setTimeout(() => {
+      latest.current.onNext();
+      // Nobody asked for it: a screen reader is told what is on the page now.
+      if (following) AccessibilityInfo.announceForAccessibility(t(`duas.${following.id}.title`, { defaultValue: following.titleEn }));
+    }, GO_ON_MS);
   };
   const onResetCount = (dua: Dua, key: string) => {
     stay();
@@ -793,16 +831,29 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
     if (countedOut(single, duaCounts())) onNext();
     else onTap(single, partOf(single));
   };
-  useKeyAction('count', onMain, single !== undefined);
-  const step = (by: 1 | -1) => (by === 1 ? goTo(at + 1) : onBack());
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const covered = sheetOpen || sharing !== null;
+  useKeyAction('count', onMain, single !== undefined && !covered);
+  /** When the reader last turned the page: skipping quickly to the last dua is not finishing it. */
+  const turned = useRef(0);
+  const step = (by: 1 | -1) => {
+    turned.current = Date.now();
+    quietUntil.current = 0;
+    if (by === 1) goTo(at + 1);
+    else onBack();
+  };
+  const onSkip = () => {
+    if (!last) step(1);
+    else if (Date.now() - turned.current > SETTLE_MS) onNext();
+  };
   const swipe = useDuaSwipe({ enabled: single !== undefined, first: at === 0, last, step });
   useDuaReading({
     on: single !== undefined,
+    covered,
     beat: `${single?.id}|${single ? counts[countKeyOf(single, partOf(single))] ?? 0 : 0}`,
     onNext: () => (last ? undefined : step(1)),
-    onBack,
+    onBack: () => step(-1),
   });
-  const [sheetOpen, setSheetOpen] = useState(false);
   const optionsButton = (
     <Pressable
       accessibilityRole="button"
@@ -1143,7 +1194,7 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
                         <Text style={[styles.meta, styles.source, sourceSide, { color: palette.accentSolid }]}>
                           {sourceShown(from)}
                         </Text>
-                        <Text style={[styles.meta, { color: palette.accentSolid }]}>{forward}</Text>
+                        <ChevronIcon size={10} color={palette.accentSolid} />
                       </Pressable>
                     ) : (
                       <Text
@@ -1187,7 +1238,7 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
         <ScrollView
           testID="duas-beside"
           style={{ width: split.first, flexGrow: 0 }}
-          contentContainerStyle={[styles.stack, { paddingBottom: SPACING.xl }]}
+          contentContainerStyle={[styles.stack, { paddingBottom: SPACING.xl + footInset }]}
           contentInsetAdjustmentBehavior="never"
           keyboardShouldPersistTaps="handled">
           {top}
@@ -1222,7 +1273,7 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
           ]}
         >
           <View style={styles.categoryBar}>
-            <View style={styles.categoryBarSide}>
+            <View style={[styles.categoryBarSide, styles.categoryBarSideStart]}>
               {split.on ? null : (
                 <TabBackButton
                   onPress={() => setSelected(null)}
@@ -1300,7 +1351,10 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
             // With the bar away the list runs to the screen's foot, so it
             // pads the home-indicator inset itself.
             paddingBottom:
-              selected !== null
+              // Over a foot of its own, the page ends where the foot begins.
+              single || sorting
+                ? SPACING.lg
+                : selected !== null
                 ? tabBarInset + insets.bottom
                 : Math.max(tabBarInset, keyboard + SPACING.lg),
           },
@@ -1338,7 +1392,6 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
           {open !== null && !sorting && !ended && hadithAll && hadithMissing && (!single || duaEntries(single.id).length > 0) ? <DuaHadithGate packs={hadithMissing} /> : null}
           {sorting && shown ? (
             <>
-              <Button label={t('common.done')} onPress={() => setOrdering(null)} />
               {(parts ?? [{ id: undefined, duas: shown }]).map(p => (
                 <DuaOrderList
                   key={p.id ?? 'all'}
@@ -1364,10 +1417,7 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
               group={open}
               title={open === 'saved' ? t('duas.saved') : t(`duas.cat.${open}`)}
               recorded={RECITED.has(open)}
-              onClose={() => {
-                setFinished(null);
-                setSelected(null);
-              }}
+              onClose={split.on ? undefined : () => setSelected(null)}
               onAgain={() => setFinished(null)}
             />
           ) : null}
@@ -1386,14 +1436,16 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
           )}
         </CenteredColumn>
       </ScrollView>
-      {single ? (
+      {single || sorting ? (
         <CenteredColumn
           style={[
             styles.oneFoot,
-            { borderTopColor: palette.border, backgroundColor: palette.bg, paddingBottom: SPACING.md + (split.on ? tabBarInset : insets.bottom) },
+            short && styles.oneFootShort,
+            { borderTopColor: palette.border, backgroundColor: palette.bg, paddingBottom: (short ? SPACING.xs : SPACING.md) + footInset },
           ]}
           innerStyle={styles.stack}
         >
+          {single ? (
           <DuaFoot
             counter={
               (single.repeat ?? 0) > 1
@@ -1406,12 +1458,16 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
                 : null
             }
             ready={countedOut(single, counts)}
+            short={short}
             first={at === 0}
             last={last}
-            onBack={onBack}
+            onBack={() => step(-1)}
             onNext={onMain}
-            onSkip={() => goTo(at + 1)}
+            onSkip={onSkip}
           />
+          ) : (
+            <Button label={t('common.done')} onPress={() => setOrdering(null)} />
+          )}
         </CenteredColumn>
       ) : null}
       </View>
@@ -1527,6 +1583,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
+  // A browser does not draw a long name smaller: there the arrow's side gives
+  // up what the arrow does not use. Not on a phone, whose layout would put
+  // every name off the middle for it.
+  categoryBarSideStart: Platform.OS === 'web' ? { minWidth: 44 } : {},
   categoryBarSideEnd: { justifyContent: 'flex-end' },
   // The pinned bar's own frame: the list's horizontal padding, so the
   // arrow lands exactly where it did when it was the list's first row.
@@ -1536,15 +1596,14 @@ const styles = StyleSheet.create({
   },
   stack: { gap: SPACING.md },
   partTitle: { fontSize: TYPE.title3.fontSize, fontWeight: '500', paddingTop: SPACING.md, paddingHorizontal: SPACING.xs },
-  showRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: SPACING.xs },
   oneBar: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs, marginEnd: -SPACING.sm },
   // The track hangs a step under what is above it (a download's row): not here.
   oneTrack: { flex: 1, marginTop: -SPACING.sm, marginHorizontal: SPACING.sm },
   oneFoot: { gap: SPACING.md, paddingHorizontal: SPACING.lg, paddingTop: SPACING.md, borderTopWidth: StyleSheet.hairlineWidth },
+  oneFootShort: { paddingTop: SPACING.xs },
   startRow: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm },
   start: { flex: 1 },
   iconButton: { width: 44, height: 44, borderRadius: RADIUS.full, alignItems: 'center', justifyContent: 'center' },
-  showLabel: { fontSize: TYPE.label.fontSize, marginEnd: SPACING.xs },
   card: { borderRadius: RADIUS.lg, padding: SPACING.lg, gap: SPACING.sm },
   titleRow: {
     flexDirection: 'row',
@@ -1612,7 +1671,7 @@ const styles = StyleSheet.create({
   },
   meta: { fontSize: TYPE.label.fontSize },
   source: { flexShrink: 1 },
-  sourceLink: { flexShrink: 1, flexDirection: 'row', alignItems: 'flex-end', gap: SPACING.xs },
+  sourceLink: { flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: SPACING.xs },
   search: {
     flexDirection: 'row',
     alignItems: 'center',

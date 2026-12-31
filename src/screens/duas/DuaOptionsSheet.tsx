@@ -30,7 +30,7 @@ export function DuaOptionsSheet({ visible, onClose, title, group, aids, onOrder 
   const { palette } = useAppPalette();
   const { settings, updateSettings } = usePrayerSettingsOrDefaults();
   return (
-    <ResponsiveModal visible={visible} onClose={onClose} closeLabel={t('common.close', 'Close')}>
+    <ResponsiveModal visible={visible} onClose={onClose} maxHeightRatio={0.88} closeLabel={t('common.close', 'Close')}>
       <View style={styles.sheet}>
         <Text accessibilityRole="header" style={[typeStyle('title3'), { color: palette.text }]}>
           {title}
@@ -107,6 +107,7 @@ export function DuaOptionsSheet({ visible, onClose, title, group, aids, onOrder 
 
 const styles = StyleSheet.create({
   sheet: { gap: SPACING.md, flexShrink: 1 },
-  scroll: { flexGrow: 0, flexShrink: 1 },
-  body: { gap: SPACING.md },
+  // The scroll bar stands in the sheet's own margin, clear of the cards.
+  scroll: { flexGrow: 0, flexShrink: 1, marginEnd: -SPACING.md },
+  body: { paddingEnd: SPACING.md },
 });

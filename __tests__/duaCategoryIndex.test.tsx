@@ -302,7 +302,7 @@ describe('searching the library, and saving from it — #179', () => {
 });
 
 describe('a reminder opens its own category — issue #39', () => {
-  const renderLinked = (category?: string) => {
+  const renderLinked = (category?: string, isFocused?: () => boolean) => {
     const setParams = jest.fn();
     const focus: (() => void)[] = [];
     let tree!: ReturnType<typeof create>;
@@ -312,6 +312,7 @@ describe('a reminder opens its own category — issue #39', () => {
           route={{ params: { category } }}
           navigation={{
             setParams,
+            isFocused,
             addListener: (_event, cb) => {
               focus.push(cb);
               return () => {};
@@ -361,6 +362,16 @@ describe('a reminder opens its own category — issue #39', () => {
     act(() => {
       focus[0]();
     });
+    expect(mockBar).toContain('hide');
+  });
+
+  it('never takes the bar from the page in front of it', () => {
+    // Today, with a group left open on the tab behind it: its bar went as
+    // the window was made narrow, and nothing on Today brought it back.
+    mockBar.length = 0;
+    const { focus } = renderLinked('evening', () => false);
+    expect(mockBar).not.toContain('hide');
+    act(() => focus[0]());
     expect(mockBar).toContain('hide');
   });
 

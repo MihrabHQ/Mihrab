@@ -152,6 +152,72 @@ test('counted out, it goes on by itself, and a tap too many is nothing', () => {
   expect(words(byId(root, 'duas-main')!)).toBe(`1/ ${morning[at + 1]!.repeat}`);
 });
 
+const to = (tree: ReturnType<typeof create>, category: string) => act(() => tree.update(<DuasScreen route={{ params: { category } }} />));
+const opened = (category: string) => {
+  let tree!: ReturnType<typeof create>;
+  act(() => {
+    tree = create(<DuasScreen route={{ params: { category } }} />);
+  });
+  return tree;
+};
+const readToTheEnd = (root: ReactTestInstance) => {
+  goTo(root, morning.length - 1);
+  for (let i = 0; i < morning[morning.length - 1]!.repeat!; i++) pressId(root, 'duas-main');
+  wait();
+};
+
+test('about to go on, another group is opened: that one stays at its first', () => {
+  mockSettings = { duaOneAtATime: true };
+  const tree = opened('morning');
+  goTo(tree.root, at);
+  for (let i = 0; i < times; i++) pressId(tree.root, 'duas-main');
+  to(tree, 'evening');
+  wait();
+  expect(words(tree.root)).toContain(`1 of ${duasByCategory('evening').length}`);
+});
+
+test('the last is left counted or not, and is not left by skipping too quickly', () => {
+  mockSettings = { duaOneAtATime: true };
+  const root = open('morning');
+  goTo(root, morning.length);
+  shows(root, morning.length);
+  wait();
+  pressId(root, 'duas-forward');
+  expect(words(root)).toContain('duas.finished');
+  expect(mockRecord).toHaveBeenCalledTimes(1);
+});
+
+test('said to be read only while it is: not to the next reminder, and not the morning after', () => {
+  mockSettings = { duaOneAtATime: true };
+  const tree = opened('morning');
+  readToTheEnd(tree.root);
+  expect(words(tree.root)).toContain('duas.finished');
+  to(tree, 'evening');
+  to(tree, 'morning');
+  shows(tree.root, 1);
+  readToTheEnd(tree.root);
+  expect(words(tree.root)).toContain('duas.finished');
+  // The page is left open, and the app never goes to the back.
+  wait(KEEP_MS + 5000);
+  shows(tree.root, 1);
+});
+
+test('left while it is being put in order, a group opens to be read', () => {
+  const tree = opened('morning');
+  pressId(tree.root, 'duas-options');
+  pressId(tree.root, 'duas-change-order');
+  expect(byId(tree.root, `dua-top-${morning[1]!.id}`)).toBeDefined();
+  // Its own reminder, too.
+  act(() => tree.update(<DuasScreen route={{ params: {} }} />));
+  to(tree, 'morning');
+  expect(byId(tree.root, `dua-top-${morning[1]!.id}`)).toBeUndefined();
+  pressId(tree.root, 'duas-options');
+  pressId(tree.root, 'duas-change-order');
+  to(tree, 'evening');
+  to(tree, 'morning');
+  expect(byId(tree.root, `dua-top-${morning[1]!.id}`)).toBeUndefined();
+});
+
 test('two taps before the page is drawn again are two', () => {
   mockSettings = { duaOneAtATime: true };
   const root = open('morning');

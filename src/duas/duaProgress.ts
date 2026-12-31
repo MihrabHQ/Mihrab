@@ -122,22 +122,33 @@ const subscribe = (fn: () => void) => {
 };
 const snapshot = () => state;
 
+const touched = (p: DuaProgress): number[] => [p.counts, p.at, p.done].flatMap(kept => Object.values(kept).map(v => v[1]));
+
+/** What is not of today's reading any more is put away. */
+function putAway(): void {
+  const kept = coerceDuaProgress(state, Date.now());
+  if (touched(kept).length !== touched(state).length) put(kept);
+}
+
 export function useDuaProgress(): DuaProgress {
+  const progress = useSyncExternalStore(subscribe, snapshot, snapshot);
+  // A Mac's window, or a browser's, is open for days and never comes back to the front: it is told by the clock.
+  useEffect(() => {
+    const times = touched(progress);
+    if (times.length === 0) return undefined;
+    const due = setTimeout(putAway, Math.max(0, Math.min(...times) + KEEP_MS - Date.now()) + 1000);
+    return () => clearTimeout(due);
+  }, [progress]);
   useEffect(() => {
     void hydrateDuaProgress();
     const sub = AppState.addEventListener('change', s => {
-      if (s !== 'active') {
-        if (writing) write();
-        return;
-      }
-      // The app left open since yesterday: yesterday's is put away.
-      const kept = coerceDuaProgress(state, Date.now());
-      const size = (p: DuaProgress) => Object.keys(p.counts).length + Object.keys(p.at).length + Object.keys(p.done).length;
-      if (size(kept) !== size(state)) put(kept);
+      // A phone's clock stops with the app: it is asked again as the app comes back.
+      if (s === 'active') putAway();
+      else if (writing) write();
     });
     return () => sub.remove();
   }, []);
-  return useSyncExternalStore(subscribe, snapshot, snapshot);
+  return progress;
 }
 
 /** Tests only. */

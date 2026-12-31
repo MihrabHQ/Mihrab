@@ -8,7 +8,7 @@ import { Pressable, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { DuaVerse } from '../../duas/duaSource';
 import { useAppPalette } from '../../hooks/useAppPalette';
-import { playRange, stopPlayback, usePlaybackStatus } from '../../quran/audio/playback';
+import { getPlaybackStatus, playRange, stopPlayback, usePlaybackStatus } from '../../quran/audio/playback';
 import { PlayIcon } from '../../quran/audio/PlaybackIcons';
 import { WholeSurahNotice } from '../../quran/audio/WholeSurahNotice';
 import { useQuranState } from '../../quran/quranState';
@@ -24,12 +24,13 @@ export function DuaListenButton({ verse, title }: { verse: DuaVerse; title: stri
   const { palette } = useAppPalette();
   const status = usePlaybackStatus();
   const hafs = resolveRiwayah(useQuranState().prefs.riwayah) === 'hafs';
+  /** Started here, and still what is heard: another recitation begun since is not this card's to stop. */
   const started = useRef(false);
   const { surah, from, to } = verse;
   const on = within(status.active, verse) && (status.playing || status.loading);
   useEffect(
     () => () => {
-      if (started.current) void stopPlayback().catch(e => quiet('duas/listen', e));
+      if (started.current && within(getPlaybackStatus().active, { surah, from, to })) void stopPlayback().catch(e => quiet('duas/listen', e));
       started.current = false;
     },
     [surah, from, to],

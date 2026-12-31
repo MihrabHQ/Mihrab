@@ -27,6 +27,7 @@ export function DuaOrderList({ heading, items, onMove }: { heading?: string; ite
         accessibilityLabel={t(`duas.move.${to}`, { title: item.title })}
         accessibilityState={{ disabled: off }}
         disabled={off}
+        hitSlop={2}
         onPress={() => onMove(item.id, to)}
         style={({ pressed }) => [styles.button, pressed && { backgroundColor: palette.controlBg }, off && styles.off]}
         testID={`dua-${to}-${item.id}`}
@@ -64,11 +65,12 @@ export function DuaOrderList({ heading, items, onMove }: { heading?: string; ite
 const styles = StyleSheet.create({
   group: { gap: SPACING.sm },
   heading: { fontSize: TYPE.title3.fontSize, fontWeight: '500', paddingTop: SPACING.md, paddingHorizontal: SPACING.xs },
-  card: { borderRadius: RADIUS.lg, paddingHorizontal: SPACING.md },
+  card: { borderRadius: RADIUS.lg, paddingStart: SPACING.md, paddingEnd: SPACING.xs },
   row: { flexDirection: 'row', alignItems: 'center', minHeight: 56, paddingVertical: SPACING.xs },
-  number: { fontSize: TYPE.label.fontSize, minWidth: 24 },
+  number: { fontSize: TYPE.label.fontSize, minWidth: 22 },
   // A long word is broken before it pushes the buttons off the row.
   title: { flex: 1, minWidth: 0, fontSize: TYPE.callout.fontSize, paddingEnd: SPACING.sm },
-  button: { width: 44, height: 44, borderRadius: RADIUS.full, alignItems: 'center', justifyContent: 'center' },
+  // With its slop, 44.
+  button: { width: 40, height: 44, borderRadius: RADIUS.full, alignItems: 'center', justifyContent: 'center' },
   off: { opacity: 0.3 },
 });

@@ -27,7 +27,9 @@ export function useDuaSwipe({ enabled, first, last, step }: Swipe) {
       PanResponder.create({
         // Never on touch-down: a tap on what the card holds must reach it.
         onStartShouldSetPanResponder: () => false,
-        onMoveShouldSetPanResponder: (_e, g) =>
+        onMoveShouldSetPanResponder: (e, g) =>
+          // In a browser's page a mouse that drags is selecting the words under it.
+          (e.nativeEvent as { type?: string }).type !== 'mousemove' &&
           now.current.enabled && !now.current.minimal && Math.abs(g.dx) > 14 && Math.abs(g.dx) > Math.abs(g.dy) * 1.6,
         onPanResponderMove: (_e, g) => {
           const live = now.current;

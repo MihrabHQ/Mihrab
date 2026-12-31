@@ -111,7 +111,7 @@ describe('Duas', () => {
     // back. The arrow is the first thing in it; what it now sits in is a
     // slot, because the far side of the bar holds a control.
     expect(src).toMatch(
-      /\{open !== null \? \([\s\S]{0,400}?<View style=\{styles\.categoryBar\}>\s*<View style=\{styles\.categoryBarSide\}>[^<]*<TabBackButton/,
+      /\{open !== null \? \([\s\S]{0,400}?<View style=\{styles\.categoryBar\}>\s*<View style=\{\[styles\.categoryBarSide, styles\.categoryBarSideStart\]\}>[^<]*<TabBackButton/,
     );
     expect(src.match(/<TabBackButton/g) ?? []).toHaveLength(1);
     expect(src).not.toContain('setOptions');

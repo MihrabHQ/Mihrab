@@ -7,7 +7,9 @@
  *   npx rspack build --mode production --env web
  *   node scripts/large-text.ts [en|de|ar …] [--scale 1,1.3,2] [--only <part of a path>] [--shots <dir>]
  *   node scripts/large-text.ts [en|de|ar …] --wide
+ *   node scripts/large-text.ts [en|de|ar …] --size 320x568,844x390,768x1024
  *
+ * `--size` is the same look at any windows, at the usual text size.
  * `--wide` is the same look at the windows of a computer (WIDE), at the usual
  * text size, and that what a page is for is in the window (`THERE`): a graph or a list
  * scrolled to nothing has no word cut in it. The Log's graph was empty in
@@ -46,7 +48,8 @@ const PHONE = { width: 360, height: 640 };
 /** A computer's window: just wide enough for the tabs' names beside the pages, and a whole screen. */
 const WIDE = [{ width: 1100, height: 700 }, { width: 1920, height: 1040 }];
 const wide = args.includes('--wide');
-const LOOKS = wide ? WIDE.map(size => ({ size, scale: 1, as: `${size.width} wide` })) : SCALES.map(scale => ({ size: PHONE, scale, as: `×${scale}` }));
+const sizes = opt('--size')?.split(',').map(x => x.split('x').map(Number)).map(([width, height]) => ({ width: width!, height: height! }));
+const LOOKS = sizes ? sizes.map(size => ({ size, scale: 1, as: `${size.width}×${size.height}` })) : wide ? WIDE.map(size => ({ size, scale: 1, as: `${size.width} wide` })) : SCALES.map(scale => ({ size: PHONE, scale, as: `×${scale}` }));
 
 /** On a wide window, what has to be in it as the page opens: elements by test id. */
 const THERE: { page: RegExp; what: string; atLeast: number }[] = [
@@ -80,7 +83,7 @@ const MEANT: { page: RegExp; what: RegExp; why: string; /** Only at a text size 
   { page: /^\/quran/, what: /^surah-\d/, why: 'a row of the surah list: one height for all, the whole of it in its label' },
   { page: /^\/month/, what: /Midnight|Third|Mitternacht|Drittel|منتصف|الثلث/, why: 'the columns past the edge: they follow the finger, and the edge fades to say so' },
   { page: /^\/(?: at|$)/, what: /khatmah|Khatma|reading|lesen|ختم|قراءة/i, why: 'the two half doors shrink their word to fit, which a browser does not do' },
-  { page: /duas\/morning|tajweed|tilawah/, what: /^ ?(Morning|Morgen|الصباح|Reading the colours|Die Farben lesen|Al-Fatihah|الفاتحة)$/, why: 'the title shrinks to fit, which a browser does not do' },
+  { page: /duas|tajweed|tilawah/, what: /^ ?(Morning|Morgen|الصباح|Reading the colours|Die Farben lesen|Al-Fatihah|الفاتحة)$/, why: 'the title shrinks to fit, which a browser does not do' },
   { page: /^\/log/, what: /\d{4}-\d\d-\d\d/, why: 'the month over the graph, wider than its column and drawn over the next' },
 ];
 
@@ -151,7 +154,7 @@ function look(): Fault[] {
     return false;
   };
   const words: { e: Element; r: DOMRect; within: Element | null; text: string }[] = [];
-  for (const e of document.querySelectorAll('#root [dir], #root span, #root div')) {
+  for (const e of document.querySelectorAll('body [dir], body span, body div')) {
     if (![...e.childNodes].some(n => n.nodeType === 3 && n.textContent?.trim())) continue;
     // A word inside a sentence is the sentence's.
     if (e.parentElement && [...e.parentElement.childNodes].some(n => n.nodeType === 3 && n.textContent?.trim())) continue;
@@ -177,6 +180,8 @@ function look(): Fault[] {
       // So are the tabs at the foot, which the page goes on under.
       const tab = (e: Element) => e.closest('[data-testid^="tab-"]') != null;
       if (tab(a.e) !== tab(b.e)) continue;
+      // A sheet lies over the page it was opened from.
+      if (a.e.closest('[aria-modal="true"]') !== b.e.closest('[aria-modal="true"]')) continue;
       if (a.within !== b.within || a.e.contains(b.e) || b.e.contains(a.e)) continue;
       const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
       const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
@@ -265,7 +270,7 @@ for (const lang of LANGS) {
           bad++;
           console.log(line);
         }
-        if (shots) await page.screenshot({ path: path.join(shots, `${lang}-${wide ? size.width : scale}-${name.replace(/\W+/g, '_')}-${down}.png`) });
+        if (shots) await page.screenshot({ path: path.join(shots, `${lang}-${sizes ? as.replace('×', 'x') : wide ? size.width : scale}-${name.replace(/\W+/g, '_')}-${down}.png`) });
       }
     };
     const open = async (p: string) => {
@@ -288,6 +293,36 @@ for (const lang of LANGS) {
       } catch (e) {
         bad++;
         console.log(`${lang} ${as} ${p}: did not open: ${String(e).slice(0, 160)}`);
+      }
+    }
+    // Nor have the duas one at a time, what they are read by, and their end: each is pressed for.
+    if (!only || 'duas'.includes(only)) {
+      const id = (x: string) => page.locator(`[data-testid="${x}"]`).last();
+      const press = async (x: string, wait = 600) => {
+        await id(x).click({ timeout: 5000 });
+        await page.waitForTimeout(wait);
+      };
+      try {
+        await open('/dhikr/duas/morning');
+        await press('duas-options', 900);
+        await press('duas-one-toggle');
+        await check('duas › how to read');
+        await press('duas-change-order', 900);
+        await check('duas › the order');
+        // The first, and one that is counted.
+        await page.getByText({ en: 'Done', de: 'Fertig', ar: 'تم' }[lang]!, { exact: true }).last().click({ timeout: 5000 });
+        await page.waitForTimeout(900);
+        await check('duas › one at a time');
+        for (let i = 0; i < 4; i++) await press('duas-forward', 200);
+        await press('duas-main');
+        await check('duas › one that is counted');
+        // To the last, and past it once the page has stood a moment.
+        for (let i = 0; i < 20 && (await id('duas-finished').count()) === 0; i++) await press('duas-forward', 700);
+        if ((await id('duas-finished').count()) === 0) throw new Error('its end was not reached');
+        await check('duas › read to the end');
+      } catch (e) {
+        bad++;
+        console.log(`${lang} ${as} duas, one at a time: ${String(e).slice(0, 200)}`);
       }
     }
     // Settings' own pages have no address: each row is pressed.
