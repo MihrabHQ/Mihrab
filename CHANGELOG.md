@@ -41,6 +41,9 @@ All notable changes to this project are documented here. The format is inspired 
 
 ### Fixed
 
+- **Choices beside each other are whole in a narrow browser window.** Where
+  the words do not fit, as in German under Time format, they stand under one
+  another.
 - **Text on a coloured button is dark where the colour is light.** In the
   dark, and with a phone's own light colours, buttons such as Done and Save
   had white words on pale pink or lilac.

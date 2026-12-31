@@ -1,5 +1,5 @@
 import { memo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAppPalette } from '../../hooks/useAppPalette';
 import { cardEdgeStyle } from '../../theme/chrome';
 import { RADIUS, SPACING } from '../../theme/tokens';
@@ -101,7 +101,7 @@ function SegmentedControlImpl<K extends string>({
  */
 export function segmentsFit(labels: readonly string[], width: number, fontScale: number): boolean {
   if (width <= 0) return true;
-  const words = labels.reduce((sum, l) => sum + textWidth(l, TYPE.headline.fontSize * fontScale) * MIN_SCALE + 2 * SPACING.sm, 0);
+  const words = labels.reduce((sum, l) => sum + textWidth(l, TYPE.headline.fontSize * fontScale) * FIT_SCALE + 2 * SPACING.sm, 0);
   return words + 2 * SPACING.xs + 2 * (labels.length - 1) <= width;
 }
 
@@ -109,6 +109,8 @@ export const SegmentedControl = memo(SegmentedControlImpl) as typeof SegmentedCo
 
 /** The most a label shrinks before the segments are stacked instead. */
 const MIN_SCALE = 0.85;
+/** A browser shrinks no label: there they stand side by side only at their own size ("Automati…", in German). */
+const FIT_SCALE = Platform.OS === 'web' ? 1 : MIN_SCALE;
 
 /** The selected segment's surface: the one that stands furthest from `controlBg`. */
 export function selectedSegmentFill<P extends { bg: unknown; card: unknown }>(palette: P, isDark: boolean): P['bg'] | P['card'] {
