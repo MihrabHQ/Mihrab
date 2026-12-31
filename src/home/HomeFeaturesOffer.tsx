@@ -23,6 +23,7 @@
  * - Never on the launch that shows the what's-new sheet — two sheets in
  *   a row is one too many — and, for somebody who has just finished the
  *   walkthrough, not for a day, so it is not a second welcome.
+ * - Not within three days of another sheet nobody asked for (offerGap).
  * - Every switch starts OFF. Silencing the phone and full-screen alerts
  *   need permissions, so the person picks what they want.
  */
@@ -44,6 +45,7 @@ import { typeStyle } from '../theme/typography';
 import { solidColor } from '../theme/appPalette';
 import { MIHRAB_INSTAGRAM_HANDLE } from '../config/links';
 import { openInstagram } from '../polish/openInstagram';
+import { claimOffer } from './offerGap';
 import { INSTAGRAM_NEW_SINCE_KEY, INSTAGRAM_TOLD_KEY, instagramRidesWithAlertsOffer } from './instagramTurn';
 
 export type HomeFeature = 'fullScreen' | 'silence' | 'liveActivity';
@@ -186,8 +188,8 @@ export function HomeFeaturesOffer({ ready }: { ready: boolean }) {
           AsyncStorage.setItem(OFFER_KEY, '1').catch(() => undefined);
           return;
         }
-        timer = setTimeout(() => {
-          if (!live) return;
+        timer = setTimeout(async () => {
+          if (!live || !(await claimOffer()) || !live) return;
           setFeatures(offer);
           setInstagram(
             instagramRidesWithAlertsOffer(got[INSTAGRAM_TOLD_KEY] === '1', got[INSTAGRAM_NEW_SINCE_KEY] ?? null),

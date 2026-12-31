@@ -68,7 +68,9 @@ unsure whether a change touches 1 or 2, assume it does.
 - **On a real device**, install over the existing app with
   `adb install -r --user 0`; never uninstall it (that deletes the user's
   journal). Never run a test build against real app data on a Mac — use a
-  separate bundle id and `CFFIXED_USER_HOME`.
+  separate bundle id and `CFFIXED_USER_HOME`, and switch its Live Activity off
+  before deleting it: the system keeps a deleted copy's countdown and shows it
+  as a spinner on the lock screen.
 - **No analytics, trackers, telemetry or ads. Ever.** No new network host
   without §4.
 - 13 locales in parity; no raw colours outside `src/theme/tokens.ts`

@@ -23,6 +23,7 @@ import { useAppPalette } from '../hooks/useAppPalette';
 import { ResponsiveModal } from '../responsive/ResponsiveModal';
 import { RADIUS, SPACING } from '../theme/tokens';
 import { typeStyle } from '../theme/typography';
+import { claimOffer } from './offerGap';
 
 export const WEB_BOOKMARK_OFFER_KEY = 'mihrab.webBookmarkOffer.v1';
 /** Long enough to see the times first. */
@@ -41,7 +42,7 @@ export function WebBookmarkOffer({ ready }: { ready: boolean }) {
       .then(answered => {
         if (!live || answered === '1') return;
         timer = setTimeout(() => {
-          if (live) setVisible(true);
+          if (live) void claimOffer().then(mine => mine && live && setVisible(true));
         }, OFFER_DELAY_MS);
       })
       .catch(() => undefined);

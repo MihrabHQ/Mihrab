@@ -237,6 +237,9 @@ const STAYS: Record<string, string> = {
     'describes this phone — when the first-run walkthrough finished here, ' +
     'so a new install is invited a week later and in other words ' +
     '(src/home/instagramTurn.ts)',
+  'mihrab.offers.notBefore.v1':
+    'describes this phone — when the last one-time sheet was shown here, ' +
+    'so that the next waits three days (src/home/offerGap.ts)',
   'mihrab.homeFeaturesOffer.notBefore.v1':
     'describes this phone — a day’s hold after the walkthrough finished, ' +
     'so the offer is not a second welcome',

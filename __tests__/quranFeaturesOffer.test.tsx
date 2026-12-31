@@ -67,6 +67,7 @@ import {
   offerableQuranFeatures,
   useQuranFeaturesOffer,
 } from '../src/quran/QuranFeaturesOffer';
+import { _resetOfferGap, claimOffer } from '../src/home/offerGap';
 import { __resetQuranStateForTests, getQuranState, setQuranPrefs } from '../src/quran/quranState';
 
 const mounted: ReactTestRenderer[] = [];
@@ -78,6 +79,7 @@ afterEach(async () => {
 beforeEach(async () => {
   await AsyncStorage.clear();
   __resetQuranStateForTests();
+  _resetOfferGap();
   mockQueue.mockClear();
   mockStudyHere = true;
 });
@@ -160,6 +162,24 @@ describe('when it is asked', () => {
     });
     expect(seen).not.toHaveBeenCalledWith(true);
     jest.useRealTimers();
+  });
+
+  it('waits where another sheet was just shown, and is not taken as answered', async () => {
+    await claimOffer();
+    jest.useFakeTimers();
+    const seen = jest.fn();
+    await act(async () => {
+      mounted.push(create(<Probe ready seen={seen} />));
+    });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    await act(async () => {
+      jest.advanceTimersByTime(OFFER_DELAY_MS + 1);
+    });
+    expect(seen).not.toHaveBeenCalledWith(true);
+    jest.useRealTimers();
+    expect(await AsyncStorage.getItem(OFFER_KEY)).toBeNull();
   });
 
   it('asks someone with both on whose word study is not on the device', async () => {

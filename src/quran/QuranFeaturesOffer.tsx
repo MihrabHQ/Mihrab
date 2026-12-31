@@ -22,6 +22,7 @@
  * Only on the Ḥafṣ page (both features are Ḥafṣ-only), only once the
  * plain muṣḥaf is on the device (the first download's strip is enough
  * to look at on a first open), only for the features that are off, and
+ * not within three days of another such sheet (home/offerGap), and
  * only ONCE: "Not now" is an answer, not a snooze. Somebody who already
  * turned both on never sees it. Turning the colours on here starts their
  * download the same way the Settings switch does — see
@@ -44,6 +45,7 @@ import { setQuranPrefs, useQuranPrefs } from './quranState';
 import { resolveRiwayah, riwayahById } from './riwayat';
 import { queueQuranDownload, quranDownloadState } from './quranDownloadManager';
 import { hasWordStudyFiles } from './wordStudy/wordStudyStore';
+import { claimOffer } from '../home/offerGap';
 
 export type QuranFeature = 'tajweedColours' | 'wordReader' | 'wordStudy';
 
@@ -110,8 +112,8 @@ export function useQuranFeaturesOffer(ready: boolean): {
           wordStudyHere,
         });
         if (offer.length === 0) return;
-        timer = setTimeout(() => {
-          if (!live) return;
+        timer = setTimeout(async () => {
+          if (!live || !(await claimOffer()) || !live) return;
           setFeatures(offer);
           setVisible(true);
         }, OFFER_DELAY_MS);

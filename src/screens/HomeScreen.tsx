@@ -119,6 +119,7 @@ import { HomeFeaturesOffer } from '../home/HomeFeaturesOffer';
 import { WebBookmarkOffer } from '../home/WebBookmarkOffer';
 import { SkyThemeOffer } from '../home/SkyThemeOffer';
 import { InstagramOffer } from '../home/InstagramOffer';
+import { noteNewsShown } from '../home/offerGap';
 import {
   ChangelogSheet,
   pendingChangelog,
@@ -581,6 +582,9 @@ export function HomeScreen() {
   // ref read there keeps the React Compiler out of this whole screen.
   const [changelogShown, setChangelogShown] = useState(false);
   if (changelogSince !== null && !changelogShown) setChangelogShown(true);
+  useEffect(() => {
+    if (changelogShown) void noteNewsShown();
+  }, [changelogShown]);
   useFocusEffect(
     useCallback(() => {
       if (!settings.onboardingComplete) return;

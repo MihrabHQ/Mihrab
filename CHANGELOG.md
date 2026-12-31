@@ -31,6 +31,11 @@ All notable changes to this project are documented here. The format is inspired 
 
 ### Changed
 
+- **More room between the app's own suggestions.** The sheets that each
+  appear once (alerts, the Sky theme, Instagram, what the mushaf can do) now
+  keep at least three days apart, whichever page they belong to, and a day
+  after What's new. They could come at one launch after another, and in the
+  browser two at once.
 - **Counting on an iPhone** is felt as a light tap in Tasbih and in the duas,
   where each count was a buzz of near half a second.
 

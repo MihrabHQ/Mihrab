@@ -18,6 +18,7 @@ import { nativeInstallMs } from '../journal/installDate';
 import { ResponsiveModal } from '../responsive/ResponsiveModal';
 import { RADIUS, SPACING } from '../theme/tokens';
 import { typeStyle } from '../theme/typography';
+import { claimOffer } from './offerGap';
 import {
   NOT_BEFORE_KEY,
   OFFER_KEY as FEATURES_OFFER_KEY,
@@ -72,7 +73,7 @@ export function InstagramOffer({ ready }: { ready: boolean }) {
         });
         if (due !== 'ask') return;
         timer = setTimeout(() => {
-          if (live) setAudience(instagramAudience(newSince));
+          if (live) void claimOffer().then(mine => mine && live && setAudience(instagramAudience(newSince)));
         }, OFFER_DELAY_MS);
       })
       .catch(() => undefined);

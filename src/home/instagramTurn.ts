@@ -3,7 +3,8 @@
  *
  * It is told once per device, and it takes its turn behind the home
  * screen's other one-time sheets (HomeFeaturesOffer, then SkyThemeOffer):
- * one sheet a launch, and this one last, because the other two are about
+ * one sheet a launch and three days between any two (offerGap), and this
+ * one last, because the other two are about
  * the app and this is about somewhere else.
  *
  * Three people open the home screen:

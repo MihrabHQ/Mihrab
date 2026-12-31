@@ -24,6 +24,7 @@
  *   answer: that one goes first, and two sheets in a row is one too
  *   many. For somebody who has just finished the walkthrough, not for
  *   a day — the same hold the alerts offer keeps.
+ * - Not within three days of another sheet nobody asked for (offerGap).
  */
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -36,6 +37,7 @@ import { nativeInstallMs } from '../journal/installDate';
 import { ResponsiveModal } from '../responsive/ResponsiveModal';
 import { RADIUS, SPACING } from '../theme/tokens';
 import { typeStyle } from '../theme/typography';
+import { claimOffer } from './offerGap';
 import {
   NOT_BEFORE_KEY,
   OFFER_KEY as FEATURES_OFFER_KEY,
@@ -98,7 +100,7 @@ export function SkyThemeOffer({ ready }: { ready: boolean }) {
         }
         if (due === 'later') return;
         timer = setTimeout(() => {
-          if (live) setVisible(true);
+          if (live) void claimOffer().then(mine => mine && live && setVisible(true));
         }, OFFER_DELAY_MS);
       })
       .catch(() => undefined);
