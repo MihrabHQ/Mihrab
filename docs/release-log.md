@@ -1728,4 +1728,12 @@ Changed the release cycle itself:
   - `scripts/release/catalyst.ts`
   - `scripts/release/preflight.ts`
 
-**Lesson:** _(unfilled)_
+**Lesson:** F-Droid had stopped at 2.47.0 without anything here saying so.
+Its bot copies the last recipe forward, and that one named a file of a
+library the app no longer has, so its build of 3.0.1 failed on F-Droid's
+side, where no check of ours looked. Preflight now holds the recipe to the
+app (`scripts/ci/fdroid-recipe.ts`), and warns when a version has to be sent
+by hand. A dry run first cost an hour and a half, nearly all of it waiting
+for GitHub's Mac Catalyst job; the real run after it took half an hour, as
+the checks of that commit were already green. 3.0.1 never reached the App
+Store: it was still waiting for review, and this version took its place.
