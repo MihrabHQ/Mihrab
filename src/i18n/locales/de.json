@@ -2193,6 +2193,13 @@
     "asList": "Als Liste zeigen",
     "next": "Weiter",
     "needsHadith": "Die Hadithe sind noch nicht auf deinem Gerät.",
+    "changeOrder": "Reihenfolge ändern",
+    "standardOrder": "Zurück zur Standardreihenfolge",
+    "move": {
+      "top": "„{{title}}“ ganz nach oben verschieben",
+      "up": "„{{title}}“ nach oben verschieben",
+      "down": "„{{title}}“ nach unten verschieben"
+    },
     "showOnEvery": "Bei jedem Dua zeigen",
     "forNow": "Für diese Tageszeit",
     "part": {

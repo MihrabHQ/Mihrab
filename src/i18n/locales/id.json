@@ -2193,6 +2193,13 @@
     "asList": "Tampilkan sebagai daftar",
     "next": "Berikutnya",
     "needsHadith": "Hadis belum ada di perangkat Anda.",
+    "changeOrder": "Ubah urutan",
+    "standardOrder": "Kembali ke urutan bawaan",
+    "move": {
+      "top": "Pindahkan “{{title}}” ke paling atas",
+      "up": "Naikkan “{{title}}”",
+      "down": "Turunkan “{{title}}”"
+    },
     "showOnEvery": "Tampilkan di setiap doa",
     "forNow": "Untuk waktu ini",
     "part": {

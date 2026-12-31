@@ -2193,6 +2193,13 @@
     "asList": "Liste olarak göster",
     "next": "Sonraki",
     "needsHadith": "Hadisler henüz cihazınızda değil.",
+    "changeOrder": "Sırayı değiştir",
+    "standardOrder": "Standart sıraya dön",
+    "move": {
+      "top": "“{{title}}” duasını en üste taşı",
+      "up": "“{{title}}” duasını yukarı taşı",
+      "down": "“{{title}}” duasını aşağı taşı"
+    },
     "showOnEvery": "Her duada göster",
     "forNow": "Günün bu vakti için",
     "part": {

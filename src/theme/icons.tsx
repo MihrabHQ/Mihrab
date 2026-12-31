@@ -657,6 +657,15 @@ export function ChevronIcon({ size = 24, color, to = 'forward' }: IconProps & { 
   );
 }
 
+/** Up to a line: "to the top of the list". */
+export function ToTopIcon({ size = 24, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path d="M5 4h14M5 17l7-7 7 7" fill="none" stroke={color} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+}
+
 /** An arrow with a shaft, the way the page runs: "go on to…". */
 export function ArrowIcon({ size = 24, color, to = 'forward' }: IconProps & { to?: 'forward' | 'back' }) {
   const rtl = useLayoutRtl();

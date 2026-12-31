@@ -259,6 +259,17 @@ describe('saved duas', () => {
     expect(R.savedDuaIds(R.mergeHadith(one, two))).toEqual(['quran_2_127']);
   });
 
+  it('keep the order they were put in: the later of two devices, a put-back one too', () => {
+    const here = R.setDuaOrder(R.EMPTY_HADITH_RECORD, 'morning', ['b', 'a'], 5);
+    const there = R.setDuaOrder(R.setDuaOrder(R.EMPTY_HADITH_RECORD, 'morning', ['a', 'b'], 3), 'saved', ['c'], 1);
+    const merged = R.mergeHadith(here, there);
+    expect(merged).toEqual(R.mergeHadith(there, here));
+    expect(merged.duaOrder).toEqual({ morning: [['b', 'a'], 5], saved: [['c'], 1] });
+    expect(R.coerceHadithRecord(JSON.parse(JSON.stringify(merged)))).toEqual(merged);
+    expect(R.mergeHadith(merged, R.setDuaOrder(merged, 'morning', [], 9)).duaOrder?.morning).toEqual([[], 9]);
+    expect('duaOrder' in R.coerceHadithRecord({ v: 1, items: {}, sets: {}, duaOrder: { morning: 'no' } })).toBe(false);
+  });
+
   it('leave a record without any as it was', () => {
     expect('duas' in R.mergeHadith(R.EMPTY_HADITH_RECORD, R.EMPTY_HADITH_RECORD)).toBe(false);
     expect('duas' in R.coerceHadithRecord({ v: 1, items: {}, sets: {}, duas: { x: 'no' } })).toBe(false);

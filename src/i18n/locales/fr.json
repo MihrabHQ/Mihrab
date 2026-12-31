@@ -2194,6 +2194,13 @@
     "asList": "Afficher en liste",
     "next": "Suivante",
     "needsHadith": "Les hadiths ne sont pas encore sur votre appareil.",
+    "changeOrder": "Changer l'ordre",
+    "standardOrder": "Revenir à l'ordre d'origine",
+    "move": {
+      "top": "Mettre « {{title}} » en premier",
+      "up": "Monter « {{title}} »",
+      "down": "Descendre « {{title}} »"
+    },
     "showOnEvery": "Afficher sur chaque dua",
     "forNow": "Pour ce moment de la journée",
     "part": {

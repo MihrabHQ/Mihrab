@@ -2193,6 +2193,13 @@
     "asList": "Visa som lista",
     "next": "Nästa",
     "needsHadith": "Haditherna finns inte på din enhet än.",
+    "changeOrder": "Ändra ordningen",
+    "standardOrder": "Tillbaka till standardordningen",
+    "move": {
+      "top": "Flytta ”{{title}}” överst",
+      "up": "Flytta ”{{title}}” uppåt",
+      "down": "Flytta ”{{title}}” nedåt"
+    },
     "showOnEvery": "Visa på varje dua",
     "forNow": "För den här tiden på dagen",
     "part": {

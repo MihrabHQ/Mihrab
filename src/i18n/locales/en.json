@@ -2193,6 +2193,13 @@
     "asList": "Show as a list",
     "next": "Next",
     "needsHadith": "The hadith are not on your device yet.",
+    "changeOrder": "Change the order",
+    "standardOrder": "Back to the standard order",
+    "move": {
+      "top": "Move “{{title}}” to the top",
+      "up": "Move “{{title}}” up",
+      "down": "Move “{{title}}” down"
+    },
     "showOnEvery": "Show on every dua",
     "forNow": "For this time of day",
     "part": {

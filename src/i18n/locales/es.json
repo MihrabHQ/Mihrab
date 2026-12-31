@@ -2194,6 +2194,13 @@
     "asList": "Mostrar como lista",
     "next": "Siguiente",
     "needsHadith": "Los hadices aún no están en tu dispositivo.",
+    "changeOrder": "Cambiar el orden",
+    "standardOrder": "Volver al orden original",
+    "move": {
+      "top": "Poner «{{title}}» en primer lugar",
+      "up": "Subir «{{title}}»",
+      "down": "Bajar «{{title}}»"
+    },
     "showOnEvery": "Mostrar en cada dua",
     "forNow": "Para este momento del día",
     "part": {

@@ -76,6 +76,11 @@ export type HadithRecord = {
    * for what this record already has: a time on every mark, a merge, sync and backup. Absent until one is saved.
    */
   duas?: Record<string, Stamped<0 | 1>>;
+  /**
+   * The reader's own order of a group of duas (`src/duas/duaOrder.ts`), by the group: the ids in it, or
+   * none once put back to the app's. Absent until one is made.
+   */
+  duaOrder?: Record<string, Stamped<string[]>>;
 };
 
 export const EMPTY_HADITH_RECORD: HadithRecord = { v: 1, items: {}, sets: {} };
@@ -84,6 +89,8 @@ const LEVELS: readonly FamiliarityLevel[] = ['starting', 'building', 'depth'];
 const MAX_NOTE = 4000;
 const MAX_ID = 64;
 const MAX_FOLDER_NAME = 60;
+/** More duas than any group has. */
+const MAX_ORDER = 500;
 export const MAX_FOLDERS = 50;
 /** The lengths a plan is offered in, and the most a stored one may claim. */
 export const PLAN_DAYS = [30, 60, 90] as const;
@@ -122,6 +129,9 @@ const plan = (v: unknown): ReadingPlan | 0 | undefined => {
   if (typeof r.from !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(r.from)) return undefined;
   return { list: r.list, days: r.days, from: r.from };
 };
+
+const order = (v: unknown): string[] | undefined =>
+  Array.isArray(v) ? [...new Set(v.filter((id): id is string => typeof id === 'string' && !!id && id.length <= MAX_ID))].slice(0, MAX_ORDER) : undefined;
 
 /** Anything at all, as a record: what does not fit is dropped. */
 export function coerceHadithRecord(raw: unknown): HadithRecord {
@@ -192,6 +202,14 @@ export function coerceHadithRecord(raw: unknown): HadithRecord {
     }
     if (Object.keys(duas).length) out.duas = duas;
   }
+  if (r.duaOrder && typeof r.duaOrder === 'object' && !Array.isArray(r.duaOrder)) {
+    const orders: Record<string, Stamped<string[]>> = {};
+    for (const [group, m] of Object.entries(r.duaOrder as Record<string, unknown>)) {
+      const v = group && group.length <= MAX_ID ? stamp(m, order) : undefined;
+      if (v) orders[group] = v;
+    }
+    if (Object.keys(orders).length) out.duaOrder = orders;
+  }
   return out;
 }
 
@@ -258,6 +276,11 @@ export function mergeHadith(a: HadithRecord, b: HadithRecord): HadithRecord {
   if (duaIds.length) {
     out.duas = {};
     for (const id of duaIds) out.duas[id] = newer(a.duas?.[id], b.duas?.[id])!;
+  }
+  const orderIds = [...new Set([...Object.keys(a.duaOrder ?? {}), ...Object.keys(b.duaOrder ?? {})])].sort();
+  if (orderIds.length) {
+    out.duaOrder = {};
+    for (const id of orderIds) out.duaOrder[id] = newer(a.duaOrder?.[id], b.duaOrder?.[id])!;
   }
   return out;
 }
@@ -354,6 +377,12 @@ export const savedDuaIds = (rec: HadithRecord): string[] =>
 export const setDuaSaved = (rec: HadithRecord, id: string, on: boolean, at: number): HadithRecord => ({
   ...rec,
   duas: { ...rec.duas, [id]: [on ? 1 : 0, at] },
+});
+
+/** A group's duas put in this order; none for the app's own. */
+export const setDuaOrder = (rec: HadithRecord, group: string, ids: readonly string[], at: number): HadithRecord => ({
+  ...rec,
+  duaOrder: { ...rec.duaOrder, [group]: [[...ids], at] },
 });
 
 /** The plan being followed, or null. */

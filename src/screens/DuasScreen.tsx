@@ -58,7 +58,9 @@ import { DuaHadith, DuaHadithGate, duaEntries, useDuaHadithMissing } from './had
 import { useAdhkarNow } from '../duas/adhkarNow';
 import { usePrayerSettingsOrDefaults } from '../context/PrayerSettingsContext';
 import { QuranMeaning } from '../duas/QuranMeaning';
-import { savedDuaIds, setDuaSaved } from '../hadith/hadithRecord';
+import { savedDuaIds, setDuaOrder, setDuaSaved } from '../hadith/hadithRecord';
+import { arrange, moved, type DuaMove } from '../duas/duaOrder';
+import { DuaOrderList } from '../duas/DuaOrderList';
 import { updateHadithRecord, useHadithRecord } from '../hadith/hadithStore';
 import { countKeyOf, partsDone, tapCount } from '../duas/duaCount';
 import { TYPE, arabicTextStyle } from '../theme/typography';
@@ -333,28 +335,44 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
   const saved = useMemo(() => savedDuaIds(record).flatMap(id => findDua(id) ?? []), [record]);
   const savedIds = useMemo(() => new Set(saved.map(d => d.id)), [saved]);
   /** A long group in its parts, and the heading each part's first dua stands under. */
-  const parts = useMemo(() => (open === null || open === 'saved' ? null : partsOf(open)), [open]);
+  const order = open === null ? undefined : record.duaOrder?.[open]?.[0];
+  const parts = useMemo(
+    () => (open === null || open === 'saved' ? null : partsOf(open)?.map(p => ({ ...p, duas: arrange(p.duas, order) })) ?? null),
+    [open, order],
+  );
   const headings = useMemo(() => {
     const of = new Map<string, { id: DuaPart['id']; first: boolean }>();
     for (const p of parts ?? []) p.duas.forEach((d, i) => of.set(d.id, { id: p.id, first: i === 0 }));
     return of;
   }, [parts]);
   const shown = useMemo<Dua[] | null>(() => {
-    if (open === 'saved') return saved;
+    if (open === 'saved') return arrange(saved, order);
     if (parts) return parts.flatMap(p => p.duas);
-    if (open !== null) return duasByCategory(open);
+    if (open !== null) return arrange(duasByCategory(open), order);
     return index ? searchDuas(asked, index).slice(0, RESULTS_MAX) : null;
-  }, [open, parts, saved, index, asked]);
+  }, [open, parts, saved, index, asked, order]);
   /**
    * ONE AT A TIME: a group is read dua by dua, the bar saying how far, the
    * count and the way on under the thumb (a reader's letter, 2026-12-31). The
    * card is the list's own; a search's results are always a list. Where each
    * group was left is kept as the counts are, until it is finished.
    */
-  const one = settings.duaOneAtATime && open !== null && !!shown?.length;
+  /** The group is being put in the reader's own order: its titles, and no card. */
+  const [ordering, setOrdering] = useState<DuaCategory | 'saved' | null>(null);
+  const sorting = open !== null && ordering === open;
+  const one = settings.duaOneAtATime && open !== null && !sorting && !!shown?.length;
   const [oneAt, setOneAt] = useState<Partial<Record<DuaCategory | 'saved', number>>>({});
   const at = one ? Math.min(oneAt[open] ?? 0, shown.length - 1) : 0;
   const single = one ? shown[at] : undefined;
+  const onMove = (id: string, to: DuaMove) => {
+    if (open === null || !shown) return;
+    // Within its part, where the group has them: the parts keep their places.
+    const lists = parts?.map(p => p.duas.map(d => d.id)) ?? [shown.map(d => d.id)];
+    const ids = lists.flatMap(list => (list.includes(id) ? moved(list, id, to) : list));
+    void updateHadithRecord(r => setDuaOrder(r, open, ids, Date.now()));
+    // Put in another order, it is read from its first.
+    goTo(0);
+  };
   const goTo = (to: number) => {
     if (open !== null) setOneAt(prev => ({ ...prev, [open]: to }));
   };
@@ -431,6 +449,10 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
    * time is what back means everywhere else here.
    */
   useAndroidSubScreenBack(undefined, () => {
+    if (sorting) {
+      setOrdering(null);
+      return true;
+    }
     if (selected === null || split.on) {
       // A search is the page's own state too: back empties the field first.
       if (!query) return false;
@@ -1164,7 +1186,7 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
               </Pressable>
             </View>
           ) : null}
-          {parts ? (
+          {parts && !sorting ? (
             <DuaPartsBar
               parts={parts.map(p => ({ id: p.id, label: t(`duas.part.${p.id}`) }))}
               current={single ? headings.get(single.id)?.id ?? partAt : partAt}
@@ -1210,7 +1232,7 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
           {shown?.length === 0 && (open !== null || asked.trim().length > 1) ? (
             <Text style={[styles.none, { color: palette.muted }]}>{t('duas.noResults')}</Text>
           ) : null}
-          {open !== null && shown?.length && !one ? (
+          {open !== null && shown?.length && !one && !sorting ? (
             <View style={styles.showRow}>
               <Text style={[styles.showLabel, { color: palette.muted }]}>{t('duas.showOnEvery')}</Text>
               {showTranslit ? (
@@ -1250,15 +1272,41 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
               />
             </View>
           ) : null}
-          {open !== null && shown?.length && !one ? (
+          {open !== null && shown?.length && !one && !sorting ? (
             <Button
               variant="secondary"
               label={t('duas.oneAtATime')}
               onPress={() => updateSettings({ duaOneAtATime: true })}
             />
           ) : null}
-          {open !== null && hadithAll && hadithMissing && (!single || duaEntries(single.id).length > 0) ? <DuaHadithGate packs={hadithMissing} /> : null}
-          {shown === null ? sections : cards}
+          {open !== null && !sorting && !one && (shown?.length ?? 0) > 1 ? (
+            <Button variant="tertiary" label={t('duas.changeOrder')} onPress={() => setOrdering(open)} />
+          ) : null}
+          {open !== null && !sorting && hadithAll && hadithMissing && (!single || duaEntries(single.id).length > 0) ? <DuaHadithGate packs={hadithMissing} /> : null}
+          {sorting && shown ? (
+            <>
+              <Button label={t('common.done')} onPress={() => setOrdering(null)} />
+              {(parts ?? [{ id: undefined, duas: shown }]).map(p => (
+                <DuaOrderList
+                  key={p.id ?? 'all'}
+                  heading={p.id && t(`duas.part.${p.id}`)}
+                  items={p.duas.map(d => {
+                    const title = t(`duas.${d.id}.title`, { defaultValue: d.titleEn });
+                    return { id: d.id, title: p.id ? titleUnder(t(`duas.part.${p.id}`), title, i18n.language) : title };
+                  })}
+                  onMove={onMove}
+                />
+              ))}
+              {order?.length ? (
+                <Button
+                  variant="tertiary"
+                  label={t('duas.standardOrder')}
+                  onPress={() => void updateHadithRecord(r => setDuaOrder(r, open, [], Date.now()))}
+                />
+              ) : null}
+            </>
+          ) : null}
+          {shown === null ? sections : sorting ? null : cards}
         </CenteredColumn>
       </ScrollView>
       {single ? (

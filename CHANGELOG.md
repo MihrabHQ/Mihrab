@@ -14,6 +14,10 @@ All notable changes to this project are documented here. The format is inspired 
   shows why the dua is said and what is promised for it, in your hadith
   language, with who reported it, its grade and the way to its explanation.
   It is read from the hadith you download in the Hadith tab.
+- **Your own order.** "Change the order" in a group of duas, or in your saved
+  ones, puts the ones you know at the top and the one you are learning under
+  them. It follows you to your other devices, and one tap brings the standard
+  order back.
 - **Fewer buttons on the duas.** "Hide the other buttons" leaves on each card
   only what you chose to show on every dua.
 

@@ -53,6 +53,10 @@ jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({
 
 import { DuasScreen } from '../src/screens/DuasScreen';
 import { DUAS, duasByCategory } from '../src/duas/duas';
+import { arrange, moved } from '../src/duas/duaOrder';
+import { partsOf } from '../src/duas/duaParts';
+import { updateHadithRecord } from '../src/hadith/hadithStore';
+import { EMPTY_HADITH_RECORD } from '../src/hadith/hadithRecord';
 import DUA_ENTRIES from '../src/duas/duaEntries.json';
 import WITHHELD from '../src/hadith/withheld.json';
 
@@ -141,4 +145,62 @@ test('every entry is of a dua there is, and is not one the app withholds', () =>
     expect(new Set(entries).size).toBe(entries.length);
     for (const e of entries) expect(WITHHELD.henc).not.toContain(e);
   }
+});
+
+const of = (...ids: string[]) => ids.map(id => ({ id }));
+const ids = (duas: { id: string }[]) => duas.map(d => d.id).join('');
+
+test('an order holds what is there: a dua it does not name comes after the one it follows', () => {
+  expect(ids(arrange(of('a', 'b', 'c'), undefined))).toBe('abc');
+  expect(ids(arrange(of('a', 'b', 'c'), ['c', 'a', 'b']))).toBe('cab');
+  expect(ids(arrange(of('a', 'x', 'b', 'c'), ['c', 'a', 'b', 'gone', 'a']))).toBe('caxb');
+  expect(ids(arrange(of('new', 'a', 'b'), ['b', 'a']))).toBe('newba');
+  expect(moved(['a', 'b', 'c'], 'c', 'top')).toEqual(['c', 'a', 'b']);
+  expect(moved(['a', 'b', 'c'], 'b', 'up')).toEqual(['b', 'a', 'c']);
+  expect(moved(['a', 'b', 'c'], 'b', 'down')).toEqual(['a', 'c', 'b']);
+  expect(moved(['a', 'b'], 'a', 'up')).toEqual(['a', 'b']);
+  expect(moved(['a', 'b'], 'b', 'down')).toEqual(['a', 'b']);
+});
+
+describe('the reader’s own order', () => {
+  const tap = async (root: ReactTestInstance, id: string) => {
+    const b = root.findAll(n => n.props.testID === id && typeof n.props.onPress === 'function')[0]!;
+    await act(async () => b.props.onPress());
+  };
+  const rows = (root: ReactTestInstance) => {
+    const seen = root.findAll(n => /^dua-top-/.test(String(n.props.testID))).map(n => String(n.props.testID).slice('dua-top-'.length));
+    return [...new Set(seen)];
+  };
+  beforeEach(async () => {
+    await act(async () => void (await updateHadithRecord(() => EMPTY_HADITH_RECORD)));
+  });
+
+  test('is the order it is read in, one at a time as well, until it is put back', async () => {
+    mockSettings = { duaOneAtATime: true };
+    const root = open('morning');
+    press(root, 'duas.next');
+    press(root, 'duas.asList');
+    press(root, 'duas.changeOrder');
+    const third = morning[2]!;
+    await tap(root, `dua-top-${third.id}`);
+    expect(rows(root).slice(0, 3)).toEqual([third.id, morning[0]!.id, morning[1]!.id]);
+    press(root, 'common.done');
+    press(root, 'duas.oneAtATime');
+    expect(words(root)).toContain(third.titleEn);
+    expect(words(root)).not.toContain(morning[0]!.titleEn);
+    press(root, 'duas.asList');
+    press(root, 'duas.changeOrder');
+    await act(async () => button(root, 'duas.standardOrder')!.props.onPress());
+    expect(rows(root)).toEqual(morning.map(d => d.id));
+  });
+
+  test('keeps a long group’s parts, and moves a dua within its own', async () => {
+    const root = open('prayer');
+    press(root, 'duas.changeOrder');
+    const parts = partsOf('prayer')!;
+    const bowing = parts.find(p => p.id === 'bowing')!.duas;
+    await tap(root, `dua-top-${bowing[1]!.id}`);
+    const flat = parts.flatMap(p => (p.id === 'bowing' ? moved(p.duas.map(d => d.id), bowing[1]!.id, 'top') : p.duas.map(d => d.id)));
+    expect(rows(root)).toEqual(flat);
+  });
 });
