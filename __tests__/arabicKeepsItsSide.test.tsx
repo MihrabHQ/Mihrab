@@ -27,7 +27,7 @@ jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ navigate: () => {} }),
 }));
 jest.mock('../src/navigation/useAndroidSubScreenBack', () => ({ useAndroidSubScreenBack: () => {} }));
-jest.mock('../src/navigation/tabBarInset', () => ({ useTabBarInset: () => 0 }));
+jest.mock('../src/navigation/tabBarInset', () => ({ useTabBarInset: () => 0, useMinimalUi: () => false }));
 
 /** The edge a phone puts an Arabic line on: the two words trade places in a right-to-left layout. */
 const edgeOnPhone = (align: unknown, layoutRtl: boolean) =>

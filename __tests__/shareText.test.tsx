@@ -164,7 +164,7 @@ jest.mock('@react-navigation/native', () => ({
   // The arrow at the top of an open category reads the navigator.
   useNavigation: () => ({ navigate: () => {} }),
 }));
-jest.mock('../src/navigation/tabBarInset', () => ({ useTabBarInset: () => 0 }));
+jest.mock('../src/navigation/tabBarInset', () => ({ useTabBarInset: () => 0, useMinimalUi: () => false }));
 jest.mock('../src/navigation/tabBarVisibility', () => ({
   useTabBarScroll: () => ({}),
   hideTabBar: () => {},

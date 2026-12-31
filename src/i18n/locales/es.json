@@ -2201,6 +2201,18 @@
       "up": "Subir «{{title}}»",
       "down": "Bajar «{{title}}»"
     },
+    "options": "Cómo leer",
+    "continueAt": "Continuar en {{n}} de {{total}}",
+    "autoNext": "Seguir automáticamente",
+    "autoNextHelp": "Al llegar al número, se abre la siguiente súplica.",
+    "finished": "Las has leído todas.",
+    "finishedCounted": "Añadido al dhikr de hoy.",
+    "again": "Leer de nuevo",
+    "listen": "Escuchar «{{title}}»",
+    "remind": {
+      "morning": "Recordármelo cada mañana",
+      "evening": "Recordármelo cada tarde"
+    },
     "showOnEvery": "Mostrar en cada dua",
     "forNow": "Para este momento del día",
     "part": {
@@ -3383,7 +3395,7 @@
       "prayers": "Cada oración que has registrado, y tus notas",
       "sunnah": "Sunnah, witr y qiyam al-layl",
       "fasting": "Días de ayuno y sus intenciones",
-      "dhikr": "Series de tasbih completadas",
+      "dhikr": "Series de dhikr completadas",
       "quran": "Marcadores, ayat destacadas, planes de khatmah, última lectura, recitador y tafsir",
       "settings": "Apariencia, método de cálculo, notificaciones y widgets",
       "location": "Lugares guardados y coordenadas",

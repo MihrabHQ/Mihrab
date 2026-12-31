@@ -101,6 +101,8 @@ const STAYS: Record<string, string> = {
     'the chapter last opened in each Library book, on this device — a place in a text, kept like the Hadith tab\'s page and not a record of reading (hadith/libraryShelf.ts)',
   'mihrab.hadith.recentSearches.v1':
     'the last few searches in the Hadith tab that led to a hadith, offered again on this device — what was typed here, not a record to carry (hadith/recentSearches.ts)',
+  'mihrab.duas.progress.v1':
+    'where today’s adhkar were left on THIS phone — the counts and the dua, dropped after twelve hours; a group read to its end is recorded as dhikr, which travels (duas/duaProgress.ts)',
   'mihrab.hadith.isnadShown':
     'whether the hadith reader unfolds the chain of narrators — how a screen is drawn on this device (hadith/isnad.ts)',
   'mihrab.hadith.mode':

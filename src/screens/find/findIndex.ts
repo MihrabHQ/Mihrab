@@ -117,7 +117,7 @@ const ALL_FEATURES: readonly FindFeature[] = [
   { id: 'library', section: 'hadith', title: 'hadith.library.tab', blurb: 'find.library', Icon: BookIcon, to: { tab: 'HadithTab', params: { view: 'library' } }, words: 'books fiqh pdf kitab read', here: !IS_WEB_APP },
 
   { id: 'tasbih', section: 'dhikr', title: 'nav.tasbih', blurb: 'find.tasbih', Icon: TasbihIcon, to: { tab: 'DhikrTab', params: { view: 'tasbih' } }, words: 'counter beads tesbih zikir dhikr count 33' },
-  { id: 'duas', section: 'dhikr', title: 'nav.duas', blurb: 'find.duas', Icon: BookIcon, to: { tab: 'DhikrTab', params: { view: 'duas' } }, words: 'dua supplication adhkar azkar hisn muslim' },
+  { id: 'duas', section: 'dhikr', title: 'nav.duas', blurb: 'find.duas', Icon: BookIcon, to: { tab: 'DhikrTab', params: { view: 'duas' } }, words: 'dua supplication adhkar azkar hisn muslim one at a time reorder order reward virtue' },
   { id: 'dhikrReminders', section: 'dhikr', title: 'dhikr.remindersTitle', blurb: 'dhikr.remindersBlurb', Icon: NotificationsIcon, to: { screen: 'SettingsDhikrReminders' }, words: 'notification salawat istighfar' },
 
   { id: 'log', section: 'log', title: 'log.title', blurb: 'find.log', Icon: PenIcon, to: { tab: 'LogTab' }, words: 'journal tracker track streak missed qadha qada kaza stats' },

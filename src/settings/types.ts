@@ -595,6 +595,8 @@ export type PrayerAppSettings = {
   duaHideButtons: boolean;
   /** A group of duas opens one dua at a time, not as a list. */
   duaOneAtATime: boolean;
+  /** There, the tap that reaches a dua's number goes on to the next by itself. */
+  duaAutoNext: boolean;
   /**
    * Day-before fasting reminder — task #98.
    *
@@ -1140,6 +1142,7 @@ export const DEFAULT_SETTINGS: PrayerAppSettings = {
   duaShowHadith: false,
   duaHideButtons: false,
   duaOneAtATime: false,
+  duaAutoNext: true,
   fastingRemindersEnabled: false,
   // 8 PM by default — late enough to land after isha, early enough that
   // the user notices before sleeping.

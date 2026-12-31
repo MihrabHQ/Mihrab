@@ -48,7 +48,13 @@ export function DuaHadithGate({ packs }: { packs: PackSummary }) {
   );
 }
 
-export function DuaHadith({ ids, onOpen }: { ids: readonly string[]; onOpen?: (id: string) => void }) {
+/** Shown on every dua, a hadith is its first lines until it is tapped: some are the length of a page. */
+const BRIEF_LINES = 5;
+
+type Props = { ids: readonly string[]; brief?: boolean; onOpen?: (id: string) => void };
+
+export function DuaHadith({ ids, brief = false, onOpen }: Props) {
+  const [whole, setWhole] = useState(false);
   const { t, i18n } = useTranslation();
   const { palette } = useAppPalette();
   const readingText = useReadingText();
@@ -77,7 +83,11 @@ export function DuaHadith({ ids, onOpen }: { ids: readonly string[]; onOpen?: (i
     <>
       {texts.map(({ item, words, side }) => (
         <View key={item.id} style={[styles.box, styles.hadith, { backgroundColor: palette.controlBg }]} testID={`dua-hadith-${item.id}`}>
-          <Text style={[readingText.style(READING_BASE), side.style, { color: palette.text }]}>
+          <Text
+            numberOfLines={brief && !whole ? BRIEF_LINES : undefined}
+            onPress={brief ? () => setWhole(w => !w) : undefined}
+            style={[readingText.style(READING_BASE), side.style, { color: palette.text }]}
+          >
             {side.open}
             {words}
             {side.close}

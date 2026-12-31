@@ -677,6 +677,7 @@ async function loadSettingsUncached(): Promise<PrayerAppSettings> {
   merged.duaShowHadith = parsed.duaShowHadith === true;
   merged.duaHideButtons = parsed.duaHideButtons === true;
   merged.duaOneAtATime = parsed.duaOneAtATime === true;
+  merged.duaAutoNext = parsed.duaAutoNext !== false;
   // Issue #19. A typed guard rather than a presence check: this decides
   // whether the card prints a second clock time under every prayer, and a
   // truthy non-boolean from a hand-edited blob would turn it on silently.

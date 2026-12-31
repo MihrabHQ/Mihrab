@@ -2200,6 +2200,18 @@
       "up": "将“{{title}}”上移",
       "down": "将“{{title}}”下移"
     },
+    "options": "阅读方式",
+    "continueAt": "从第 {{n}} 则继续（共 {{total}} 则）",
+    "autoNext": "自动继续",
+    "autoNextHelp": "达到次数后，自动打开下一则祈祷文。",
+    "finished": "您已全部读完。",
+    "finishedCounted": "已计入今日迪克尔。",
+    "again": "再读一遍",
+    "listen": "聆听“{{title}}”",
+    "remind": {
+      "morning": "每天早晨提醒我",
+      "evening": "每天傍晚提醒我"
+    },
     "showOnEvery": "每则祈祷都显示",
     "forNow": "适合此时",
     "part": {
@@ -3382,7 +3394,7 @@
       "prayers": "你记录过的每一番礼拜，以及你的笔记",
       "sunnah": "圣行拜、威特尔拜和夜间拜",
       "fasting": "封斋的日子及其举意",
-      "dhikr": "已完成的赞念轮次",
+      "dhikr": "已完成的迪克尔组数",
       "quran": "书签、收藏的经文、通读计划、上次读到的位置、诵读者和经注",
       "settings": "外观、计算方法、通知和小组件",
       "location": "已保存的地点和坐标",

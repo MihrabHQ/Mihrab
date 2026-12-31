@@ -2200,6 +2200,18 @@
       "up": "Flytta ”{{title}}” uppåt",
       "down": "Flytta ”{{title}}” nedåt"
     },
+    "options": "Hur du läser",
+    "continueAt": "Fortsätt vid {{n}} av {{total}}",
+    "autoNext": "Gå vidare automatiskt",
+    "autoNextHelp": "När du når antalet öppnas nästa dua.",
+    "finished": "Du har läst alla.",
+    "finishedCounted": "Tillagt i dagens dhikr.",
+    "again": "Läs igen",
+    "listen": "Lyssna på ”{{title}}”",
+    "remind": {
+      "morning": "Påminn mig varje morgon",
+      "evening": "Påminn mig varje kväll"
+    },
     "showOnEvery": "Visa på varje dua",
     "forNow": "För den här tiden på dagen",
     "part": {
@@ -3382,7 +3394,7 @@
       "prayers": "Varje bön du har loggat, och dina anteckningar",
       "sunnah": "Sunnah, witr och qiyam al-layl",
       "fasting": "Dagar du fastat och deras avsikter",
-      "dhikr": "Avklarade tasbih-omgångar",
+      "dhikr": "Avklarade dhikr-omgångar",
       "quran": "Bokmärken, stjärnmärkta ayat, khatmah-planer, senast lästa, reciterare och tafsir",
       "settings": "Utseende, beräkningsmetod, aviseringar och widgetar",
       "location": "Sparade platser och koordinater",

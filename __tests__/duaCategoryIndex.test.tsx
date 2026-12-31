@@ -60,7 +60,7 @@ jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ navigate: () => {} }),
 }));
 
-jest.mock('../src/navigation/tabBarInset', () => ({ useTabBarInset: () => 0 }));
+jest.mock('../src/navigation/tabBarInset', () => ({ useTabBarInset: () => 0, useMinimalUi: () => false }));
 // No title bar on a tab: the page clears the status bar itself, and the
 // number it clears it by comes from a hook with no provider in this tree.
 jest.mock('../src/navigation/useTabPageTop', () => ({

@@ -2200,6 +2200,18 @@
       "up": "“{{title}}” duasını yukarı taşı",
       "down": "“{{title}}” duasını aşağı taşı"
     },
+    "options": "Okuma şekli",
+    "continueAt": "{{n}}/{{total}} ile devam et",
+    "autoNext": "Kendiliğinden ilerle",
+    "autoNextHelp": "Sayıya ulaşınca sonraki dua açılır.",
+    "finished": "Hepsini okudunuz.",
+    "finishedCounted": "Bugünün zikrine eklendi.",
+    "again": "Tekrar oku",
+    "listen": "“{{title}}” duasını dinle",
+    "remind": {
+      "morning": "Her sabah hatırlat",
+      "evening": "Her akşam hatırlat"
+    },
     "showOnEvery": "Her duada göster",
     "forNow": "Günün bu vakti için",
     "part": {
@@ -3382,7 +3394,7 @@
       "prayers": "Kaydettiğiniz her namaz ve notlarınız",
       "sunnah": "Sünnet, vitir ve gece namazı",
       "fasting": "Tutulan oruçlar ve niyetleri",
-      "dhikr": "Tamamlanan tesbih turları",
+      "dhikr": "Tamamlanan zikir setleri",
       "quran": "Yer imleri, yıldızlı ayetler, hatim planları, kaldığınız yer, kari ve tefsir",
       "settings": "Görünüm, hesaplama yöntemi, bildirimler ve widget'lar",
       "location": "Kayıtlı yerler ve koordinatlar",

@@ -47,7 +47,9 @@ jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ navigate: () => {} }),
 }));
 jest.mock('../src/navigation/useAndroidSubScreenBack', () => ({ useAndroidSubScreenBack: () => {} }));
-jest.mock('../src/navigation/tabBarInset', () => ({ useTabBarInset: () => 0 }));
+jest.mock('../src/navigation/tabBarInset', () => ({ useTabBarInset: () => 0, useMinimalUi: () => false }));
+const mockRecord = jest.fn();
+jest.mock('../src/practice/practiceStore', () => ({ ...jest.requireActual('../src/practice/practiceStore'), recordDhikrSet: () => mockRecord() }));
 jest.mock('../src/navigation/useTabPageTop', () => ({ useTabPageTop: () => 12 }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 
@@ -57,6 +59,8 @@ import { arrange, moved } from '../src/duas/duaOrder';
 import { partsOf } from '../src/duas/duaParts';
 import { updateHadithRecord } from '../src/hadith/hadithStore';
 import { EMPTY_HADITH_RECORD } from '../src/hadith/hadithRecord';
+import AsyncStorage from '../src/storage/appStorage';
+import { _resetDuaProgress, coerceDuaProgress, DUA_PROGRESS_KEY, hydrateDuaProgress, KEEP_MS } from '../src/duas/duaProgress';
 import DUA_ENTRIES from '../src/duas/duaEntries.json';
 import WITHHELD from '../src/hadith/withheld.json';
 
@@ -77,48 +81,159 @@ const open = (category: string) => {
 };
 const morning = duasByCategory('morning');
 
-beforeEach(() => {
+beforeEach(async () => {
+  await AsyncStorage.removeItem(DUA_PROGRESS_KEY);
+  jest.useFakeTimers({ doNotFake: ['setImmediate', 'nextTick', 'queueMicrotask'] });
   mockSettings = {};
+  mockRecord.mockClear();
+  _resetDuaProgress();
 });
+afterEach(() => jest.useRealTimers());
 
-test('one dua is on the page, the bar says which, and Next goes on', () => {
+const byId = (root: ReactTestInstance, id: string) => root.findAll(n => n.props.testID === id && (typeof n.props.onPress === 'function' || typeof n.props.onValueChange === 'function'))[0];
+const pressId = (root: ReactTestInstance, id: string) => {
+  const b = byId(root, id);
+  if (!b) throw new Error(`no "${id}"`);
+  act(() => b.props.onPress());
+};
+/** Past what a tap too many is ignored for. */
+const wait = (ms = 2000) => act(() => jest.advanceTimersByTime(ms));
+
+test('one dua is on the page, the bar says which, and the button goes on', () => {
   mockSettings = { duaOneAtATime: true };
   const root = open('morning');
   expect(words(root)).toContain(`1 of ${morning.length}`);
   expect(words(root)).toContain(morning[0]!.titleEn);
   expect(words(root)).not.toContain(morning[1]!.titleEn);
-  press(root, 'duas.next');
+  pressId(root, 'duas-main');
   expect(words(root)).toContain(`2 of ${morning.length}`);
   expect(words(root)).toContain(morning[1]!.titleEn);
   expect(words(root)).not.toContain(morning[0]!.titleEn);
-  press(root, 'Previous');
+  pressId(root, 'duas-back');
   expect(words(root)).toContain(`1 of ${morning.length}`);
 });
 
-test('the list is one tap away, and the way back to it is kept', () => {
+test('the list is one tap away, and the way back goes on where it was left', () => {
   const root = open('morning');
   expect(words(root)).toContain(morning[1]!.titleEn);
   press(root, 'duas.oneAtATime');
   expect(mockSettings.duaOneAtATime).toBe(true);
   expect(words(root)).not.toContain(morning[1]!.titleEn);
-  press(root, 'duas.asList');
-  expect(mockSettings.duaOneAtATime).toBe(false);
-  expect(words(root)).toContain(morning[1]!.titleEn);
+  pressId(root, 'duas-forward');
+  pressId(root, 'duas-as-list');
+  expect(words(root)).toContain(morning[2]!.titleEn);
+  press(root, 'duas.continueAt');
+  expect(words(root)).toContain(`2 of ${morning.length}`);
 });
 
-test('the count is the dua on the page, and a finished group begins again uncounted', () => {
+/** The first dua that is counted, and is not of surahs: the bismillah said three times. */
+const at = morning.findIndex(d => (d.repeat ?? 0) > 1 && !d.parts);
+const times = morning[at]!.repeat!;
+const goTo = (root: ReactTestInstance, to: number) => {
+  for (let i = 0; i < to; i++) pressId(root, 'duas-forward');
+};
+const shows = (root: ReactTestInstance, n: number) => expect(words(root)).toContain(`${n} of ${morning.length}`);
+
+test('counted out, it goes on by itself, and a tap too many is nothing', () => {
   mockSettings = { duaOneAtATime: true };
   const root = open('morning');
-  const at = morning.findIndex(d => (d.repeat ?? 0) > 1 && !d.parts);
-  for (let i = 0; i < at; i++) press(root, 'duas.next');
-  press(root, 'Tap to count');
-  expect(words(button(root, 'Tap to count')!)).toBe(`1/ ${morning[at]!.repeat}`);
-  for (let i = at; i < morning.length - 1; i++) press(root, 'duas.next');
-  press(root, 'common.done');
-  press(root, 'duas.cat.morning');
-  expect(words(root)).toContain(`1 of ${morning.length}`);
-  for (let i = 0; i < at; i++) press(root, 'duas.next');
-  expect(words(button(root, 'Tap to count')!)).toBe(`0/ ${morning[at]!.repeat}`);
+  goTo(root, at);
+  for (let i = 0; i < times; i++) pressId(root, 'duas-main');
+  shows(root, at + 1);
+  // The thumb was quicker than the page.
+  pressId(root, 'duas-main');
+  shows(root, at + 1);
+  wait(700);
+  shows(root, at + 2);
+  pressId(root, 'duas-main');
+  expect(words(byId(root, 'duas-main')!)).toBe(`0/ ${morning[at + 1]!.repeat}`);
+  wait();
+  pressId(root, 'duas-main');
+  expect(words(byId(root, 'duas-main')!)).toBe(`1/ ${morning[at + 1]!.repeat}`);
+});
+
+test('two taps before the page is drawn again are two', () => {
+  mockSettings = { duaOneAtATime: true };
+  const root = open('morning');
+  goTo(root, at);
+  const tap = byId(root, 'duas-main')!.props.onPress;
+  act(() => {
+    tap();
+    tap();
+  });
+  expect(words(byId(root, 'duas-main')!)).toBe(`2/ ${times}`);
+});
+
+test('and waits to be told where the reader wants it to', () => {
+  mockSettings = { duaOneAtATime: true, duaAutoNext: false };
+  const root = open('morning');
+  goTo(root, at);
+  for (let i = 0; i < times; i++) pressId(root, 'duas-main');
+  wait();
+  shows(root, at + 1);
+  expect(words(byId(root, 'duas-main')!)).toBe('duas.next');
+  pressId(root, 'duas-main');
+  shows(root, at + 2);
+});
+
+test('a step back while it is about to go on is a step back', () => {
+  mockSettings = { duaOneAtATime: true };
+  const root = open('morning');
+  goTo(root, at);
+  for (let i = 0; i < times; i++) pressId(root, 'duas-main');
+  pressId(root, 'duas-back');
+  wait();
+  shows(root, at);
+});
+
+test('read to the end: said, written down as dhikr, and the next reading begins at the first, uncounted', () => {
+  mockSettings = { duaOneAtATime: true };
+  const root = open('morning');
+  goTo(root, at);
+  pressId(root, 'duas-main');
+  goTo(root, morning.length - 1 - at);
+  for (let i = 0; i < morning[morning.length - 1]!.repeat!; i++) pressId(root, 'duas-main');
+  wait();
+  expect(words(root)).toContain('duas.finished');
+  expect(mockRecord).toHaveBeenCalledTimes(1);
+  expect(byId(root, 'duas-main')).toBeUndefined();
+  // The reminder for this time of day is offered where it is off.
+  expect(byId(root, 'duas-remind-morning')).toBeDefined();
+  press(root, 'duas.again');
+  shows(root, 1);
+  goTo(root, at);
+  expect(words(byId(root, 'duas-main')!)).toBe(`0/ ${times}`);
+});
+
+test('a group that is looked up and not recited is finished, and is no dhikr', () => {
+  mockSettings = { duaOneAtATime: true };
+  const root = open('lavatory');
+  pressId(root, 'duas-main');
+  pressId(root, 'duas-main');
+  expect(words(root)).toContain('duas.finished');
+  expect(mockRecord).not.toHaveBeenCalled();
+  expect(byId(root, 'duas-remind-morning')).toBeUndefined();
+});
+
+test('the app closed half way costs nothing for the day, and is forgotten by the next', () => {
+  const now = Date.parse('2027-01-01T06:00:00Z');
+  const kept = { counts: { a: [3, now - 60_000], b: [0, now], c: ['x', now] }, at: { morning: ['a', now - KEEP_MS + 1], evening: ['z', now - KEEP_MS] }, done: { sleep: [1, now] } };
+  expect(coerceDuaProgress(kept, now)).toEqual({ counts: { a: [3, now - 60_000] }, at: { morning: ['a', now - KEEP_MS + 1] }, done: { sleep: [1, now] } });
+  expect(coerceDuaProgress('no', now)).toEqual({ counts: {}, at: {}, done: {} });
+});
+
+test('it is there again after a start', async () => {
+  mockSettings = { duaOneAtATime: true };
+  const root = open('morning');
+  goTo(root, at);
+  pressId(root, 'duas-main');
+  wait();
+  await act(async () => undefined);
+  _resetDuaProgress();
+  await act(async () => void (await hydrateDuaProgress()));
+  const again = open('morning');
+  shows(again, at + 1);
+  expect(words(byId(again, 'duas-main')!)).toBe(`1/ ${times}`);
 });
 
 test('a part of a long group is gone to, one at a time as well', () => {
@@ -133,9 +248,17 @@ test('a hadith button only where there is a hadith, and none where buttons are h
   const chips = () => root.findAll(n => typeof n.props.onPress === 'function' && /^dua-hadith-/.test(String(n.props.testID)));
   const ids = new Set(chips().map(n => String(n.props.testID).slice('dua-hadith-'.length)));
   expect([...ids].sort()).toEqual(morning.filter(d => d.id in DUA_ENTRIES).map(d => d.id).sort());
-  press(root, 'duas.hideButtons');
+  pressId(root, 'duas-options');
+  act(() => byId(root, 'duas-hide-buttons')!.props.onValueChange(true));
   expect(chips()).toHaveLength(0);
   expect(root.findAll(n => /^dua-(say|mean)-/.test(String(n.props.testID)))).toHaveLength(0);
+});
+
+test('what is the Quran’s can be heard, and only that', () => {
+  const root = open('morning');
+  const heard = new Set(root.findAll(n => /^dua-listen-/.test(String(n.props.testID))).map(n => n.props.testID));
+  // Ayat al-Kursi, the first of the three Quls, and at-Tawbah's last ayah.
+  expect([...heard]).toEqual(['dua-listen-2-255', 'dua-listen-112-1', 'dua-listen-9-129']);
 });
 
 test('every entry is of a dua there is, and is not one the app withholds', () => {
@@ -178,25 +301,25 @@ describe('the reader’s own order', () => {
   test('is the order it is read in, one at a time as well, until it is put back', async () => {
     mockSettings = { duaOneAtATime: true };
     const root = open('morning');
-    press(root, 'duas.next');
-    press(root, 'duas.asList');
-    press(root, 'duas.changeOrder');
+    pressId(root, 'duas-forward');
+    pressId(root, 'duas-options');
+    pressId(root, 'duas-change-order');
     const third = morning[2]!;
     await tap(root, `dua-top-${third.id}`);
     expect(rows(root).slice(0, 3)).toEqual([third.id, morning[0]!.id, morning[1]!.id]);
     press(root, 'common.done');
-    press(root, 'duas.oneAtATime');
     expect(words(root)).toContain(third.titleEn);
     expect(words(root)).not.toContain(morning[0]!.titleEn);
-    press(root, 'duas.asList');
-    press(root, 'duas.changeOrder');
+    pressId(root, 'duas-options');
+    pressId(root, 'duas-change-order');
     await act(async () => button(root, 'duas.standardOrder')!.props.onPress());
     expect(rows(root)).toEqual(morning.map(d => d.id));
   });
 
   test('keeps a long group’s parts, and moves a dua within its own', async () => {
     const root = open('prayer');
-    press(root, 'duas.changeOrder');
+    pressId(root, 'duas-options');
+    pressId(root, 'duas-change-order');
     const parts = partsOf('prayer')!;
     const bowing = parts.find(p => p.id === 'bowing')!.duas;
     await tap(root, `dua-top-${bowing[1]!.id}`);

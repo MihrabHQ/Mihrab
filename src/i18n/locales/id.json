@@ -2200,6 +2200,18 @@
       "up": "Naikkan “{{title}}”",
       "down": "Turunkan “{{title}}”"
     },
+    "options": "Cara membaca",
+    "continueAt": "Lanjutkan dari {{n}} dari {{total}}",
+    "autoNext": "Lanjut otomatis",
+    "autoNextHelp": "Saat jumlahnya tercapai, doa berikutnya terbuka.",
+    "finished": "Anda telah membaca semuanya.",
+    "finishedCounted": "Ditambahkan ke zikir hari ini.",
+    "again": "Baca lagi",
+    "listen": "Dengarkan “{{title}}”",
+    "remind": {
+      "morning": "Ingatkan saya setiap pagi",
+      "evening": "Ingatkan saya setiap petang"
+    },
     "showOnEvery": "Tampilkan di setiap doa",
     "forNow": "Untuk waktu ini",
     "part": {
@@ -3382,7 +3394,7 @@
       "prayers": "Setiap salat yang Anda catat, beserta catatannya",
       "sunnah": "Salat sunah, witir, dan qiyamul lail",
       "fasting": "Hari puasa dan niatnya",
-      "dhikr": "Putaran tasbih yang selesai",
+      "dhikr": "Set zikir yang selesai",
       "quran": "Penanda, ayat berbintang, rencana khatam, terakhir dibaca, qari, dan tafsir",
       "settings": "Tampilan, metode perhitungan, notifikasi, dan widget",
       "location": "Tempat tersimpan dan koordinat",

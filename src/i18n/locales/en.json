@@ -2200,6 +2200,18 @@
       "up": "Move “{{title}}” up",
       "down": "Move “{{title}}” down"
     },
+    "options": "How to read",
+    "continueAt": "Continue at {{n}} of {{total}}",
+    "autoNext": "Go on by itself",
+    "autoNextHelp": "When you reach the number, the next dua opens.",
+    "finished": "You have read them all.",
+    "finishedCounted": "Added to today's dhikr.",
+    "again": "Read again",
+    "listen": "Listen to “{{title}}”",
+    "remind": {
+      "morning": "Remind me every morning",
+      "evening": "Remind me every evening"
+    },
     "showOnEvery": "Show on every dua",
     "forNow": "For this time of day",
     "part": {
@@ -3382,7 +3394,7 @@
       "prayers": "Every prayer you have logged, and your notes",
       "sunnah": "Sunnah, Witr and Qiyam al-Layl",
       "fasting": "Days fasted and their intentions",
-      "dhikr": "Completed tasbih sets",
+      "dhikr": "Completed dhikr sets",
       "quran": "Bookmarks, starred ayat, khatmah plans, last read, reciter and tafsir",
       "settings": "Appearance, calculation method, notifications and widgets",
       "location": "Saved places and coordinates",

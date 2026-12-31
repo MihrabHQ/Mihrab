@@ -48,14 +48,16 @@ export function invalidateReduceMotionCache(): void {
   reduceMotionCache = null;
 }
 
-/** Tick — used for tasbih increments. ~10 ms on Android, default haptic on iOS. */
+/** Tick — used for tasbih and dua counts. ~10 ms on Android, a light knock on iOS. */
 export async function hapticTick(): Promise<void> {
   if (await isReduceMotionEnabled()) return;
   if (Platform.OS === 'android') {
     Vibration.vibrate(10);
+  } else if (TapticEngine?.impact) {
+    // A knock, not the core pulse: that one runs on for near half a second,
+    // which over a hundred counts is one long buzz.
+    TapticEngine.impact('light');
   } else {
-    // iOS doesn't expose a granular short tick via core Vibration — falls
-    // back to the default pulse, which is short.
     Vibration.vibrate();
   }
 }

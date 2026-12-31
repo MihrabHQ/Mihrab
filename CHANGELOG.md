@@ -8,18 +8,31 @@ All notable changes to this project are documented here. The format is inspired 
 
 - **Duas one at a time.** A group of duas (morning, evening, after prayer and
   the rest) can be read one dua to a page, with a bar that says how far you
-  are, and the counter and Next always under your thumb. "Show as a list"
-  brings the list back; the choice is kept.
+  are. One large button under your thumb counts, goes on to the next dua by
+  itself when the number is reached, and is Next where a dua is said once. A
+  swipe turns the page too, and the screen stays on while you read.
+- **Your place is kept.** Close the app half way through the morning's adhkar
+  and it goes on where you were, counts and all. The list of groups shows what
+  is begun and what is done today.
+- **The end of the adhkar.** Read to the end, the morning's, the evening's,
+  sleep's and those after prayer are added to the day's dhikr on Today and in
+  the Log, and the reminder for them is one switch away.
 - **The hadith of a dua, on its card.** 133 duas have a Hadith button that
   shows why the dua is said and what is promised for it, in your hadith
   language, with who reported it, its grade and the way to its explanation.
   It is read from the hadith you download in the Hadith tab.
-- **Your own order.** "Change the order" in a group of duas, or in your saved
-  ones, puts the ones you know at the top and the one you are learning under
-  them. It follows you to your other devices, and one tap brings the standard
-  order back.
-- **Fewer buttons on the duas.** "Hide the other buttons" leaves on each card
-  only what you chose to show on every dua.
+- **Hear the duas that are from the Quran**, in the reciter you have chosen.
+- **Your own order.** A group of duas, or your saved ones, can be put in the
+  order you know them. It follows you to your other devices, and one tap
+  brings the standard order back.
+- **One place for how duas are shown.** What every card shows, the reminder
+  and the order are behind the ⋯ beside the group, and no longer over its
+  first dua. "Hide the other buttons" leaves on each card only what you chose.
+
+### Changed
+
+- **Counting on an iPhone** is felt as a light tap in Tasbih and in the duas,
+  where each count was a buzz of near half a second.
 
 ### Fixed
 

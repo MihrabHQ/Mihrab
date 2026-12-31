@@ -48,7 +48,7 @@ jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ navigate: mockNavigate, setParams: mockSetParams }),
   useRoute: () => ({ params: mockParams }),
 }));
-jest.mock('../src/navigation/tabBarInset', () => ({ useTabBarInset: () => 0 }));
+jest.mock('../src/navigation/tabBarInset', () => ({ useTabBarInset: () => 0, useMinimalUi: () => false }));
 jest.mock('../src/responsive/breakpoints', () => ({ useBreakpoint: () => 'compact' }));
 jest.mock('../src/hooks/useKeyboardInset', () => ({ useKeyboardInset: () => 0 }));
 jest.mock('../src/responsive/sheetSides', () => ({ useSheetSides: () => ({ left: 0, right: 0 }) }));

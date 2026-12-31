@@ -2201,6 +2201,18 @@
       "up": "Monter « {{title}} »",
       "down": "Descendre « {{title}} »"
     },
+    "options": "Mode de lecture",
+    "continueAt": "Reprendre à {{n}} sur {{total}}",
+    "autoNext": "Continuer automatiquement",
+    "autoNextHelp": "Une fois le nombre atteint, l'invocation suivante s'ouvre.",
+    "finished": "Vous les avez toutes lues.",
+    "finishedCounted": "Ajouté au dhikr du jour.",
+    "again": "Relire",
+    "listen": "Écouter « {{title}} »",
+    "remind": {
+      "morning": "Me le rappeler chaque matin",
+      "evening": "Me le rappeler chaque soir"
+    },
     "showOnEvery": "Afficher sur chaque dua",
     "forNow": "Pour ce moment de la journée",
     "part": {
@@ -3383,7 +3395,7 @@
       "prayers": "Chaque prière que vous avez notée, et vos remarques",
       "sunnah": "Sunnah, Witr et Qiyam al-Layl",
       "fasting": "Jours de jeûne et leurs intentions",
-      "dhikr": "Séries de tasbih terminées",
+      "dhikr": "Séries de dhikr terminées",
       "quran": "Signets, ayat favorites, plans de khatmah, dernière lecture, récitateur et tafsir",
       "settings": "Apparence, méthode de calcul, notifications et widgets",
       "location": "Lieux enregistrés et coordonnées",
