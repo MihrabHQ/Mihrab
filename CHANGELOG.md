@@ -31,6 +31,9 @@ All notable changes to this project are documented here. The format is inspired 
 
 ### Changed
 
+- **Egypt's times for 2027 are on the published minute** at 76 of its 77
+  places; at Taba they are 2 to 3 minutes later than the printed ones until
+  its next calculation. Installed apps take the new list by themselves.
 - **More room between the app's own suggestions.** The sheets that each
   appear once (alerts, the Sky theme, Instagram, what the mushaf can do) now
   keep at least three days apart, whichever page they belong to, and a day

@@ -80,10 +80,12 @@ describe('a table reprinted every year (Bulgaria)', () => {
     expect(correctionFor('bulgaria', lat, lon, y, m - 1, d + 1)).toEqual(
       entries.some(e => e.startsWith(`${y}-${String(m).padStart(2, '0')}-${String(d + 1).padStart(2, '0')} `)) ? expect.anything() : undefined,
     );
-    const eg = require('../src/providers/data/egyptCorrections.json') as { points: Record<string, string[]> };
-    const [ep, ee] = Object.entries(eg.points).find(([, e]) => e.length > 0)!;
+    const eg = require('../src/providers/data/egyptCorrections.json') as { to: string; points: Record<string, string[]> };
+    // One of the list's last year: the same day a year on is past every day it covers.
+    const last = eg.to.slice(0, 4);
+    const [ep, ee] = Object.entries(eg.points).find(([, e]) => e.some(x => x.startsWith(last)))!;
     const [elat, elon] = ep.split(',').map(Number);
-    const [ed] = ee[0].split(' ');
+    const [ed] = ee.find(x => x.startsWith(last))!.split(' ');
     const [ey, em, edd] = ed.split('-').map(Number);
     expect(correctionFor('egypt', elat, elon, ey + 1, em - 1, edd)).toBeUndefined();
   });
