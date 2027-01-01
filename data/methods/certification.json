@@ -7,14 +7,14 @@
       {
         "tables": "Sweden — Islamiska Förbundet’s tables",
         "places": 108,
-        "times": 467916,
+        "times": 467922,
         "off": 0,
         "offWithoutCorrections": 84,
         "from": "2026-01-01",
         "to": "2027-12-31",
         "setAside": {
           "misplaced": [],
-          "sourceFaults": 854,
+          "sourceFaults": 853,
           "copiedRows": 0
         }
       }
