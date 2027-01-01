@@ -16,7 +16,7 @@ import mihrab.methods.REVISIONS
  * those the days the app left stand, and the app is started for more.
  */
 object NativeDays {
-  val MAY_ANSWER: Set<String> = setOf("sweden", "diyanet", "morocco", "algeria", "indonesia", "tatarstan", "cdum", "albania", "bulgaria", "egypt", "kuwait", "qatar", "jordan", "kazakhstan", "brunei", "banuri", "uae", "tehran", "wifaq", "tunisia", "saudi", "norway", "maldives", "oman", "srilanka", "mjc", "iggo")
+  val MAY_ANSWER: Set<String> = setOf("sweden", "diyanet", "morocco", "algeria", "indonesia", "tatarstan", "cdum", "albania", "bulgaria", "egypt", "kuwait", "qatar", "jordan", "kazakhstan", "brunei", "banuri", "uae", "tehran", "wifaq", "tunisia", "norway", "maldives", "oman", "srilanka", "mjc", "iggo")
 
 
   /** `revision`: the method's, as the days on this phone were made with it. */

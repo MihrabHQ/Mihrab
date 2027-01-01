@@ -26,7 +26,7 @@ export const METHOD_REVISION = {
   uae: 1,
   tehran: 1,
   wifaq: 2,
-  saudi: 1,
+  saudi: 2,
   norway: 1,
   maldives: 1,
   srilanka: 1,
