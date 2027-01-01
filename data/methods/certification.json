@@ -736,7 +736,7 @@
         "places": 1,
         "times": 558,
         "off": 0,
-        "offWithoutCorrections": 8,
+        "offWithoutCorrections": 2,
         "from": "2026-10-01",
         "to": "2027-01-31"
       }
@@ -744,9 +744,9 @@
     "corrections": {
       "from": "2026-10-01",
       "to": "2027-01-31",
-      "entries": 8,
-      "sha256": "e169f6e59a76caef79555471c29c870790a742f6a3ad294597d5877dfc4027ea"
+      "entries": 2,
+      "sha256": "2e4f3399a03becfb92a947f532dea82d679d5681f12d9aa895654b3c9c377487"
     },
-    "revision": 2
+    "revision": 3
   }
 }

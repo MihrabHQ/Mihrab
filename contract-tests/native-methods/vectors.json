@@ -28,7 +28,7 @@
   "oman": 1,
   "srilanka": 1,
   "iggo": 1,
-  "mjc": 2
+  "mjc": 3
  },
  "cases": [
   {
@@ -14830,8 +14830,8 @@
    "place": {
     "id": "mjc:cape-town",
     "name": "Cape Town",
-    "lat": -33.92,
-    "lon": 18.42,
+    "lat": -33.9204,
+    "lon": 18.4213,
     "tz": "Africa/Johannesburg"
    },
    "date": "2026-10-01",
@@ -14861,8 +14861,8 @@
    "place": {
     "id": "mjc:cape-town",
     "name": "Cape Town",
-    "lat": -33.92,
-    "lon": 18.42,
+    "lat": -33.9204,
+    "lon": 18.4213,
     "tz": "Africa/Johannesburg"
    },
    "date": "2026-11-11",
@@ -14892,8 +14892,8 @@
    "place": {
     "id": "mjc:cape-town",
     "name": "Cape Town",
-    "lat": -33.92,
-    "lon": 18.42,
+    "lat": -33.9204,
+    "lon": 18.4213,
     "tz": "Africa/Johannesburg"
    },
    "date": "2026-12-21",
@@ -14923,8 +14923,8 @@
    "place": {
     "id": "mjc:cape-town",
     "name": "Cape Town",
-    "lat": -33.92,
-    "lon": 18.42,
+    "lat": -33.9204,
+    "lon": 18.4213,
     "tz": "Africa/Johannesburg"
    },
    "date": "2027-01-31",
@@ -14954,8 +14954,8 @@
    "place": {
     "id": "mjc:cape-town",
     "name": "Cape Town",
-    "lat": -33.92,
-    "lon": 18.42,
+    "lat": -33.9204,
+    "lon": 18.4213,
     "tz": "Africa/Johannesburg"
    },
    "date": "2028-02-29",
@@ -14985,8 +14985,8 @@
    "place": {
     "id": "mjc:cape-town",
     "name": "Cape Town",
-    "lat": -33.92,
-    "lon": 18.42,
+    "lat": -33.9204,
+    "lon": 18.4213,
     "tz": "Africa/Johannesburg"
    },
    "date": "2028-12-31",

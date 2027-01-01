@@ -22,7 +22,7 @@
  * months read it is off on one in the third. Every other time printed in October and December 2026
  * and January 2027 is on this minute or one either side; the correction list holds those.
  *
- * From MihrabHQ/mihrab-methods, revision 2.
+ * From MihrabHQ/mihrab-methods, revision 3.
  */
 
 const R = Math.PI / 180;

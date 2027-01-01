@@ -30,7 +30,7 @@ export const METHOD_REVISION = {
   norway: 1,
   maldives: 1,
   srilanka: 1,
-  mjc: 2,
+  mjc: 3,
   iggo: 1,
   oman: 1,
   tunisia: 6,

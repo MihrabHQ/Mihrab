@@ -119,7 +119,10 @@ describe('the methods repo', () => {
       const c = methodCurrency(a, today);
       const inForce = correctionsInForce(a);
       report.push(`method ${a.padEnd(10)} ${JSON.stringify(c)} inForce=${inForce.from}..${inForce.to} (${inForce.entries}) cert=${JSON.stringify(cert[a])}`);
-      expect(c.state).toBe('current');
+      // An authority that has not published its new days yet (Qatar, Jordan, Brunei, the Central Muftiate, each
+      // January): nothing newer is out there than the list in force, and the app says so itself.
+      const allThereIs = c.state === 'beyond' && inForce.to === cert[a]?.corrections?.to;
+      expect(`${a} ${allThereIs ? 'current' : c.state}`).toBe(`${a} current`);
     }
   });
   it('hijri overrides parse', async () => {
