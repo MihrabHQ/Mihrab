@@ -33,7 +33,7 @@ import { diyanetIshaDeg, nearestDiyanetPlace } from './diyanetMethod';
  * has (NativeDays.kt says what each was held to first, and
  * __tests__/nativeDays.test.ts holds the three lists to one another).
  */
-export const NATIVE_DAYS: readonly CorrectionAuthority[] = ['sweden', 'diyanet', 'morocco', 'algeria', 'indonesia', 'tatarstan', 'cdum', 'albania', 'bulgaria', 'egypt', 'kuwait', 'qatar', 'jordan', 'kazakhstan', 'brunei', 'banuri', 'uae', 'tehran', 'wifaq', 'tunisia', 'saudi', 'norway', 'maldives', 'oman', 'srilanka', 'mjc', 'iggo'];
+export const NATIVE_DAYS: readonly CorrectionAuthority[] = ['sweden', 'diyanet', 'morocco', 'algeria', 'indonesia', 'tatarstan', 'cdum', 'albania', 'bulgaria', 'kuwait', 'qatar', 'jordan', 'kazakhstan', 'brunei', 'banuri', 'uae', 'tehran', 'wifaq', 'tunisia', 'saudi', 'norway', 'maldives', 'oman', 'srilanka', 'mjc', 'iggo'];
 
 const mayAnswer = (a: CorrectionAuthority): boolean => NATIVE_DAYS.includes(a);
 

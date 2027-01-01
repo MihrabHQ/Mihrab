@@ -3,7 +3,7 @@
 /// android/…/NativeDays.kt says when one goes on the list. What they are for is
 /// FurtherAlerts.swift.
 enum NativeDays {
-  static let mayAnswer: Set<String> = ["sweden", "diyanet", "morocco", "algeria", "indonesia", "tatarstan", "cdum", "albania", "bulgaria", "egypt", "kuwait", "qatar", "jordan", "kazakhstan", "brunei", "banuri", "uae", "tehran", "wifaq", "tunisia", "saudi", "norway", "maldives", "oman", "srilanka", "mjc", "iggo"]
+  static let mayAnswer: Set<String> = ["sweden", "diyanet", "morocco", "algeria", "indonesia", "tatarstan", "cdum", "albania", "bulgaria", "kuwait", "qatar", "jordan", "kazakhstan", "brunei", "banuri", "uae", "tehran", "wifaq", "tunisia", "saudi", "norway", "maldives", "oman", "srilanka", "mjc", "iggo"]
 
   /// `revision`: the method's, as the days on this iPhone were made with it.
   static func mayAnswer(_ authority: String, revision: Int, allowed: Set<String> = NativeDays.mayAnswer) -> Bool {

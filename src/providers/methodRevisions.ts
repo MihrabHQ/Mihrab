@@ -16,7 +16,7 @@ export const METHOD_REVISION = {
   cdum: 1,
   albania: 1,
   bulgaria: 2,
-  egypt: 1,
+  egypt: 2,
   kuwait: 1,
   qatar: 3,
   jordan: 1,
