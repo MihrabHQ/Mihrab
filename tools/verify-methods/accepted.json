@@ -42,32 +42,34 @@
   {
     "authority": "jakim",
     "place": "Baling (KDH04)",
-    "maxAbs": 4,
-    "note": "Kedah's rule is not read yet (README, Malaysia): its Asr runs up to 4 minutes after ours when the sun stands near the zenith (March to May, September), and a few other times by 2. The printed table is served; the method stands in only past its end."
-  },
-  {
-    "authority": "jakim",
-    "place": "Kulim (KDH05)",
-    "maxAbs": 4,
-    "note": "Kedah's rule is not read yet (README, Malaysia): its Asr runs up to 4 minutes after ours when the sun stands near the zenith (March to May, September), and a few other times by 2. The printed table is served; the method stands in only past its end."
-  },
-  {
-    "authority": "jakim",
-    "place": "Sungai Petani (KDH02)",
-    "maxAbs": 4,
-    "note": "Kedah's rule is not read yet (README, Malaysia): its Asr runs up to 4 minutes after ours when the sun stands near the zenith (March to May, September), and a few other times by 2. The printed table is served; the method stands in only past its end."
+    "from": "2027-01-01",
+    "to": "2027-12-31",
+    "maxAbs": 3,
+    "note": "Kedah's zones are KDH01's times and whole minutes a Hijri month (README, Malaysia); in 2027 some of them change inside the month, about the equinoxes, and its Asr most of all. The printed table is served; the method stands in only past its end."
   },
   {
     "authority": "jakim",
     "place": "Gunung Jerai (KDH07)",
-    "maxAbs": 4,
-    "note": "Kedah's rule is not read yet (README, Malaysia): its Asr runs up to 4 minutes after ours when the sun stands near the zenith (March to May, September), and a few other times by 2. The printed table is served; the method stands in only past its end."
+    "from": "2027-01-01",
+    "to": "2027-12-31",
+    "maxAbs": 3,
+    "note": "Kedah's zones are KDH01's times and whole minutes a Hijri month (README, Malaysia); in 2027 some of them change inside the month, about the equinoxes, and its Asr most of all. The printed table is served; the method stands in only past its end."
   },
   {
     "authority": "jakim",
-    "place": "Langkawi (KDH06)",
-    "maxAbs": 4,
-    "note": "Kedah's rule is not read yet (README, Malaysia): its Asr runs up to 4 minutes after ours when the sun stands near the zenith (March to May, September), and a few other times by 2. The printed table is served; the method stands in only past its end."
+    "place": "Kulim (KDH05)",
+    "from": "2027-01-01",
+    "to": "2027-12-31",
+    "maxAbs": 3,
+    "note": "Kedah's zones are KDH01's times and whole minutes a Hijri month (README, Malaysia); in 2027 some of them change inside the month, about the equinoxes, and its Asr most of all. The printed table is served; the method stands in only past its end."
+  },
+  {
+    "authority": "jakim",
+    "place": "Sungai Petani (KDH02)",
+    "from": "2027-01-01",
+    "to": "2027-12-31",
+    "maxAbs": 3,
+    "note": "Kedah's zones are KDH01's times and whole minutes a Hijri month (README, Malaysia); in 2027 some of them change inside the month, about the equinoxes, and its Asr most of all. The printed table is served; the method stands in only past its end."
   },
   {
     "authority": "kemenag",

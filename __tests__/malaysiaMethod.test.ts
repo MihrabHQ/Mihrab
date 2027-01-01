@@ -53,6 +53,21 @@ describe('JAKIM’s zone times', () => {
     expect(within1 / total).toBeGreaterThan(0.997);
   });
 
+  it('gives Kedah’s zones KDH01’s minute and whole ones over it, which change with the Hijri month alone', () => {
+    const over = (zone: number, m: number, d: number) => {
+      const a = jakimTimes(zone, 2028, m, d)!, b = jakimTimes(5, 2028, m, d)!;
+      return (['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'] as const).map(k => (a[k].getTime() - b[k].getTime()) / 60_000);
+    };
+    // Padang Terap and Sik: the same all year
+    expect(over(7, 0, 15)).toEqual([-1, -2, -1, -1, -1, -1]);
+    expect(over(7, 6, 15)).toEqual([-1, -2, -1, -1, -1, -1]);
+    // Baling: Ramadan 1449 begins on 28 January 2028; its first and last days are the same, and the year has more than one set
+    expect(over(8, 1, 24)).toEqual(over(8, 0, 30));
+    expect(new Set(Array.from({ length: 12 }, (_, m) => over(8, m, 15).join())).size).toBeGreaterThan(4);
+    // and a reader's second Asr is later than the first there too
+    expect(jakimTimes(8, 2028, 2, 20, 2)!.asr.getTime()).toBeGreaterThan(jakimTimes(8, 2028, 2, 20)!.asr.getTime() + 40 * 60_000);
+  });
+
   it('is what method 17 computes for a zone', () => {
     const at = computeLocalAdhanInstants({ latitude: 3.14, longitude: 101.69, date: new Date(2027, 0, 15), calculationMethod: 17, school: 0, jakimZone: 58 });
     const z = jakimTimes(58, 2027, 0, 15)!;

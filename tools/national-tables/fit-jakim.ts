@@ -8,6 +8,9 @@
  *   npx tsx tools/national-tables/fit-jakim.ts 43 53 60   fits those zones on the days held, and writes them
  *   npx tsx tools/national-tables/fit-jakim.ts --half 43  the same on every other day, and says what the days left out give (writes nothing)
  *
+ * Not for Kedah's zones 6 to 11, which are KDH01's times and whole minutes a
+ * Hijri month: `fit-kedah.py`.
+ *
  * For when a state redraws its zones (Selangor's and Sarawak's, 1 January
  * 2027) — run it with a whole year held, in January.
  *
@@ -23,7 +26,7 @@ import { ROOT } from './write';
 
 const FILE = path.join(ROOT, 'src/providers/data/jakimMethodZones.json');
 type Fit = { c: [number, number[][]][]; asr0h?: number };
-const zones = JSON.parse(fs.readFileSync(FILE, 'utf8')) as Record<string, Fit>;
+const zones = JSON.parse(fs.readFileSync(FILE, 'utf8')) as Record<string, Fit>; // or `of` another zone: the method reads both
 /** The module's own table, which a trial fit is put into. */
 const live = require(FILE) as Record<string, Fit>;
 const TRIAL = 'trial';

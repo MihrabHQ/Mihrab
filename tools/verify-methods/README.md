@@ -160,7 +160,14 @@ within a minute; 2024, held out of the fit, 92.5 % (98.7 % within a minute
   shifted by whole minutes, as do JHR02, JHR04 and PHG02.
 - **Asr in Negeri Sembilan, Penang and Perak** (60–85 a year per zone), not
   smooth enough for any seasonal correction.
-- **Kedah** generally (20–130 a year per column).
+- **Kedah's other six zones, read on 1 January 2027**: each is KDH01's
+  printed time plus whole minutes set once for each Hijri month — in 2024,
+  2025 and 2026 not one day of theirs is off its month's minute, in 2027 a
+  hundred or so about the equinoxes. The minutes are the two latitudes' greatest difference in the
+  month (the least, for some columns), rounded up. Written that way
+  (`tools/national-tables/fit-kedah.py`) the seven zones are on the printed
+  minute 88–91 % of each year, where they were 80–84 %, and a difference of
+  two minutes or more is one in a hundred and twenty at most; what is left is KDH01's own.
 
 These look like each state's own software. The app serves JAKIM's table
 where it has one; this calculation is what it falls back to past the
