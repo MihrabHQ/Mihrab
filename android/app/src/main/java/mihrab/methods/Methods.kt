@@ -317,6 +317,12 @@ private fun kzSun(jd: Double): DoubleArray {
     return doubleArrayOf(asin(sin(e * RAD) * sin(L * RAD)) / RAD, q / 15 - kzFix(ra, 24.0))
 }
 
+/** The margin the Administration prints a place's day with: Alatau has the north's five minutes from 4 August to 31 December 2027. */
+fun kazakhstanMarginOn(lat: Double, lon: Double, year: Int, month0: Int, day: Int): Double {
+    val d = (year * 100 + month0) * 100 + day
+    return if (abs(lat - 43.681261) < 1e-4 && abs(lon - 77.116046) < 1e-4 && d in 20270704..20271131) 5.0 else kazakhstanMargin(lat)
+}
+
 fun kazakhstanMargin(lat: Double): Double = if (lat >= 48) 5.0 else 3.0
 
 /** Before rounding: the six times, and second the sunset the method prints beside Maghrib. */
@@ -340,7 +346,7 @@ fun kazakhstanRawMinutes(lat: Double, lon: Double, year: Int, month0: Int, day: 
     val portion = (15.0 / 60) * kzFix(sunrise - sunset, 24.0)
     if (!fajr.isFinite() || kzFix(sunrise - fajr, 24.0) > portion) fajr = sunrise - portion
     if (!isha.isFinite() || kzFix(isha - sunset, 24.0) > portion) isha = sunset + portion
-    val margin = kazakhstanMargin(lat)
+    val margin = kazakhstanMarginOn(lat, lon, year, month0, day)
     fun ut(h: Double) = (h - lon / 15) * 60
     return Pair(DayMinutes(ut(fajr), ut(sunrise) - margin, ut(dhuhr) + margin, ut(asr) + margin, ut(sunset) + margin, ut(isha)), ut(sunset))
 }
@@ -1852,22 +1858,26 @@ private fun mjcSun(jd: Double): DoubleArray {
     return doubleArrayOf(Math.asin(Math.sin(e * r) * Math.sin(l * r)) / r, q / 15 - mjcFix(ra, 24.0))
 }
 
+/** The declination (degrees) the MJC's noon shadow is of: Spencer's series at the day of the year, a day on, in a year of 366. */
+fun mjcShadowDeclination(year: Int, month: Int, day: Int): Double {
+    val g = 2 * Math.PI * (mjcJulian(year, month, day) - mjcJulian(year, 1, 1) + 2) / 366
+    return (0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g)) / (Math.PI / 180)
+}
+
 /** The six times in hours of UTC+2 (month 1-based), before rounding: the PrayTimes arithmetic, Muslim World League. */
 fun mjcRawHours(lat: Double, lon: Double, year: Int, month: Int, day: Int, asrShadow: Double = 1.0): DoubleArray {
     val r = Math.PI / 180
     val jdate = mjcJulian(year, month, day) - lon / (15 * 24)
     fun mid(t: Double) = mjcFix(12 - mjcSun(jdate + t)[1], 24.0)
-    fun at(angle: Double, t: Double, ccw: Boolean): Double {
+    fun at(angle: Double, t: Double, ccw: Boolean, noon: Double = mid(t)): Double {
         val dec = mjcSun(jdate + t)[0]
-        val noon = mid(t)
         val c = (-Math.sin(angle * r) - Math.sin(dec * r) * Math.sin(lat * r)) / (Math.cos(dec * r) * Math.cos(lat * r))
         if (!(c >= -1 && c <= 1)) return Double.NaN
         val h = Math.acos(c) / r / 15
         return if (ccw) noon - h else noon + h
     }
-    val asrDec = mjcSun(jdate + 13.0 / 24)[0]
-    val asrAngle = -Math.atan(1 / (asrShadow + Math.tan(Math.abs(lat - asrDec) * r))) / r
-    val raw = doubleArrayOf(at(18.0, 5.0 / 24, true), at(0.833, 6.0 / 24, true), mid(12.0 / 24), at(asrAngle, 13.0 / 24, false), at(0.833, 18.0 / 24, false), at(17.0, 18.0 / 24, false))
+    val asrAngle = -Math.atan(1 / (asrShadow + Math.tan(Math.abs(lat - mjcShadowDeclination(year, month, day)) * r))) / r
+    val raw = doubleArrayOf(at(18.0, 5.0 / 24, true), at(0.833, 6.0 / 24, true), mid(12.0 / 24), at(asrAngle, 0.0, false, mid(12.0 / 24)), at(0.833, 18.0 / 24, false), at(17.0, 18.0 / 24, false))
     return DoubleArray(6) { raw[it] + MJC_CLOCK / 60 - lon / 15 }
 }
 

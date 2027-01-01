@@ -5,9 +5,9 @@
   "diyanet": 2,
   "morocco": 3,
   "algeria": 1,
-  "indonesia": 2,
+  "indonesia": 3,
   "turkiyetakvimi": 2,
-  "kazakhstan": 1,
+  "kazakhstan": 2,
   "egypt": 2,
   "brunei": 1,
   "qatar": 3,
@@ -28,7 +28,7 @@
   "oman": 1,
   "srilanka": 1,
   "iggo": 1,
-  "mjc": 1
+  "mjc": 2
  },
  "cases": [
   {
@@ -3669,6 +3669,254 @@
     "asr": "2028-12-31T09:25:00.000Z",
     "maghrib": "2028-12-31T11:13:00.000Z",
     "isha": "2028-12-31T13:02:00.000Z"
+   }
+  },
+  {
+   "place": {
+    "id": "kazakhstan:159",
+    "name": "Алатау",
+    "lat": 43.681261,
+    "lon": 77.116046,
+    "tz": "Asia/Almaty"
+   },
+   "date": "2025-01-01",
+   "clock": {
+    "zone": "Asia/Almaty",
+    "offsetMinutes": 300,
+    "label": "Asia/Almaty"
+   },
+   "printed": {
+    "fajr": "05:59",
+    "sunrise": "07:22",
+    "dhuhr": "11:58",
+    "asr": "14:46",
+    "maghrib": "16:28",
+    "isha": "17:52"
+   },
+   "instants": {
+    "fajr": "2025-01-01T00:59:00.000Z",
+    "sunrise": "2025-01-01T02:22:00.000Z",
+    "dhuhr": "2025-01-01T06:58:00.000Z",
+    "asr": "2025-01-01T09:46:00.000Z",
+    "maghrib": "2025-01-01T11:28:00.000Z",
+    "isha": "2025-01-01T12:52:00.000Z"
+   }
+  },
+  {
+   "place": {
+    "id": "kazakhstan:159",
+    "name": "Алатау",
+    "lat": 43.681261,
+    "lon": 77.116046,
+    "tz": "Asia/Almaty"
+   },
+   "date": "2026-05-03",
+   "clock": {
+    "zone": "Asia/Almaty",
+    "offsetMinutes": 300,
+    "label": "Asia/Almaty"
+   },
+   "printed": {
+    "fajr": "03:10",
+    "sunrise": "04:39",
+    "dhuhr": "11:51",
+    "asr": "16:51",
+    "maghrib": "18:59",
+    "isha": "20:28"
+   },
+   "instants": {
+    "fajr": "2026-05-02T22:10:00.000Z",
+    "sunrise": "2026-05-02T23:39:00.000Z",
+    "dhuhr": "2026-05-03T06:51:00.000Z",
+    "asr": "2026-05-03T11:51:00.000Z",
+    "maghrib": "2026-05-03T13:59:00.000Z",
+    "isha": "2026-05-03T15:28:00.000Z"
+   }
+  },
+  {
+   "place": {
+    "id": "kazakhstan:159",
+    "name": "Алатау",
+    "lat": 43.681261,
+    "lon": 77.116046,
+    "tz": "Asia/Almaty"
+   },
+   "date": "2027-09-01",
+   "clock": {
+    "zone": "Asia/Almaty",
+    "offsetMinutes": 300,
+    "label": "Asia/Almaty"
+   },
+   "printed": {
+    "fajr": "03:51",
+    "sunrise": "05:10",
+    "dhuhr": "11:57",
+    "asr": "16:36",
+    "maghrib": "18:33",
+    "isha": "19:52"
+   },
+   "instants": {
+    "fajr": "2027-08-31T22:51:00.000Z",
+    "sunrise": "2027-09-01T00:10:00.000Z",
+    "dhuhr": "2027-09-01T06:57:00.000Z",
+    "asr": "2027-09-01T11:36:00.000Z",
+    "maghrib": "2027-09-01T13:33:00.000Z",
+    "isha": "2027-09-01T14:52:00.000Z"
+   }
+  },
+  {
+   "place": {
+    "id": "kazakhstan:159",
+    "name": "Алатау",
+    "lat": 43.681261,
+    "lon": 77.116046,
+    "tz": "Asia/Almaty"
+   },
+   "date": "2028-12-31",
+   "clock": {
+    "zone": "Asia/Almaty",
+    "offsetMinutes": 300,
+    "label": "Asia/Almaty"
+   },
+   "printed": {
+    "fajr": "05:59",
+    "sunrise": "07:22",
+    "dhuhr": "11:58",
+    "asr": "14:45",
+    "maghrib": "16:27",
+    "isha": "17:51"
+   },
+   "instants": {
+    "fajr": "2028-12-31T00:59:00.000Z",
+    "sunrise": "2028-12-31T02:22:00.000Z",
+    "dhuhr": "2028-12-31T06:58:00.000Z",
+    "asr": "2028-12-31T09:45:00.000Z",
+    "maghrib": "2028-12-31T11:27:00.000Z",
+    "isha": "2028-12-31T12:51:00.000Z"
+   }
+  },
+  {
+   "place": {
+    "id": "kazakhstan:159",
+    "name": "Алатау",
+    "lat": 43.681261,
+    "lon": 77.116046,
+    "tz": "Asia/Almaty"
+   },
+   "date": "2027-08-03",
+   "clock": {
+    "zone": "Asia/Almaty",
+    "offsetMinutes": 300,
+    "label": "Asia/Almaty"
+   },
+   "printed": {
+    "fajr": "03:07",
+    "sunrise": "04:39",
+    "dhuhr": "12:01",
+    "asr": "17:06",
+    "maghrib": "19:16",
+    "isha": "20:48"
+   },
+   "instants": {
+    "fajr": "2027-08-02T22:07:00.000Z",
+    "sunrise": "2027-08-02T23:39:00.000Z",
+    "dhuhr": "2027-08-03T07:01:00.000Z",
+    "asr": "2027-08-03T12:06:00.000Z",
+    "maghrib": "2027-08-03T14:16:00.000Z",
+    "isha": "2027-08-03T15:48:00.000Z"
+   }
+  },
+  {
+   "place": {
+    "id": "kazakhstan:159",
+    "name": "Алатау",
+    "lat": 43.681261,
+    "lon": 77.116046,
+    "tz": "Asia/Almaty"
+   },
+   "date": "2027-08-04",
+   "clock": {
+    "zone": "Asia/Almaty",
+    "offsetMinutes": 300,
+    "label": "Asia/Almaty"
+   },
+   "printed": {
+    "fajr": "03:08",
+    "sunrise": "04:38",
+    "dhuhr": "12:03",
+    "asr": "17:07",
+    "maghrib": "19:17",
+    "isha": "20:46"
+   },
+   "instants": {
+    "fajr": "2027-08-03T22:08:00.000Z",
+    "sunrise": "2027-08-03T23:38:00.000Z",
+    "dhuhr": "2027-08-04T07:03:00.000Z",
+    "asr": "2027-08-04T12:07:00.000Z",
+    "maghrib": "2027-08-04T14:17:00.000Z",
+    "isha": "2027-08-04T15:46:00.000Z"
+   }
+  },
+  {
+   "place": {
+    "id": "kazakhstan:159",
+    "name": "Алатау",
+    "lat": 43.681261,
+    "lon": 77.116046,
+    "tz": "Asia/Almaty"
+   },
+   "date": "2027-12-31",
+   "clock": {
+    "zone": "Asia/Almaty",
+    "offsetMinutes": 300,
+    "label": "Asia/Almaty"
+   },
+   "printed": {
+    "fajr": "05:58",
+    "sunrise": "07:20",
+    "dhuhr": "11:59",
+    "asr": "14:46",
+    "maghrib": "16:29",
+    "isha": "17:50"
+   },
+   "instants": {
+    "fajr": "2027-12-31T00:58:00.000Z",
+    "sunrise": "2027-12-31T02:20:00.000Z",
+    "dhuhr": "2027-12-31T06:59:00.000Z",
+    "asr": "2027-12-31T09:46:00.000Z",
+    "maghrib": "2027-12-31T11:29:00.000Z",
+    "isha": "2027-12-31T12:50:00.000Z"
+   }
+  },
+  {
+   "place": {
+    "id": "kazakhstan:159",
+    "name": "Алатау",
+    "lat": 43.681261,
+    "lon": 77.116046,
+    "tz": "Asia/Almaty"
+   },
+   "date": "2028-01-01",
+   "clock": {
+    "zone": "Asia/Almaty",
+    "offsetMinutes": 300,
+    "label": "Asia/Almaty"
+   },
+   "printed": {
+    "fajr": "05:59",
+    "sunrise": "07:22",
+    "dhuhr": "11:58",
+    "asr": "14:45",
+    "maghrib": "16:28",
+    "isha": "17:51"
+   },
+   "instants": {
+    "fajr": "2028-01-01T00:59:00.000Z",
+    "sunrise": "2028-01-01T02:22:00.000Z",
+    "dhuhr": "2028-01-01T06:58:00.000Z",
+    "asr": "2028-01-01T09:45:00.000Z",
+    "maghrib": "2028-01-01T11:28:00.000Z",
+    "isha": "2028-01-01T12:51:00.000Z"
    }
   },
   {
@@ -14582,8 +14830,8 @@
    "place": {
     "id": "mjc:cape-town",
     "name": "Cape Town",
-    "lat": -33.9249,
-    "lon": 18.4241,
+    "lat": -33.92,
+    "lon": 18.42,
     "tz": "Africa/Johannesburg"
    },
    "date": "2026-10-01",
@@ -14613,8 +14861,8 @@
    "place": {
     "id": "mjc:cape-town",
     "name": "Cape Town",
-    "lat": -33.9249,
-    "lon": 18.4241,
+    "lat": -33.92,
+    "lon": 18.42,
     "tz": "Africa/Johannesburg"
    },
    "date": "2026-11-11",
@@ -14624,7 +14872,7 @@
     "label": "Africa/Johannesburg"
    },
    "printed": {
-    "fajr": "04:02",
+    "fajr": "04:03",
     "sunrise": "05:37",
     "dhuhr": "12:30",
     "asr": "16:14",
@@ -14632,7 +14880,7 @@
     "isha": "20:53"
    },
    "instants": {
-    "fajr": "2026-11-11T02:02:00.000Z",
+    "fajr": "2026-11-11T02:03:00.000Z",
     "sunrise": "2026-11-11T03:37:00.000Z",
     "dhuhr": "2026-11-11T10:30:00.000Z",
     "asr": "2026-11-11T14:14:00.000Z",
@@ -14644,8 +14892,8 @@
    "place": {
     "id": "mjc:cape-town",
     "name": "Cape Town",
-    "lat": -33.9249,
-    "lon": 18.4241,
+    "lat": -33.92,
+    "lon": 18.42,
     "tz": "Africa/Johannesburg"
    },
    "date": "2026-12-21",
@@ -14675,8 +14923,8 @@
    "place": {
     "id": "mjc:cape-town",
     "name": "Cape Town",
-    "lat": -33.9249,
-    "lon": 18.4241,
+    "lat": -33.92,
+    "lon": 18.42,
     "tz": "Africa/Johannesburg"
    },
    "date": "2027-01-31",
@@ -14700,6 +14948,68 @@
     "asr": "2027-01-31T14:44:00.000Z",
     "maghrib": "2027-01-31T17:52:00.000Z",
     "isha": "2027-01-31T19:21:00.000Z"
+   }
+  },
+  {
+   "place": {
+    "id": "mjc:cape-town",
+    "name": "Cape Town",
+    "lat": -33.92,
+    "lon": 18.42,
+    "tz": "Africa/Johannesburg"
+   },
+   "date": "2028-02-29",
+   "clock": {
+    "zone": "Africa/Johannesburg",
+    "offsetMinutes": 120,
+    "label": "Africa/Johannesburg"
+   },
+   "printed": {
+    "fajr": "05:07",
+    "sunrise": "06:34",
+    "dhuhr": "12:59",
+    "asr": "16:37",
+    "maghrib": "19:23",
+    "isha": "20:44"
+   },
+   "instants": {
+    "fajr": "2028-02-29T03:07:00.000Z",
+    "sunrise": "2028-02-29T04:34:00.000Z",
+    "dhuhr": "2028-02-29T10:59:00.000Z",
+    "asr": "2028-02-29T14:37:00.000Z",
+    "maghrib": "2028-02-29T17:23:00.000Z",
+    "isha": "2028-02-29T18:44:00.000Z"
+   }
+  },
+  {
+   "place": {
+    "id": "mjc:cape-town",
+    "name": "Cape Town",
+    "lat": -33.92,
+    "lon": 18.42,
+    "tz": "Africa/Johannesburg"
+   },
+   "date": "2028-12-31",
+   "clock": {
+    "zone": "Africa/Johannesburg",
+    "offsetMinutes": 120,
+    "label": "Africa/Johannesburg"
+   },
+   "printed": {
+    "fajr": "03:55",
+    "sunrise": "05:38",
+    "dhuhr": "12:50",
+    "asr": "16:35",
+    "maghrib": "20:01",
+    "isha": "21:37"
+   },
+   "instants": {
+    "fajr": "2028-12-31T01:55:00.000Z",
+    "sunrise": "2028-12-31T03:38:00.000Z",
+    "dhuhr": "2028-12-31T10:50:00.000Z",
+    "asr": "2028-12-31T14:35:00.000Z",
+    "maghrib": "2028-12-31T18:01:00.000Z",
+    "isha": "2028-12-31T19:37:00.000Z"
    }
   }
  ]
