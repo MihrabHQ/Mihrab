@@ -4,17 +4,18 @@
  *
  *   https://www.e-solat.gov.my/index.php?r=esolatApi/takwimsolat&period=year&zone=SGR01
  *
- * A year per zone, 59 zones (`jakim-zones.ts`), one request each, 300 ms
+ * A year per zone, 69 zones (`jakim-zones.ts`), one request each, 300 ms
  * apart. Dates come as "31-Dis-2026" — Malay month names. The endpoint
  * serves the current year only (a `year` parameter is ignored), so the
  * window always ends on 31 December and the job runs daily in the first
  * week of January to pick the new year up; the phone computes JAKIM's own
- * method for the days in between.
+ * method for the days in between. The last days of the old year, which the
+ * endpoint drops with it, are kept from the table held (`withHeldPast`).
  *
  *   npx tsx tools/national-tables/jakim.ts
  */
-import { BuildError, changedPlaces, emitOutput, minutesOf, writeTable, type DayMinutes, type PlaceTable } from './write';
-import { JAKIM_ZONES, jakimPlaces } from './jakim-zones';
+import { BuildError, changedPlaces, emitOutput, minutesOf, withHeldPast, writeTable, type DayMinutes, type PlaceTable } from './write';
+import { JAKIM_ZONES, jakimPlaces, listChanges } from './jakim-zones';
 
 const ORIGIN = 'https://www.e-solat.gov.my';
 const UA = 'Mihrab dataset builder (+https://github.com/MihrabHQ/Mihrab; mihrab@elghamri.se)';
@@ -37,9 +38,10 @@ export function parseJakimYear(json: { prayerTime?: Row[]; status?: string }): R
   for (const r of json.prayerTime) {
     const fajr = minutesOf(r.fajr);
     let imsak = minutesOf(r.imsak);
-    // Perlis prints its Imsak equal to Subuh (the state publishes none);
-    // the customary ten minutes stand in, as for Singapore.
-    if (imsak >= fajr) imsak = fajr - 10;
+    // Perlis prints its Imsak equal to Subuh (the state publishes none), or on
+    // some days of 2027 the minute before; the customary ten minutes stand in,
+    // as for Singapore.
+    if (fajr - imsak < 5) imsak = fajr - 10;
     days[parseJakimDate(r.date)] = [
       imsak, fajr, minutesOf(r.syuruk), minutesOf(r.dhuhr),
       minutesOf(r.asr), minutesOf(r.maghrib), minutesOf(r.isha),
@@ -67,16 +69,21 @@ async function fetchZone(code: string): Promise<Record<string, DayMinutes>> {
 
 async function main(): Promise<number> {
   const today = process.env.TABLE_TODAY ?? new Date().toISOString().slice(0, 10);
+  // The codes first: one dealt to other towns answers as well as before.
+  const page = await fetch(`${ORIGIN}/`, { headers: { 'User-Agent': UA } });
+  if (!page.ok) throw new Error(`the zone list: HTTP ${page.status}`);
+  const moved = listChanges(await page.text());
+  if (moved.length) throw new BuildError(`e-Solat's zones are not the ones in jakim-zones.ts:\n  ${moved.join('\n  ')}`);
+
   const places: PlaceTable[] = [];
-  for (let i = 0; i < JAKIM_ZONES.length; i++) {
-    const z = JAKIM_ZONES[i];
+  for (const z of JAKIM_ZONES) {
     const days = await fetchZone(z.code);
     const [name, lat, lon] = z.towns[0];
-    places.push({ id: i + 1, name: `${z.code} · ${z.towns.map(t => t[0]).join(', ')}`, nameEn: `${name} (${z.code})`, lat, lon, days });
+    places.push({ id: z.id, before: z.before, name: `${z.code} · ${z.towns.map(t => t[0]).join(', ')}`, nameEn: `${name} (${z.code})`, lat, lon, days });
     console.log(`${z.code}: ${Object.keys(days).length} days`);
   }
   const changes = changedPlaces(places, 'malaysia');
-  writeTable(places, {
+  writeTable(withHeldPast(places, 'malaysia', today), {
     id: 'jakim',
     folder: 'malaysia',
     seedFile: 'src/providers/data/jakimSeed.json',

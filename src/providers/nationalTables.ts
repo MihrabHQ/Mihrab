@@ -3,7 +3,7 @@
  * per country, and the lookups the rest of the app needs:
  *
  *   • Singapore — MUIS, one table for the whole country (`muis`)
- *   • Malaysia — JAKIM e-Solat, 59 zones (`jakim`)
+ *   • Malaysia — JAKIM e-Solat, 69 zones (`jakim`)
  *   • London — the London Unified Prayer Timetable, one for the city (`london`)
  *   • Kyrgyzstan — the Spiritual Administration, 115 places (`kmdb`)
  *   • Tajikistan — the Islamic Centre, Dushanbe and eighteen towns (`shuro`)

@@ -1,7 +1,7 @@
 /**
  * Malaysia — JAKIM's zone times, as its e-Solat tables are computed.
  *
- * A zone's time is not one town's. Read off the tables for all 59 zones,
+ * A zone's time is not one town's. Read off the tables for every zone,
  * 2024–2026 (`tools/verify-methods/README.md`), each time is the extreme of
  * the zone: the sun at Fajr 18°, Isha 18°, sunrise and Maghrib at the
  * apparent horizon (−0°50′), Dhuhr at the transit, Asr at the shadow's
@@ -12,7 +12,11 @@
  * Pahang's Asr take the noon shadow from the declination at 00:00 UT of
  * the day, as Kemenag's does.
  *
- * Fitted on 2025–2026 and checked on 2024, the zone's printed minute for
+ * The zones redrawn on 1 January 2027 (Selangor's nine, five of Sarawak's)
+ * are fitted on 2027 (`tools/national-tables/fit-jakim.ts`), and so are Kuala
+ * Lumpur, which moved with them, and Perlis; fitted on every other day they
+ * print 93 to 97 % of the days left out, and the rest a minute off. The others
+ * are fitted on 2025–2026 and checked on 2024: the zone's printed minute for
  * most times; some states' Dhuhr and Asr, and Kedah's times generally,
  * follow a rule not yet read (see the README).
  */
@@ -21,7 +25,7 @@ import { preciseApparentSun } from './preciseSun';
 const RAD = Math.PI / 180;
 const DAY_MS = 86_400_000;
 
-/** Per zone (1-based, as `jakim-zones.ts` orders them): per prayer [margin min, points [lat, lon][]], and the Asr rule. */
+/** Per zone (its id in `jakim-zones.ts`): per prayer [margin min, points [lat, lon][]], and the Asr rule. */
 type ZoneFit = { c: [number, number[][]][]; asr0h?: number };
 const ZONES = require('./data/jakimMethodZones.json') as Record<string, ZoneFit>;
 

@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "builtAt": "2026-12-28T09:59:07.310Z",
+  "builtAt": "2027-01-01T10:47:20.571Z",
   "timezone": "Asia/Kuala_Lumpur",
   "source": "https://www.e-solat.gov.my",
-  "serverStatus": "warning",
-  "firstDate": "2026-12-21",
-  "lastDate": "2026-12-31",
-  "minCoverageDays": 3,
+  "serverStatus": "ok",
+  "firstDate": "2026-12-25",
+  "lastDate": "2027-12-31",
+  "minCoverageDays": 364,
   "deadCities": [],
   "cities": [
     {
@@ -221,58 +221,58 @@
     },
     {
       "id": 43,
-      "city": "SGR01 · Shah Alam, Petaling Jaya, Gombak, Sepang, Kajang, Kuala Kubu Bharu",
-      "cityEn": "Shah Alam (SGR01)"
+      "city": "SGR03 · Shah Alam, Petaling Jaya, Subang Jaya, Puchong, Sungai Buloh",
+      "cityEn": "Shah Alam (SGR03)"
     },
     {
       "id": 44,
-      "city": "SGR02 · Kuala Selangor, Sabak Bernam",
-      "cityEn": "Kuala Selangor (SGR02)"
+      "city": "SGR07 · Kuala Selangor, Tanjong Karang, Puncak Alam",
+      "cityEn": "Kuala Selangor (SGR07)"
     },
     {
       "id": 45,
-      "city": "SGR03 · Klang, Banting",
-      "cityEn": "Klang (SGR03)"
+      "city": "SGR08 · Klang, Port Klang, Kapar",
+      "cityEn": "Klang (SGR08)"
     },
     {
       "id": 46,
-      "city": "SWK01 · Limbang, Lawas",
-      "cityEn": "Limbang (SWK01)"
+      "city": "SWK03 · Limbang, Lawas, Sundar, Trusan, Nanga Medamit",
+      "cityEn": "Limbang (SWK03)"
     },
     {
       "id": 47,
-      "city": "SWK02 · Miri, Marudi, Niah",
-      "cityEn": "Miri (SWK02)"
+      "city": "SWK05 · Miri, Marudi, Niah, Bekenu, Mulu, Long Lama",
+      "cityEn": "Miri (SWK05)"
     },
     {
       "id": 48,
-      "city": "SWK03 · Bintulu, Belaga, Tatau",
-      "cityEn": "Bintulu (SWK03)"
+      "city": "SWK06 · Bintulu, Tatau, Sebauh",
+      "cityEn": "Bintulu (SWK06)"
     },
     {
       "id": 49,
-      "city": "SWK04 · Sibu, Mukah, Kapit, Kanowit, Dalat",
-      "cityEn": "Sibu (SWK04)"
+      "city": "SWK08 · Sibu, Mukah, Kanowit, Dalat, Igan, Selangau, Balingian",
+      "cityEn": "Sibu (SWK08)"
     },
     {
       "id": 50,
-      "city": "SWK05 · Sarikei, Bintangor, Daro, Julau",
-      "cityEn": "Sarikei (SWK05)"
+      "city": "SWK09 · Sarikei, Bintangor, Daro, Julau, Matu, Pakan, Tanjung Manis",
+      "cityEn": "Sarikei (SWK09)"
     },
     {
       "id": 51,
-      "city": "SWK06 · Sri Aman, Betong, Saratok, Lubok Antu",
-      "cityEn": "Sri Aman (SWK06)"
+      "city": "SWK10 · Sri Aman, Betong, Saratok, Lubok Antu, Kabong, Engkilili, Debak",
+      "cityEn": "Sri Aman (SWK10)"
     },
     {
       "id": 52,
-      "city": "SWK07 · Serian, Kota Samarahan, Simunjan",
-      "cityEn": "Serian (SWK07)"
+      "city": "SWK11 · Serian, Kota Samarahan, Simunjan, Sebuyau, Tebedu, Asajaya, Maludam",
+      "cityEn": "Serian (SWK11)"
     },
     {
       "id": 53,
-      "city": "SWK08 · Kuching, Bau, Lundu, Sematan",
-      "cityEn": "Kuching (SWK08)"
+      "city": "SWK12 · Kuching, Bau, Lundu, Sematan, Siburan",
+      "cityEn": "Kuching (SWK12)"
     },
     {
       "id": 54,
@@ -303,6 +303,56 @@
       "id": 59,
       "city": "WLY02 · Labuan",
       "cityEn": "Labuan (WLY02)"
+    },
+    {
+      "id": 60,
+      "city": "SGR01 · Kuala Kubu Bharu, Batang Kali",
+      "cityEn": "Kuala Kubu Bharu (SGR01)"
+    },
+    {
+      "id": 61,
+      "city": "SGR02 · Gombak, Rawang",
+      "cityEn": "Gombak (SGR02)"
+    },
+    {
+      "id": 62,
+      "city": "SGR04 · Kajang, Semenyih, Ampang",
+      "cityEn": "Kajang (SGR04)"
+    },
+    {
+      "id": 63,
+      "city": "SGR05 · Sepang, Dengkil, Cyberjaya",
+      "cityEn": "Sepang (SGR05)"
+    },
+    {
+      "id": 64,
+      "city": "SGR06 · Sabak Bernam, Sungai Besar, Sekinchan",
+      "cityEn": "Sabak Bernam (SGR06)"
+    },
+    {
+      "id": 65,
+      "city": "SGR09 · Banting, Jenjarom, Morib",
+      "cityEn": "Banting (SGR09)"
+    },
+    {
+      "id": 66,
+      "city": "SWK01 · Bario, Ba'kelalan",
+      "cityEn": "Bario (SWK01)"
+    },
+    {
+      "id": 67,
+      "city": "SWK02 · Merapok",
+      "cityEn": "Merapok (SWK02)"
+    },
+    {
+      "id": 68,
+      "city": "SWK04 · Belaga, Sungai Asap",
+      "cityEn": "Belaga (SWK04)"
+    },
+    {
+      "id": 69,
+      "city": "SWK07 · Kapit, Song",
+      "cityEn": "Kapit (SWK07)"
     }
   ]
 }

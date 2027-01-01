@@ -88,7 +88,10 @@ jobs:
       # (the "Main branch" ruleset), so the commit below is pushed as the app.
       - name: The App's token
         id: apptoken
-        if: env.HAS_APP == 'true'
+        # Also when a source above failed: the others' tables are committed all the
+        # same, and without the token main refuses them (1 January 2027: Singapore
+        # failed, and Kyrgyzstan's, Dagestan's and Bashkortostan's days were lost).
+        if: always() && env.HAS_APP == 'true'
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
         with:
           client-id: ${{ vars.MIHRAB_APP_CLIENT_ID }}
@@ -151,7 +154,7 @@ jobs:
             The national tables run FAILED (Singapore MUIS / Malaysia JAKIM / London / Kyrgyzstan / Tajikistan / Dagestan / Bashkortostan).
 
             Usually one of:
-              • data.gov.sg, e-solat.gov.my, londonprayertimes.com, muftiyat.kg or shuroiulamo.tj down or
+              • data.gov.sg (or a new year of MUIS's not named in muis.ts yet), e-solat.gov.my, londonprayertimes.com, muftiyat.kg or shuroiulamo.tj down or
                 changed shape (or London's key no longer accepted),
               • a published day out of order (the build refuses it), or
               • the commit/push step failed.

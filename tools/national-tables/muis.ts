@@ -14,7 +14,18 @@
 import { BuildError, changedPlaces, emitOutput, minutesOf, writeTable, type DayMinutes, type PlaceTable } from './write';
 
 const DATASET = 'd_a6a206cba471fe04b62dd886ef5eaf22';
-const API = `https://api-open.data.gov.sg/v1/public/api/datasets/${DATASET}/poll-download`;
+/**
+ * MUIS puts a new year out as a dataset of its own in November or December
+ * and adds it to the consolidated one later: on 1 January 2027 that still
+ * ended on 31 December 2026, and 2027's own had been up since 11 December.
+ * It is in no collection and the portal's API has no search, so each is named
+ * here: "Muslim Prayer Timetable <year>" on data.gov.sg. The job turns red
+ * from 15 December until the next one is (`missingYear`).
+ */
+const YEARS: Record<string, string> = {
+  2027: 'd_834d4037a006fcf90d5793012bf67ba9',
+};
+const api = (dataset: string) => `https://api-open.data.gov.sg/v1/public/api/datasets/${dataset}/poll-download`;
 const UA = 'Mihrab dataset builder (+https://github.com/MihrabHQ/Mihrab; mihrab@elghamri.se)';
 /** The site lists no Imsak; the mosques take ten minutes before Subuh. */
 const IMSAK_BEFORE_FAJR = 10;
@@ -47,14 +58,33 @@ export function parseMuisCsv(csv: string): Record<string, DayMinutes> {
   return days;
 }
 
+/** A dataset's CSV, by the portal's download link. */
+async function csvOf(dataset: string): Promise<Record<string, DayMinutes>> {
+  const poll = (await (await fetch(api(dataset), { headers: { 'User-Agent': UA } })).json()) as { data?: { url?: string; status?: string } };
+  const url = poll.data?.url;
+  if (!url) throw new BuildError(`${dataset}: no download url (${JSON.stringify(poll).slice(0, 200)})`);
+  const days = parseMuisCsv(await (await fetch(url, { headers: { 'User-Agent': UA } })).text());
+  if (Object.keys(days).length < 300) throw new BuildError(`${dataset}: only ${Object.keys(days).length} days in the CSV`);
+  return days;
+}
+
+/** The year whose file is due and not had: from 15 December the next one, or null. */
+export function missingYear(days: Record<string, DayMinutes>, today: string): number | null {
+  const next = Number(today.slice(0, 4)) + 1;
+  return today.slice(5) >= '12-15' && !days[`${next}-01-01`] ? next : null;
+}
+
 async function main(): Promise<number> {
   const today = process.env.TABLE_TODAY ?? new Date().toISOString().slice(0, 10);
-  const poll = (await (await fetch(API, { headers: { 'User-Agent': UA } })).json()) as { data?: { url?: string; status?: string } };
-  const url = poll.data?.url;
-  if (!url) throw new BuildError(`no download url (${JSON.stringify(poll).slice(0, 200)})`);
-  const csv = await (await fetch(url, { headers: { 'User-Agent': UA } })).text();
-  const days = parseMuisCsv(csv);
-  if (Object.keys(days).length < 300) throw new BuildError(`only ${Object.keys(days).length} days in the CSV`);
+  const days = await csvOf(DATASET);
+  // A year's own file where the consolidated one has not been extended to it.
+  for (const [year, dataset] of Object.entries(YEARS)) {
+    if (Number(year) < Number(today.slice(0, 4))) continue;
+    for (const [d, t] of Object.entries(await csvOf(dataset))) {
+      if (!d.startsWith(year)) throw new BuildError(`${dataset}: ${d} in the file of ${year}`);
+      days[d] ??= t;
+    }
+  }
   const places: PlaceTable[] = [{ ...SINGAPORE, days }];
   const changes = changedPlaces(places, 'singapore');
   writeTable(places, {
@@ -70,6 +100,12 @@ async function main(): Promise<number> {
   });
   if (changes.length) console.log(`changed against the previous build:\n  ${changes.join('\n  ')}`);
   emitOutput('changed_places', String(changes.length));
+  const missing = missingYear(days, today);
+  if (missing) {
+    // What there is has been written; the run is red so that somebody looks.
+    console.error(`::error title=Singapore ${missing}::no times for ${missing} yet. Look for "Muslim Prayer Timetable ${missing}" on data.gov.sg and add its id to YEARS in tools/national-tables/muis.ts`);
+    return 3;
+  }
   return 0;
 }
 

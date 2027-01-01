@@ -1034,7 +1034,7 @@
  {
   "id": 43,
   "name": "Shah Alam",
-  "nameEn": "Shah Alam (SGR01)",
+  "nameEn": "Shah Alam (SGR03)",
   "lat": 3.0733,
   "lon": 101.5185,
   "heightM": 0
@@ -1042,79 +1042,87 @@
  {
   "id": 43,
   "name": "Petaling Jaya",
-  "nameEn": "Petaling Jaya (SGR01)",
+  "nameEn": "Petaling Jaya (SGR03)",
   "lat": 3.1073,
   "lon": 101.6067,
   "heightM": 0
  },
  {
   "id": 43,
-  "name": "Gombak",
-  "nameEn": "Gombak (SGR01)",
-  "lat": 3.25,
-  "lon": 101.65,
+  "name": "Subang Jaya",
+  "nameEn": "Subang Jaya (SGR03)",
+  "lat": 3.05,
+  "lon": 101.58,
   "heightM": 0
  },
  {
   "id": 43,
-  "name": "Sepang",
-  "nameEn": "Sepang (SGR01)",
-  "lat": 2.69,
-  "lon": 101.75,
+  "name": "Puchong",
+  "nameEn": "Puchong (SGR03)",
+  "lat": 3.03,
+  "lon": 101.62,
   "heightM": 0
  },
  {
   "id": 43,
-  "name": "Kajang",
-  "nameEn": "Kajang (SGR01)",
-  "lat": 2.993,
-  "lon": 101.79,
-  "heightM": 0
- },
- {
-  "id": 43,
-  "name": "Kuala Kubu Bharu",
-  "nameEn": "Kuala Kubu Bharu (SGR01)",
-  "lat": 3.56,
-  "lon": 101.65,
+  "name": "Sungai Buloh",
+  "nameEn": "Sungai Buloh (SGR03)",
+  "lat": 3.21,
+  "lon": 101.58,
   "heightM": 0
  },
  {
   "id": 44,
   "name": "Kuala Selangor",
-  "nameEn": "Kuala Selangor (SGR02)",
+  "nameEn": "Kuala Selangor (SGR07)",
   "lat": 3.34,
   "lon": 101.25,
   "heightM": 0
  },
  {
   "id": 44,
-  "name": "Sabak Bernam",
-  "nameEn": "Sabak Bernam (SGR02)",
-  "lat": 3.77,
-  "lon": 100.99,
+  "name": "Tanjong Karang",
+  "nameEn": "Tanjong Karang (SGR07)",
+  "lat": 3.42,
+  "lon": 101.18,
+  "heightM": 0
+ },
+ {
+  "id": 44,
+  "name": "Puncak Alam",
+  "nameEn": "Puncak Alam (SGR07)",
+  "lat": 3.23,
+  "lon": 101.43,
   "heightM": 0
  },
  {
   "id": 45,
   "name": "Klang",
-  "nameEn": "Klang (SGR03)",
+  "nameEn": "Klang (SGR08)",
   "lat": 3.0449,
   "lon": 101.4455,
   "heightM": 0
  },
  {
   "id": 45,
-  "name": "Banting",
-  "nameEn": "Banting (SGR03)",
-  "lat": 2.81,
-  "lon": 101.5,
+  "name": "Port Klang",
+  "nameEn": "Port Klang (SGR08)",
+  "lat": 3,
+  "lon": 101.39,
+  "heightM": 0
+ },
+ {
+  "id": 45,
+  "name": "Kapar",
+  "nameEn": "Kapar (SGR08)",
+  "lat": 3.14,
+  "lon": 101.37,
   "heightM": 0
  },
  {
   "id": 46,
   "name": "Limbang",
-  "nameEn": "Limbang (SWK01)",
+  "nameEn": "Limbang (SWK03)",
   "lat": 4.75,
   "lon": 115,
   "heightM": 0
@@ -1122,15 +1130,39 @@
  {
   "id": 46,
   "name": "Lawas",
-  "nameEn": "Lawas (SWK01)",
+  "nameEn": "Lawas (SWK03)",
   "lat": 4.85,
   "lon": 115.41,
   "heightM": 0
  },
  {
+  "id": 46,
+  "name": "Sundar",
+  "nameEn": "Sundar (SWK03)",
+  "lat": 4.89,
+  "lon": 115.21,
+  "heightM": 0
+ },
+ {
+  "id": 46,
+  "name": "Trusan",
+  "nameEn": "Trusan (SWK03)",
+  "lat": 4.78,
+  "lon": 115.27,
+  "heightM": 0
+ },
+ {
+  "id": 46,
+  "name": "Nanga Medamit",
+  "nameEn": "Nanga Medamit (SWK03)",
+  "lat": 4.49,
+  "lon": 114.91,
+  "heightM": 0
+ },
+ {
   "id": 47,
   "name": "Miri",
-  "nameEn": "Miri (SWK02)",
+  "nameEn": "Miri (SWK05)",
   "lat": 4.4,
   "lon": 113.99,
   "heightM": 0
@@ -1138,7 +1170,7 @@
  {
   "id": 47,
   "name": "Marudi",
-  "nameEn": "Marudi (SWK02)",
+  "nameEn": "Marudi (SWK05)",
   "lat": 4.18,
   "lon": 114.32,
   "heightM": 0
@@ -1146,39 +1178,63 @@
  {
   "id": 47,
   "name": "Niah",
-  "nameEn": "Niah (SWK02)",
+  "nameEn": "Niah (SWK05)",
   "lat": 3.87,
   "lon": 113.75,
   "heightM": 0
  },
  {
+  "id": 47,
+  "name": "Bekenu",
+  "nameEn": "Bekenu (SWK05)",
+  "lat": 4.06,
+  "lon": 113.85,
+  "heightM": 0
+ },
+ {
+  "id": 47,
+  "name": "Mulu",
+  "nameEn": "Mulu (SWK05)",
+  "lat": 4.04,
+  "lon": 114.81,
+  "heightM": 0
+ },
+ {
+  "id": 47,
+  "name": "Long Lama",
+  "nameEn": "Long Lama (SWK05)",
+  "lat": 3.76,
+  "lon": 114.41,
+  "heightM": 0
+ },
+ {
   "id": 48,
   "name": "Bintulu",
-  "nameEn": "Bintulu (SWK03)",
+  "nameEn": "Bintulu (SWK06)",
   "lat": 3.17,
   "lon": 113.03,
   "heightM": 0
  },
  {
   "id": 48,
-  "name": "Belaga",
-  "nameEn": "Belaga (SWK03)",
-  "lat": 2.7,
-  "lon": 113.78,
-  "heightM": 0
- },
- {
-  "id": 48,
   "name": "Tatau",
-  "nameEn": "Tatau (SWK03)",
+  "nameEn": "Tatau (SWK06)",
   "lat": 2.89,
   "lon": 112.85,
   "heightM": 0
  },
  {
+  "id": 48,
+  "name": "Sebauh",
+  "nameEn": "Sebauh (SWK06)",
+  "lat": 3.11,
+  "lon": 113.27,
+  "heightM": 0
+ },
+ {
   "id": 49,
   "name": "Sibu",
-  "nameEn": "Sibu (SWK04)",
+  "nameEn": "Sibu (SWK08)",
   "lat": 2.287,
   "lon": 111.83,
   "heightM": 0
@@ -1186,23 +1242,15 @@
  {
   "id": 49,
   "name": "Mukah",
-  "nameEn": "Mukah (SWK04)",
+  "nameEn": "Mukah (SWK08)",
   "lat": 2.9,
   "lon": 112.09,
   "heightM": 0
  },
  {
   "id": 49,
-  "name": "Kapit",
-  "nameEn": "Kapit (SWK04)",
-  "lat": 2.016,
-  "lon": 112.933,
-  "heightM": 0
- },
- {
-  "id": 49,
   "name": "Kanowit",
-  "nameEn": "Kanowit (SWK04)",
+  "nameEn": "Kanowit (SWK08)",
   "lat": 2.1,
   "lon": 112.15,
   "heightM": 0
@@ -1210,15 +1258,39 @@
  {
   "id": 49,
   "name": "Dalat",
-  "nameEn": "Dalat (SWK04)",
+  "nameEn": "Dalat (SWK08)",
   "lat": 2.74,
   "lon": 111.94,
   "heightM": 0
  },
  {
+  "id": 49,
+  "name": "Igan",
+  "nameEn": "Igan (SWK08)",
+  "lat": 2.82,
+  "lon": 111.71,
+  "heightM": 0
+ },
+ {
+  "id": 49,
+  "name": "Selangau",
+  "nameEn": "Selangau (SWK08)",
+  "lat": 2.52,
+  "lon": 112.33,
+  "heightM": 0
+ },
+ {
+  "id": 49,
+  "name": "Balingian",
+  "nameEn": "Balingian (SWK08)",
+  "lat": 2.93,
+  "lon": 112.54,
+  "heightM": 0
+ },
+ {
   "id": 50,
   "name": "Sarikei",
-  "nameEn": "Sarikei (SWK05)",
+  "nameEn": "Sarikei (SWK09)",
   "lat": 2.127,
   "lon": 111.518,
   "heightM": 0
@@ -1226,7 +1298,7 @@
  {
   "id": 50,
   "name": "Bintangor",
-  "nameEn": "Bintangor (SWK05)",
+  "nameEn": "Bintangor (SWK09)",
   "lat": 2.17,
   "lon": 111.63,
   "heightM": 0
@@ -1234,7 +1306,7 @@
  {
   "id": 50,
   "name": "Daro",
-  "nameEn": "Daro (SWK05)",
+  "nameEn": "Daro (SWK09)",
   "lat": 2.52,
   "lon": 111.37,
   "heightM": 0
@@ -1242,15 +1314,39 @@
  {
   "id": 50,
   "name": "Julau",
-  "nameEn": "Julau (SWK05)",
+  "nameEn": "Julau (SWK09)",
   "lat": 1.96,
   "lon": 111.8,
   "heightM": 0
  },
  {
+  "id": 50,
+  "name": "Matu",
+  "nameEn": "Matu (SWK09)",
+  "lat": 2.67,
+  "lon": 111.53,
+  "heightM": 0
+ },
+ {
+  "id": 50,
+  "name": "Pakan",
+  "nameEn": "Pakan (SWK09)",
+  "lat": 1.89,
+  "lon": 111.68,
+  "heightM": 0
+ },
+ {
+  "id": 50,
+  "name": "Tanjung Manis",
+  "nameEn": "Tanjung Manis (SWK09)",
+  "lat": 2.13,
+  "lon": 111.34,
+  "heightM": 0
+ },
+ {
   "id": 51,
   "name": "Sri Aman",
-  "nameEn": "Sri Aman (SWK06)",
+  "nameEn": "Sri Aman (SWK10)",
   "lat": 1.237,
   "lon": 111.462,
   "heightM": 0
@@ -1258,7 +1354,7 @@
  {
   "id": 51,
   "name": "Betong",
-  "nameEn": "Betong (SWK06)",
+  "nameEn": "Betong (SWK10)",
   "lat": 1.41,
   "lon": 111.52,
   "heightM": 0
@@ -1266,7 +1362,7 @@
  {
   "id": 51,
   "name": "Saratok",
-  "nameEn": "Saratok (SWK06)",
+  "nameEn": "Saratok (SWK10)",
   "lat": 1.73,
   "lon": 111.35,
   "heightM": 0
@@ -1274,15 +1370,39 @@
  {
   "id": 51,
   "name": "Lubok Antu",
-  "nameEn": "Lubok Antu (SWK06)",
+  "nameEn": "Lubok Antu (SWK10)",
   "lat": 1.04,
   "lon": 111.83,
   "heightM": 0
  },
  {
+  "id": 51,
+  "name": "Kabong",
+  "nameEn": "Kabong (SWK10)",
+  "lat": 1.8,
+  "lon": 111.12,
+  "heightM": 0
+ },
+ {
+  "id": 51,
+  "name": "Engkilili",
+  "nameEn": "Engkilili (SWK10)",
+  "lat": 1.14,
+  "lon": 111.67,
+  "heightM": 0
+ },
+ {
+  "id": 51,
+  "name": "Debak",
+  "nameEn": "Debak (SWK10)",
+  "lat": 1.56,
+  "lon": 111.42,
+  "heightM": 0
+ },
+ {
   "id": 52,
   "name": "Serian",
-  "nameEn": "Serian (SWK07)",
+  "nameEn": "Serian (SWK11)",
   "lat": 1.17,
   "lon": 110.57,
   "heightM": 0
@@ -1290,7 +1410,7 @@
  {
   "id": 52,
   "name": "Kota Samarahan",
-  "nameEn": "Kota Samarahan (SWK07)",
+  "nameEn": "Kota Samarahan (SWK11)",
   "lat": 1.46,
   "lon": 110.49,
   "heightM": 0
@@ -1298,15 +1418,47 @@
  {
   "id": 52,
   "name": "Simunjan",
-  "nameEn": "Simunjan (SWK07)",
+  "nameEn": "Simunjan (SWK11)",
   "lat": 1.39,
   "lon": 110.75,
   "heightM": 0
  },
  {
+  "id": 52,
+  "name": "Sebuyau",
+  "nameEn": "Sebuyau (SWK11)",
+  "lat": 1.52,
+  "lon": 110.94,
+  "heightM": 0
+ },
+ {
+  "id": 52,
+  "name": "Tebedu",
+  "nameEn": "Tebedu (SWK11)",
+  "lat": 1.02,
+  "lon": 110.35,
+  "heightM": 0
+ },
+ {
+  "id": 52,
+  "name": "Asajaya",
+  "nameEn": "Asajaya (SWK11)",
+  "lat": 1.54,
+  "lon": 110.61,
+  "heightM": 0
+ },
+ {
+  "id": 52,
+  "name": "Maludam",
+  "nameEn": "Maludam (SWK11)",
+  "lat": 1.66,
+  "lon": 111.04,
+  "heightM": 0
+ },
+ {
   "id": 53,
   "name": "Kuching",
-  "nameEn": "Kuching (SWK08)",
+  "nameEn": "Kuching (SWK12)",
   "lat": 1.5533,
   "lon": 110.3592,
   "heightM": 0
@@ -1314,7 +1466,7 @@
  {
   "id": 53,
   "name": "Bau",
-  "nameEn": "Bau (SWK08)",
+  "nameEn": "Bau (SWK12)",
   "lat": 1.42,
   "lon": 110.15,
   "heightM": 0
@@ -1322,7 +1474,7 @@
  {
   "id": 53,
   "name": "Lundu",
-  "nameEn": "Lundu (SWK08)",
+  "nameEn": "Lundu (SWK12)",
   "lat": 1.67,
   "lon": 109.86,
   "heightM": 0
@@ -1330,9 +1482,17 @@
  {
   "id": 53,
   "name": "Sematan",
-  "nameEn": "Sematan (SWK08)",
+  "nameEn": "Sematan (SWK12)",
   "lat": 1.81,
   "lon": 109.77,
+  "heightM": 0
+ },
+ {
+  "id": 53,
+  "name": "Siburan",
+  "nameEn": "Siburan (SWK12)",
+  "lat": 1.36,
+  "lon": 110.4,
   "heightM": 0
  },
  {
@@ -1421,6 +1581,190 @@
   "nameEn": "Labuan (WLY02)",
   "lat": 5.28,
   "lon": 115.24,
+  "heightM": 0
+ },
+ {
+  "id": 60,
+  "name": "Kuala Kubu Bharu",
+  "nameEn": "Kuala Kubu Bharu (SGR01)",
+  "lat": 3.56,
+  "lon": 101.65,
+  "heightM": 0
+ },
+ {
+  "id": 60,
+  "name": "Batang Kali",
+  "nameEn": "Batang Kali (SGR01)",
+  "lat": 3.46,
+  "lon": 101.66,
+  "heightM": 0
+ },
+ {
+  "id": 61,
+  "name": "Gombak",
+  "nameEn": "Gombak (SGR02)",
+  "lat": 3.25,
+  "lon": 101.65,
+  "heightM": 0
+ },
+ {
+  "id": 61,
+  "name": "Rawang",
+  "nameEn": "Rawang (SGR02)",
+  "lat": 3.32,
+  "lon": 101.58,
+  "heightM": 0
+ },
+ {
+  "id": 62,
+  "name": "Kajang",
+  "nameEn": "Kajang (SGR04)",
+  "lat": 2.993,
+  "lon": 101.79,
+  "heightM": 0
+ },
+ {
+  "id": 62,
+  "name": "Semenyih",
+  "nameEn": "Semenyih (SGR04)",
+  "lat": 2.95,
+  "lon": 101.85,
+  "heightM": 0
+ },
+ {
+  "id": 62,
+  "name": "Ampang",
+  "nameEn": "Ampang (SGR04)",
+  "lat": 3.15,
+  "lon": 101.76,
+  "heightM": 0
+ },
+ {
+  "id": 63,
+  "name": "Sepang",
+  "nameEn": "Sepang (SGR05)",
+  "lat": 2.69,
+  "lon": 101.75,
+  "heightM": 0
+ },
+ {
+  "id": 63,
+  "name": "Dengkil",
+  "nameEn": "Dengkil (SGR05)",
+  "lat": 2.87,
+  "lon": 101.68,
+  "heightM": 0
+ },
+ {
+  "id": 63,
+  "name": "Cyberjaya",
+  "nameEn": "Cyberjaya (SGR05)",
+  "lat": 2.93,
+  "lon": 101.65,
+  "heightM": 0
+ },
+ {
+  "id": 64,
+  "name": "Sabak Bernam",
+  "nameEn": "Sabak Bernam (SGR06)",
+  "lat": 3.77,
+  "lon": 100.99,
+  "heightM": 0
+ },
+ {
+  "id": 64,
+  "name": "Sungai Besar",
+  "nameEn": "Sungai Besar (SGR06)",
+  "lat": 3.68,
+  "lon": 100.99,
+  "heightM": 0
+ },
+ {
+  "id": 64,
+  "name": "Sekinchan",
+  "nameEn": "Sekinchan (SGR06)",
+  "lat": 3.51,
+  "lon": 101.1,
+  "heightM": 0
+ },
+ {
+  "id": 65,
+  "name": "Banting",
+  "nameEn": "Banting (SGR09)",
+  "lat": 2.81,
+  "lon": 101.5,
+  "heightM": 0
+ },
+ {
+  "id": 65,
+  "name": "Jenjarom",
+  "nameEn": "Jenjarom (SGR09)",
+  "lat": 2.88,
+  "lon": 101.5,
+  "heightM": 0
+ },
+ {
+  "id": 65,
+  "name": "Morib",
+  "nameEn": "Morib (SGR09)",
+  "lat": 2.75,
+  "lon": 101.44,
+  "heightM": 0
+ },
+ {
+  "id": 66,
+  "name": "Bario",
+  "nameEn": "Bario (SWK01)",
+  "lat": 3.75,
+  "lon": 115.46,
+  "heightM": 0
+ },
+ {
+  "id": 66,
+  "name": "Ba'kelalan",
+  "nameEn": "Ba'kelalan (SWK01)",
+  "lat": 3.98,
+  "lon": 115.62,
+  "heightM": 0
+ },
+ {
+  "id": 67,
+  "name": "Merapok",
+  "nameEn": "Merapok (SWK02)",
+  "lat": 4.96,
+  "lon": 115.51,
+  "heightM": 0
+ },
+ {
+  "id": 68,
+  "name": "Belaga",
+  "nameEn": "Belaga (SWK04)",
+  "lat": 2.7,
+  "lon": 113.78,
+  "heightM": 0
+ },
+ {
+  "id": 68,
+  "name": "Sungai Asap",
+  "nameEn": "Sungai Asap (SWK04)",
+  "lat": 3.05,
+  "lon": 113.92,
+  "heightM": 0
+ },
+ {
+  "id": 69,
+  "name": "Kapit",
+  "nameEn": "Kapit (SWK07)",
+  "lat": 2.016,
+  "lon": 112.933,
+  "heightM": 0
+ },
+ {
+  "id": 69,
+  "name": "Song",
+  "nameEn": "Song (SWK07)",
+  "lat": 2.01,
+  "lon": 112.55,
   "heightM": 0
  }
 ]

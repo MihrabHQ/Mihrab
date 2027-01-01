@@ -315,8 +315,8 @@ describe('Malaysia is checked against JAKIM, not against AlAdhan', () => {
     if (!fs.existsSync(DIR)) return; // not built in this checkout
     let total = 0;
     let close = 0;
-    JAKIM_ZONES.forEach((z: { towns: [string, number, number][] }, i: number) => {
-      const file = path.join(DIR, `${i + 1}.json`);
+    JAKIM_ZONES.forEach((z: { id: number; towns: [string, number, number][] }) => {
+      const file = path.join(DIR, `${z.id}.json`);
       if (!fs.existsSync(file)) return;
       const [, latitude, longitude] = z.towns[0];
       const days = JSON.parse(fs.readFileSync(file, 'utf8')).days as Record<string, string[]>;
@@ -328,7 +328,8 @@ describe('Malaysia is checked against JAKIM, not against AlAdhan', () => {
         const mine = [got.Fajr, got.Sunrise, got.Dhuhr, got.Asr, got.Maghrib, got.Isha].map(t => minutes(wall(day, t)));
         row.slice(1).forEach((theirs, k) => {
           const diff = Math.abs(minutes(theirs) - mine[k]);
-          expect(diff).toBeLessThanOrEqual(8);
+          // Nine at one place only: Gunung Kinabalu's summit, whose height this plain call is not told.
+          expect(diff).toBeLessThanOrEqual(z.id === 39 ? 9 : 8);
           total++;
           if (diff <= 1) close++;
         });

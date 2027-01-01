@@ -44,6 +44,22 @@ All notable changes to this project are documented here. The format is inspired 
 
 ### Fixed
 
+- **Malaysia: the new zones of Selangor and Sarawak.** On 1 January 2027
+  Selangor went from three prayer-time zones to nine and Sarawak from nine to
+  twelve, and JAKIM's zone codes were dealt out again: the code that was
+  Kuching's is now Sibu's, whose Maghrib is nine minutes earlier. Every town
+  is matched to its new zone, with more towns named, and the twelve zones of
+  Sarawak are held to the state mufti's printed times. Installed apps get
+  their town's times from the table they download, without an update. Who is
+  affected: readers in Selangor (up to three minutes) and Sarawak (up to
+  eight; Kapit, Belaga, Bario and Merapok have zones of their own now). Past
+  the table, those zones, Kuala Lumpur and Perlis are calculated as their 2027
+  tables are. Perlis's Imsak, printed on some days a minute before Fajr, is
+  ten minutes before it on every day.
+- **Singapore and Malaysia have their 2027 tables.** Both were out, and the
+  job that fetches them took neither on 1 January: it asked Malaysia for the
+  last week of December, which JAKIM no longer gives, and looked for Singapore
+  where last year's was.
 - **Choices beside each other are whole in a narrow browser window.** Where
   the words do not fit, as in German under Time format, they stand under one
   another.

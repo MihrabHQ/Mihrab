@@ -190,7 +190,7 @@ location in the encrypted storage and travel with it in a backup or a sync.
 
 | Source | Into the repo by | Phone's backup | Calculation behind it |
 |---|---|---|---|
-| **Malaysia** — JAKIM e-Solat, 59 zones | `tools/national-tables/jakim.ts` (weekly; daily in early January) | e-Solat's JSON for the zone (`nationalLive.ts`) | `malaysiaMethod.ts`, the zone's extreme over a few fitted points: 95 % on the minute, 99.9 % within one |
+| **Malaysia** — JAKIM e-Solat, 69 zones | `tools/national-tables/jakim.ts` (weekly; daily in early January) | e-Solat's JSON for the zone (`nationalLive.ts`) | `malaysiaMethod.ts`, the zone's extreme over a few fitted points: 95 % on the minute, 99.9 % within one |
 | **Singapore** — MUIS | `tools/national-tables/muis.ts` (weekly) | data.gov.sg's CSV (`nationalLive.ts`) | method 11 (fitted angles): within a minute, ~70 % on it |
 | **London** — the London Unified Prayer Timetable (londonprayertimes.com, the East London Mosque) | `tools/national-tables/london.ts` (weekly; daily in early January), with the API key in the `LONDON_PRAYER_TIMES_KEY` secret | none: the API takes a key the phone does not carry | the Moonsighting Committee's method (15) as a stand-in past the published year — the timetable's Fajr and Isha are from observation and are no formula |
 | **Kyrgyzstan** — the Spiritual Administration of Muslims (muftiyat.kg's documented public API), 115 places | `tools/national-tables/kmdb.ts` (weekly; a window of two months, moved on each run) | none: a missing day is calculated | the Muslim World League's angles with the Hanafi Asr as a stand-in — Fajr is the Administration's 18°, its Isha and margins are not read |

@@ -20,6 +20,8 @@ export type PlaceTable = {
   lon: number;
   heightM?: number;
   horizonMin?: number;
+  /** A place new to the table: the id it was listed under until now, for the days before today. */
+  before?: number;
   /** YYYY-MM-DD → minutes. */
   days: Record<string, DayMinutes>;
 };
@@ -168,6 +170,26 @@ export function writeTable(places: PlaceTable[], opt: WriteOptions) {
   emitOutput('coverage_days', String(left));
   emitOutput('places', String(places.length));
   return index;
+}
+
+/**
+ * Lays in the days before today that the source serves no longer and the
+ * table on disk still holds. A source of one calendar year (e-Solat) drops
+ * the year before on 1 January, and the week kept for a phone that is behind
+ * then lies in the year it dropped. Only days before today: a day from today
+ * on is the source's to give, and one it lacks still stops the build.
+ */
+export function withHeldPast(places: PlaceTable[], folder: string, today: string, root = ROOT): PlaceTable[] {
+  return places.map(p => {
+    const file = [p.id, p.before].map(id => path.join(root, 'data/prayer-times', folder, 'v1/cities', `${id}.json`)).find(f => fs.existsSync(f));
+    if (!file) return p;
+    const held = (JSON.parse(fs.readFileSync(file, 'utf8')) as { days: Record<string, string[]> }).days;
+    const past: Record<string, DayMinutes> = {};
+    for (const [d, t] of Object.entries(held)) {
+      if (d < today && !p.days[d]) past[d] = t.map(minutesOf) as DayMinutes;
+    }
+    return { ...p, days: { ...past, ...p.days } };
+  });
 }
 
 /** Places whose file on disk differs from the new table, for the run's report. */

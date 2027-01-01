@@ -257,8 +257,12 @@ describe('a national table past its window', () => {
       calculationMethod: 'auto' as const,
       school: 0,
     };
-    const printedDay = new Date(2026, 11, 28);
-    const computedDay = new Date(2027, 0, 3);
+    // The table is printed to a 31 December: the year is the one it is at now.
+    const year = Number(
+      (require('../data/prayer-times/singapore/v1/index.json') as { lastDate: string }).lastDate.slice(0, 4),
+    );
+    const printedDay = new Date(year, 11, 28);
+    const computedDay = new Date(year + 1, 0, 3);
     const printed = await fetchPrayerTimesUnified({ ...p, date: printedDay });
     const computed = await fetchPrayerTimesUnified({ ...p, date: computedDay });
     expect(printed.source).not.toBe('local');

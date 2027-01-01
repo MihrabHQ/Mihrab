@@ -38,8 +38,8 @@ export function parseJakimLive(json: { prayerTime?: JakimRow[] }): Record<string
     if (!d || !month) continue;
     const fajr = minutesOf(r.fajr);
     let imsak = minutesOf(r.imsak);
-    // Perlis prints its Imsak equal to Subuh; ten minutes stand in, as the builder does.
-    if (imsak >= fajr) imsak = fajr - 10;
+    // Perlis prints its Imsak equal to Subuh, or a minute before; ten minutes stand in, as the builder does.
+    if (fajr - imsak < 5) imsak = fajr - 10;
     const t = tuple([imsak, fajr, minutesOf(r.syuruk), minutesOf(r.dhuhr), minutesOf(r.asr), minutesOf(r.maghrib), minutesOf(r.isha)]);
     if (t) days[`${d[3]}-${String(month).padStart(2, '0')}-${(d[1] ?? '').padStart(2, '0')}`] = t;
   }

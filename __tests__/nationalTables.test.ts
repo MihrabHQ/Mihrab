@@ -3,6 +3,7 @@
  * through `nationalTable.ts`, from the builders' parsing to the phone.
  */
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -14,11 +15,11 @@ jest.mock('../src/providers/aladhan', () => ({
 }));
 
 import { fetchWithRetry } from '../src/utils/fetchWithRetry';
-import { parseMuisCsv, SINGAPORE } from '../tools/national-tables/muis';
+import { missingYear, parseMuisCsv, SINGAPORE } from '../tools/national-tables/muis';
 import { parseJakimDate, parseJakimYear } from '../tools/national-tables/jakim';
 import kemenagPlaces from '../src/providers/data/kemenagPlaces.json';
-import { JAKIM_ZONES, jakimPlaces } from '../tools/national-tables/jakim-zones';
-import { checkDay, BuildError } from '../tools/national-tables/write';
+import { JAKIM_ZONES, jakimPlaces, listChanges } from '../tools/national-tables/jakim-zones';
+import { checkDay, BuildError, withHeldPast, type DayMinutes } from '../tools/national-tables/write';
 import { createNationalTable, seedTuple } from '../src/providers/nationalTable';
 import {
   jakimZoneCode,
@@ -57,6 +58,8 @@ const SG = { latitude: 1.3521, longitude: 103.8198 };
  * date written into the test went stale and the day fell through to the
  * calculation. The first day MUIS and JAKIM both carry.
  */
+/** The last year the bundled table of JAKIM's reaches: the day after it is past the window. */
+const JAKIM_END = (require('../data/prayer-times/malaysia/v1/index.json') as { lastDate: string }).lastDate;
 const SEED = (() => {
   const city = (country: string) =>
     JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'prayer-times', country, 'v1', 'cities', '1.json'), 'utf8')) as {
@@ -165,10 +168,48 @@ describe('the builders read what the authorities publish', () => {
     ).toThrow(/implausible/);
   });
 
+  it('keeps the old year’s last days when a source of one year drops them, and only those', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'held-'));
+    const dir = path.join(root, 'data/prayer-times/malaysia/v1/cities');
+    fs.mkdirSync(dir, { recursive: true });
+    const held = ['05:40', '05:50', '07:03', '13:06', '16:29', '19:04', '20:19'];
+    fs.writeFileSync(
+      path.join(dir, '1.json'),
+      JSON.stringify({ days: { '2026-12-31': held, '2027-01-01': held, '2027-01-02': held } }),
+    );
+    const now: DayMinutes = [341, 351, 424, 787, 990, 1145, 1220];
+    const place = { id: 1, name: 'JHR01', lat: 2.4, lon: 104.5, days: { '2027-01-01': now } };
+    const [out, unknown, made] = withHeldPast(
+      [place, { ...place, id: 2 }, { ...place, id: 60, before: 1 }],
+      'malaysia',
+      '2027-01-01',
+      root,
+    );
+    fs.rmSync(root, { recursive: true });
+    expect(out.days).toEqual({
+      '2026-12-31': [340, 350, 423, 786, 989, 1144, 1219],
+      // The source's own day stands, and a day to come it lacks is not made up from the old table.
+      '2027-01-01': now,
+    });
+    expect(unknown.days).toEqual({ '2027-01-01': now });
+    // A zone made that day: its towns' days until then are the zone's they were in.
+    expect(made.days).toEqual(out.days);
+  });
+
+  it('asks for Singapore’s next year from 15 December', () => {
+    const day: DayMinutes = [334, 344, 428, 790, 994, 1150, 1225];
+    expect(missingYear({}, '2027-12-14')).toBeNull();
+    expect(missingYear({}, '2027-12-15')).toBe(2028);
+    expect(missingYear({ '2028-01-01': day }, '2027-12-31')).toBeNull();
+    expect(missingYear({}, '2028-01-01')).toBeNull();
+  });
+
   it('lists every JAKIM zone once, each with its towns on the map', () => {
     const codes = JAKIM_ZONES.map(z => z.code);
     expect(new Set(codes).size).toBe(codes.length);
-    expect(codes.length).toBe(59);
+    expect(codes.length).toBe(69);
+    // An id is its towns' for good: the files installed apps ask for by number.
+    expect(JAKIM_ZONES.map(z => z.id)).toEqual(codes.map((_, i) => i + 1));
     for (const z of JAKIM_ZONES) {
       expect(z.towns.length).toBeGreaterThan(0);
       for (const [, lat, lon] of z.towns) {
@@ -179,9 +220,68 @@ describe('the builders read what the authorities publish', () => {
       }
     }
     const places = jakimPlaces();
-    expect(places.find(p => p.name === 'Kuala Lumpur')?.id).toBe(
-      codes.indexOf('WLY01') + 1,
-    );
+    expect(places.find(p => p.name === 'Kuala Lumpur')?.id).toBe(58);
+  });
+
+  /**
+   * On 1 January 2027 Selangor and Sarawak redrew their zones and e-Solat
+   * dealt the codes out again: SWK08, Kuching until then, is Sibu. An app
+   * installed before then asks for the file of the id its nearest town had.
+   */
+  it('keeps the file number a town had before the zones were redrawn, whatever its code is now', () => {
+    const places = jakimPlaces();
+    const of = (name: string) => places.find(p => p.name === name)!;
+    for (const [town, id, code] of [
+      ['Kuching', 53, 'SWK12'],
+      ['Serian', 52, 'SWK11'],
+      ['Sri Aman', 51, 'SWK10'],
+      ['Sarikei', 50, 'SWK09'],
+      ['Sibu', 49, 'SWK08'],
+      ['Bintulu', 48, 'SWK06'],
+      ['Miri', 47, 'SWK05'],
+      ['Limbang', 46, 'SWK03'],
+      ['Shah Alam', 43, 'SGR03'],
+      ['Kuala Selangor', 44, 'SGR07'],
+      ['Klang', 45, 'SGR08'],
+    ] as const) {
+      expect([town, of(town).id]).toEqual([town, id]);
+      expect(jakimZoneCode(of(town).nameEn)).toBe(code);
+    }
+    // And a town of a new zone is found in it.
+    expect(jakimTable.nearest(2.02, 112.93)?.nameEn).toBe('Kapit (SWK07)');
+    expect(jakimTable.nearest(2.99, 101.79)?.nameEn).toBe('Kajang (SGR04)');
+  });
+
+  it('gives Sarawak’s and Selangor’s 2027 as the states print it', () => {
+    const dir = path.join(__dirname, '../data/prayer-times/malaysia/v1/cities');
+    const day = (id: number, d: string) =>
+      (JSON.parse(fs.readFileSync(path.join(dir, `${id}.json`), 'utf8')) as { days: Record<string, string[]> }).days[d];
+    // Imsak and Maghrib of 8 February, from the state mufti's timetable, zones 1 to 12.
+    const sarawak: [number, string, string][] = [
+      [66, '05:12', '18:36'], [67, '05:13', '18:31'], [46, '05:16', '18:34'], [68, '05:18', '18:40'],
+      [47, '05:20', '18:39'], [48, '05:22', '18:44'], [69, '05:22', '18:46'], [49, '05:26', '18:48'],
+      [50, '05:28', '18:51'], [51, '05:27', '18:52'], [52, '05:30', '18:55'], [53, '05:33', '18:57'],
+    ];
+    for (const [id, imsak, maghrib] of sarawak) {
+      const t = day(id, '2027-02-08');
+      if (t) expect([id, t[0], t[5]]).toEqual([id, imsak, maghrib]); // gone from the window after the week
+    }
+    // Petaling, 1 January, as the mufti of Selangor announced it.
+    const petaling = day(43, '2027-01-01');
+    if (petaling) expect(petaling).toEqual(['05:54', '06:04', '07:18', '13:19', '16:42', '19:16', '20:31']);
+  });
+
+  it('refuses e-Solat’s table when the site’s list no longer has a code where it was', () => {
+    const page = (zones: { code: string; listed: string }[]) =>
+      zones.map(z => `<option value='${z.code}'>${z.code} - ${z.listed.replace(/'/g, '&#039;')}</option>`).join('\n');
+    expect(listChanges(page([...JAKIM_ZONES]))).toEqual([]);
+    const moved = JAKIM_ZONES.map(z => (z.code === 'SWK12' ? { ...z, listed: 'Sibu' } : z)).filter(z => z.code !== 'SGR09');
+    expect(listChanges(page([...moved, { code: 'SWK13', listed: 'Kuching' }]))).toEqual([
+      expect.stringMatching(/^SWK12: now "Sibu"/),
+      expect.stringMatching(/^SGR09: gone/),
+      'SWK13: new, "Kuching"',
+    ]);
+    expect(listChanges('<html></html>')).toHaveLength(1);
   });
 });
 
@@ -323,7 +423,7 @@ describe('on the phone', () => {
     const past = await fetchPrayerTimesUnified({
       provider: 'jakim',
       ...KL,
-      date: new Date(2027, 0, 3),
+      date: new Date(Number(JAKIM_END.slice(0, 4)) + 1, 0, 3),
       calculationMethod: 'auto',
       school: 0,
     });

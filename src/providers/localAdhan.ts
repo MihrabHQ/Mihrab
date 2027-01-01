@@ -224,7 +224,7 @@ function parametersForMethod(methodId: number): CalculationParameters {
       return angles(18.2, 18.2, { dhuhr: 3, maghrib: 3 });
     case 17:
       // Jabatan Kemajuan Islam Malaysia (JAKIM). AlAdhan's id 17 is
-      // 20° / 18°, but JAKIM's own e-Solat tables — all 59 zones, the
+      // 20° / 18°, but JAKIM's own e-Solat tables — all its zones, the
       // whole of 2026 (data/prayer-times/malaysia) — sit ten minutes
       // after a 20° Fajr and a minute and a half after an 18° one: the
       // department publishes Subuh at 18°, with a small margin on every
@@ -455,7 +455,7 @@ export type LocalAdhanParams = {
   /** Kemenag: where the ministry computes this regency's Asr, Maghrib and Isha, when not at its point. */
   afternoonPoint?: readonly [number, number];
   /**
-   * The JAKIM zone (1-based, as `jakim-zones.ts` orders them) whose times
+   * The JAKIM zone (its id in `jakim-zones.ts`) whose times
    * these are: method 17 then computes the zone's own (`malaysiaMethod.ts`),
    * not a point's.
    */

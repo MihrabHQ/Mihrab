@@ -6,6 +6,7 @@ import fs from 'fs';
 import path from 'path';
 import { jakimTimes } from '../src/providers/malaysiaMethod';
 import { computeLocalAdhanInstants } from '../src/providers/localAdhan';
+import { JAKIM_ZONES } from '../tools/national-tables/jakim-zones';
 
 const dir = path.join(__dirname, '..', 'data', 'prayer-times', 'malaysia', 'v1', 'cities');
 const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
@@ -15,7 +16,7 @@ describe('JAKIM’s zone times', () => {
     let same = 0;
     let total = 0;
     let within1 = 0;
-    for (let zone = 1; zone <= 59; zone++) {
+    for (const { id: zone } of JAKIM_ZONES) {
       const file = path.join(dir, `${zone}.json`);
       if (!fs.existsSync(file)) continue;
       const days = JSON.parse(fs.readFileSync(file, 'utf8')).days as Record<string, string[]>;
