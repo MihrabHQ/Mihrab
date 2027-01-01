@@ -51,6 +51,15 @@ import { sameHifzCell } from '../src/quran/hifzPages';
 
 const TODAY = '2026-12-11';
 const NOW = new Date(2026, 11, 11, 12).getTime();
+
+// The day stands still: what was removed is forgotten some months on, and these tests' removals
+// have dates of their own (found by running the suite on 2 January 2028).
+beforeAll(() => {
+  jest.useFakeTimers({ now: NOW, doNotFake: ['performance', 'queueMicrotask', 'nextTick', 'setImmediate', 'clearImmediate', 'setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'] });
+});
+afterAll(() => {
+  jest.useRealTimers();
+});
 const r = (from: number, to: number): HifzAyahRange => ({ from, to });
 const pairs = (s: HifzState, surah: number) => surahRanges(s, surah).map(x => [x.from, x.to]);
 const add = (s: HifzState, surah: number, from: number, to: number, at = NOW, as: 'known' | 'weak' | 'learning' = 'known') =>

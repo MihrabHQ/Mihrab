@@ -42,6 +42,15 @@ import { pagesThroughAyahs } from '../src/quran/khatmahProgress';
 
 const NOW = '2026-08-19T06:00:00.000Z';
 
+// The day stands still: what was removed is forgotten some months on, and these tests' removals
+// have dates of their own (found by running the suite on 2 January 2028).
+beforeAll(() => {
+  jest.useFakeTimers({ now: new Date('2027-01-01T12:00:00Z'), doNotFake: ['performance', 'queueMicrotask', 'nextTick', 'setImmediate', 'clearImmediate', 'setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'] });
+});
+afterAll(() => {
+  jest.useRealTimers();
+});
+
 /** A device with something of everything on it. */
 function populated(): SnapshotData {
   return {

@@ -57,6 +57,15 @@ import { coerceQuranState, DEFAULT_QURAN_STATE } from '../src/quran/quranState';
 const TODAY = '2026-11-04';
 const NOW = new Date(2026, 10, 4, 12).getTime();
 
+// The day stands still: what was removed is forgotten some months on, and these tests' removals
+// have dates of their own (found by running the suite on 2 January 2028).
+beforeAll(() => {
+  jest.useFakeTimers({ now: NOW, doNotFake: ['performance', 'queueMicrotask', 'nextTick', 'setImmediate', 'clearImmediate', 'setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'] });
+});
+afterAll(() => {
+  jest.useRealTimers();
+});
+
 describe('the schedule', () => {
   it('steps 1 → 3 → 7 → 14 → 30, fluent skips a step; a slip is two steps down, a second one daily', () => {
     expect(nextInterval(1, 'fine', 30)).toBe(3);
