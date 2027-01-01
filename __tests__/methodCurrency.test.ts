@@ -76,12 +76,30 @@ describe('is it current', () => {
     expect(methodCurrency('morocco').state).toBe('checking');
   });
 
-  it('asks for an app update when the method has moved on, and takes no list for it', async () => {
+  it('asks for an update only where a release brings the newer method', async () => {
+    const revision = METHOD_REVISION.morocco + 1;
+    const fed = async (app?: unknown) => {
+      mockFetch.mockResolvedValueOnce(ok(certification({ revision, ...(app === undefined ? {} : { app }) })));
+      await refreshMethodCurrency(true);
+      return methodCurrency('morocco').state;
+    };
+    expect(await fed({ version: '9.9.9', revision })).toBe('update');
+    // the release out now is no newer than this build in it: nothing to update to
+    expect(await fed({ version: '9.9.8', revision: METHOD_REVISION.morocco })).toBe('coming');
+    expect(await fed()).toBe('coming');
+    expect(await fed({ revision: '2' })).toBe('coming');
+    // …and what was read is kept for the next start
+    await fed({ version: '9.9.9', revision });
+    await loadCachedMethodCurrency();
+    expect(methodCurrency('morocco').state).toBe('update');
+  });
+
+  it('a method that has moved on is said, and no list is taken for it', async () => {
     mockFetch.mockResolvedValueOnce(
       ok(certification({ revision: METHOD_REVISION.morocco + 1, corrections: { from: newer.from, to: newer.to, entries: 1 } })),
     );
     expect(await refreshMethodCurrency(true)).toBe(false);
-    expect(methodCurrency('morocco').state).toBe('update');
+    expect(methodCurrency('morocco').state).toBe('coming');
     expect(mockFetch).toHaveBeenCalledTimes(1);
   });
 });

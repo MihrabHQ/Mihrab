@@ -3795,6 +3795,8 @@
     "update": "此算法已更新。请更新 Mihrab，以使时间与公布的分钟保持一致。",
     "beyondShort": "{{date}}之后仅用算法",
     "checkingShort": "新时间核对中",
+    "coming": "此版本的 Mihrab 制作之后，该算法已有改进。改进将随下次更新提供；在此之前，某个时间可能与公布的分钟不一致。",
+    "comingShort": "改进将随下次更新提供",
     "updateShort": "更新 Mihrab 以获取最新算法"
   },
   "webApp": {

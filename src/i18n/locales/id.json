@@ -3795,6 +3795,8 @@
     "update": "Perhitungan ini telah diperbarui. Perbarui Mihrab agar waktu tetap tepat pada menit yang diterbitkan.",
     "beyondShort": "hanya metode setelah {{date}}",
     "checkingShort": "waktu baru sedang diperiksa",
+    "coming": "Perhitungan ini telah disempurnakan sejak versi Mihrab ini dibuat. Penyempurnaannya hadir di pembaruan berikutnya; sampai saat itu, satu waktu bisa berbeda dari menit yang diterbitkan.",
+    "comingShort": "penyempurnaan hadir di pembaruan berikutnya",
     "updateShort": "perbarui Mihrab untuk perhitungan terbaru"
   },
   "webApp": {

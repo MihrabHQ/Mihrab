@@ -17,7 +17,9 @@
  *   • 'checking' — the authority has published tables the method is not yet
  *     certified on (MihrabHQ/mihrab-methods' certification says so);
  *   • 'update' — the method itself has moved on (a newer revision): its
- *     lists no longer fit this build, so the app must be updated.
+ *     lists no longer fit this build, so the app must be updated. Said only
+ *     once a release that has it is out (the feed's `app`); until then
+ *   • 'coming' — the same, with nothing to update to yet.
  *
  * A newer list for the method this build computes is not a reason to update
  * the app: it is downloaded (certification.json names it; the file must
@@ -111,6 +113,8 @@ export type RemoteEntry = {
   certified: boolean;
   revision?: number;
   corrections?: CorrectionsSummary;
+  /** The app's latest release, by the feed's word, and the revision it computes with. */
+  app?: { revision: number };
   /** The second Asr's list, certified on its own. */
   extra?: { certified: boolean; corrections?: CorrectionsSummary };
 };
@@ -181,6 +185,7 @@ function parseRemote(x: unknown): Remote | null {
     const c = e.corrections;
     const ex = (e as { extra?: { certified?: unknown; corrections?: CorrectionsSummary } }).extra;
     const xc = ex?.corrections;
+    const released = (e as { app?: { revision?: unknown } }).app?.revision;
     out[a] = {
       certified: e.certified,
       revision: typeof e.revision === 'number' ? e.revision : undefined,
@@ -191,6 +196,7 @@ function parseRemote(x: unknown): Remote | null {
         typeof c.entries === 'number'
           ? { from: c.from, to: c.to, entries: c.entries }
           : undefined,
+      app: typeof released === 'number' ? { revision: released } : undefined,
       extra:
         ex && typeof ex.certified === 'boolean'
           ? {
@@ -498,6 +504,8 @@ export type MethodCurrency =
   | { state: 'beyond'; to: string }
   | { state: 'checking' }
   | { state: 'update' }
+  /** A newer revision that no release of the app has yet. */
+  | { state: 'coming' }
   /** The timetable has no row of this place's own on the day (`data/apartDays.json`): the method alone. */
   | { state: 'apart' }
   /** The reader keeps Alatau's usual margin over the one printed. */
@@ -543,7 +551,8 @@ export function methodCurrency(
   if (r?.revision !== undefined && r.revision > METHOD_REVISION[authority]) {
     // The newer revision is here as a pack and computes: current by its own list.
     const packList = packRevisionInUse(authority) === r.revision ? packListInUse(authority) : null;
-    if (!packList) return { state: 'update' };
+    // An update is asked for only where there is one that brings it.
+    if (!packList) return { state: (r.app?.revision ?? 0) > METHOD_REVISION[authority] ? 'update' : 'coming' };
     if (!r.certified) return { state: 'checking' };
     // A table printed again every year, by the pack's own word: its list is the table's minute every year after its first.
     if (packRepeatsInUse(authority)) return day >= (repeatsFrom(authority) ?? packList.from) ? { state: 'current' } : { state: 'beyond', to: packList.to };

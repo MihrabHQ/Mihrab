@@ -3796,6 +3796,8 @@
     "update": "Ce calcul a été mis à jour. Mettez Mihrab à jour pour garder ces horaires à la minute publiée.",
     "beyondShort": "méthode seule après le {{date}}",
     "checkingShort": "nouveaux horaires en vérification",
+    "coming": "Ce calcul a été amélioré depuis la création de cette version de Mihrab. L'amélioration arrivera avec la prochaine mise à jour ; d'ici là, un horaire peut différer de la minute publiée.",
+    "comingShort": "amélioration dans la prochaine mise à jour",
     "updateShort": "mettez Mihrab à jour pour le dernier calcul"
   },
   "webApp": {

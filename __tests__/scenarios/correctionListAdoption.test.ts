@@ -193,7 +193,7 @@ it('a newer list: new key, recomputed offline, the old slot swept next launch', 
   expect(keys).toHaveLength(1);
 });
 
-it('a list for another revision of the method is refused, and says the app needs an update', async () => {
+it('a list for another revision of the method is refused, and says an improvement is coming', async () => {
   const before = correctionsKey('sweden');
   const fetchMock = methodsServer(
     {
@@ -211,7 +211,7 @@ it('a list for another revision of the method is refused, and says the app needs
     false,
   );
   expect(correctionsKey('sweden')).toBe(before);
-  expect(methodCurrency('sweden', NOW)).toEqual({ state: 'update' });
+  expect(methodCurrency('sweden', NOW)).toEqual({ state: 'coming' });
 });
 
 it.each([

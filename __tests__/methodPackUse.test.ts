@@ -238,7 +238,7 @@ describe('until everything is here, the build’s own method computes', () => {
     expect(packRevisionInUse('tatarstan')).toBeNull();
     expect(packUseKey('tatarstan')).toBe('');
     expect(await ishaAt(BUGULMA)).toBe('21:47');
-    expect(methodCurrency('tatarstan', new Date(2027, 4, 9))).toEqual({ state: 'update' });
+    expect(methodCurrency('tatarstan', new Date(2027, 4, 9))).toEqual({ state: 'coming' });
   };
 
   it('the revision is published but its pack is not signed yet', async () => {

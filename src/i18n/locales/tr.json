@@ -3795,6 +3795,8 @@
     "update": "Bu hesaplama güncellendi. Vakitlerin yayımlanan dakikada kalması için Mihrab'ı güncelleyin.",
     "beyondShort": "{{date}} sonrası yalnızca yöntem",
     "checkingShort": "yeni vakitler kontrol ediliyor",
+    "coming": "Bu hesaplama, Mihrab'ın bu sürümü hazırlandıktan sonra iyileştirildi. İyileştirme bir sonraki güncellemeyle gelecek; o zamana kadar bir vakit yayımlanan dakikadan farklı olabilir.",
+    "comingShort": "iyileştirme bir sonraki güncellemeyle gelecek",
     "updateShort": "en son hesaplama için Mihrab'ı güncelleyin"
   },
   "webApp": {

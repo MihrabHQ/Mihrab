@@ -31,6 +31,7 @@ All notable changes to this project are documented here. The format is inspired 
 
 ### Changed
 
+- **"Update Mihrab" is said only when there is an update to get.** When a calculation has been improved and no released version has it yet, the app now says that the improvement comes with the next update, instead of asking for one that is not out.
 - **Jakarta's five cities have their own times** (Indonesia, method revision 3). The ministry lists Central, West, South, East and North Jakarta now instead of one Jakarta, and so does Mihrab: a reader gets the nearest one's printed times, a minute different on some days.
 - **Cape Town (Muslim Judicial Council), revision 3**: the rule its Asr follows was found, and its point, so the calculation alone is right 99.6 % of the time instead of 90.5 %, which matters in the first days of a month before the new month's times have been checked. The times shown for dates already checked do not change.
 - **Alatau, Kazakhstan**: from 4 August to 31 December 2027 its timetable has a margin of five minutes instead of three (sunrise two minutes earlier, Dhuhr, Asr and Maghrib two later), and Mihrab follows it. Readers there can keep the three minutes: Settings, Prayer times, "Alatau: three-minute margin".

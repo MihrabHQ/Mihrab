@@ -3795,6 +3795,8 @@
     "update": "Diese Berechnung wurde aktualisiert. Aktualisiere Mihrab, damit die Zeiten minutengenau bleiben.",
     "beyondShort": "nur Methode nach dem {{date}}",
     "checkingShort": "neue Zeiten werden geprüft",
+    "coming": "Diese Berechnung wurde verbessert, seit diese Version von Mihrab erstellt wurde. Die Verbesserung kommt mit dem nächsten Update; bis dahin kann eine Zeit von der veröffentlichten Minute abweichen.",
+    "comingShort": "Verbesserung kommt mit dem nächsten Update",
     "updateShort": "Mihrab für die neueste Berechnung aktualisieren"
   },
   "webApp": {

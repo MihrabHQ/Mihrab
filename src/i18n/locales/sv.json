@@ -3795,6 +3795,8 @@
     "update": "Beräkningen har uppdaterats. Uppdatera Mihrab för att tiderna ska fortsätta stämma på minuten.",
     "beyondShort": "endast metoden efter {{date}}",
     "checkingShort": "nya tider kontrolleras",
+    "coming": "Beräkningen har förbättrats sedan den här versionen av Mihrab gjordes. Förbättringen kommer med nästa uppdatering; tills dess kan en tid avvika från den publicerade minuten.",
+    "comingShort": "förbättringen kommer med nästa uppdatering",
     "updateShort": "uppdatera Mihrab för den senaste beräkningen"
   },
   "webApp": {

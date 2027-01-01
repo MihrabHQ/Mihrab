@@ -3795,6 +3795,8 @@
     "update": "This calculation has been updated. Update Mihrab to keep these times on the published minute.",
     "beyondShort": "method alone after {{date}}",
     "checkingShort": "new times being checked",
+    "coming": "This calculation has been improved since this version of Mihrab was made. The improvement comes with the next update; until then a time may be off the published minute.",
+    "comingShort": "improvement comes with the next update",
     "updateShort": "update Mihrab for the latest calculation"
   },
   "webApp": {

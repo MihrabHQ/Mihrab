@@ -85,8 +85,9 @@ unsure whether a change touches 1 or 2, assume it does.
   [mihrab-methods](https://github.com/MihrabHQ/mihrab-methods): a method is
   used only at **0 times off** its authority's published timetable. The app
   carries copies (`src/providers/*Method.ts`, `src/providers/data/`). Change a
-  method there first, certify it, raise its revision, then copy it here with
-  the same revision in `src/providers/methodRevisions.ts`. Bringing in a new
+  method there first (its AGENTS.md, "A change that changes what a method
+  prints"); once it is live, `npm run methods:bring-in` brings the copies, the
+  revisions, the figures and the native comparison here in one go. Bringing in a new
   authority is §10.
 - **A table printed again every year** (Bulgaria's, the Maldives') is the
   table in every year: its correction list repeats (`REPEATS` in
