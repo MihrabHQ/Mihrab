@@ -4,7 +4,7 @@
 
 ## Prayer-time accuracy
 
-Mihrab calculates prayer times on-device using methods from [mihrab-methods](https://github.com/MihrabHQ/mihrab-methods), checked against published timetables (84,634,775 times checked across 28 authorities, 0 off the printed minute; last checked 1 January 2027). Mihrab is independent and not affiliated with any authority.
+Mihrab calculates prayer times on-device using methods from [mihrab-methods](https://github.com/MihrabHQ/mihrab-methods), checked against published timetables (84,668,075 times checked across 28 authorities, 0 off the printed minute; last checked 1 January 2027). Mihrab is independent and not affiliated with any authority.
 
 - Sweden: Islamiska Förbundet (Diyanet’s method) (467,922 times checked, 0 off the printed minute)
 - Diyanet: Diyanet İşleri Başkanlığı, Türkiye and worldwide (73,023,872 times checked, 0 off the printed minute)
@@ -30,7 +30,7 @@ Mihrab calculates prayer times on-device using methods from [mihrab-methods](htt
 - Saudi Arabia: the Umm al-Qura calendar (King Abdulaziz City for Science and Technology) (1,137,648 times checked, 0 off the printed minute)
 - Norway: Islamsk Råd Norge (bonnetid.no) (1,568,040 times checked, 0 off the printed minute)
 - Maldives: the Ministry of Islamic Affairs (Maldives) (276,144 times checked, 0 off the printed minute)
-- Oman: Ministry of Endowments and Religious Affairs (55,362 times checked, 0 off the printed minute)
+- Oman: Ministry of Endowments and Religious Affairs (88,662 times checked, 0 off the printed minute)
 - Sri Lanka: the All Ceylon Jamiyyathul Ulama (ACJU) (85,488 times checked, 0 off the printed minute)
 - Austria (IGGÖ): the Islamische Glaubensgemeinschaft in Österreich (IGGÖ) (21,348 times checked, 0 off the printed minute)
 - South Africa (MJC): the Muslim Judicial Council (MJC) (558 times checked, 0 off the printed minute)
