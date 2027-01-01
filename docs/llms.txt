@@ -4,13 +4,13 @@
 
 ## Prayer-time accuracy
 
-Mihrab calculates prayer times on-device using methods from [mihrab-methods](https://github.com/MihrabHQ/mihrab-methods), checked against published timetables (83,916,101 times checked across 28 authorities, 0 off the printed minute; last checked 1 January 2027). Mihrab is independent and not affiliated with any authority.
+Mihrab calculates prayer times on-device using methods from [mihrab-methods](https://github.com/MihrabHQ/mihrab-methods), checked against published timetables (84,094,727 times checked across 28 authorities, 0 off the printed minute; last checked 1 January 2027). Mihrab is independent and not affiliated with any authority.
 
 - Sweden: Islamiska Förbundet (Diyanet’s method) (467,916 times checked, 0 off the printed minute)
 - Diyanet: Diyanet İşleri Başkanlığı, Türkiye and worldwide (73,023,872 times checked, 0 off the printed minute)
 - Morocco: Ministry of Habous and Islamic Affairs (133,470 times checked, 0 off the printed minute)
 - Algeria: Ministry of Religious Affairs and Wakfs (101,184 times checked, 0 off the printed minute)
-- Indonesia: Kemenag (Ministry of Religious Affairs) (449,790 times checked, 0 off the printed minute)
+- Indonesia: Kemenag (Ministry of Religious Affairs) (544,650 times checked, 0 off the printed minute)
 - Türkiye Takvimi: Türkiye Takvimi (namazvakti.com) (3,608,568 times checked, 0 off the printed minute)
 - Kazakhstan: Spiritual Administration of Muslims of Kazakhstan (551,880 times checked, 0 off the printed minute)
 - Egypt: Egyptian General Authority of Survey (335,064 times checked, 0 off the printed minute)
@@ -20,9 +20,9 @@ Mihrab calculates prayer times on-device using methods from [mihrab-methods](htt
 - Jordan: Jordan Ministry of Awqaf, Islamic Affairs and Holy Places (37,230 times checked, 0 off the printed minute)
 - Tatarstan: Spiritual Administration of Muslims of the Republic of Tatarstan (192,720 times checked, 0 off the printed minute)
 - Russia (Central Muftiate): Central Spiritual Administration of Muslims of Russia (39,342 times checked, 0 off the printed minute)
-- Albania: Muslim Community of Albania (48,180 times checked, 0 off the printed minute)
+- Albania: Muslim Community of Albania (96,360 times checked, 0 off the printed minute)
 - Bulgaria: Grand Mufti’s Office of Bulgaria (114,048 times checked, 0 off the printed minute)
-- Pakistan (Banuri Town): Jamia Uloom-ul-Islamia, Banuri Town, Karachi (219,000 times checked, 0 off the printed minute)
+- Pakistan (Banuri Town): Jamia Uloom-ul-Islamia, Banuri Town, Karachi (254,400 times checked, 0 off the printed minute)
 - United Arab Emirates: General Authority of Islamic Affairs, Endowments and Zakat (179,580 times checked, 0 off the printed minute)
 - Iran (Tehran Institute of Geophysics): Institute of Geophysics, University of Tehran (90,520 times checked, 0 off the printed minute)
 - United Kingdom (Wifaqul Ulama): Wifaqul Ulama (Britain) (350,400 times checked, 0 off the printed minute)
@@ -33,7 +33,7 @@ Mihrab calculates prayer times on-device using methods from [mihrab-methods](htt
 - Oman: Ministry of Endowments and Religious Affairs (55,362 times checked, 0 off the printed minute)
 - Sri Lanka: the All Ceylon Jamiyyathul Ulama (ACJU) (85,488 times checked, 0 off the printed minute)
 - Austria (IGGÖ): the Islamische Glaubensgemeinschaft in Österreich (IGGÖ) (21,348 times checked, 0 off the printed minute)
-- South Africa (MJC): the Muslim Judicial Council (MJC) (372 times checked, 0 off the printed minute)
+- South Africa (MJC): the Muslim Judicial Council (MJC) (558 times checked, 0 off the printed minute)
 
 Singapore (MUIS) and Malaysia (JAKIM) are served from their published tables as printed. Everywhere else, Mihrab uses AlAdhan or on-device Adhan JS calculation with 24 methods and custom angles.
 

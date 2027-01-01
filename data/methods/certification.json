@@ -113,18 +113,18 @@
       {
         "tables": "Indonesia — Kemenag",
         "places": 517,
-        "times": 449790,
+        "times": 544650,
         "off": 0,
-        "offWithoutCorrections": 276,
+        "offWithoutCorrections": 2305,
         "from": "2026-10-07",
-        "to": "2027-02-28"
+        "to": "2027-03-31"
       }
     ],
     "corrections": {
       "from": "2026-10-07",
-      "to": "2027-02-28",
-      "entries": 276,
-      "sha256": "ad7394447f2b70461e930387b4c3951f72a0523375ec0556ba09f5619af7f6e4"
+      "to": "2027-03-31",
+      "entries": 2305,
+      "sha256": "70bd0f621d212cde52f97a24b20003f160f1041a0b19262169f7cbe8a9536b70"
     },
     "revision": 2
   },
@@ -184,7 +184,7 @@
         "places": 76,
         "times": 335064,
         "off": 0,
-        "offWithoutCorrections": 5877,
+        "offWithoutCorrections": 5679,
         "from": "2026-01-01",
         "to": "2027-12-31",
         "setAside": {
@@ -196,9 +196,9 @@
             "places": [
               {
                 "name": "طابا",
-                "from": "2027-01-01",
-                "to": "2027-12-31",
-                "why": "The 2027 timetable computes Taba half a degree further east than 2026’s did: its times are 2 to 3 minutes earlier than these."
+                "from": "2026-01-01",
+                "to": "2026-12-31",
+                "why": "The 2026 timetable computed Taba half a degree further west than 2027’s does: its times were 2 to 3 minutes later than these."
               },
               {
                 "name": "بنى سويف",
@@ -214,10 +214,10 @@
     "corrections": {
       "from": "2026-01-01",
       "to": "2027-12-31",
-      "entries": 5877,
-      "sha256": "967ed84e88dfe12005c9a7f9e5a4f9a8596b6fcd5ccdd0517ba0dd3d8c26dbf7"
+      "entries": 5679,
+      "sha256": "cba6a78895f075e27585b43cf7532d08ef4a3c91e589166b25470cfcf2247399"
     },
-    "revision": 1
+    "revision": 2
   },
   "brunei": {
     "certified": true,
@@ -365,18 +365,18 @@
       {
         "tables": "Albania — the Community’s calendar",
         "places": 22,
-        "times": 48180,
+        "times": 96360,
         "off": 0,
-        "offWithoutCorrections": 924,
+        "offWithoutCorrections": 2046,
         "from": "2026-01-01",
-        "to": "2026-12-31"
+        "to": "2027-12-31"
       }
     ],
     "corrections": {
       "from": "2026-01-01",
-      "to": "2026-12-31",
-      "entries": 924,
-      "sha256": "cb5b9d12609c0522b81468faceda1ac184afbe440225d23781aaa8f4b08f16ca"
+      "to": "2027-12-31",
+      "entries": 2046,
+      "sha256": "55769bcc1485267c4fdf43f3b948b665ad8938b8f9d2b10a07dedd2e0d34a386"
     },
     "revision": 1
   },
@@ -411,18 +411,18 @@
       {
         "tables": "Pakistan — Jamia Banuri Town’s timetable",
         "places": 100,
-        "times": 219000,
+        "times": 254400,
         "off": 0,
-        "offWithoutCorrections": 8,
+        "offWithoutCorrections": 12,
         "from": "2026-01-01",
-        "to": "2026-12-31"
+        "to": "2027-02-28"
       }
     ],
     "corrections": {
       "from": "2026-01-01",
-      "to": "2026-12-31",
-      "entries": 8,
-      "sha256": "b2b8cf5d7017759ddafe6f77bcf2d9cfbf8c0e9e66fefcb4d68948ff68fc8077"
+      "to": "2027-02-28",
+      "entries": 12,
+      "sha256": "dc0a5d35a065df50b2295110b863ffa6a260052a83047f75dcccff60052b3310"
     },
     "revision": 1
   },
@@ -734,18 +734,18 @@
       {
         "tables": "South Africa — the Muslim Judicial Council’s salaah times for Cape Town",
         "places": 1,
-        "times": 372,
+        "times": 558,
         "off": 0,
-        "offWithoutCorrections": 27,
+        "offWithoutCorrections": 53,
         "from": "2026-10-01",
-        "to": "2026-12-31"
+        "to": "2027-01-31"
       }
     ],
     "corrections": {
       "from": "2026-10-01",
-      "to": "2026-12-31",
-      "entries": 27,
-      "sha256": "50fe334b4a83060554ca751ad115fe6dd5bcd664d0460d9c7fdda2bd2369f761"
+      "to": "2027-01-31",
+      "entries": 53,
+      "sha256": "303ce7e8612fb3674e6edca51f634ded17cdcc08fbe8fd4a5dc55db78f9b3640"
     },
     "revision": 1
   }

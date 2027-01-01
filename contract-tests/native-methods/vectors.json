@@ -8,7 +8,7 @@
   "indonesia": 2,
   "turkiyetakvimi": 2,
   "kazakhstan": 1,
-  "egypt": 1,
+  "egypt": 2,
   "brunei": 1,
   "qatar": 3,
   "kuwait": 1,
@@ -2562,27 +2562,27 @@
     "highland": false,
     "twilightDip": false
    },
-   "date": "2026-11-24",
+   "date": "2026-12-04",
    "clock": {
     "zone": "Asia/Jakarta",
     "offsetMinutes": 420,
     "label": "Asia/Jakarta"
    },
    "printed": {
-    "fajr": "05:05",
-    "sunrise": "06:21",
-    "dhuhr": "12:26",
-    "asr": "15:48",
-    "maghrib": "18:23",
-    "isha": "19:35"
+    "fajr": "05:08",
+    "sunrise": "06:25",
+    "dhuhr": "12:29",
+    "asr": "15:51",
+    "maghrib": "18:26",
+    "isha": "19:39"
    },
    "instants": {
-    "fajr": "2026-11-23T22:05:00.000Z",
-    "sunrise": "2026-11-23T23:21:00.000Z",
-    "dhuhr": "2026-11-24T05:26:00.000Z",
-    "asr": "2026-11-24T08:48:00.000Z",
-    "maghrib": "2026-11-24T11:23:00.000Z",
-    "isha": "2026-11-24T12:35:00.000Z"
+    "fajr": "2026-12-03T22:08:00.000Z",
+    "sunrise": "2026-12-03T23:25:00.000Z",
+    "dhuhr": "2026-12-04T05:29:00.000Z",
+    "asr": "2026-12-04T08:51:00.000Z",
+    "maghrib": "2026-12-04T11:26:00.000Z",
+    "isha": "2026-12-04T12:39:00.000Z"
    }
   },
   {
@@ -2595,60 +2595,60 @@
     "highland": false,
     "twilightDip": false
    },
-   "date": "2027-01-11",
+   "date": "2027-02-01",
    "clock": {
     "zone": "Asia/Jakarta",
     "offsetMinutes": 420,
     "label": "Asia/Jakarta"
    },
    "printed": {
-    "fajr": "05:26",
-    "sunrise": "06:43",
-    "dhuhr": "12:47",
-    "asr": "16:09",
-    "maghrib": "18:43",
-    "isha": "19:57"
-   },
-   "instants": {
-    "fajr": "2027-01-10T22:26:00.000Z",
-    "sunrise": "2027-01-10T23:43:00.000Z",
-    "dhuhr": "2027-01-11T05:47:00.000Z",
-    "asr": "2027-01-11T09:09:00.000Z",
-    "maghrib": "2027-01-11T11:43:00.000Z",
-    "isha": "2027-01-11T12:57:00.000Z"
-   }
-  },
-  {
-   "place": {
-    "id": "indonesia:1",
-    "name": "KAB. ACEH BARAT (Aceh)",
-    "lat": 4.158822,
-    "lon": 96.124683,
-    "tz": "Asia/Jakarta",
-    "highland": false,
-    "twilightDip": false
-   },
-   "date": "2027-02-28",
-   "clock": {
-    "zone": "Asia/Jakarta",
-    "offsetMinutes": 420,
-    "label": "Asia/Jakarta"
-   },
-   "printed": {
-    "fajr": "05:32",
-    "sunrise": "06:44",
+    "fajr": "05:33",
+    "sunrise": "06:47",
     "dhuhr": "12:52",
-    "asr": "16:08",
-    "maghrib": "18:52",
-    "isha": "20:01"
+    "asr": "16:14",
+    "maghrib": "18:51",
+    "isha": "20:02"
    },
    "instants": {
-    "fajr": "2027-02-27T22:32:00.000Z",
-    "sunrise": "2027-02-27T23:44:00.000Z",
-    "dhuhr": "2027-02-28T05:52:00.000Z",
-    "asr": "2027-02-28T09:08:00.000Z",
-    "maghrib": "2027-02-28T11:52:00.000Z",
-    "isha": "2027-02-28T13:01:00.000Z"
+    "fajr": "2027-01-31T22:33:00.000Z",
+    "sunrise": "2027-01-31T23:47:00.000Z",
+    "dhuhr": "2027-02-01T05:52:00.000Z",
+    "asr": "2027-02-01T09:14:00.000Z",
+    "maghrib": "2027-02-01T11:51:00.000Z",
+    "isha": "2027-02-01T13:02:00.000Z"
+   }
+  },
+  {
+   "place": {
+    "id": "indonesia:1",
+    "name": "KAB. ACEH BARAT (Aceh)",
+    "lat": 4.158822,
+    "lon": 96.124683,
+    "tz": "Asia/Jakarta",
+    "highland": false,
+    "twilightDip": false
+   },
+   "date": "2027-03-31",
+   "clock": {
+    "zone": "Asia/Jakarta",
+    "offsetMinutes": 420,
+    "label": "Asia/Jakarta"
+   },
+   "printed": {
+    "fajr": "05:21",
+    "sunrise": "06:32",
+    "dhuhr": "12:43",
+    "asr": "15:43",
+    "maghrib": "18:47",
+    "isha": "19:56"
+   },
+   "instants": {
+    "fajr": "2027-03-30T22:21:00.000Z",
+    "sunrise": "2027-03-30T23:32:00.000Z",
+    "dhuhr": "2027-03-31T05:43:00.000Z",
+    "asr": "2027-03-31T08:43:00.000Z",
+    "maghrib": "2027-03-31T11:47:00.000Z",
+    "isha": "2027-03-31T12:56:00.000Z"
    }
   },
   {
@@ -2694,93 +2694,93 @@
     "highland": false,
     "twilightDip": false
    },
-   "date": "2026-11-24",
+   "date": "2026-12-04",
    "clock": {
     "zone": "Asia/Jakarta",
     "offsetMinutes": 420,
     "label": "Asia/Jakarta"
    },
    "printed": {
-    "fajr": "03:46",
-    "sunrise": "05:04",
-    "dhuhr": "11:24",
-    "asr": "14:47",
-    "maghrib": "17:38",
+    "fajr": "03:47",
+    "sunrise": "05:06",
+    "dhuhr": "11:28",
+    "asr": "14:53",
+    "maghrib": "17:43",
+    "isha": "18:58"
+   },
+   "instants": {
+    "fajr": "2026-12-03T20:47:00.000Z",
+    "sunrise": "2026-12-03T22:06:00.000Z",
+    "dhuhr": "2026-12-04T04:28:00.000Z",
+    "asr": "2026-12-04T07:53:00.000Z",
+    "maghrib": "2026-12-04T10:43:00.000Z",
+    "isha": "2026-12-04T11:58:00.000Z"
+   }
+  },
+  {
+   "place": {
+    "id": "indonesia:200",
+    "name": "KAB. BLORA (Jawa Tengah)",
+    "lat": -6.968892,
+    "lon": 111.412247,
+    "tz": "Asia/Jakarta",
+    "highland": false,
+    "twilightDip": false
+   },
+   "date": "2027-02-01",
+   "clock": {
+    "zone": "Asia/Jakarta",
+    "offsetMinutes": 420,
+    "label": "Asia/Jakarta"
+   },
+   "printed": {
+    "fajr": "04:16",
+    "sunrise": "05:32",
+    "dhuhr": "11:51",
+    "asr": "15:10",
+    "maghrib": "18:03",
+    "isha": "19:16"
+   },
+   "instants": {
+    "fajr": "2027-01-31T21:16:00.000Z",
+    "sunrise": "2027-01-31T22:32:00.000Z",
+    "dhuhr": "2027-02-01T04:51:00.000Z",
+    "asr": "2027-02-01T08:10:00.000Z",
+    "maghrib": "2027-02-01T11:03:00.000Z",
+    "isha": "2027-02-01T12:16:00.000Z"
+   }
+  },
+  {
+   "place": {
+    "id": "indonesia:200",
+    "name": "KAB. BLORA (Jawa Tengah)",
+    "lat": -6.968892,
+    "lon": 111.412247,
+    "tz": "Asia/Jakarta",
+    "highland": false,
+    "twilightDip": false
+   },
+   "date": "2027-03-31",
+   "clock": {
+    "zone": "Asia/Jakarta",
+    "offsetMinutes": 420,
+    "label": "Asia/Jakarta"
+   },
+   "printed": {
+    "fajr": "04:22",
+    "sunrise": "05:34",
+    "dhuhr": "11:42",
+    "asr": "14:57",
+    "maghrib": "17:43",
     "isha": "18:52"
    },
    "instants": {
-    "fajr": "2026-11-23T20:46:00.000Z",
-    "sunrise": "2026-11-23T22:04:00.000Z",
-    "dhuhr": "2026-11-24T04:24:00.000Z",
-    "asr": "2026-11-24T07:47:00.000Z",
-    "maghrib": "2026-11-24T10:38:00.000Z",
-    "isha": "2026-11-24T11:52:00.000Z"
-   }
-  },
-  {
-   "place": {
-    "id": "indonesia:200",
-    "name": "KAB. BLORA (Jawa Tengah)",
-    "lat": -6.968892,
-    "lon": 111.412247,
-    "tz": "Asia/Jakarta",
-    "highland": false,
-    "twilightDip": false
-   },
-   "date": "2027-01-11",
-   "clock": {
-    "zone": "Asia/Jakarta",
-    "offsetMinutes": 420,
-    "label": "Asia/Jakarta"
-   },
-   "printed": {
-    "fajr": "04:05",
-    "sunrise": "05:24",
-    "dhuhr": "11:46",
-    "asr": "15:10",
-    "maghrib": "18:00",
-    "isha": "19:15"
-   },
-   "instants": {
-    "fajr": "2027-01-10T21:05:00.000Z",
-    "sunrise": "2027-01-10T22:24:00.000Z",
-    "dhuhr": "2027-01-11T04:46:00.000Z",
-    "asr": "2027-01-11T08:10:00.000Z",
-    "maghrib": "2027-01-11T11:00:00.000Z",
-    "isha": "2027-01-11T12:15:00.000Z"
-   }
-  },
-  {
-   "place": {
-    "id": "indonesia:200",
-    "name": "KAB. BLORA (Jawa Tengah)",
-    "lat": -6.968892,
-    "lon": 111.412247,
-    "tz": "Asia/Jakarta",
-    "highland": false,
-    "twilightDip": false
-   },
-   "date": "2027-02-28",
-   "clock": {
-    "zone": "Asia/Jakarta",
-    "offsetMinutes": 420,
-    "label": "Asia/Jakarta"
-   },
-   "printed": {
-    "fajr": "04:24",
-    "sunrise": "05:36",
-    "dhuhr": "11:50",
-    "asr": "14:53",
-    "maghrib": "17:57",
-    "isha": "19:07"
-   },
-   "instants": {
-    "fajr": "2027-02-27T21:24:00.000Z",
-    "sunrise": "2027-02-27T22:36:00.000Z",
-    "dhuhr": "2027-02-28T04:50:00.000Z",
-    "asr": "2027-02-28T07:53:00.000Z",
-    "maghrib": "2027-02-28T10:57:00.000Z",
-    "isha": "2027-02-28T12:07:00.000Z"
+    "fajr": "2027-03-30T21:22:00.000Z",
+    "sunrise": "2027-03-30T22:34:00.000Z",
+    "dhuhr": "2027-03-31T04:42:00.000Z",
+    "asr": "2027-03-31T07:57:00.000Z",
+    "maghrib": "2027-03-31T10:43:00.000Z",
+    "isha": "2027-03-31T11:52:00.000Z"
    }
   },
   {
@@ -2826,27 +2826,27 @@
     "highland": false,
     "twilightDip": false
    },
-   "date": "2026-11-24",
+   "date": "2026-12-04",
    "clock": {
     "zone": "Asia/Jayapura",
     "offsetMinutes": 540,
     "label": "Asia/Jayapura"
    },
    "printed": {
-    "fajr": "04:14",
-    "sunrise": "05:31",
-    "dhuhr": "11:45",
-    "asr": "15:08",
-    "maghrib": "17:51",
-    "isha": "19:04"
+    "fajr": "04:16",
+    "sunrise": "05:34",
+    "dhuhr": "11:48",
+    "asr": "15:13",
+    "maghrib": "17:55",
+    "isha": "19:09"
    },
    "instants": {
-    "fajr": "2026-11-23T19:14:00.000Z",
-    "sunrise": "2026-11-23T20:31:00.000Z",
-    "dhuhr": "2026-11-24T02:45:00.000Z",
-    "asr": "2026-11-24T06:08:00.000Z",
-    "maghrib": "2026-11-24T08:51:00.000Z",
-    "isha": "2026-11-24T10:04:00.000Z"
+    "fajr": "2026-12-03T19:16:00.000Z",
+    "sunrise": "2026-12-03T20:34:00.000Z",
+    "dhuhr": "2026-12-04T02:48:00.000Z",
+    "asr": "2026-12-04T06:13:00.000Z",
+    "maghrib": "2026-12-04T08:55:00.000Z",
+    "isha": "2026-12-04T10:09:00.000Z"
    }
   },
   {
@@ -2859,60 +2859,60 @@
     "highland": false,
     "twilightDip": false
    },
-   "date": "2027-01-11",
+   "date": "2027-02-01",
    "clock": {
     "zone": "Asia/Jayapura",
     "offsetMinutes": 540,
     "label": "Asia/Jayapura"
    },
    "printed": {
-    "fajr": "04:34",
-    "sunrise": "05:52",
-    "dhuhr": "12:06",
-    "asr": "15:30",
-    "maghrib": "18:13",
-    "isha": "19:26"
-   },
-   "instants": {
-    "fajr": "2027-01-10T19:34:00.000Z",
-    "sunrise": "2027-01-10T20:52:00.000Z",
-    "dhuhr": "2027-01-11T03:06:00.000Z",
-    "asr": "2027-01-11T06:30:00.000Z",
-    "maghrib": "2027-01-11T09:13:00.000Z",
-    "isha": "2027-01-11T10:26:00.000Z"
-   }
-  },
-  {
-   "place": {
-    "id": "indonesia:500",
-    "name": "KAB. WAROPEN (Papua)",
-    "lat": -2.245225,
-    "lon": 136.376722,
-    "tz": "Asia/Jayapura",
-    "highland": false,
-    "twilightDip": false
-   },
-   "date": "2027-02-28",
-   "clock": {
-    "zone": "Asia/Jayapura",
-    "offsetMinutes": 540,
-    "label": "Asia/Jayapura"
-   },
-   "printed": {
-    "fajr": "04:47",
-    "sunrise": "05:59",
+    "fajr": "04:43",
+    "sunrise": "05:58",
     "dhuhr": "12:11",
-    "asr": "15:20",
-    "maghrib": "18:15",
-    "isha": "19:24"
+    "asr": "15:32",
+    "maghrib": "18:17",
+    "isha": "19:29"
    },
    "instants": {
-    "fajr": "2027-02-27T19:47:00.000Z",
-    "sunrise": "2027-02-27T20:59:00.000Z",
-    "dhuhr": "2027-02-28T03:11:00.000Z",
-    "asr": "2027-02-28T06:20:00.000Z",
-    "maghrib": "2027-02-28T09:15:00.000Z",
-    "isha": "2027-02-28T10:24:00.000Z"
+    "fajr": "2027-01-31T19:43:00.000Z",
+    "sunrise": "2027-01-31T20:58:00.000Z",
+    "dhuhr": "2027-02-01T03:11:00.000Z",
+    "asr": "2027-02-01T06:32:00.000Z",
+    "maghrib": "2027-02-01T09:17:00.000Z",
+    "isha": "2027-02-01T10:29:00.000Z"
+   }
+  },
+  {
+   "place": {
+    "id": "indonesia:500",
+    "name": "KAB. WAROPEN (Papua)",
+    "lat": -2.245225,
+    "lon": 136.376722,
+    "tz": "Asia/Jayapura",
+    "highland": false,
+    "twilightDip": false
+   },
+   "date": "2027-03-31",
+   "clock": {
+    "zone": "Asia/Jayapura",
+    "offsetMinutes": 540,
+    "label": "Asia/Jayapura"
+   },
+   "printed": {
+    "fajr": "04:42",
+    "sunrise": "05:53",
+    "dhuhr": "12:02",
+    "asr": "15:12",
+    "maghrib": "18:05",
+    "isha": "19:13"
+   },
+   "instants": {
+    "fajr": "2027-03-30T19:42:00.000Z",
+    "sunrise": "2027-03-30T20:53:00.000Z",
+    "dhuhr": "2027-03-31T03:02:00.000Z",
+    "asr": "2027-03-31T06:12:00.000Z",
+    "maghrib": "2027-03-31T09:05:00.000Z",
+    "isha": "2027-03-31T10:13:00.000Z"
    }
   },
   {
@@ -3675,8 +3675,8 @@
    "place": {
     "id": "egypt:1",
     "name": "القاهرة",
-    "lat": 30.075,
-    "lon": 31.2764,
+    "lat": 30.0775,
+    "lon": 31.272,
     "tz": "Africa/Cairo"
    },
    "date": "2026-01-01",
@@ -3706,8 +3706,8 @@
    "place": {
     "id": "egypt:1",
     "name": "القاهرة",
-    "lat": 30.075,
-    "lon": 31.2764,
+    "lat": 30.0775,
+    "lon": 31.272,
     "tz": "Africa/Cairo"
    },
    "date": "2026-09-01",
@@ -3737,8 +3737,8 @@
    "place": {
     "id": "egypt:1",
     "name": "القاهرة",
-    "lat": 30.075,
-    "lon": 31.2764,
+    "lat": 30.0775,
+    "lon": 31.272,
     "tz": "Africa/Cairo"
    },
    "date": "2027-05-02",
@@ -3768,8 +3768,8 @@
    "place": {
     "id": "egypt:1",
     "name": "القاهرة",
-    "lat": 30.075,
-    "lon": 31.2764,
+    "lat": 30.0775,
+    "lon": 31.272,
     "tz": "Africa/Cairo"
    },
    "date": "2027-12-31",
@@ -3799,8 +3799,8 @@
    "place": {
     "id": "egypt:11",
     "name": "أسوان",
-    "lat": 23.9316,
-    "lon": 32.9166,
+    "lat": 24.0947,
+    "lon": 32.8947,
     "tz": "Africa/Cairo"
    },
    "date": "2026-01-01",
@@ -3830,8 +3830,8 @@
    "place": {
     "id": "egypt:11",
     "name": "أسوان",
-    "lat": 23.9316,
-    "lon": 32.9166,
+    "lat": 24.0947,
+    "lon": 32.8947,
     "tz": "Africa/Cairo"
    },
    "date": "2026-09-01",
@@ -3861,8 +3861,8 @@
    "place": {
     "id": "egypt:11",
     "name": "أسوان",
-    "lat": 23.9316,
-    "lon": 32.9166,
+    "lat": 24.0947,
+    "lon": 32.8947,
     "tz": "Africa/Cairo"
    },
    "date": "2027-05-02",
@@ -3892,8 +3892,8 @@
    "place": {
     "id": "egypt:11",
     "name": "أسوان",
-    "lat": 23.9316,
-    "lon": 32.9166,
+    "lat": 24.0947,
+    "lon": 32.8947,
     "tz": "Africa/Cairo"
    },
    "date": "2027-12-31",
@@ -3921,10 +3921,134 @@
   },
   {
    "place": {
+    "id": "egypt:26",
+    "name": "طابا",
+    "lat": 29.4895,
+    "lon": 34.8947,
+    "tz": "Africa/Cairo"
+   },
+   "date": "2026-01-01",
+   "clock": {
+    "zone": "Africa/Cairo",
+    "offsetMinutes": 120,
+    "label": "Africa/Cairo"
+   },
+   "printed": {
+    "fajr": "05:03",
+    "sunrise": "06:35",
+    "dhuhr": "11:44",
+    "asr": "14:34",
+    "maghrib": "16:53",
+    "isha": "18:15"
+   },
+   "instants": {
+    "fajr": "2026-01-01T03:03:00.000Z",
+    "sunrise": "2026-01-01T04:35:00.000Z",
+    "dhuhr": "2026-01-01T09:44:00.000Z",
+    "asr": "2026-01-01T12:34:00.000Z",
+    "maghrib": "2026-01-01T14:53:00.000Z",
+    "isha": "2026-01-01T16:15:00.000Z"
+   }
+  },
+  {
+   "place": {
+    "id": "egypt:26",
+    "name": "طابا",
+    "lat": 29.4895,
+    "lon": 34.8947,
+    "tz": "Africa/Cairo"
+   },
+   "date": "2026-09-01",
+   "clock": {
+    "zone": "Africa/Cairo",
+    "offsetMinutes": 180,
+    "label": "Africa/Cairo"
+   },
+   "printed": {
+    "fajr": "04:48",
+    "sunrise": "06:18",
+    "dhuhr": "12:40",
+    "asr": "16:14",
+    "maghrib": "19:03",
+    "isha": "20:22"
+   },
+   "instants": {
+    "fajr": "2026-09-01T01:48:00.000Z",
+    "sunrise": "2026-09-01T03:18:00.000Z",
+    "dhuhr": "2026-09-01T09:40:00.000Z",
+    "asr": "2026-09-01T13:14:00.000Z",
+    "maghrib": "2026-09-01T16:03:00.000Z",
+    "isha": "2026-09-01T17:22:00.000Z"
+   }
+  },
+  {
+   "place": {
+    "id": "egypt:26",
+    "name": "طابا",
+    "lat": 29.4895,
+    "lon": 34.8947,
+    "tz": "Africa/Cairo"
+   },
+   "date": "2027-05-02",
+   "clock": {
+    "zone": "Africa/Cairo",
+    "offsetMinutes": 180,
+    "label": "Africa/Cairo"
+   },
+   "printed": {
+    "fajr": "04:24",
+    "sunrise": "05:58",
+    "dhuhr": "12:37",
+    "asr": "16:13",
+    "maghrib": "19:17",
+    "isha": "20:41"
+   },
+   "instants": {
+    "fajr": "2027-05-02T01:24:00.000Z",
+    "sunrise": "2027-05-02T02:58:00.000Z",
+    "dhuhr": "2027-05-02T09:37:00.000Z",
+    "asr": "2027-05-02T13:13:00.000Z",
+    "maghrib": "2027-05-02T16:17:00.000Z",
+    "isha": "2027-05-02T17:41:00.000Z"
+   }
+  },
+  {
+   "place": {
+    "id": "egypt:26",
+    "name": "طابا",
+    "lat": 29.4895,
+    "lon": 34.8947,
+    "tz": "Africa/Cairo"
+   },
+   "date": "2027-12-31",
+   "clock": {
+    "zone": "Africa/Cairo",
+    "offsetMinutes": 120,
+    "label": "Africa/Cairo"
+   },
+   "printed": {
+    "fajr": "05:03",
+    "sunrise": "06:35",
+    "dhuhr": "11:43",
+    "asr": "14:33",
+    "maghrib": "16:52",
+    "isha": "18:14"
+   },
+   "instants": {
+    "fajr": "2027-12-31T03:03:00.000Z",
+    "sunrise": "2027-12-31T04:35:00.000Z",
+    "dhuhr": "2027-12-31T09:43:00.000Z",
+    "asr": "2027-12-31T12:33:00.000Z",
+    "maghrib": "2027-12-31T14:52:00.000Z",
+    "isha": "2027-12-31T16:14:00.000Z"
+   }
+  },
+  {
+   "place": {
     "id": "egypt:40",
     "name": "واحة سيوة",
-    "lat": 29.2066,
-    "lon": 25.5291,
+    "lat": 29.2072,
+    "lon": 25.5272,
     "tz": "Africa/Cairo"
    },
    "date": "2026-01-01",
@@ -3954,8 +4078,8 @@
    "place": {
     "id": "egypt:40",
     "name": "واحة سيوة",
-    "lat": 29.2066,
-    "lon": 25.5291,
+    "lat": 29.2072,
+    "lon": 25.5272,
     "tz": "Africa/Cairo"
    },
    "date": "2026-09-01",
@@ -3985,8 +4109,8 @@
    "place": {
     "id": "egypt:40",
     "name": "واحة سيوة",
-    "lat": 29.2066,
-    "lon": 25.5291,
+    "lat": 29.2072,
+    "lon": 25.5272,
     "tz": "Africa/Cairo"
    },
    "date": "2027-05-02",
@@ -4016,8 +4140,8 @@
    "place": {
     "id": "egypt:40",
     "name": "واحة سيوة",
-    "lat": 29.2066,
-    "lon": 25.5291,
+    "lat": 29.2072,
+    "lon": 25.5272,
     "tz": "Africa/Cairo"
    },
    "date": "2027-12-31",
@@ -6645,37 +6769,6 @@
     "lon": 19.8167,
     "tz": "Europe/Tirane"
    },
-   "date": "2026-05-02",
-   "clock": {
-    "zone": "Europe/Tirane",
-    "offsetMinutes": 120,
-    "label": "Europe/Tirane"
-   },
-   "printed": {
-    "fajr": "03:50",
-    "sunrise": "05:30",
-    "dhuhr": "12:43",
-    "asr": "16:34",
-    "maghrib": "19:45",
-    "isha": "21:18"
-   },
-   "instants": {
-    "fajr": "2026-05-02T01:50:00.000Z",
-    "sunrise": "2026-05-02T03:30:00.000Z",
-    "dhuhr": "2026-05-02T10:43:00.000Z",
-    "asr": "2026-05-02T14:34:00.000Z",
-    "maghrib": "2026-05-02T17:45:00.000Z",
-    "isha": "2026-05-02T19:18:00.000Z"
-   }
-  },
-  {
-   "place": {
-    "id": "albania:1",
-    "name": "Tirana",
-    "lat": 41.3333,
-    "lon": 19.8167,
-    "tz": "Europe/Tirane"
-   },
    "date": "2026-09-01",
    "clock": {
     "zone": "Europe/Tirane",
@@ -6707,7 +6800,38 @@
     "lon": 19.8167,
     "tz": "Europe/Tirane"
    },
-   "date": "2026-12-31",
+   "date": "2027-05-02",
+   "clock": {
+    "zone": "Europe/Tirane",
+    "offsetMinutes": 120,
+    "label": "Europe/Tirane"
+   },
+   "printed": {
+    "fajr": "03:51",
+    "sunrise": "05:31",
+    "dhuhr": "12:43",
+    "asr": "16:34",
+    "maghrib": "19:45",
+    "isha": "21:18"
+   },
+   "instants": {
+    "fajr": "2027-05-02T01:51:00.000Z",
+    "sunrise": "2027-05-02T03:31:00.000Z",
+    "dhuhr": "2027-05-02T10:43:00.000Z",
+    "asr": "2027-05-02T14:34:00.000Z",
+    "maghrib": "2027-05-02T17:45:00.000Z",
+    "isha": "2027-05-02T19:18:00.000Z"
+   }
+  },
+  {
+   "place": {
+    "id": "albania:1",
+    "name": "Tirana",
+    "lat": 41.3333,
+    "lon": 19.8167,
+    "tz": "Europe/Tirane"
+   },
+   "date": "2027-12-31",
    "clock": {
     "zone": "Europe/Tirane",
     "offsetMinutes": 60,
@@ -6722,12 +6846,12 @@
     "isha": "17:54"
    },
    "instants": {
-    "fajr": "2026-12-31T04:27:00.000Z",
-    "sunrise": "2026-12-31T05:59:00.000Z",
-    "dhuhr": "2026-12-31T10:48:00.000Z",
-    "asr": "2026-12-31T13:07:00.000Z",
-    "maghrib": "2026-12-31T15:27:00.000Z",
-    "isha": "2026-12-31T16:54:00.000Z"
+    "fajr": "2027-12-31T04:27:00.000Z",
+    "sunrise": "2027-12-31T05:59:00.000Z",
+    "dhuhr": "2027-12-31T10:48:00.000Z",
+    "asr": "2027-12-31T13:07:00.000Z",
+    "maghrib": "2027-12-31T15:27:00.000Z",
+    "isha": "2027-12-31T16:54:00.000Z"
    }
   },
   {
@@ -6769,37 +6893,6 @@
     "lon": 19.3167,
     "tz": "Europe/Tirane"
    },
-   "date": "2026-05-02",
-   "clock": {
-    "zone": "Europe/Tirane",
-    "offsetMinutes": 120,
-    "label": "Europe/Tirane"
-   },
-   "printed": {
-    "fajr": "03:52",
-    "sunrise": "05:32",
-    "dhuhr": "12:45",
-    "asr": "16:36",
-    "maghrib": "19:47",
-    "isha": "21:20"
-   },
-   "instants": {
-    "fajr": "2026-05-02T01:52:00.000Z",
-    "sunrise": "2026-05-02T03:32:00.000Z",
-    "dhuhr": "2026-05-02T10:45:00.000Z",
-    "asr": "2026-05-02T14:36:00.000Z",
-    "maghrib": "2026-05-02T17:47:00.000Z",
-    "isha": "2026-05-02T19:20:00.000Z"
-   }
-  },
-  {
-   "place": {
-    "id": "albania:2",
-    "name": "Durrës",
-    "lat": 41.3333,
-    "lon": 19.3167,
-    "tz": "Europe/Tirane"
-   },
    "date": "2026-09-01",
    "clock": {
     "zone": "Europe/Tirane",
@@ -6831,7 +6924,38 @@
     "lon": 19.3167,
     "tz": "Europe/Tirane"
    },
-   "date": "2026-12-31",
+   "date": "2027-05-02",
+   "clock": {
+    "zone": "Europe/Tirane",
+    "offsetMinutes": 120,
+    "label": "Europe/Tirane"
+   },
+   "printed": {
+    "fajr": "03:53",
+    "sunrise": "05:33",
+    "dhuhr": "12:45",
+    "asr": "16:36",
+    "maghrib": "19:47",
+    "isha": "21:20"
+   },
+   "instants": {
+    "fajr": "2027-05-02T01:53:00.000Z",
+    "sunrise": "2027-05-02T03:33:00.000Z",
+    "dhuhr": "2027-05-02T10:45:00.000Z",
+    "asr": "2027-05-02T14:36:00.000Z",
+    "maghrib": "2027-05-02T17:47:00.000Z",
+    "isha": "2027-05-02T19:20:00.000Z"
+   }
+  },
+  {
+   "place": {
+    "id": "albania:2",
+    "name": "Durrës",
+    "lat": 41.3333,
+    "lon": 19.3167,
+    "tz": "Europe/Tirane"
+   },
+   "date": "2027-12-31",
    "clock": {
     "zone": "Europe/Tirane",
     "offsetMinutes": 60,
@@ -6846,12 +6970,12 @@
     "isha": "17:56"
    },
    "instants": {
-    "fajr": "2026-12-31T04:29:00.000Z",
-    "sunrise": "2026-12-31T06:01:00.000Z",
-    "dhuhr": "2026-12-31T10:50:00.000Z",
-    "asr": "2026-12-31T13:09:00.000Z",
-    "maghrib": "2026-12-31T15:29:00.000Z",
-    "isha": "2026-12-31T16:56:00.000Z"
+    "fajr": "2027-12-31T04:29:00.000Z",
+    "sunrise": "2027-12-31T06:01:00.000Z",
+    "dhuhr": "2027-12-31T10:50:00.000Z",
+    "asr": "2027-12-31T13:09:00.000Z",
+    "maghrib": "2027-12-31T15:29:00.000Z",
+    "isha": "2027-12-31T16:56:00.000Z"
    }
   },
   {
@@ -6893,37 +7017,6 @@
     "lon": 21.0667,
     "tz": "Europe/Tirane"
    },
-   "date": "2026-05-02",
-   "clock": {
-    "zone": "Europe/Tirane",
-    "offsetMinutes": 120,
-    "label": "Europe/Tirane"
-   },
-   "printed": {
-    "fajr": "03:45",
-    "sunrise": "05:25",
-    "dhuhr": "12:38",
-    "asr": "16:29",
-    "maghrib": "19:40",
-    "isha": "21:13"
-   },
-   "instants": {
-    "fajr": "2026-05-02T01:45:00.000Z",
-    "sunrise": "2026-05-02T03:25:00.000Z",
-    "dhuhr": "2026-05-02T10:38:00.000Z",
-    "asr": "2026-05-02T14:29:00.000Z",
-    "maghrib": "2026-05-02T17:40:00.000Z",
-    "isha": "2026-05-02T19:13:00.000Z"
-   }
-  },
-  {
-   "place": {
-    "id": "albania:11",
-    "name": "Korçë",
-    "lat": 41.3333,
-    "lon": 21.0667,
-    "tz": "Europe/Tirane"
-   },
    "date": "2026-09-01",
    "clock": {
     "zone": "Europe/Tirane",
@@ -6955,7 +7048,38 @@
     "lon": 21.0667,
     "tz": "Europe/Tirane"
    },
-   "date": "2026-12-31",
+   "date": "2027-05-02",
+   "clock": {
+    "zone": "Europe/Tirane",
+    "offsetMinutes": 120,
+    "label": "Europe/Tirane"
+   },
+   "printed": {
+    "fajr": "03:46",
+    "sunrise": "05:26",
+    "dhuhr": "12:38",
+    "asr": "16:29",
+    "maghrib": "19:40",
+    "isha": "21:13"
+   },
+   "instants": {
+    "fajr": "2027-05-02T01:46:00.000Z",
+    "sunrise": "2027-05-02T03:26:00.000Z",
+    "dhuhr": "2027-05-02T10:38:00.000Z",
+    "asr": "2027-05-02T14:29:00.000Z",
+    "maghrib": "2027-05-02T17:40:00.000Z",
+    "isha": "2027-05-02T19:13:00.000Z"
+   }
+  },
+  {
+   "place": {
+    "id": "albania:11",
+    "name": "Korçë",
+    "lat": 41.3333,
+    "lon": 21.0667,
+    "tz": "Europe/Tirane"
+   },
+   "date": "2027-12-31",
    "clock": {
     "zone": "Europe/Tirane",
     "offsetMinutes": 60,
@@ -6970,12 +7094,12 @@
     "isha": "17:49"
    },
    "instants": {
-    "fajr": "2026-12-31T04:22:00.000Z",
-    "sunrise": "2026-12-31T05:54:00.000Z",
-    "dhuhr": "2026-12-31T10:43:00.000Z",
-    "asr": "2026-12-31T13:02:00.000Z",
-    "maghrib": "2026-12-31T15:22:00.000Z",
-    "isha": "2026-12-31T16:49:00.000Z"
+    "fajr": "2027-12-31T04:22:00.000Z",
+    "sunrise": "2027-12-31T05:54:00.000Z",
+    "dhuhr": "2027-12-31T10:43:00.000Z",
+    "asr": "2027-12-31T13:02:00.000Z",
+    "maghrib": "2027-12-31T15:22:00.000Z",
+    "isha": "2027-12-31T16:49:00.000Z"
    }
   },
   {
@@ -7017,37 +7141,6 @@
     "lon": 21.3167,
     "tz": "Europe/Skopje"
    },
-   "date": "2026-05-02",
-   "clock": {
-    "zone": "Europe/Skopje",
-    "offsetMinutes": 120,
-    "label": "Europe/Skopje"
-   },
-   "printed": {
-    "fajr": "03:44",
-    "sunrise": "05:24",
-    "dhuhr": "12:37",
-    "asr": "16:28",
-    "maghrib": "19:39",
-    "isha": "21:12"
-   },
-   "instants": {
-    "fajr": "2026-05-02T01:44:00.000Z",
-    "sunrise": "2026-05-02T03:24:00.000Z",
-    "dhuhr": "2026-05-02T10:37:00.000Z",
-    "asr": "2026-05-02T14:28:00.000Z",
-    "maghrib": "2026-05-02T17:39:00.000Z",
-    "isha": "2026-05-02T19:12:00.000Z"
-   }
-  },
-  {
-   "place": {
-    "id": "albania:20",
-    "name": "Shkup",
-    "lat": 41.3333,
-    "lon": 21.3167,
-    "tz": "Europe/Skopje"
-   },
    "date": "2026-09-01",
    "clock": {
     "zone": "Europe/Skopje",
@@ -7079,7 +7172,38 @@
     "lon": 21.3167,
     "tz": "Europe/Skopje"
    },
-   "date": "2026-12-31",
+   "date": "2027-05-02",
+   "clock": {
+    "zone": "Europe/Skopje",
+    "offsetMinutes": 120,
+    "label": "Europe/Skopje"
+   },
+   "printed": {
+    "fajr": "03:45",
+    "sunrise": "05:25",
+    "dhuhr": "12:37",
+    "asr": "16:28",
+    "maghrib": "19:39",
+    "isha": "21:12"
+   },
+   "instants": {
+    "fajr": "2027-05-02T01:45:00.000Z",
+    "sunrise": "2027-05-02T03:25:00.000Z",
+    "dhuhr": "2027-05-02T10:37:00.000Z",
+    "asr": "2027-05-02T14:28:00.000Z",
+    "maghrib": "2027-05-02T17:39:00.000Z",
+    "isha": "2027-05-02T19:12:00.000Z"
+   }
+  },
+  {
+   "place": {
+    "id": "albania:20",
+    "name": "Shkup",
+    "lat": 41.3333,
+    "lon": 21.3167,
+    "tz": "Europe/Skopje"
+   },
+   "date": "2027-12-31",
    "clock": {
     "zone": "Europe/Skopje",
     "offsetMinutes": 60,
@@ -7094,12 +7218,12 @@
     "isha": "17:48"
    },
    "instants": {
-    "fajr": "2026-12-31T04:21:00.000Z",
-    "sunrise": "2026-12-31T05:53:00.000Z",
-    "dhuhr": "2026-12-31T10:42:00.000Z",
-    "asr": "2026-12-31T13:01:00.000Z",
-    "maghrib": "2026-12-31T15:21:00.000Z",
-    "isha": "2026-12-31T16:48:00.000Z"
+    "fajr": "2027-12-31T04:21:00.000Z",
+    "sunrise": "2027-12-31T05:53:00.000Z",
+    "dhuhr": "2027-12-31T10:42:00.000Z",
+    "asr": "2027-12-31T13:01:00.000Z",
+    "maghrib": "2027-12-31T15:21:00.000Z",
+    "isha": "2027-12-31T16:48:00.000Z"
    }
   },
   {
@@ -7668,27 +7792,27 @@
     "lon": 67.05,
     "tz": "Asia/Karachi"
    },
-   "date": "2026-05-02",
+   "date": "2026-05-22",
    "clock": {
     "zone": "Asia/Karachi",
     "offsetMinutes": 300,
     "label": "Asia/Karachi"
    },
    "printed": {
-    "fajr": "04:34",
-    "sunrise": "05:56",
-    "dhuhr": "12:29",
-    "asr": "17:07",
-    "maghrib": "19:02",
-    "isha": "20:24"
+    "fajr": "04:19",
+    "sunrise": "05:45",
+    "dhuhr": "12:28",
+    "asr": "17:10",
+    "maghrib": "19:12",
+    "isha": "20:38"
    },
    "instants": {
-    "fajr": "2026-05-01T23:34:00.000Z",
-    "sunrise": "2026-05-02T00:56:00.000Z",
-    "dhuhr": "2026-05-02T07:29:00.000Z",
-    "asr": "2026-05-02T12:07:00.000Z",
-    "maghrib": "2026-05-02T14:02:00.000Z",
-    "isha": "2026-05-02T15:24:00.000Z"
+    "fajr": "2026-05-21T23:19:00.000Z",
+    "sunrise": "2026-05-22T00:45:00.000Z",
+    "dhuhr": "2026-05-22T07:28:00.000Z",
+    "asr": "2026-05-22T12:10:00.000Z",
+    "maghrib": "2026-05-22T14:12:00.000Z",
+    "isha": "2026-05-22T15:38:00.000Z"
    }
   },
   {
@@ -7699,27 +7823,27 @@
     "lon": 67.05,
     "tz": "Asia/Karachi"
    },
-   "date": "2026-09-01",
+   "date": "2026-10-10",
    "clock": {
     "zone": "Asia/Karachi",
     "offsetMinutes": 300,
     "label": "Asia/Karachi"
    },
    "printed": {
-    "fajr": "04:55",
-    "sunrise": "06:13",
-    "dhuhr": "12:32",
-    "asr": "17:03",
-    "maghrib": "18:51",
-    "isha": "20:09"
+    "fajr": "05:12",
+    "sunrise": "06:27",
+    "dhuhr": "12:19",
+    "asr": "16:32",
+    "maghrib": "18:10",
+    "isha": "19:26"
    },
    "instants": {
-    "fajr": "2026-08-31T23:55:00.000Z",
-    "sunrise": "2026-09-01T01:13:00.000Z",
-    "dhuhr": "2026-09-01T07:32:00.000Z",
-    "asr": "2026-09-01T12:03:00.000Z",
-    "maghrib": "2026-09-01T13:51:00.000Z",
-    "isha": "2026-09-01T15:09:00.000Z"
+    "fajr": "2026-10-10T00:12:00.000Z",
+    "sunrise": "2026-10-10T01:27:00.000Z",
+    "dhuhr": "2026-10-10T07:19:00.000Z",
+    "asr": "2026-10-10T11:32:00.000Z",
+    "maghrib": "2026-10-10T13:10:00.000Z",
+    "isha": "2026-10-10T14:26:00.000Z"
    }
   },
   {
@@ -7730,27 +7854,27 @@
     "lon": 67.05,
     "tz": "Asia/Karachi"
    },
-   "date": "2026-12-31",
+   "date": "2027-02-28",
    "clock": {
     "zone": "Asia/Karachi",
     "offsetMinutes": 300,
     "label": "Asia/Karachi"
    },
    "printed": {
-    "fajr": "05:55",
-    "sunrise": "07:16",
-    "dhuhr": "12:35",
-    "asr": "16:17",
-    "maghrib": "17:53",
-    "isha": "19:15"
+    "fajr": "05:40",
+    "sunrise": "06:56",
+    "dhuhr": "12:44",
+    "asr": "16:55",
+    "maghrib": "18:33",
+    "isha": "19:49"
    },
    "instants": {
-    "fajr": "2026-12-31T00:55:00.000Z",
-    "sunrise": "2026-12-31T02:16:00.000Z",
-    "dhuhr": "2026-12-31T07:35:00.000Z",
-    "asr": "2026-12-31T11:17:00.000Z",
-    "maghrib": "2026-12-31T12:53:00.000Z",
-    "isha": "2026-12-31T14:15:00.000Z"
+    "fajr": "2027-02-28T00:40:00.000Z",
+    "sunrise": "2027-02-28T01:56:00.000Z",
+    "dhuhr": "2027-02-28T07:44:00.000Z",
+    "asr": "2027-02-28T11:55:00.000Z",
+    "maghrib": "2027-02-28T13:33:00.000Z",
+    "isha": "2027-02-28T14:49:00.000Z"
    }
   },
   {
@@ -7792,27 +7916,27 @@
     "lon": 74.3436,
     "tz": "Asia/Karachi"
    },
-   "date": "2026-05-02",
+   "date": "2026-05-22",
    "clock": {
     "zone": "Asia/Karachi",
     "offsetMinutes": 300,
     "label": "Asia/Karachi"
    },
    "printed": {
-    "fajr": "03:48",
-    "sunrise": "05:17",
-    "dhuhr": "12:00",
-    "asr": "16:45",
-    "maghrib": "18:43",
-    "isha": "20:12"
+    "fajr": "03:28",
+    "sunrise": "05:02",
+    "dhuhr": "11:59",
+    "asr": "16:52",
+    "maghrib": "18:57",
+    "isha": "20:31"
    },
    "instants": {
-    "fajr": "2026-05-01T22:48:00.000Z",
-    "sunrise": "2026-05-02T00:17:00.000Z",
-    "dhuhr": "2026-05-02T07:00:00.000Z",
-    "asr": "2026-05-02T11:45:00.000Z",
-    "maghrib": "2026-05-02T13:43:00.000Z",
-    "isha": "2026-05-02T15:12:00.000Z"
+    "fajr": "2026-05-21T22:28:00.000Z",
+    "sunrise": "2026-05-22T00:02:00.000Z",
+    "dhuhr": "2026-05-22T06:59:00.000Z",
+    "asr": "2026-05-22T11:52:00.000Z",
+    "maghrib": "2026-05-22T13:57:00.000Z",
+    "isha": "2026-05-22T15:31:00.000Z"
    }
   },
   {
@@ -7823,27 +7947,27 @@
     "lon": 74.3436,
     "tz": "Asia/Karachi"
    },
-   "date": "2026-09-01",
+   "date": "2026-10-10",
    "clock": {
     "zone": "Asia/Karachi",
     "offsetMinutes": 300,
     "label": "Asia/Karachi"
    },
    "printed": {
-    "fajr": "04:14",
-    "sunrise": "05:38",
-    "dhuhr": "12:03",
-    "asr": "16:38",
-    "maghrib": "18:27",
-    "isha": "19:51"
+    "fajr": "04:41",
+    "sunrise": "06:02",
+    "dhuhr": "11:50",
+    "asr": "15:57",
+    "maghrib": "17:37",
+    "isha": "18:58"
    },
    "instants": {
-    "fajr": "2026-08-31T23:14:00.000Z",
-    "sunrise": "2026-09-01T00:38:00.000Z",
-    "dhuhr": "2026-09-01T07:03:00.000Z",
-    "asr": "2026-09-01T11:38:00.000Z",
-    "maghrib": "2026-09-01T13:27:00.000Z",
-    "isha": "2026-09-01T14:51:00.000Z"
+    "fajr": "2026-10-09T23:41:00.000Z",
+    "sunrise": "2026-10-10T01:02:00.000Z",
+    "dhuhr": "2026-10-10T06:50:00.000Z",
+    "asr": "2026-10-10T10:57:00.000Z",
+    "maghrib": "2026-10-10T12:37:00.000Z",
+    "isha": "2026-10-10T13:58:00.000Z"
    }
   },
   {
@@ -7854,27 +7978,27 @@
     "lon": 74.3436,
     "tz": "Asia/Karachi"
    },
-   "date": "2026-12-31",
+   "date": "2027-02-28",
    "clock": {
     "zone": "Asia/Karachi",
     "offsetMinutes": 300,
     "label": "Asia/Karachi"
    },
    "printed": {
-    "fajr": "05:35",
-    "sunrise": "07:02",
-    "dhuhr": "12:06",
-    "asr": "15:32",
-    "maghrib": "17:09",
-    "isha": "18:36"
+    "fajr": "05:11",
+    "sunrise": "06:31",
+    "dhuhr": "12:15",
+    "asr": "16:20",
+    "maghrib": "18:00",
+    "isha": "19:20"
    },
    "instants": {
-    "fajr": "2026-12-31T00:35:00.000Z",
-    "sunrise": "2026-12-31T02:02:00.000Z",
-    "dhuhr": "2026-12-31T07:06:00.000Z",
-    "asr": "2026-12-31T10:32:00.000Z",
-    "maghrib": "2026-12-31T12:09:00.000Z",
-    "isha": "2026-12-31T13:36:00.000Z"
+    "fajr": "2027-02-28T00:11:00.000Z",
+    "sunrise": "2027-02-28T01:31:00.000Z",
+    "dhuhr": "2027-02-28T07:15:00.000Z",
+    "asr": "2027-02-28T11:20:00.000Z",
+    "maghrib": "2027-02-28T13:00:00.000Z",
+    "isha": "2027-02-28T14:20:00.000Z"
    }
   },
   {
@@ -7916,27 +8040,27 @@
     "lon": 71.5732,
     "tz": "Asia/Karachi"
    },
-   "date": "2026-05-02",
+   "date": "2026-05-22",
    "clock": {
     "zone": "Asia/Karachi",
     "offsetMinutes": 300,
     "label": "Asia/Karachi"
    },
    "printed": {
-    "fajr": "03:51",
-    "sunrise": "05:24",
-    "dhuhr": "12:11",
-    "asr": "16:59",
-    "maghrib": "18:58",
-    "isha": "20:31"
+    "fajr": "03:29",
+    "sunrise": "05:08",
+    "dhuhr": "12:10",
+    "asr": "17:07",
+    "maghrib": "19:13",
+    "isha": "20:52"
    },
    "instants": {
-    "fajr": "2026-05-01T22:51:00.000Z",
-    "sunrise": "2026-05-02T00:24:00.000Z",
-    "dhuhr": "2026-05-02T07:11:00.000Z",
-    "asr": "2026-05-02T11:59:00.000Z",
-    "maghrib": "2026-05-02T13:58:00.000Z",
-    "isha": "2026-05-02T15:31:00.000Z"
+    "fajr": "2026-05-21T22:29:00.000Z",
+    "sunrise": "2026-05-22T00:08:00.000Z",
+    "dhuhr": "2026-05-22T07:10:00.000Z",
+    "asr": "2026-05-22T12:07:00.000Z",
+    "maghrib": "2026-05-22T14:13:00.000Z",
+    "isha": "2026-05-22T15:52:00.000Z"
    }
   },
   {
@@ -7947,27 +8071,27 @@
     "lon": 71.5732,
     "tz": "Asia/Karachi"
    },
-   "date": "2026-09-01",
+   "date": "2026-10-10",
    "clock": {
     "zone": "Asia/Karachi",
     "offsetMinutes": 300,
     "label": "Asia/Karachi"
    },
    "printed": {
-    "fajr": "04:20",
-    "sunrise": "05:47",
-    "dhuhr": "12:14",
-    "asr": "16:50",
-    "maghrib": "18:40",
-    "isha": "20:07"
+    "fajr": "04:52",
+    "sunrise": "06:15",
+    "dhuhr": "12:01",
+    "asr": "16:06",
+    "maghrib": "17:46",
+    "isha": "19:09"
    },
    "instants": {
-    "fajr": "2026-08-31T23:20:00.000Z",
-    "sunrise": "2026-09-01T00:47:00.000Z",
-    "dhuhr": "2026-09-01T07:14:00.000Z",
-    "asr": "2026-09-01T11:50:00.000Z",
-    "maghrib": "2026-09-01T13:40:00.000Z",
-    "isha": "2026-09-01T15:07:00.000Z"
+    "fajr": "2026-10-09T23:52:00.000Z",
+    "sunrise": "2026-10-10T01:15:00.000Z",
+    "dhuhr": "2026-10-10T07:01:00.000Z",
+    "asr": "2026-10-10T11:06:00.000Z",
+    "maghrib": "2026-10-10T12:46:00.000Z",
+    "isha": "2026-10-10T14:09:00.000Z"
    }
   },
   {
@@ -7978,27 +8102,27 @@
     "lon": 71.5732,
     "tz": "Asia/Karachi"
    },
-   "date": "2026-12-31",
+   "date": "2027-02-28",
    "clock": {
     "zone": "Asia/Karachi",
     "offsetMinutes": 300,
     "label": "Asia/Karachi"
    },
    "printed": {
-    "fajr": "05:49",
-    "sunrise": "07:19",
-    "dhuhr": "12:17",
-    "asr": "15:36",
-    "maghrib": "17:14",
-    "isha": "18:44"
+    "fajr": "05:21",
+    "sunrise": "06:44",
+    "dhuhr": "12:26",
+    "asr": "16:28",
+    "maghrib": "18:09",
+    "isha": "19:32"
    },
    "instants": {
-    "fajr": "2026-12-31T00:49:00.000Z",
-    "sunrise": "2026-12-31T02:19:00.000Z",
-    "dhuhr": "2026-12-31T07:17:00.000Z",
-    "asr": "2026-12-31T10:36:00.000Z",
-    "maghrib": "2026-12-31T12:14:00.000Z",
-    "isha": "2026-12-31T13:44:00.000Z"
+    "fajr": "2027-02-28T00:21:00.000Z",
+    "sunrise": "2027-02-28T01:44:00.000Z",
+    "dhuhr": "2027-02-28T07:26:00.000Z",
+    "asr": "2027-02-28T11:28:00.000Z",
+    "maghrib": "2027-02-28T13:09:00.000Z",
+    "isha": "2027-02-28T14:32:00.000Z"
    }
   },
   {
@@ -14493,27 +14617,27 @@
     "lon": 18.4241,
     "tz": "Africa/Johannesburg"
    },
-   "date": "2026-10-31",
+   "date": "2026-11-11",
    "clock": {
     "zone": "Africa/Johannesburg",
     "offsetMinutes": 120,
     "label": "Africa/Johannesburg"
    },
    "printed": {
-    "fajr": "04:16",
-    "sunrise": "05:47",
+    "fajr": "04:02",
+    "sunrise": "05:37",
     "dhuhr": "12:30",
-    "asr": "16:11",
-    "maghrib": "19:13",
-    "isha": "20:39"
+    "asr": "16:14",
+    "maghrib": "19:24",
+    "isha": "20:53"
    },
    "instants": {
-    "fajr": "2026-10-31T02:16:00.000Z",
-    "sunrise": "2026-10-31T03:47:00.000Z",
-    "dhuhr": "2026-10-31T10:30:00.000Z",
-    "asr": "2026-10-31T14:11:00.000Z",
-    "maghrib": "2026-10-31T17:13:00.000Z",
-    "isha": "2026-10-31T18:39:00.000Z"
+    "fajr": "2026-11-11T02:02:00.000Z",
+    "sunrise": "2026-11-11T03:37:00.000Z",
+    "dhuhr": "2026-11-11T10:30:00.000Z",
+    "asr": "2026-11-11T14:14:00.000Z",
+    "maghrib": "2026-11-11T17:24:00.000Z",
+    "isha": "2026-11-11T18:53:00.000Z"
    }
   },
   {
@@ -14524,7 +14648,7 @@
     "lon": 18.4241,
     "tz": "Africa/Johannesburg"
    },
-   "date": "2026-12-01",
+   "date": "2026-12-21",
    "clock": {
     "zone": "Africa/Johannesburg",
     "offsetMinutes": 120,
@@ -14532,19 +14656,19 @@
    },
    "printed": {
     "fajr": "03:47",
-    "sunrise": "05:28",
-    "dhuhr": "12:35",
-    "asr": "16:20",
-    "maghrib": "19:43",
-    "isha": "21:17"
+    "sunrise": "05:32",
+    "dhuhr": "12:44",
+    "asr": "16:29",
+    "maghrib": "19:57",
+    "isha": "21:34"
    },
    "instants": {
-    "fajr": "2026-12-01T01:47:00.000Z",
-    "sunrise": "2026-12-01T03:28:00.000Z",
-    "dhuhr": "2026-12-01T10:35:00.000Z",
-    "asr": "2026-12-01T14:20:00.000Z",
-    "maghrib": "2026-12-01T17:43:00.000Z",
-    "isha": "2026-12-01T19:17:00.000Z"
+    "fajr": "2026-12-21T01:47:00.000Z",
+    "sunrise": "2026-12-21T03:32:00.000Z",
+    "dhuhr": "2026-12-21T10:44:00.000Z",
+    "asr": "2026-12-21T14:29:00.000Z",
+    "maghrib": "2026-12-21T17:57:00.000Z",
+    "isha": "2026-12-21T19:34:00.000Z"
    }
   },
   {
@@ -14555,27 +14679,27 @@
     "lon": 18.4241,
     "tz": "Africa/Johannesburg"
    },
-   "date": "2026-12-31",
+   "date": "2027-01-31",
    "clock": {
     "zone": "Africa/Johannesburg",
     "offsetMinutes": 120,
     "label": "Africa/Johannesburg"
    },
    "printed": {
-    "fajr": "03:54",
-    "sunrise": "05:38",
-    "dhuhr": "12:49",
-    "asr": "16:34",
-    "maghrib": "20:00",
-    "isha": "21:37"
+    "fajr": "04:32",
+    "sunrise": "06:07",
+    "dhuhr": "13:00",
+    "asr": "16:44",
+    "maghrib": "19:52",
+    "isha": "21:21"
    },
    "instants": {
-    "fajr": "2026-12-31T01:54:00.000Z",
-    "sunrise": "2026-12-31T03:38:00.000Z",
-    "dhuhr": "2026-12-31T10:49:00.000Z",
-    "asr": "2026-12-31T14:34:00.000Z",
-    "maghrib": "2026-12-31T18:00:00.000Z",
-    "isha": "2026-12-31T19:37:00.000Z"
+    "fajr": "2027-01-31T02:32:00.000Z",
+    "sunrise": "2027-01-31T04:07:00.000Z",
+    "dhuhr": "2027-01-31T11:00:00.000Z",
+    "asr": "2027-01-31T14:44:00.000Z",
+    "maghrib": "2027-01-31T17:52:00.000Z",
+    "isha": "2027-01-31T19:21:00.000Z"
    }
   }
  ]

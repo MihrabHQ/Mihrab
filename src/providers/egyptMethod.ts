@@ -17,7 +17,7 @@
  * At each place's own point this gives the Authority's minute for about
  * 99.4 % of the published times; every other one is a single minute.
  *
- * From MihrabHQ/mihrab-methods, revision 1.
+ * From MihrabHQ/mihrab-methods, revision 2.
  */
 import { meeusApparentSun } from './moroccoMethod';
 

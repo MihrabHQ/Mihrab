@@ -66,9 +66,9 @@
 <!-- accuracy:start -->
 <div align="center">
 
-<a href="https://github.com/MihrabHQ/mihrab-methods"><img src="branding/badges/certification.svg" alt="certified: 0 of 83,916,101 times off the printed minute"></a>
+<a href="https://github.com/MihrabHQ/mihrab-methods"><img src="branding/badges/certification.svg" alt="certified: 0 of 84,094,727 times off the printed minute"></a>
 
-Prayer times computed with **[mihrab-methods](https://github.com/MihrabHQ/mihrab-methods)**, the authorities’ own methods checked against every time they have published across **28 authorities** (**83,916,101** times checked, **0** off the printed minute).
+Prayer times computed with **[mihrab-methods](https://github.com/MihrabHQ/mihrab-methods)**, the authorities’ own methods checked against every time they have published across **28 authorities** (**84,094,727** times checked, **0** off the printed minute).
 
 </div>
 
@@ -80,7 +80,7 @@ Prayer times computed with **[mihrab-methods](https://github.com/MihrabHQ/mihrab
 | Diyanet: Türkiye, Sweden and worldwide | 73,023,872 | **0** |
 | Morocco’s Ministry of Habous and Islamic Affairs | 133,470 | **0** |
 | Algeria’s Ministry of Religious Affairs and Wakfs | 101,184 | **0** |
-| Indonesia’s Kemenag | 449,790 | **0** |
+| Indonesia’s Kemenag | 544,650 | **0** |
 | Türkiye Takvimi (namazvakti.com) | 3,608,568 | **0** |
 | Spiritual Administration of Muslims of Kazakhstan | 551,880 | **0** |
 | Egyptian General Authority of Survey | 335,064 | **0** |
@@ -90,9 +90,9 @@ Prayer times computed with **[mihrab-methods](https://github.com/MihrabHQ/mihrab
 | Jordan Ministry of Awqaf, Islamic Affairs and Holy Places | 37,230 | **0** |
 | Spiritual Administration of Muslims of the Republic of Tatarstan | 192,720 | **0** |
 | Central Spiritual Administration of Muslims of Russia | 39,342 | **0** |
-| Muslim Community of Albania | 48,180 | **0** |
+| Muslim Community of Albania | 96,360 | **0** |
 | Grand Mufti’s Office of Bulgaria | 114,048 | **0** |
-| Pakistan: Jamia Uloom-ul-Islamia, Banuri Town, Karachi | 219,000 | **0** |
+| Pakistan: Jamia Uloom-ul-Islamia, Banuri Town, Karachi | 254,400 | **0** |
 | United Arab Emirates: General Authority of Islamic Affairs, Endowments and Zakat | 179,580 | **0** |
 | Iran: Institute of Geophysics, University of Tehran | 90,520 | **0** |
 | United Kingdom: Wifaqul Ulama (Britain) | 350,400 | **0** |
@@ -103,7 +103,7 @@ Prayer times computed with **[mihrab-methods](https://github.com/MihrabHQ/mihrab
 | Oman: Ministry of Endowments and Religious Affairs | 55,362 | **0** |
 | Sri Lanka: the All Ceylon Jamiyyathul Ulama (ACJU) | 85,488 | **0** |
 | Austria: the Islamische Glaubensgemeinschaft in Österreich (IGGÖ) | 21,348 | **0** |
-| South Africa: the Muslim Judicial Council (MJC) | 372 | **0** |
+| South Africa: the Muslim Judicial Council (MJC) | 558 | **0** |
 
 </details>
 

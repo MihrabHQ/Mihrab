@@ -15,7 +15,7 @@ jest.mock('../src/providers/aladhan', () => ({
 }));
 
 import { fetchWithRetry } from '../src/utils/fetchWithRetry';
-import { parseShuroMonth, parseShuroOffsets, SHURO_PLACES } from '../tools/national-tables/shuro';
+import { notYetIn, parseShuroMonth, parseShuroOffsets, SHURO_PLACES } from '../tools/national-tables/shuro';
 import { fetchPrayerTimesUnified } from '../src/providers/fetchPrayerTimes';
 import { shuroTable, _resetNationalTablesForTests } from '../src/providers/nationalTables';
 import { isCoordinateInTajikistan } from '../src/utils/tajikistanRegion';
@@ -38,6 +38,21 @@ describe('the builder', () => {
     // imsak (ten minutes before Fajr), fajr, sunrise, dhuhr, asr, maghrib, isha
     expect(parseShuroMonth(row)['2026-06-01']).toEqual([196, 206, 299, 760, 1067, 1193, 1283]);
     expect(parseShuroMonth('<tr><td>x</td></tr>')).toEqual({});
+  });
+
+  it('takes no day that is half typed, and no new year before a week of it is whole', () => {
+    // 1 January 2027, as the site stood that afternoon: the ends of the later prayers still to come.
+    const typed = (d: string, rest: string[]) =>
+      `<tr>${['Ҷумъа', d, '00.00.0000', '06:06 - 07:40', '12:40 - 15:23', ...rest].map(x => `<td>${x}</td>`).join('')}</tr>`;
+    expect(parseShuroMonth(typed('01.01.2027', ['15:24 - 00:00', '00:00 - 00:00', '17:22 - 00:00', '18:57 - 00:00']))).toEqual({});
+    const day = parseShuroMonth(typed('01.01.2027', ['15:24 - 16:58', '16:59 - 17:19', '17:22 - 18:00', '18:57 - 06:05']))['2027-01-01'];
+    expect(day).toEqual([356, 366, 460, 760, 924, 1042, 1137]);
+    const week = Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map(d => [`2027-01-0${d}`, day]));
+    expect(notYetIn({ '2026-12-31': day }, '2027-01-01')).toBe(true);
+    expect(notYetIn({ '2026-12-31': day, '2027-01-01': day }, '2027-01-01')).toBe(true);
+    expect(notYetIn({ '2026-12-31': day, ...week }, '2027-01-01')).toBe(false);
+    // Any other gap is a fault, not a new year.
+    expect(notYetIn({ '2027-05-01': day }, '2027-05-02')).toBe(false);
   });
 
   it('reads the note’s towns, earlier and later', () => {

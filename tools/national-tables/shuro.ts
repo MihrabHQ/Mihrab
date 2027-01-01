@@ -63,6 +63,8 @@ export function parseShuroMonth(html: string): Record<string, DayMinutes> {
       if (!m) throw new BuildError(`${c[1]}: not a range: "${s}"`);
       return [minutesOf(m[1]), minutesOf(m[2])];
     };
+    // A month is typed in column by column, 00:00 standing where a time is still to come (1 January 2027).
+    if (c.slice(3).some(t => t.includes('00:00'))) continue;
     const [fajr, sunrise] = range(c[3]);
     days[`${d[3]}-${d[2]}-${d[1]}`] = [fajr - IMSAK_BEFORE_FAJR, fajr, sunrise, range(c[4])[0], range(c[5])[0], range(c[7])[0], range(c[8])[0]];
   }
@@ -104,6 +106,16 @@ async function get(url: string, body?: string): Promise<string> {
   throw new Error('unreachable');
 }
 
+/**
+ * A new year not in yet: December to its end, and then not a week of whole days
+ * from today. A few whole days among half-typed ones are not taken either.
+ */
+export function notYetIn(days: Record<string, DayMinutes>, today: string): boolean {
+  if (today.slice(5, 7) !== '01') return false;
+  for (let k = 0; k < 7; k++) if (!days[addDays(today, k)]) return Boolean(days[`${Number(today.slice(0, 4)) - 1}-12-31`]);
+  return false;
+}
+
 async function main(): Promise<number> {
   const today = process.env.TABLE_TODAY ?? new Date().toISOString().slice(0, 10);
   const offsets = parseShuroOffsets(await get(`${ORIGIN}/tj/namaz`));
@@ -121,6 +133,10 @@ async function main(): Promise<number> {
     Object.assign(dushanbe, parseShuroMonth(month));
   }
   // The window: from a week back (or the first day held) to the last day in an unbroken run from today.
+  if (notYetIn(dushanbe, today)) {
+    console.log(`::warning title=Tajikistan ${y}::the Islamic Centre has not put ${y} in yet, or is doing so: the table held stays, and the phone computes past it`);
+    return 0;
+  }
   if (!dushanbe[today]) throw new BuildError(`no entry for today (${today})`);
   let keepPastDays = 0;
   while (keepPastDays < KEEP_PAST_DAYS && dushanbe[addDays(today, -(keepPastDays + 1))]) keepPastDays++;

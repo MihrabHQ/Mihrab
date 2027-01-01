@@ -44,6 +44,10 @@ All notable changes to this project are documented here. The format is inspired 
 
 ### Fixed
 
+- **Egypt: the Survey Authority's new points.** It computes 37 of its places at
+  other points since 1 January 2027, and the app follows (revision 2). Taba,
+  now where the town is, is two to three minutes earlier; everywhere else a
+  time is what it was, and past the list's last day up to a minute nearer.
 - **Malaysia: the new zones of Selangor and Sarawak.** On 1 January 2027
   Selangor went from three prayer-time zones to nine and Sarawak from nine to
   twelve, and JAKIM's zone codes were dealt out again: the code that was
