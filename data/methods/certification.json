@@ -136,9 +136,9 @@
       {
         "tables": "Türkiye Takvimi — its cities’ years",
         "places": 821,
-        "times": 3608568,
+        "times": 3610758,
         "off": 0,
-        "offWithoutCorrections": 1718,
+        "offWithoutCorrections": 2158,
         "from": "2025-12-31",
         "to": "2028-01-02"
       }
@@ -146,8 +146,8 @@
     "corrections": {
       "from": "2025-12-31",
       "to": "2028-01-02",
-      "entries": 1718,
-      "sha256": "ba0e80eea2251fcf5f051785f3bed90497c89c4f1e88ad01b4d30607c214e109"
+      "entries": 2158,
+      "sha256": "3837808d2ec78cdb8dc075318e13b255d108d8f74184ca525f254667aaac65fc"
     },
     "revision": 2
   },
@@ -158,19 +158,35 @@
     "checks": [
       {
         "tables": "Kazakhstan — the Spiritual Administration’s times",
-        "places": 84,
-        "times": 551880,
+        "places": 83,
+        "times": 704700,
         "off": 0,
         "offWithoutCorrections": 0,
         "from": "2025-01-01",
-        "to": "2027-12-31"
+        "to": "2028-12-31",
+        "setAside": {
+          "misplaced": [],
+          "sourceFaults": 0,
+          "copiedRows": 0,
+          "apart": {
+            "rows": 150,
+            "places": [
+              {
+                "name": "Алатау",
+                "from": "2027-08-04",
+                "to": "2027-12-31",
+                "why": "The 2027 timetable gives Alatau the five-minute margin of the north from 4 August, and three minutes before and after: its sunrise is 2 minutes earlier, its Dhuhr, Asr and Maghrib 2 minutes later than these."
+              }
+            ]
+          }
+        }
       }
     ],
     "corrections": {
       "from": "2025-01-01",
-      "to": "2027-12-31",
+      "to": "2028-12-31",
       "entries": 0,
-      "sha256": "e3d60e566ca082f74ce9904886087b29e65d2871c5bcc02f46349d82c8994d88"
+      "sha256": "c5788219bf3e607f2aa0931e86e073d7bd48c2df8c663e0a8e55efe1e123e825"
     },
     "revision": 1
   },
@@ -573,20 +589,20 @@
       {
         "tables": "Saudi Arabia — the Umm al-Qura calendar’s times",
         "places": 173,
-        "times": 757740,
+        "times": 1137648,
         "off": 0,
-        "offWithoutCorrections": 2552,
+        "offWithoutCorrections": 3524,
         "from": "2026-01-01",
-        "to": "2027-12-31"
+        "to": "2028-12-31"
       }
     ],
     "corrections": {
       "from": "2026-01-01",
-      "to": "2027-12-31",
-      "entries": 2552,
-      "sha256": "b0c3d0e360ecca7fdce92b2599d4dad501e3ce87557489f0d154e413811fd53f"
+      "to": "2028-12-31",
+      "entries": 3524,
+      "sha256": "3d16d3541125f01e9b824088050127b9a131e926bd231f72a3094ab592a73bc1"
     },
-    "revision": 1
+    "revision": 2
   },
   "norway": {
     "certified": true,

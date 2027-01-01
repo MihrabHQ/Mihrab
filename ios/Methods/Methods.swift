@@ -944,6 +944,10 @@ let SAUDI_PREVIOUS_DAY: Set<String> = [
     "2026-12-12", "2026-12-13", "2027-01-11", "2027-02-09", "2027-02-10", "2027-03-11", "2027-04-09", "2027-04-10",
     "2027-05-09", "2027-06-07", "2027-06-08", "2027-07-06", "2027-07-07", "2027-08-05", "2027-09-03", "2027-09-04",
     "2027-10-03", "2027-11-01", "2027-11-02", "2027-12-01", "2027-12-30", "2027-12-31",
+    "2028-01-28", "2028-01-29", "2028-02-27", "2028-03-27", "2028-03-28", "2028-04-26",
+    "2028-05-25", "2028-05-26", "2028-06-24", "2028-07-23", "2028-07-24", "2028-08-21",
+    "2028-08-22", "2028-09-20", "2028-10-19", "2028-10-20", "2028-11-18", "2028-12-17",
+    "2028-12-18",
 ]
 
 /// Before rounding. The Umm al-Qura calendar's service (Saudi Arabia): the precise apparent sun; Dhuhr the transit; Fajr 18.5° and Asr from the transit on the declination of 21 h UT; sunrise and Maghrib at −0.8333° iterated; a second's margin (two at sunrise), sunrise down and the rest up; Isha Maghrib + 90 (120 in its Ramadan); on SAUDI_PREVIOUS_DAY the day before's sun.

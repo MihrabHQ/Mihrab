@@ -44,6 +44,11 @@ All notable changes to this project are documented here. The format is inspired 
 
 ### Fixed
 
+- **Türkiye Takvimi's Istanbul, and next year's tables.** Istanbul's 2027 has
+  arrived and is on the calendar's minute; the calendar computes it with
+  another year's sun, so about a fifth of its times move by a minute. Saudi
+  Arabia and Kazakhstan are certified through 2028 (Saudi Arabia's method is
+  revision 2, for nineteen days of that year).
 - **Egypt: the Survey Authority's new points.** It computes 37 of its places at
   other points since 1 January 2027, and the app follows (revision 2). Taba,
   now where the town is, is two to three minutes earlier; everywhere else a

@@ -66,9 +66,9 @@
 <!-- accuracy:start -->
 <div align="center">
 
-<a href="https://github.com/MihrabHQ/mihrab-methods"><img src="branding/badges/certification.svg" alt="certified: 0 of 84,094,727 times off the printed minute"></a>
+<a href="https://github.com/MihrabHQ/mihrab-methods"><img src="branding/badges/certification.svg" alt="certified: 0 of 84,629,645 times off the printed minute"></a>
 
-Prayer times computed with **[mihrab-methods](https://github.com/MihrabHQ/mihrab-methods)**, the authorities’ own methods checked against every time they have published across **28 authorities** (**84,094,727** times checked, **0** off the printed minute).
+Prayer times computed with **[mihrab-methods](https://github.com/MihrabHQ/mihrab-methods)**, the authorities’ own methods checked against every time they have published across **28 authorities** (**84,629,645** times checked, **0** off the printed minute).
 
 </div>
 
@@ -81,8 +81,8 @@ Prayer times computed with **[mihrab-methods](https://github.com/MihrabHQ/mihrab
 | Morocco’s Ministry of Habous and Islamic Affairs | 133,470 | **0** |
 | Algeria’s Ministry of Religious Affairs and Wakfs | 101,184 | **0** |
 | Indonesia’s Kemenag | 544,650 | **0** |
-| Türkiye Takvimi (namazvakti.com) | 3,608,568 | **0** |
-| Spiritual Administration of Muslims of Kazakhstan | 551,880 | **0** |
+| Türkiye Takvimi (namazvakti.com) | 3,610,758 | **0** |
+| Spiritual Administration of Muslims of Kazakhstan | 704,700 | **0** |
 | Egyptian General Authority of Survey | 335,064 | **0** |
 | Brunei Ministry of Religious Affairs | 17,064 | **0** |
 | Qatar Calendar House | 1,194 | **0** |
@@ -97,7 +97,7 @@ Prayer times computed with **[mihrab-methods](https://github.com/MihrabHQ/mihrab
 | Iran: Institute of Geophysics, University of Tehran | 90,520 | **0** |
 | United Kingdom: Wifaqul Ulama (Britain) | 350,400 | **0** |
 | Tunisia: Institut National de la Météorologie | 989,105 | **0** |
-| Saudi Arabia: the Umm al-Qura calendar (King Abdulaziz City for Science and Technology) | 757,740 | **0** |
+| Saudi Arabia: the Umm al-Qura calendar (King Abdulaziz City for Science and Technology) | 1,137,648 | **0** |
 | Norway: Islamsk Råd Norge (bonnetid.no) | 1,568,040 | **0** |
 | the Ministry of Islamic Affairs (Maldives) | 276,144 | **0** |
 | Oman: Ministry of Endowments and Religious Affairs | 55,362 | **0** |

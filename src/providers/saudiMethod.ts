@@ -3,7 +3,7 @@
  * City for Science and Technology), as its own service computes them for a
  * point.
  *
- * Read off the calendar's times for its 173 cities, 2026 and 2027 (its
+ * Read off the calendar's times for its 173 cities, 2026 to 2028 (its
  * service answers any latitude and longitude, and the page lists each city
  * with the point it sends):
  *
@@ -25,7 +25,7 @@
  *     Ramadan here);
  *   • on the dates in SAUDI_PREVIOUS_DAY, every time on the day before's sun.
  *
- * From MihrabHQ/mihrab-methods, revision 1.
+ * From MihrabHQ/mihrab-methods, revision 2.
  */
 import { preciseApparentSun } from './preciseSun';
 
@@ -74,7 +74,7 @@ export const SAUDI_RAMADAN: readonly (readonly [string, string])[] = [
  * Dates on which the calendar's service computes every time with the sun of
  * the day before — read from its own times for 2026 and 2027, where the day
  * before's computation gives the printed minute in 25,677 of the 25,777 city
- * times that miss on their own date. They come once or twice a lunar month
+ * times that miss on their own date, and for 2028. They come once or twice a lunar month
  * (29 or 30 days apart, two to five days after the new moon, the second to
  * fifth of the Hijri month) but no rule found yet names them, so they are
  * listed, and only for the years read: on a later date like them the method
@@ -86,6 +86,10 @@ export const SAUDI_PREVIOUS_DAY: readonly string[] = [
   '2026-12-12', '2026-12-13', '2027-01-11', '2027-02-09', '2027-02-10', '2027-03-11', '2027-04-09', '2027-04-10',
   '2027-05-09', '2027-06-07', '2027-06-08', '2027-07-06', '2027-07-07', '2027-08-05', '2027-09-03', '2027-09-04',
   '2027-10-03', '2027-11-01', '2027-11-02', '2027-12-01', '2027-12-30', '2027-12-31',
+  '2028-01-28', '2028-01-29', '2028-02-27', '2028-03-27', '2028-03-28', '2028-04-26',
+  '2028-05-25', '2028-05-26', '2028-06-24', '2028-07-23', '2028-07-24', '2028-08-21',
+  '2028-08-22', '2028-09-20', '2028-10-19', '2028-10-20', '2028-11-18', '2028-12-17',
+  '2028-12-18',
 ];
 
 const iso = (y: number, m: number, d: number) => new Date(Date.UTC(y, m, d)).toISOString().slice(0, 10);
