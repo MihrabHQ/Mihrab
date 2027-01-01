@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2027-01-01T01:54:53Z",
+ "updated": "2027-01-01T13:13:54Z",
  "notes": "The Hijri month starts each authority prints or announces, for apps that follow its calendar; kept current by a job, checked by tools/hijri-check.ts. `basis`: `sighting` — the authority begins a month by seeing the moon and announces it the evening before, so every month here is an announcement; `calculated` — its calendar is printed ahead, and a sighting may still overrule it at Ramadan and the Eids, so its months are not announcements. `months`: the first day of each Hijri month as printed or announced. `before`: the rule an app predicts the months not printed yet by (mabims: crescent 3° high and 6.4° from the sun; khgt: 5° and 8°, anywhere on Earth). `fit`: how many of the months here each rule gives alone — how good that prediction is. `sources`: the Mihrab app's prayer sources whose readers follow the calendar by default; `authority`: its id in certification.json, where it has one. `announces`: the announcing authority (the app's id) whose Ramadan and Shawwal a calendar by sighting gives; `countries`: whose readers follow it where no source's calendar does; `predicted`: months not printed yet, as predicted here, where that is better than the rule. Read by src/hijri.ts, which ignores what it does not know: add, never change.",
  "calendars": {
   "habous": {
@@ -210,17 +210,77 @@
      "year": 1449,
      "month": 8,
      "start": "2027-12-29"
+    },
+    {
+     "year": 1449,
+     "month": 9,
+     "start": "2028-01-28"
+    },
+    {
+     "year": 1449,
+     "month": 10,
+     "start": "2028-02-26"
+    },
+    {
+     "year": 1449,
+     "month": 11,
+     "start": "2028-03-27"
+    },
+    {
+     "year": 1449,
+     "month": 12,
+     "start": "2028-04-26"
+    },
+    {
+     "year": 1450,
+     "month": 1,
+     "start": "2028-05-25"
+    },
+    {
+     "year": 1450,
+     "month": 2,
+     "start": "2028-06-24"
+    },
+    {
+     "year": 1450,
+     "month": 3,
+     "start": "2028-07-23"
+    },
+    {
+     "year": 1450,
+     "month": 4,
+     "start": "2028-08-22"
+    },
+    {
+     "year": 1450,
+     "month": 5,
+     "start": "2028-09-20"
+    },
+    {
+     "year": 1450,
+     "month": 6,
+     "start": "2028-10-19"
+    },
+    {
+     "year": 1450,
+     "month": 7,
+     "start": "2028-11-18"
+    },
+    {
+     "year": 1450,
+     "month": 8,
+     "start": "2028-12-17"
     }
    ],
    "basis": "calculated",
    "fit": {
     "mabims": {
-     "agree": 14,
-     "of": 25
+     "agree": 20,
+     "of": 37
     },
     "khgt": {
-     "agree": 24,
-     "of": 25
+     "agree": 34,
+     "of": 37
     }
    }
   },
