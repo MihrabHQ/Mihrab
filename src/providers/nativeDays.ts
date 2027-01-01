@@ -12,6 +12,8 @@
  * again, to the minute.
  */
 import { noted } from '../utils/quiet';
+import { getCalculationPreferences } from '../prayer/calculationPreferences';
+import { alatauHasChoice } from './ministryTimetables';
 import { getDatasetPrayerDayOrNull } from '../prayer/preparedTimetables';
 import type { PrayerDay } from '../prayer/prayerCacheSlots';
 import { DEVICE_CLOCK } from '../utils/prayerTimes';
@@ -129,6 +131,8 @@ export async function nativePlaceFor(source: Source, date: Date): Promise<Native
   const { params, authority } = (asked ?? {}) as { params?: Heard; authority?: CorrectionAuthority };
   // A pack is JavaScript: the days it made are not the native method's.
   if (!params || !authority || !mayAnswer(authority) || packListInUse(authority)) return null;
+  // Nor is Alatau's usual margin, where the reader keeps it: the native method has the printed one alone.
+  if (authority === 'kazakhstan' && getCalculationPreferences().alatauUsualMargin && alatauHasChoice(params.latitude, params.longitude, date)) return null;
   const asrShadow = params.school === 1 ? 2 : 1;
   if ((ONE_ASR[authority] ?? asrShadow) !== asrShadow) return null;
   const own = figures(authority, params);
