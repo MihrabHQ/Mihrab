@@ -41,12 +41,12 @@ concurrency:
 jobs:
   ci:
     name: CI
-    if: github.repository == 'MihrabHQ/Mihrab'
+    if: github.repository == 'MihrabHQ/Mihrab' && (github.event_name != 'schedule' || vars.TIMER != 'on')
     uses: ./.github/workflows/ci.yml
 
   native:
     name: Native
-    if: github.repository == 'MihrabHQ/Mihrab'
+    if: github.repository == 'MihrabHQ/Mihrab' && (github.event_name != 'schedule' || vars.TIMER != 'on')
     uses: ./.github/workflows/native.yml
     permissions:
       contents: read
@@ -57,7 +57,7 @@ jobs:
   # the browsers. Nothing is published: that is a tag's, or desktop.yml's own.
   desktop:
     name: Desktop
-    if: github.repository == 'MihrabHQ/Mihrab'
+    if: github.repository == 'MihrabHQ/Mihrab' && (github.event_name != 'schedule' || vars.TIMER != 'on')
     uses: ./.github/workflows/desktop.yml
     permissions:
       contents: write

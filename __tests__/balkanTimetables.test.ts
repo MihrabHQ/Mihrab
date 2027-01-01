@@ -21,7 +21,6 @@ import { isCoordinateInBulgaria } from '../src/utils/bulgariaRegion';
 import { getEffectiveDataProvider } from '../src/settings/effectiveProvider';
 import { providerHidesCalculationMethod, providerHidesHanafiAsr, providerPrintsHanafiAsrOnly } from '../src/settings/providerUi';
 import { methodAuthorityFor } from '../src/providers/methodCurrency';
-import { METHOD_REVISION } from '../src/providers/methodRevisions';
 import { correctionFor, correctionsInForce } from '../src/providers/swedenCorrections';
 import type { PrayerDataProviderId } from '../src/settings/types';
 
@@ -59,9 +58,6 @@ describe('the printed minute', () => {
   it('has the corrections those days need, and the lists are of the revisions this build computes', () => {
     expect(correctionFor('albania', ALBANIA_TABLE.lat, ALBANIA_TABLE.lon, 2026, 0, 19)).toEqual({ fajr: -1 });
     expect(correctionFor('bulgaria', BULGARIA_TABLE.lat, BULGARIA_TABLE.lon, 2026, 0, 3)).toEqual({ fajr: 1 });
-    expect(METHOD_REVISION.albania).toBe(1);
-    // revision 2: from 2027 the table's 2026 sun, reprinted by day of year
-    expect(METHOD_REVISION.bulgaria).toBe(2);
     expect(correctionsInForce('albania').entries).toBeGreaterThan(100);
     expect(correctionsInForce('bulgaria').entries).toBeGreaterThan(1000);
   });

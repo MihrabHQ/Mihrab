@@ -8,9 +8,13 @@
  * Each authority whose revision is not the one compared.json was made for is
  * compared again, every listed place on every certified day, in Kotlin and in
  * Swift (contract-tests/native-methods/README.md). With none off in either it
- * stays on the lists and compared.json says so; else, or where one of the two
- * cannot be run here, it is taken off all three: its alerts are then made by
- * the app alone, as they were, and nothing waits for a person.
+ * stays on the lists and compared.json says so; else it is taken off all three:
+ * its alerts are then made by the app alone, as they were.
+ *
+ * Where either cannot be RUN here (no compiler, the wrong Java), nothing was
+ * compared, so nothing is changed and this exits 2. Taken for a difference, the
+ * runner's Java 25 had Indonesia, Kazakhstan and Cape Town off the lists in a
+ * pull request (#193, 1 January 2027) though neither side differed.
  */
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -36,7 +40,7 @@ if (moved.length === 0) {
 console.log(`To compare: ${moved.join(', ')}`);
 
 const days = fs.mkdtempSync(path.join(os.tmpdir(), 'native-days-'));
-// Without the days there is nothing to compare with, and each of them comes off below.
+// Without the days there is nothing to compare with: said below, as not compared.
 if (spawnSync('npx', ['tsx', at('contract-tests/native-methods/all-days.mts'), path.resolve(methods), days, ...moved], { stdio: 'inherit', cwd: ROOT }).status !== 0) console.log('The days could not be made.');
 
 /** "norway: 358 places, 730 days, 0 differ", as both print it. */
@@ -52,6 +56,12 @@ const built = spawnSync('swiftc', ['-O', '-o', binary, ...swiftFiles], { cwd: RO
 const swift = built ? found(binary, ['.', days]) : {};
 const kotlin = found('./android/gradlew', ['-p', 'contract-tests/kotlin', 'test', '--tests', '*NativeMethodsTest', '--console=plain']);
 
+const notRun = moved.flatMap(a => [...(swift[a] ? [] : [`${a} in Swift`]), ...(kotlin[a] ? [] : [`${a} in Kotlin`])]);
+if (notRun.length) {
+  console.error(`Not compared, so nothing is changed: ${notRun.join(', ')}. See what the compiler said above.`);
+  process.exit(2);
+}
+
 const off: string[] = [];
 for (const a of moved) {
   const s = swift[a], k = kotlin[a];
@@ -61,7 +71,7 @@ for (const a of moved) {
     delete compared[a];
     off.push(a);
   }
-  console.log(`${a}: Swift ${s ? `${s.differ} differ` : 'not run'}, Kotlin ${k ? `${k.differ} differ` : 'not run'}${off.includes(a) ? ' — taken off the lists' : ''}`);
+  console.log(`${a}: Swift ${s?.differ} differ, Kotlin ${k?.differ} differ${off.includes(a) ? ' — taken off the lists' : ''}`);
 }
 fs.writeFileSync(at(COMPARED), `{\n${Object.keys(compared).sort().map(a => ` ${JSON.stringify(a)}: ${JSON.stringify(compared[a]).replace(/([:,])/g, '$1 ')}`).join(',\n')}\n}\n`);
 

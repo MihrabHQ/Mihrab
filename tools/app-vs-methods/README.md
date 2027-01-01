@@ -31,7 +31,7 @@ tools/app-vs-methods/run.sh uae mjc    # some
    with each Asr the app offers, one file per authority.
 3. `app.check.ts` (jest, because the app's code needs its transform) — the app's
    answers, run once per time zone with `TZ` set to it, as a phone in that place
-   would be. Network sources are stubbed to fail at once: a place the app's own
+   would be; the zones side by side, `AVM_JOBS` at a time (the machine's cores). Network sources are stubbed to fail at once: a place the app's own
    source declines shows as **not covered**.
 4. `report.ts` — `summary.md`; exits 1 if any time differs, any authority was
    not checked, or a place is not covered without a reason in `authorities.ts`.

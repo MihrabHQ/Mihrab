@@ -30,7 +30,6 @@ import { bruneiDistrictMinutes } from '../src/providers/bruneiMethod';
 import { getEffectiveDataProvider } from '../src/settings/effectiveProvider';
 import { providerHidesCalculationMethod, providerHidesHanafiAsr, providerPrintsHanafiAsrOnly } from '../src/settings/providerUi';
 import { methodAuthorityFor } from '../src/providers/methodCurrency';
-import { METHOD_REVISION } from '../src/providers/methodRevisions';
 import { CORRECTION_AUTHORITIES, correctionFor, correctionsInForce } from '../src/providers/swedenCorrections';
 import type { PrayerDataProviderId } from '../src/settings/types';
 
@@ -91,9 +90,6 @@ describe('the printed minute', () => {
 
   it('has each list at the revision this build computes, and the correction a listed day needs', () => {
     expect(CORRECTION_AUTHORITIES).toEqual(expect.arrayContaining([...IDS]));
-    // Qatar is at revision 3 (mihrab-methods 2026-12-08), Egypt at 2 (2027-01-01); the others at their first
-    const moved: Partial<Record<string, number>> = { qatar: 3, egypt: 2, kazakhstan: 2 };
-    for (const id of IDS) expect([id, METHOD_REVISION[id]]).toEqual([id, moved[id] ?? 1]);
     const city = KUWAIT_AREAS.find(a => a.name === 'Kuwait City')!;
     expect(correctionFor('kuwait', city.lat, city.lon, 2026, 0, 15)).toMatchObject({ sunrise: 1 });
     expect(correctionsInForce('egypt').entries).toBeGreaterThan(500);

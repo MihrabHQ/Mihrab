@@ -25,7 +25,7 @@ permissions:
 jobs:
   audit:
     # Never in a copy of this repository: these jobs act under this project's name.
-    if: github.repository == 'MihrabHQ/Mihrab'
+    if: github.repository == 'MihrabHQ/Mihrab' && (github.event_name != 'schedule' || vars.TIMER != 'on')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

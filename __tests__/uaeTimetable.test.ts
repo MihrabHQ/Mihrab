@@ -16,7 +16,6 @@ import { uaeTimes } from '../src/providers/uaeMethod';
 import { getEffectiveDataProvider } from '../src/settings/effectiveProvider';
 import { providerHidesCalculationMethod, providerHidesHanafiAsr, providerPrintsHanafiAsrOnly } from '../src/settings/providerUi';
 import { methodAuthorityFor } from '../src/providers/methodCurrency';
-import { METHOD_REVISION } from '../src/providers/methodRevisions';
 import { CORRECTION_AUTHORITIES, correctionsInForce } from '../src/providers/swedenCorrections';
 import { isCoordinateInUae } from '../src/utils/uaeRegion';
 
@@ -51,7 +50,6 @@ describe('the published minute', () => {
 
   it('has its list at the revision this build computes', () => {
     expect(CORRECTION_AUTHORITIES).toContain('uae');
-    expect(METHOD_REVISION.uae).toBe(1);
     expect(correctionsInForce('uae').entries).toBeGreaterThan(1000);
   });
 

@@ -38,7 +38,7 @@ permissions:
 jobs:
   # The whole suite in Stockholm, counting what it runs through as it goes.
   jest-clocks:
-    if: github.repository == 'MihrabHQ/Mihrab'
+    if: github.repository == 'MihrabHQ/Mihrab' && (github.event_name != 'schedule' || vars.TIMER != 'on')
     name: jest, Stockholm ${{ matrix.shard }}/4
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -85,7 +85,7 @@ jobs:
       - run: node scripts/ci/coverage.ts
 
   typescript-both:
-    if: github.repository == 'MihrabHQ/Mihrab'
+    if: github.repository == 'MihrabHQ/Mihrab' && (github.event_name != 'schedule' || vars.TIMER != 'on')
     name: TypeScript 5.9 and 7 agree
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -102,7 +102,7 @@ jobs:
       - run: node scripts/ci/strict.ts
 
   large-text:
-    if: github.repository == 'MihrabHQ/Mihrab'
+    if: github.repository == 'MihrabHQ/Mihrab' && (github.event_name != 'schedule' || vars.TIMER != 'on')
     name: Large text on a small phone, ${{ matrix.lang }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -141,7 +141,7 @@ jobs:
           retention-days: 7
 
   phone-flows:
-    if: github.repository == 'MihrabHQ/Mihrab'
+    if: github.repository == 'MihrabHQ/Mihrab' && (github.event_name != 'schedule' || vars.TIMER != 'on')
     name: Six flows on a phone
     runs-on: ubuntu-latest
     timeout-minutes: 90

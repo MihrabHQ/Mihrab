@@ -40,7 +40,12 @@ const declined = results.flatMap(r =>
 const unexpected = declined.filter(d => !d[3]);
 const waitingFile = path.join(OUT, 'waiting.json');
 const waiting = (fs.existsSync(waitingFile) ? JSON.parse(fs.readFileSync(waitingFile, 'utf8')) : {}) as Record<string, string>;
-const unchecked = expected.filter(a => !total[a]?.times);
+/** Each authority in each of its zones: one that wrote no result (a run that crashed) was not checked, whatever the others say. */
+const unchecked = expected.flatMap(a => {
+  const places = (JSON.parse(fs.readFileSync(path.join(OUT, `${a}.json`), 'utf8')).places ?? {}) as Record<string, { tz: string }>;
+  const missing = [...new Set(Object.values(places).map(v => v.tz))].filter(z => !results.some(r => r.zone === z && r.counts[a]));
+  return !total[a]?.times ? [a] : missing.map(z => `${a} (${z})`);
+});
 const bad = Object.entries(total).filter(([a, t]) => t.off || unexpected.some(d => d[0] === a));
 
 const lines = [

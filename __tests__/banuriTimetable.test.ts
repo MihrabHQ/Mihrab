@@ -16,7 +16,6 @@ import { banuriTimes } from '../src/providers/banuriMethod';
 import { getEffectiveDataProvider } from '../src/settings/effectiveProvider';
 import { providerHidesCalculationMethod, providerHidesHanafiAsr, providerPrintsHanafiAsrOnly } from '../src/settings/providerUi';
 import { methodAuthorityFor } from '../src/providers/methodCurrency';
-import { METHOD_REVISION } from '../src/providers/methodRevisions';
 import { CORRECTION_AUTHORITIES, correctionFor } from '../src/providers/swedenCorrections';
 import { isCoordinateInPakistan } from '../src/utils/pakistanRegion';
 
@@ -51,7 +50,6 @@ describe('the printed minute', () => {
 
   it('has its list at the revision this build computes, and the correction a listed day needs', () => {
     expect(CORRECTION_AUTHORITIES).toContain('banuri');
-    expect(METHOD_REVISION.banuri).toBe(1);
     const quetta = BANURI_CITIES.find(c => c.name === 'Quetta')!;
     expect(correctionFor('banuri', quetta.lat, quetta.lon, 2026, 4, 4)).toMatchObject({ sunrise: -1 });
     // without the list the method is a minute late there

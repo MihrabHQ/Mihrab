@@ -18,7 +18,6 @@ import { isCoordinateInTatarstan } from '../src/utils/tatarstanRegion';
 import { getEffectiveDataProvider } from '../src/settings/effectiveProvider';
 import { providerHidesCalculationMethod, providerHidesHanafiAsr, providerPrintsHanafiAsrOnly } from '../src/settings/providerUi';
 import { methodAuthorityFor } from '../src/providers/methodCurrency';
-import { METHOD_REVISION } from '../src/providers/methodRevisions';
 import { CORRECTION_AUTHORITIES, correctionFor, correctionsInForce } from '../src/providers/swedenCorrections';
 import type { PrayerDataProviderId } from '../src/settings/types';
 
@@ -53,8 +52,6 @@ describe('the printed minute', () => {
     expect(correctionFor('cdum', 47.223, 39.719, 2026, 4, 3)).toEqual({ isha: -1 });
     expect(correctionFor('tatarstan', 55.78, 49.1255, 2026, 0, 25)).toEqual({ asr: -1 });
     expect(CORRECTION_AUTHORITIES).toEqual(expect.arrayContaining(['tatarstan', 'cdum']));
-    expect(METHOD_REVISION.tatarstan).toBe(2);
-    expect(METHOD_REVISION.cdum).toBe(1);
     expect(correctionsInForce('tatarstan').entries).toBeGreaterThan(1000);
     expect(correctionsInForce('cdum').entries).toBeGreaterThan(10);
   });

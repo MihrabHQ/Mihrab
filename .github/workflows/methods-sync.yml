@@ -28,6 +28,13 @@ on:
   # next schedule, which GitHub starts hours late.
   repository_dispatch:
     types: [methods-changed]
+  # The copies were brought in by hand: a pull request left open is older than
+  # main now, and the run closes it ("Nothing to sync").
+  push:
+    branches: [main]
+    paths:
+      - 'src/providers/methodRevisions.ts'
+      - 'src/providers/data/**'
   workflow_dispatch:
 
 permissions:
@@ -42,7 +49,7 @@ concurrency:
 jobs:
   sync:
     # Never in a copy of this repository: these jobs act under this project's name.
-    if: github.repository == 'MihrabHQ/Mihrab'
+    if: github.repository == 'MihrabHQ/Mihrab' && (github.event_name != 'schedule' || vars.TIMER != 'on')
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
@@ -100,6 +107,12 @@ jobs:
       - name: Install
         if: steps.sync.outputs.changed == 'true'
         run: npm ci --no-audit
+      # Kotlin's Gradle build takes this Java, not the runner's newest (25).
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        if: steps.sync.outputs.changed == 'true'
+        with:
+          distribution: temurin
+          java-version: 21
       # A revision that moved: the native copies held to it at every place and
       # day, or that authority's days are the app's alone again.
       - name: Compare the native methods
@@ -209,13 +222,11 @@ jobs:
             else gh issue create --title "$title" --body-file issue.md; fi
             echo "Branch $branch pushed; issue opened or refreshed: $url" | tee -a "$GITHUB_STEP_SUMMARY"
           fi
-          # Red when the pull request waits on a person (a revision moved, the
-          # checks fail, or expected times were rewritten): the status board
-          # in the monitoring repository raises an issue for a red run, and
-          # its agent reads it. Green again once nothing waits.
+          # Waiting on a person (a revision moved, the checks fail, or expected
+          # times were rewritten) is said, not failed: a pull request is not a
+          # broken job. The status board watches it by itself and asks for
+          # someone when it has waited a day (ops/watch.json, `pullRequests`).
           pr=$(gh pr list --head "$branch" --state open --json url -q '.[0].url')
           if [ -n "$moved" ] || [ "$prepared" = golden ] || [ "$tsc" != 0 ] || [ "$jest" != 0 ]; then
-            echo "::error::The methods sync waits on a person: ${pr:-the branch $branch}"
-            exit 1
+            echo "::notice title=Waits on a person::${pr:-the branch $branch}" | tee -a "$GITHUB_STEP_SUMMARY"
           fi
-

@@ -6,6 +6,7 @@
  */
 import { _resetCalculationPreferencesForTests, calculationPreferencesKey, setCalculationPreferences } from '../src/prayer/calculationPreferences';
 import { methodCurrencyAt } from '../src/providers/methodCurrency';
+import { METHOD_REVISION } from '../src/providers/methodRevisions';
 import { nativePlaceFor } from '../src/providers/nativeDays';
 import { alatauHasChoice, getKazakhstanTimes } from '../src/providers/ministryTimetables';
 
@@ -62,7 +63,7 @@ it('says so at an Indonesian place the ministry lists no more, from the day afte
 
 it('leaves the alerts of days not made yet to the app where the usual margin is kept: the native method has the printed one alone', async () => {
   const source = { provider: 'kazakhstan' as const, latitude: ALATAU.latitude, longitude: ALATAU.longitude, calculationMethod: 'auto' as const, school: 1 };
-  expect(await nativePlaceFor(source, aug3)).toMatchObject({ authority: 'kazakhstan', revision: 2 });
+  expect(await nativePlaceFor(source, aug3)).toMatchObject({ authority: 'kazakhstan', revision: METHOD_REVISION.kazakhstan });
   setCalculationPreferences({ alatauUsualMargin: true });
   expect(await nativePlaceFor(source, aug3)).toBeNull();
   expect(await nativePlaceFor({ ...source, latitude: ASTANA.latitude, longitude: ASTANA.longitude }, aug3)).not.toBeNull();

@@ -46,9 +46,10 @@ describe('a sync pull request reaches a person, and the bot merges only the list
   const path = require('path');
   const wf = (f: string) => fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', f), 'utf8');
 
-  it('the sync is red while its pull request waits on a person, so the status board raises it', () => {
+  it('the sync says that its pull request waits on a person, and is not red for it', () => {
     const s = wf('methods-sync.yml');
-    expect(s).toMatch(/if \[ -n "\$moved" \] \|\| \[ "\$prepared" = golden \] \|\| \[ "\$tsc" != 0 \] \|\| \[ "\$jest" != 0 \]; then\n\s+echo "::error::[^\n]*"\n\s+exit 1/);
+    // waiting on a person is said and not failed: the board watches the pull request itself
+    expect(s).toMatch(/if \[ -n "\$moved" \] \|\| \[ "\$prepared" = golden \] \|\| \[ "\$tsc" != 0 \] \|\| \[ "\$jest" != 0 \]; then\n\s+echo "::notice title=Waits on a person::[^\n]*\n\s+fi/);
     expect(s).toMatch(/repository_dispatch:\n\s+types: \[methods-changed\]/);
   });
 
