@@ -18,6 +18,7 @@ import {
   isDiyanetSource,
   providerPrintsHanafiAsrOnly,
 } from '../../settings/providerUi';
+import { alatauHasChoice } from '../../providers/ministryTimetables';
 import { getMethodLabel } from '../../settings/methods';
 import { madhabMatches, selectedMadhab } from '../../prayer/madhab';
 import type { PrayerOffsetMinutes } from '../../settings/prayerOffsets';
@@ -55,6 +56,7 @@ function CalculationCardImpl({
 }: CalculationCardProps) {
   const { t } = useTranslation();
   const { settings, updateSettings } = useAllPrayerSettings();
+  const [today] = useState(() => new Date());
   // `school` is 1 for Ḥanafī ʿAṣr (2:1 shadow), 0 for the 1:1 the rest of
   // the madhāhib use — including Mālikī, which is why it matters here.
   const hanafiAsr = settings.school === 1;
@@ -195,6 +197,16 @@ function CalculationCardImpl({
           />
         </>
       )}
+
+      {/* Alatau's 2027 timetable changes its margin in August: the printed one unless the reader keeps the usual. */}
+      {effectiveProvider === 'kazakhstan' && coordsForEffective && alatauHasChoice(coordsForEffective.latitude, coordsForEffective.longitude, today) ? (
+        <SettingsToggleRow
+          title={t('settings.alatauMargin')}
+          help={t('settings.alatauMarginHelp')}
+          value={settings.alatauUsualMargin}
+          onValueChange={v => updateSettings({ alatauUsualMargin: v })}
+        />
+      ) : null}
 
       {/* Mālikī second times (issue #19).
        *

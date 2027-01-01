@@ -9,7 +9,7 @@
  *   • Tajikistan — the Islamic Centre, Dushanbe and eighteen towns (`shuro`)
  *   • Dagestan — the Muftiate, 27 towns and district seats (`dagestan`)
  *   • Bashkortostan — the Spiritual Administration, 63 towns and district seats (`bashkortostan`)
- *   • Indonesia — Kemenag (Bimas Islam), 517 regencies and cities (`kemenag`),
+ *   • Indonesia — Kemenag (Bimas Islam), 521 regencies and cities (`kemenag`),
  *     computed on the phone (its method and correction list)
  *
  * Singapore, Malaysia and London have a bundled seed (`data/<id>Seed.json`, the

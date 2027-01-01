@@ -108,14 +108,14 @@
   "indonesia": {
     "certified": true,
     "checkedAt": "2027-01-01",
-    "places": 517,
+    "places": 521,
     "checks": [
       {
         "tables": "Indonesia — Kemenag",
-        "places": 517,
-        "times": 544650,
+        "places": 521,
+        "times": 548874,
         "off": 0,
-        "offWithoutCorrections": 2305,
+        "offWithoutCorrections": 2308,
         "from": "2026-10-07",
         "to": "2027-03-31"
       }
@@ -123,10 +123,10 @@
     "corrections": {
       "from": "2026-10-07",
       "to": "2027-03-31",
-      "entries": 2305,
-      "sha256": "70bd0f621d212cde52f97a24b20003f160f1041a0b19262169f7cbe8a9536b70"
+      "entries": 2308,
+      "sha256": "7cd649935e1f424b46fa031a22376fae8b93eb5cb16a56d10227f7812b748157"
     },
-    "revision": 2
+    "revision": 3
   },
   "turkiyetakvimi": {
     "certified": true,
@@ -158,28 +158,12 @@
     "checks": [
       {
         "tables": "Kazakhstan — the Spiritual Administration’s times",
-        "places": 83,
-        "times": 704700,
+        "places": 84,
+        "times": 705600,
         "off": 0,
         "offWithoutCorrections": 0,
         "from": "2025-01-01",
-        "to": "2028-12-31",
-        "setAside": {
-          "misplaced": [],
-          "sourceFaults": 0,
-          "copiedRows": 0,
-          "apart": {
-            "rows": 150,
-            "places": [
-              {
-                "name": "Алатау",
-                "from": "2027-08-04",
-                "to": "2027-12-31",
-                "why": "The 2027 timetable gives Alatau the five-minute margin of the north from 4 August, and three minutes before and after: its sunrise is 2 minutes earlier, its Dhuhr, Asr and Maghrib 2 minutes later than these."
-              }
-            ]
-          }
-        }
+        "to": "2028-12-31"
       }
     ],
     "corrections": {
@@ -188,7 +172,7 @@
       "entries": 0,
       "sha256": "c5788219bf3e607f2aa0931e86e073d7bd48c2df8c663e0a8e55efe1e123e825"
     },
-    "revision": 1
+    "revision": 2
   },
   "egypt": {
     "certified": true,
@@ -752,7 +736,7 @@
         "places": 1,
         "times": 558,
         "off": 0,
-        "offWithoutCorrections": 53,
+        "offWithoutCorrections": 8,
         "from": "2026-10-01",
         "to": "2027-01-31"
       }
@@ -760,9 +744,9 @@
     "corrections": {
       "from": "2026-10-01",
       "to": "2027-01-31",
-      "entries": 53,
-      "sha256": "303ce7e8612fb3674e6edca51f634ded17cdcc08fbe8fd4a5dc55db78f9b3640"
+      "entries": 8,
+      "sha256": "e169f6e59a76caef79555471c29c870790a742f6a3ad294597d5877dfc4027ea"
     },
-    "revision": 1
+    "revision": 2
   }
 }

@@ -66,9 +66,9 @@
 <!-- accuracy:start -->
 <div align="center">
 
-<a href="https://github.com/MihrabHQ/mihrab-methods"><img src="branding/badges/certification.svg" alt="certified: 0 of 84,629,645 times off the printed minute"></a>
+<a href="https://github.com/MihrabHQ/mihrab-methods"><img src="branding/badges/certification.svg" alt="certified: 0 of 84,634,769 times off the printed minute"></a>
 
-Prayer times computed with **[mihrab-methods](https://github.com/MihrabHQ/mihrab-methods)**, the authorities’ own methods checked against every time they have published across **28 authorities** (**84,629,645** times checked, **0** off the printed minute).
+Prayer times computed with **[mihrab-methods](https://github.com/MihrabHQ/mihrab-methods)**, the authorities’ own methods checked against every time they have published across **28 authorities** (**84,634,769** times checked, **0** off the printed minute).
 
 </div>
 
@@ -80,9 +80,9 @@ Prayer times computed with **[mihrab-methods](https://github.com/MihrabHQ/mihrab
 | Diyanet: Türkiye, Sweden and worldwide | 73,023,872 | **0** |
 | Morocco’s Ministry of Habous and Islamic Affairs | 133,470 | **0** |
 | Algeria’s Ministry of Religious Affairs and Wakfs | 101,184 | **0** |
-| Indonesia’s Kemenag | 544,650 | **0** |
+| Indonesia’s Kemenag | 548,874 | **0** |
 | Türkiye Takvimi (namazvakti.com) | 3,610,758 | **0** |
-| Spiritual Administration of Muslims of Kazakhstan | 704,700 | **0** |
+| Spiritual Administration of Muslims of Kazakhstan | 705,600 | **0** |
 | Egyptian General Authority of Survey | 335,064 | **0** |
 | Brunei Ministry of Religious Affairs | 17,064 | **0** |
 | Qatar Calendar House | 1,194 | **0** |

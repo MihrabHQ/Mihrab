@@ -2,7 +2,7 @@
  * Indonesia — the Ministry of Religious Affairs' (Kemenag) method, as its
  * timetable is computed.
  *
- * Read off its table for all 517 regencies and cities:
+ * Read off its table for all its regencies and cities:
  *
  *   • the precise apparent Sun (`preciseApparentSun`, as JPL's to a tenth
  *     of a second), taken at each prayer's own moment, iterated — Meeus's

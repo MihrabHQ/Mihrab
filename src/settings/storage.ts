@@ -727,6 +727,7 @@ async function loadSettingsUncached(): Promise<PrayerAppSettings> {
     : null;
   if (!madhabMatches(merged.madhab, merged.school)) merged.madhab = null;
   merged.highLatitudeRule = coerceHighLatitudeRule(parsed.highLatitudeRule);
+  merged.alatauUsualMargin = parsed.alatauUsualMargin === true;
   merged.customFajrAngle = coerceCustomAngle(
     parsed.customFajrAngle,
     DEFAULT_CUSTOM_FAJR_ANGLE,

@@ -25,6 +25,7 @@ const KEYS = [
   'school',
   'madhab',
   'highLatitudeRule',
+  'alatauUsualMargin',
   'hijriCalendar',
   'notificationsEnabled',
   'liveActivityEnabled',

@@ -66,12 +66,15 @@ export type CalculationPreferences = {
   highLatitudeRule: HighLatitudeRuleId;
   customFajrAngle: number;
   customIshaAngle: number;
+  /** Alatau, 4 August to 31 December 2027: the margin of its other days, not the one its timetable prints (`kazakhstanMethod.ts`). */
+  alatauUsualMargin: boolean;
 };
 
 let prefs: CalculationPreferences = {
   highLatitudeRule: DEFAULT_HIGH_LATITUDE_RULE,
   customFajrAngle: DEFAULT_CUSTOM_FAJR_ANGLE,
   customIshaAngle: DEFAULT_CUSTOM_ISHA_ANGLE,
+  alatauUsualMargin: false,
 };
 
 export function coerceHighLatitudeRule(value: unknown): HighLatitudeRuleId {
@@ -114,6 +117,7 @@ export function setCalculationPreferences(
       next.customIshaAngle ?? prefs.customIshaAngle,
       DEFAULT_CUSTOM_ISHA_ANGLE,
     ),
+    alatauUsualMargin: (next.alatauUsualMargin ?? prefs.alatauUsualMargin) === true,
   };
 }
 
@@ -131,6 +135,7 @@ export function calculationPreferencesKey(method: number | 'auto'): string {
     parts.push(`hl=${prefs.highLatitudeRule}`);
   if (method === CUSTOM_METHOD_ID)
     parts.push(`ca=${prefs.customFajrAngle}/${prefs.customIshaAngle}`);
+  if (prefs.alatauUsualMargin) parts.push('am=3');
   return parts.join(';');
 }
 
@@ -140,5 +145,6 @@ export function _resetCalculationPreferencesForTests(): void {
     highLatitudeRule: DEFAULT_HIGH_LATITUDE_RULE,
     customFajrAngle: DEFAULT_CUSTOM_FAJR_ANGLE,
     customIshaAngle: DEFAULT_CUSTOM_ISHA_ANGLE,
+    alatauUsualMargin: false,
   });
 }

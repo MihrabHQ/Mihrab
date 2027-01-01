@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'react';
 import {
   methodAuthorityFor,
-  methodCurrency,
+  methodCurrencyAt,
   onMethodCurrencyChange,
   type MethodCurrency,
 } from '../providers/methodCurrency';
@@ -24,5 +24,5 @@ export function useMethodCurrency(
   void tick;
   if (!coords || (coords.latitude === 0 && coords.longitude === 0)) return null;
   const authority = methodAuthorityFor(provider, calculationMethod, coords.latitude, coords.longitude);
-  return authority ? methodCurrency(authority, until ?? new Date()) : null;
+  return authority ? methodCurrencyAt(authority, coords.latitude, coords.longitude, until ?? new Date()) : null;
 }

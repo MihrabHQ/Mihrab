@@ -484,6 +484,8 @@
     "logLateByClockHelp": "Wenn du ein Gebet über seine Benachrichtigung, den Alarmbildschirm oder ein Widget einträgst, nachdem die Hälfte seiner Zeit vorbei ist, wird es als verspätet statt pünktlich gespeichert. Einträge in der App sind nicht betroffen.",
     "clearAlertsWhenPrayed": "Hinweise eines Gebets beenden, sobald es eingetragen ist",
     "clearAlertsWhenPrayedHelp": "Wenn du ein Gebet als verrichtet einträgst, wird entfernt, was noch darauf wartete: eine zurückgestellte Erinnerung, der Iqama-Hinweis, die Erinnerung vor dem Gebet und die Stummschaltung deines Telefons dafür. Der Hinweis zur Gebetszeit selbst bleibt unverändert.",
+    "alatauMargin": "Alatau: drei Minuten Zuschlag",
+    "alatauMarginHelp": "Der Zeitplan der Geistlichen Verwaltung gibt Alatau vom 4. August bis 31. Dezember 2027 fünf Minuten Zuschlag, an allen anderen Tagen drei. Der Sonnenaufgang ist zwei Minuten früher, Dhuhr, Asr und Maghrib sind zwei Minuten später. Mihrab folgt dem Zeitplan. Schalte dies ein, um bei drei Minuten zu bleiben.",
     "methodUpdates": "Methoden-Updates",
     "methodUpdatesHelp": "Wenn die Berechnung einer Behörde korrigiert wird, holt Mihrab die korrigierte Methode aus dem eigenen Repository, statt auf ein App-Update zu warten. Jede ist von Mihrab signiert und wird auf diesem Gerät getestet, bevor sie eine Zeit berechnet.",
     "methodUpdatesHelpFdroid": "Dabei wird Code aus Mihrabs Repository auf GitHub geladen, den F-Droid weder gebaut noch geprüft hat. Es bleibt aus, bis du es einschaltest.",
@@ -3784,6 +3786,10 @@
     "tryIt": "Himmel ausprobieren"
   },
   "methodCurrency": {
+    "apart": "Der Zeitplan der Behörde hat für diesen Ort an diesem Tag keine eigenen Zeiten. Diese sind mit der Methode der Behörde berechnet.",
+    "apartShort": "berechnet: für diesen Ort nichts veröffentlicht",
+    "usualMargin": "Diese Zeiten behalten, wie von dir gewählt, Alataus üblichen Zuschlag von drei Minuten. Im Zeitplan der Behörde sind es bis zum 31. Dezember 2027 fünf.",
+    "usualMarginShort": "dein Zuschlag, nicht der des Zeitplans",
     "beyond": "Diese Zeiten werden mit der Methode der Behörde und ihrer Korrekturliste berechnet, die bis zum {{date}} reicht. Danach gilt die Methode allein: fast immer die veröffentlichte Minute, an seltenen Tagen eine Minute Abweichung, bis eine neuere Liste eintrifft.",
     "checking": "Die Behörde hat neue Zeiten veröffentlicht, die noch mit der Methode abgeglichen werden. Bis dahin kann eine Zeit um eine Minute abweichen.",
     "update": "Diese Berechnung wurde aktualisiert. Aktualisiere Mihrab, damit die Zeiten minutengenau bleiben.",

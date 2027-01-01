@@ -226,6 +226,7 @@ export function usePrayerDay(settings: PrayerAppSettings, hydrated: boolean) {
         highLatitudeRule: settings.highLatitudeRule,
         customFajrAngle: settings.customFajrAngle,
         customIshaAngle: settings.customIshaAngle,
+        alatauUsualMargin: settings.alatauUsualMargin,
       });
       loadedCoordsRef.current = { lat: latitude, lng: longitude };
       const coords = { latitude, longitude };
@@ -711,6 +712,7 @@ export function usePrayerDay(settings: PrayerAppSettings, hydrated: boolean) {
       settings.highLatitudeRule,
       settings.customFajrAngle,
       settings.customIshaAngle,
+      settings.alatauUsualMargin,
     ],
   );
 

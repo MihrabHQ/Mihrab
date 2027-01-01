@@ -484,6 +484,8 @@
     "logLateByClockHelp": "Jika Anda mencatat salat dari notifikasinya, layar alarm, atau widget setelah separuh waktunya lewat, salat itu dicatat terlambat, bukan tepat waktu. Catatan di dalam aplikasi tidak terpengaruh.",
     "clearAlertsWhenPrayed": "Hentikan pengingat salat setelah dicatat",
     "clearAlertsWhenPrayedHelp": "Saat Anda mencatat salat sebagai sudah dikerjakan, yang masih menunggunya dihapus: pengingat yang ditunda, pemberitahuan iqamah, pengingat sebelum salat, dan mode senyap ponsel untuk salat itu. Pemberitahuan pada waktu salat itu sendiri tidak terpengaruh.",
+    "alatauMargin": "Alatau: margin tiga menit",
+    "alatauMarginHelp": "Jadwal Administrasi Keagamaan memberi Alatau margin lima menit dari 4 Agustus sampai 31 Desember 2027, dan tiga menit pada hari-hari lain. Terbit dua menit lebih awal, serta Zuhur, Asar, dan Magrib dua menit lebih lambat. Mihrab mengikuti jadwal itu. Aktifkan ini untuk tetap memakai tiga menit.",
     "methodUpdates": "Pembaruan metode",
     "methodUpdatesHelp": "Saat perhitungan suatu otoritas dikoreksi, Mihrab mengambil metode yang sudah dikoreksi dari repositorinya sendiri tanpa menunggu pembaruan aplikasi. Setiap metode ditandatangani oleh Mihrab dan diuji di perangkat ini sebelum menghitung waktu.",
     "methodUpdatesHelpFdroid": "Ini mengunduh kode dari repositori Mihrab di GitHub yang tidak dibangun atau diperiksa oleh F-Droid. Tetap mati sampai Anda menyalakannya.",
@@ -3784,6 +3786,10 @@
     "tryIt": "Coba Langit"
   },
   "methodCurrency": {
+    "apart": "Jadwal otoritas tidak memuat waktu tersendiri untuk tempat ini pada hari ini. Waktu ini dihitung dengan metode otoritas.",
+    "apartShort": "dihitung: tidak ada yang diterbitkan untuk tempat ini",
+    "usualMargin": "Waktu ini memakai margin Alatau yang biasa, tiga menit, sesuai pilihan Anda. Jadwal otoritas memakai lima menit sampai 31 Desember 2027.",
+    "usualMarginShort": "margin Anda, bukan margin jadwal",
     "beyond": "Waktu ini dihitung dengan metode otoritas dan daftar koreksinya, yang berlaku hingga {{date}}. Setelah itu hanya metodenya yang dipakai: hampir selalu tepat pada menit yang diterbitkan, dan pada hari yang jarang selisih satu menit, sampai daftar yang lebih baru tiba.",
     "checking": "Otoritas telah menerbitkan waktu baru yang masih diperiksa terhadap metodenya. Sampai selesai, satu waktu bisa selisih satu menit.",
     "update": "Perhitungan ini telah diperbarui. Perbarui Mihrab agar waktu tetap tepat pada menit yang diterbitkan.",

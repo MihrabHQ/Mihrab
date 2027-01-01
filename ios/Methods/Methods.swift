@@ -343,6 +343,13 @@ private func kzSun(_ jd: Double) -> (decl: Double, eqt: Double) {
     return (asin(sin(e * RAD) * sin(L * RAD)) / RAD, q / 15 - kzFix(ra, 24))
 }
 
+/// The margin the Administration prints a place's day with: Alatau has the north's five minutes from 4 August to 31 December 2027.
+public func kazakhstanMarginOn(_ lat: Double, _ lon: Double, _ year: Int, _ month0: Int, _ day: Int) -> Double {
+    let d = (year * 100 + month0) * 100 + day
+    if abs(lat - 43.681261) < 1e-4 && abs(lon - 77.116046) < 1e-4 && d >= 20270704 && d <= 20271131 { return 5 }
+    return kazakhstanMargin(lat)
+}
+
 public func kazakhstanMargin(_ lat: Double) -> Double { return lat >= 48 ? 5 : 3 }
 
 /// Before rounding: the six times, and the sunset the method prints beside Maghrib.
@@ -366,7 +373,7 @@ func kazakhstanRawMinutes(_ lat: Double, _ lon: Double, _ year: Int, _ month0: I
     let portion = (15.0 / 60) * kzFix(sunrise - sunset, 24)
     if !fajr.isFinite || kzFix(sunrise - fajr, 24) > portion { fajr = sunrise - portion }
     if !isha.isFinite || kzFix(isha - sunset, 24) > portion { isha = sunset + portion }
-    let margin = kazakhstanMargin(lat)
+    let margin = kazakhstanMarginOn(lat, lon, year, month0, day)
     func ut(_ h: Double) -> Double { return (h - lon / 15) * 60 }
     return (DayMinutes(fajr: ut(fajr), sunrise: ut(sunrise) - margin, dhuhr: ut(dhuhr) + margin, asr: ut(asr) + margin,
                        maghrib: ut(sunset) + margin, isha: ut(isha)), ut(sunset))
@@ -1925,22 +1932,29 @@ private func mjcSun(_ jd: Double) -> (dec: Double, eqt: Double) {
     return (asin(sin(e * r) * sin(l * r)) / r, q / 15 - mjcFix(ra, 24))
 }
 
+/// The declination (degrees) the MJC's noon shadow is of: Spencer's series at the day of the year, a day on, in a year of 366.
+func mjcShadowDeclination(_ year: Int, _ month: Int, _ day: Int) -> Double {
+    let g = 2 * Double.pi * (mjcJulian(year, month, day) - mjcJulian(year, 1, 1) + 2) / 366
+    let a = 0.006918 - 0.399912 * cos(g) + 0.070257 * sin(g) - 0.006758 * cos(2 * g)
+    let b = 0.000907 * sin(2 * g) - 0.002697 * cos(3 * g) + 0.00148 * sin(3 * g)
+    return (a + b) / (Double.pi / 180)
+}
+
 /// The six times in hours of UTC+2 (month 1-based), before rounding: the PrayTimes arithmetic, Muslim World League.
 func mjcRawHours(_ lat: Double, _ lon: Double, _ year: Int, _ month: Int, _ day: Int, asrShadow: Double = 1) -> [Double] {
     let r = Double.pi / 180
     let jdate = mjcJulian(year, month, day) - lon / (15 * 24)
     func mid(_ t: Double) -> Double { return mjcFix(12 - mjcSun(jdate + t).eqt, 24) }
-    func at(_ angle: Double, _ t: Double, _ ccw: Bool) -> Double {
+    func at(_ angle: Double, _ t: Double, _ ccw: Bool, noon given: Double? = nil) -> Double {
         let dec = mjcSun(jdate + t).dec
-        let noon = mid(t)
+        let noon = given ?? mid(t)
         let c = (-sin(angle * r) - sin(dec * r) * sin(lat * r)) / (cos(dec * r) * cos(lat * r))
         if !(c >= -1 && c <= 1) { return .nan }
         let h = acos(c) / r / 15
         return ccw ? noon - h : noon + h
     }
-    let asrDec = mjcSun(jdate + 13.0 / 24).dec
-    let asrAngle = -atan(1 / (asrShadow + tan(abs(lat - asrDec) * r))) / r
-    let raw = [at(18, 5.0 / 24, true), at(0.833, 6.0 / 24, true), mid(12.0 / 24), at(asrAngle, 13.0 / 24, false), at(0.833, 18.0 / 24, false), at(17, 18.0 / 24, false)]
+    let asrAngle = -atan(1 / (asrShadow + tan(abs(lat - mjcShadowDeclination(year, month, day)) * r))) / r
+    let raw = [at(18, 5.0 / 24, true), at(0.833, 6.0 / 24, true), mid(12.0 / 24), at(asrAngle, 0, false, noon: mid(12.0 / 24)), at(0.833, 18.0 / 24, false), at(17, 18.0 / 24, false)]
     return raw.map { $0 + mjcClock / 60 - lon / 15 }
 }
 

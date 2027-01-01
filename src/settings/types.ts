@@ -230,6 +230,8 @@ export type PrayerAppSettings = {
   /** The Fajr and Isha twilight angles behind the Custom method (id 99). */
   customFajrAngle: number;
   customIshaAngle: number;
+  /** Alatau in the second half of 2027: its usual three minutes of margin instead of the timetable's five. */
+  alatauUsualMargin: boolean;
   locationMode: LocationMode;
   manualLatitude: number;
   manualLongitude: number;
@@ -1065,6 +1067,7 @@ export const DEFAULT_SETTINGS: PrayerAppSettings = {
   school: 0,
   madhab: null,
   highLatitudeRule: 'angle_based',
+  alatauUsualMargin: false,
   customFajrAngle: 18,
   customIshaAngle: 17,
   // Default to GPS so first-run users in Sweden (or anywhere) don't get

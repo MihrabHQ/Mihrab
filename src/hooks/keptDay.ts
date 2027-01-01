@@ -64,6 +64,7 @@ function printOf(s: PrayerAppSettings, at: { latitude: number; longitude: number
       s.highLatitudeRule,
       s.customFajrAngle,
       s.customIshaAngle,
+      s.alatauUsualMargin,
       s.prayerOffsets,
       s.imsakRule,
     ]),

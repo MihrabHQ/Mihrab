@@ -55,6 +55,10 @@ import {
   type CorrectionsSummary,
 } from './swedenCorrections';
 import { autoMethodForCoords } from './autoMethod';
+import { kemenagTable } from './nationalTables';
+import { nearestEgyptCity } from './ministryPlaces';
+import { alatauHasTwoMargins } from './ministryTimetables';
+import { getCalculationPreferences } from '../prayer/calculationPreferences';
 import {
   hydrateMethodPackUse,
   onMethodPackUseChange,
@@ -493,12 +497,41 @@ export type MethodCurrency =
   | { state: 'current' }
   | { state: 'beyond'; to: string }
   | { state: 'checking' }
-  | { state: 'update' };
+  | { state: 'update' }
+  /** The timetable has no row of this place's own on the day (`data/apartDays.json`): the method alone. */
+  | { state: 'apart' }
+  /** The reader keeps Alatau's usual margin over the one printed. */
+  | { state: 'usualMargin' };
 
 const dateKey = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
     d.getDate(),
   ).padStart(2, '0')}`;
+
+/** mihrab-methods' src/core/apart.ts, by authority: the place's id, and the days. */
+const apartDays = (): Partial<Record<string, { key: string; from: string; to: string }[]>> => require('./data/apartDays.json');
+
+/**
+ * `methodCurrency`, and what is true of one place alone: a day its authority's timetable has no row
+ * of its own for, and Alatau's margin where the reader keeps the usual one.
+ */
+export function methodCurrencyAt(
+  authority: CorrectionAuthority,
+  latitude: number,
+  longitude: number,
+  date: Date = new Date(),
+): MethodCurrency {
+  const c = methodCurrency(authority, date);
+  if (c.state !== 'current' && c.state !== 'beyond') return c;
+  const day = dateKey(date);
+  const rows = apartDays()[authority]?.filter(a => day >= a.from && day <= a.to) ?? [];
+  if (rows.length) {
+    const place = authority === 'indonesia' ? kemenagTable.nearest(latitude, longitude) : authority === 'egypt' ? nearestEgyptCity(latitude, longitude) : null;
+    if (place && rows.some(a => a.key === String(place.id))) return { state: 'apart' };
+  }
+  if (authority === 'kazakhstan' && getCalculationPreferences().alatauUsualMargin && alatauHasTwoMargins(latitude, longitude, date)) return { state: 'usualMargin' };
+  return c;
+}
 
 /** Is this authority's calculation current for the day? */
 export function methodCurrency(

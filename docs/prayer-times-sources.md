@@ -40,7 +40,7 @@ on the authority's printed minute over the tables checked:
 | **Diyanet** — Türkiye and worldwide | method 13, `diyanetMethod.ts`, 8,291 places (880 districts, 7,252 abroad, Sweden's 159) | 99.987 % | 2024–2027, 70.0 M times |
 | **Morocco** — Habous | method 21, `moroccoMethod.ts`, 164 cities | 99.12 % | 27 Aug → 11 Nov 2026, 75,768 times |
 | **Algeria** — Ministry of Religious Affairs | method 19, `algeriaMethod.ts`, 68 cities | 99.37 % | 1448 AH, 101,184 times |
-| **Indonesia** — Kemenag | method 20, `indonesiaMethod.ts`, 517 regencies | 99.97 % | Oct → Dec 2026, 266,772 times |
+| **Indonesia** — Kemenag | method 20, `indonesiaMethod.ts`, 521 regencies and cities | 99.97 % | Oct → Dec 2026, 266,772 times |
 
 Sweden has two timetables, and they are two sources. Islamiska Förbundet's
 (`islamiska_forbundet`, mihrab-methods' `sweden`) is its own 108 towns with

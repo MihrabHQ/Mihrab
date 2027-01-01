@@ -15,6 +15,10 @@ export function methodCurrencyNote(t: TFunction, c: MethodCurrency, language: st
       return t(`methodCurrency.checking${suffix}`);
     case 'update':
       return t(`methodCurrency.update${suffix}`);
+    case 'apart':
+      return t(`methodCurrency.apart${suffix}`);
+    case 'usualMargin':
+      return t(`methodCurrency.usualMargin${suffix}`);
     default:
       return null;
   }

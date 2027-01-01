@@ -24,6 +24,52 @@
     "note": "JAKIM's December 2026 table drops the summit's allowance for Maghrib alone: 18:05 on 30 November, 17:57 on 1 December, while sunrise keeps it. Theirs; served as published."
   },
   {
+    "authority": "jakim",
+    "place": "Gunung Kinabalu (SBH06)",
+    "prayer": "Maghrib",
+    "from": "2027-12-01",
+    "to": "2027-12-31",
+    "maxAbs": 11,
+    "note": "As in December 2026: JAKIM's December 2027 drops the summit's allowance for Maghrib alone, while sunrise keeps it. Theirs; served as published."
+  },
+  {
+    "authority": "jakim",
+    "from": "2026-12-25",
+    "to": "2026-12-31",
+    "maxAbs": 10,
+    "note": "The last days of 2026 are of the zones as they were: Selangor's and Sarawak's were redrawn on 1 January 2027, and the method is fitted to the new ones. Each town is served the times printed for it on the day."
+  },
+  {
+    "authority": "jakim",
+    "place": "Baling (KDH04)",
+    "maxAbs": 4,
+    "note": "Kedah's rule is not read yet (README, Malaysia): its Asr runs up to 4 minutes after ours when the sun stands near the zenith (March to May, September), and a few other times by 2. The printed table is served; the method stands in only past its end."
+  },
+  {
+    "authority": "jakim",
+    "place": "Kulim (KDH05)",
+    "maxAbs": 4,
+    "note": "Kedah's rule is not read yet (README, Malaysia): its Asr runs up to 4 minutes after ours when the sun stands near the zenith (March to May, September), and a few other times by 2. The printed table is served; the method stands in only past its end."
+  },
+  {
+    "authority": "jakim",
+    "place": "Sungai Petani (KDH02)",
+    "maxAbs": 4,
+    "note": "Kedah's rule is not read yet (README, Malaysia): its Asr runs up to 4 minutes after ours when the sun stands near the zenith (March to May, September), and a few other times by 2. The printed table is served; the method stands in only past its end."
+  },
+  {
+    "authority": "jakim",
+    "place": "Gunung Jerai (KDH07)",
+    "maxAbs": 4,
+    "note": "Kedah's rule is not read yet (README, Malaysia): its Asr runs up to 4 minutes after ours when the sun stands near the zenith (March to May, September), and a few other times by 2. The printed table is served; the method stands in only past its end."
+  },
+  {
+    "authority": "jakim",
+    "place": "Langkawi (KDH06)",
+    "maxAbs": 4,
+    "note": "Kedah's rule is not read yet (README, Malaysia): its Asr runs up to 4 minutes after ours when the sun stands near the zenith (March to May, September), and a few other times by 2. The printed table is served; the method stands in only past its end."
+  },
+  {
     "authority": "kemenag",
     "place": "PEKAJANG KAB. LINGGA (Kepulauan Riau)",
     "note": "Pekajang is an island the ministry lists apart from Lingga; its table is two to three minutes narrower than the point explains at every date — an allowance of its own. Served as published."

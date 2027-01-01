@@ -4,15 +4,15 @@
 
 ## Prayer-time accuracy
 
-Mihrab calculates prayer times on-device using methods from [mihrab-methods](https://github.com/MihrabHQ/mihrab-methods), checked against published timetables (84,629,645 times checked across 28 authorities, 0 off the printed minute; last checked 1 January 2027). Mihrab is independent and not affiliated with any authority.
+Mihrab calculates prayer times on-device using methods from [mihrab-methods](https://github.com/MihrabHQ/mihrab-methods), checked against published timetables (84,634,769 times checked across 28 authorities, 0 off the printed minute; last checked 1 January 2027). Mihrab is independent and not affiliated with any authority.
 
 - Sweden: Islamiska Förbundet (Diyanet’s method) (467,916 times checked, 0 off the printed minute)
 - Diyanet: Diyanet İşleri Başkanlığı, Türkiye and worldwide (73,023,872 times checked, 0 off the printed minute)
 - Morocco: Ministry of Habous and Islamic Affairs (133,470 times checked, 0 off the printed minute)
 - Algeria: Ministry of Religious Affairs and Wakfs (101,184 times checked, 0 off the printed minute)
-- Indonesia: Kemenag (Ministry of Religious Affairs) (544,650 times checked, 0 off the printed minute)
+- Indonesia: Kemenag (Ministry of Religious Affairs) (548,874 times checked, 0 off the printed minute)
 - Türkiye Takvimi: Türkiye Takvimi (namazvakti.com) (3,610,758 times checked, 0 off the printed minute)
-- Kazakhstan: Spiritual Administration of Muslims of Kazakhstan (704,700 times checked, 0 off the printed minute)
+- Kazakhstan: Spiritual Administration of Muslims of Kazakhstan (705,600 times checked, 0 off the printed minute)
 - Egypt: Egyptian General Authority of Survey (335,064 times checked, 0 off the printed minute)
 - Brunei: Brunei Ministry of Religious Affairs (17,064 times checked, 0 off the printed minute)
 - Qatar: Qatar Calendar House (1,194 times checked, 0 off the printed minute)

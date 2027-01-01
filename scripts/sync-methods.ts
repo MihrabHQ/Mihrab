@@ -28,6 +28,7 @@
  */
 import fs from 'fs';
 import path from 'path';
+import { pathToFileURL } from 'url';
 
 const ROOT = path.join(import.meta.dirname, '..');
 const args = process.argv.slice(2);
@@ -157,6 +158,13 @@ for (const name of PLACES) {
   let value = JSON.parse(raw);
   if (LEFT_OUT[name]) value = value.filter((v: { id: any; }) => !LEFT_OUT[name].includes(v.id));
   put(dest, listText(value, raw), sameJson(value));
+}
+
+// The places and days a timetable has no row of its own for (src/core/apart.ts), without the reasons, which the app says in its own words.
+{
+  const { APART } = await import(pathToFileURL(path.join(TREE, 'src/core/apart.ts')).href);
+  const value = Object.fromEntries(Object.entries(APART).map(([a, list]: any) => [a, list.map(({ key, from, to }: any) => ({ key, from, to }))]));
+  put('src/providers/data/apartDays.json', `${JSON.stringify(value, null, 1)}\n`, sameJson(value));
 }
 
 // The same methods for the native side, whole.
