@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-31T17:11:50Z",
+ "updated": "2027-01-01T01:54:53Z",
  "notes": "The Hijri month starts each authority prints or announces, for apps that follow its calendar; kept current by a job, checked by tools/hijri-check.ts. `basis`: `sighting` — the authority begins a month by seeing the moon and announces it the evening before, so every month here is an announcement; `calculated` — its calendar is printed ahead, and a sighting may still overrule it at Ramadan and the Eids, so its months are not announcements. `months`: the first day of each Hijri month as printed or announced. `before`: the rule an app predicts the months not printed yet by (mabims: crescent 3° high and 6.4° from the sun; khgt: 5° and 8°, anywhere on Earth). `fit`: how many of the months here each rule gives alone — how good that prediction is. `sources`: the Mihrab app's prayer sources whose readers follow the calendar by default; `authority`: its id in certification.json, where it has one. `announces`: the announcing authority (the app's id) whose Ramadan and Shawwal a calendar by sighting gives; `countries`: whose readers follow it where no source's calendar does; `predicted`: months not printed yet, as predicted here, where that is better than the rule. Read by src/hijri.ts, which ignores what it does not know: add, never change.",
  "calendars": {
   "habous": {
@@ -745,17 +745,37 @@
      "year": 1448,
      "month": 1,
      "start": "2026-06-16"
+    },
+    {
+     "year": 1448,
+     "month": 9,
+     "start": "2027-02-08"
+    },
+    {
+     "year": 1448,
+     "month": 10,
+     "start": "2027-03-09"
+    },
+    {
+     "year": 1448,
+     "month": 12,
+     "start": "2027-05-07"
+    },
+    {
+     "year": 1449,
+     "month": 1,
+     "start": "2027-06-06"
     }
    ],
    "basis": "calculated",
    "fit": {
     "mabims": {
-     "agree": 3,
-     "of": 4
+     "agree": 5,
+     "of": 8
     },
     "khgt": {
-     "agree": 3,
-     "of": 4
+     "agree": 7,
+     "of": 8
     }
    }
   }
