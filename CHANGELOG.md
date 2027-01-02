@@ -6,6 +6,27 @@ All notable changes to this project are documented here. The format is inspired 
 
 ### Added
 
+- **A dua, or the reward, when you log.** Tick a prayer and its check answers
+  with a small ring in your theme's colour, and a narrow notice at the top
+  brings a dua for that prayer, another one each time. Press it and it opens
+  downwards to be read whole. Log its sunnah, Duha, Witr, the night prayer or
+  a fast and the notice brings the reward a hadith names for that very act.
+  A prayer recorded as missed brings a quiet dua for forgiveness and nothing
+  more. It leaves by itself, and *Settings › Log* turns it off.
+- **Hold a check on Today** to log everything that belongs to the prayer: the
+  prayer, its sunnah, in congregation, or to take any of them back. Fajr
+  offers Duha once Ishraq has come, Isha offers Witr and the night prayer,
+  and Maghrib offers the day's fast where its own button is not shown. A
+  small mark at the check's foot says the sunnah is logged.
+- **In congregation.** A prayer can be logged as prayed in congregation, on
+  Today and in the Log, and it follows you to your other devices.
+- **The player and the recitation controls slide in and out** under the
+  muṣḥaf and the verse list, in your theme's colour, and the page slider
+  comes back as they go. Every animation is short, never holds up a tap, and
+  is off with Reduce Motion.
+- **The meanings of the duas said after the prayers, at night and with the
+  fast** are in every language of the app, here and on the Duas page; they
+  were in English only.
 - **Duas one at a time.** A group of duas (morning, evening, after prayer and
   the rest) can be read one dua to a page, with a bar that says how far you
   are. One large button under your thumb counts, goes on to the next dua by
@@ -49,6 +70,10 @@ All notable changes to this project are documented here. The format is inspired 
 
 ### Fixed
 
+- **Minimal on the iPhone: a check on the day's times asks again.** A tap on
+  a prayer whose time had passed, or on an excused one, opened nothing there.
+- **Mihrab Web on a phone: Today shows what is playing and downloading.** The
+  card was missing on that one page.
 - **Türkiye Takvimi's Istanbul, and next year's tables.** Istanbul's 2027 has
   arrived and is on the calendar's minute; the calendar computes it with
   another year's sun, so about a fifth of its times move by a minute. Saudi

@@ -56,6 +56,15 @@ export function LogRemindersGroup() {
         value={settings.clearAlertsWhenPrayed}
         onValueChange={v => updateSettings({ clearAlertsWhenPrayed: v })}
       />
+      {/* On by default: a small notice with a dua, or the reward, for what
+          was just logged (moments/). The check's own animation is not this
+          switch's: it follows the system's Reduce Motion. */}
+      <SettingsToggleRow
+        title={t('settings.duaWhenLogged')}
+        help={t('settings.duaWhenLoggedHelp')}
+        value={settings.duaWhenLogged}
+        onValueChange={v => updateSettings({ duaWhenLogged: v })}
+      />
       {practice.hydrated ? (
         <SettingsToggleRow
           title={t('excused.optIn', 'Excused days')}

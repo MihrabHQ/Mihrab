@@ -484,6 +484,8 @@
     "logLateByClockHelp": "Wenn du ein Gebet über seine Benachrichtigung, den Alarmbildschirm oder ein Widget einträgst, nachdem die Hälfte seiner Zeit vorbei ist, wird es als verspätet statt pünktlich gespeichert. Einträge in der App sind nicht betroffen.",
     "clearAlertsWhenPrayed": "Hinweise eines Gebets beenden, sobald es eingetragen ist",
     "clearAlertsWhenPrayedHelp": "Wenn du ein Gebet als verrichtet einträgst, wird entfernt, was noch darauf wartete: eine zurückgestellte Erinnerung, der Iqama-Hinweis, die Erinnerung vor dem Gebet und die Stummschaltung deines Telefons dafür. Der Hinweis zur Gebetszeit selbst bleibt unverändert.",
+    "duaWhenLogged": "Ein Bittgebet beim Eintragen",
+    "duaWhenLoggedHelp": "Wenn du ein Gebet, seine Sunnah oder ein Fasten einträgst, bringt ein kleiner Hinweis ein Bittgebet dazu oder den Lohn, den ein Hadith nennt. Tippe darauf, um ihn ganz zu lesen. Er verschwindet von selbst.",
     "methodUpdates": "Methoden-Updates",
     "methodUpdatesHelp": "Wenn die Berechnung einer Behörde korrigiert wird, holt Mihrab die korrigierte Methode aus dem eigenen Repository, statt auf ein App-Update zu warten. Jede ist von Mihrab signiert und wird auf diesem Gerät getestet, bevor sie eine Zeit berechnet.",
     "methodUpdatesHelpFdroid": "Dabei wird Code aus Mihrabs Repository auf GitHub geladen, den F-Droid weder gebaut noch geprüft hat. Es bleibt aus, bis du es einschaltest.",
@@ -1134,7 +1136,8 @@
       "title": "Zufrieden mit Allah als Herrn"
     },
     "morning_05_ilm_nafi": {
-      "title": "Nützliches Wissen, gute Versorgung, angenommene Taten"
+      "title": "Nützliches Wissen, gute Versorgung, angenommene Taten",
+      "translation": "O Allah, ich bitte Dich um nützliches Wissen, gute Versorgung und angenommene Taten."
     },
     "morning_06_bika_asbahna": {
       "title": "Mit Dir treten wir in den Morgen"
@@ -1161,7 +1164,8 @@
       "title": "Im Namen Allahs, mit dessen Namen nichts schadet"
     },
     "morning_14_subhan_allah_adada_khalqih": {
-      "title": "Gepriesen sei Allah, so viele wie Seine Schöpfung"
+      "title": "Gepriesen sei Allah, so viele wie Seine Schöpfung",
+      "translation": "Gepriesen sei Allah nach der Zahl Seiner Geschöpfe; gepriesen sei Allah, bis Er zufrieden ist; gepriesen sei Allah nach dem Gewicht Seines Thrones; gepriesen sei Allah nach der Tinte Seiner Worte."
     },
     "morning_15_afini_fi_badani": {
       "title": "Bewahre mich an Leib, Gehör und Sicht"
@@ -1245,19 +1249,24 @@
       "title": "Tasbîh, Tahmîd, Takbîr, Tahlîl"
     },
     "afterPrayer_astaghfirullah": {
-      "title": "Um Vergebung bitten"
+      "title": "Um Vergebung bitten",
+      "translation": "Ich bitte Allah um Vergebung."
     },
     "afterPrayer_allahumma_antas_salam": {
-      "title": "Allah ist die Quelle des Friedens"
+      "title": "Allah ist die Quelle des Friedens",
+      "translation": "O Allah, Du bist der Friede, und von Dir kommt der Friede. Gesegnet bist Du, Besitzer von Majestät und Ehre."
     },
     "afterPrayer_subhanallah_33": {
-      "title": "Tasbîh (33 × 3)"
+      "title": "Tasbîh (33 × 3)",
+      "translation": "Gepriesen sei Allah, alles Lob gebührt Allah, Allah ist größer."
     },
     "afterPrayer_three_quls": {
-      "title": "Suren al-Ikhlas, al-Falaq, an-Nas nach jedem Fard-Gebet"
+      "title": "Suren al-Ikhlas, al-Falaq, an-Nas nach jedem Fard-Gebet",
+      "translation": "Lies die drei Qul-Suren nach jedem vorgeschriebenen Gebet (dreimal nach Fajr und Maghrib)."
     },
     "afterPrayer_ayat_kursi": {
-      "title": "Âyat al-Kursî nach jedem Fard-Gebet"
+      "title": "Âyat al-Kursî nach jedem Fard-Gebet",
+      "translation": "Wer nach jedem vorgeschriebenen Gebet Ayat al-Kursi liest, den hindert nichts am Eintritt ins Paradies außer dem Tod."
     },
     "food_before": {
       "title": "Vor dem Essen — bismillah"
@@ -1353,7 +1362,8 @@
       "title": "Wenn jemand dir Gutes tut"
     },
     "forgiveness_sayyidul": {
-      "title": "Hauptbittgebet um Vergebung (Sayyid al-Istighfâr)"
+      "title": "Hauptbittgebet um Vergebung (Sayyid al-Istighfâr)",
+      "translation": "O Allah, Du bist mein Herr, niemand hat das Recht, angebetet zu werden, außer Dir. Du hast mich erschaffen, und ich bin Dein Diener. Ich halte Deinen Bund und Dein Versprechen, so gut ich kann. Ich suche Zuflucht bei Dir vor dem Bösen, das ich getan habe. Ich erkenne Deine Gunst mir gegenüber an, und ich erkenne meine Sünde an. So vergib mir, denn niemand kann die Sünden vergeben außer Dir."
     },
     "forgiveness_rabbi_ighfir": {
       "title": "Sich Allah in Reue zuwenden"
@@ -1510,10 +1520,12 @@
       "title": "Eröffnung — Allah ist der Größte"
     },
     "prayer_night_jibril": {
-      "title": "Eröffnung des Nachtgebets — Herr Dschibrils"
+      "title": "Eröffnung des Nachtgebets — Herr Dschibrils",
+      "translation": "O Allah, Herr von Dschibril, Mika’il und Israfil, Schöpfer der Himmel und der Erde, Kenner des Verborgenen und des Sichtbaren: Du richtest zwischen Deinen Dienern in dem, worüber sie uneins sind. Leite mich mit Deiner Erlaubnis zur Wahrheit in dem, worüber man uneins ist. Du leitest, wen Du willst, auf einen geraden Weg."
     },
     "prayer_night_light": {
-      "title": "Beim Aufstehen zum Nachtgebet"
+      "title": "Beim Aufstehen zum Nachtgebet",
+      "translation": "O Allah, Dein ist das Lob: Du erhältst die Himmel und die Erde und alle, die in ihnen sind. Dein ist das Lob: Dein ist die Herrschaft über die Himmel und die Erde und alle, die in ihnen sind. Dein ist das Lob: Du bist das Licht der Himmel und der Erde und aller, die in ihnen sind. Dein ist das Lob: Du bist der König der Himmel und der Erde. Dein ist das Lob: Du bist die Wahrheit, Dein Versprechen ist wahr, die Begegnung mit Dir ist wahr, Dein Wort ist wahr, das Paradies ist wahr, das Feuer ist wahr, die Propheten sind wahr, Muhammad ﷺ ist wahr, und die Stunde ist wahr. O Allah, Dir habe ich mich ergeben, an Dich glaube ich, auf Dich vertraue ich, Dir wende ich mich zu; mit Dir streite ich, und vor Dich bringe ich meine Sache. So vergib mir, was ich vorausgeschickt und was ich zurückgelassen habe, was ich verborgen und was ich offen getan habe. Du bringst voran, und Du hältst zurück; es gibt keinen Gott außer Dir."
     },
     "prayer_ruku_azim": {
       "title": "Verbeugung — Preis sei meinem gewaltigen Herrn"
@@ -1543,7 +1555,8 @@
       "title": "Niederwerfung — vergib mir all meine Sünden"
     },
     "prayer_sujud_refuge": {
-      "title": "Niederwerfung — Zuflucht bei Deinem Wohlgefallen"
+      "title": "Niederwerfung — Zuflucht bei Deinem Wohlgefallen",
+      "translation": "O Allah, ich suche Zuflucht in Deinem Wohlgefallen vor Deinem Zorn und in Deinem Verzeihen vor Deiner Strafe, und ich suche Zuflucht bei Dir vor Dir. Ich kann das Lob nicht aufzählen, das Dir gebührt; Du bist so, wie Du Dich selbst gelobt hast."
     },
     "prayer_sujud_dominion": {
       "title": "Verbeugung und Niederwerfung im Nachtgebet"
@@ -1561,7 +1574,8 @@
       "title": "Vor dem Salam — Zuflucht vor vier Dingen"
     },
     "prayer_end_wronged": {
-      "title": "Vor dem Salam — ich habe mir selbst Unrecht getan"
+      "title": "Vor dem Salam — ich habe mir selbst Unrecht getan",
+      "translation": "O Allah, ich habe mir selbst großes Unrecht getan, und niemand vergibt die Sünden außer Dir. So schenke mir Vergebung von Dir und erbarme Dich meiner. Du bist der Vergebende, der Barmherzige."
     },
     "prayer_end_before_after": {
       "title": "Vor dem Salam — was ich früher und später tat"
@@ -1573,37 +1587,47 @@
       "title": "Vor dem Salam — der Eine, der Ewige"
     },
     "prayer_qunut": {
-      "title": "Qunut im Witr"
+      "title": "Qunut im Witr",
+      "translation": "O Allah, leite mich unter denen, die Du geleitet hast, schenke mir Wohlergehen unter denen, denen Du es geschenkt hast, nimm mich in Deine Obhut unter denen, die Du behütest, segne mich in dem, was Du gegeben hast, und bewahre mich vor dem Übel dessen, was Du bestimmt hast. Du bestimmst, und niemand bestimmt über Dich. Wem Du Freund bist, der wird nicht erniedrigt, und wem Du Feind bist, der wird nicht geehrt. Gesegnet bist Du, unser Herr, und erhaben."
     },
     "prayer_after_witr": {
-      "title": "Nach dem Witr"
+      "title": "Nach dem Witr",
+      "translation": "Gepriesen sei der König, der Heilige."
     },
     "afterPrayer_none_withholds": {
-      "title": "Niemand hält zurück, was Du gibst"
+      "title": "Niemand hält zurück, was Du gibst",
+      "translation": "Es gibt keinen Gott außer Allah allein, ohne Teilhaber. Sein ist die Herrschaft und Sein ist das Lob, und Er hat zu allem die Macht. O Allah, niemand kann zurückhalten, was Du gibst, niemand kann geben, was Du zurückhältst, und dem Reichen nützt sein Reichtum nichts vor Dir."
     },
     "afterPrayer_sincere": {
-      "title": "Aufrichtig Ihm gegenüber im Glauben"
+      "title": "Aufrichtig Ihm gegenüber im Glauben",
+      "translation": "Es gibt keinen Gott außer Allah allein, ohne Teilhaber. Sein ist die Herrschaft und Sein ist das Lob, und Er hat zu allem die Macht. Es gibt keine Macht und keine Kraft außer durch Allah. Es gibt keinen Gott außer Allah, und wir dienen niemandem außer Ihm. Sein ist die Gunst, Sein ist die Huld und Sein ist das schönste Lob. Es gibt keinen Gott außer Allah; wir sind Ihm aufrichtig im Glauben, auch wenn es den Ungläubigen zuwider ist."
     },
     "afterPrayer_help_me": {
-      "title": "Hilf mir, Deiner zu gedenken"
+      "title": "Hilf mir, Deiner zu gedenken",
+      "translation": "O Allah, hilf mir, Deiner zu gedenken, Dir zu danken und Dir auf beste Weise zu dienen."
     },
     "afterPrayer_day_raised": {
-      "title": "Bewahre mich vor Deiner Strafe"
+      "title": "Bewahre mich vor Deiner Strafe",
+      "translation": "Mein Herr, bewahre mich vor Deiner Strafe an dem Tag, an dem Du Deine Diener auferweckst oder versammelst."
     },
     "afterPrayer_miserliness": {
-      "title": "Zuflucht vor Feigheit und Altersschwäche"
+      "title": "Zuflucht vor Feigheit und Altersschwäche",
+      "translation": "O Allah, ich suche Zuflucht bei Dir vor Geiz, ich suche Zuflucht bei Dir vor Feigheit, ich suche Zuflucht bei Dir davor, in das hilfloseste Alter zurückgebracht zu werden, ich suche Zuflucht bei Dir vor der Prüfung dieser Welt, und ich suche Zuflucht bei Dir vor der Strafe des Grabes."
     },
     "mosque_entering_refuge": {
       "title": "Beim Betreten der Moschee — Zuflucht bei Allah dem Gewaltigen"
     },
     "mosque_walking_light": {
-      "title": "Auf dem Weg zum Gebet — Bitte um Licht"
+      "title": "Auf dem Weg zum Gebet — Bitte um Licht",
+      "translation": "O Allah, lege Licht in mein Herz und Licht auf meine Zunge; lege Licht in mein Gehör und Licht in meine Sicht; lege Licht hinter mich und Licht vor mich; lege Licht über mich und Licht unter mich. O Allah, gib mir Licht."
     },
     "fasting_breaking": {
-      "title": "Beim Fastenbrechen"
+      "title": "Beim Fastenbrechen",
+      "translation": "Der Durst ist vergangen, die Adern sind benetzt, und der Lohn steht fest, so Allah will."
     },
     "fasting_host": {
-      "title": "Für die, die dich zum Iftar einladen"
+      "title": "Für die, die dich zum Iftar einladen",
+      "translation": "Mögen die Fastenden bei euch ihr Fasten brechen, mögen die Rechtschaffenen von eurem Essen essen, und mögen die Engel für euch beten."
     },
     "fasting_insulted": {
       "title": "Wenn dich jemand beim Fasten beschimpft"
@@ -1693,7 +1717,8 @@
       "title": "Vergib mir meine Fehler und Unwissenheit"
     },
     "forgiveness_accept_repentance": {
-      "title": "Vergib mir und nimm meine Reue an"
+      "title": "Vergib mir und nimm meine Reue an",
+      "translation": "Mein Herr, vergib mir und nimm meine Reue an. Du bist der, der die Reue annimmt, der Barmherzige."
     },
     "protection_knowledge_heart": {
       "title": "Zuflucht vor nutzlosem Wissen"
@@ -1714,7 +1739,8 @@
       "title": "Zuflucht vor Armut und Unrecht"
     },
     "protection_disbelief_poverty": {
-      "title": "Zuflucht vor Unglauben und Armut"
+      "title": "Zuflucht vor Unglauben und Armut",
+      "translation": "O Allah, ich suche Zuflucht bei Dir vor Unglauben, Armut und der Strafe des Grabes."
     },
     "protection_sudden_death": {
       "title": "Zuflucht vor einem gewaltsamen Tod"
@@ -1795,7 +1821,8 @@
       "title": "Nach dem Trinken von Milch"
     },
     "fasting_mercy": {
-      "title": "Beim Fastenbrechen — bei Deiner Barmherzigkeit"
+      "title": "Beim Fastenbrechen — bei Deiner Barmherzigkeit",
+      "translation": "O Allah, ich bitte Dich bei Deiner Barmherzigkeit, die alles umfasst, mir zu vergeben."
     },
     "hajj_arafah": {
       "title": "Am Tag von Arafa"
@@ -1945,7 +1972,8 @@
       "title": "Vor der Rezitation — Zuflucht vor dem Schaitan"
     },
     "prayer_night_begin": {
-      "title": "Beginn des Nachtgebets — leite mich und versorge mich"
+      "title": "Beginn des Nachtgebets — leite mich und versorge mich",
+      "translation": "O Allah, vergib mir, leite mich, versorge mich und schenke mir Wohlergehen. Ich suche Zuflucht bei Allah vor der Enge am Tag der Auferstehung."
     },
     "prayer_sujud_praise": {
       "title": "Verbeugung oder Niederwerfung — Preis und Lob"
@@ -1975,10 +2003,12 @@
       "title": "Vor dem Salam — das Paradies und Zuflucht vor dem Feuer"
     },
     "afterPrayer_fire_seven": {
-      "title": "Nach Fajr und Maghrib — rette mich vor dem Feuer"
+      "title": "Nach Fajr und Maghrib — rette mich vor dem Feuer",
+      "translation": "O Allah, rette mich vor dem Feuer."
     },
     "afterPrayer_set_right": {
-      "title": "Bringe meine Religion und mein Leben in Ordnung"
+      "title": "Bringe meine Religion und mein Leben in Ordnung",
+      "translation": "O Allah, bringe meinen Glauben in Ordnung, den Du mir zum Schutz gemacht hast, und bringe mein Leben in dieser Welt in Ordnung, in das Du meinen Unterhalt gelegt hast. O Allah, ich suche Zuflucht in Deinem Wohlgefallen vor Deinem Zorn, ich suche Zuflucht in Deinem Verzeihen vor Deiner Vergeltung, und ich suche Zuflucht bei Dir vor Dir. Niemand kann zurückhalten, was Du gibst, und niemand kann geben, was Du zurückhältst, und niemandem nützt sein Reichtum vor Dir."
     },
     "mosque_entering_bismillah": {
       "title": "Beim Betreten der Moschee — vergib mir und öffne Deine Barmherzigkeit"
@@ -2179,7 +2209,8 @@
       "title": "An ein Kind in neuer Kleidung"
     },
     "afterPrayer_la_ilaha_illa_allah_completion": {
-      "title": "Tahlîl nach den 33×3 — macht 100 voll"
+      "title": "Tahlîl nach den 33×3 — macht 100 voll",
+      "translation": "Es gibt keinen Gott außer Allah allein, ohne Teilhaber. Ihm gehört die Herrschaft und Ihm gehört alles Lob, und Er hat zu allem die Macht. — Einmal nach den 33×3 gesagt, damit es hundert werden; die Sünden werden vergeben, und wären sie wie der Schaum des Meeres."
     },
     "sleep_nightmare": {
       "title": "Beim Aufschrecken oder nach einem Albtraum"
@@ -3333,6 +3364,68 @@
     "morningHelp": "Eine Erinnerung im Morgenfenster — nach Fajr, vor Sonnenaufgang.",
     "evening": "Abend-Duas",
     "eveningHelp": "Eine Erinnerung im Abendfenster — nach Asr, vor Sonnenuntergang."
+  },
+  "moments": {
+    "congregation": "In der Gemeinschaft",
+    "fast": "Fasten",
+    "fastToday": "An diesem Tag gefastet",
+    "open": "Öffnet das Bittgebet oder den Lohn",
+    "another": "Noch eins",
+    "rewardTitle": "Sein Lohn",
+    "complete": "Jede Sunnah dieses Tages",
+    "log": "{{what}} eintragen",
+    "more": "Mehr eintragen",
+    "holdHint": "Gedrückt halten, um auch die Sunnah und mehr einzutragen",
+    "sunnahLogged": "Die Sunnah ist eingetragen",
+    "qiyamLess": "Ein Qiyam al-Layl weniger",
+    "holdTip": "Unter „Heute“: Halte den Haken eines Gebets gedrückt, um auch seine Sunnah einzutragen.",
+    "reward": {
+      "river": "Was meint ihr, wenn vor der Tür eines von euch ein Fluss wäre, in dem er sich jeden Tag fünfmal wäscht, würde das etwas von seinem Schmutz übriglassen?“ Sie sagten: „Es würde nichts von seinem Schmutz übriglassen.“ Er sagte: „So ist es mit den fünf Gebeten, Allah tilgt damit die Sünden.",
+      "expiate": "Die fünf Pflichtgebete, das eine Freitagsgebet zum nächsten Freitagsgebet und Ramadan zum nächsten Ramadan sind eine Sühne für die Sünden, die zwischen ihnen liegen, wenn die großen Sünden gemieden werden.",
+      "onTime": "Ich fragte den Propheten - Allahs Segen und Frieden auf ihm -: ‚Welche Tat ist Allah am liebsten?‘ Er sagte: ‚Das Gebet zur rechten Zeit.",
+      "prostrate": "Bemühe dich um häufige Niederwerfungen vor Allah, denn du machst keine Niederwerfung vor Allah, ohne dass Allah dich dadurch um einen Rang erhöht und dir dadurch eine Sünde vergibt.",
+      "fard": "Allah sagte: Mein Diener nähert sich Mir durch nichts, was Mir lieber ist, als durch das, was Ich ihm als Pflicht auferlegt habe.",
+      "fajrProtected": "Wer das Fajr-Gebet verrichtet, steht unter Allahs Schutz.",
+      "twoCool": "Wer die beiden kühlen Gebete (Fajr und Asr) verrichtet, wird das Paradies betreten.",
+      "noFire": "Niemand, der vor Sonnenaufgang und vor Sonnenuntergang betet, wird das Feuer betreten (Fajr und Asr).",
+      "angels": "Engel lösen einander bei euch ab, in der Nacht und am Tag, und sie treffen sich beim Fajr-Gebet und beim Asr-Gebet. Dann steigen die auf, die die Nacht bei euch verbracht haben, und Er fragt sie, obwohl Er es am besten weiß: Wie habt ihr Meine Diener verlassen? Sie sagen: Wir verließen sie, während sie beteten, und wir kamen zu ihnen, während sie beteten.",
+      "friday": "Wer die Gebetswaschung vornimmt und sie gut verrichtet, dann zum Freitagsgebet kommt, zuhört und aufmerksam ist, dem wird vergeben, was zwischen ihm und dem nächsten Freitag liegt, und zusätzlich drei Tage.",
+      "asrTwice": "Dieses Gebet wurde denen auferlegt, die vor euch waren, und sie vernachlässigten es. Wer es bewahrt, hat seinen Lohn zweimal.",
+      "degrees27": "Das Gebet in der Gemeinschaft ist siebenundzwanzig Stufen besser als das Gebet allein.",
+      "mosque": "Wer morgens oder abends zur Moschee kommt, dem bereitet Allah im Paradies eine Stellung vor, jedes Mal wenn er morgens oder abends kommt.",
+      "steps": "Wer sich zu Hause reinigt und dann zu einem der Häuser Allahs geht, um eine der Pflichten Allahs zu erfüllen: Von seinen beiden Schritten nimmt der eine eine Sünde weg, und der andere erhöht ihn um eine Stufe.",
+      "halfNight": "Wer das Isha-Gebet in der Gemeinschaft verrichtet, dem ist es, als hätte er die halbe Nacht im Gebet gestanden.",
+      "wholeNight": "Wer das Isha- und das Fajr-Gebet in der Gemeinschaft verrichtet, dem ist es wie das Stehen im Gebet eine ganze Nacht.",
+      "crawl": "Wenn sie wüssten, was in beiden (Isha und Fajr) liegt, so kämen sie zu ihnen, selbst wenn sie kriechen müssten.",
+      "twelve": "Kein muslimischer Diener betet für Allah jeden Tag zwölf Rak‘ah, freiwillig und über die Pflicht hinaus, ohne dass Allah ihm ein Haus im Paradies baut.",
+      "twelveWhich": "Wer an einem Tag und in einer Nacht zwölf Rak‘ah betet, dem wird ein Haus im Paradies gebaut: vier vor Dhuhr und zwei danach, zwei nach Maghrib, zwei nach Isha und zwei vor dem Fajr-Gebet.",
+      "nawafil": "Allah sagte: Mein Diener nähert sich Mir so lange durch die freiwilligen Taten, bis Ich ihn liebe.",
+      "account": "Das Erste, worüber ein Diener am Tag der Auferstehung zur Rechenschaft gezogen wird, ist sein Gebet. Hat er es vollendet, wird es ihm als Zusatz geschrieben. Wenn nicht, sagt Allah zu Seinen Engeln: Seht, ob ihr bei Meinem Diener freiwillige Gebete findet, und ergänzt damit, was er von seiner Pflicht versäumt hat.",
+      "fajrSunnah": "Die zwei Rak‘ah des Fajr sind besser als diese Welt und alles, was in ihr ist.",
+      "dhuhrSunnah": "Wer vier Gebetseinheiten vor dem Mittagsgebet und vier danach regelmäßig betet, den wird Allah vor dem (Höllen-)Feuer schützen.",
+      "dhuhrGates": "Es ist eine Stunde, in der die Tore des Himmels geöffnet werden, und ich mag es, dass darin eine gute Tat von mir aufsteigt. (Über die vier vor Dhuhr gesagt.)",
+      "duhaJoints": "Jeden Morgen ist für jedes Gelenk von euch ein Almosen fällig … und für all das genügen zwei Rak‘ah, die man am Vormittag (Duha) betet.",
+      "duhaAwwabin": "Das Gebet derer, die sich stets Allah zuwenden, ist dann, wenn die jungen Kamele die Hitze (des Bodens) spüren.",
+      "threeCounsel": "Mein geliebter Freund, Allahs Segen und Frieden auf ihm, empfahl mir drei Sachen: Das Fasten von drei Tagen in jedem Monat, zwei Gebetseinheiten vormittags (zu verrichten) und das Witr-Gebet zu verrichten, bevor ich schlafe.",
+      "witrLoved": "Allah ist Einer, und Er liebt das Ungerade. (Witr bedeutet ungerade.)",
+      "nightBest": "Das beste Gebet nach dem vorgeschriebenen ist das Gebet in der Nacht.",
+      "nightNear": "Am nächsten ist der Herr dem Diener im letzten Teil der Nacht. Wenn du also zu denen gehören kannst, die Allah in dieser Stunde gedenken, dann tu es (und gehöre zu ihnen).",
+      "nightDescends": "Unser Herr kommt jede Nacht zum irdischen Himmel hinab, wenn nur noch das letzte Drittel der Nacht bleibt und sagt: ‚Wer ruft Mich mit seinen Bittgebeten an, auf dass Ich es ihm gewähre? Wer bittet Mich, auf dass Ich es ihm gebe? Wer bittet Mich um Vergebung, auf dass Ich ihm vergebe?",
+      "nightHour": "In der Nacht gibt es eine Stunde, in der Allah jedem Muslim, der Ihn gerade dann um etwas Gutes im Diesseits oder im Jenseits bittet, es gewiss gibt. Und das ist in jeder Nacht so.",
+      "tenVerses": "Wer im Nachtgebet mit zehn Versen steht, wird nicht unter die Achtlosen geschrieben, und wer mit hundert Versen steht, wird unter die Ergebenen geschrieben.",
+      "fastMine": "Allah sagte: Jede Tat des Sohnes Adams ist für ihn selbst, außer dem Fasten: Es ist für Mich, und Ich belohne es.",
+      "fastJoys": "Dem Fastenden stehen zwei Freuden bevor, über die er sich freut: Wenn er sein Fasten bricht, freut er sich und wenn er seinem Herrn (am Tage des Jüngsten Gerichts) begegnet, freut er sich über das von ihm geleistete Fasten!",
+      "rayyan": "Im Paradies gibt es ein Tor, das ar-Rayyan heißt. Durch es treten am Tag der Auferstehung die Fastenden ein, und niemand außer ihnen tritt durch es ein.",
+      "fastDay": "Wer einen Tag auf dem Weg Allahs fastet, dessen Gesicht wird Allah siebzig Jahre lang vom Feuer fernhalten.",
+      "ramadan": "Wer den Ramadan aus Glauben heraus und in Hoffnung auf den Lohn fastend verbringt, dessen vergangene Sünden werden vergeben.",
+      "mondayThursday": "Die Taten werden montags und donnerstags (Allah) vorgelegt, und ich mag es, dass meine Taten vorgelegt werden, während ich faste.",
+      "threeDays": "Das Fasten von drei Tagen ist wie das Fasten des ganzen Jahres. (Drei Tage in jedem Monat.)",
+      "arafah": "Das Fasten am Tag von Arafah: Ich hoffe von Allah, dass es das Jahr davor und das Jahr danach sühnt.",
+      "ashura": "Das Fasten am Tag von Aschura: Ich hoffe von Allah, dass es das Jahr davor sühnt.",
+      "shawwal": "Wer den Ramadan fastet und ihm dann sechs Tage im Schawwal folgen lässt, das ist wie das Fasten des ganzen Jahres.",
+      "muharram": "Das beste Fasten nach dem Ramadan ist das in Allahs Monat Muharram.",
+      "forgot": "Wer ein Gebet vergisst, soll es beten, sobald er sich daran erinnert. Es gibt keine Sühne dafür außer diesem."
+    }
   },
   "sunnah": {
     "none": "Keine",

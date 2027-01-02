@@ -77,6 +77,10 @@ export type TimesSheetRow = {
     phase: QuickLogPhase;
     ready: boolean;
     onToggle: () => void;
+    /** As on the full page's rows (PrayerRow). */
+    onMore?: () => void;
+    sunnah?: 'none' | 'some' | 'all';
+    logKey?: string;
     /**
      * Jamʿ (`journal/jam.ts`): for ten seconds after Ẓuhr / Maghrib is
      * logged in its time, "+ Jamʿ" by ʿAṣr / ʿIshāʾ logs it too.
@@ -84,7 +88,7 @@ export type TimesSheetRow = {
     jam?: { with: JournalPrayer; onPress: () => void };
   };
   /** The day's fast, on Maghrib's row in Ramadan (`ramadan/fastCheck.ts`). */
-  fast?: { state: FastState; ready: boolean; onPress: () => void };
+  fast?: { state: FastState; ready: boolean; onPress: () => void; logKey?: string };
 };
 
 /** One day of the sheet's pager: its offset from today, and its rows. */
@@ -120,8 +124,11 @@ function TodayTimesSheetImpl({
   place,
   source,
   extra,
+  over,
 }: {
   visible: boolean;
+  /** The questions a row can ask, drawn inside this window (MinimalSheet). */
+  over?: React.ReactNode;
   /** The sheet's rise, 0..1 — the page's, so it recedes as the sheet comes up. */
   progress: Animated.Value;
   onClose: () => void;
@@ -167,7 +174,7 @@ function TodayTimesSheetImpl({
   // the layout's mirroring does not turn it.
   const rtl = isRtlLanguage(i18n.language);
   return (
-    <MinimalSheet visible={visible} onClose={onClose} progress={progress} closeLabel={t('common.close', 'Close')}>
+    <MinimalSheet visible={visible} onClose={onClose} progress={progress} closeLabel={t('common.close', 'Close')} over={over}>
       <View style={styles.sheet}>
         {/* The day bar, as the full page's: the chevrons at the edges, and
             beside the day its doors — the month's calendar trailing, and
@@ -502,6 +509,9 @@ function DayRows({ rows, bellRoom }: { rows: TimesSheetRow[]; bellRoom?: Readonl
                   palette={palette}
                   prayerLabel={row.name}
                   onPress={row.log.onToggle}
+                  onLongPress={row.log.onMore}
+                  sunnah={row.log.sunnah}
+                  logKey={row.log.logKey}
                 />
               ) : null}
             </View>
@@ -522,6 +532,7 @@ function DayRows({ rows, bellRoom }: { rows: TimesSheetRow[]; bellRoom?: Readonl
                   ready={row.fast.ready}
                   palette={palette}
                   onPress={row.fast.onPress}
+                  logKey={row.fast.logKey}
                 />
               ) : null}
               {row.log?.jam ? (

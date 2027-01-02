@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
@@ -7,6 +7,7 @@ import type { QuickLogPhase } from '../../journal/quickLog';
 import type { AppPalette } from '../../theme/appPalette';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { keyUnder } from '../../i18n/textKey';
+import { Burst } from '../../moments/Burst';
 
 /** The ring's outer size; the row's name sits on its centre line. */
 export const LOG_CHECK_SIZE = 24;
@@ -41,6 +42,14 @@ export const LOG_CHECK_SIZE = 24;
  *       before it (jamʿ, `journal/jam.ts`): drawn as logged, at full ink,
  *       and a tap un-logs it like any other.
  *
+ * ── AND WHAT ELSE IT HOLDS ───────────────────────────────────────────
+ *
+ * A small mark at its foot says the prayer's sunnah is logged: filled when
+ * all of it is, an outline when some is. A LONG PRESS opens everything that
+ * can be logged with the prayer (`LogMoreSheet`). Ticked by a tap, it is
+ * answered (`moments/Burst.tsx`): the check changes first, and the answer is
+ * drawn over it.
+ *
  * Drawn with SVG for the tick so it is the same stroke as the rest of the
  * app's marks and not whichever ✓ glyph the system font ships.
  */
@@ -52,6 +61,9 @@ function LogCheckImpl({
   palette,
   prayerLabel,
   onPress,
+  onLongPress,
+  sunnah = 'none',
+  logKey,
 }: {
   status: LoggedStatus | null;
   /** Inside an excused period, logged before or not: its own quiet state. */
@@ -62,8 +74,24 @@ function LogCheckImpl({
   palette: AppPalette;
   prayerLabel: string;
   onPress: () => void;
+  /** Everything that can be logged with this prayer. */
+  onLongPress?: () => void;
+  /** How much of this prayer's sunnah is logged. */
+  sunnah?: 'none' | 'some' | 'all';
+  /** `date|Prayer`: what the check is of, so that it answers its own tap (`momentStore.pulse`). */
+  logKey?: string;
 }) {
   const { t } = useTranslation();
+  const beside = useMemo(() => {
+    if (!logKey) return undefined;
+    const [date, prayer] = logKey.split('|');
+    return [
+      `${logKey}|sunnah`,
+      `${logKey}|congregation`,
+      prayer === 'Fajr' ? `${date}|duha` : prayer === 'Isha' ? `${date}|witr` : undefined,
+      prayer === 'Isha' ? `${date}|qiyam` : undefined,
+    ];
+  }, [logKey]);
   const notYet = phase === 'not-yet' || !ready;
   // Excused wins: what was logged before the period is kept, not shown.
   const isExcused = excused;
@@ -95,11 +123,17 @@ function LogCheckImpl({
     <Pressable
       accessibilityRole="checkbox"
       accessibilityState={{ checked: logged, disabled: notYet && !logged }}
-      accessibilityLabel={label}
+      accessibilityLabel={sunnah === 'all' && !isExcused ? `${label}. ${t('moments.sunnahLogged')}` : label}
+      accessibilityHint={onLongPress && !isExcused ? t('moments.holdHint') : undefined}
+      accessibilityActions={onLongPress ? [{ name: 'longpress', label: t('moments.more') }] : undefined}
+      onAccessibilityAction={onLongPress ? e => e.nativeEvent.actionName === 'longpress' && onLongPress() : undefined}
       disabled={!ready}
       onPress={onPress}
+      onLongPress={onLongPress}
+      delayLongPress={350}
       hitSlop={10}
       style={styles.hit}>
+      <Burst size={LOG_CHECK_SIZE} color={palette.accentSolid} on={logKey} beside={beside}>
       <View
         style={[
           styles.ring,
@@ -126,6 +160,24 @@ function LogCheckImpl({
           <View style={[styles.dot, { backgroundColor: palette.muted }]} />
         ) : null}
       </View>
+      {sunnah !== 'none' && !isExcused ? (
+        <View
+          pointerEvents="none"
+          testID="log-check-sunnah"
+          style={[
+            styles.sunnah,
+            { borderColor: palette.bg, backgroundColor: palette.bg },
+          ]}>
+          <View
+            style={[
+              styles.sunnahMark,
+              { borderColor: palette.accentSolid },
+              sunnah === 'all' && { backgroundColor: palette.accentSolid },
+            ]}
+          />
+        </View>
+      ) : null}
+      </Burst>
     </Pressable>
   );
 }
@@ -156,4 +208,7 @@ const styles = StyleSheet.create({
   dash: { width: 10, height: 2, borderRadius: 1 },
   excused: { borderStyle: 'dashed', opacity: 0.45 },
   dot: { width: 4, height: 4, borderRadius: 2 },
+  // On the ring's foot, parted from it by a hair of the page.
+  sunnah: { position: 'absolute', bottom: -3, end: -3, padding: 1.5, borderRadius: RADIUS.full },
+  sunnahMark: { width: 7, height: 7, borderRadius: RADIUS.full, borderWidth: 1.5 },
 });

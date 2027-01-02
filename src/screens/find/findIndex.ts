@@ -120,7 +120,7 @@ const ALL_FEATURES: readonly FindFeature[] = [
   { id: 'duas', section: 'dhikr', title: 'nav.duas', blurb: 'find.duas', Icon: BookIcon, to: { tab: 'DhikrTab', params: { view: 'duas' } }, words: 'dua supplication adhkar azkar hisn muslim one at a time reorder order reward virtue' },
   { id: 'dhikrReminders', section: 'dhikr', title: 'dhikr.remindersTitle', blurb: 'dhikr.remindersBlurb', Icon: NotificationsIcon, to: { screen: 'SettingsDhikrReminders' }, words: 'notification salawat istighfar' },
 
-  { id: 'log', section: 'log', title: 'log.title', blurb: 'find.log', Icon: PenIcon, to: { tab: 'LogTab' }, words: 'journal tracker track streak missed qadha qada kaza stats' },
+  { id: 'log', section: 'log', title: 'log.title', blurb: 'find.log', Icon: PenIcon, to: { tab: 'LogTab' }, words: 'journal tracker track streak missed qadha qada kaza stats sunnah rawatib witr duha qiyam tahajjud congregation jamaah' },
   { id: 'fasting', section: 'log', title: 'nav.fasting', blurb: 'find.fasting', Icon: CrescentIcon, to: { screen: 'Fasting' }, words: 'ramadan sawm fast suhoor iftar make up oruc puasa' },
   { id: 'excused', section: 'log', title: 'excused.optIn', blurb: 'excused.optInHelp', Icon: CheckIcon, to: { screen: 'SettingsLog' }, words: 'period menstruation hayd pause' },
 
@@ -195,6 +195,7 @@ export const FIND_SETTINGS: ReadonlyArray<{ title: TextKey; on: SettingsRoute; h
   { title: 'quran.bookmarksSettingsTitle', on: 'SettingsQuranKhatmah' },
   { title: 'quran.wordReader', on: 'SettingsWordReader', help: 'quran.wordReaderBlurb', words: 'hear one word' },
   { title: 'settings.logLateByClock', on: 'SettingsLog', help: 'settings.logLateByClockHelp', words: 'on time late' },
+  { title: 'settings.duaWhenLogged', on: 'SettingsLog', help: 'settings.duaWhenLoggedHelp', words: 'reward notice sunnah fast hadith animation' },
   { title: 'settings.endOfDayLog', on: 'SettingsLog', help: 'settings.endOfDayLogHelp', words: 'evening reminder' },
   { title: 'settings.liveActivity', on: 'SettingsWidgets', help: 'settings.liveActivityHelp', words: 'dynamic island pinned countdown', here: !IS_WEB_APP },
   { title: 'settings.garminTitle', on: 'SettingsDevices', help: 'settings.garminHelp', words: 'watch gadgetbridge', here: android },

@@ -64,7 +64,9 @@ describe('Russian plurals', () => {
   });
 
   it('uses the app’s terms: намаз, Коран, Кибла — not the apostrophe forms', () => {
-    const all = Object.values(flatten(ru)).join('\n');
+    // The rewards are hadith, most in HadeethEnc's published words: theirs, not the app's.
+    const own = Object.entries(flatten(ru)).filter(([k]) => !k.startsWith('moments.reward.'));
+    const all = own.map(([, v]) => v).join('\n');
     expect(all).not.toMatch(/молитв/i);
     expect(all).not.toMatch(/Кур'ан|Кыбл|'Аср|'Иша|Ду['‘]а|Джуму'а/);
   });

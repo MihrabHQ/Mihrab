@@ -68,6 +68,7 @@ export function useRowLog({
     },
     [],
   );
+  const notYet = useCallback(() => say(t('journal.notYet', 'Not yet — its time has not come')), [say, t]);
   const toggleLog = useCallback(
     async (prayer: JournalPrayer, dayTimings: TimingsMap, offset: number) => {
       const day = addDays(startOfLocalDay(new Date()), offset);
@@ -94,7 +95,7 @@ export function useRowLog({
           quickLogPhase(prayer, dayTimings, new Date(), options.tomorrow, day, dayClock) ===
           'not-yet'
         ) {
-          say(t('journal.notYet', 'Not yet — its time has not come'));
+          notYet();
         }
         return;
       }
@@ -112,7 +113,7 @@ export function useRowLog({
       });
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [quickLog, dayAt, say, t, dayClock, offerJam, jam.offer, jam.show, excusedPeriodAt, openExcusedPeriod],
+    [quickLog, dayAt, notYet, dayClock, offerJam, jam.offer, jam.show, excusedPeriodAt, openExcusedPeriod],
   );
   const answerPassed = useCallback(
     (status: PassedPrayerAnswer) => {
@@ -127,5 +128,5 @@ export function useRowLog({
     [question, quickLog, offerJam],
   );
   const dismissQuestion = useCallback(() => setQuestion(null), []);
-  return { question, hint, toggleLog, answerPassed, dismissQuestion };
+  return { question, hint, toggleLog, answerPassed, dismissQuestion, notYet };
 }

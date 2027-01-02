@@ -645,6 +645,8 @@ export type PrayerAppSettings = {
    * quiet the phone is in for it. See `notifications/prayedLeftovers`.
    */
   clearAlertsWhenPrayed: boolean;
+  /** A dua, or the reward its hadith names, in a small notice when a prayer, a sunnah or a fast is logged (`moments/`). */
+  duaWhenLogged: boolean;
   /**
    * The launch run — on by default. A launch opens on a picture of the
    * Today screen (native/LaunchSnapshot.ts); with this on, the picture's
@@ -1153,6 +1155,7 @@ export const DEFAULT_SETTINGS: PrayerAppSettings = {
   endOfDayLogReminderEnabled: false,
   logLateByClock: false,
   clearAlertsWhenPrayed: true,
+  duaWhenLogged: true,
   launchAnimation: true,
   minimalUi: false,
   minimalTabIcons: true,

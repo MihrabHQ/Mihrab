@@ -56,6 +56,11 @@ const Reader = ({ full = false, listening = false }) => (
 type Tree = ReturnType<typeof create>;
 let tree: Tree;
 const show = (el: React.ReactElement) => act(() => void (tree ? tree.update(el) : (tree = create(el))));
+/** A bar comes and goes in under a third of a second (useEnterExit). */
+const settle = () => act(() => void jest.advanceTimersByTime(600));
+beforeEach(() => void jest.useFakeTimers());
+afterEach(() => void jest.useRealTimers());
+
 const all = (id: string) => tree.root.findAll(n => n.props.testID === id);
 const has = (id: string) => all(id).length > 0;
 const press = (id: string) => act(() => all(id).find(n => typeof n.props.onPress === 'function')!.props.onPress());
@@ -111,6 +116,7 @@ it('its words open what the slider had, and the reciter', () => {
   jest.mocked(playback.usePlaybackStatus).mockReturnValue(still as unknown as PlaybackStatus);
   show(<Reader />);
   expect(tree.root.findAllByType(ReciterPickerSheet)).toHaveLength(0);
+  settle();
   expect(has('page-bar-strip')).toBe(false);
 });
 

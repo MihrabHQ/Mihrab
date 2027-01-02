@@ -232,7 +232,8 @@ describe('the row and the card', () => {
     expect(check).toMatch(/accessibilityRole="checkbox"/);
     expect(check).toMatch(/accessibilityState=\{\{ checked: logged, disabled: notYet && !logged \}\}/);
     expect(check).toMatch(/disabled=\{!ready\}/);
-    expect(card).toMatch(/if \(outcome === 'nothing'\) \{[\s\S]*?'not-yet'[\s\S]*?say\(t\('journal\.notYet'/);
+    expect(card).toMatch(/const notYet = useCallback\(\(\) => say\(t\('journal\.notYet'/);
+    expect(card).toMatch(/if \(outcome === 'nothing'\) \{[\s\S]*?'not-yet'[\s\S]*?notYet\(\);/);
     // One line, one height: the answer takes the day's own second line.
     expect(card).toMatch(/\{hint \?\? \(getHijriDate \? getHijriDate\(selected\) : ''\)\}/);
   });
@@ -242,7 +243,7 @@ describe('the row and the card', () => {
       expect(quick).toContain(s);
     }
     // A second tap un-logs — a tombstone, never a deletion — and never asks.
-    expect(quick).toMatch(/await persist\(clearEntry\(prev, date, prayer\), date\);\s*return 'written';/);
+    expect(quick).toMatch(/await persist\(clearEntry\(prev, date, prayer\), date, prayer\);\s*return 'written';/);
   });
 
   it('names the check in every locale', () => {

@@ -288,8 +288,12 @@ describe('the minimal Today', () => {
     expect(card).toContain('const loggable = offset <= 0;');
     expect(card).toContain('onToggle: () => void toggleLog(key, dayTimings, offset),');
     expect(sheet).toContain('<LogCheck');
-    // …and the question a passed prayer asks is rendered whatever the page.
-    expect(card).toMatch(/\)\}\n\s*\{excusedSheets\}\n\s*\{\/\* The question a tap on a passed prayer opens/);
+    // …and the questions a row asks are rendered whatever the page: inside
+    // the sheet while it is up (an iPhone opens no window beside another),
+    // and beside the card otherwise.
+    expect(card).toMatch(/const questions = \(\s*<>\s*\{excusedSheets\}/);
+    expect(card).toContain('{sheetUp ? null : questions}');
+    expect(card).toContain('over={sheetUp ? questions : null}');
   });
 
   it('swipes the sheet’s days as the full page’s table is swiped', () => {

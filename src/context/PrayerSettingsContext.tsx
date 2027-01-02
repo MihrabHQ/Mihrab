@@ -145,6 +145,7 @@ export type NotificationsSlice = Pick<
   | 'fastMakeUpReminder'
   | 'logLateByClock'
   | 'clearAlertsWhenPrayed'
+  | 'duaWhenLogged'
   | 'morningDuaReminderEnabled'
   | 'eveningDuaReminderEnabled'
   | 'ayahOfDayEnabled'
@@ -469,6 +470,7 @@ export function PrayerSettingsProvider({
       fastMakeUpReminder: settings.fastMakeUpReminder,
       logLateByClock: settings.logLateByClock,
       clearAlertsWhenPrayed: settings.clearAlertsWhenPrayed,
+      duaWhenLogged: settings.duaWhenLogged,
       morningDuaReminderEnabled: settings.morningDuaReminderEnabled,
       eveningDuaReminderEnabled: settings.eveningDuaReminderEnabled,
       ayahOfDayEnabled: settings.ayahOfDayEnabled,
@@ -519,6 +521,7 @@ export function PrayerSettingsProvider({
       settings.fastMakeUpReminder,
       settings.logLateByClock,
       settings.clearAlertsWhenPrayed,
+      settings.duaWhenLogged,
       settings.morningDuaReminderEnabled,
       settings.eveningDuaReminderEnabled,
       settings.ayahOfDayEnabled,

@@ -485,6 +485,8 @@
     "logLateByClockHelp": "Si vous enregistrez une prière depuis sa notification, l'écran d'alarme ou un widget après la moitié de son temps, elle est notée en retard au lieu d'à l'heure. Ce que vous enregistrez dans l'app n'est pas concerné.",
     "clearAlertsWhenPrayed": "Arrêter les alertes d'une prière une fois enregistrée",
     "clearAlertsWhenPrayedHelp": "Quand vous enregistrez une prière comme accomplie, ce qui l'attendait encore est retiré : un rappel reporté, l'alerte de l'iqama, le rappel avant la prière et le silence dans lequel se trouve votre téléphone pour elle. L'alerte à l'heure de la prière n'est pas concernée.",
+    "duaWhenLogged": "Une invocation quand vous notez",
+    "duaWhenLoggedHelp": "Quand vous notez une prière, sa sunnah ou un jeûne, un petit message apporte une invocation, ou la récompense qu’un hadith mentionne. Appuyez dessus pour le lire en entier. Il disparaît de lui-même.",
     "methodUpdates": "Mises à jour des méthodes",
     "methodUpdatesHelp": "Quand le calcul d'une autorité est corrigé, Mihrab prend la méthode corrigée dans son propre dépôt au lieu d'attendre une mise à jour de l'application. Chacune est signée par Mihrab et testée sur cet appareil avant de calculer une heure.",
     "methodUpdatesHelpFdroid": "Cela télécharge du code depuis le dépôt de Mihrab sur GitHub, que F-Droid n'a ni compilé ni vérifié. Cela reste désactivé tant que vous ne l'activez pas.",
@@ -1135,7 +1137,8 @@
       "title": "Satisfait d’Allah comme Seigneur"
     },
     "morning_05_ilm_nafi": {
-      "title": "Savoir utile, bonne subsistance, œuvres agréées"
+      "title": "Savoir utile, bonne subsistance, œuvres agréées",
+      "translation": "Ô Allah, je Te demande un savoir utile, une bonne subsistance et des œuvres acceptées."
     },
     "morning_06_bika_asbahna": {
       "title": "Par Toi nous entrons dans le matin"
@@ -1162,7 +1165,8 @@
       "title": "Au nom d'Allah, avec qui rien ne nuit"
     },
     "morning_14_subhan_allah_adada_khalqih": {
-      "title": "Gloire à Allah, autant que Sa création"
+      "title": "Gloire à Allah, autant que Sa création",
+      "translation": "Gloire à Allah autant que le nombre de Ses créatures ; gloire à Allah autant qu’Il l’agrée ; gloire à Allah autant que le poids de Son Trône ; gloire à Allah autant que l’encre de Ses paroles."
     },
     "morning_15_afini_fi_badani": {
       "title": "Accorde-moi le bien-être dans le corps, l’ouïe et la vue"
@@ -1246,19 +1250,24 @@
       "title": "Tasbîh, Tahmîd, Takbîr, Tahlîl"
     },
     "afterPrayer_astaghfirullah": {
-      "title": "Demande de pardon"
+      "title": "Demande de pardon",
+      "translation": "Je demande pardon à Allah."
     },
     "afterPrayer_allahumma_antas_salam": {
-      "title": "Allah est la source de la paix"
+      "title": "Allah est la source de la paix",
+      "translation": "Ô Allah, Tu es la Paix, et de Toi vient la paix. Béni sois-Tu, Toi qui détiens la majesté et la noblesse."
     },
     "afterPrayer_subhanallah_33": {
-      "title": "Tasbîh (33 × 3)"
+      "title": "Tasbîh (33 × 3)",
+      "translation": "Gloire à Allah, louange à Allah, Allah est plus grand."
     },
     "afterPrayer_three_quls": {
-      "title": "Sourates al-Ikhlas, al-Falaq, an-Nas après chaque prière fard"
+      "title": "Sourates al-Ikhlas, al-Falaq, an-Nas après chaque prière fard",
+      "translation": "Récitez les trois sourates « Qul » après chaque prière prescrite (trois fois après le Fajr et le Maghrib)."
     },
     "afterPrayer_ayat_kursi": {
-      "title": "Âyat al-Kursî après chaque prière fard"
+      "title": "Âyat al-Kursî après chaque prière fard",
+      "translation": "Celui qui récite Ayat al-Kursi après chaque prière prescrite, rien ne l’empêche d’entrer au Paradis si ce n’est la mort."
     },
     "food_before": {
       "title": "Avant de manger — bismillah"
@@ -1354,7 +1363,8 @@
       "title": "Lorsqu'on vous rend un service"
     },
     "forgiveness_sayyidul": {
-      "title": "La prière maîtresse de pardon (Sayyid al-Istighfâr)"
+      "title": "La prière maîtresse de pardon (Sayyid al-Istighfâr)",
+      "translation": "Ô Allah, Tu es mon Seigneur, nul n’a le droit d’être adoré sinon Toi. Tu m’as créé, et je suis Ton serviteur. Je respecte Ton pacte et Ta promesse autant que je le peux. Je cherche refuge auprès de Toi contre le mal que j’ai commis. Je reconnais Ton bienfait envers moi et je reconnais mon péché ; pardonne-moi donc, car nul ne pardonne les péchés sinon Toi."
     },
     "forgiveness_rabbi_ighfir": {
       "title": "Se tourner vers Allah en repentir"
@@ -1511,10 +1521,12 @@
       "title": "Ouverture de la prière — Allah est le plus grand"
     },
     "prayer_night_jibril": {
-      "title": "Ouverture de la prière de nuit — Seigneur de Jibril"
+      "title": "Ouverture de la prière de nuit — Seigneur de Jibril",
+      "translation": "Ô Allah, Seigneur de Jibril, Mikaïl et Israfil, Créateur des cieux et de la terre, Connaisseur de l’invisible et du visible : Tu juges entre Tes serviteurs dans ce sur quoi ils divergent. Guide-moi, avec Ta permission, vers la vérité dans ce sur quoi on diverge. Tu guides qui Tu veux vers un chemin droit."
     },
     "prayer_night_light": {
-      "title": "En se levant pour la prière de nuit"
+      "title": "En se levant pour la prière de nuit",
+      "translation": "Ô Allah, à Toi la louange : Tu soutiens les cieux et la terre et ceux qui s’y trouvent. À Toi la louange : à Toi la royauté des cieux et de la terre et de ceux qui s’y trouvent. À Toi la louange : Tu es la lumière des cieux et de la terre et de ceux qui s’y trouvent. À Toi la louange : Tu es le Roi des cieux et de la terre. À Toi la louange : Tu es la Vérité, Ta promesse est vérité, Ta rencontre est vérité, Ta parole est vérité, le Paradis est vérité, le Feu est vérité, les prophètes sont vérité, Muhammad ﷺ est vérité et l’Heure est vérité. Ô Allah, à Toi je me suis soumis, en Toi je crois, à Toi je m’en remets, vers Toi je reviens ; par Toi je débats et à Toi je porte ma cause. Pardonne-moi donc ce que j’ai avancé et ce que j’ai laissé derrière moi, ce que j’ai caché et ce que j’ai montré. C’est Toi qui avances et Toi qui retardes ; il n’y a de divinité que Toi."
     },
     "prayer_ruku_azim": {
       "title": "Inclinaison — gloire à mon Seigneur l'Immense"
@@ -1544,7 +1556,8 @@
       "title": "Prosternation — pardonne-moi tous mes péchés"
     },
     "prayer_sujud_refuge": {
-      "title": "Prosternation — refuge dans Ton agrément"
+      "title": "Prosternation — refuge dans Ton agrément",
+      "translation": "Ô Allah, je cherche refuge dans Ton agrément contre Ta colère, et dans Ton pardon contre Ta punition, et je cherche refuge auprès de Toi contre Toi. Je ne saurais dénombrer les louanges qui Te sont dues ; Tu es tel que Tu T’es loué Toi-même."
     },
     "prayer_sujud_dominion": {
       "title": "Inclinaison et prosternation dans la prière de nuit"
@@ -1562,7 +1575,8 @@
       "title": "Avant le salam — refuge contre quatre choses"
     },
     "prayer_end_wronged": {
-      "title": "Avant le salam — j'ai été injuste envers moi-même"
+      "title": "Avant le salam — j'ai été injuste envers moi-même",
+      "translation": "Ô Allah, je me suis fait beaucoup de tort à moi-même, et nul ne pardonne les péchés sinon Toi. Accorde-moi donc un pardon de Ta part et fais-moi miséricorde. Tu es le Pardonneur, le Miséricordieux."
     },
     "prayer_end_before_after": {
       "title": "Avant le salam — ce que j'ai fait avant et après"
@@ -1574,37 +1588,47 @@
       "title": "Avant le salam — l'Unique, l'Absolu"
     },
     "prayer_qunut": {
-      "title": "Le qunut du witr"
+      "title": "Le qunut du witr",
+      "translation": "Ô Allah, guide-moi parmi ceux que Tu as guidés, accorde-moi le bien-être parmi ceux à qui Tu l’as accordé, prends-moi sous Ta protection parmi ceux que Tu protèges, bénis pour moi ce que Tu as donné, et préserve-moi du mal de ce que Tu as décrété. Tu décrètes, et nul ne décrète contre Toi. Celui que Tu prends pour allié n’est pas humilié, et celui que Tu prends pour ennemi n’est pas honoré. Béni sois-Tu, notre Seigneur, et exalté."
     },
     "prayer_after_witr": {
-      "title": "Après le witr"
+      "title": "Après le witr",
+      "translation": "Gloire au Roi, le Très-Saint."
     },
     "afterPrayer_none_withholds": {
-      "title": "Nul ne retient ce que Tu donnes"
+      "title": "Nul ne retient ce que Tu donnes",
+      "translation": "Il n’y a de divinité qu’Allah, Seul, sans associé. À Lui la royauté et à Lui la louange, et Il est capable de toute chose. Ô Allah, nul ne peut retenir ce que Tu donnes, nul ne peut donner ce que Tu retiens, et la richesse du riche ne lui sert à rien auprès de Toi."
     },
     "afterPrayer_sincere": {
-      "title": "Sincères envers Lui dans la religion"
+      "title": "Sincères envers Lui dans la religion",
+      "translation": "Il n’y a de divinité qu’Allah, Seul, sans associé. À Lui la royauté et à Lui la louange, et Il est capable de toute chose. Il n’y a de force ni de puissance que par Allah. Il n’y a de divinité qu’Allah, et nous n’adorons que Lui. À Lui le bienfait, à Lui la grâce et à Lui la belle louange. Il n’y a de divinité qu’Allah ; nous Lui sommes sincères dans la religion, même si cela déplaît aux mécréants."
     },
     "afterPrayer_help_me": {
-      "title": "Aide-moi à T'évoquer"
+      "title": "Aide-moi à T'évoquer",
+      "translation": "Ô Allah, aide-moi à T’évoquer, à Te remercier et à T’adorer de la meilleure manière."
     },
     "afterPrayer_day_raised": {
-      "title": "Préserve-moi de Ton châtiment"
+      "title": "Préserve-moi de Ton châtiment",
+      "translation": "Mon Seigneur, préserve-moi de Ton châtiment le jour où Tu ressusciteras, ou rassembleras, Tes serviteurs."
     },
     "afterPrayer_miserliness": {
-      "title": "Refuge contre la lâcheté et la décrépitude"
+      "title": "Refuge contre la lâcheté et la décrépitude",
+      "translation": "Ô Allah, je cherche refuge auprès de Toi contre l’avarice, je cherche refuge auprès de Toi contre la lâcheté, je cherche refuge auprès de Toi contre le retour à l’âge le plus faible, je cherche refuge auprès de Toi contre l’épreuve de ce monde, et je cherche refuge auprès de Toi contre le châtiment de la tombe."
     },
     "mosque_entering_refuge": {
       "title": "En entrant à la mosquée — refuge auprès d'Allah l'Immense"
     },
     "mosque_walking_light": {
-      "title": "En allant à la prière — invocation pour la lumière"
+      "title": "En allant à la prière — invocation pour la lumière",
+      "translation": "Ô Allah, mets une lumière dans mon cœur et une lumière sur ma langue ; mets une lumière dans mon ouïe et une lumière dans ma vue ; mets une lumière derrière moi et une lumière devant moi ; mets une lumière au-dessus de moi et une lumière au-dessous de moi. Ô Allah, donne-moi une lumière."
     },
     "fasting_breaking": {
-      "title": "À la rupture du jeûne"
+      "title": "À la rupture du jeûne",
+      "translation": "La soif est partie, les veines sont humectées et la récompense est assurée, si Allah le veut."
     },
     "fasting_host": {
-      "title": "Pour ceux qui t'offrent l'iftar"
+      "title": "Pour ceux qui t'offrent l'iftar",
+      "translation": "Que les jeûneurs rompent le jeûne chez vous, que les pieux mangent de votre nourriture et que les anges prient pour vous."
     },
     "fasting_insulted": {
       "title": "Si l'on t'insulte pendant le jeûne"
@@ -1694,7 +1718,8 @@
       "title": "Pardonne mes fautes et mon ignorance"
     },
     "forgiveness_accept_repentance": {
-      "title": "Pardonne-moi et accepte mon repentir"
+      "title": "Pardonne-moi et accepte mon repentir",
+      "translation": "Mon Seigneur, pardonne-moi et accepte mon repentir. Tu es Celui qui accepte le repentir, le Miséricordieux."
     },
     "protection_knowledge_heart": {
       "title": "Refuge contre un savoir inutile"
@@ -1715,7 +1740,8 @@
       "title": "Refuge contre la pauvreté et l'injustice"
     },
     "protection_disbelief_poverty": {
-      "title": "Refuge contre la mécréance et la pauvreté"
+      "title": "Refuge contre la mécréance et la pauvreté",
+      "translation": "Ô Allah, je cherche refuge auprès de Toi contre la mécréance, la pauvreté et le châtiment de la tombe."
     },
     "protection_sudden_death": {
       "title": "Refuge contre une mort violente"
@@ -1796,7 +1822,8 @@
       "title": "Après avoir bu du lait"
     },
     "fasting_mercy": {
-      "title": "À la rupture du jeûne — par Ta miséricorde"
+      "title": "À la rupture du jeûne — par Ta miséricorde",
+      "translation": "Ô Allah, je Te demande, par Ta miséricorde qui embrasse toute chose, de me pardonner."
     },
     "hajj_arafah": {
       "title": "Le jour d'Arafat"
@@ -1946,7 +1973,8 @@
       "title": "Avant la récitation — refuge contre Satan"
     },
     "prayer_night_begin": {
-      "title": "Début de la prière de nuit — guide-moi et pourvois-moi"
+      "title": "Début de la prière de nuit — guide-moi et pourvois-moi",
+      "translation": "Ô Allah, pardonne-moi, guide-moi, pourvois à mes besoins et préserve-moi. Je cherche refuge auprès d’Allah contre l’étroitesse du Jour de la Résurrection."
     },
     "prayer_sujud_praise": {
       "title": "Inclinaison ou prosternation — gloire et louange"
@@ -1976,10 +2004,12 @@
       "title": "Avant le salam — le Paradis et refuge contre le Feu"
     },
     "afterPrayer_fire_seven": {
-      "title": "Après le Fajr et le Maghrib — préserve-moi du Feu"
+      "title": "Après le Fajr et le Maghrib — préserve-moi du Feu",
+      "translation": "Ô Allah, sauve-moi du Feu."
     },
     "afterPrayer_set_right": {
-      "title": "Améliore ma religion et ma vie"
+      "title": "Améliore ma religion et ma vie",
+      "translation": "Ô Allah, réforme pour moi ma religion, dont Tu as fait ma protection, et réforme pour moi ma vie d’ici-bas, où Tu as placé ma subsistance. Ô Allah, je cherche refuge dans Ton agrément contre Ta colère, je cherche refuge dans Ton pardon contre Ta punition, et je cherche refuge auprès de Toi contre Toi. Nul ne peut retenir ce que Tu donnes et nul ne peut donner ce que Tu retiens, et la fortune de personne ne lui sert auprès de Toi."
     },
     "mosque_entering_bismillah": {
       "title": "En entrant à la mosquée — pardonne-moi et ouvre Ta miséricorde"
@@ -2180,7 +2210,8 @@
       "title": "À un enfant en vêtement neuf"
     },
     "afterPrayer_la_ilaha_illa_allah_completion": {
-      "title": "Tahlil après les 33×3 — complète les 100"
+      "title": "Tahlil après les 33×3 — complète les 100",
+      "translation": "Il n’y a de divinité qu’Allah, Seul, sans associé. À Lui appartient la royauté et à Lui appartient toute louange, et Il est capable de toute chose. — Dit une fois après les 33×3 pour atteindre cent ; les péchés sont pardonnés, fussent-ils comme l’écume de la mer."
     },
     "sleep_nightmare": {
       "title": "Quand on prend peur dans son sommeil"
@@ -3334,6 +3365,68 @@
     "morningHelp": "Un rappel dans la fenêtre du matin — après Fajr, avant le lever du soleil.",
     "evening": "Duas du soir",
     "eveningHelp": "Un rappel dans la fenêtre du soir — après Asr, avant le coucher du soleil."
+  },
+  "moments": {
+    "congregation": "En groupe",
+    "fast": "Jeûne",
+    "fastToday": "Jeûné ce jour-là",
+    "open": "Ouvre l’invocation, ou la récompense",
+    "another": "Une autre",
+    "rewardTitle": "Sa récompense",
+    "complete": "Toutes les sunnahs de ce jour",
+    "log": "Noter {{what}}",
+    "more": "Autres choses à noter",
+    "holdHint": "Maintenez pour noter sa sunnah et plus",
+    "sunnahLogged": "Sa sunnah est notée",
+    "qiyamLess": "Un Qiyam al-Layl de moins",
+    "holdTip": "Dans Aujourd’hui, maintenez la coche d’une prière pour noter aussi sa sunnah.",
+    "reward": {
+      "river": "« Que diriez-vous si une rivière passait devant la porte de l’un de vous et qu’il s’y lavait cinq fois par jour : lui resterait-il quelque saleté ? » Ils dirent : « Il ne lui en resterait rien. » Il dit : « Il en est ainsi des cinq prières : par elles, Allah efface les péchés. »",
+      "expiate": "Les cinq prières, le vendredi jusqu’au vendredi et le Ramadan jusqu’au Ramadan, sont des expiations de ce qui arrive entre, dès lors où l'on évite les péchés majeurs.",
+      "onTime": "J’ai demandé au Prophète ﷺ : « Quelle est l’œuvre la plus aimée auprès d’Allah ? » Il répondit : « La prière à l’heure. »",
+      "prostrate": "Efforce-toi de te prosterner abondamment pour Allah car, certes, tu n'effectueras pas une prosternation pour Allah sans que grâce à elle Allah t'élève en degrés et t'efface un péché.",
+      "fard": "Allah a dit : Mon serviteur ne se rapproche pas de Moi par une chose que J’aime plus que lorsqu’il accomplit ce que Je lui ai imposé.",
+      "fajrProtected": "Quiconque accomplit la prière de l'aube est sous la protection d'Allah.",
+      "twoCool": "Celui qui accomplit les deux prières de la fraîcheur (Fajr et Asr) entrera au Paradis.",
+      "noFire": "N’entrera pas en Enfer celui qui prie avant le lever du soleil et avant son coucher (Fajr et Asr).",
+      "angels": "Des anges se succèdent auprès de vous, la nuit et le jour, et ils se réunissent à la prière du Fajr et à celle du Asr. Puis ceux qui ont passé la nuit parmi vous montent, et Il leur demande, alors qu’Il les connaît mieux que quiconque : Comment avez-vous laissé Mes serviteurs ? Ils disent : Nous les avons laissés en prière, et nous les avions trouvés en prière.",
+      "friday": "Celui qui fait ses ablutions avec soin, puis se rend à la prière du vendredi, écoute et garde le silence, on lui pardonne ce qui est entre ce vendredi et le suivant, et trois jours de plus.",
+      "asrTwice": "Cette prière fut proposée à ceux qui vous ont précédés et ils l’ont négligée. Celui qui l’observe aura deux fois sa récompense.",
+      "degrees27": "La prière en groupe est supérieure à la prière individuelle de vingt-sept degrés.",
+      "mosque": "Celui qui se rend à la mosquée le matin ou le soir, Allah lui prépare une demeure au Paradis chaque fois qu’il s’y rend, matin ou soir.",
+      "steps": "Celui qui se purifie chez lui, puis marche vers l’une des maisons d’Allah pour accomplir l’une des obligations d’Allah : de ses deux pas, l’un efface un péché et l’autre l’élève d’un degré.",
+      "halfNight": "Celui qui accomplit la prière du Icha en groupe, c’est comme s’il avait prié la moitié de la nuit.",
+      "wholeNight": "Celui qui accomplit les prières du Icha et du Fajr en groupe, c’est comme prier une nuit entière.",
+      "crawl": "S’ils savaient ce qu’il y a dans ces deux prières (Icha et Fajr), ils y viendraient, même en rampant.",
+      "twelve": "Aucun serviteur musulman ne prie chaque jour pour Allah douze rak‘ah, de plein gré et en plus de l’obligatoire, sans qu’Allah lui construise une maison au Paradis.",
+      "twelveWhich": "Celui qui prie douze rak‘ah en un jour et une nuit, une maison lui est construite au Paradis : quatre avant le Dhuhr et deux après, deux après le Maghrib, deux après le Icha et deux avant la prière du Fajr.",
+      "nawafil": "Allah a dit : Mon serviteur ne cesse de se rapprocher de Moi par les œuvres surérogatoires, jusqu’à ce que Je l’aime.",
+      "account": "La première chose dont le serviteur rendra compte le Jour de la Résurrection est sa prière. S’il l’a accomplie pleinement, cela lui est inscrit en surplus. Sinon, Allah dit à Ses anges : Voyez si vous trouvez à Mon serviteur des prières volontaires, et complétez avec elles ce qu’il a négligé de son obligation.",
+      "fajrSunnah": "Les deux rak‘ah du Fajr valent mieux que ce monde et tout ce qu’il contient.",
+      "dhuhrSunnah": "Celui qui est assidu à quatre rak‘ah avant le Dhuhr et quatre après, Allah l’interdit au Feu.",
+      "dhuhrGates": "C’est un moment où les portes du ciel s’ouvrent, et j’aime qu’une bonne œuvre de ma part y monte. (Dit des quatre avant le Dhuhr.)",
+      "duhaJoints": "Chaque matin, une aumône est due pour chacune de vos articulations … et deux rak‘ah accomplies dans la matinée (Douha) suffisent pour tout cela.",
+      "duhaAwwabin": "La prière de ceux qui reviennent sans cesse à Allah a lieu lorsque les chamelons se brûlent !",
+      "threeCounsel": "Mon ami intime ﷺ m’a recommandé trois choses : jeûner trois jours de chaque mois, prier les deux rak‘ah du Douha et accomplir le Witr avant de dormir. (Abou Hourayra)",
+      "witrLoved": "Allah est Unique, et Il aime ce qui est impair. (Witr signifie impair.)",
+      "nightBest": "La meilleure prière après la prière prescrite est la prière nocturne.",
+      "nightNear": "Le moment où le Seigneur est le plus proche du serviteur est la dernière partie de la nuit. Si tu peux être de ceux qui évoquent Allah à cette heure-là, fais-le.",
+      "nightDescends": "Notre Seigneur, Béni et Exalté soit-Il, descend chaque nuit au ciel le plus bas lorsqu'il ne reste que le dernier tiers de la nuit , Il déclare alors : Qui M'invoque afin que Je l'exauce ? Qui Me demande afin que Je lui donne ? Qui implore Mon pardon afin que Je lui pardonne ?",
+      "nightHour": "Il y a certes, durant la nuit, un moment au cours duquel tout musulman adressant une demande à Allah, Exalté soit-Il, pour un bien de ce bas monde ou de l’au-delà, sera exaucé ! Et cela chaque nuit.",
+      "tenVerses": "Celui qui veille en prière avec dix versets n’est pas inscrit parmi les insouciants, et celui qui veille avec cent versets est inscrit parmi les dévoués.",
+      "fastMine": "Allah a dit : Toutes les œuvres du fils d’Adam sont pour lui, sauf le jeûne : il est pour Moi, et c’est Moi qui le récompense.",
+      "fastJoys": "Le jeûneur a deux joies : lorsqu’il rompt son jeûne, il se réjouit, et lorsqu’il rencontrera son Seigneur, il se réjouira de son jeûne.",
+      "rayyan": "Il y a au Paradis une porte appelée ar-Rayyan, par laquelle entreront les jeûneurs le Jour de la Résurrection. Nul autre qu’eux n’entrera par elle.",
+      "fastDay": "Celui qui jeûne un jour dans le sentier d’Allah, Allah éloigne son visage du Feu de soixante-dix automnes.",
+      "ramadan": "Quiconque jeûne Ramadan en ayant foi et en espérant la récompense, ses péchés précédents lui seront pardonnés.",
+      "mondayThursday": "Les œuvres sont présentées le lundi et le jeudi, et j’aime que mes œuvres soient présentées alors que je jeûne.",
+      "threeDays": "Jeûner trois jours, c’est comme jeûner toute l’année. (Trois jours de chaque mois.)",
+      "arafah": "Le jeûne du jour de Arafah : j’espère d’Allah qu’il expie l’année qui le précède et l’année qui le suit.",
+      "ashura": "Le jeûne du jour de Achoura : j’espère d’Allah qu’il expie l’année qui le précède.",
+      "shawwal": "Celui qui jeûne le Ramadan puis le fait suivre de six jours de Chawwal, c’est comme jeûner toute l’année.",
+      "muharram": "Le meilleur jeûne après le Ramadan est celui du mois d’Allah, Mouharram.",
+      "forgot": "Celui qui oublie une prière, qu’il l’accomplisse lorsqu’il s’en souvient. Elle n’a pas d’autre expiation que cela."
+    }
   },
   "sunnah": {
     "none": "Aucune",

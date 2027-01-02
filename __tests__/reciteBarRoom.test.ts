@@ -22,9 +22,9 @@ describe('the listening bar never resizes the page', () => {
 
   it('the slider keeps its place, unseen, and the bar lies over it', () => {
     const src = read('src/quran/recite/pageBar.tsx');
-    expect(src).toContain('style={up ? styles.unseen : null}');
+    // Faded out under the bar (useEnterExit), and laid out all the while.
+    expect(src).toContain('style={drawn ? { opacity: t.interpolate({ inputRange: [0, 0.6, 1], outputRange: [1, 0, 0] }) } : null}');
     expect(src).toContain('[StyleSheet.absoluteFill, styles.row, styles.inStrip]');
-    expect(src).toMatch(/unseen: \{ opacity: 0 \}/);
     expect(src).toMatch(/pillWrap: \{ position: 'absolute'/);
   });
 

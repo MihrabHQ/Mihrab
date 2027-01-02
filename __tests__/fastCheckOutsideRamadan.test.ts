@@ -53,7 +53,7 @@ describe('the setting', () => {
   });
   it('a tap marks a voluntary fast, asks which when a make-up fast would count, and a second tap un-marks', () => {
     const hook = read('screens/home/useFastCheck.tsx');
-    expect(hook).toMatch(/if \(state !== 'blank'\) void writeFastCleared\(date\);\s*else if \(makeUp && makeUpCountsOn\(makeUp, date\)\) setAskingKind\(date\);\s*else void writeFasted\(date, 'voluntary'\);/);
+    expect(hook).toMatch(/if \(state !== 'blank'\) void writeFastCleared\(date\);\s*else if \(makeUp && makeUpCountsOn\(makeUp, date\)\) setAskingKind\(date\);\s*else logFast\(date, 'voluntary'\);/);
     // Ramadan's own check wins on a Ramadan day; this one only where it has none.
     expect(hook).toMatch(/if \(mode\) return pillFor\(date, mode\);\s*return outside && voluntaryFastCheckShown\(date, today, opts, isNoFastDate\(dayStart\)\)/);
   });

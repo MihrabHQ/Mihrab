@@ -180,6 +180,18 @@ them alone; the hadith library stays under the rule at the top of this page.
 
 `node scripts/hadith/check-duas.ts` holds the duas to this.
 
+### What a log brings up
+
+When a prayer, its sunnah or a fast is logged, a small notice shows a dua or
+the reward a hadith names for that act (`src/moments/`). The duas are the
+duas above. **The rewards are hadith, and stand under the rule at the top of
+this page**, not under this section's: each is in al-Bukhārī or Muslim, or
+sound to every grader the app cites. And a reward is shown only for what its
+hadith names: half the night, and the whole of it, are promised for ʿIshāʾ
+and Fajr *in congregation*, and are shown only for a prayer logged so.
+
+`node scripts/hadith/check-rewards.ts` holds the rewards to their hadith.
+
 ## 6. What this rule does not claim
 
 - **The grades are as the datasets record them.** The grades of the four

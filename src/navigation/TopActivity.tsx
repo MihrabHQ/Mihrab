@@ -33,7 +33,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { HeaderHeightContext } from '@react-navigation/elements';
 import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AccessibilityInfo, Animated, PanResponder, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, PanResponder, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppPalette } from '../hooks/useAppPalette';
 import { useIsActive } from '../hooks/useIsActive';
@@ -56,7 +56,7 @@ import {
 } from '../quran/quranDownloadManager';
 import { useQuranPrefs } from '../quran/quranState';
 import { useQuranDownloadRun } from '../quran/useQuranDownloadRun';
-import { IS_MAC_CATALYST } from '../responsive/desktop';
+import { desktopLayout } from '../responsive/breakpoints';
 import { useWindowSize } from '../responsive/windowSize';
 import { useTilawahView } from '../screens/home/tilawah/tilawahView';
 import { cardEdgeStyle } from '../theme/chrome';
@@ -65,6 +65,10 @@ import { CARD_SHADOW, RADIUS, SPACING } from '../theme/tokens';
 import { TYPE } from '../theme/typography';
 import { FOLD_AFTER_MS, foldTopActivity, noteTopActivity, openTopActivity, useTopActivityOpen } from './topActivityState';
 import type { RootStackParamList } from './types';
+import { MomentNotice } from '../moments/MomentNotice';
+import { useShownMoment } from '../moments/momentStore';
+import { useEnterExit } from '../hooks/useEnterExit';
+import { useScreenReader } from '../hooks/useScreenReader';
 
 /**
  * Routes the navigators' copy stays off altogether. `Home` hosts the tabs,
@@ -106,7 +110,7 @@ type Props = {
   headerless?: boolean;
   /**
    * Mounted by a screen rather than by the navigators, at `top` of the view
-   * it is in: the muṣḥaf reader, and Today on the Mac and in the browser,
+   * it is in: the muṣḥaf reader, and Today in the desktop layout,
    * whose top bar is content (the navigators' copy stands down for both).
    */
   top?: number;
@@ -138,7 +142,9 @@ export function TopActivity({ top, ...props }: Props) {
     focused &&
     (own ||
       (!NOT_HERE.has(name) &&
-        !((IS_MAC_CATALYST || Platform.OS === 'web') && name === 'TodayTab')));
+        // Today draws its own only in the desktop layout (HomeScreen): a
+        // phone's browser has the navigators' copy, as the phone has.
+        !(desktopLayout && name === 'TodayTab')));
 
   const playing = active != null;
   // Today turned to its Tilawah side is a player too.
@@ -153,8 +159,14 @@ export function TopActivity({ top, ...props }: Props) {
     noteTopActivity({ playing, showsPlaying, downloading: run.running != null, showsDownload });
   }, [focused, playing, showsPlaying, run.running, showsDownload]);
 
-  if (!showsPlaying && !showsDownload) return null;
-  return <Floating {...props} top={top} playback={showsPlaying} download={showsDownload ? run : null} />;
+  // What a log is answered with stands under it, wherever the reader is.
+  // Kept while it leaves: it goes the way it came.
+  const saysMoment = useEnterExit(useShownMoment()).drawn != null && here;
+
+  if (!showsPlaying && !showsDownload && !saysMoment) return null;
+  return (
+    <Floating {...props} top={top} playback={showsPlaying} download={showsDownload ? run : null} moment={saysMoment} />
+  );
 }
 
 /** The page's own strip above its content, between the camera and the page. */
@@ -167,7 +179,8 @@ function Floating({
   pillAt = 'end',
   playback,
   download,
-}: Props & { playback: boolean; download: QuranDownloadState | null }) {
+  moment,
+}: Props & { playback: boolean; download: QuranDownloadState | null; moment: boolean }) {
   const insets = useSafeAreaInsets();
   // The context rather than `useHeaderHeight()`: the hook throws where no
   // header is mounted, and this renders on every screen.
@@ -177,6 +190,7 @@ function Floating({
   const column = useVerticalBarInsets();
   const book = useBookPanePadding(useWindowSize().width);
   const readerOn = useScreenReader();
+  const any = playback || download != null;
   const shown = open || readerOn;
 
   // Where the page begins. A tab without a header, and a pushed page without
@@ -224,9 +238,10 @@ function Floating({
         styles.layer,
         column,
         book,
-        { top: from + (shown ? SPACING.xs : (bare ? 0 : 2) - lift) },
+        { top: from + (shown || !any ? SPACING.xs : (bare ? 0 : 2) - lift) },
       ]}>
       {/* The sides are the bar's and the crease's; the pill's own margin is inside them. */}
+      {any ? (
       <Animated.View
         {...flick.panHandlers}
         style={[
@@ -242,30 +257,10 @@ function Floating({
           <Pill playback={playback} download={download} />
         )}
       </Animated.View>
+      ) : null}
+      {moment ? <MomentNotice readerOn={readerOn} /> : null}
     </View>
   );
-}
-
-/**
- * Does a screen reader have the screen? A page in a browser is not told, and
- * react-native-web answers yes to everybody: there the card folds, into a
- * button that says what it holds.
- */
-function useScreenReader(): boolean {
-  const [on, setOn] = useState(false);
-  useEffect(() => {
-    if (Platform.OS === 'web') return undefined;
-    let live = true;
-    void AccessibilityInfo.isScreenReaderEnabled().then(v => {
-      if (live) setOn(v);
-    });
-    const sub = AccessibilityInfo.addEventListener('screenReaderChanged', setOn);
-    return () => {
-      live = false;
-      sub.remove();
-    };
-  }, []);
-  return on;
 }
 
 /** What a run is called, how far it is, and whether it has stopped. Null for one that is nothing to say. */

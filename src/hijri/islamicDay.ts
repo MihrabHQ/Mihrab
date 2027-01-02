@@ -154,6 +154,18 @@ export function subscribeIslamicDay(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
+/**
+ * The instant of today's Maghrib, whether or not the reader's day begins at
+ * it: a fast is broken at it either way (moments/announce.ts).
+ */
+let sunset: Date | null = null;
+export function setSunsetToday(at: Date | null): void {
+  sunset = at;
+}
+export function sunsetToday(): Date | null {
+  return sunset;
+}
+
 /** What has been published, or null. */
 export function todaysMaghrib(): Date | null {
   return published;
@@ -176,6 +188,7 @@ export function _resetIslamicDay(): void {
     wake = null;
   }
   published = null;
+  sunset = null;
   version = 0;
   listeners.clear();
 }

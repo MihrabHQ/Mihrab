@@ -23,6 +23,10 @@ import { RamadanChoiceSheet, type ChoiceSheetQuestion } from '../ramadan/Ramadan
 import { ramadanRows } from '../../ramadan/ramadanSettings';
 import { fastExcusedFn } from '../../excused/excusedRamadan';
 import { inCalendar, useHijriCalendarVersion } from '../../hijri/useHijriCalendarVersion';
+import { useAnnounce } from '../../moments/announce';
+import type { FastType } from '../../fasting/fasting';
+import { markFasted } from '../../fasting/fasting';
+import type { FastOffer } from './useLogMore';
 
 type Answer = 'fasted' | 'not-fasted';
 
@@ -31,6 +35,16 @@ export function useFastCheck(logNow: Date, dayClock?: string | null) {
   const { settings } = usePrayerSettings('ramadanConfirmEdges', 'hijriUserMonthStarts', 'fastCheckOutsideRamadan');
   const hijriVersion = useHijriCalendarVersion();
   const store = usePracticeHistory();
+  const announce = useAnnounce();
+  /** The day fasted, and what that brings (`moments/`). */
+  const logFast = useCallback(
+    (date: string, type: FastType) => {
+      const before = { journal: store.journal, sunnah: store.sunnah, fasts: store.fasts };
+      announce(before, { ...before, fasts: markFasted(store.fasts, date, type) }, date, null);
+      void writeFasted(date, type);
+    },
+    [announce, store.journal, store.sunnah, store.fasts],
+  );
   const fastExcused = useMemo(() => fastExcusedFn(store.excused), [store.excused]);
   const [asking, setAsking] = useState<{ date: string; answers: readonly Answer[]; today: boolean } | null>(null);
   /** Outside Ramadan: "make-up or voluntary?", asked for this date. */
@@ -52,17 +66,18 @@ export function useFastCheck(logNow: Date, dayClock?: string | null) {
       const state = fastStateOf(findFastEntry(store.fasts, date));
       return {
         state,
+        logKey: `${date}|fast`,
         ready: store.hydrated,
         onPress: () => {
           if (!store.hydrated) return;
           const tap = fastCheckTap(mode, state);
           if (tap.kind === 'clear') void writeFastCleared(date);
-          else if (tap.kind === 'fasted') void writeFasted(date, 'ramadan');
+          else if (tap.kind === 'fasted') logFast(date, 'ramadan');
           else setAsking({ date, answers: tap.answers, today: date === today });
         },
       };
     },
-    [logNow, store.fasts, store.hydrated],
+    [logNow, store.fasts, store.hydrated, logFast],
   );
 
   /**
@@ -82,16 +97,46 @@ export function useFastCheck(logNow: Date, dayClock?: string | null) {
       const state = fastStateOf(findFastEntry(store.fasts, date));
       return {
         state,
+        logKey: `${date}|fast`,
         ready: store.hydrated,
         onPress: () => {
           if (!store.hydrated) return;
           if (state !== 'blank') void writeFastCleared(date);
           else if (makeUp && makeUpCountsOn(makeUp, date)) setAskingKind(date);
-          else void writeFasted(date, 'voluntary');
+          else logFast(date, 'voluntary');
         },
       };
     },
-    [store.fasts, store.hydrated, makeUp],
+    [store.fasts, store.hydrated, makeUp, logFast],
+  );
+
+  /**
+   * The day's fast, for Maghrib's long press (`useLogMore`): on the days the
+   * outside-Ramadan pill would stand on, where the reader has that pill off.
+   * With it on, or in Ramadan, the row has the button itself.
+   */
+  const fastOffer = useCallback(
+    (offset: number, dayTimings: TimingsMap): FastOffer => {
+      if (outside || !store.hydrated) return null;
+      const dayStart = addDays(startOfLocalDay(logNow), offset);
+      const date = dayKey(dayStart);
+      const maghrib = dayTimings.Maghrib ? eventAt('Maghrib', dayTimings, dayStart, dayClock ?? undefined) : null;
+      if (fastCheckMode(date, todayKey, logNow, maghrib, opts, fastExcused(date))) return null;
+      if (!voluntaryFastCheckShown(date, todayKey, opts, isNoFastDate(dayStart))) return null;
+      return {
+        log: () => {
+          const owed = fastBalance(store.fasts, opts, todayKey);
+          if (makeUpCountsOn(owed, date)) {
+            setAskingKind(date);
+            return 'asked';
+          }
+          void writeFasted(date, 'voluntary');
+          return 'written';
+        },
+        clear: () => void writeFastCleared(date),
+      };
+    },
+    [outside, store.hydrated, store.fasts, logNow, dayClock, opts, todayKey, fastExcused],
   );
 
   /** The `fast` prop for Maghrib's row on the card `offset` days from today. */
@@ -133,11 +178,11 @@ export function useFastCheck(logNow: Date, dayClock?: string | null) {
   const onAnswer = useCallback(
     (id: Answer) => {
       if (!asking) return;
-      if (id === 'fasted') void writeFasted(asking.date, 'ramadan');
+      if (id === 'fasted') logFast(asking.date, 'ramadan');
       else void writeNotFasted(asking.date);
       setAsking(null);
     },
-    [asking],
+    [asking, logFast],
   );
 
   const sheet = asking ? (
@@ -153,12 +198,12 @@ export function useFastCheck(logNow: Date, dayClock?: string | null) {
         ],
       }}
       onAnswer={kind => {
-        void writeFasted(askingKind, kind);
+        logFast(askingKind, kind);
         setAskingKind(null);
       }}
       onCancel={() => setAskingKind(null)}
     />
   ) : null;
 
-  return { fastFor, sheet };
+  return { fastFor, fastOffer, sheet };
 }

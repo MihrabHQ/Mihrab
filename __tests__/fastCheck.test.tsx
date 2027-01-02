@@ -127,7 +127,7 @@ describe('no line carries the fast onto the next card', () => {
     for (const f of ['TodayCard.tsx', 'TodayTimesSheet.tsx', 'useFastCheck.tsx']) {
       expect(read(f)).not.toMatch(/carriedFor|CarriedFastLine|carriedFast/);
     }
-    expect(read('useFastCheck.tsx')).toContain('return { fastFor, sheet };');
+    expect(read('useFastCheck.tsx')).toContain('return { fastFor, fastOffer, sheet };');
   });
   test('the setting that timed it is gone from Settings; a stored value still reads', () => {
     const fs = require('fs') as typeof import('fs');

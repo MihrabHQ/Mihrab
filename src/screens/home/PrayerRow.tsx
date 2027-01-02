@@ -180,13 +180,18 @@ type PrayerRowProps = {
      * logged in its time, "+ Jamʿ" by ʿAṣr / ʿIshāʾ logs it too.
      */
     jam?: { with: JournalPrayer; onPress: () => void };
+    /** How much of its sunnah is logged, and what the check is of (LogCheck). */
+    sunnah?: 'none' | 'some' | 'all';
+    logKey?: string;
   };
   onToggleLog?: () => void;
+  /** A long press on the check: everything that can be logged with the prayer. */
+  onLogMore?: () => void;
   /**
    * The day's fast, on Maghrib's line in Ramadan (`ramadan/fastCheck.ts`).
    * Absent on every other row and every other day.
    */
-  fast?: { state: FastState; ready: boolean; onPress: () => void };
+  fast?: { state: FastState; ready: boolean; onPress: () => void; logKey?: string };
   /**
    * Whether this card has a check column at all. Today's does, so its
    * secondary rows hold the slot and every name starts on one line; the
@@ -234,6 +239,7 @@ function PrayerRowImpl({
   daruriHidden = false,
   log,
   onToggleLog,
+  onLogMore,
   fast,
   hasCheckColumn = false,
   alertRoom = false,
@@ -299,6 +305,9 @@ function PrayerRowImpl({
             palette={palette}
             prayerLabel={t(keyUnder('prayer', prayerKey))}
             onPress={onToggleLog}
+            onLongPress={onLogMore}
+            sunnah={log.sunnah}
+            logKey={log.logKey}
           />
         </View>
       ) : hasCheckColumn ? (
@@ -333,7 +342,7 @@ function PrayerRowImpl({
             // and the table changed size as the day was paged. Not in a
             // `lineBox`: that box does not grow with the text size, and at
             // a large one it cut the pill's lower edge off.
-            <FastCheck state={fast.state} ready={fast.ready} palette={palette} onPress={fast.onPress} />
+            <FastCheck state={fast.state} ready={fast.ready} palette={palette} onPress={fast.onPress} logKey={fast.logKey} />
           ) : null}
           {log?.jam ? (
             <JamButton prayer={prayerKey as JournalPrayer} withPrayer={log.jam.with} palette={palette} onPress={log.jam.onPress} />

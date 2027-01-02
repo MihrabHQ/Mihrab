@@ -15,6 +15,7 @@ import type { AppPalette } from '../../theme/appPalette';
 import { TABULAR_MAX_FONT_SCALE } from '../../theme/textScale';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { typeStyle } from '../../theme/typography';
+import { Burst } from '../../moments/Burst';
 
 function FastCheckImpl({
   state,
@@ -22,6 +23,7 @@ function FastCheckImpl({
   palette,
   onPress,
   tight = false,
+  logKey,
 }: {
   state: FastState;
   /** The fasting record has been read; until then the pill takes no press. */
@@ -36,6 +38,8 @@ function FastCheckImpl({
    * taller than the days ahead.
    */
   tight?: boolean;
+  /** `date|fast`, so that it answers its own tap. */
+  logKey?: string;
 }) {
   const { t } = useTranslation();
   const label =
@@ -45,6 +49,7 @@ function FastCheckImpl({
         ? t('ramadan.fastCheckNot', 'Not fasting')
         : t('ramadan.fastCheck', 'Fast');
   return (
+    <Burst plain size={0} color={palette.accentSolid} on={logKey}>
     <Pressable
       accessibilityRole="checkbox"
       accessibilityState={{ checked: state === 'fasted', disabled: !ready }}
@@ -73,6 +78,7 @@ function FastCheckImpl({
         {label}
       </Text>
     </Pressable>
+    </Burst>
   );
 }
 

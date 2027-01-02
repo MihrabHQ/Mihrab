@@ -67,7 +67,7 @@ import {
   phoneDaysOf,
   type ClockedTimings,
 } from '../utils/prayerTimes';
-import { setTodaysMaghrib } from '../hijri/islamicDay';
+import { setSunsetToday, setTodaysMaghrib } from '../hijri/islamicDay';
 import { setCarPrayerDays } from '../car/carNextPrayer';
 import { setCarShowsNextPrayer } from '../car/carCatalogue';
 import { setHijriUserMonthStarts } from '../hijri/calendar';
@@ -355,11 +355,9 @@ export async function republishWidgetPayload(
      * absence of one.
      */
     try {
-      setTodaysMaghrib(
-        settings.islamicDayFromMaghrib && window[0]?.Maghrib
-          ? eventAt('Maghrib', window[0], now)
-          : null,
-      );
+      const maghrib = window[0]?.Maghrib ? eventAt('Maghrib', window[0], now) : null;
+      setSunsetToday(maghrib);
+      setTodaysMaghrib(settings.islamicDayFromMaghrib ? maghrib : null);
     } catch (quietError) {
       quiet('widget/republishWidgetPayload', quietError);
       // `extractClock` THROWS on a clock it cannot read, and this call sits
@@ -367,6 +365,7 @@ export async function republishWidgetPayload(
       // worth having and not worth taking the widget down for: unknown
       // means the civil day, which is what every caller did before this
       // existed, so failing here costs nothing that was working.
+      setSunsetToday(null);
       setTodaysMaghrib(null);
     }
 

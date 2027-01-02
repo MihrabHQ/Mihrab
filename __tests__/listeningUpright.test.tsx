@@ -25,6 +25,11 @@ const Side = ({ r, resume, fits = true }: { r: Recite; resume?: string; fits?: b
 );
 let tree: ReturnType<typeof create> | undefined;
 const show = (el: React.ReactElement) => act(() => void (tree ? tree.update(el) : (tree = create(el))));
+/** A bar comes and goes in under a third of a second (useEnterExit). */
+const settle = () => act(() => void jest.advanceTimersByTime(600));
+beforeEach(() => void jest.useFakeTimers());
+afterEach(() => void jest.useRealTimers());
+
 const all = (id: string) => tree!.root.findAll(n => n.props.testID === id);
 const has = (id: string) => all(id).length > 0;
 const press = (id: string) => act(() => all(id).find(n => typeof n.props.onPress === 'function')!.props.onPress());
@@ -50,6 +55,7 @@ it('something to say: its words at the foot, its buttons still in the margin and
   expect(has('recite-still-yes')).toBe(true);
   expect(all('recite-stop').filter(n => n.props.accessibilityRole === 'button' && typeof n.type === 'string')).toHaveLength(1);
   show(<Side r={recite({})} />);
+  settle();
   expect(has('page-bar-pill')).toBe(false);
 });
 

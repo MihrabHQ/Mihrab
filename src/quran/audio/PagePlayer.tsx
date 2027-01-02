@@ -13,6 +13,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 import { useTranslation } from 'react-i18next';
 import { ChoiceSheet } from '../../components/ui/ChoiceSheet';
 import { useAppPalette } from '../../hooks/useAppPalette';
+import { useLastOf } from '../../hooks/useEnterExit';
 import { cardEdgeStyle } from '../../theme/chrome';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
@@ -77,7 +78,9 @@ function Playing({ page, onPressWords }: { page: number; onPressWords: () => voi
   'use no memo';
   const { t, i18n } = useTranslation();
   const { chrome, small } = useBarLook();
-  const { active, playing, loading, reciterId, looping, range } = usePlaybackStatus();
+  const { active: now, playing, loading, reciterId, looping, range } = usePlaybackStatus();
+  // Closed, it is drawn on its way out with the words it had (pageBar.tsx).
+  const active = useLastOf(now);
   const prefs = useQuranPrefs();
   if (!active) return null;
   const meta = findSurah(active.surah);

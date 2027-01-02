@@ -484,6 +484,8 @@
     "logLateByClockHelp": "Jika Anda mencatat salat dari notifikasinya, layar alarm, atau widget setelah separuh waktunya lewat, salat itu dicatat terlambat, bukan tepat waktu. Catatan di dalam aplikasi tidak terpengaruh.",
     "clearAlertsWhenPrayed": "Hentikan pengingat salat setelah dicatat",
     "clearAlertsWhenPrayedHelp": "Saat Anda mencatat salat sebagai sudah dikerjakan, yang masih menunggunya dihapus: pengingat yang ditunda, pemberitahuan iqamah, pengingat sebelum salat, dan mode senyap ponsel untuk salat itu. Pemberitahuan pada waktu salat itu sendiri tidak terpengaruh.",
+    "duaWhenLogged": "Doa saat mencatat",
+    "duaWhenLoggedHelp": "Saat Anda mencatat salat, sunnahnya, atau puasa, pemberitahuan kecil membawakan doa untuknya, atau pahala yang disebut dalam hadis. Ketuk untuk membacanya seluruhnya. Ia hilang dengan sendirinya.",
     "methodUpdates": "Pembaruan metode",
     "methodUpdatesHelp": "Saat perhitungan suatu otoritas dikoreksi, Mihrab mengambil metode yang sudah dikoreksi dari repositorinya sendiri tanpa menunggu pembaruan aplikasi. Setiap metode ditandatangani oleh Mihrab dan diuji di perangkat ini sebelum menghitung waktu.",
     "methodUpdatesHelpFdroid": "Ini mengunduh kode dari repositori Mihrab di GitHub yang tidak dibangun atau diperiksa oleh F-Droid. Tetap mati sampai Anda menyalakannya.",
@@ -1134,7 +1136,8 @@
       "title": "Ridha kepada Allah sebagai Tuhan"
     },
     "morning_05_ilm_nafi": {
-      "title": "Ilmu yang bermanfaat, rezeki yang baik, amal yang diterima"
+      "title": "Ilmu yang bermanfaat, rezeki yang baik, amal yang diterima",
+      "translation": "Ya Allah, aku memohon kepada-Mu ilmu yang bermanfaat, rezeki yang baik, dan amal yang diterima."
     },
     "morning_06_bika_asbahna": {
       "title": "Dengan-Mu kami memasuki pagi"
@@ -1161,7 +1164,8 @@
       "title": "Dengan nama Allah yang dengan nama-Nya tiada apa pun yang membahayakan"
     },
     "morning_14_subhan_allah_adada_khalqih": {
-      "title": "Mahasuci Allah sebanyak ciptaan-Nya"
+      "title": "Mahasuci Allah sebanyak ciptaan-Nya",
+      "translation": "Mahasuci Allah sebanyak jumlah makhluk-Nya; Mahasuci Allah sejauh keridaan-Nya; Mahasuci Allah seberat Arasy-Nya; Mahasuci Allah sebanyak tinta kalimat-kalimat-Nya."
     },
     "morning_15_afini_fi_badani": {
       "title": "Berilah aku afiat pada badan, pendengaran, dan penglihatan"
@@ -1245,19 +1249,24 @@
       "title": "Tasbih, Tahmid, Takbir, Tahlil"
     },
     "afterPrayer_astaghfirullah": {
-      "title": "Memohon ampunan"
+      "title": "Memohon ampunan",
+      "translation": "Aku memohon ampun kepada Allah."
     },
     "afterPrayer_allahumma_antas_salam": {
-      "title": "Ya Allah, Engkau-lah As-Salam (sumber damai)"
+      "title": "Ya Allah, Engkau-lah As-Salam (sumber damai)",
+      "translation": "Ya Allah, Engkaulah As-Salam dan dari-Mu keselamatan. Mahaberkah Engkau, wahai Pemilik keagungan dan kemuliaan."
     },
     "afterPrayer_subhanallah_33": {
-      "title": "Tasbih (33 × 3)"
+      "title": "Tasbih (33 × 3)",
+      "translation": "Mahasuci Allah, segala puji bagi Allah, Allah Mahabesar."
     },
     "afterPrayer_three_quls": {
-      "title": "Surah al-Ikhlas, al-Falaq, an-Nas setelah setiap salat fardhu"
+      "title": "Surah al-Ikhlas, al-Falaq, an-Nas setelah setiap salat fardhu",
+      "translation": "Bacalah tiga surah Qul setiap selesai salat fardu (tiga kali setelah Subuh dan Magrib)."
     },
     "afterPrayer_ayat_kursi": {
-      "title": "Ayat al-Kursi setelah setiap salat fardhu"
+      "title": "Ayat al-Kursi setelah setiap salat fardhu",
+      "translation": "Siapa yang membaca Ayat Kursi setiap selesai salat fardu, tidak ada yang menghalanginya masuk surga selain kematian."
     },
     "food_before": {
       "title": "Sebelum makan — bismillah"
@@ -1353,7 +1362,8 @@
       "title": "Saat seseorang berbuat kebaikan kepadamu"
     },
     "forgiveness_sayyidul": {
-      "title": "Sayyidul Istighfar"
+      "title": "Sayyidul Istighfar",
+      "translation": "Ya Allah, Engkau Rabbku, tidak ada yang berhak disembah selain Engkau. Engkau menciptakanku, dan aku hamba-Mu. Aku memegang perjanjian dan janji-Mu semampuku. Aku berlindung kepada-Mu dari keburukan yang telah kuperbuat. Aku mengakui nikmat-Mu kepadaku dan aku mengakui dosaku, maka ampunilah aku, karena tidak ada yang mengampuni dosa selain Engkau."
     },
     "forgiveness_rabbi_ighfir": {
       "title": "Bertaubat kepada Allah"
@@ -1510,10 +1520,12 @@
       "title": "Iftitah — Allah Mahabesar"
     },
     "prayer_night_jibril": {
-      "title": "Iftitah salat malam — Tuhan Jibril"
+      "title": "Iftitah salat malam — Tuhan Jibril",
+      "translation": "Ya Allah, Rabb Jibril, Mikail, dan Israfil, Pencipta langit dan bumi, Yang Mengetahui yang gaib dan yang nyata: Engkau memutuskan di antara hamba-hamba-Mu dalam apa yang mereka perselisihkan. Tunjukilah aku, dengan izin-Mu, kepada kebenaran dalam apa yang diperselisihkan. Engkau menunjuki siapa yang Engkau kehendaki ke jalan yang lurus."
     },
     "prayer_night_light": {
-      "title": "Saat bangun untuk salat malam"
+      "title": "Saat bangun untuk salat malam",
+      "translation": "Ya Allah, bagi-Mu segala puji: Engkaulah Penegak langit dan bumi serta siapa yang ada di dalamnya. Bagi-Mu segala puji: milik-Mu kerajaan langit dan bumi serta siapa yang ada di dalamnya. Bagi-Mu segala puji: Engkaulah cahaya langit dan bumi serta siapa yang ada di dalamnya. Bagi-Mu segala puji: Engkaulah Raja langit dan bumi. Bagi-Mu segala puji: Engkaulah Yang Mahabenar, janji-Mu benar, perjumpaan dengan-Mu benar, firman-Mu benar, surga itu benar, neraka itu benar, para nabi itu benar, Muhammad ﷺ itu benar, dan hari Kiamat itu benar. Ya Allah, kepada-Mu aku berserah diri, kepada-Mu aku beriman, kepada-Mu aku bertawakal, kepada-Mu aku kembali; dengan-Mu aku berhujah dan kepada-Mu aku mengadukan perkaraku. Maka ampunilah apa yang telah kudahulukan dan apa yang kuakhirkan, apa yang kusembunyikan dan apa yang kutampakkan. Engkaulah yang mendahulukan dan Engkaulah yang mengakhirkan; tidak ada tuhan selain Engkau."
     },
     "prayer_ruku_azim": {
       "title": "Rukuk — Mahasuci Tuhanku Yang Mahaagung"
@@ -1543,7 +1555,8 @@
       "title": "Sujud — ampunilah semua dosaku"
     },
     "prayer_sujud_refuge": {
-      "title": "Sujud — berlindung pada rida-Mu"
+      "title": "Sujud — berlindung pada rida-Mu",
+      "translation": "Ya Allah, aku berlindung dengan rida-Mu dari murka-Mu, dan dengan maaf-Mu dari hukuman-Mu, dan aku berlindung kepada-Mu dari-Mu. Aku tidak mampu menghitung pujian bagi-Mu; Engkau sebagaimana Engkau memuji diri-Mu."
     },
     "prayer_sujud_dominion": {
       "title": "Rukuk dan sujud dalam salat malam"
@@ -1561,7 +1574,8 @@
       "title": "Sebelum salam — berlindung dari empat perkara"
     },
     "prayer_end_wronged": {
-      "title": "Sebelum salam — aku telah menzalimi diriku"
+      "title": "Sebelum salam — aku telah menzalimi diriku",
+      "translation": "Ya Allah, aku telah banyak menzalimi diriku, dan tidak ada yang mengampuni dosa selain Engkau. Maka ampunilah aku dengan ampunan dari sisi-Mu dan rahmatilah aku. Engkaulah Maha Pengampun, Maha Penyayang."
     },
     "prayer_end_before_after": {
       "title": "Sebelum salam — yang telah lalu dan yang kemudian"
@@ -1573,37 +1587,47 @@
       "title": "Sebelum salam — Yang Maha Esa, tempat bergantung"
     },
     "prayer_qunut": {
-      "title": "Qunut witir"
+      "title": "Qunut witir",
+      "translation": "Ya Allah, berilah aku petunjuk di antara orang yang Engkau beri petunjuk, berilah aku kesejahteraan di antara orang yang Engkau beri kesejahteraan, uruslah aku di antara orang yang Engkau urus, berkahilah aku dalam apa yang Engkau berikan, dan lindungilah aku dari keburukan apa yang Engkau tetapkan. Engkaulah yang menetapkan, dan tidak ada yang menetapkan atas-Mu. Tidak akan hina orang yang Engkau tolong, dan tidak akan mulia orang yang Engkau musuhi. Mahaberkah Engkau, Rabb kami, dan Mahatinggi."
     },
     "prayer_after_witr": {
-      "title": "Setelah witir"
+      "title": "Setelah witir",
+      "translation": "Mahasuci Raja Yang Mahakudus."
     },
     "afterPrayer_none_withholds": {
-      "title": "Tiada yang dapat menahan pemberian-Mu"
+      "title": "Tiada yang dapat menahan pemberian-Mu",
+      "translation": "Tidak ada tuhan selain Allah semata, tiada sekutu bagi-Nya. Milik-Nya kerajaan dan milik-Nya pujian, dan Dia Mahakuasa atas segala sesuatu. Ya Allah, tidak ada yang dapat menahan apa yang Engkau beri, tidak ada yang dapat memberi apa yang Engkau tahan, dan kekayaan tidak bermanfaat bagi pemiliknya di hadapan-Mu."
     },
     "afterPrayer_sincere": {
-      "title": "Ikhlas kepada-Nya dalam beragama"
+      "title": "Ikhlas kepada-Nya dalam beragama",
+      "translation": "Tidak ada tuhan selain Allah semata, tiada sekutu bagi-Nya. Milik-Nya kerajaan dan milik-Nya pujian, dan Dia Mahakuasa atas segala sesuatu. Tidak ada daya dan kekuatan kecuali dengan Allah. Tidak ada tuhan selain Allah, dan kami tidak menyembah selain Dia. Milik-Nya nikmat, milik-Nya karunia, dan milik-Nya pujian yang baik. Tidak ada tuhan selain Allah; kami ikhlas kepada-Nya dalam beragama, walaupun orang-orang kafir tidak suka."
     },
     "afterPrayer_help_me": {
-      "title": "Tolonglah aku mengingat-Mu"
+      "title": "Tolonglah aku mengingat-Mu",
+      "translation": "Ya Allah, tolonglah aku untuk mengingat-Mu, bersyukur kepada-Mu, dan beribadah kepada-Mu dengan baik."
     },
     "afterPrayer_day_raised": {
-      "title": "Lindungi aku dari azab-Mu"
+      "title": "Lindungi aku dari azab-Mu",
+      "translation": "Ya Rabbku, lindungilah aku dari azab-Mu pada hari Engkau membangkitkan, atau mengumpulkan, hamba-hamba-Mu."
     },
     "afterPrayer_miserliness": {
-      "title": "Berlindung dari sifat pengecut dan kepikunan"
+      "title": "Berlindung dari sifat pengecut dan kepikunan",
+      "translation": "Ya Allah, aku berlindung kepada-Mu dari kekikiran, aku berlindung kepada-Mu dari sifat pengecut, aku berlindung kepada-Mu dari dikembalikan ke usia yang paling lemah, aku berlindung kepada-Mu dari fitnah dunia, dan aku berlindung kepada-Mu dari azab kubur."
     },
     "mosque_entering_refuge": {
       "title": "Masuk masjid — berlindung kepada Allah Yang Mahaagung"
     },
     "mosque_walking_light": {
-      "title": "Menuju salat — doa memohon cahaya"
+      "title": "Menuju salat — doa memohon cahaya",
+      "translation": "Ya Allah, jadikanlah cahaya di hatiku dan cahaya di lisanku; jadikanlah cahaya di pendengaranku dan cahaya di penglihatanku; jadikanlah cahaya di belakangku dan cahaya di depanku; jadikanlah cahaya di atasku dan cahaya di bawahku. Ya Allah, berilah aku cahaya."
     },
     "fasting_breaking": {
-      "title": "Saat berbuka puasa"
+      "title": "Saat berbuka puasa",
+      "translation": "Telah hilang dahaga, telah basah urat-urat, dan telah tetap pahala, insya Allah."
     },
     "fasting_host": {
-      "title": "Untuk yang memberimu buka puasa"
+      "title": "Untuk yang memberimu buka puasa",
+      "translation": "Semoga orang-orang yang berpuasa berbuka di tempat kalian, orang-orang saleh makan makanan kalian, dan para malaikat mendoakan kalian."
     },
     "fasting_insulted": {
       "title": "Saat dicaci ketika berpuasa"
@@ -1693,7 +1717,8 @@
       "title": "Ampunilah kesalahan dan kebodohanku"
     },
     "forgiveness_accept_repentance": {
-      "title": "Ampunilah aku dan terimalah tobatku"
+      "title": "Ampunilah aku dan terimalah tobatku",
+      "translation": "Ya Rabbku, ampunilah aku dan terimalah tobatku. Engkaulah Maha Penerima tobat, Maha Penyayang."
     },
     "protection_knowledge_heart": {
       "title": "Berlindung dari ilmu yang tak bermanfaat"
@@ -1714,7 +1739,8 @@
       "title": "Berlindung dari kemiskinan dan kezaliman"
     },
     "protection_disbelief_poverty": {
-      "title": "Berlindung dari kekufuran dan kemiskinan"
+      "title": "Berlindung dari kekufuran dan kemiskinan",
+      "translation": "Ya Allah, aku berlindung kepada-Mu dari kekufuran, kefakiran, dan azab kubur."
     },
     "protection_sudden_death": {
       "title": "Berlindung dari kematian yang tragis"
@@ -1795,7 +1821,8 @@
       "title": "Setelah minum susu"
     },
     "fasting_mercy": {
-      "title": "Saat berbuka — dengan rahmat-Mu"
+      "title": "Saat berbuka — dengan rahmat-Mu",
+      "translation": "Ya Allah, aku memohon kepada-Mu, dengan rahmat-Mu yang meliputi segala sesuatu, agar Engkau mengampuniku."
     },
     "hajj_arafah": {
       "title": "Pada hari Arafah"
@@ -1945,7 +1972,8 @@
       "title": "Sebelum membaca — berlindung dari setan"
     },
     "prayer_night_begin": {
-      "title": "Memulai salat malam — tunjukilah dan berilah aku rezeki"
+      "title": "Memulai salat malam — tunjukilah dan berilah aku rezeki",
+      "translation": "Ya Allah, ampunilah aku, tunjukilah aku, berilah aku rezeki, dan sejahterakanlah aku. Aku berlindung kepada Allah dari kesempitan pada hari Kiamat."
     },
     "prayer_sujud_praise": {
       "title": "Rukuk atau sujud — tasbih dan tahmid"
@@ -1975,10 +2003,12 @@
       "title": "Sebelum salam — surga dan perlindungan dari neraka"
     },
     "afterPrayer_fire_seven": {
-      "title": "Setelah Subuh dan Magrib — lindungi aku dari neraka"
+      "title": "Setelah Subuh dan Magrib — lindungi aku dari neraka",
+      "translation": "Ya Allah, selamatkanlah aku dari neraka."
     },
     "afterPrayer_set_right": {
-      "title": "Perbaikilah agama dan duniaku"
+      "title": "Perbaikilah agama dan duniaku",
+      "translation": "Ya Allah, perbaikilah agamaku yang Engkau jadikan pelindung bagiku, dan perbaikilah duniaku yang di dalamnya Engkau jadikan penghidupanku. Ya Allah, aku berlindung dengan rida-Mu dari murka-Mu, aku berlindung dengan maaf-Mu dari pembalasan-Mu, dan aku berlindung kepada-Mu dari-Mu. Tidak ada yang dapat menahan apa yang Engkau beri dan tidak ada yang dapat memberi apa yang Engkau tahan, dan kekayaan seseorang tidak bermanfaat baginya di hadapan-Mu."
     },
     "mosque_entering_bismillah": {
       "title": "Masuk masjid — ampunilah aku dan bukalah rahmat-Mu"
@@ -2179,7 +2209,8 @@
       "title": "Kepada anak yang memakai baju baru"
     },
     "afterPrayer_la_ilaha_illa_allah_completion": {
-      "title": "Tahlil setelah 33×3 — menggenapkan 100"
+      "title": "Tahlil setelah 33×3 — menggenapkan 100",
+      "translation": "Tidak ada tuhan selain Allah semata, tiada sekutu bagi-Nya. Milik-Nya kerajaan dan milik-Nya segala pujian, dan Dia Mahakuasa atas segala sesuatu. — Dibaca sekali setelah 33×3 untuk menggenapkan seratus; dosa-dosa diampuni walaupun sebanyak buih di lautan."
     },
     "sleep_nightmare": {
       "title": "Saat terbangun kaget atau karena mimpi buruk"
@@ -3333,6 +3364,68 @@
     "morningHelp": "Pengingat pada waktu pagi — setelah Subuh, sebelum matahari terbit.",
     "evening": "Doa petang",
     "eveningHelp": "Pengingat pada waktu petang — setelah Asar, sebelum matahari terbenam."
+  },
+  "moments": {
+    "congregation": "Berjemaah",
+    "fast": "Puasa",
+    "fastToday": "Berpuasa pada hari ini",
+    "open": "Membuka doa, atau pahalanya",
+    "another": "Yang lain",
+    "rewardTitle": "Pahalanya",
+    "complete": "Semua sunnah hari ini",
+    "log": "Catat {{what}}",
+    "more": "Lainnya untuk dicatat",
+    "holdHint": "Tahan untuk mencatat sunnahnya dan lainnya",
+    "sunnahLogged": "Sunnahnya sudah dicatat",
+    "qiyamLess": "Kurangi satu Qiyam al-Lail",
+    "holdTip": "Di Hari Ini, tahan tanda salat untuk mencatat sunnahnya juga.",
+    "reward": {
+      "river": "Bagaimana menurut kalian, jika ada sebuah sungai di depan pintu salah satu di antara kalian lalu ia mandi di sana lima kali setiap hari. Apakah masih ada tersisa kotorannya?\" Para sahabat menjawab, \"Tidak akan tersisa kotorannya walau sedikit.\" Beliau bersabda, \"Seperti itulah perumpamaan salat lima waktu, dengannya Allah menggugurkan kesalahan.",
+      "expiate": "Salat lima waktu, (salat) Jumat ke Jumat berikutnya, dan (puasa) Ramadan ke Ramadan berikutnya adalah penghapus dosa di antara keduanya jika dosa besar dijauhi.",
+      "onTime": "Aku bertanya kepada Nabi ﷺ, \"Amal apakah yang paling dicintai oleh Allah?\" Beliau bersabda, \"Salat pada waktunya.",
+      "prostrate": "Hendaknya engkau banyak bersujud kepada Allah. Sungguh, tidaklah engkau bersujud satu kali kepada Allah, melainkan dengannya Allah akan mengangkatmu satu derajat serta menggugurkan darimu satu dosa.",
+      "fard": "Allah berfirman: Tidaklah hamba-Ku mendekatkan diri kepada-Ku dengan sesuatu yang lebih Aku cintai daripada apa yang sudah Aku wajibkan kepadanya.",
+      "fajrProtected": "Siapa yang mengerjakan salat Subuh, ia berada dalam lindungan Allah.",
+      "twoCool": "Siapa yang melaksanakan salat al-bardain (Subuh dan Asar) niscaya dia masuk surga.",
+      "noFire": "Tidak akan masuk neraka orang yang salat sebelum matahari terbit dan sebelum terbenam (Subuh dan Asar).",
+      "angels": "Para malaikat bergantian mendatangi kalian pada malam dan siang hari, dan mereka berkumpul pada salat Subuh dan salat Asar. Kemudian yang bermalam di antara kalian naik, lalu Dia bertanya kepada mereka, padahal Dia lebih mengetahui: Bagaimana kalian meninggalkan hamba-hamba-Ku? Mereka menjawab: Kami meninggalkan mereka saat mereka salat, dan kami mendatangi mereka saat mereka salat.",
+      "friday": "Siapa yang berwudu lalu menyempurnakan wudunya kemudian datang ke tempat salat Jumat, lantas menyimak (khotbah) dengan saksama dan diam, maka akan diampuni (dosanya) antara Jumat itu dengan Jumat setelahnya dan ditambah tiga hari.",
+      "asrTwice": "Salat ini pernah diberikan kepada umat sebelum kalian, lalu mereka menyia-nyiakannya. Siapa yang menjaganya, baginya pahala dua kali.",
+      "degrees27": "Salat berjemaah lebih utama dua puluh tujuh derajat daripada salat sendirian.",
+      "mosque": "Siapa yang pergi ke masjid pada waktu pagi atau sore hari, niscaya Allah menyediakan satu tempat peristirahatan untuknya di surga setiap kali ia pergi di pagi atau sore hari.",
+      "steps": "Siapa yang bersuci di rumahnya lalu berjalan ke salah satu rumah Allah untuk menunaikan salah satu kewajiban dari Allah, maka dari dua langkahnya, yang satu menghapus dosa dan yang lain mengangkatnya satu derajat.",
+      "halfNight": "Siapa yang salat Isya berjemaah, seakan-akan ia salat separuh malam.",
+      "wholeNight": "Siapa yang salat Isya dan Subuh berjemaah, seperti salat semalam penuh.",
+      "crawl": "Andaikata mereka mengetahui keutamaan dalam keduanya (Isya dan Subuh), pasti mereka menghadirinya meskipun dengan merangkak.",
+      "twelve": "Tidaklah seorang hamba muslim salat dua belas rakaat karena Allah setiap hari, secara sukarela selain yang wajib, melainkan Allah membangunkan baginya rumah di surga.",
+      "twelveWhich": "Siapa yang salat dua belas rakaat dalam sehari semalam, dibangunkan baginya rumah di surga: empat sebelum Zuhur dan dua sesudahnya, dua sesudah Magrib, dua sesudah Isya, dan dua sebelum salat Subuh.",
+      "nawafil": "Allah berfirman: Hamba-Ku senantiasa mendekatkan diri kepada-Ku dengan ibadah-ibadah sunah hingga Aku mencintainya.",
+      "account": "Yang pertama kali dihisab dari seorang hamba pada hari Kiamat adalah salatnya. Jika ia menyempurnakannya, dituliskan baginya sebagai tambahan. Jika tidak, Allah berfirman kepada malaikat-Nya: Lihatlah, apakah kalian menemukan salat sunah milik hamba-Ku, lalu sempurnakanlah dengannya apa yang ia abaikan dari kewajibannya.",
+      "fajrSunnah": "Dua rakaat fajar lebih baik daripada dunia dan seisinya.",
+      "dhuhrSunnah": "Siapa yang menjaga salat sunah empat rakaat (dua kali salam) sebelum Zuhur dan empat rakaat sesudahnya, maka Allah mengharamkannya masuk neraka.",
+      "dhuhrGates": "Itulah saat pintu-pintu langit dibuka, dan aku suka amal salehku naik pada saat itu. (Tentang empat rakaat sebelum Zuhur.)",
+      "duhaJoints": "Setiap pagi, setiap persendian kalian wajib disedekahi … dan dua rakaat yang dikerjakan pada waktu duha (Dhuha) mencukupi semua itu.",
+      "duhaAwwabin": "Salat orang-orang yang kembali (pada Allah) adalah saat anak-anak unta yang disapih kepanasan.",
+      "threeCounsel": "Kekasihku (Nabi Muhammad) ﷺ telah berwasiat kepadaku dengan tiga hal: berpuasa tiga hari di setiap bulan, salat Duha dua rakaat, dan agar aku mengerjakan salat witir sebelum tidur.",
+      "witrLoved": "Allah itu ganjil (Esa) dan menyukai yang ganjil. (Witir berarti ganjil.)",
+      "nightBest": "Sebaik-baik salat setelah salat wajib adalah salat malam.",
+      "nightNear": "Waktu paling dekat antara Rabb dan hamba ialah pada bagian akhir malam. Jika engkau bisa termasuk orang yang mengingat Allah pada waktu itu, lakukanlah.",
+      "nightDescends": "Tuhan kita -Tabāraka wa Ta'ālā- turun pada setiap malam ke langit dunia ketika tersisa sepertiga akhir malam seraya berfirman, ‘Siapakah yang berdoa kepada-Ku niscaya Aku kabulkan. Siapakah yang meminta kepada-Ku niscaya Aku berikan. Dan siapakah yang memohon ampun kepada-Ku niscaya Aku ampuni?",
+      "nightHour": "Sesungguhnya pada malam hari itu ada satu waktu yang tidaklah seorang muslim tepat pada waktu itu meminta kepada Allah kebaikan perkara dunia dan akhirat, melainkan Allah pasti memberikannya kepadanya. Dan waktu itu ada pada setiap malam.",
+      "tenVerses": "Siapa yang salat malam dengan sepuluh ayat, ia tidak dicatat termasuk orang yang lalai, dan siapa yang salat dengan seratus ayat, ia dicatat termasuk orang yang taat.",
+      "fastMine": "Allah berfirman: Semua amal anak Adam ialah miliknya selain puasa. Puasa itu milik-Ku, dan Aku sendirilah yang memberikan ganjarannya.",
+      "fastJoys": "Bagi orang yang berpuasa ada dua kebahagiaan yang ia rasakan: apabila ia berbuka puasa, ia bahagia dengan berbukanya, dan apabila ia bertemu Tuhannya, ia bahagia dengan puasanya.",
+      "rayyan": "Sesungguhnya di surga ada satu pintu bernama ar-Rayyān. Pada hari Kiamat kelak, orang-orang yang berpuasa akan masuk dari pintu itu. Tidak ada seorang pun yang masuk selain mereka.",
+      "fastDay": "Siapa yang berpuasa satu hari di jalan Allah, maka Allah akan jauhkan wajahnya dari neraka sejauh perjalanan tujuh puluh tahun.",
+      "ramadan": "Siapa yang berpuasa Ramadan karena iman dan mengharapkan pahala, maka diampuni dosa-dosanya yang telah lalu.",
+      "mondayThursday": "Amalan-amalan dipaparkan (kepada Allah) pada hari Senin dan Kamis, sehingga aku lebih suka bila amalanku diangkat saat aku sedang berpuasa.",
+      "threeDays": "Berpuasa tiga hari sama dengan berpuasa setahun penuh. (Tiga hari setiap bulan.)",
+      "arafah": "Puasa hari Arafah: aku berharap kepada Allah agar menghapus dosa setahun sebelumnya dan setahun sesudahnya.",
+      "ashura": "Puasa hari Asyura: aku berharap kepada Allah agar menghapus dosa setahun sebelumnya.",
+      "shawwal": "Siapa yang berpuasa Ramadan lalu mengikutinya dengan enam hari di bulan Syawal, maka seperti berpuasa setahun penuh.",
+      "muharram": "Sebaik-baik puasa setelah Ramadan adalah puasa pada bulan Allah, Muharram.",
+      "forgot": "Siapa yang lupa sebuah salat, hendaklah ia mengerjakannya ketika mengingatnya; tidak ada kafaratnya kecuali itu."
+    }
   },
   "sunnah": {
     "none": "Tidak ada",

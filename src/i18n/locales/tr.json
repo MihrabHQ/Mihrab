@@ -484,6 +484,8 @@
     "logLateByClockHelp": "Bir namazı bildiriminden, alarm ekranından veya bir widget'tan vaktinin yarısı geçtikten sonra kaydederseniz vaktinde yerine geç olarak kaydedilir. Uygulama içinde kaydettikleriniz etkilenmez.",
     "clearAlertsWhenPrayed": "Namaz kaydedilince uyarılarını durdur",
     "clearAlertsWhenPrayedHelp": "Bir namazı kılındı olarak kaydettiğinizde, onun için hâlâ bekleyenler kaldırılır: ertelenmiş hatırlatma, kamet uyarısı, namazdan önceki hatırlatma ve telefonunuzun onun için girdiği sessiz mod. Namaz vaktindeki uyarı etkilenmez.",
+    "duaWhenLogged": "Kaydederken bir dua",
+    "duaWhenLoggedHelp": "Bir namazı, sünnetini veya bir orucu kaydettiğinde küçük bir bildirim onun için bir dua ya da bir hadisin bildirdiği mükâfatı getirir. Tamamını okumak için dokun. Kendiliğinden kaybolur.",
     "methodUpdates": "Yöntem güncellemeleri",
     "methodUpdatesHelp": "Bir kurumun hesabı düzeltildiğinde Mihrab, uygulama güncellemesini beklemek yerine düzeltilmiş yöntemi kendi deposundan alır. Her biri Mihrab tarafından imzalanır ve bir vakit hesaplamadan önce bu cihazda sınanır.",
     "methodUpdatesHelpFdroid": "Bu, Mihrab'ın GitHub'daki deposundan F-Droid'in derlemediği ve denetlemediği kodu indirir. Siz açana kadar kapalı kalır.",
@@ -1134,7 +1136,8 @@
       "title": "Rabb olarak Allah’tan razıyım"
     },
     "morning_05_ilm_nafi": {
-      "title": "Faydalı ilim, helâl rızık, makbul amel"
+      "title": "Faydalı ilim, helâl rızık, makbul amel",
+      "translation": "Allah’ım, Senden faydalı ilim, hoş bir rızık ve kabul edilmiş amel isterim."
     },
     "morning_06_bika_asbahna": {
       "title": "Seninle sabahladık"
@@ -1161,7 +1164,8 @@
       "title": "Adıyla hiçbir şeyin zarar veremediği Allah’ın adıyla"
     },
     "morning_14_subhan_allah_adada_khalqih": {
-      "title": "Allah’ı yarattıklarının sayısınca tesbih ederim"
+      "title": "Allah’ı yarattıklarının sayısınca tesbih ederim",
+      "translation": "Yarattıklarının sayısınca Allah’ı tesbih ederim; kendisinin razı olacağı kadar Allah’ı tesbih ederim; Arş’ının ağırlığınca Allah’ı tesbih ederim; kelimelerinin mürekkebi kadar Allah’ı tesbih ederim."
     },
     "morning_15_afini_fi_badani": {
       "title": "Bedenime, işitmeme ve görmeme afiyet ver"
@@ -1245,19 +1249,24 @@
       "title": "Tesbih, Tahmid, Tekbir, Tehlîl"
     },
     "afterPrayer_astaghfirullah": {
-      "title": "Bağışlanma dileme"
+      "title": "Bağışlanma dileme",
+      "translation": "Allah’tan bağışlanma dilerim."
     },
     "afterPrayer_allahumma_antas_salam": {
-      "title": "Allah’ım, sen Selâm’sın"
+      "title": "Allah’ım, sen Selâm’sın",
+      "translation": "Allah’ım, Sen Selâm’sın ve selâm Sendendir. Ey celâl ve ikram sahibi, Sen ne yücesin."
     },
     "afterPrayer_subhanallah_33": {
-      "title": "Tesbih (33 × 3)"
+      "title": "Tesbih (33 × 3)",
+      "translation": "Allah’ı tesbih ederim, hamd Allah’a mahsustur, Allah en büyüktür."
     },
     "afterPrayer_three_quls": {
-      "title": "Her farz namazdan sonra İhlas, Felak ve Nâs sureleri"
+      "title": "Her farz namazdan sonra İhlas, Felak ve Nâs sureleri",
+      "translation": "Her farz namazdan sonra üç Kul suresini oku (sabah ve akşamdan sonra üçer kez)."
     },
     "afterPrayer_ayat_kursi": {
-      "title": "Her farz namazdan sonra Âyetü’l-Kürsî"
+      "title": "Her farz namazdan sonra Âyetü’l-Kürsî",
+      "translation": "Kim her farz namazdan sonra Âyetü’l-Kürsî’yi okursa, Cennet’e girmesine ölümden başka bir şey engel olmaz."
     },
     "food_before": {
       "title": "Yemekten önce — bismillâh"
@@ -1353,7 +1362,8 @@
       "title": "Sana iyilik yapıldığında"
     },
     "forgiveness_sayyidul": {
-      "title": "Seyyidü’l-İstiğfâr"
+      "title": "Seyyidü’l-İstiğfâr",
+      "translation": "Allah’ım, Sen benim Rabbimsin, Senden başka ibadete layık ilah yoktur. Beni Sen yarattın ve ben Senin kulunum. Gücüm yettiğince ahdine ve vaadine bağlıyım. Yaptıklarımın şerrinden Sana sığınırım. Üzerimdeki nimetini itiraf eder, günahımı da itiraf ederim; beni bağışla, çünkü günahları Senden başka bağışlayacak yoktur."
     },
     "forgiveness_rabbi_ighfir": {
       "title": "Allah’a tövbe ile yöneliş"
@@ -1510,10 +1520,12 @@
       "title": "Namaza başlarken — Allah en büyüktür"
     },
     "prayer_night_jibril": {
-      "title": "Gece namazına başlarken — Cebrail'in Rabbi"
+      "title": "Gece namazına başlarken — Cebrail'in Rabbi",
+      "translation": "Allah’ım, Cebrail’in, Mikail’in ve İsrafil’in Rabbi, göklerin ve yerin yaratıcısı, gaybı ve görüneni bilen: kullarının ayrılığa düştükleri şeylerde aralarında Sen hükmedersin. Ayrılığa düşülen hakikatte izninle beni doğruya ilet. Sen dilediğini doğru yola iletirsin."
     },
     "prayer_night_light": {
-      "title": "Gece namazına kalkınca"
+      "title": "Gece namazına kalkınca",
+      "translation": "Allah’ım, hamd Sanadır: gökleri, yeri ve onlardakileri ayakta tutan Sensin. Hamd Sanadır: göklerin, yerin ve onlardakilerin mülkü Senindir. Hamd Sanadır: göklerin, yerin ve onlardakilerin nuru Sensin. Hamd Sanadır: göklerin ve yerin Meliki Sensin. Hamd Sanadır: Sen Hak’sın, vaadin haktır, Sana kavuşmak haktır, sözün haktır, Cennet haktır, ateş haktır, peygamberler haktır, Muhammed ﷺ haktır ve kıyamet haktır. Allah’ım, Sana teslim oldum, Sana iman ettim, Sana tevekkül ettim, Sana yöneldim; Seninle mücadele ettim ve davamı Sana getirdim. Öne aldıklarımı ve geriye bıraktıklarımı, gizlediklerimi ve açığa vurduklarımı bağışla. Öne alan Sensin, geriye bırakan Sensin; Senden başka ilah yoktur."
     },
     "prayer_ruku_azim": {
       "title": "Rükû — Yüce Rabbimi tesbih ederim"
@@ -1543,7 +1555,8 @@
       "title": "Secde — bütün günahlarımı bağışla"
     },
     "prayer_sujud_refuge": {
-      "title": "Secde — Senin rızana sığınırım"
+      "title": "Secde — Senin rızana sığınırım",
+      "translation": "Allah’ım, gazabından rızana, cezalandırmandan affına sığınırım ve Senden Sana sığınırım. Sana layık övgüyü sayamam; Sen kendini övdüğün gibisin."
     },
     "prayer_sujud_dominion": {
       "title": "Gece namazında rükû ve secde"
@@ -1561,7 +1574,8 @@
       "title": "Selamdan önce — dört şeyden sığınma"
     },
     "prayer_end_wronged": {
-      "title": "Selamdan önce — kendime zulmettim"
+      "title": "Selamdan önce — kendime zulmettim",
+      "translation": "Allah’ım, kendime çok zulmettim; günahları Senden başka bağışlayacak yoktur. Katından bir bağışlama ile beni bağışla ve bana merhamet et. Sen çok bağışlayansın, çok merhametlisin."
     },
     "prayer_end_before_after": {
       "title": "Selamdan önce — önce ve sonra yaptıklarım"
@@ -1573,37 +1587,47 @@
       "title": "Selamdan önce — Bir ve Samed olan"
     },
     "prayer_qunut": {
-      "title": "Vitirde kunut"
+      "title": "Vitirde kunut",
+      "translation": "Allah’ım, hidayet verdiklerinle birlikte bana da hidayet ver, afiyet verdiklerinle birlikte bana da afiyet ver, gözettiklerinle birlikte beni de gözet, verdiklerini benim için bereketli kıl ve hükmettiğin şeyin şerrinden beni koru. Hükmeden Sensin, Sana hükmedilmez. Senin dost edindiğin zelil olmaz, Senin düşman olduğun aziz olmaz. Rabbimiz, Sen ne mübareksin ve ne yücesin."
     },
     "prayer_after_witr": {
-      "title": "Vitirden sonra"
+      "title": "Vitirden sonra",
+      "translation": "Mülkün sahibi, her eksiklikten uzak olan Allah’ı tesbih ederim."
     },
     "afterPrayer_none_withholds": {
-      "title": "Senin verdiğine engel olacak yoktur"
+      "title": "Senin verdiğine engel olacak yoktur",
+      "translation": "Allah’tan başka ilah yoktur; O tektir, ortağı yoktur. Mülk O’nundur, hamd O’nundur ve O her şeye kadirdir. Allah’ım, Senin verdiğine engel olacak yoktur, Senin vermediğini verecek yoktur; zenginin zenginliği Senin katında ona fayda vermez."
     },
     "afterPrayer_sincere": {
-      "title": "Dini O'na has kılarak"
+      "title": "Dini O'na has kılarak",
+      "translation": "Allah’tan başka ilah yoktur; O tektir, ortağı yoktur. Mülk O’nundur, hamd O’nundur ve O her şeye kadirdir. Güç ve kuvvet ancak Allah iledir. Allah’tan başka ilah yoktur ve biz ancak O’na ibadet ederiz. Nimet O’nundur, lütuf O’nundur, güzel övgü O’nundur. Allah’tan başka ilah yoktur; inkârcılar hoşlanmasa da dini yalnız O’na has kılarız."
     },
     "afterPrayer_help_me": {
-      "title": "Seni anmama yardım et"
+      "title": "Seni anmama yardım et",
+      "translation": "Allah’ım, Seni anmak, Sana şükretmek ve Sana güzelce ibadet etmek için bana yardım et."
     },
     "afterPrayer_day_raised": {
-      "title": "Beni azabından koru"
+      "title": "Beni azabından koru",
+      "translation": "Rabbim, kullarını dirilteceğin, yahut toplayacağın gün beni azabından koru."
     },
     "afterPrayer_miserliness": {
-      "title": "Korkaklıktan ve düşkün yaştan sığınma"
+      "title": "Korkaklıktan ve düşkün yaştan sığınma",
+      "translation": "Allah’ım, cimrilikten Sana sığınırım, korkaklıktan Sana sığınırım, ömrün en düşkün çağına döndürülmekten Sana sığınırım, dünya fitnesinden Sana sığınırım ve kabir azabından Sana sığınırım."
     },
     "mosque_entering_refuge": {
       "title": "Mescide girerken — Yüce Allah'a sığınırım"
     },
     "mosque_walking_light": {
-      "title": "Namaza giderken — nur duası"
+      "title": "Namaza giderken — nur duası",
+      "translation": "Allah’ım, kalbime nur, dilime nur ver; kulağıma nur, gözüme nur ver; arkama nur, önüme nur ver; üstüme nur, altıma nur ver. Allah’ım, bana nur ver."
     },
     "fasting_breaking": {
-      "title": "İftar ederken"
+      "title": "İftar ederken",
+      "translation": "Susuzluk gitti, damarlar ıslandı ve Allah dilerse mükâfat kesinleşti."
     },
     "fasting_host": {
-      "title": "Sana iftar verenlere"
+      "title": "Sana iftar verenlere",
+      "translation": "Yanınızda oruçlular iftar etsin, yemeğinizden iyiler yesin ve melekler size dua etsin."
     },
     "fasting_insulted": {
       "title": "Oruçluyken biri sana sataşırsa"
@@ -1693,7 +1717,8 @@
       "title": "Hatamı ve bilgisizliğimi bağışla"
     },
     "forgiveness_accept_repentance": {
-      "title": "Beni bağışla ve tövbemi kabul et"
+      "title": "Beni bağışla ve tövbemi kabul et",
+      "translation": "Rabbim, beni bağışla ve tövbemi kabul et. Sen tövbeleri çok kabul edensin, çok merhametlisin."
     },
     "protection_knowledge_heart": {
       "title": "Faydasız ilimden sığınma"
@@ -1714,7 +1739,8 @@
       "title": "Fakirlikten ve zulümden sığınma"
     },
     "protection_disbelief_poverty": {
-      "title": "Küfürden ve fakirlikten sığınma"
+      "title": "Küfürden ve fakirlikten sığınma",
+      "translation": "Allah’ım, küfürden, yoksulluktan ve kabir azabından Sana sığınırım."
     },
     "protection_sudden_death": {
       "title": "Feci bir ölümden sığınma"
@@ -1795,7 +1821,8 @@
       "title": "Süt içtikten sonra"
     },
     "fasting_mercy": {
-      "title": "İftar ederken — rahmetinle"
+      "title": "İftar ederken — rahmetinle",
+      "translation": "Allah’ım, her şeyi kuşatan rahmetinle Senden beni bağışlamanı dilerim."
     },
     "hajj_arafah": {
       "title": "Arefe günü"
@@ -1945,7 +1972,8 @@
       "title": "Kıraatten önce — şeytandan sığınma"
     },
     "prayer_night_begin": {
-      "title": "Gece namazına başlarken — bana hidayet ve rızık ver"
+      "title": "Gece namazına başlarken — bana hidayet ve rızık ver",
+      "translation": "Allah’ım, beni bağışla, bana hidayet ver, beni rızıklandır ve bana afiyet ver. Kıyamet gününün darlığından Allah’a sığınırım."
     },
     "prayer_sujud_praise": {
       "title": "Rükûda veya secdede — tesbih ve hamd"
@@ -1975,10 +2003,12 @@
       "title": "Selamdan önce — cennet, ve ateşten sığınma"
     },
     "afterPrayer_fire_seven": {
-      "title": "Sabah ve akşamdan sonra — beni ateşten koru"
+      "title": "Sabah ve akşamdan sonra — beni ateşten koru",
+      "translation": "Allah’ım, beni ateşten kurtar."
     },
     "afterPrayer_set_right": {
-      "title": "Dinimi ve dünyamı düzelt"
+      "title": "Dinimi ve dünyamı düzelt",
+      "translation": "Allah’ım, benim için koruyucu kıldığın dinimi düzelt ve geçimimi içine koyduğun dünyamı düzelt. Allah’ım, gazabından rızana sığınırım, cezalandırmandan affına sığınırım ve Senden Sana sığınırım. Verdiğine engel olacak yoktur, vermediğini verecek yoktur ve hiç kimsenin serveti Senin katında ona fayda vermez."
     },
     "mosque_entering_bismillah": {
       "title": "Mescide girerken — beni bağışla, rahmetini aç"
@@ -2179,7 +2209,8 @@
       "title": "Yeni elbise giyen çocuğa"
     },
     "afterPrayer_la_ilaha_illa_allah_completion": {
-      "title": "33×3 sonrası tehlil — 100’ü tamamlar"
+      "title": "33×3 sonrası tehlil — 100’ü tamamlar",
+      "translation": "Allah’tan başka ilah yoktur; O tektir, ortağı yoktur. Mülk O’nundur, hamd O’nundur ve O her şeye kadirdir. — 33×3’ten sonra yüzü tamamlamak için bir kez söylenir; günahlar deniz köpüğü kadar olsa da bağışlanır."
     },
     "sleep_nightmare": {
       "title": "Korkuyla veya kâbustan uyanınca"
@@ -3333,6 +3364,68 @@
     "morningHelp": "Sabah vaktinde bir hatırlatma — Sabah namazından sonra, gündoğumundan önce.",
     "evening": "Akşam duaları",
     "eveningHelp": "Akşam vaktinde bir hatırlatma — İkindiden sonra, günbatımından önce."
+  },
+  "moments": {
+    "congregation": "Cemaatle",
+    "fast": "Oruç",
+    "fastToday": "Bu gün oruç tutuldu",
+    "open": "Duayı veya mükâfatı açar",
+    "another": "Başka",
+    "rewardTitle": "Mükâfatı",
+    "complete": "Bu günün bütün sünnetleri",
+    "log": "{{what}} kaydet",
+    "more": "Kaydedilecek diğerleri",
+    "holdHint": "Sünnetini ve diğerlerini kaydetmek için basılı tut",
+    "sunnahLogged": "Sünneti kayıtlı",
+    "qiyamLess": "Bir Kıyamü'l-Leyl eksilt",
+    "holdTip": "Bugün sayfasında, sünnetini de kaydetmek için namazın işaretini basılı tut.",
+    "reward": {
+      "river": "Birinizin kapısının önünde bir nehir olsa, o kimse her gün bu nehirde beş defa yıkansa, kirinden bir şey kalır mı?» Sahabeler: \"O kimsenin kirinden hiçbir şey kalmaz\" dediler. Bunun üzerine Rasûlullah şöyle buyurdu: «Beş vakit namaz işte bunun gibidir. Allah beş vakit namazla günahları silip yok eder.",
+      "expiate": "Büyük günahlardan kaçınıldığı sürece beş vakit namaz, iki Cuma ve iki Ramazan, aralarında işlenen günahlara kefaret olur.",
+      "onTime": "Peygamber’e ﷺ, amellerin hangisi Allah’a en sevimlidir, diye sordum. «Vaktinde kılınan namazdır.» buyurdu.",
+      "prostrate": "Allah'a çokça secde etmelisin. Allah'a ettiğin her bir secde ile Allah seni bir derece yükseltir ve senden bir günahı siler.",
+      "fard": "Kulum bana, kendisine farz kıldığım şeylerden daha sevgili olan bir şeyle yaklaşamaz.",
+      "fajrProtected": "Sabah namazını kılan kimse Allah’ın himayesindedir.",
+      "twoCool": "İki serinlik namazını (sabah ve ikindi) kılan kimse Cennet’e girer.",
+      "noFire": "Güneş doğmadan önce ve batmadan önce namaz kılan hiç kimse ateşe girmez (sabah ve ikindi).",
+      "angels": "Gece ve gündüz melekler aranızda nöbetleşir; sabah namazında ve ikindi namazında bir araya gelirler. Sonra geceyi aranızda geçirenler yükselir ve Allah, onları en iyi bilen olduğu hâlde, sorar: Kullarımı nasıl bıraktınız? Derler ki: Onları namaz kılarken bıraktık, yanlarına da namaz kılarken varmıştık.",
+      "friday": "Bir kimse güzelce abdest alarak cuma namazına gelip, hutbeyi ses çıkarmadan dinlerse, iki cuma arasındaki ve fazladan üç günlük daha günahları bağışlanır.",
+      "asrTwice": "Bu namaz sizden öncekilere verildi, fakat onlar onu ihmal ettiler. Kim ona devam ederse mükâfatı iki kattır.",
+      "degrees27": "Cemaatle kılınan namaz, tek başına kılınan namazdan yirmi yedi derece daha faziletlidir.",
+      "mosque": "Kim sabah veya akşam mescide giderse, her gidişinde Allah ona Cennet’te bir konak hazırlar.",
+      "steps": "Kim evinde temizlenir, sonra Allah’ın farzlarından birini yerine getirmek için Allah’ın evlerinden birine yürürse, attığı iki adımdan biri bir günahı siler, diğeri onu bir derece yükseltir.",
+      "halfNight": "Kim yatsı namazını cemaatle kılarsa, gecenin yarısını namazla geçirmiş gibi olur.",
+      "wholeNight": "Kim yatsı ve sabah namazını cemaatle kılarsa, bütün geceyi namazla geçirmiş gibi olur.",
+      "crawl": "Bu ikisinde (yatsı ve sabah) ne olduğunu bilselerdi, emekleyerek de olsa gelirlerdi.",
+      "twelve": "Allah için her gün, farzların dışında kendi isteğiyle on iki rekât namaz kılan hiçbir Müslüman kul yoktur ki Allah ona Cennet’te bir ev yapmasın.",
+      "twelveWhich": "Kim bir gün ve gecede on iki rekât kılarsa, ona Cennet’te bir ev yapılır: öğleden önce dört, sonra iki; akşamdan sonra iki; yatsıdan sonra iki ve sabah namazından önce iki.",
+      "nawafil": "Kulum bana nafile ibadetlerle de yaklaşmaya devam eder. Nihayet ben onu severim.",
+      "account": "Kıyamet günü kulun ilk hesaba çekileceği şey namazıdır. Onu tam yapmışsa, ona fazladan yazılır. Tam yapmamışsa Allah meleklerine der ki: Bakın, kulumun nafile namazları var mı? Farzından eksik bıraktığını onlarla tamamlayın.",
+      "fajrSunnah": "Sabahın iki rekât sünneti, dünyadan ve içindekilerden daha hayırlıdır.",
+      "dhuhrSunnah": "Kim, öğle namazının öncesinde dört rekât ve sonrasında dört rekât namaz kılmaya devam ederse, Allah ona Cehennem ateşini haram kılar.",
+      "dhuhrGates": "Bu, gök kapılarının açıldığı bir vakittir ve o vakitte benim için salih bir amelin yükselmesini isterim. (Öğleden önceki dört rekât hakkında.)",
+      "duhaJoints": "Her sabah, her bir ekleminiz için bir sadaka gerekir … ve kuşluk vakti (Duha) kılınan iki rekât bunların hepsine yeter.",
+      "duhaAwwabin": "Allah’a çokça yönelenlerin (evvâbînin) namazı, deve yavrularının ayaklarının sıcaktan yandığı vakittedir.",
+      "threeCounsel": "Halilim (dostum) -sallallahu aleyhi ve sellem- bana şu üç şeyi; her aydan üç gün oruç tutmayı, iki rekât kuşluk (duhâ) namazı kılmayı ve uyumadan önce vitir namazını kılmayı tavsiye etti.",
+      "witrLoved": "Allah tektir, tek olanı sever. (Vitir, tek demektir.)",
+      "nightBest": "Farz namazlarından sonra en fazîletli namaz ise, gece namazıdır.",
+      "nightNear": "Rabbin kuluna en yakın olduğu vakit gecenin son bölümüdür. O saatte Allah’ı zikredenlerden olabilirsen ol.",
+      "nightDescends": "Her gece, Rabbimiz -Tebâreke ve Teâlâ- gecenin son üçte biri kaldığı zaman dünya semasına inerek şöyle buyurur: \"Bana kim dua eder, onun duasına icabet edeyim! Benden kim bir şey ister, ona dilediğini vereyim! Benden kim mağfiret diler, ona mağfiret edeyim!",
+      "nightHour": "Geceleyin öyle bir zaman vardır ki, Müslüman bir kimse o zamana rastlayıp Allah’tan dünya ve ahirete dair hayırlı bir şey dilerse, Allah ona dilediğini verir. Bu her gece böyledir.",
+      "tenVerses": "Kim gece namazında on ayetle durursa gafillerden yazılmaz; kim yüz ayetle durursa itaatkârlardan yazılır.",
+      "fastMine": "Allah buyurdu: Âdemoğlunun her ameli kendisi içindir, oruç hariç; o Benim içindir ve karşılığını Ben veririm.",
+      "fastJoys": "Oruçlunun iki sevinç anı vardır: Orucunu açtığı zaman iftar vaktinde sevinir ve Rabbine kavuştuğu zaman tuttuğu oruç dolayısıyla sevinç duyar.",
+      "rayyan": "Cennet'te Reyyân denilen bir kapı vardır ki, Kıyamet Günü o kapıdan ancak oruçlular girecek, onlardan başka kimse giremeyecektir.",
+      "fastDay": "Kim; Allah yolunda bir gün oruç tutarsa, Allah onun yüzünü Cehennem ateşinden yetmiş sonbahar (yıl) uzaklaştırır.",
+      "ramadan": "Kim iman ederek ve mükâfatını da (Allah’tan) bekleyerek Ramazan ayında oruç tutarsa, o kimsenin geçmiş günahları bağışlanır.",
+      "mondayThursday": "Ameller pazartesi ve perşembe günü (Allah’a) sunulur; amelimin oruçluyken sunulmasını isterim.",
+      "threeDays": "Her aydan üç gün oruç tutmak, bütün yıl oruç tutmak gibidir.",
+      "arafah": "Arefe günü orucu: Allah’tan umarım ki ondan önceki yıla ve ondan sonraki yıla kefaret olur.",
+      "ashura": "Aşure günü orucu: Allah’tan umarım ki ondan önceki yıla kefaret olur.",
+      "shawwal": "Kim Ramazan orucunu tutar, sonra ona Şevval’den altı gün eklerse, bütün yılı oruçlu geçirmiş gibi olur.",
+      "muharram": "Ramazan’dan sonra en faziletli oruç, Allah’ın ayı Muharrem’in orucudur.",
+      "forgot": "Kim bir namazı unutursa onu hatırladığında kılsın. Zira onun kefareti ancak budur."
+    }
   },
   "sunnah": {
     "none": "Yok",

@@ -33,6 +33,11 @@ const App = ({ node, second }: { node: React.ReactNode; second?: React.ReactNode
 );
 let tree: Tree;
 const show = (el: React.ReactElement) => act(() => void (tree ? tree.update(el) : (tree = create(el))));
+/** A bar comes and goes in under a third of a second (useEnterExit). */
+const settle = () => act(() => void jest.advanceTimersByTime(600));
+beforeEach(() => void jest.useFakeTimers());
+afterEach(() => void jest.useRealTimers());
+
 afterEach(() => {
   if (tree) act(() => tree.unmount());
   tree = undefined as unknown as Tree;
@@ -47,16 +52,23 @@ it('with no bar up, the slider is the strip and nothing floats', () => {
 
 it('a bar lies over the slider, which stays laid out, unseen, out of reach', () => {
   show(<App node={<BarWords title="al-Baqarah 5–11" sub="3 / 7" />} />);
+  settle();
   expect(has(tree, 'slider')).toBe(true);
   const [under] = tree.root.findAll(n => n.props.importantForAccessibility === 'no-hide-descendants');
   expect(under?.props.pointerEvents).toBe('none');
-  expect(StyleSheet.flatten(under?.props.style).opacity).toBe(0);
+  // Its fade runs natively, out of this tree's sight: that it has one is what shows here.
+  expect(StyleSheet.flatten(under?.props.style).opacity).toBeDefined();
   const [strip] = tree.root.findAll(n => n.props.testID === 'page-bar-strip');
   expect(StyleSheet.flatten(strip?.props.style)).toMatchObject({ position: 'absolute', top: 0, bottom: 0 });
   // The slider's own end is still there: the lock, and the way to full screen.
   expect(has(tree, 'lock')).toBe(true);
   expect(has(tree, 'page-bar-pill')).toBe(true);
   show(<App node={null} />);
+  // Closed: it is still sliding away, and the slider under it takes the touch already.
+  const [going] = tree.root.findAll(n => n.props.testID === 'page-bar-strip');
+  expect(going?.props.pointerEvents).toBe('none');
+  expect(tree.root.findAll(n => n.props.importantForAccessibility === 'no-hide-descendants').every(n => n.props.testID === 'page-bar-strip')).toBe(true);
+  settle();
   expect(has(tree, 'page-bar-strip')).toBe(false);
 });
 

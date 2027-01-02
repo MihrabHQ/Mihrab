@@ -11,10 +11,15 @@
  *
  * The screen owns the session and publishes its bar here; the reader draws it.
  * So a bar that changes with every word heard redraws itself and not the page.
+ *
+ * It comes and goes in the page's accent (`useEnterExit`): up into its place as
+ * the slider fades from it, and down as the slider comes back. The slider
+ * answers a touch from the moment the bar is closed, not when it has gone.
  */
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLayoutRtl } from '../../i18n/useLayoutRtl';
+import { useEnterExit } from '../../hooks/useEnterExit';
 import { useKeepLatest } from '../../hooks/useLatest';
 import { useActiveWordSelect } from '../audio/activeWordStore';
 import { RAIL_BUTTON_H, RAIL_GAP, RAIL_H, RAIL_PAD, RAIL_W, TALL_BUTTON_H, TALL_GAP, TALL_LINE_H, TALL_RAIL_H, type RailPlaces } from '../landscapeTurnButtons';
@@ -118,20 +123,43 @@ export function useBarLook(): Drawn {
 export function PageBarStrip({ children, trailing, ...look }: Look & { children: ReactNode; trailing?: ReactNode }) {
   const up = useBar();
   const rtl = useLayoutRtl();
+  const { drawn, leaving, t } = useEnterExit(up);
   return (
     <View style={styles.strip}>
-      <View
+      <Animated.View
         pointerEvents={up ? 'none' : 'auto'}
         accessibilityElementsHidden={up != null}
         importantForAccessibility={up ? 'no-hide-descendants' : 'auto'}
         aria-hidden={up != null}
-        style={up ? styles.unseen : null}>
+        style={drawn ? { opacity: t.interpolate({ inputRange: [0, 0.6, 1], outputRange: [1, 0, 0] }) } : null}>
         {children}
-      </View>
-      {up ? (
+      </Animated.View>
+      {drawn ? (
         <LookContext.Provider value={{ ...look, small: false }}>
-          <View testID="page-bar-strip" style={[StyleSheet.absoluteFill, styles.row, styles.inStrip]}>
-            <View style={[styles.row, styles.barInStrip, { direction: rtl ? 'rtl' : 'ltr' }]}>{up}</View>
+          <View
+            testID="page-bar-strip"
+            pointerEvents={leaving ? 'none' : 'auto'}
+            accessibilityElementsHidden={leaving}
+            importantForAccessibility={leaving ? 'no-hide-descendants' : 'auto'}
+            style={[StyleSheet.absoluteFill, styles.row, styles.inStrip]}>
+            {/* In the accent: a line drawn out from the middle as the bar
+                comes, and drawn back in as it goes. */}
+            <Animated.View
+              pointerEvents="none"
+              style={[
+                styles.sweep,
+                { backgroundColor: look.chrome.accent, opacity: passing(t), transform: [{ scaleX: t }] },
+              ]}
+            />
+            <Animated.View
+              style={[
+                styles.row,
+                styles.barInStrip,
+                { direction: rtl ? 'rtl' : 'ltr' },
+                { opacity: t, transform: [{ translateY: t.interpolate({ inputRange: [0, 1], outputRange: [14, 0] }) }] },
+              ]}>
+              {drawn}
+            </Animated.View>
             {trailing}
           </View>
         </LookContext.Provider>
@@ -140,19 +168,41 @@ export function PageBarStrip({ children, trailing, ...look }: Look & { children:
   );
 }
 
+/** Seen on the way, and at neither end. */
+const passing = (t: Animated.Value) => t.interpolate({ inputRange: [0, 0.35, 1], outputRange: [0, 1, 0] });
+
 /** Where there is no strip: over the foot of the page, which does not move for it. */
 export function PageBarPill({ railFits = false, ...look }: Look & { railFits?: boolean }) {
-  const up = usePillWords(railFits);
-  if (!up) return null;
+  const { drawn, leaving, t } = useEnterExit(usePillWords(railFits));
+  if (!drawn) return null;
   return (
     <LookContext.Provider value={{ ...look, small: true }}>
-      <View pointerEvents="box-none" style={styles.pillWrap}>
-        <View testID="page-bar-pill" style={[styles.row, styles.pill, { backgroundColor: look.chrome.card, borderColor: look.chrome.muted }]}>
-          {up}
-        </View>
+      <View pointerEvents={leaving ? 'none' : 'box-none'} style={styles.pillWrap}>
+        <Animated.View
+          testID="page-bar-pill"
+          style={[
+            styles.row,
+            styles.pill,
+            { backgroundColor: look.chrome.card, borderColor: look.chrome.muted },
+            {
+              opacity: t,
+              transform: [
+                { translateY: t.interpolate({ inputRange: [0, 1], outputRange: [22, 0] }) },
+                { scale: t.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1] }) },
+              ],
+            },
+          ]}>
+          {drawn}
+          <Glow t={t} color={look.chrome.accent} />
+        </Animated.View>
       </View>
     </LookContext.Provider>
   );
+}
+
+/** The accent round a pill or the upright bar as it comes and goes. */
+function Glow({ t, color }: { t: Animated.Value; color: string }) {
+  return <Animated.View pointerEvents="none" style={[styles.glow, { borderColor: color, opacity: passing(t) }]} />;
 }
 
 /**
@@ -160,19 +210,28 @@ export function PageBarPill({ railFits = false, ...look }: Look & { railFits?: b
  * buttons keeps the same place for the page button under it, and stands on it.
  */
 export function PageBarRail({ places, right, ...look }: Look & { places: RailPlaces; right: number }) {
-  const up = useUpright();
+  const { drawn: up, leaving, t } = useEnterExit(useUpright());
   if (!up) return null;
   const size = up.tall ? 'tall' : 'four';
   return (
     <LookContext.Provider value={{ ...look, small: true, rail: size }}>
       <View
-        pointerEvents="box-none"
+        pointerEvents={leaving ? 'none' : 'box-none'}
         testID="page-bar-rail"
         style={[
           styles.railWrap,
           { top: places[size].rail, height: up.tall ? TALL_RAIL_H : RAIL_H, right }, // rtl-safe: the right margin in every language, as asked
         ]}>
-        <View style={[styles.rail, up.tall && styles.tallRail, { backgroundColor: look.chrome.card, borderColor: look.chrome.muted }]}>{up.rail}</View>
+        <Animated.View
+          style={[
+            styles.rail,
+            up.tall && styles.tallRail,
+            { backgroundColor: look.chrome.card, borderColor: look.chrome.muted },
+            { opacity: t, transform: [{ translateX: t.interpolate({ inputRange: [0, 1], outputRange: [22, 0] }) }] },
+          ]}>
+          {up.rail}
+          <Glow t={t} color={look.chrome.accent} />
+        </Animated.View>
       </View>
     </LookContext.Provider>
   );
@@ -301,7 +360,8 @@ const RAIL_SLOP = { top: 1, bottom: 1, left: 8, right: 8 }; // rtl-safe: the sam
 const styles = StyleSheet.create({
   // As the slider's own wrap: the pager above is the one with room to give.
   strip: { flexShrink: 0 },
-  unseen: { opacity: 0 },
+  sweep: { position: 'absolute', top: 0, start: SPACING.xl, end: SPACING.xl, height: 2, borderRadius: 1 },
+  glow: { ...StyleSheet.absoluteFill, borderRadius: RADIUS.full, borderWidth: 1.5 },
   row: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm },
   // The slider's row is the book's, pinned left to right in every language
   // (MushafPageScrubber): what is at its right end stays there. The bar

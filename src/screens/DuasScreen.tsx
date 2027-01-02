@@ -51,6 +51,7 @@ import { duaShareText, type DuaShareParts } from '../share/shareText';
 import { ShareDuaSheet } from '../duas/ShareDuaSheet';
 import { buildDuaIndex, searchDuas } from '../duas/duaSearch';
 import { duaSourceLink, verseOf, type DuaVerse } from '../duas/duaSource';
+import { inOwnWords } from '../duas/duaMeaning';
 import { sourceInArabic } from '../duas/duaSourceAr';
 import { sourceParts } from '../duas/duaSourceParts';
 import { partsOf, titleUnder, type DuaPart } from '../duas/duaParts';
@@ -243,18 +244,16 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
     ...(showTranslation && !meanAll ? [{ part: 'mean', label: 'quran.viewToggleTranslation' } as const] : []),
   ];
   /**
-   * Both aids are Latin script, in every language the app speaks.
+   * The aids are Latin script, in nearly every language the app speaks.
    *
    * The transliteration is Latin by definition — it is here FOR the
-   * reader who cannot read the line above it. The meaning is English:
-   * `duas.<id>.translation` is not in any locale file, so the
-   * `defaultValue` below is what every reader gets. Neither is a thing
-   * the reader's own direction should lay out, and for Urdu — mirrored,
-   * and shown both — it did: the paragraphs hugged the right edge with a
-   * ragged left one and their full stops came out at the start of the
-   * line. Arabic readers are shown neither, so Urdu is the whole of it
-   * today; asking the question properly keeps it right if a locale ever
-   * gains its own translations.
+   * reader who cannot read the line above it. The meaning is English
+   * except for the duas a log brings up (moments/), whose
+   * `duas.<id>.translation` is in every locale file: `inOwnWords` asks.
+   * What is English is not a thing the reader's own direction should lay
+   * out, and for Urdu — mirrored, and shown both — it did: the paragraphs
+   * hugged the right edge with a ragged left one and their full stops came
+   * out at the start of the line.
    */
   // Android cuts what hangs below the last line, and a kasra under a deep
   // letter does (seen 2026-12-28, at every size): the room for it is padding.
@@ -1145,23 +1144,21 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
                       style={[
                         styles.translation,
                         readingText.style(READING_BASE),
-                        latin.style,
+                        inOwnWords(dua.id, i18n) ? null : latin.style,
                         { color: palette.text },
                       ]}
                     >
-                      {/* Per-dua localized translation falls back to bundled
-                    English — which, today, is what every locale gets. To
-                    add another, drop entries under
-                    `duas.<id>.translation` in that locale's JSON AND
-                    teach `latin` above that they exist. Hidden entirely
-                    when the app language is Arabic. */}
-                      {latin.open}
+                      {/* A dua's own translation, or the bundled English. To
+                    add another, put it under `duas.<id>.translation` in
+                    every locale's JSON. Hidden entirely when the app
+                    language is Arabic. */}
+                      {inOwnWords(dua.id, i18n) ? '' : latin.open}
                       {part
                         ? body?.translation ?? ''
                         : t(`duas.${dua.id}.translation`, {
                             defaultValue: dua.translation,
                           })}
-                      {latin.close}
+                      {inOwnWords(dua.id, i18n) ? '' : latin.close}
                     </Text>
                   ) : null}
                   {!hadithOpen ? null : !hadithMissing ? (

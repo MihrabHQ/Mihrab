@@ -28,6 +28,7 @@ import type { AppPalette } from '../../theme/appPalette';
 import type { JournalPrayer } from '../../journal/journal';
 import { SUNNAH_UNITS } from '../../journal/sunnah';
 import { sunnahMark } from '../../practice/sunnahTheme';
+import { Burst } from '../../moments/Burst';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
 
@@ -37,10 +38,12 @@ type Props = {
   palette: AppPalette;
   /** The prayer's time has not come. Dimmed and inert, like the chips. */
   notYet?: boolean;
+  /** What it logs, so that it answers its own tap (`moments/`). */
+  logKey?: string;
   onPress: () => void;
 };
 
-function SunnahChipImpl({ prayer, count, palette, notYet, onPress }: Props) {
+function SunnahChipImpl({ prayer, count, palette, notYet, logKey, onPress }: Props) {
   const { t } = useTranslation();
   const max = SUNNAH_UNITS[prayer];
   // Asr, and anything else that carries no sunnah: draw nothing at all.
@@ -51,6 +54,7 @@ function SunnahChipImpl({ prayer, count, palette, notYet, onPress }: Props) {
   const dead = notYet === true;
 
   return (
+    <Burst plain size={0} color={palette.accentSolid} on={logKey}>
     <Pressable
       accessibilityRole="button"
       disabled={dead}
@@ -97,6 +101,7 @@ function SunnahChipImpl({ prayer, count, palette, notYet, onPress }: Props) {
             })}
       </Text>
     </Pressable>
+    </Burst>
   );
 }
 
@@ -107,6 +112,8 @@ type DuhaProps = {
   palette: AppPalette;
   /** Ishrāq has not come in (or Fajr is excused). Dimmed and inert. */
   notYet?: boolean;
+  /** What it logs, so that it answers its own tap (`moments/`). */
+  logKey?: string;
   onPress: () => void;
 };
 
@@ -114,13 +121,14 @@ type DuhaProps = {
  * Duha, beside Fajr's sunnah chip in the same pill grammar: one pip, one
  * word, dimmed until Ishrāq arrives.
  */
-function DuhaChipImpl({ done, palette, notYet, onPress }: DuhaProps) {
+function DuhaChipImpl({ done, palette, notYet, logKey, onPress }: DuhaProps) {
   const { t } = useTranslation();
   const gold = sunnahMark(palette);
   const dead = notYet === true;
   const label = t('sunnah.duha', 'Duha');
 
   return (
+    <Burst plain size={0} color={palette.accentSolid} on={logKey}>
     <Pressable
       accessibilityRole="switch"
       disabled={dead}
@@ -152,6 +160,7 @@ function DuhaChipImpl({ done, palette, notYet, onPress }: DuhaProps) {
         {label}
       </Text>
     </Pressable>
+    </Burst>
   );
 }
 

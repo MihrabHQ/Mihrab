@@ -484,6 +484,8 @@
     "logLateByClockHelp": "When you log a prayer from its notification, the alarm screen or a widget after half of its time has passed, it is recorded as late instead of on time. Prayers you log in the app are not affected.",
     "clearAlertsWhenPrayed": "Stop a prayer's alerts once it is logged",
     "clearAlertsWhenPrayedHelp": "When you log a prayer as prayed, what was still waiting for it is cleared: a snoozed reminder, its iqamah alert, the reminder before it, and the silence your phone is in for it. The alert at the prayer's own time is not affected.",
+    "duaWhenLogged": "A dua when you log",
+    "duaWhenLoggedHelp": "When you log a prayer, its sunnah or a fast, a small notice brings a dua for it, or the reward a hadith names. Press it to read it whole. It leaves by itself.",
     "methodUpdates": "Method updates",
     "methodUpdatesHelp": "When an authority's calculation is corrected, Mihrab takes the corrected method from its own repository instead of waiting for an app update. Each one is signed by Mihrab and tested on this device before it computes a time.",
     "methodUpdatesHelpFdroid": "This downloads code from Mihrab's repository on GitHub that F-Droid has not built or checked. It stays off unless you turn it on.",
@@ -1134,7 +1136,8 @@
       "title": "Pleased with Allah as Lord"
     },
     "morning_05_ilm_nafi": {
-      "title": "Beneficial knowledge, good provision, accepted deeds"
+      "title": "Beneficial knowledge, good provision, accepted deeds",
+      "translation": "O Allah, I ask You for beneficial knowledge, good provision, and accepted deeds."
     },
     "morning_06_bika_asbahna": {
       "title": "By You we enter the morning"
@@ -1161,7 +1164,8 @@
       "title": "In the name of Allah with whose name nothing harms"
     },
     "morning_14_subhan_allah_adada_khalqih": {
-      "title": "Glory be to Allah, by the number of His creation"
+      "title": "Glory be to Allah, by the number of His creation",
+      "translation": "Glory be to Allah, equal to the number of His creation; Glory be to Allah, equal to His pleasure with Himself; Glory be to Allah, equal to the weight of His Throne; Glory be to Allah, equal to the ink of His words."
     },
     "morning_15_afini_fi_badani": {
       "title": "Grant me well-being in body, hearing, and sight"
@@ -1245,19 +1249,24 @@
       "title": "Tasbih, Tahmid, Takbir, Tahlil"
     },
     "afterPrayer_astaghfirullah": {
-      "title": "Seeking forgiveness"
+      "title": "Seeking forgiveness",
+      "translation": "I seek the forgiveness of Allah."
     },
     "afterPrayer_allahumma_antas_salam": {
-      "title": "Allah is the source of peace"
+      "title": "Allah is the source of peace",
+      "translation": "O Allah, You are Peace, and from You is peace. Blessed are You, O Possessor of Majesty and Honour."
     },
     "afterPrayer_subhanallah_33": {
-      "title": "Tasbih (33 × 3)"
+      "title": "Tasbih (33 × 3)",
+      "translation": "Glory be to Allah, praise be to Allah, Allah is greater."
     },
     "afterPrayer_three_quls": {
-      "title": "Surah al-Ikhlas, al-Falaq, an-Nas after every fard prayer"
+      "title": "Surah al-Ikhlas, al-Falaq, an-Nas after every fard prayer",
+      "translation": "Recite the three Quls after every prescribed prayer (three times after Fajr and Maghrib)."
     },
     "afterPrayer_ayat_kursi": {
-      "title": "Ayat al-Kursi after every fard prayer"
+      "title": "Ayat al-Kursi after every fard prayer",
+      "translation": "Whoever recites Ayat al-Kursi after every prescribed prayer, nothing prevents him from entering Paradise except death."
     },
     "food_before": {
       "title": "Before eating — bismillah"
@@ -1353,7 +1362,8 @@
       "title": "When someone does you a kindness"
     },
     "forgiveness_sayyidul": {
-      "title": "Master supplication for forgiveness (Sayyid al-Istighfar)"
+      "title": "Master supplication for forgiveness (Sayyid al-Istighfar)",
+      "translation": "O Allah, You are my Lord, none has the right to be worshipped except You. You created me, and I am Your servant. I keep Your covenant and Your promise as much as I can. I seek refuge in You from the evil I have done. I acknowledge Your favor upon me and I acknowledge my sin — so forgive me, for none can forgive sins except You."
     },
     "forgiveness_rabbi_ighfir": {
       "title": "Turning to Allah in repentance"
@@ -1510,10 +1520,12 @@
       "title": "Opening the prayer — Allah is greatest, greatly"
     },
     "prayer_night_jibril": {
-      "title": "Opening the night prayer — Lord of Jibril"
+      "title": "Opening the night prayer — Lord of Jibril",
+      "translation": "O Allah, Lord of Jibril, Mikail and Israfil, Originator of the heavens and the earth, Knower of the unseen and the seen: You judge between Your servants in what they differ over. Guide me, by Your leave, to the truth in what is differed over. You guide whom You will to a straight path."
     },
     "prayer_night_light": {
-      "title": "On rising for the night prayer"
+      "title": "On rising for the night prayer",
+      "translation": "O Allah, praise is Yours: You sustain the heavens and the earth and all who are in them. Praise is Yours: Yours is the dominion of the heavens and the earth and all who are in them. Praise is Yours: You are the light of the heavens and the earth and all who are in them. Praise is Yours: You are the King of the heavens and the earth. Praise is Yours: You are the Truth, Your promise is the truth, the meeting with You is true, Your word is true, the Garden is true, the Fire is true, the prophets are true, Muhammad ﷺ is true, and the Hour is true. O Allah, to You I have submitted, in You I believe, on You I rely, to You I turn; by You I contend and to You I bring my case. So forgive me what I have sent ahead and what I have left behind, what I have hidden and what I have shown. You bring forward and You hold back; there is no god but You."
     },
     "prayer_ruku_azim": {
       "title": "Bowing — glory be to my Lord the Great"
@@ -1543,7 +1555,8 @@
       "title": "Prostrating — forgive me all my sins"
     },
     "prayer_sujud_refuge": {
-      "title": "Prostrating — refuge in Your pleasure"
+      "title": "Prostrating — refuge in Your pleasure",
+      "translation": "O Allah, I seek refuge in Your pleasure from Your anger, and in Your pardon from Your punishment, and I seek refuge in You from You. I cannot count the praise due to You; You are as You have praised Yourself."
     },
     "prayer_sujud_dominion": {
       "title": "Bowing and prostrating in the night prayer"
@@ -1561,7 +1574,8 @@
       "title": "Before the salam — refuge from four things"
     },
     "prayer_end_wronged": {
-      "title": "Before the salam — I have wronged myself"
+      "title": "Before the salam — I have wronged myself",
+      "translation": "O Allah, I have greatly wronged myself, and none forgives sins but You. So grant me forgiveness from You and have mercy on me. You are the Forgiving, the Merciful."
     },
     "prayer_end_before_after": {
       "title": "Before the salam — what I sent ahead and left behind"
@@ -1573,37 +1587,47 @@
       "title": "Before the salam — the One, the Eternal"
     },
     "prayer_qunut": {
-      "title": "Qunut in the witr"
+      "title": "Qunut in the witr",
+      "translation": "O Allah, guide me among those You have guided, grant me well-being among those You have granted it, take me into Your care among those You care for, bless me in what You have given, and shield me from the evil of what You have decreed. You decree, and none decrees over You. No one You befriend is humbled, and no one You oppose is honoured. Blessed are You, our Lord, and exalted."
     },
     "prayer_after_witr": {
-      "title": "After the witr"
+      "title": "After the witr",
+      "translation": "Glory be to the King, the Most Holy."
     },
     "afterPrayer_none_withholds": {
-      "title": "None can withhold what You give"
+      "title": "None can withhold what You give",
+      "translation": "There is no god but Allah alone, with no partner. His is the dominion and His is the praise, and He is able to do all things. O Allah, none can withhold what You give, none can give what You withhold, and the wealth of the wealthy is of no avail to him against You."
     },
     "afterPrayer_sincere": {
-      "title": "Sincere to Him in religion"
+      "title": "Sincere to Him in religion",
+      "translation": "There is no god but Allah alone, with no partner. His is the dominion and His is the praise, and He is able to do all things. There is no might and no power except through Allah. There is no god but Allah, and we worship none but Him. His is the favour, His is the bounty and His is the best praise. There is no god but Allah; we are sincere to Him in religion, even if the disbelievers dislike it."
     },
     "afterPrayer_help_me": {
-      "title": "Help me to remember You"
+      "title": "Help me to remember You",
+      "translation": "O Allah, help me to remember You, to thank You and to worship You well."
     },
     "afterPrayer_day_raised": {
-      "title": "Shield me from Your punishment"
+      "title": "Shield me from Your punishment",
+      "translation": "My Lord, shield me from Your punishment on the day You raise, or gather, Your servants."
     },
     "afterPrayer_miserliness": {
-      "title": "Refuge from miserliness and cowardice"
+      "title": "Refuge from miserliness and cowardice",
+      "translation": "O Allah, I seek refuge in You from miserliness, I seek refuge in You from cowardice, I seek refuge in You from being returned to the most helpless age, I seek refuge in You from the trial of this world, and I seek refuge in You from the punishment of the grave."
     },
     "mosque_entering_refuge": {
       "title": "Entering the mosque — refuge in Allah the Great"
     },
     "mosque_walking_light": {
-      "title": "On the way to the prayer — a dua for light"
+      "title": "On the way to the prayer — a dua for light",
+      "translation": "O Allah, put light in my heart and light on my tongue; put light in my hearing and light in my sight; put light behind me and light before me; put light above me and light below me. O Allah, give me light."
     },
     "fasting_breaking": {
-      "title": "On breaking the fast"
+      "title": "On breaking the fast",
+      "translation": "The thirst is gone, the veins are moist, and the reward is assured, if Allah wills."
     },
     "fasting_host": {
-      "title": "For those who give you iftar"
+      "title": "For those who give you iftar",
+      "translation": "May those who fast break their fast with you, may the righteous eat your food, and may the angels pray for you."
     },
     "fasting_insulted": {
       "title": "When someone is abusive while you fast"
@@ -1693,7 +1717,8 @@
       "title": "Forgive me my wrongs and my ignorance"
     },
     "forgiveness_accept_repentance": {
-      "title": "Forgive me and accept my repentance"
+      "title": "Forgive me and accept my repentance",
+      "translation": "My Lord, forgive me and accept my repentance. You are the Accepter of repentance, the Merciful."
     },
     "protection_knowledge_heart": {
       "title": "Refuge from knowledge that does not benefit"
@@ -1714,7 +1739,8 @@
       "title": "Refuge from poverty and from wronging others"
     },
     "protection_disbelief_poverty": {
-      "title": "Refuge from disbelief and poverty"
+      "title": "Refuge from disbelief and poverty",
+      "translation": "O Allah, I seek refuge in You from disbelief, poverty and the punishment of the grave."
     },
     "protection_sudden_death": {
       "title": "Refuge from a violent death"
@@ -1795,7 +1821,8 @@
       "title": "After drinking milk"
     },
     "fasting_mercy": {
-      "title": "On breaking the fast — by Your mercy"
+      "title": "On breaking the fast — by Your mercy",
+      "translation": "O Allah, I ask You, by Your mercy that embraces all things, to forgive me."
     },
     "hajj_arafah": {
       "title": "On the day of Arafah"
@@ -1945,7 +1972,8 @@
       "title": "Before reciting — refuge from Shaytan"
     },
     "prayer_night_begin": {
-      "title": "Beginning the night prayer — guide me and provide for me"
+      "title": "Beginning the night prayer — guide me and provide for me",
+      "translation": "O Allah, forgive me, guide me, provide for me and keep me well. I seek refuge in Allah from the narrow place on the Day of Resurrection."
     },
     "prayer_sujud_praise": {
       "title": "Bowing or prostrating — glory and praise"
@@ -1975,10 +2003,12 @@
       "title": "Before the salam — the Garden, and refuge from the Fire"
     },
     "afterPrayer_fire_seven": {
-      "title": "After Fajr and Maghrib — save me from the Fire"
+      "title": "After Fajr and Maghrib — save me from the Fire",
+      "translation": "O Allah, save me from the Fire."
     },
     "afterPrayer_set_right": {
-      "title": "Set right my religion and my life"
+      "title": "Set right my religion and my life",
+      "translation": "O Allah, set right for me my religion, which You have made a protection for me, and set right for me my worldly life, in which You have placed my living. O Allah, I seek refuge in Your pleasure from Your anger, I seek refuge in Your pardon from Your vengeance, and I seek refuge in You from You. None can withhold what You give and none can give what You withhold, and no one's fortune avails him against You."
     },
     "mosque_entering_bismillah": {
       "title": "Entering the mosque — forgive me and open Your mercy"
@@ -2179,7 +2209,8 @@
       "title": "To a child in new clothes"
     },
     "afterPrayer_la_ilaha_illa_allah_completion": {
-      "title": "Tahlil after the 33×3 — completes 100"
+      "title": "Tahlil after the 33×3 — completes 100",
+      "translation": "There is no god but Allah alone, with no partner. To Him belongs the dominion and to Him belongs all praise, and He is over all things capable. — Said once after the 33×3 to bring the dhikr to 100; sins are forgiven even if they were like the foam of the sea."
     },
     "sleep_nightmare": {
       "title": "When frightened in one's sleep"
@@ -3333,6 +3364,68 @@
     "morningHelp": "A reminder in the morning window — after Fajr, before sunrise.",
     "evening": "Evening duas",
     "eveningHelp": "A reminder in the evening window — after Asr, before sunset."
+  },
+  "moments": {
+    "congregation": "In congregation",
+    "fast": "Fast",
+    "fastToday": "Fasted this day",
+    "open": "Opens the dua, or the reward",
+    "another": "Another",
+    "rewardTitle": "Its reward",
+    "complete": "Every sunnah of this day",
+    "log": "Log {{what}}",
+    "more": "More to log",
+    "holdHint": "Hold to log its sunnah and more",
+    "sunnahLogged": "Its sunnah is logged",
+    "qiyamLess": "One Qiyam al-Layl less",
+    "holdTip": "On Today, hold a prayer's check to log its sunnah too.",
+    "reward": {
+      "river": "\"What if there was a river at the door of any of you wherein he takes a bath five times a day? Would there remain any of his filth?\" They said: Nothing of his filth would remain. He said: \"This is similar to the five prayers by means of which Allah erases sins.\"",
+      "expiate": "The five (daily) prayers, Friday prayer to the next Friday prayer, and Ramadan to the next Ramadan are expiation of the sins committed between them, so long as major sins are avoided.",
+      "onTime": "I asked the Prophet ﷺ: Which deed is dearest to Allah? He said: \"Offering prayer at its earliest appointed time.\"",
+      "prostrate": "Make frequent prostrations to Allah, for you do not make a single prostration to Allah except that Allah raises you one degree therewith and remits one sin from you therewith.",
+      "fard": "Allah said: My slave does not draw near to Me with anything dearer to Me than what I have made obligatory for him.",
+      "fajrProtected": "Whoever performs the Fajr prayer will be under the protection of Allah.",
+      "twoCool": "Whoever prays the Bardayn (Fajr and ‘Asr prayers) will enter Paradise.",
+      "noFire": "No one who prays before the sun rises and before it sets will enter the Fire (Fajr and Asr).",
+      "angels": "Angels come to you in turns by night and by day, and they meet at the Fajr prayer and the Asr prayer. Then those who spent the night among you go up, and He asks them, though He knows best about them: How did you leave My servants? They say: We left them while they were praying, and we came to them while they were praying.",
+      "friday": "He who performs ablution properly and then comes to the Friday prayer and listens to it attentively and keeps silent, his sins between that Friday and the following Friday will be forgiven, with the addition of three more days.",
+      "asrTwice": "This prayer was given to those before you, and they neglected it. Whoever keeps to it has his reward twice.",
+      "degrees27": "Praying in congregation is twenty-seven degrees better than praying alone.",
+      "mosque": "Whoever goes to the mosque in the morning or the evening, Allah has prepared an abode for him in Paradise every time he goes in the morning or the evening.",
+      "steps": "Whoever purifies himself at home and then walks to one of the houses of Allah to fulfil one of the duties Allah has laid down, of every two steps one takes away a sin and the other raises him a degree.",
+      "halfNight": "Whoever prays Isha in congregation, it is as if he stood in prayer for half the night.",
+      "wholeNight": "Whoever prays Isha and Fajr in congregation, it is like standing in prayer for a whole night.",
+      "crawl": "If they were to know the virtue of them (Isha and Fajr), they would come to them, even if they had to crawl.",
+      "twelve": "No Muslim servant prays twelve rak'ahs for Allah each day, of his own accord and beyond what is obligatory, but Allah builds him a house in Paradise.",
+      "twelveWhich": "Whoever prays twelve rak'ahs in a day and night, a house is built for him in Paradise: four before Dhuhr and two after it, two after Maghrib, two after Isha and two before the Fajr prayer.",
+      "nawafil": "Allah said: My slave continues to draw near to Me by doing supererogatory deeds until I love him.",
+      "account": "The first thing a servant is called to account for on the Day of Resurrection is his prayer. If he completed it, it is written for him as extra. If he did not, Allah says to His angels: See whether you find voluntary prayers of My servant's, and make up with them what he neglected of his obligatory ones.",
+      "fajrSunnah": "The two rak'ahs of Fajr are better than this world and all that is in it.",
+      "dhuhrSunnah": "Whoever regularly observes four Rak‘ahs before Zhuhr and four after it, Allah will make him forbidden to Hellfire.",
+      "dhuhrGates": "It is an hour in which the gates of heaven are opened, and I like a good deed of mine to go up in it. (Said of the four before Dhuhr.)",
+      "duhaJoints": "Each morning a charity is due for every joint of your body … and two rak'ahs prayed in the forenoon (Duha) are enough for all of that.",
+      "duhaAwwabin": "The prayer of the oft-returning to Allah is when weaned camels are bitten by excessive heat.",
+      "threeCounsel": "Abu Hurayrah said: My close friend ﷺ advised me with three: fasting three days of every month, the two Rak‘ahs of Duha, and performing Witr before I sleep.",
+      "witrLoved": "Allah is One, and He loves odd numbers. (Witr means odd.)",
+      "nightBest": "The most excellent prayer after what is prescribed is prayer during the night.",
+      "nightNear": "The nearest the Lord to a servant is in the course of the last part of the night. So, if you are able to be among those who remember Allah at that hour, do so.",
+      "nightDescends": "Our Lord, Glorified and Exalted, descends every night to the lowest heaven when the last third of the night remains and says: ‘Who supplicates Me so that I may answer him? Who asks Me so that I may give him? Who seeks forgiveness from Me so that I may forgive him?'",
+      "nightHour": "There is an hour at night that no Muslim happens to be asking Allah, the Almighty, any good of this world or the Hereafter except that He will give it to him, and this occurs every night.",
+      "tenVerses": "Whoever stands in the night prayer with ten verses is not written among the heedless, and whoever stands with a hundred verses is written among the devout.",
+      "fastMine": "Allah said: All the deeds of the son of Adam are for himself except for fasting, as it is, indeed, for Me, and I give reward for it.",
+      "fastJoys": "The fasting person will rejoice twice: when he breaks his fast, he rejoices, and when he meets his Lord, he rejoices at his fast.",
+      "rayyan": "There is a gate in Paradise called Ar-Rayyān through which those who fast will enter on the Day of Judgment. No one else will enter through it.",
+      "fastDay": "Whoever fasts a day in the way of Allah, Allah will keep his face away from the Fire seventy falls.",
+      "ramadan": "Whoever fasts Ramadan, out of faith and in pursuit of reward, his past sins will be forgiven.",
+      "mondayThursday": "Deeds are presented (to Allah) on Monday and Thursday. So, I like my deeds to be presented while I am fasting.",
+      "threeDays": "Fasting three days is like fasting the entire year. (Three days of each month.)",
+      "arafah": "Fasting the day of Arafah: I hope from Allah that it makes up for the sins of the year before it and the year after it.",
+      "ashura": "Fasting the day of Ashura: I hope from Allah that it makes up for the sins of the year before it.",
+      "shawwal": "Whoever fasts Ramadan and then follows it with six days of Shawwal, it is like fasting the whole year.",
+      "muharram": "The most excellent fast after Ramadan is Allah's month, Muharram.",
+      "forgot": "Whoever forgets a prayer should perform it as soon as he remembers it; there is no expiation for it except that."
+    }
   },
   "sunnah": {
     "none": "None",

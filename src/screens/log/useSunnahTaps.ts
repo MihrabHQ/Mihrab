@@ -15,7 +15,8 @@ export function useSunnahTaps({
   setOpenNote,
 }: {
   sunnahToday: SunnahDay;
-  persistSunnah: (next: SunnahLog) => Promise<void>;
+  /** `prayer`: whose sunnah it was, for what is said of it; null for Duha, Witr and the night prayer. */
+  persistSunnah: (next: SunnahLog, prayer: JournalPrayer | null) => Promise<void>;
   sunnah: SunnahLog;
   selected: string;
   hydrated: boolean;
@@ -37,6 +38,7 @@ export function useSunnahTaps({
       const current = sunnahToday[field] as number;
       void persistSunnah(
         setSunnah(sunnah, selected, { [field]: cycleSunnah(current, max) }),
+        prayer,
       );
     },
     [sunnah, selected, sunnahToday, persistSunnah],
@@ -45,24 +47,27 @@ export function useSunnahTaps({
   const onToggleWitr = useCallback(() => {
     void persistSunnah(
       setSunnah(sunnah, selected, { witr: !sunnahToday.witr }),
+      null,
     );
   }, [sunnah, selected, sunnahToday.witr, persistSunnah]);
 
   const onToggleDuha = useCallback(() => {
     void persistSunnah(
       setSunnah(sunnah, selected, { duha: !sunnahToday.duha }),
+      null,
     );
   }, [sunnah, selected, sunnahToday.duha, persistSunnah]);
 
   const onAddQiyam = useCallback(() => {
     void persistSunnah(
       setSunnah(sunnah, selected, { qiyam: sunnahToday.qiyam + 1 }),
+      null,
     );
   }, [sunnah, selected, sunnahToday.qiyam, persistSunnah]);
 
   const onResetQiyam = useCallback(() => {
     if (sunnahToday.qiyam === 0) return;
-    void persistSunnah(setSunnah(sunnah, selected, { qiyam: 0 }));
+    void persistSunnah(setSunnah(sunnah, selected, { qiyam: 0 }), null);
   }, [sunnah, selected, sunnahToday.qiyam, persistSunnah]);
 
   /**

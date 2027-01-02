@@ -16,10 +16,11 @@
  * round control in the reader.
  */
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useProgressWhileActive } from './useProgressWhileActive';
 import { useAppPalette } from '../../hooks/useAppPalette';
+import { useEnterExit } from '../../hooks/useEnterExit';
 import { cardEdgeStyle } from '../../theme/chrome';
 import { findSurah } from '../quran';
 import { findReciter } from './reciters';
@@ -46,8 +47,12 @@ export function MiniPlayer() {
   'use no memo';
   const { t } = useTranslation();
   const { palette } = useAppPalette();
-  const { active, playing, loading, reciterId, gap, looping, needsDownload, range } =
-    usePlaybackStatus();
+  const status = usePlaybackStatus();
+  const going = status.active != null;
+  // It slides up as a recitation begins, and away as it ends, with the words
+  // it had: the store is empty by then.
+  const { drawn, leaving, t: shown } = useEnterExit(going ? status : null);
+  const { active, playing, loading, reciterId, gap, looping, needsDownload, range } = drawn ?? status;
   const prefs = useQuranPrefs();
   // Only while someone is looking — see the hook. Listening from the
   // reader with the screen off used to keep this polling for the whole
@@ -60,8 +65,8 @@ export function MiniPlayer() {
   // be hidden BEFORE it is unmounted, or the dismissed-but-never-dropped
   // window keeps swallowing every touch in the app.
   useEffect(() => {
-    if (!active) setPickerVisible(false);
-  }, [active]);
+    if (!going) setPickerVisible(false);
+  }, [going]);
 
   if (!active) {
     // One last render with the sheet explicitly hidden, so RN dismisses it
@@ -91,10 +96,15 @@ export function MiniPlayer() {
   );
 
   return (
-    <View
+    <Animated.View
+      pointerEvents={leaving ? 'none' : 'auto'}
       style={[
         styles.card,
         { backgroundColor: palette.card, ...cardEdgeStyle(palette) },
+        {
+          opacity: shown,
+          transform: [{ translateY: shown.interpolate({ inputRange: [0, 1], outputRange: [28, 0] }) }],
+        },
       ]}>
       {/* Ayah progress hairline. */}
       <View style={[styles.track, { backgroundColor: palette.accentBg }]}>
@@ -239,10 +249,10 @@ export function MiniPlayer() {
       </View>
 
       <ReciterPickerSheet
-        visible={pickerVisible}
+        visible={pickerVisible && !leaving}
         onClose={() => setPickerVisible(false)}
       />
-    </View>
+    </Animated.View>
   );
 }
 

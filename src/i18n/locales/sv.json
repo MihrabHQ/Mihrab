@@ -484,6 +484,8 @@
     "logLateByClockHelp": "När du loggar en bön från dess avisering, larmskärmen eller en widget efter att halva dess tid har gått, sparas den som sen i stället för i tid. Böner du loggar i appen påverkas inte.",
     "clearAlertsWhenPrayed": "Stoppa en böns aviseringar när den är loggad",
     "clearAlertsWhenPrayedHelp": "När du loggar en bön som bedd rensas det som fortfarande väntade på den: en snoozad påminnelse, iqamah-aviseringen, påminnelsen före bönen och tystnaden telefonen är i för den. Aviseringen vid bönens egen tid påverkas inte.",
+    "duaWhenLogged": "En dua när du loggar",
+    "duaWhenLoggedHelp": "När du loggar en bön, dess sunnah eller en fasta kommer en liten notis med en dua för den, eller belöningen som en hadith nämner. Tryck på den för att läsa hela. Den försvinner av sig själv.",
     "methodUpdates": "Metoduppdateringar",
     "methodUpdatesHelp": "När en myndighets beräkning rättas hämtar Mihrab den rättade metoden från sitt eget arkiv i stället för att vänta på en appuppdatering. Varje metod är signerad av Mihrab och testas på den här enheten innan den beräknar en tid.",
     "methodUpdatesHelpFdroid": "Detta hämtar kod från Mihrabs arkiv på GitHub som F-Droid varken har byggt eller granskat. Det är avstängt tills du slår på det.",
@@ -1134,7 +1136,8 @@
       "title": "Nöjd med Allah som Herre"
     },
     "morning_05_ilm_nafi": {
-      "title": "Nyttig kunskap, god försörjning, accepterade gärningar"
+      "title": "Nyttig kunskap, god försörjning, accepterade gärningar",
+      "translation": "O Allah, jag ber Dig om nyttig kunskap, god försörjning och godtagna handlingar."
     },
     "morning_06_bika_asbahna": {
       "title": "Med Dig går vi in i morgonen"
@@ -1161,7 +1164,8 @@
       "title": "I Allahs namn — med Hans namn skadar intet"
     },
     "morning_14_subhan_allah_adada_khalqih": {
-      "title": "Pris vare Allah, så många som Hans skapelse"
+      "title": "Pris vare Allah, så många som Hans skapelse",
+      "translation": "Fri från brister är Allah, så många gånger som Hans skapelser är; fri från brister är Allah, så att Han är nöjd; fri från brister är Allah, så mycket som Hans tron väger; fri från brister är Allah, så mycket som Hans ords bläck."
     },
     "morning_15_afini_fi_badani": {
       "title": "Bevara mig i kropp, hörsel och syn"
@@ -1245,19 +1249,24 @@
       "title": "Tasbîh, Tahmîd, Takbîr, Tahlîl"
     },
     "afterPrayer_astaghfirullah": {
-      "title": "Söka förlåtelse"
+      "title": "Söka förlåtelse",
+      "translation": "Jag ber Allah om förlåtelse."
     },
     "afterPrayer_allahumma_antas_salam": {
-      "title": "Allah är fridens källa"
+      "title": "Allah är fridens källa",
+      "translation": "O Allah, Du är Freden, och från Dig kommer freden. Välsignad är Du, Du som äger majestät och ära."
     },
     "afterPrayer_subhanallah_33": {
-      "title": "Tasbîh (33 × 3)"
+      "title": "Tasbîh (33 × 3)",
+      "translation": "Fri från brister är Allah, all lovprisning tillkommer Allah, Allah är större."
     },
     "afterPrayer_three_quls": {
-      "title": "Surorna al-Ikhlas, al-Falaq, an-Nas efter varje fard-bön"
+      "title": "Surorna al-Ikhlas, al-Falaq, an-Nas efter varje fard-bön",
+      "translation": "Läs de tre Qul-surorna efter varje föreskriven bön (tre gånger efter Fajr och Maghrib)."
     },
     "afterPrayer_ayat_kursi": {
-      "title": "Ayat al-Kursi efter varje fard-bön"
+      "title": "Ayat al-Kursi efter varje fard-bön",
+      "translation": "Den som läser Ayat al-Kursi efter varje föreskriven bön, honom hindrar ingenting från att träda in i paradiset utom döden."
     },
     "food_before": {
       "title": "Före måltid — bismillah"
@@ -1353,7 +1362,8 @@
       "title": "När någon gör dig en vänlighet"
     },
     "forgiveness_sayyidul": {
-      "title": "Förlåtelsens mästardua (Sayyid al-Istighfar)"
+      "title": "Förlåtelsens mästardua (Sayyid al-Istighfar)",
+      "translation": "O Allah, Du är min Herre, ingen har rätt att tillbes utom Du. Du skapade mig, och jag är Din tjänare. Jag håller Ditt förbund och Ditt löfte så gott jag kan. Jag söker skydd hos Dig mot det onda jag har gjort. Jag erkänner Din gåva till mig och jag erkänner min synd, så förlåt mig, för ingen kan förlåta synder utom Du."
     },
     "forgiveness_rabbi_ighfir": {
       "title": "Vända sig till Allah i ånger"
@@ -1510,10 +1520,12 @@
       "title": "Bönens början — Allah är störst"
     },
     "prayer_night_jibril": {
-      "title": "Nattbönens början — Jibrils Herre"
+      "title": "Nattbönens början — Jibrils Herre",
+      "translation": "O Allah, Jibrils, Mikails och Israfils Herre, himlarnas och jordens Skapare, Du som känner det fördolda och det synliga: Du dömer mellan Dina tjänare i det de är oense om. Vägled mig, med Din tillåtelse, till sanningen i det man är oense om. Du vägleder den Du vill till en rak väg."
     },
     "prayer_night_light": {
-      "title": "När man stiger upp till nattbönen"
+      "title": "När man stiger upp till nattbönen",
+      "translation": "O Allah, lovprisningen är Din: Du upprätthåller himlarna och jorden och alla som finns i dem. Lovprisningen är Din: Ditt är herraväldet över himlarna och jorden och alla som finns i dem. Lovprisningen är Din: Du är himlarnas och jordens ljus och alla som finns i dem. Lovprisningen är Din: Du är himlarnas och jordens Konung. Lovprisningen är Din: Du är Sanningen, Ditt löfte är sant, mötet med Dig är sant, Ditt ord är sant, paradiset är sant, elden är sann, profeterna är sanna, Muhammad ﷺ är sann och Stunden är sann. O Allah, åt Dig har jag överlämnat mig, på Dig tror jag, på Dig förlitar jag mig, till Dig vänder jag mig; med Dig tvistar jag och till Dig för jag min sak. Förlåt mig därför det jag har gjort tidigare och det jag har lämnat efter mig, det jag har dolt och det jag har visat. Du för fram och Du håller tillbaka; det finns ingen gud utom Du."
     },
     "prayer_ruku_azim": {
       "title": "Bugningen — ära åt min väldige Herre"
@@ -1543,7 +1555,8 @@
       "title": "Nedfallandet — förlåt mig alla mina synder"
     },
     "prayer_sujud_refuge": {
-      "title": "Nedfallandet — skydd i Ditt välbehag"
+      "title": "Nedfallandet — skydd i Ditt välbehag",
+      "translation": "O Allah, jag söker skydd i Ditt välbehag mot Din vrede, och i Din förlåtelse mot Ditt straff, och jag söker skydd hos Dig mot Dig. Jag kan inte räkna den lovprisning som tillkommer Dig; Du är sådan som Du har lovprisat Dig själv."
     },
     "prayer_sujud_dominion": {
       "title": "Bugning och nedfallande i nattbönen"
@@ -1561,7 +1574,8 @@
       "title": "Före salam — skydd mot fyra ting"
     },
     "prayer_end_wronged": {
-      "title": "Före salam — jag har gjort orätt mot mig själv"
+      "title": "Före salam — jag har gjort orätt mot mig själv",
+      "translation": "O Allah, jag har gjort mig själv stor orätt, och ingen förlåter synder utom Du. Ge mig därför förlåtelse från Dig och förbarma Dig över mig. Du är den Förlåtande, den Barmhärtige."
     },
     "prayer_end_before_after": {
       "title": "Före salam — det jag gjort förr och senare"
@@ -1573,37 +1587,47 @@
       "title": "Före salam — den Ende, den Evige"
     },
     "prayer_qunut": {
-      "title": "Qunut i witr"
+      "title": "Qunut i witr",
+      "translation": "O Allah, vägled mig bland dem Du har väglett, ge mig välmående bland dem Du har gett det, ta mig i Din vård bland dem Du vårdar, välsigna mig i det Du har gett och skydda mig från det onda i det Du har bestämt. Du bestämmer, och ingen bestämmer över Dig. Ingen som Du är vän med förnedras, och ingen som Du är emot blir ärad. Välsignad är Du, vår Herre, och upphöjd."
     },
     "prayer_after_witr": {
-      "title": "Efter witr"
+      "title": "Efter witr",
+      "translation": "Fri från brister är Konungen, den Helige."
     },
     "afterPrayer_none_withholds": {
-      "title": "Ingen kan hålla tillbaka det Du ger"
+      "title": "Ingen kan hålla tillbaka det Du ger",
+      "translation": "Det finns ingen gud utom Allah, allena, utan medhjälpare. Hans är herraväldet och Hans är lovprisningen, och Han har makt över allt. O Allah, ingen kan undanhålla det Du ger, ingen kan ge det Du undanhåller, och den rikes rikedom gagnar honom inte inför Dig."
     },
     "afterPrayer_sincere": {
-      "title": "Uppriktiga mot Honom i tron"
+      "title": "Uppriktiga mot Honom i tron",
+      "translation": "Det finns ingen gud utom Allah, allena, utan medhjälpare. Hans är herraväldet och Hans är lovprisningen, och Han har makt över allt. Det finns ingen makt och ingen styrka utom genom Allah. Det finns ingen gud utom Allah, och vi tillber ingen utom Honom. Hans är gåvan, Hans är nåden och Hans är den vackraste lovprisningen. Det finns ingen gud utom Allah; vi är uppriktiga mot Honom i tron, även om de otroende ogillar det."
     },
     "afterPrayer_help_me": {
-      "title": "Hjälp mig att minnas Dig"
+      "title": "Hjälp mig att minnas Dig",
+      "translation": "O Allah, hjälp mig att minnas Dig, att tacka Dig och att tillbe Dig väl."
     },
     "afterPrayer_day_raised": {
-      "title": "Bevara mig från Ditt straff"
+      "title": "Bevara mig från Ditt straff",
+      "translation": "Min Herre, skydda mig från Ditt straff den dag Du återuppväcker, eller samlar, Dina tjänare."
     },
     "afterPrayer_miserliness": {
-      "title": "Skydd mot feghet och ålderdomssvaghet"
+      "title": "Skydd mot feghet och ålderdomssvaghet",
+      "translation": "O Allah, jag söker skydd hos Dig mot snålhet, jag söker skydd hos Dig mot feghet, jag söker skydd hos Dig mot att föras tillbaka till den mest hjälplösa åldern, jag söker skydd hos Dig mot denna världs prövning, och jag söker skydd hos Dig mot gravens straff."
     },
     "mosque_entering_refuge": {
       "title": "In i moskén — skydd hos Allah den Väldige"
     },
     "mosque_walking_light": {
-      "title": "På väg till bönen — en dua om ljus"
+      "title": "På väg till bönen — en dua om ljus",
+      "translation": "O Allah, lägg ljus i mitt hjärta och ljus på min tunga; lägg ljus i min hörsel och ljus i min syn; lägg ljus bakom mig och ljus framför mig; lägg ljus ovanför mig och ljus under mig. O Allah, ge mig ljus."
     },
     "fasting_breaking": {
-      "title": "När fastan bryts"
+      "title": "När fastan bryts",
+      "translation": "Törsten är borta, ådrorna är fuktade och belöningen är säker, om Allah vill."
     },
     "fasting_host": {
-      "title": "För dem som bjuder på iftar"
+      "title": "För dem som bjuder på iftar",
+      "translation": "Må de fastande bryta sin fasta hos er, må de rättfärdiga äta av er mat, och må änglarna be för er."
     },
     "fasting_insulted": {
       "title": "När någon är otrevlig medan du fastar"
@@ -1693,7 +1717,8 @@
       "title": "Förlåt mig mina fel och min okunnighet"
     },
     "forgiveness_accept_repentance": {
-      "title": "Förlåt mig och ta emot min ånger"
+      "title": "Förlåt mig och ta emot min ånger",
+      "translation": "Min Herre, förlåt mig och ta emot min ånger. Du är Den som tar emot ånger, den Barmhärtige."
     },
     "protection_knowledge_heart": {
       "title": "Skydd mot kunskap som inte gagnar"
@@ -1714,7 +1739,8 @@
       "title": "Skydd mot fattigdom och mot att göra orätt"
     },
     "protection_disbelief_poverty": {
-      "title": "Skydd mot otro och fattigdom"
+      "title": "Skydd mot otro och fattigdom",
+      "translation": "O Allah, jag söker skydd hos Dig mot otro, fattigdom och gravens straff."
     },
     "protection_sudden_death": {
       "title": "Skydd mot en våldsam död"
@@ -1795,7 +1821,8 @@
       "title": "Efter att ha druckit mjölk"
     },
     "fasting_mercy": {
-      "title": "När fastan bryts — vid Din barmhärtighet"
+      "title": "När fastan bryts — vid Din barmhärtighet",
+      "translation": "O Allah, jag ber Dig, genom Din barmhärtighet som omfattar allt, att förlåta mig."
     },
     "hajj_arafah": {
       "title": "På Arafahdagen"
@@ -1945,7 +1972,8 @@
       "title": "Före recitationen — skydd mot Shaytan"
     },
     "prayer_night_begin": {
-      "title": "Nattbönens början — led mig och försörj mig"
+      "title": "Nattbönens början — led mig och försörj mig",
+      "translation": "O Allah, förlåt mig, vägled mig, försörj mig och ge mig välmående. Jag söker skydd hos Allah mot trångmålet på Uppståndelsens dag."
     },
     "prayer_sujud_praise": {
       "title": "Bugning eller nedfallande — ära och lov"
@@ -1975,10 +2003,12 @@
       "title": "Före salam — paradiset, och skydd mot Elden"
     },
     "afterPrayer_fire_seven": {
-      "title": "Efter fajr och maghrib — rädda mig från Elden"
+      "title": "Efter fajr och maghrib — rädda mig från Elden",
+      "translation": "O Allah, rädda mig från elden."
     },
     "afterPrayer_set_right": {
-      "title": "Rätta till min religion och mitt liv"
+      "title": "Rätta till min religion och mitt liv",
+      "translation": "O Allah, ställ min religion till rätta för mig, som Du har gjort till ett skydd för mig, och ställ mitt liv i denna värld till rätta, där Du har lagt mitt uppehälle. O Allah, jag söker skydd i Ditt välbehag mot Din vrede, jag söker skydd i Din förlåtelse mot Ditt straff, och jag söker skydd hos Dig mot Dig. Ingen kan undanhålla det Du ger och ingen kan ge det Du undanhåller, och ingens rikedom gagnar honom inför Dig."
     },
     "mosque_entering_bismillah": {
       "title": "In i moskén — förlåt mig och öppna Din barmhärtighet"
@@ -2179,7 +2209,8 @@
       "title": "Till ett barn i nya kläder"
     },
     "afterPrayer_la_ilaha_illa_allah_completion": {
-      "title": "Tahlil efter 33×3 — fullbordar 100"
+      "title": "Tahlil efter 33×3 — fullbordar 100",
+      "translation": "Det finns ingen gud utom Allah, allena, utan medhjälpare. Honom tillhör herraväldet och Honom tillhör all lovprisning, och Han har makt över allt. — Sägs en gång efter 33×3 så att det blir 100; synderna förlåts även om de vore som havets skum."
     },
     "sleep_nightmare": {
       "title": "När man vaknar förskräckt eller av en mardröm"
@@ -3333,6 +3364,68 @@
     "morningHelp": "En påminnelse i morgonfönstret — efter Fajr, före soluppgången.",
     "evening": "Kvällens duaer",
     "eveningHelp": "En påminnelse i kvällsfönstret — efter Asr, före solnedgången."
+  },
+  "moments": {
+    "congregation": "I församling",
+    "fast": "Fasta",
+    "fastToday": "Fastade den här dagen",
+    "open": "Öppnar duan, eller belöningen",
+    "another": "En till",
+    "rewardTitle": "Dess belöning",
+    "complete": "All sunnah för den här dagen",
+    "log": "Logga {{what}}",
+    "more": "Mer att logga",
+    "holdHint": "Håll in för att logga dess sunnah med mera",
+    "sunnahLogged": "Dess sunnah är loggad",
+    "qiyamLess": "En Qiyam al-Layl mindre",
+    "holdTip": "I Idag: håll in en böns bock för att logga dess sunnah också.",
+    "reward": {
+      "river": "Tror ni att en person hade haft någon smuts på sig om han hade haft en flod utanför sin dörr som han badade i fem gånger om dagen?\" De svarade: \"Han skulle inte ha haft någon smuts på sig.\" Han sa: \"Det är precis som med de fem bönerna; Allah stryker bort synderna genom dem.",
+      "expiate": "De fem (dagliga) bönerna, en fredag till en annan fredag, och en ramadan till en annan ramadan stryker bort synder som förekommer däremellan så länge de större synderna undviks.",
+      "onTime": "Jag frågade profeten ﷺ vilken handling Allah älskar mest. Han svarade: ”Att be i dess bestämda tid.”",
+      "prostrate": "Gör mycket Sujud till Allah, för varje gång du gör Sujud till Allah, höjer Allah dig en grad och tar bort en synd från dig.",
+      "fard": "Allah sa: Min tjänare närmar sig inte Mig med något som är Mig kärare än det som Jag har ålagt honom.",
+      "fajrProtected": "Den som ber Fajr är under Allahs beskydd.",
+      "twoCool": "Den som ber under de två svala tiderna (Fajr och Asr) kommer att komma in i paradiset.",
+      "noFire": "Ingen som ber före solens uppgång och före dess nedgång kommer att gå in i elden (Fajr och Asr).",
+      "angels": "Änglar avlöser varandra hos er om natten och om dagen, och de möts vid Fajr-bönen och Asr-bönen. De som har tillbringat natten hos er stiger sedan upp, och Han frågar dem, fast Han känner dem bäst: Hur lämnade ni Mina tjänare? De säger: Vi lämnade dem medan de bad, och vi kom till dem medan de bad.",
+      "friday": "Den som tvagar sig och gör det väl, sedan går till fredagsbönen, lyssnar och är tyst, får sina synder mellan denna och nästa fredag förlåtna, plus tre extra dagar.",
+      "asrTwice": "Den här bönen gavs till dem som var före er, och de försummade den. Den som håller fast vid den får sin belöning två gånger.",
+      "degrees27": "Bön i församling är tjugosju grader bättre än bön på egen hand.",
+      "mosque": "Om en person går till moskén på morgonen eller kvällen, kommer Allah att förbereda en bostad för honom i paradiset, varje gång han går på morgonen eller kvällen.",
+      "steps": "Den som renar sig hemma och sedan går till ett av Allahs hus för att utföra en av de plikter Allah har ålagt: av hans två steg tar det ena bort en synd och det andra höjer honom en grad.",
+      "halfNight": "Den som ber Isha i församling, det är som om han stod i bön halva natten.",
+      "wholeNight": "Den som ber Isha och Fajr i församling, det är som att stå i bön en hel natt.",
+      "crawl": "Om de visste vilken förträfflighet de (Isha och Fajr) har, skulle de komma till dem, om så krypande.",
+      "twelve": "Ingen muslimsk tjänare ber varje dag tolv rak’ah för Allah, frivilligt och utöver det obligatoriska, utan att Allah bygger ett hus åt honom i paradiset.",
+      "twelveWhich": "Den som ber tolv rak’ah under ett dygn får ett hus byggt åt sig i paradiset: fyra före Dhuhr och två efter, två efter Maghrib, två efter Isha och två före Fajr-bönen.",
+      "nawafil": "Allah sa: Min tjänare fortsätter att närma sig Mig med frivilliga handlingar tills Jag älskar honom.",
+      "account": "Det första en tjänare ställs till svars för på Uppståndelsens dag är hans bön. Om han har fullbordat den skrivs det som extra åt honom. Om inte, säger Allah till Sina änglar: Se om ni finner frivilliga böner hos Min tjänare, och fyll med dem det han har försummat av det obligatoriska.",
+      "fajrSunnah": "De två rak’ah vid Fajr är bättre än denna värld och allt som finns i den.",
+      "dhuhrSunnah": "Den som regelbundet utför fyra Rak'ah före Dhuhr-bönen och fyra Rak'ah efter den kommer Allah att förbjuda att träda in i elden.",
+      "dhuhrGates": "Det är en stund då himlens portar öppnas, och jag tycker om att en god handling från mig stiger upp då. (Sagt om de fyra före Dhuhr.)",
+      "duhaJoints": "Varje morgon ska det ges en allmosa för varje led i kroppen på er … och för allt detta räcker två rak’ah som man ber på förmiddagen (Duha).",
+      "duhaAwwabin": "De ångerfullas bön är när kamelungarna känner hettan (i sanden).",
+      "threeCounsel": "Min älskade vän ﷺ gav mig tre råd: att fasta tre dagar varje månad, att be två Rak’ah Duha-bön och att be Witr-bönen innan jag lägger mig.",
+      "witrLoved": "Allah är En, och Han älskar det udda. (Witr betyder udda.)",
+      "nightBest": "Den bästa bönen efter den föreskrivna är bönen om natten.",
+      "nightNear": "Den tidpunkt då Herren är närmast sin tjänare är under den sista delen av natten. Om du kan vara bland dem som minns Allah vid den tiden ska du göra det.",
+      "nightDescends": "Vår Herre stiger ner till den lägsta himlen varje natt då den sista tredjedelen av natten återstår. Han säger: 'Vem tillber mig, så att jag kan besvara honom? Vem frågar mig, så att jag kan ge honom? Vem söker min förlåtelse, så att jag kan förlåta honom?",
+      "nightHour": "Det finns en stund om natten då Allah ger varje muslim som just då ber Honom om något gott i denna värld eller nästa det han ber om. Och så är det varje natt.",
+      "tenVerses": "Den som står i nattbön med tio verser skrivs inte bland de försumliga, och den som står med hundra verser skrivs bland de hängivna.",
+      "fastMine": "Allah säger: Varje handling som Adams avkomma gör är för honom själv, utom fastan – den är för Mig, och Jag belönar den.",
+      "fastJoys": "Den fastande har två glädjestunder: en när han bryter sin fasta, och en när han möter sin Herre – då gläds han över sin fasta.",
+      "rayyan": "I paradiset finns en port som kallas ar-Rayyan. Genom den går de som fastade in på Uppståndelsens dag, och ingen annan än de.",
+      "fastDay": "Om någon fastar en dag för Allahs skull så kommer Allah att hålla honom borta från elden med ett avstånd motsvarande sjuttio höstar.",
+      "ramadan": "Den som fastar Ramadan med tro och hopp (om belöning) kommer att få sina tidigare synder förlåtna.",
+      "mondayThursday": "Handlingarna läggs fram (för Allah) på måndagar och torsdagar, och jag tycker om att mina handlingar läggs fram medan jag fastar.",
+      "threeDays": "Att fasta tre dagar varje månad är som att fasta hela året.",
+      "arafah": "Fastan på Arafah-dagen: jag hoppas av Allah att den sonar året före den och året efter den.",
+      "ashura": "Fastan på Ashura-dagen: jag hoppas av Allah att den sonar året före den.",
+      "shawwal": "Den som fastar Ramadan och sedan följer upp den med sex dagar i Shawwal, det är som att fasta hela året.",
+      "muharram": "Den bästa fastan efter Ramadan är i Allahs månad, Muharram.",
+      "forgot": "Den som glömmer en bön ska be den när han kommer ihåg den. Den har ingen gottgörelse utöver det."
+    }
   },
   "sunnah": {
     "none": "Ingen",

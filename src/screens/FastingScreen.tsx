@@ -23,8 +23,10 @@ import {
   isRecommendedVoluntaryFastDay,
   liveFasts,
   type FastState,
+  markFasted,
 } from '../fasting/fasting';
 import { fastBalance } from '../fasting/balance';
+import { useAnnounce } from '../moments/announce';
 import { writeFastCleared, writeFasted, writeNotFasted } from '../fasting/fastWrites';
 import {
   addDaysKey,
@@ -152,15 +154,20 @@ export function FastingScreen() {
 
   // A grid day tapped: fasted, not fasted, or cleared.
   const [asking, setAsking] = useState<{ date: string; state: FastState } | null>(null);
+  const announce = useAnnounce();
   const answerCell = useCallback(
     (id: CellAnswer) => {
       if (!asking || !store.hydrated) return;
-      if (id === 'fasted') void writeFasted(asking.date, 'ramadan');
+      if (id === 'fasted') {
+        const before = { journal: store.journal, sunnah: store.sunnah, fasts: store.fasts };
+        announce(before, { ...before, fasts: markFasted(store.fasts, asking.date, 'ramadan') }, asking.date, null);
+        void writeFasted(asking.date, 'ramadan');
+      }
       else if (id === 'not-fasted') void writeNotFasted(asking.date);
       else void writeFastCleared(asking.date);
       setAsking(null);
     },
-    [asking, store.hydrated],
+    [asking, announce, store.hydrated, store.journal, store.sunnah, store.fasts],
   );
 
   const stateWord = (state: FastState) =>

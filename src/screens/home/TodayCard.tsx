@@ -120,6 +120,9 @@ import { LIST_LAID_OUT_LTR } from '../../utils/listLayout';
 import { Chevron, DayBarSlot, MonthGlyph, type TodayCardProps } from './todayCardParts';
 import { useSwipeUp } from './useSwipeUp';
 import { useRowLog } from './useRowLog';
+import { useLogMore } from './useLogMore';
+import { LogMoreSheet } from './LogMoreSheet';
+import { dayAt as sunnahDayAt, fieldFor, SUNNAH_UNITS } from '../../journal/sunnah';
 import { useAlertModes } from './useAlertModes';
 import { useDayPager } from './useDayPager';
 import { useTableHeight } from './useTableHeight';
@@ -207,6 +210,8 @@ function TodayCardImpl({
   const clock = useClockFormatter();
   const { settings, updateSettings } = usePrayerSettings(
     'todayTurn', 'notificationsEnabled', 'prayerAlertModes', 'notificationSound', 'ramadanConfirmEdges', 'hijriUserMonthStarts', 'launchAnimation', 'showDataStats', 'useSystemDynamicTheme', 'minimalUi', 'appearance', 'skyVariant', 'heroLook',
+    'ishraqEnabled',
+    'ishraqRule',
   );
   const settingsNow = usePrayerSettingsNow();
   // The day bar's shortcut into Minimal: not on the Mac, nor beside an
@@ -693,7 +698,30 @@ function TodayCardImpl({
   const logNow = new Date(renderClock);
   // The day's fast beside Maghrib, in Ramadan (`ramadan/fastCheck.ts`).
   const fastCheck = useFastCheck(logNow, dayClock);
-  const { question, hint, toggleLog, answerPassed, dismissQuestion } = useRowLog({ quickLog, excusedPeriodAt, openExcusedPeriod, dayAt, dayClock, offerJam, jam, t });
+  const { question, hint, toggleLog, answerPassed, dismissQuestion, notYet } = useRowLog({ quickLog, excusedPeriodAt, openExcusedPeriod, dayAt, dayClock, offerJam, jam, t });
+  // A long press on a check: everything that can be logged with the prayer.
+  const logMore = useLogMore({
+    quickLog,
+    excusedPeriodAt,
+    openExcusedPeriod,
+    dayAt,
+    dayClock,
+    place: latitude != null && longitude != null ? { latitude, longitude } : null,
+    ishraq: { on: settings.ishraqEnabled, rule: settings.ishraqRule },
+    fastOffer: fastCheck.fastOffer,
+    offerJam,
+    refuse: notYet,
+  });
+  /** What a check says beside its own status (LogCheck): how much of its sunnah is logged, and what it is of. */
+  const checkOf = (key: JournalPrayer, day: Date) => {
+    const date = dayKey(day);
+    const field = fieldFor(key);
+    const done = field ? (sunnahDayAt(practice.sunnah, date)[field] as number) : 0;
+    return {
+      sunnah: done === 0 ? ('none' as const) : done >= SUNNAH_UNITS[key] ? ('all' as const) : ('some' as const),
+      logKey: `${date}|${key}`,
+    };
+  };
 
   /**
    * Re-render at the instant a preferred window closes today, so the
@@ -1003,6 +1031,7 @@ function TodayCardImpl({
                 // alone takes no press.
                 ready: quickLog.hydrated,
                 jam: jamFor(key, day, offset),
+                ...checkOf(key, day),
               }
             : undefined
         }
@@ -1011,6 +1040,7 @@ function TodayCardImpl({
             ? () => void toggleLog(key, dayTimings, offset)
             : undefined
         }
+        onLogMore={loggable && isSalah(key) ? () => logMore.open(key, offset) : undefined}
         fast={fastCheck.fastFor(key, offset, dayTimings)}
         // NO CHECK COLUMN ON A DAY AHEAD: it has nothing to check until it
         // is today, and the held column was a gap at the start of every
@@ -1148,6 +1178,8 @@ function TodayCardImpl({
               phase: quickLogPhase(key, dayTimings, logNow, nextDay, day, dayClock),
               ready: quickLog.hydrated,
               onToggle: () => void toggleLog(key, dayTimings, offset),
+              onMore: () => logMore.open(key, offset),
+              ...checkOf(key, day),
               jam: jamFor(key, day, offset),
             }
           : undefined,
@@ -1420,6 +1452,39 @@ function TodayCardImpl({
       </View>
   );
 
+  /**
+   * The questions a row can ask. ONE WINDOW CANNOT OPEN BESIDE ANOTHER ON AN
+   * IPHONE: with Minimal's sheet up they are drawn inside it, or a tap on a
+   * passed prayer there asked nothing at all.
+   */
+  const sheetUp = minimal && timesOpen;
+  const questions = (
+    <>
+      {excusedSheets}
+      {/* The question a tap on a passed prayer opens — from the rows, or
+          from the minimal sheet's checks. */}
+      <LogPassedPrayerSheet
+        question={
+          question
+            ? {
+                prayer: t(`prayer.${question.prayer}`),
+                day: `${getDayLabel(question.offset)} · ${getDayDate(question.offset)}`,
+                answers: question.answers,
+                secondOpen: question.secondOpen,
+              }
+            : null
+        }
+        onAnswer={answerPassed}
+        onCancel={dismissQuestion}
+      />
+      <LogMoreSheet
+        actions={logMore}
+        day={logMore.more ? `${getDayLabel(logMore.more.offset)} · ${getDayDate(logMore.more.offset)}` : ''}
+      />
+      {/* The question a tap on the fast check can ask (Ramadan). */}
+      {fastCheck.sheet}
+    </>
+  );
   return (
     <Outer
       style={
@@ -1626,28 +1691,11 @@ function TodayCardImpl({
       ) : (
         table
       )}
-      {excusedSheets}
-      {/* The question a tap on a passed prayer opens — from the rows, or
-          from the minimal sheet's checks. */}
-      <LogPassedPrayerSheet
-        question={
-          question
-            ? {
-                prayer: t(`prayer.${question.prayer}`),
-                day: `${getDayLabel(question.offset)} · ${getDayDate(question.offset)}`,
-                answers: question.answers,
-                secondOpen: question.secondOpen,
-              }
-            : null
-        }
-        onAnswer={answerPassed}
-        onCancel={dismissQuestion}
-      />
-      {/* The question a tap on the fast check can ask (Ramadan). */}
-      {fastCheck.sheet}
+      {sheetUp ? null : questions}
       {minimal ? (
         <TodayTimesSheet
           visible={timesOpen}
+          over={sheetUp ? questions : null}
           progress={sheetProgress}
           onClose={onCloseTimes}
           title={`${getDayLabel(sheetOffset)} · ${getDayDate(sheetOffset)}`}

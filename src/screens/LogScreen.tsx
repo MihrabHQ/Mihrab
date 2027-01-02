@@ -78,6 +78,8 @@ import {
   isLogged,
   setEntryNote,
   upsertEntry,
+  inCongregation,
+  setCongregation,
   type JournalEntry,
   type JournalPrayer,
   type JournalStatus
@@ -101,6 +103,8 @@ import {
   ramadanDayNumber,
   fastStateOf,
   type FastEntry,
+  markFasted,
+  type FastType,
 } from '../fasting/fasting';
 import { writeFasted, writeFastCleared, writeNotFasted } from '../fasting/fastWrites';
 import { fastBalance, makeUpCountsOn } from '../fasting/balance';
@@ -131,10 +135,13 @@ import {
 import { type PendingFill, useBackfill } from './log/useBackfill';
 import { useLogDayTimes } from './log/useLogDayTimes';
 import { useLogStats } from './log/useLogStats';
+import { Burst } from '../moments/Burst';
+import { useAnnounce } from '../moments/announce';
+import { pulse } from '../moments/momentStore';
 import { useSunnahTaps } from './log/useSunnahTaps';
 import { useLogRecords } from './log/useLogRecords';
 import { useDaySwipe } from './log/useDaySwipe';
-import { PenIcon } from '../theme/icons';
+import { MosqueIcon, PenIcon } from '../theme/icons';
 import { useFontScale } from '../hooks/useFontScale';
 import { dateLocale } from '../i18n/dateLocale';
 
@@ -249,12 +256,14 @@ export function LogScreen() {
   const { hydratedRef, store, excused, persistJournal } = useLogRecords({ setEntries, setFasts, setSunnahLog, setHydrated, t, hydrated, selectedRef, entries });
 
 
+  const announce = useAnnounce();
   const persistSunnah = useCallback(
-    async (next: SunnahLog) => {
+    async (next: SunnahLog, prayer: JournalPrayer | null) => {
       if (!hydratedRef.current) return;
       const prev = sunnah;
       setSunnahLog(next);
       primePractice({ sunnah: next });
+      announce({ journal: entries, sunnah: prev, fasts }, { journal: entries, sunnah: next, fasts }, selectedRef.current, prayer);
       try {
         await durableEncryptedSet(SUNNAH_KEY, JSON.stringify(next));
       } catch (e) {
@@ -263,7 +272,24 @@ export function LogScreen() {
         primePractice({ sunnah: prev });
       }
     },
-    [sunnah, hydratedRef],
+    [sunnah, hydratedRef, announce, entries, fasts],
+  );
+  /** A change to the prayers, written and answered (`moments/announce.ts`). */
+  const logPrayers = useCallback(
+    (next: JournalEntry[], prayer: JournalPrayer) => {
+      if (!hydratedRef.current || next === entries) return;
+      announce({ journal: entries, sunnah, fasts }, { journal: next, sunnah, fasts }, selected, prayer);
+      void persistJournal(next);
+    },
+    [hydratedRef, entries, sunnah, fasts, selected, announce, persistJournal],
+  );
+  /** The day fasted, written and answered. */
+  const logFast = useCallback(
+    (type: FastType) => {
+      announce({ journal: entries, sunnah, fasts }, { journal: entries, sunnah, fasts: markFasted(fasts, selected, type) }, selected, null);
+      void writeFasted(selected, type);
+    },
+    [entries, sunnah, fasts, selected, announce],
   );
 
   /** The day on screen, as sunnah counts. Never undefined. */
@@ -285,12 +311,12 @@ export function LogScreen() {
       // Tapping the selected status again clears it — the only way to undo
       // a mis-tap.
       if (getEntryStatus(entries, selected, prayer) === status) {
-        void persistJournal(clearEntry(entries, selected, prayer));
+        logPrayers(clearEntry(entries, selected, prayer), prayer);
         // Un-logging the first prayer takes its offer with it.
         if (jam.offer?.with === prayer) jam.show(null);
         return;
       }
-      void persistJournal(upsertEntry(entries, selected, prayer, status));
+      logPrayers(upsertEntry(entries, selected, prayer, status), prayer);
       const partner = JAM_PARTNER[prayer];
       if (!partner) return;
       const now = new Date();
@@ -308,17 +334,25 @@ export function LogScreen() {
       );
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [entries, selected, persistJournal, jam.offer, jam.show, isToday, today, todayTimesForJam, excused],
+    [entries, selected, logPrayers, jam.offer, jam.show, isToday, today, todayTimesForJam, excused],
+  );
+  /** Prayed in congregation, said or taken back. */
+  const onCongregation = useCallback(
+    (prayer: JournalPrayer) => {
+      if (excused(selected, prayer)) return;
+      logPrayers(setCongregation(entries, selected, prayer, !inCongregation(entries, selected, prayer)), prayer);
+    },
+    [entries, selected, logPrayers, excused],
   );
   /** "+ Jamʿ": the offered prayer, on time; the offer is spent. */
   const onJam = useCallback(
     (prayer: JournalPrayer) => {
       jam.show(null);
       if (getEntryStatus(entries, selected, prayer) != null) return;
-      void persistJournal(upsertEntry(entries, selected, prayer, 'on-time'));
+      logPrayers(upsertEntry(entries, selected, prayer, 'on-time'), prayer);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [entries, selected, persistJournal, jam.show],
+    [entries, selected, logPrayers, jam.show],
   );
 
   const onSaveNote = useCallback(
@@ -361,7 +395,7 @@ export function LogScreen() {
       return;
     }
     if (selectedRamadanDay != null) {
-      void writeFasted(selected, 'ramadan');
+      logFast('ramadan');
       return;
     }
     // Asked only where a make-up fast would pay a day: not on a date
@@ -370,13 +404,13 @@ export function LogScreen() {
       setAskFastKind(true);
       return;
     }
-    void writeFasted(selected, 'voluntary');
-  }, [selected, dayFastState, selectedRamadanDay, makeUp, hydratedRef]);
+    logFast('voluntary');
+  }, [selected, dayFastState, selectedRamadanDay, makeUp, hydratedRef, logFast]);
   /** "Fasted" on a day already marked not fasted: the other answer, in one tap. */
   const markFastedInstead = useCallback(() => {
     if (!hydratedRef.current) return;
-    void writeFasted(selected, 'ramadan');
-  }, [selected, hydratedRef]);
+    logFast('ramadan');
+  }, [logFast, hydratedRef]);
   /** A Ramadan day not fasted: owed (`fasting/balance.ts`). */
   const markNotFasted = useCallback(() => {
     if (!hydratedRef.current) return;
@@ -535,8 +569,13 @@ export function LogScreen() {
         next = upsertEntry(next, selected, p, 'on-time');
       }
     }
-    if (next !== entries) void persistJournal(next);
-  }, [entries, selected, persistJournal, upcoming, excused]);
+    if (next === entries) return;
+    // Every row filled answers; what is said is of the last of them.
+    const filled = PRAYERS.filter(p => !getEntryStatus(entries, selected, p) && getEntryStatus(next, selected, p));
+    pulse(...filled.slice(0, -1).map(p => `${selected}|${p}`));
+    const last = filled[filled.length - 1];
+    if (last) logPrayers(next, last);
+  }, [entries, selected, logPrayers, upcoming, excused]);
 
   /**
    * ── Filling in the days before you started logging ──────────────────
@@ -821,6 +860,7 @@ export function LogScreen() {
                 <>
                 {/* Two answers, like a prayer's four: a day not fasted is a
                     fast owed. The chosen one, tapped again, takes it back. */}
+                <Burst plain size={0} color={palette.accentSolid} on={`${selected}|fast`}>
                 <View style={styles.statusRow}>
                   <Chip
                     grow
@@ -837,6 +877,7 @@ export function LogScreen() {
                     onPress={dayFastState === 'not-fasted' ? toggleFast : markNotFasted}
                   />
                 </View>
+                </Burst>
                 </>
                 )}
               </View>
@@ -854,6 +895,7 @@ export function LogScreen() {
               // period in Ramadan covers the prayer without excusing it.)
               const inPeriod = excusedFlow.periodAt(selected, prayer);
               const draft = draftNotes[prayer] ?? '';
+              const together = inCongregation(entries, selected, prayer);
               const savedNote = entries.find(
                 e => e.date === selected && e.prayer === prayer,
               )?.note;
@@ -943,6 +985,7 @@ export function LogScreen() {
                       count={sunnahDone}
                       palette={palette}
                       notYet={sunnahNotYet || prayerExcused}
+                      logKey={`${selected}|${prayer}|sunnah`}
                       onPress={() => onSunnahTap(prayer)}
                     />
                     {prayer === 'Fajr' ? (
@@ -950,8 +993,28 @@ export function LogScreen() {
                         done={sunnahToday.duha}
                         palette={palette}
                         notYet={(duhaUpcoming && !sunnahToday.duha) || prayerExcused}
+                        logKey={`${selected}|duha`}
                         onPress={onToggleDuha}
                       />
+                    ) : null}
+                    {/* In congregation: a fact about a prayer that was
+                        prayed, so it is there once one is logged. A mark, as
+                        the note's is, for the line has no room for words; what
+                        it says is its label, and the notice it brings. */}
+                    {current && current !== 'missed' ? (
+                      <Burst plain size={0} color={palette.accentSolid} on={`${selected}|${prayer}|congregation`}>
+                        <Pressable
+                          accessibilityRole="switch"
+                          accessibilityLabel={`${t(`prayer.${prayer}`)}, ${t('moments.congregation')}`}
+                          accessibilityState={{ checked: together, disabled: prayerExcused }}
+                          disabled={prayerExcused}
+                          onPress={() => onCongregation(prayer)}
+                          hitSlop={{ top: 14, bottom: 14, left: 8, right: 8 }} // rtl-safe: the same on both sides
+                          style={styles.noteToggle}
+                        >
+                          <MosqueIcon size={17} color={together ? palette.accent : palette.muted} />
+                        </Pressable>
+                      </Burst>
                     ) : null}
                     <Pressable
                       accessibilityRole="button"
@@ -983,6 +1046,7 @@ export function LogScreen() {
                       </Text>
                     ) : null
                   ) : (
+                    <Burst plain size={0} color={palette.accentSolid} on={`${selected}|${prayer}`}>
                     <View style={[styles.statusRow, wrapChips && styles.statusWrap]}>
                       {STATUSES.map(s => (
                         <Chip
@@ -999,6 +1063,7 @@ export function LogScreen() {
                         />
                       ))}
                     </View>
+                    </Burst>
                   )}
                   {/* Witr and Qiyam hang off Isha because that is when they
                       are prayed — not in a section of their own, where they
@@ -1008,6 +1073,7 @@ export function LogScreen() {
                       witr={sunnahToday.witr}
                       qiyam={sunnahToday.qiyam}
                       palette={palette}
+                      date={selected}
                       // Both are night prayers, so they follow Isha's clock.
                       // Anything already recorded keeps the panel live, for
                       // the same reason the chips do: a mis-tap has to be
@@ -1151,6 +1217,7 @@ export function LogScreen() {
             ) : null}
             {/* Neutral wording in both states: "Mark TODAY as fasted" was
                 a lie on every day but one, now that older days open here. */}
+            <Burst plain size={0} color={palette.accentSolid} on={`${selected}|fast`}>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={
@@ -1178,6 +1245,7 @@ export function LogScreen() {
                 {dayFastState !== 'blank' ? t('log.unmarkFasted') : t('log.markFasted')}
               </Text>
             </Pressable>
+            </Burst>
           </View>
           )}
           {/* Ramadan days still owed, every year together — one quiet line
@@ -1209,7 +1277,7 @@ export function LogScreen() {
             }
             onAnswer={kind => {
               setAskFastKind(false);
-              if (hydratedRef.current) void writeFasted(selected, kind);
+              if (hydratedRef.current) logFast(kind);
             }}
             onCancel={() => setAskFastKind(false)}
           />

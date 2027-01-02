@@ -69,7 +69,16 @@ export type JournalEntry = {
    * and undefined are equivalent (no note).
    */
   note?: string;
+  /**
+   * Prayed in congregation. Present only when the reader said so: absent is
+   * "not said", never "alone". An older build drops the field and keeps the
+   * row's `loggedAt`, so its copy never outranks this one (`mergeJournal`).
+   */
+  congregation?: true;
 };
+
+/** A prayer that was prayed can have been prayed in congregation; a missed or cleared one cannot. */
+const canBeCongregation = (status: JournalStatus): boolean => status !== 'missed' && status !== 'cleared';
 
 /** Parse + sanitize a stored entries array. Drops malformed records. */
 export function coerceJournalEntries(input: unknown): JournalEntry[] {
@@ -114,6 +123,7 @@ export function coerceJournalEntries(input: unknown): JournalEntry[] {
       status: r.status as JournalStatus,
       loggedAt: r.loggedAt,
       ...(note !== undefined ? { note } : {}),
+      ...(r.congregation === true && canBeCongregation(r.status as JournalStatus) ? { congregation: true as const } : {}),
     });
   }
   return out;
@@ -180,6 +190,10 @@ export function loggedDates(entries: JournalEntry[]): string[] {
  * Add or update a journal entry. If an entry for the same (date, prayer)
  * already exists, it's replaced (last-write-wins) and the older entry is
  * discarded — the journal is intent-of-record, not append-only audit log.
+ *
+ * What was said BESIDE the status stays: the note, and that it was prayed in
+ * congregation (unless it was missed after all). Correcting "on time" to
+ * "late" used to lose the note without a word.
  */
 export function upsertEntry(
   entries: JournalEntry[],
@@ -188,10 +202,49 @@ export function upsertEntry(
   status: JournalStatus,
   now: Date = new Date(),
 ): JournalEntry[] {
+  const was = entries.find(e => e.date === date && e.prayer === prayer);
   const filtered = entries.filter(
     e => !(e.date === date && e.prayer === prayer),
   );
-  return [...filtered, { date, prayer, status, loggedAt: now.toISOString() }];
+  return [
+    ...filtered,
+    {
+      date,
+      prayer,
+      status,
+      loggedAt: now.toISOString(),
+      ...(was?.note ? { note: was.note } : {}),
+      ...(was?.congregation && canBeCongregation(status) ? { congregation: true as const } : {}),
+    },
+  ];
+}
+
+/**
+ * Say, or take back, that a logged prayer was prayed in congregation.
+ *
+ * It re-stamps `loggedAt`: the sync merge is newest-wins on the whole row, so
+ * a change that kept the old stamp would be undone by the other device. A
+ * prayer that is not logged, or was missed, is left alone.
+ */
+export function setCongregation(
+  entries: JournalEntry[],
+  date: string,
+  prayer: JournalPrayer,
+  on: boolean,
+  now: Date = new Date(),
+): JournalEntry[] {
+  const was = entries.find(e => e.date === date && e.prayer === prayer);
+  if (!was || !canBeCongregation(was.status) || (was.congregation === true) === on) return entries;
+  return entries.map(e => {
+    if (e !== was) return e;
+    const { congregation: _was, ...rest } = e;
+    return { ...rest, loggedAt: now.toISOString(), ...(on ? { congregation: true as const } : {}) };
+  });
+}
+
+/** Was this prayer logged as prayed in congregation? */
+export function inCongregation(entries: readonly JournalEntry[], date: string, prayer: JournalPrayer): boolean {
+  return entries.find(e => e.date === date && e.prayer === prayer)?.congregation === true;
 }
 
 /**

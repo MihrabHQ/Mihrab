@@ -77,6 +77,8 @@ const TRAVELS = new Set([
  * thing; "too large" means it is content, not record, and re-downloadable.
  */
 const STAYS: Record<string, string> = {
+  'prayerapp.moments.seen.v1':
+    'which duas and rewards this device has shown after a log, so that it shows another next time — turns taken on a screen, not a setting or a record (moments/momentStore.ts)',
   'mihrab.carRecents.v1':
     'the last few things chosen from the car\'s screen, listed there again — what a hand reached for in this car, like the range last played from the ayah sheet (car/carRecents.ts)',
   'mihrab.recite.memorise.v1':

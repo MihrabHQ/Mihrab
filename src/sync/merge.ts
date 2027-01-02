@@ -100,7 +100,10 @@ export function mergeJournal(
   for (const e of incoming) {
     const key = `${e.date}|${e.prayer}`;
     const mine = byKey.get(key);
-    if (!mine || at(e.loggedAt) > at(mine.loggedAt)) byKey.set(key, e);
+    // The same row both ways, one of them through a build that does not know
+    // `congregation` and dropped it: the copy that still says it is the whole one.
+    const same = mine && at(e.loggedAt) === at(mine.loggedAt) && e.status === mine.status;
+    if (!mine || at(e.loggedAt) > at(mine.loggedAt) || (same && e.congregation && !mine.congregation)) byKey.set(key, e);
   }
   return [...byKey.values()].sort(
     (a, b) => a.date.localeCompare(b.date) || a.prayer.localeCompare(b.prayer),

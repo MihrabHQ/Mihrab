@@ -45,8 +45,10 @@ import type { TimingsMap } from '../types/prayer';
 import {
   clearEntry,
   getEntryStatus,
+  inCongregation,
   isLogged,
   LOGGABLE_STATUSES,
+  setCongregation,
   upsertEntry,
   type JournalEntry,
   type JournalPrayer,
@@ -66,6 +68,7 @@ import { dropDaruriAlertsForLogged } from '../notifications/prayerNotifications'
 import { clearLeftoversForPrayed } from '../notifications/prayedLeftovers';
 import { prayedOn } from '../notifications/prayedStore';
 import { quiet } from '../utils/quiet';
+import { useAnnounce } from '../moments/announce';
 
 export const SALAH: readonly JournalPrayer[] = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
 
@@ -275,6 +278,19 @@ export type QuickLog = {
     day: Date,
     status: PassedPrayerAnswer,
   ) => Promise<void>;
+  /** Was it logged as prayed in congregation? */
+  congregationOf: (prayer: JournalPrayer, day?: Date) => boolean;
+  /**
+   * Both facts about one prayer in one write, for the long press
+   * (`LogMoreSheet`), which says what came of it itself: nothing is announced
+   * here. `status: null` un-logs it; left out, it stays as it is. Resolves
+   * with the journal before and after, or null where nothing was written.
+   */
+  apply: (
+    prayer: JournalPrayer,
+    day: Date,
+    change: { status?: LoggedStatus | null; congregation?: boolean },
+  ) => { before: JournalEntry[]; after: JournalEntry[] } | null;
 };
 
 export function useQuickLog(): QuickLog {
@@ -301,11 +317,23 @@ export function useQuickLog(): QuickLog {
     [excusedPredicate],
   );
 
+  const congregationOf = useCallback(
+    (prayer: JournalPrayer, day?: Date): boolean => inCongregation(store.journal, dayKey(day), prayer),
+    [store.journal],
+  );
+
+  const announce = useAnnounce();
+  const besideRef = useRef({ sunnah: store.sunnah, fasts: store.fasts });
+  besideRef.current = { sunnah: store.sunnah, fasts: store.fasts };
+
   /** The one writer: publish first, persist, and put back on failure. */
-  const persist = useCallback(async (next: JournalEntry[], date: string) => {
+  const persist = useCallback(async (next: JournalEntry[], date: string, said: JournalPrayer | null) => {
     const prev = journalRef.current;
     journalRef.current = next;
     primePractice({ journal: next });
+    // Said as it is published, not once it is on the disk: an answer that
+    // waits for the encryption is an answer to a tap already forgotten.
+    if (said) announce({ journal: prev, ...besideRef.current }, { journal: next, ...besideRef.current }, date, said);
     try {
       await durableEncryptedSet(JOURNAL_KEY, JSON.stringify(next));
       void syncEndOfDayReminderForDay(date, next, excusedRef.current);
@@ -316,7 +344,7 @@ export function useQuickLog(): QuickLog {
       journalRef.current = prev;
       primePractice({ journal: prev });
     }
-  }, []);
+  }, [announce]);
 
   const toggle = useCallback(
     async (
@@ -339,7 +367,7 @@ export function useQuickLog(): QuickLog {
       if (excusedRef.current(date, prayer)) return 'nothing';
       const current = prev.find(e => e.date === date && e.prayer === prayer);
       if (current && isLogged(current)) {
-        await persist(clearEntry(prev, date, prayer), date);
+        await persist(clearEntry(prev, date, prayer), date, prayer);
         return 'written';
       }
       const status = quickLogStatus(
@@ -352,7 +380,7 @@ export function useQuickLog(): QuickLog {
       );
       if (!status) return 'nothing';
       if (status === 'ask') return 'ask';
-      await persist(upsertEntry(prev, date, prayer, status), date);
+      await persist(upsertEntry(prev, date, prayer, status), date, prayer);
       return 'written';
     },
     [persist],
@@ -383,13 +411,29 @@ export function useQuickLog(): QuickLog {
       if (!hydratedRef.current) return;
       const date = dayKey(day);
       if (excusedRef.current(date, prayer)) return;
-      await persist(upsertEntry(journalRef.current, date, prayer, status), date);
+      await persist(upsertEntry(journalRef.current, date, prayer, status), date, prayer);
+    },
+    [persist],
+  );
+
+  const apply = useCallback<QuickLog['apply']>(
+    (prayer, day, change) => {
+      if (!hydratedRef.current) return null;
+      const date = dayKey(day);
+      if (excusedRef.current(date, prayer)) return null;
+      const before = journalRef.current;
+      let after = before;
+      if (change.status === null) after = clearEntry(after, date, prayer);
+      else if (change.status && change.status !== getEntryStatus(after, date, prayer)) after = upsertEntry(after, date, prayer, change.status);
+      if (change.congregation !== undefined) after = setCongregation(after, date, prayer, change.congregation);
+      if (after !== before) void persist(after, date, null);
+      return { before, after };
     },
     [persist],
   );
 
   return useMemo(
-    () => ({ hydrated: store.hydrated, statusOf, excusedOn, toggle, askedAt, record }),
-    [store.hydrated, statusOf, excusedOn, toggle, askedAt, record],
+    () => ({ hydrated: store.hydrated, statusOf, excusedOn, toggle, askedAt, record, congregationOf, apply }),
+    [store.hydrated, statusOf, excusedOn, toggle, askedAt, record, congregationOf, apply],
   );
 }

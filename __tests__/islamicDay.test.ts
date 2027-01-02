@@ -278,7 +278,7 @@ describe('the boundary can fail, and nothing else may fail with it', () => {
       'utf8',
     );
     expect(root).toMatch(
-      /try \{\s*setTodaysMaghrib\([\s\S]*?\} catch \(\w+\) \{[\s\S]*?setTodaysMaghrib\(null\);/,
+      /try \{\s*const maghrib = [\s\S]*?setTodaysMaghrib\([\s\S]*?\} catch \(\w+\) \{[\s\S]*?setTodaysMaghrib\(null\);/,
     );
   });
 });
@@ -350,7 +350,7 @@ describe('opt-in, and off by default', () => {
       join(__dirname, '..', 'src', 'widget', 'republishWidgetPayload.ts'),
       'utf8',
     );
-    expect(root).toMatch(/settings\.islamicDayFromMaghrib && window\[0\]\?\.Maghrib/);
+    expect(root).toMatch(/setTodaysMaghrib\(settings\.islamicDayFromMaghrib \? maghrib : null\)/);
     // And nothing else in the app reads the setting, or there would be two
     // answers to one question.
     const readers = [

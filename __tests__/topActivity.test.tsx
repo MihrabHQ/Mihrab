@@ -338,9 +338,15 @@ describe('it folds', () => {
     expect(card(root)).toBe(true);
   });
 
+  it('leaves Today to its own copy exactly where Today draws one', () => {
+    // A phone's browser is not the desktop layout: gated on the web, nobody drew it there.
+    expect(read('src/navigation/TopActivity.tsx')).toContain("!(desktopLayout && name === 'TodayTab')");
+    expect(read('src/screens/HomeScreen.tsx')).toMatch(/\{desktopLayout \? \([\s\S]*?<TopActivity top=\{0\} \/>/);
+  });
+
   it('but folds in a browser, where react-native-web says yes to everybody', () => {
     // By the source: a platform that changes while the app runs is drawn differently for that alone.
-    expect(read('src/navigation/TopActivity.tsx')).toMatch(/function useScreenReader[\s\S]*?if \(Platform\.OS === 'web'\) return undefined;\s*let live = true;/);
+    expect(read('src/hooks/useScreenReader.ts')).toMatch(/function useScreenReader[\s\S]*?if \(Platform\.OS === 'web'\) return undefined;\s*let live = true;/);
   });
 
   it('is news once: not on every screen, and not for each download of a queue', () => {

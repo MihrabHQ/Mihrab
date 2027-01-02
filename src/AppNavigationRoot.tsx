@@ -1,4 +1,5 @@
 import { NavigationContainer, createNavigationContainerRef } from '@react-navigation/native';
+import { leaveMoment } from './moments/momentStore';
 import { layoutDirectionFor } from './i18n/layoutDirection';
 import { useEffect, useMemo, useRef } from 'react';
 import {
@@ -148,6 +149,8 @@ function onNavigationState(state: unknown): void {
   noteNavigationState(state);
   noteSideBarPlace(state);
   noteCrashRoute(state);
+  // A dua opened after a log belongs to the page it was opened on.
+  leaveMoment();
 }
 
 export function AppNavigationRoot() {

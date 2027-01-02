@@ -485,6 +485,8 @@
     "logLateByClockHelp": "Si registras una oración desde su notificación, la pantalla de alarma o un widget cuando ya ha pasado la mitad de su tiempo, se guarda como tarde en lugar de a tiempo. Lo que registras en la app no cambia.",
     "clearAlertsWhenPrayed": "Detener los avisos de una oración al registrarla",
     "clearAlertsWhenPrayedHelp": "Cuando registras una oración como rezada, se quita lo que aún la esperaba: un recordatorio pospuesto, el aviso de la iqama, el recordatorio previo y el silencio en que está tu teléfono por ella. El aviso a la hora de la oración no cambia.",
+    "duaWhenLogged": "Una súplica al registrar",
+    "duaWhenLoggedHelp": "Cuando registras una oración, su sunnah o un ayuno, un pequeño aviso trae una súplica, o la recompensa que menciona un hadiz. Púlsalo para leerlo entero. Se va solo.",
     "methodUpdates": "Actualizaciones de métodos",
     "methodUpdatesHelp": "Cuando se corrige el cálculo de una autoridad, Mihrab toma el método corregido de su propio repositorio en lugar de esperar a una actualización de la app. Cada uno está firmado por Mihrab y se prueba en este dispositivo antes de calcular una hora.",
     "methodUpdatesHelpFdroid": "Esto descarga código del repositorio de Mihrab en GitHub que F-Droid no ha compilado ni revisado. Permanece desactivado hasta que lo actives.",
@@ -1135,7 +1137,8 @@
       "title": "Complacido con Allah como Señor"
     },
     "morning_05_ilm_nafi": {
-      "title": "Conocimiento útil, buena provisión, obras aceptadas"
+      "title": "Conocimiento útil, buena provisión, obras aceptadas",
+      "translation": "Oh Al-lah, Te pido un conocimiento útil, un buen sustento y obras aceptadas."
     },
     "morning_06_bika_asbahna": {
       "title": "Por Ti amanecemos"
@@ -1162,7 +1165,8 @@
       "title": "En el nombre de Allah — con Su nombre nada daña"
     },
     "morning_14_subhan_allah_adada_khalqih": {
-      "title": "Gloria a Allah por el número de Su creación"
+      "title": "Gloria a Allah por el número de Su creación",
+      "translation": "Gloria a Al-lah tanto como el número de Sus criaturas; gloria a Al-lah hasta que Él esté complacido; gloria a Al-lah tanto como el peso de Su Trono; gloria a Al-lah tanto como la tinta de Sus palabras."
     },
     "morning_15_afini_fi_badani": {
       "title": "Concédeme bienestar en cuerpo, oído y vista"
@@ -1246,19 +1250,24 @@
       "title": "Tasbih, Tahmid, Takbir, Tahlil"
     },
     "afterPrayer_astaghfirullah": {
-      "title": "Pedir perdón"
+      "title": "Pedir perdón",
+      "translation": "Pido perdón a Al-lah."
     },
     "afterPrayer_allahumma_antas_salam": {
-      "title": "Allah es la fuente de la paz"
+      "title": "Allah es la fuente de la paz",
+      "translation": "Oh Al-lah, Tú eres la Paz, y de Ti viene la paz. Bendito seas, Poseedor de la majestad y la nobleza."
     },
     "afterPrayer_subhanallah_33": {
-      "title": "Tasbih (33 × 3)"
+      "title": "Tasbih (33 × 3)",
+      "translation": "Gloria a Al-lah, alabado sea Al-lah, Al-lah es más grande."
     },
     "afterPrayer_three_quls": {
-      "title": "Suras al-Ikhlas, al-Falaq, an-Nas después de cada oración fard"
+      "title": "Suras al-Ikhlas, al-Falaq, an-Nas después de cada oración fard",
+      "translation": "Recita las tres suras «Qul» después de cada oración prescrita (tres veces después del Fajr y del Maghrib)."
     },
     "afterPrayer_ayat_kursi": {
-      "title": "Ayat al-Kursi después de cada oración fard"
+      "title": "Ayat al-Kursi después de cada oración fard",
+      "translation": "A quien recita Ayat al-Kursi después de cada oración prescrita, nada le impide entrar en el paraíso salvo la muerte."
     },
     "food_before": {
       "title": "Antes de comer — bismillah"
@@ -1354,7 +1363,8 @@
       "title": "Cuando alguien te hace un bien"
     },
     "forgiveness_sayyidul": {
-      "title": "La súplica maestra de perdón (Sayyid al-Istighfar)"
+      "title": "La súplica maestra de perdón (Sayyid al-Istighfar)",
+      "translation": "Oh Al-lah, Tú eres mi Señor, nadie tiene derecho a ser adorado sino Tú. Tú me creaste, y yo soy Tu siervo. Cumplo Tu pacto y Tu promesa tanto como puedo. Me refugio en Ti del mal que he hecho. Reconozco Tu favor conmigo y reconozco mi pecado; perdóname, pues nadie puede perdonar los pecados sino Tú."
     },
     "forgiveness_rabbi_ighfir": {
       "title": "Volverse a Allah en arrepentimiento"
@@ -1511,10 +1521,12 @@
       "title": "Al abrir la oración: Allah es el más grande"
     },
     "prayer_night_jibril": {
-      "title": "Al abrir la oración nocturna: Señor de Yibril"
+      "title": "Al abrir la oración nocturna: Señor de Yibril",
+      "translation": "Oh Al-lah, Señor de Yibril, Mikail e Israfil, Creador de los cielos y la tierra, Conocedor de lo oculto y lo visible: Tú juzgas entre Tus siervos en aquello en que discrepan. Guíame, con Tu permiso, a la verdad en aquello en que se discrepa. Tú guías a quien quieres a un camino recto."
     },
     "prayer_night_light": {
-      "title": "Al levantarse para la oración nocturna"
+      "title": "Al levantarse para la oración nocturna",
+      "translation": "Oh Al-lah, Tuya es la alabanza: Tú sostienes los cielos y la tierra y a quienes hay en ellos. Tuya es la alabanza: Tuya es la soberanía de los cielos y la tierra y de quienes hay en ellos. Tuya es la alabanza: Tú eres la luz de los cielos y la tierra y de quienes hay en ellos. Tuya es la alabanza: Tú eres el Rey de los cielos y la tierra. Tuya es la alabanza: Tú eres la Verdad, Tu promesa es verdad, el encuentro contigo es verdad, Tu palabra es verdad, el paraíso es verdad, el Fuego es verdad, los profetas son verdad, Muhammad ﷺ es verdad y la Hora es verdad. Oh Al-lah, a Ti me he sometido, en Ti creo, en Ti confío, a Ti me vuelvo; por Ti disputo y a Ti llevo mi causa. Perdóname, pues, lo que he adelantado y lo que he dejado atrás, lo que he ocultado y lo que he mostrado. Tú adelantas y Tú retrasas; no hay más dios que Tú."
     },
     "prayer_ruku_azim": {
       "title": "Inclinación: gloria a mi Señor, el Grandioso"
@@ -1544,7 +1556,8 @@
       "title": "Postración: perdona todos mis pecados"
     },
     "prayer_sujud_refuge": {
-      "title": "Postración: refugio en Tu complacencia"
+      "title": "Postración: refugio en Tu complacencia",
+      "translation": "Oh Al-lah, me refugio en Tu complacencia de Tu enojo, y en Tu perdón de Tu castigo, y me refugio en Ti de Ti. No puedo enumerar la alabanza que mereces; Tú eres como Te has alabado a Ti mismo."
     },
     "prayer_sujud_dominion": {
       "title": "Inclinación y postración en la oración nocturna"
@@ -1562,7 +1575,8 @@
       "title": "Antes del salam: refugio de cuatro cosas"
     },
     "prayer_end_wronged": {
-      "title": "Antes del salam: he sido injusto conmigo"
+      "title": "Antes del salam: he sido injusto conmigo",
+      "translation": "Oh Al-lah, he sido muy injusto conmigo mismo, y nadie perdona los pecados sino Tú. Concédeme, pues, un perdón de Tu parte y ten misericordia de mí. Tú eres el Perdonador, el Misericordioso."
     },
     "prayer_end_before_after": {
       "title": "Antes del salam: lo que hice antes y después"
@@ -1574,37 +1588,47 @@
       "title": "Antes del salam: el Uno, el Eterno"
     },
     "prayer_qunut": {
-      "title": "Qunut en el witr"
+      "title": "Qunut en el witr",
+      "translation": "Oh Al-lah, guíame entre los que has guiado, dame bienestar entre aquellos a quienes se lo has dado, tómame a Tu cuidado entre los que cuidas, bendíceme en lo que has dado y protégeme del mal de lo que has decretado. Tú decretas, y nadie decreta sobre Ti. No es humillado aquel a quien tomas por aliado, ni es honrado aquel a quien tomas por enemigo. Bendito seas, Señor nuestro, y exaltado."
     },
     "prayer_after_witr": {
-      "title": "Después del witr"
+      "title": "Después del witr",
+      "translation": "Gloria al Rey, el Santísimo."
     },
     "afterPrayer_none_withholds": {
-      "title": "Nadie impide lo que Tú das"
+      "title": "Nadie impide lo que Tú das",
+      "translation": "No hay más dios que Al-lah, Único, sin asociado. Suya es la soberanía y Suya es la alabanza, y Él tiene poder sobre todas las cosas. Oh Al-lah, nadie puede impedir lo que das, nadie puede dar lo que impides, y al rico no le sirve de nada su riqueza ante Ti."
     },
     "afterPrayer_sincere": {
-      "title": "Sinceros con Él en la religión"
+      "title": "Sinceros con Él en la religión",
+      "translation": "No hay más dios que Al-lah, Único, sin asociado. Suya es la soberanía y Suya es la alabanza, y Él tiene poder sobre todas las cosas. No hay poder ni fuerza sino por Al-lah. No hay más dios que Al-lah, y no adoramos a nadie más que a Él. Suya es la gracia, Suyo es el favor y Suya es la hermosa alabanza. No hay más dios que Al-lah; somos sinceros con Él en la religión, aunque les disguste a los incrédulos."
     },
     "afterPrayer_help_me": {
-      "title": "Ayúdame a recordarte"
+      "title": "Ayúdame a recordarte",
+      "translation": "Oh Al-lah, ayúdame a recordarte, a agradecerte y a adorarte de la mejor manera."
     },
     "afterPrayer_day_raised": {
-      "title": "Protégeme de Tu castigo"
+      "title": "Protégeme de Tu castigo",
+      "translation": "Señor mío, protégeme de Tu castigo el día en que resucites, o reúnas, a Tus siervos."
     },
     "afterPrayer_miserliness": {
-      "title": "Refugio de la cobardía y la decrepitud"
+      "title": "Refugio de la cobardía y la decrepitud",
+      "translation": "Oh Al-lah, me refugio en Ti de la avaricia, me refugio en Ti de la cobardía, me refugio en Ti de ser devuelto a la edad más débil, me refugio en Ti de la prueba de este mundo, y me refugio en Ti del castigo de la tumba."
     },
     "mosque_entering_refuge": {
       "title": "Al entrar en la mezquita: refugio en Allah, el Grandioso"
     },
     "mosque_walking_light": {
-      "title": "Camino de la oración: súplica por la luz"
+      "title": "Camino de la oración: súplica por la luz",
+      "translation": "Oh Al-lah, pon luz en mi corazón y luz en mi lengua; pon luz en mi oído y luz en mi vista; pon luz detrás de mí y luz delante de mí; pon luz encima de mí y luz debajo de mí. Oh Al-lah, dame luz."
     },
     "fasting_breaking": {
-      "title": "Al romper el ayuno"
+      "title": "Al romper el ayuno",
+      "translation": "Se fue la sed, se humedecieron las venas y la recompensa está asegurada, si Al-lah quiere."
     },
     "fasting_host": {
-      "title": "Para quienes te invitan al iftar"
+      "title": "Para quienes te invitan al iftar",
+      "translation": "Que los que ayunan rompan su ayuno con vosotros, que los justos coman de vuestra comida y que los ángeles recen por vosotros."
     },
     "fasting_insulted": {
       "title": "Si alguien te insulta mientras ayunas"
@@ -1694,7 +1718,8 @@
       "title": "Perdona mis faltas y mi ignorancia"
     },
     "forgiveness_accept_repentance": {
-      "title": "Perdóname y acepta mi arrepentimiento"
+      "title": "Perdóname y acepta mi arrepentimiento",
+      "translation": "Señor mío, perdóname y acepta mi arrepentimiento. Tú eres Quien acepta el arrepentimiento, el Misericordioso."
     },
     "protection_knowledge_heart": {
       "title": "Refugio del saber que no aprovecha"
@@ -1715,7 +1740,8 @@
       "title": "Refugio de la pobreza y la injusticia"
     },
     "protection_disbelief_poverty": {
-      "title": "Refugio de la incredulidad y la pobreza"
+      "title": "Refugio de la incredulidad y la pobreza",
+      "translation": "Oh Al-lah, me refugio en Ti de la incredulidad, la pobreza y el castigo de la tumba."
     },
     "protection_sudden_death": {
       "title": "Refugio de una muerte violenta"
@@ -1796,7 +1822,8 @@
       "title": "Después de beber leche"
     },
     "fasting_mercy": {
-      "title": "Al romper el ayuno: por Tu misericordia"
+      "title": "Al romper el ayuno: por Tu misericordia",
+      "translation": "Oh Al-lah, Te pido, por Tu misericordia que abarca todas las cosas, que me perdones."
     },
     "hajj_arafah": {
       "title": "El día de Arafah"
@@ -1946,7 +1973,8 @@
       "title": "Antes de recitar: refugio de Shaytán"
     },
     "prayer_night_begin": {
-      "title": "Al comenzar la oración nocturna: guíame y provéeme"
+      "title": "Al comenzar la oración nocturna: guíame y provéeme",
+      "translation": "Oh Al-lah, perdóname, guíame, provéeme y dame bienestar. Me refugio en Al-lah de la estrechez del Día de la Resurrección."
     },
     "prayer_sujud_praise": {
       "title": "Inclinación o postración: gloria y alabanza"
@@ -1976,10 +2004,12 @@
       "title": "Antes del salam: el Jardín y refugio del Fuego"
     },
     "afterPrayer_fire_seven": {
-      "title": "Tras el Fajr y el Maghrib: sálvame del Fuego"
+      "title": "Tras el Fajr y el Maghrib: sálvame del Fuego",
+      "translation": "Oh Al-lah, sálvame del Fuego."
     },
     "afterPrayer_set_right": {
-      "title": "Corrige mi religión y mi vida"
+      "title": "Corrige mi religión y mi vida",
+      "translation": "Oh Al-lah, pon en orden mi religión, que has hecho protección para mí, y pon en orden mi vida en este mundo, en la que has puesto mi sustento. Oh Al-lah, me refugio en Tu complacencia de Tu enojo, me refugio en Tu perdón de Tu castigo, y me refugio en Ti de Ti. Nadie puede impedir lo que das y nadie puede dar lo que impides, y a nadie le sirve su fortuna ante Ti."
     },
     "mosque_entering_bismillah": {
       "title": "Al entrar en la mezquita: perdóname y abre Tu misericordia"
@@ -2180,7 +2210,8 @@
       "title": "A una niña que estrena ropa"
     },
     "afterPrayer_la_ilaha_illa_allah_completion": {
-      "title": "Tahlil tras los 33×3: completa los 100"
+      "title": "Tahlil tras los 33×3: completa los 100",
+      "translation": "No hay más dios que Al-lah, Único, sin asociado. A Él pertenece la soberanía y a Él pertenece toda alabanza, y Él tiene poder sobre todas las cosas. — Se dice una vez después de las 33×3 para llegar a cien; los pecados se perdonan aunque fueran como la espuma del mar."
     },
     "sleep_nightmare": {
       "title": "Al asustarse durante el sueño"
@@ -3334,6 +3365,68 @@
     "morningHelp": "Un recordatorio en la ventana de la mañana: después del Fajr, antes del amanecer.",
     "evening": "Duas de la tarde",
     "eveningHelp": "Un recordatorio en la ventana de la tarde: después del Asr, antes del atardecer."
+  },
+  "moments": {
+    "congregation": "En congregación",
+    "fast": "Ayuno",
+    "fastToday": "Ayunado este día",
+    "open": "Abre la súplica, o la recompensa",
+    "another": "Otra",
+    "rewardTitle": "Su recompensa",
+    "complete": "Toda la sunnah de este día",
+    "log": "Registrar {{what}}",
+    "more": "Más para registrar",
+    "holdHint": "Mantén pulsado para registrar su sunnah y más",
+    "sunnahLogged": "Su sunnah está registrada",
+    "qiyamLess": "Un Qiyam al-Layl menos",
+    "holdTip": "En Hoy, mantén pulsada la marca de una oración para registrar también su sunnah.",
+    "reward": {
+      "river": "Si hubiera un río delante de la puerta de uno de ustedes y se lavase en él todos los días cinco veces, ¿creen que le quedaría algo de suciedad?». Dijeron: «No, no le quedaría nada de suciedad». Dijo: «Pues ello es similar a los cinco rezos a través de los cuales Al-lah borra las faltas.",
+      "expiate": "Los cinco rezos, los rezos en congregación del viernes y los meses de ayuno de ramadán expían los pecados cometidos entre ellos, si se evitan los pecados capitales.",
+      "onTime": "Le pregunté al Profeta ﷺ qué acción es la que más ama Al-lah, y respondió: «La oración en su debido tiempo».",
+      "prostrate": "Debes incrementar tus postraciones a Al-lah, ya que no haces una sola postración sin que Al-lah te eleve un grado por ella y te perdone un pecado.",
+      "fard": "Al-lah dijo: Mi siervo no se acerca a Mí con nada más amado por Mí que lo que le he prescrito.",
+      "fajrProtected": "Quien reza el Fajr está bajo la protección de Al-lah.",
+      "twoCool": "Quien rece los dos rezos del frescor (Fajr y Asr) entrará en el paraíso.",
+      "noFire": "No entrará en el Fuego nadie que rece antes de que salga el sol y antes de que se ponga (Fajr y Asr).",
+      "angels": "Unos ángeles se turnan entre vosotros, de noche y de día, y se reúnen en la oración del Fajr y en la del Asr. Luego suben los que pasaron la noche con vosotros, y Él les pregunta, aunque los conoce mejor que nadie: ¿Cómo dejasteis a Mis siervos? Dicen: Los dejamos rezando, y rezando los encontramos.",
+      "friday": "A quien hace bien la ablución, luego acude a la oración del viernes, escucha y guarda silencio, se le perdona lo que hay entre ese viernes y el siguiente, y tres días más.",
+      "asrTwice": "Esta oración se ofreció a los que os precedieron y la descuidaron. Quien la conserve tendrá su recompensa dos veces.",
+      "degrees27": "La oración en grupo (yamáa) es mejor que la oración individual por veintisiete grados.",
+      "mosque": "A quien acude a la mezquita por la mañana o por la tarde, Al-lah le prepara una morada en el paraíso cada vez que acude, mañana o tarde.",
+      "steps": "Quien se purifica en su casa y luego camina hacia una de las casas de Al-lah para cumplir una de las obligaciones de Al-lah: de sus dos pasos, uno le quita un pecado y el otro lo eleva un grado.",
+      "halfNight": "Quien reza el Isha en congregación, es como si hubiera rezado media noche.",
+      "wholeNight": "Quien reza el Isha y el Fajr en congregación, es como rezar una noche entera.",
+      "crawl": "Si supieran lo que hay en ellas (Isha y Fajr), acudirían a ellas aun gateando.",
+      "twelve": "No hay siervo musulmán que rece cada día para Al-lah doce rak‘ahs, por voluntad propia y además de lo obligatorio, sin que Al-lah le construya una casa en el paraíso.",
+      "twelveWhich": "A quien reza doce rak‘ahs en un día y una noche se le construye una casa en el paraíso: cuatro antes del Dhuhr y dos después, dos después del Maghrib, dos después del Isha y dos antes de la oración del Fajr.",
+      "nawafil": "Al-lah dijo: Mi siervo no deja de acercarse a Mí con actos voluntarios hasta que lo amo.",
+      "account": "Lo primero de lo que el siervo rendirá cuentas el Día de la Resurrección es su oración. Si la completó, se le escribe como algo añadido. Si no la completó, Al-lah dice a Sus ángeles: Mirad si encontráis oraciones voluntarias de Mi siervo, y completad con ellas lo que descuidó de su obligación.",
+      "fajrSunnah": "Las dos rak‘ahs del Fajr son mejores que este mundo y todo lo que hay en él.",
+      "dhuhrSunnah": "A quien persevera en cuatro rak‘ahs antes del Dhuhr y cuatro después, Al-lah lo hace prohibido para el Fuego.",
+      "dhuhrGates": "Es un momento en que se abren las puertas del cielo, y me gusta que suba entonces una buena obra mía. (Dicho de las cuatro antes del Dhuhr.)",
+      "duhaJoints": "Cada mañana se debe una limosna por cada una de vuestras articulaciones … y dos rak‘ahs rezadas a media mañana (Duha) bastan para todo eso.",
+      "duhaAwwabin": "La oración de los que vuelven siempre a Al-lah es cuando las crías de camello sienten el calor (de la arena).",
+      "threeCounsel": "Mi amigo íntimo ﷺ me aconsejó tres cosas: ayunar tres días de cada mes, las dos rak‘ahs del Duha y rezar el Witr antes de dormir. (Abu Huraira)",
+      "witrLoved": "Al-lah es Uno, y ama lo impar. (Witr significa impar.)",
+      "nightBest": "La mejor oración después de la prescrita es la oración de la noche.",
+      "nightNear": "Cuando más cerca está el Señor del siervo es en la última parte de la noche. Si puedes ser de los que recuerdan a Al-lah a esa hora, hazlo.",
+      "nightDescends": "Nuestro Señor, bendito y exaltado sea, desciende cada noche al cielo más cercano cuando queda el último tercio de la noche y dice: ¿Quién Me invoca, para que le responda? ¿Quién Me pide, para que le dé? ¿Quién Me pide perdón, para que lo perdone?",
+      "nightHour": "Hay en la noche una hora en la que, si un musulmán pide a Al-lah algo bueno de esta vida o de la otra, Él se lo concede. Y eso ocurre todas las noches.",
+      "tenVerses": "Quien reza de noche con diez aleyas no es inscrito entre los negligentes, y quien reza con cien aleyas es inscrito entre los devotos.",
+      "fastMine": "Al-lah dijo: Toda obra del hijo de Adán es para él, excepto el ayuno: es para Mí, y Yo lo recompenso.",
+      "fastJoys": "El que ayuna tiene dos alegrías: cuando rompe el ayuno se alegra, y cuando se encuentre con su Señor se alegrará de su ayuno.",
+      "rayyan": "En el paraíso hay una puerta llamada ar-Rayyan, por la que entrarán los que ayunan el Día de la Resurrección. Nadie más que ellos entrará por ella.",
+      "fastDay": "A quien ayuna un día en el camino de Al-lah, Al-lah le aleja el rostro del Fuego setenta otoños.",
+      "ramadan": "A quien ayune en ramadán con fe y esperanza le serán perdonadas sus faltas anteriores.",
+      "mondayThursday": "Las obras se presentan (ante Al-lah) los lunes y los jueves, y me gusta que mis obras se presenten mientras ayuno.",
+      "threeDays": "Ayunar tres días de cada mes es igual (en la recompensa) a ayunar todo el año.",
+      "arafah": "El ayuno del día de Arafah: espero de Al-lah que expíe el año anterior y el año posterior.",
+      "ashura": "El ayuno del día de Ashura: espero de Al-lah que expíe el año anterior.",
+      "shawwal": "Quien ayuna Ramadán y lo sigue con seis días de Shawwal, es como ayunar todo el año.",
+      "muharram": "El mejor ayuno después de Ramadán es el del mes de Al-lah, Muharram.",
+      "forgot": "Quien olvide una oración, que la rece cuando la recuerde. No tiene más expiación que esa."
+    }
   },
   "sunnah": {
     "none": "Ninguna",

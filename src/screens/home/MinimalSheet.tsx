@@ -34,6 +34,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppPalette } from '../../hooks/useAppPalette';
 import { useReduceMotion } from '../../hooks/useReduceMotion';
 import { RADIUS, SPACING } from '../../theme/tokens';
+import { MomentNotice } from '../../moments/MomentNotice';
+import { useScreenReader } from '../../hooks/useScreenReader';
 import { useSheetPadding } from '../../responsive/sheetSides';
 import { useConst } from '../../hooks/useConst';
 import { useKeepLatest } from '../../hooks/useLatest';
@@ -74,6 +76,7 @@ export function MinimalSheet({
   onClose,
   progress,
   children,
+  over,
   closeLabel = 'Close',
 }: {
   visible: boolean;
@@ -81,11 +84,14 @@ export function MinimalSheet({
   /** 0 the page alone, 1 the sheet up; owned by the page so it can recede with it. */
   progress: Animated.Value;
   children: ReactNode;
+  /** Windows opened from the sheet: on an iPhone they open only from inside this one. */
+  over?: ReactNode;
   closeLabel?: string;
 }) {
   const { palette } = useAppPalette();
   const insets = useSafeAreaInsets();
   const reduceMotion = useReduceMotion();
+  const readerOn = useScreenReader();
   const { height: windowHeight } = useWindowDimensions();
   // Beside an iPhone's vertical bar, or on one pane of a book-folded
   // phone, the sheet keeps to its side; the veil still covers the window.
@@ -293,6 +299,12 @@ export function MinimalSheet({
             {children}
           </Animated.View>
         </PanGestureHandler>
+        {/* A prayer logged on the sheet is answered over it: the page's own
+            notice is under this window. */}
+        <View pointerEvents="box-none" style={[styles.notice, { top: insets.top + SPACING.xs }]}>
+          <MomentNotice readerOn={readerOn} />
+        </View>
+        {over}
       </GestureHandlerRootView>
     </Modal>
   );
@@ -300,6 +312,7 @@ export function MinimalSheet({
 
 const styles = StyleSheet.create({
   fill: { flex: 1, justifyContent: 'flex-end' },
+  notice: { position: 'absolute', start: 0, end: 0, alignItems: 'center' },
   card: {
     width: '100%',
     padding: SPACING.lg,

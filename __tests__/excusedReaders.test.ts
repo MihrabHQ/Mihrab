@@ -218,7 +218,7 @@ describe.each(['Europe/Stockholm', 'America/Los_Angeles'])('in %s', zone => {
       const log = sourceOf('src/screens/LogScreen.tsx');
       const mark = /const markAllOnTime = useCallback\(\(\) => \{[\s\S]*?\}, \[[^\]]*\]\);/.exec(log)?.[0] ?? '';
       expect(mark).toMatch(/if \(excused\(selected, p\)\) continue;/);
-      expect(mark).toMatch(/\[entries, selected, persistJournal, upcoming, excused\]/);
+      expect(mark).toMatch(/\[entries, selected, logPrayers, upcoming, excused\]/);
     });
   });
 

@@ -25,6 +25,7 @@ import { useTranslation } from 'react-i18next';
 import type { AppPalette } from '../../theme/appPalette';
 import { tabularNumeralStyle } from '../../theme/textScale';
 import { sunnahMark } from '../../practice/sunnahTheme';
+import { Burst } from '../../moments/Burst';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
 
@@ -32,6 +33,8 @@ type Props = {
   witr: boolean;
   qiyam: number;
   palette: AppPalette;
+  /** The day, so that each answers its own tap (`moments/`). */
+  date: string;
   /** Isha has not come in. Dimmed and inert, like the chips above. */
   notYet?: boolean;
   onToggleWitr: () => void;
@@ -43,6 +46,7 @@ function IshaExtrasImpl({
   witr,
   qiyam,
   palette,
+  date,
   notYet,
   onToggleWitr,
   onAddQiyam,
@@ -63,6 +67,7 @@ function IshaExtrasImpl({
         <Text style={[styles.name, { color: palette.text }]}>
           {t('sunnah.witr', 'Witr')}
         </Text>
+        <Burst plain size={0} color={palette.accentSolid} on={`${date}|witr`}>
         <Pressable
           accessibilityRole="switch"
           accessibilityState={{ checked: witr, disabled: dead }}
@@ -87,6 +92,7 @@ function IshaExtrasImpl({
             {witr ? t('sunnah.prayed', 'Prayed') : t('sunnah.logIt', 'Log')}
           </Text>
         </Pressable>
+        </Burst>
         <View style={[styles.divider, { backgroundColor: palette.border ?? palette.muted }]} />
         <Text
           style={[styles.name, { color: palette.text }]}
@@ -120,6 +126,7 @@ function IshaExtrasImpl({
           >
             {qiyam}
           </Text>
+          <Burst plain size={0} color={palette.accentSolid} on={`${date}|qiyam`}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t('sunnah.addQiyam', 'Log one Qiyam al-Layl')}
@@ -131,6 +138,7 @@ function IshaExtrasImpl({
           >
             <Text style={[styles.stepLabel, { color: palette.text }]}>+</Text>
           </Pressable>
+          </Burst>
         </View>
       </View>
     </View>
