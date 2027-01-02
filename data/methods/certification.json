@@ -25,11 +25,7 @@
       "entries": 271,
       "sha256": "2065826caf4147110a1b481866c35de9289da57b18ad3716785cae3df990cfd3"
     },
-    "revision": 1,
-    "app": {
-      "version": "3.1.0",
-      "revision": 1
-    }
+    "revision": 1
   },
   "diyanet": {
     "certified": true,
@@ -61,11 +57,7 @@
       "entries": 9360,
       "sha256": "89f33b0cb0f93dae6aea9e3a54de35f8febc112ce1a33e84035dd6630dadc563"
     },
-    "revision": 2,
-    "app": {
-      "version": "3.1.0",
-      "revision": 2
-    }
+    "revision": 2
   },
   "morocco": {
     "certified": true,
@@ -88,11 +80,7 @@
       "entries": 429,
       "sha256": "11bc622108c90e25f20fd557978d5499f3acbd15c462378644f146f03733e1a9"
     },
-    "revision": 3,
-    "app": {
-      "version": "3.1.0",
-      "revision": 3
-    }
+    "revision": 3
   },
   "algeria": {
     "certified": true,
@@ -115,11 +103,7 @@
       "entries": 642,
       "sha256": "f8d227cdd88aabe5bcd1775ec0324abfdae07a8a3986fdd19816337c2d4ab3ca"
     },
-    "revision": 1,
-    "app": {
-      "version": "3.1.0",
-      "revision": 1
-    }
+    "revision": 1
   },
   "indonesia": {
     "certified": true,
@@ -142,11 +126,7 @@
       "entries": 2308,
       "sha256": "7cd649935e1f424b46fa031a22376fae8b93eb5cb16a56d10227f7812b748157"
     },
-    "revision": 3,
-    "app": {
-      "version": "3.1.0",
-      "revision": 2
-    }
+    "revision": 3
   },
   "turkiyetakvimi": {
     "certified": true,
@@ -192,7 +172,7 @@
       "entries": 0,
       "sha256": "c5788219bf3e607f2aa0931e86e073d7bd48c2df8c663e0a8e55efe1e123e825"
     },
-    "revision": 2,
+    "revision": 3,
     "app": {
       "version": "3.1.0",
       "revision": 1
@@ -241,11 +221,7 @@
       "entries": 5679,
       "sha256": "cba6a78895f075e27585b43cf7532d08ef4a3c91e589166b25470cfcf2247399"
     },
-    "revision": 2,
-    "app": {
-      "version": "3.1.0",
-      "revision": 1
-    }
+    "revision": 2
   },
   "brunei": {
     "certified": true,
@@ -268,11 +244,7 @@
       "entries": 56,
       "sha256": "a4f8313391631cc3442c3c5bef715755f2be27766853e94f5a2ece39fbb31ab7"
     },
-    "revision": 1,
-    "app": {
-      "version": "3.1.0",
-      "revision": 1
-    }
+    "revision": 1
   },
   "qatar": {
     "certified": true,
@@ -295,11 +267,7 @@
       "entries": 21,
       "sha256": "9999b7981af29b4fea780fd0c603955157010e947edd2559c0eb5a6840a100eb"
     },
-    "revision": 3,
-    "app": {
-      "version": "3.1.0",
-      "revision": 3
-    }
+    "revision": 3
   },
   "kuwait": {
     "certified": true,
@@ -322,11 +290,7 @@
       "entries": 9660,
       "sha256": "2238661dbbf9b59c25656ff3577415d9043de99a7e3a54f8b308139d12ed68c3"
     },
-    "revision": 1,
-    "app": {
-      "version": "3.1.0",
-      "revision": 1
-    }
+    "revision": 1
   },
   "jordan": {
     "certified": true,
@@ -349,11 +313,7 @@
       "entries": 603,
       "sha256": "c7394f9141a43803ae8758f533aa48487efb9d9932c71532812d53d27dfc2bf2"
     },
-    "revision": 1,
-    "app": {
-      "version": "3.1.0",
-      "revision": 1
-    }
+    "revision": 1
   },
   "tatarstan": {
     "certified": true,
@@ -376,11 +336,7 @@
       "entries": 3775,
       "sha256": "4cd1407a79c48c62cbf029bea748e9fbed6bf7a0c9f89b627b2bbd0ee69c846d"
     },
-    "revision": 2,
-    "app": {
-      "version": "3.1.0",
-      "revision": 2
-    }
+    "revision": 2
   },
   "cdum": {
     "certified": true,
@@ -403,11 +359,7 @@
       "entries": 48,
       "sha256": "1d7a0850ff60e86588df21070a543c90da3e70354c2bc3eed59b1cbfdc0fba4c"
     },
-    "revision": 1,
-    "app": {
-      "version": "3.1.0",
-      "revision": 1
-    }
+    "revision": 1
   },
   "albania": {
     "certified": true,
@@ -430,11 +382,7 @@
       "entries": 2046,
       "sha256": "55769bcc1485267c4fdf43f3b948b665ad8938b8f9d2b10a07dedd2e0d34a386"
     },
-    "revision": 1,
-    "app": {
-      "version": "3.1.0",
-      "revision": 1
-    }
+    "revision": 1
   },
   "bulgaria": {
     "certified": true,
@@ -457,11 +405,7 @@
       "entries": 2448,
       "sha256": "2639c48418d7e7539dd2364aaeddd6f87953cbbd7c7f459bdf48d8ba157bfc63"
     },
-    "revision": 2,
-    "app": {
-      "version": "3.1.0",
-      "revision": 2
-    }
+    "revision": 2
   },
   "banuri": {
     "certified": true,
@@ -484,11 +428,7 @@
       "entries": 12,
       "sha256": "dc0a5d35a065df50b2295110b863ffa6a260052a83047f75dcccff60052b3310"
     },
-    "revision": 1,
-    "app": {
-      "version": "3.1.0",
-      "revision": 1
-    }
+    "revision": 1
   },
   "uae": {
     "certified": true,
@@ -511,11 +451,7 @@
       "entries": 3036,
       "sha256": "747d36488188db98e5949c3844f50ee708322b5690ea76556f9d69638944af29"
     },
-    "revision": 1,
-    "app": {
-      "version": "3.1.0",
-      "revision": 1
-    }
+    "revision": 1
   },
   "tehran": {
     "certified": true,
@@ -562,10 +498,6 @@
         "entries": 473,
         "sha256": "b2d1378ee8601e169afe621fcd828003a21f285ed0c6c86a6bb17f5b45f7474f"
       }
-    },
-    "app": {
-      "version": "3.1.0",
-      "revision": 1
     }
   },
   "wifaq": {
@@ -612,10 +544,6 @@
         "entries": 3816,
         "sha256": "62ee61094eee9271c10a8c9f2f7c2aa663a9044c20cb5ee00cc88029a33e984a"
       }
-    },
-    "app": {
-      "version": "3.1.0",
-      "revision": 2
     }
   },
   "tunisia": {
@@ -639,11 +567,7 @@
       "entries": 9064,
       "sha256": "bc7bd90ddf569df04ff9c91e29645f08985c46440179382ce36d729cdba727d1"
     },
-    "revision": 6,
-    "app": {
-      "version": "3.1.0",
-      "revision": 6
-    }
+    "revision": 6
   },
   "saudi": {
     "certified": true,
@@ -666,11 +590,7 @@
       "entries": 3524,
       "sha256": "3d16d3541125f01e9b824088050127b9a131e926bd231f72a3094ab592a73bc1"
     },
-    "revision": 2,
-    "app": {
-      "version": "3.1.0",
-      "revision": 1
-    }
+    "revision": 2
   },
   "norway": {
     "certified": true,
@@ -693,11 +613,7 @@
       "entries": 67,
       "sha256": "ed10d616e19e0841bed4b03135350d3b6c14fd1e690643eb24e1da39ecf716ae"
     },
-    "revision": 1,
-    "app": {
-      "version": "3.1.0",
-      "revision": 1
-    }
+    "revision": 1
   },
   "maldives": {
     "certified": true,
@@ -720,11 +636,7 @@
       "entries": 8787,
       "sha256": "840930a61ad0f9bf21469ee465497530dfacee0e2cdddfaf449b24bca4192071"
     },
-    "revision": 1,
-    "app": {
-      "version": "3.1.0",
-      "revision": 1
-    }
+    "revision": 1
   },
   "oman": {
     "certified": true,
@@ -747,11 +659,7 @@
       "entries": 0,
       "sha256": "382f231304dc871e5649946955a6bce41b9634a47afa238a103c703258702026"
     },
-    "revision": 1,
-    "app": {
-      "version": "3.1.0",
-      "revision": 1
-    }
+    "revision": 1
   },
   "srilanka": {
     "certified": true,
@@ -797,10 +705,6 @@
         "entries": 577,
         "sha256": "c8e2aeb94ba28659de28d350a67aaee1350fab8c42fa6407dd7939cf7da868f6"
       }
-    },
-    "app": {
-      "version": "3.1.0",
-      "revision": 1
     }
   },
   "iggo": {
@@ -824,11 +728,7 @@
       "entries": 5,
       "sha256": "bd0d996d8ee1406b8d96d6cdace498eadc0a155e8e3040d0ec115332ebd97327"
     },
-    "revision": 1,
-    "app": {
-      "version": "3.1.0",
-      "revision": 1
-    }
+    "revision": 1
   },
   "mjc": {
     "certified": true,
@@ -840,7 +740,7 @@
         "places": 1,
         "times": 558,
         "off": 0,
-        "offWithoutCorrections": 2,
+        "offWithoutCorrections": 9,
         "from": "2026-10-01",
         "to": "2027-01-31"
       }
@@ -848,13 +748,9 @@
     "corrections": {
       "from": "2026-10-01",
       "to": "2027-01-31",
-      "entries": 2,
-      "sha256": "2e4f3399a03becfb92a947f532dea82d679d5681f12d9aa895654b3c9c377487"
+      "entries": 9,
+      "sha256": "841f7918718e7a24fdcc7eb6100c1aa6b0b7bf33b16adfe67e593af2ae6bc426"
     },
-    "revision": 3,
-    "app": {
-      "version": "3.1.0",
-      "revision": 1
-    }
+    "revision": 3
   }
 }

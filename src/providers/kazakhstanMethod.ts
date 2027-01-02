@@ -21,14 +21,13 @@
  *     sunset to sunrise);
  *   • a margin of 3 minutes, 5 minutes from 48° N: sunrise that much
  *     earlier, Dhuhr and Asr that much later, Maghrib that much after
- *     sunset; none on Fajr or Isha (and, as printed, at one place for some days of 2027:
- *     KAZAKHSTAN_OTHER_MARGIN);
+ *     sunset; none on Fajr or Isha;
  *   • every time rounded to the nearest minute.
  *
  * With that the method gives every published time of the places read, with
  * no correction list.
  *
- * From MihrabHQ/mihrab-methods, revision 2.
+ * From MihrabHQ/mihrab-methods, revision 3.
  */
 
 const RAD = Math.PI / 180;
@@ -79,23 +78,9 @@ export function kazakhstanSunAt(jd: number): { decl: number; eqt: number } {
   return { decl: Math.asin(sin(e) * sin(L)) / RAD, eqt: q / 15 - fix(ra, 24) };
 }
 
-/**
- * A place and days the Administration gives the other margin: Alatau (43.68° N), five minutes from
- * 4 August to 31 December 2027, read on 1 January 2027; three before, and through 2028. It looks
- * like a slip of the site's, and is printed all the same: `printed: false` gives the three.
- */
-export const KAZAKHSTAN_OTHER_MARGIN = { latitude: 43.681261, longitude: 77.116046, from: Date.UTC(2027, 7, 4), to: Date.UTC(2027, 11, 31), minutes: 5, usual: 3 } as const;
-
 /** The margin at a latitude, minutes. */
 export function kazakhstanMargin(latitude: number): number {
   return latitude >= NORTH ? 5 : 3;
-}
-
-/** The margin the Administration prints a place's day (month 0-based) with. */
-export function kazakhstanMarginOn(latitude: number, longitude: number, year: number, month: number, day: number): number {
-  const o = KAZAKHSTAN_OTHER_MARGIN, t = Date.UTC(year, month, day);
-  const there = Math.abs(latitude - o.latitude) < 1e-4 && Math.abs(longitude - o.longitude) < 1e-4;
-  return there && t >= o.from && t <= o.to ? o.minutes : kazakhstanMargin(latitude);
 }
 
 /**
@@ -108,7 +93,6 @@ export function kazakhstanRawMinutes(
   year: number,
   month: number,
   day: number,
-  opts: { printed?: boolean } = {},
 ): { fajr: number; sunrise: number; dhuhr: number; asr: number; sunset: number; maghrib: number; isha: number } {
   const jd = kazakhstanJulian(year, month + 1, day) - longitude / 360;
   const midday = (t: number) => fix(12 - kazakhstanSunAt(jd + t).eqt, 24);
@@ -131,7 +115,7 @@ export function kazakhstanRawMinutes(
   const portion = (TWILIGHT / 60) * fix(sunrise - sunset, 24);
   if (!Number.isFinite(fajr) || fix(sunrise - fajr, 24) > portion) fajr = sunrise - portion;
   if (!Number.isFinite(isha) || fix(isha - sunset, 24) > portion) isha = sunset + portion;
-  const margin = opts.printed === false ? kazakhstanMargin(latitude) : kazakhstanMarginOn(latitude, longitude, year, month, day);
+  const margin = kazakhstanMargin(latitude);
   // local mean time (hours) to minutes past 00:00 UT of the date
   const ut = (h: number) => (h - longitude / 15) * 60;
   return {
@@ -149,9 +133,10 @@ export function kazakhstanRawMinutes(
  * The Administration's times for the civil date (month 0-based) at the
  * point, each on the minute it prints (rounded to the nearest); Asr is the
  * Hanafi one its table carries. Null where a time does not form.
+ * `printed: false` asked for the usual margin on a day printed with another; no day is now (`otherMarginOn`).
  */
-export function kazakhstanTimes(latitude: number, longitude: number, year: number, month: number, day: number, opts: { printed?: boolean } = {}): KazakhstanInstants | null {
-  const r = kazakhstanRawMinutes(latitude, longitude, year, month, day, opts);
+export function kazakhstanTimes(latitude: number, longitude: number, year: number, month: number, day: number, _opts: { printed?: boolean } = {}): KazakhstanInstants | null {
+  const r = kazakhstanRawMinutes(latitude, longitude, year, month, day);
   const all = [r.fajr, r.sunrise, r.dhuhr, r.asr, r.maghrib, r.isha];
   if (!all.every(Number.isFinite)) return null;
   const start = Date.UTC(year, month, day);

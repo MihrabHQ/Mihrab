@@ -484,8 +484,6 @@
     "logLateByClockHelp": "Bir namazı bildiriminden, alarm ekranından veya bir widget'tan vaktinin yarısı geçtikten sonra kaydederseniz vaktinde yerine geç olarak kaydedilir. Uygulama içinde kaydettikleriniz etkilenmez.",
     "clearAlertsWhenPrayed": "Namaz kaydedilince uyarılarını durdur",
     "clearAlertsWhenPrayedHelp": "Bir namazı kılındı olarak kaydettiğinizde, onun için hâlâ bekleyenler kaldırılır: ertelenmiş hatırlatma, kamet uyarısı, namazdan önceki hatırlatma ve telefonunuzun onun için girdiği sessiz mod. Namaz vaktindeki uyarı etkilenmez.",
-    "alatauMargin": "Alatau: üç dakikalık pay",
-    "alatauMarginHelp": "Dinî İdare'nin takvimi 4 Ağustos - 31 Aralık 2027 arasında Alatau'ya beş dakika, diğer bütün günlerde üç dakika pay verir. Güneş iki dakika erken, öğle, ikindi ve akşam iki dakika geç olur. Mihrab takvime uyar. Üç dakikayı korumak için bunu açın.",
     "methodUpdates": "Yöntem güncellemeleri",
     "methodUpdatesHelp": "Bir kurumun hesabı düzeltildiğinde Mihrab, uygulama güncellemesini beklemek yerine düzeltilmiş yöntemi kendi deposundan alır. Her biri Mihrab tarafından imzalanır ve bir vakit hesaplamadan önce bu cihazda sınanır.",
     "methodUpdatesHelpFdroid": "Bu, Mihrab'ın GitHub'daki deposundan F-Droid'in derlemediği ve denetlemediği kodu indirir. Siz açana kadar kapalı kalır.",
@@ -3788,8 +3786,6 @@
   "methodCurrency": {
     "apart": "Kurumun takviminde bu yer için bu güne ait ayrı vakit yok. Bunlar kurumun yöntemiyle hesaplandı.",
     "apartShort": "hesaplandı: bu yer için yayımlanmış vakit yok",
-    "usualMargin": "Bu vakitlerde, seçtiğiniz gibi, Alatau'nun olağan üç dakikalık payı kullanılıyor. Kurumun takviminde 31 Aralık 2027'ye kadar beş dakika var.",
-    "usualMarginShort": "takvimin değil, sizin payınız",
     "beyond": "Bu vakitler kurumun yöntemi ve {{date}} tarihine kadar geçerli düzeltme listesiyle hesaplanır. Sonrasında yalnızca yöntem kullanılır: neredeyse her zaman yayımlanan dakika, nadir bir günde bir dakika fark; daha yeni liste gelene kadar.",
     "checking": "Kurum, yöntemle henüz karşılaştırılmakta olan yeni vakitler yayımladı. Bu tamamlanana kadar bir vakit bir dakika farklı olabilir.",
     "update": "Bu hesaplama güncellendi. Vakitlerin yayımlanan dakikada kalması için Mihrab'ı güncelleyin.",

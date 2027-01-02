@@ -59,8 +59,6 @@ import {
 import { autoMethodForCoords } from './autoMethod';
 import { kemenagTable } from './nationalTables';
 import { nearestEgyptCity } from './ministryPlaces';
-import { alatauHasTwoMargins } from './ministryTimetables';
-import { getCalculationPreferences } from '../prayer/calculationPreferences';
 import {
   hydrateMethodPackUse,
   onMethodPackUseChange,
@@ -507,9 +505,7 @@ export type MethodCurrency =
   /** A newer revision that no release of the app has yet. */
   | { state: 'coming' }
   /** The timetable has no row of this place's own on the day (`data/apartDays.json`): the method alone. */
-  | { state: 'apart' }
-  /** The reader keeps Alatau's usual margin over the one printed. */
-  | { state: 'usualMargin' };
+  | { state: 'apart' };
 
 const dateKey = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
@@ -521,7 +517,7 @@ const apartDays = (): Partial<Record<string, { key: string; from: string; to: st
 
 /**
  * `methodCurrency`, and what is true of one place alone: a day its authority's timetable has no row
- * of its own for, and Alatau's margin where the reader keeps the usual one.
+ * of its own for.
  */
 export function methodCurrencyAt(
   authority: CorrectionAuthority,
@@ -537,7 +533,6 @@ export function methodCurrencyAt(
     const place = authority === 'indonesia' ? kemenagTable.nearest(latitude, longitude) : authority === 'egypt' ? nearestEgyptCity(latitude, longitude) : null;
     if (place && rows.some(a => a.key === String(place.id))) return { state: 'apart' };
   }
-  if (authority === 'kazakhstan' && getCalculationPreferences().alatauUsualMargin && alatauHasTwoMargins(latitude, longitude, date)) return { state: 'usualMargin' };
   return c;
 }
 

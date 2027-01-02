@@ -12,7 +12,7 @@ public enum Prayer: String, CaseIterable {
 }
 
 /// The method revisions this port reproduces. A correction list belongs to one revision.
-public let REVISIONS: [String: Int] = ["sweden": 1, "diyanet": 2, "morocco": 3, "algeria": 1, "indonesia": 3, "turkiyetakvimi": 2, "kazakhstan": 2, "egypt": 2, "brunei": 1, "qatar": 3, "kuwait": 1, "jordan": 1, "tatarstan": 2, "cdum": 1, "albania": 1, "bulgaria": 2, "banuri": 1, "uae": 1, "tehran": 1, "wifaq": 2, "tunisia": 6, "saudi": 2, "norway": 1, "maldives": 1, "oman": 1, "srilanka": 1, "iggo": 1, "mjc": 3]
+public let REVISIONS: [String: Int] = ["sweden": 1, "diyanet": 2, "morocco": 3, "algeria": 1, "indonesia": 3, "turkiyetakvimi": 2, "kazakhstan": 3, "egypt": 2, "brunei": 1, "qatar": 3, "kuwait": 1, "jordan": 1, "tatarstan": 2, "cdum": 1, "albania": 1, "bulgaria": 2, "banuri": 1, "uae": 1, "tehran": 1, "wifaq": 2, "tunisia": 6, "saudi": 2, "norway": 1, "maldives": 1, "oman": 1, "srilanka": 1, "iggo": 1, "mjc": 3]
 
 /// A place as the library's lists have it (data/places). Use the coordinates
 /// exactly as the list gives them: the correction lists are looked up by them.

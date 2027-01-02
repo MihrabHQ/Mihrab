@@ -17,7 +17,6 @@
  */
 import { computeLocalAdhanTimes } from './localAdhan';
 import { ProviderError } from './errors';
-import { KAZAKHSTAN_OTHER_MARGIN } from './kazakhstanMethod';
 import type { PlaceClock } from './locationClock';
 import {
   BRUNEI_METHOD_ID,
@@ -85,19 +84,6 @@ export async function getJordanTimes(params: Query): Promise<PrayerTimesResult> 
   const zone = nearestJordanZone(params.latitude, params.longitude);
   if (!zone || zone.distanceKm > MAX_PLACE_KM) throw new ProviderError('jordan', 'shape', 'Outside the zones of Jordan’s timetable.');
   return at(zone, JORDAN_METHOD_ID, JORDAN_CLOCK, params);
-}
-
-/** Is the timetable of this spot's city printed with two margins that year — Alatau's, in 2027 — and is the day not past them? */
-export function alatauHasChoice(latitude: number, longitude: number, date: Date = new Date()): boolean {
-  const city = nearestKazakhstanCity(latitude, longitude);
-  const o = KAZAKHSTAN_OTHER_MARGIN;
-  if (!city || city.distanceKm > KAZAKHSTAN_CITY_KM || Math.abs(city.lat - o.latitude) > 1e-4 || Math.abs(city.lon - o.longitude) > 1e-4) return false;
-  return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) <= o.to;
-}
-
-/** …and is this one of the days? */
-export function alatauHasTwoMargins(latitude: number, longitude: number, date: Date): boolean {
-  return alatauHasChoice(latitude, longitude, date) && Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) >= KAZAKHSTAN_OTHER_MARGIN.from;
 }
 
 /** The Administration's times: a listed city's near it, the reader's own spot elsewhere in Kazakhstan. Its one Asr is the Hanafi one. */

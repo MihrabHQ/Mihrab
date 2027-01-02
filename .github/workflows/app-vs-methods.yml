@@ -30,8 +30,10 @@ permissions:
   contents: read
   issues: write
 
+# A run that will only be skipped (its `if` below says so) gets a group of its own: in the shared one it
+# would cancel, or push out of the queue, a run that has work to do.
 concurrency:
-  group: app-vs-methods
+  group: app-vs-methods${{ ((github.event_name != 'schedule' || vars.TIMER != 'on')) && '-run' || github.run_id }}
   cancel-in-progress: true
 
 jobs:

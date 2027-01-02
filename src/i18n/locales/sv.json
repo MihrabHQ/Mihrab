@@ -484,8 +484,6 @@
     "logLateByClockHelp": "När du loggar en bön från dess avisering, larmskärmen eller en widget efter att halva dess tid har gått, sparas den som sen i stället för i tid. Böner du loggar i appen påverkas inte.",
     "clearAlertsWhenPrayed": "Stoppa en böns aviseringar när den är loggad",
     "clearAlertsWhenPrayedHelp": "När du loggar en bön som bedd rensas det som fortfarande väntade på den: en snoozad påminnelse, iqamah-aviseringen, påminnelsen före bönen och tystnaden telefonen är i för den. Aviseringen vid bönens egen tid påverkas inte.",
-    "alatauMargin": "Alatau: tre minuters marginal",
-    "alatauMarginHelp": "Andliga förvaltningens tidtabell ger Alatau fem minuters marginal från den 4 augusti till den 31 december 2027 och tre alla andra dagar. Soluppgången blir två minuter tidigare, och Dhuhr, Asr och Maghrib två minuter senare. Mihrab följer tidtabellen. Slå på detta för att behålla de tre minuterna.",
     "methodUpdates": "Metoduppdateringar",
     "methodUpdatesHelp": "När en myndighets beräkning rättas hämtar Mihrab den rättade metoden från sitt eget arkiv i stället för att vänta på en appuppdatering. Varje metod är signerad av Mihrab och testas på den här enheten innan den beräknar en tid.",
     "methodUpdatesHelpFdroid": "Detta hämtar kod från Mihrabs arkiv på GitHub som F-Droid varken har byggt eller granskat. Det är avstängt tills du slår på det.",
@@ -3788,8 +3786,6 @@
   "methodCurrency": {
     "apart": "Myndighetens tidtabell har inga egna tider för den här platsen den här dagen. De är beräknade med myndighetens metod.",
     "apartShort": "beräknade: inga publicerade för platsen",
-    "usualMargin": "De här tiderna har Alataus vanliga marginal på tre minuter, som du valt. Myndighetens tidtabell har fem till och med den 31 december 2027.",
-    "usualMarginShort": "din marginal, inte tidtabellens",
     "beyond": "Tiderna beräknas med myndighetens metod och dess korrigeringslista, som gäller till och med {{date}}. Därefter används metoden ensam: nästan alltid den publicerade minuten, och någon enstaka dag en minut fel, tills en nyare lista kommer.",
     "checking": "Myndigheten har publicerat nya tider som fortfarande kontrolleras mot metoden. Tills dess kan en tid vara en minut fel.",
     "update": "Beräkningen har uppdaterats. Uppdatera Mihrab för att tiderna ska fortsätta stämma på minuten.",

@@ -850,7 +850,7 @@ export function computeLocalAdhanInstants(
         : methodId === JORDAN_METHOD_ID
         ? jordanTimes(lat, lon, y, m, day, zone?.dipEast, shadow, zone?.dipWest, zone?.fajrMinutes)
         : methodId === KAZAKHSTAN_METHOD_ID
-        ? kazakhstanTimes(lat, lon, y, m, day, { printed: !getCalculationPreferences().alatauUsualMargin })
+        ? kazakhstanTimes(lat, lon, y, m, day)
         : bruneiTimes(lon, y, m, day, shadow);
     const authority = sure(MINISTRY_AUTHORITY[methodId], 'the ministry of this method');
     if (at)

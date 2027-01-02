@@ -484,8 +484,6 @@
     "logLateByClockHelp": "When you log a prayer from its notification, the alarm screen or a widget after half of its time has passed, it is recorded as late instead of on time. Prayers you log in the app are not affected.",
     "clearAlertsWhenPrayed": "Stop a prayer's alerts once it is logged",
     "clearAlertsWhenPrayedHelp": "When you log a prayer as prayed, what was still waiting for it is cleared: a snoozed reminder, its iqamah alert, the reminder before it, and the silence your phone is in for it. The alert at the prayer's own time is not affected.",
-    "alatauMargin": "Alatau: three-minute margin",
-    "alatauMarginHelp": "The Spiritual Administration's timetable gives Alatau a margin of five minutes from 4 August to 31 December 2027, and of three on every other day. Sunrise is two minutes earlier, and Dhuhr, Asr and Maghrib two minutes later. Mihrab follows the timetable. Turn this on to keep the three minutes.",
     "methodUpdates": "Method updates",
     "methodUpdatesHelp": "When an authority's calculation is corrected, Mihrab takes the corrected method from its own repository instead of waiting for an app update. Each one is signed by Mihrab and tested on this device before it computes a time.",
     "methodUpdatesHelpFdroid": "This downloads code from Mihrab's repository on GitHub that F-Droid has not built or checked. It stays off unless you turn it on.",
@@ -3788,8 +3786,6 @@
   "methodCurrency": {
     "apart": "The authority's timetable has no times of its own for this place on this day. These are calculated with the authority's method.",
     "apartShort": "calculated: none published for this place",
-    "usualMargin": "These times keep Alatau's usual margin of three minutes, as you chose. The authority's timetable has five until 31 December 2027.",
-    "usualMarginShort": "your margin, not the timetable's",
     "beyond": "These times are calculated with the authority's method and its correction list, which runs to {{date}}. After that the method alone is used: the published minute nearly always, and on a rare day a minute off, until a newer list arrives.",
     "checking": "The authority has published new times that are still being checked against the method. Until they are, a time may be a minute off.",
     "update": "This calculation has been updated. Update Mihrab to keep these times on the published minute.",
