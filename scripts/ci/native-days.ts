@@ -32,9 +32,31 @@ if (!methods) throw new Error('usage: native-days.ts <mihrab-methods>');
 
 const compared = JSON.parse(read(COMPARED)) as Record<string, Entry>;
 const revisions = Object.fromEntries([...read('src/providers/methodRevisions.ts').matchAll(/^\s+([a-z]+):\s*(\d+),/gm)].map(m => [m[1] ?? '', Number(m[2])]));
+
+/**
+ * The alerts, and the widgets' days, both native sides are held to, by the app as it computes now
+ * (`__tests__/furtherAlerts.test.ts`, `__tests__/furtherDays.test.ts`): written again for a zone whose place
+ * is of another revision than the app's. Both, always: the days were left behind when Egypt's and
+ * Saudi Arabia's methods moved, and the iPhone's tests failed on them (2 January 2027).
+ */
+function written(): void {
+  const revision = (a: string): number => revisions[a] ?? 0;
+  for (const [file, test] of [['further', 'furtherAlerts'], ['further-days', 'furtherDays']]) {
+    type Case = { further?: { place?: { authority: string; revision: number } } | null };
+    const held = JSON.parse(read(`contract-tests/alerts/${file}.json`)) as Record<string, Case[]>;
+    for (const [zone, cases] of Object.entries(held)) {
+      if (cases.every(c => !c.further?.place || c.further.place.revision === revision(c.further.place.authority))) continue;
+      const r = spawnSync('npx', ['jest', '--ci', '--silent', `${test}.test`], { cwd: ROOT, stdio: 'inherit', env: { ...process.env, TZ: zone, MIHRAB_WRITE_FURTHER: '1' } });
+      if (r.status !== 0) throw new Error(`contract-tests/alerts/${file}.json could not be written for ${zone}`);
+      console.log(`${file}.json: ${zone} written again`);
+    }
+  }
+}
+
 const moved = Object.keys(revisions).filter(a => compared[a]?.revision !== revisions[a]);
 if (moved.length === 0) {
   console.log('Every revision is the one that was compared.');
+  written();
   process.exit(0);
 }
 console.log(`To compare: ${moved.join(', ')}`);
@@ -75,10 +97,7 @@ for (const a of moved) {
 }
 fs.writeFileSync(at(COMPARED), `{\n${Object.keys(compared).sort().map(a => ` ${JSON.stringify(a)}: ${JSON.stringify(compared[a]).replace(/([:,])/g, '$1 ')}`).join(',\n')}\n}\n`);
 
-// The alerts both native sides are held to, by the app as it computes now (`__tests__/furtherAlerts.test.ts`).
-for (const zone of Object.keys(JSON.parse(read('contract-tests/alerts/further.json')) as object)) {
-  spawnSync('npx', ['jest', '--ci', '--silent', 'furtherAlerts'], { cwd: ROOT, stdio: 'inherit', env: { ...process.env, TZ: zone, MIHRAB_WRITE_FURTHER: '1' } });
-}
+written();
 
 const all = [...read('src/providers/swedenCorrections.ts').matchAll(/CORRECTION_AUTHORITIES[^=]*= \[(.*)\]/g)].flatMap(m => [...(m[1] ?? '').matchAll(/'([a-z]+)'/g)].map(x => x[1] ?? ''));
 const may = all.filter(a => compared[a]);
