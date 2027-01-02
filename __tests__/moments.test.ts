@@ -21,6 +21,7 @@ import {
   shownMoment,
   turnMoment,
 } from '../src/moments/momentStore';
+import { duaSourceLink, hadithLink } from '../src/duas/duaSource';
 import { REWARDS } from '../src/moments/rewards';
 import { nextOf } from '../src/screens/home/useLogMore';
 
@@ -240,5 +241,19 @@ describe('a reward for four rak\u2019ahs', () => {
   it('is headed as one: the app does not know whether two or four were prayed', () => {
     const four = Object.entries(REWARDS).filter(([, r]) => 'four' in r).map(([id]) => id);
     expect(four.sort()).toEqual(['dhuhrGates', 'dhuhrSunnah']);
+  });
+});
+
+describe('the source on a card', () => {
+  it('opens the hadith for every reward, by the book it cites', () => {
+    for (const [id, r] of Object.entries(REWARDS)) {
+      const link = hadithLink(r.hadith, r.source);
+      expect([id, link.kind === 'hadith' && link.cited !== '']).toEqual([id, true]);
+    }
+  });
+
+  it('opens it for the duas too, but for those whose hadith the app does not serve', () => {
+    const without = MOMENT_DUAS.filter(id => !duaSourceLink(DUAS.find(d => d.id === id)!));
+    expect(without.sort()).toEqual(['afterPrayer_fire_seven', 'afterPrayer_set_right', 'fasting_mercy', 'morning_05_ilm_nafi']);
   });
 });

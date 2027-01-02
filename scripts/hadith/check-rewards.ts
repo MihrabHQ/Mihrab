@@ -10,6 +10,8 @@
  *   2. Each Arabic text stands in it, letter for letter; where it has `…`,
  *      the parts on both sides of it do, in that order.
  *
+ *   3. The hadith its source opens (`hadith`) is one the app serves, and says it.
+ *
  * What it does NOT check: the vowels, the numbers in `source`, and the
  * meanings.
  */
@@ -75,6 +77,26 @@ for (const [id, reward] of Object.entries(REWARDS)) {
       break;
     }
     at = found + part.length;
+  }
+}
+// The row its source opens is that hadith (an id counts from 0, the packs from 1).
+/** Worded otherwise in the book than in HadeethEnc, which the text is cut from: read side by side by hand. */
+const READ_BY_HAND: ReadonlySet<string> = new Set(['nightHour']);
+for (const [id, reward] of Object.entries(REWARDS)) {
+  const [, book, place] = reward.hadith.split(':');
+  const text = bookText(book!, Number(place) + 1);
+  if (text == null) wrong.push(`${id}: it opens ${reward.hadith}, which the app does not serve`);
+  else if (!READ_BY_HAND.has(id)) {
+    const whole = letters(text);
+    let at = 0;
+    for (const part of reward.arabic.split('…').map(letters)) {
+      const found = whole.indexOf(part, at);
+      if (found < 0) {
+        wrong.push(`${id}: it opens ${reward.hadith}, which does not say it`);
+        break;
+      }
+      at = found + part.length;
+    }
   }
 }
 if (wrong.length) {

@@ -13,9 +13,12 @@
  */
 import { memo, useEffect, useMemo, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { sourceInArabic } from '../duas/duaSourceAr';
+import { duaSourceLink, hadithLink } from '../duas/duaSource';
 import { sourceParts } from '../duas/duaSourceParts';
 import { findDua } from '../duas/duas';
 import { useAppPalette } from '../hooks/useAppPalette';
@@ -25,6 +28,7 @@ import { useReduceMotion } from '../hooks/useReduceMotion';
 import { foreignText, ownSideAlign } from '../i18n/foreignText';
 import { keyUnder } from '../i18n/textKey';
 import { useLayoutRtl } from '../i18n/useLayoutRtl';
+import type { RootStackParamList } from '../navigation/types';
 import { useWindowSize } from '../responsive/windowSize';
 import { cardEdgeStyle } from '../theme/chrome';
 import { CheckIcon, ChevronIcon, CloseIcon } from '../theme/icons';
@@ -211,6 +215,7 @@ export const MomentNotice = memo(MomentNoticeImpl);
 function CardText({ card }: { card: Card }) {
   const { t, i18n } = useTranslation();
   const { palette } = useAppPalette();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const reading = useReadingText();
   const rtl = useLayoutRtl();
   const inArabic = i18n.language.startsWith('ar');
@@ -225,6 +230,20 @@ function CardText({ card }: { card: Card }) {
     ? t(`duas.${dua.id}.translation`, { defaultValue: dua.translation })
     : t(keyUnder('moments.reward', card.id as RewardId));
   const { from, note } = sourceParts(dua ? dua.source : REWARDS[card.id as RewardId].source);
+
+  // The hadith it is from, or the ayah: pressed, it opens there, and the card
+  // leaves with the page it was read on (`leaveMoment`).
+  const link = dua ? duaSourceLink(dua) : hadithLink(REWARDS[card.id as RewardId].hadith, REWARDS[card.id as RewardId].source);
+  const openSource = () => {
+    if (link?.kind === 'ayah') navigation.navigate('QuranSurah', { surahNumber: link.verse.surah, scrollToAyah: link.verse.from });
+    else if (link) navigation.navigate('HadithReader', { id: link.id, cited: link.cited || undefined });
+  };
+  const sourceLine = (
+    <Text style={[typeStyle('caption'), styles.sourceText, { color: link ? palette.accentSolid : palette.muted }]}>
+      {inArabic ? sourceInArabic(from) : `${latin.open}${from}${latin.close}`}
+      {note && !inArabic ? ` · ${latin.open}${note}${latin.close}` : ''}
+    </Text>
+  );
 
   return (
     <View style={[styles.text, reward && styles.reward, reward && { backgroundColor: palette.accentBg }]}>
@@ -249,10 +268,20 @@ function CardText({ card }: { card: Card }) {
         </Text>
       ) : null}
       {inArabic ? null : <Text style={[typeStyle('callout'), { color: palette.text }]}>{meaning}</Text>}
-      <Text style={[typeStyle('caption'), { color: palette.muted }]}>
-        {inArabic ? sourceInArabic(from) : `${latin.open}${from}${latin.close}`}
-        {note && !inArabic ? ` · ${latin.open}${note}${latin.close}` : ''}
-      </Text>
+      {link ? (
+        <Pressable
+          accessibilityRole="link"
+          accessibilityLabel={t('duas.openSource', { source: from })}
+          hitSlop={12}
+          onPress={openSource}
+          style={({ pressed }) => [styles.source, pressed && styles.pressed]}
+          testID="moment-source">
+          {sourceLine}
+          <ChevronIcon size={10} color={palette.accentSolid} />
+        </Pressable>
+      ) : (
+        sourceLine
+      )}
     </View>
   );
 }
@@ -270,6 +299,8 @@ const styles = StyleSheet.create({
   // No wider than the pill: a browser lets a centred row grow past it.
   pillLine: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs, maxWidth: '100%' },
   tick: { flexShrink: 0 },
+  source: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs, alignSelf: 'flex-start' },
+  sourceText: { flexShrink: 1 },
   pillText: { fontSize: TYPE.footnote.fontSize, fontWeight: '500', flexShrink: 1, minWidth: 0 },
   pressed: { opacity: 0.55 },
   cardWrap: { marginTop: SPACING.xs, width: '100%', maxWidth: 480, paddingHorizontal: SPACING.sm },

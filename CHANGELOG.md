@@ -9,7 +9,7 @@ All notable changes to this project are documented here. The format is inspired 
 - **A dua, or the reward, when you log.** Tick a prayer and its check answers
   with a small ring in your theme's colour, and a narrow notice at the top
   brings a dua for that prayer, another one each time. Press it and it opens
-  downwards to be read whole. Log its sunnah, Duha, Witr, the night prayer or
+  downwards to be read whole, and its source opens the hadith. Log its sunnah, Duha, Witr, the night prayer or
   a fast and the notice brings the reward a hadith names for that very act.
   A prayer recorded as missed brings a quiet dua for forgiveness and nothing
   more. It leaves by itself, and *Settings › Log* turns it off.

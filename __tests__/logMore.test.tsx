@@ -19,6 +19,11 @@ jest.mock('react-i18next', () => {
   return { initReactI18next: { type: '3rdParty', init: () => {} }, useTranslation: () => ({ t, i18n: { language: 'en' } }) };
 });
 
+const mockNavigate = jest.fn();
+jest.mock('@react-navigation/native', () => ({
+  ...jest.requireActual('@react-navigation/native'),
+  useNavigation: () => ({ navigate: mockNavigate }),
+}));
 jest.mock('../src/hooks/useAppPalette', () => ({
   useAppPalette: () => ({ palette: new Proxy({}, { get: (_t, k) => String(k) }), isDark: false }),
 }));
@@ -141,6 +146,10 @@ describe('the notice', () => {
     act(() => pill.props.onPress());
     act(() => void jest.advanceTimersByTime(MOMENT_MS * 4));
     expect(has('moment-card')).toBe(true);
+    // Its source opens the hadith it is from.
+    const source = tree!.root.findAll(n => n.props.testID === 'moment-source' && typeof n.props.onPress === 'function')[0]!;
+    act(() => source.props.onPress());
+    expect(mockNavigate).toHaveBeenCalledWith('HadithReader', expect.objectContaining({ id: expect.stringMatching(/^b:\w+:\d+$/) }));
     const close = withRole('button').find(n => n.props.accessibilityLabel === 'common.close')!;
     act(() => close.props.onPress());
     act(() => void jest.advanceTimersByTime(600));

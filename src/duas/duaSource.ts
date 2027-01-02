@@ -33,10 +33,15 @@ const CITED: Readonly<Record<string, RegExp>> = {
   malik: /Muwatta Malik \d+/,
 };
 
+/** A hadith of the app's books, with what the card that opens it calls it. */
+export function hadithLink(id: string, source: string): DuaSourceLink {
+  return { kind: 'hadith', id, cited: CITED[id.split(':')[1] ?? '']?.exec(source)?.[0] ?? '' };
+}
+
 export function duaSourceLink(dua: Pick<Dua, 'id' | 'source'>): DuaSourceLink | null {
   const verse = verseOf(dua.source);
   if (verse) return { kind: 'ayah', verse };
   const id = (DUA_HADITH as Record<string, string>)[dua.id];
   if (!id) return null;
-  return { kind: 'hadith', id, cited: CITED[id.split(':')[1] ?? '']?.exec(dua.source)?.[0] ?? '' };
+  return hadithLink(id, dua.source);
 }
