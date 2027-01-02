@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "builtAt": "2027-01-01T13:22:22.664Z",
+  "builtAt": "2027-01-02T02:22:28.787Z",
   "timezone": "Europe/London",
   "source": "https://www.londonprayertimes.com",
   "serverStatus": "ok",
-  "firstDate": "2026-12-25",
+  "firstDate": "2026-12-26",
   "lastDate": "2027-12-31",
-  "minCoverageDays": 364,
+  "minCoverageDays": 363,
   "deadCities": [],
   "cities": [
     {

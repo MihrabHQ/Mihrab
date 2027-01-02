@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "builtAt": "2027-01-01T13:24:13.283Z",
+  "builtAt": "2027-01-02T02:24:18.222Z",
   "timezone": "Europe/Moscow",
   "source": "https://islamdag.ru/vremya-namaza/mahachkala",
   "serverStatus": "ok",
-  "firstDate": "2026-12-25",
-  "lastDate": "2027-05-01",
+  "firstDate": "2026-12-26",
+  "lastDate": "2027-05-02",
   "minCoverageDays": 120,
   "deadCities": [],
   "cities": [
