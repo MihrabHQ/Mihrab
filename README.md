@@ -107,7 +107,7 @@ Prayer times computed with **[mihrab-methods](https://github.com/MihrabHQ/mihrab
 
 </details>
 
-<sub>Last checked 1 January 2027. Generated from mihrab-methods’ <code>certification.json</code> by <code>scripts/build-copy.ts</code>. Mihrab is independent and not affiliated with any of these authorities.</sub>
+<sub>Last checked 2 January 2027. Generated from mihrab-methods’ <code>certification.json</code> by <code>scripts/build-copy.ts</code>. Mihrab is independent and not affiliated with any of these authorities.</sub>
 <!-- accuracy:end -->
 
 ---
