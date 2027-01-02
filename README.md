@@ -66,9 +66,9 @@
 <!-- accuracy:start -->
 <div align="center">
 
-<a href="https://github.com/MihrabHQ/mihrab-methods"><img src="branding/badges/certification.svg" alt="certified: 0 of 84,668,075 times off the printed minute"></a>
+<a href="https://github.com/MihrabHQ/mihrab-methods"><img src="branding/badges/certification.svg" alt="certified: 0 of 84,671,369 times off the printed minute"></a>
 
-Prayer times computed with **[mihrab-methods](https://github.com/MihrabHQ/mihrab-methods)**, the authorities’ own methods checked against every time they have published across **28 authorities** (**84,668,075** times checked, **0** off the printed minute).
+Prayer times computed with **[mihrab-methods](https://github.com/MihrabHQ/mihrab-methods)**, the authorities’ own methods checked against every time they have published across **28 authorities** (**84,671,369** times checked, **0** off the printed minute).
 
 </div>
 
@@ -102,7 +102,7 @@ Prayer times computed with **[mihrab-methods](https://github.com/MihrabHQ/mihrab
 | the Ministry of Islamic Affairs (Maldives) | 276,144 | **0** |
 | Oman: Ministry of Endowments and Religious Affairs | 88,662 | **0** |
 | Sri Lanka: the All Ceylon Jamiyyathul Ulama (ACJU) | 85,488 | **0** |
-| Austria: the Islamische Glaubensgemeinschaft in Österreich (IGGÖ) | 21,348 | **0** |
+| Austria: the Islamische Glaubensgemeinschaft in Österreich (IGGÖ) | 24,642 | **0** |
 | South Africa: the Muslim Judicial Council (MJC) | 558 | **0** |
 
 </details>
