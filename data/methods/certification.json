@@ -172,11 +172,7 @@
       "entries": 0,
       "sha256": "c5788219bf3e607f2aa0931e86e073d7bd48c2df8c663e0a8e55efe1e123e825"
     },
-    "revision": 3,
-    "app": {
-      "version": "3.1.0",
-      "revision": 1
-    }
+    "revision": 3
   },
   "egypt": {
     "certified": true,
