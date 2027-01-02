@@ -13093,69 +13093,7 @@
     "lon": 58.28333333333333,
     "tz": "Asia/Muscat"
    },
-   "date": "2025-09-01",
-   "clock": {
-    "zone": "Asia/Muscat",
-    "offsetMinutes": 240,
-    "label": "Asia/Muscat"
-   },
-   "printed": {
-    "fajr": "04:32",
-    "sunrise": "05:49",
-    "dhuhr": "12:12",
-    "asr": "15:39",
-    "maghrib": "18:30",
-    "isha": "19:42"
-   },
-   "instants": {
-    "fajr": "2025-09-01T00:32:00.000Z",
-    "sunrise": "2025-09-01T01:49:00.000Z",
-    "dhuhr": "2025-09-01T08:12:00.000Z",
-    "asr": "2025-09-01T11:39:00.000Z",
-    "maghrib": "2025-09-01T14:30:00.000Z",
-    "isha": "2025-09-01T15:42:00.000Z"
-   }
-  },
-  {
-   "place": {
-    "id": "oman:0",
-    "name": "Muscat",
-    "lat": 23.583333333333332,
-    "lon": 58.28333333333333,
-    "tz": "Asia/Muscat"
-   },
-   "date": "2027-05-02",
-   "clock": {
-    "zone": "Asia/Muscat",
-    "offsetMinutes": 240,
-    "label": "Asia/Muscat"
-   },
-   "printed": {
-    "fajr": "04:12",
-    "sunrise": "05:33",
-    "dhuhr": "12:09",
-    "asr": "15:34",
-    "maghrib": "18:40",
-    "isha": "19:56"
-   },
-   "instants": {
-    "fajr": "2027-05-02T00:12:00.000Z",
-    "sunrise": "2027-05-02T01:33:00.000Z",
-    "dhuhr": "2027-05-02T08:09:00.000Z",
-    "asr": "2027-05-02T11:34:00.000Z",
-    "maghrib": "2027-05-02T14:40:00.000Z",
-    "isha": "2027-05-02T15:56:00.000Z"
-   }
-  },
-  {
-   "place": {
-    "id": "oman:0",
-    "name": "Muscat",
-    "lat": 23.583333333333332,
-    "lon": 58.28333333333333,
-    "tz": "Asia/Muscat"
-   },
-   "date": "2028-12-31",
+   "date": "2025-12-31",
    "clock": {
     "zone": "Asia/Muscat",
     "offsetMinutes": 240,
@@ -13170,12 +13108,74 @@
     "isha": "18:51"
    },
    "instants": {
-    "fajr": "2028-12-31T01:28:00.000Z",
-    "sunrise": "2028-12-31T02:49:00.000Z",
-    "dhuhr": "2028-12-31T08:15:00.000Z",
-    "asr": "2028-12-31T11:16:00.000Z",
-    "maghrib": "2028-12-31T13:36:00.000Z",
-    "isha": "2028-12-31T14:51:00.000Z"
+    "fajr": "2025-12-31T01:28:00.000Z",
+    "sunrise": "2025-12-31T02:49:00.000Z",
+    "dhuhr": "2025-12-31T08:15:00.000Z",
+    "asr": "2025-12-31T11:16:00.000Z",
+    "maghrib": "2025-12-31T13:36:00.000Z",
+    "isha": "2025-12-31T14:51:00.000Z"
+   }
+  },
+  {
+   "place": {
+    "id": "oman:0",
+    "name": "Muscat",
+    "lat": 23.583333333333332,
+    "lon": 58.28333333333333,
+    "tz": "Asia/Muscat"
+   },
+   "date": "2028-01-01",
+   "clock": {
+    "zone": "Asia/Muscat",
+    "offsetMinutes": 240,
+    "label": "Asia/Muscat"
+   },
+   "printed": {
+    "fajr": "05:28",
+    "sunrise": "06:49",
+    "dhuhr": "12:15",
+    "asr": "15:16",
+    "maghrib": "17:36",
+    "isha": "18:52"
+   },
+   "instants": {
+    "fajr": "2028-01-01T01:28:00.000Z",
+    "sunrise": "2028-01-01T02:49:00.000Z",
+    "dhuhr": "2028-01-01T08:15:00.000Z",
+    "asr": "2028-01-01T11:16:00.000Z",
+    "maghrib": "2028-01-01T13:36:00.000Z",
+    "isha": "2028-01-01T14:52:00.000Z"
+   }
+  },
+  {
+   "place": {
+    "id": "oman:0",
+    "name": "Muscat",
+    "lat": 23.583333333333332,
+    "lon": 58.28333333333333,
+    "tz": "Asia/Muscat"
+   },
+   "date": "2029-12-31",
+   "clock": {
+    "zone": "Asia/Muscat",
+    "offsetMinutes": 240,
+    "label": "Asia/Muscat"
+   },
+   "printed": {
+    "fajr": "05:28",
+    "sunrise": "06:49",
+    "dhuhr": "12:15",
+    "asr": "15:16",
+    "maghrib": "17:36",
+    "isha": "18:51"
+   },
+   "instants": {
+    "fajr": "2029-12-31T01:28:00.000Z",
+    "sunrise": "2029-12-31T02:49:00.000Z",
+    "dhuhr": "2029-12-31T08:15:00.000Z",
+    "asr": "2029-12-31T11:16:00.000Z",
+    "maghrib": "2029-12-31T13:36:00.000Z",
+    "isha": "2029-12-31T14:51:00.000Z"
    }
   },
   {
@@ -13310,27 +13310,27 @@
     "lon": 54.083333333333336,
     "tz": "Asia/Muscat"
    },
-   "date": "2025-09-01",
+   "date": "2025-12-31",
    "clock": {
     "zone": "Asia/Muscat",
     "offsetMinutes": 240,
     "label": "Asia/Muscat"
    },
    "printed": {
-    "fajr": "04:57",
-    "sunrise": "06:10",
-    "dhuhr": "12:29",
-    "asr": "15:47",
-    "maghrib": "18:42",
-    "isha": "19:51"
+    "fajr": "05:36",
+    "sunrise": "06:53",
+    "dhuhr": "12:32",
+    "asr": "15:42",
+    "maghrib": "18:05",
+    "isha": "19:18"
    },
    "instants": {
-    "fajr": "2025-09-01T00:57:00.000Z",
-    "sunrise": "2025-09-01T02:10:00.000Z",
-    "dhuhr": "2025-09-01T08:29:00.000Z",
-    "asr": "2025-09-01T11:47:00.000Z",
-    "maghrib": "2025-09-01T14:42:00.000Z",
-    "isha": "2025-09-01T15:51:00.000Z"
+    "fajr": "2025-12-31T01:36:00.000Z",
+    "sunrise": "2025-12-31T02:53:00.000Z",
+    "dhuhr": "2025-12-31T08:32:00.000Z",
+    "asr": "2025-12-31T11:42:00.000Z",
+    "maghrib": "2025-12-31T14:05:00.000Z",
+    "isha": "2025-12-31T15:18:00.000Z"
    }
   },
   {
@@ -13341,38 +13341,7 @@
     "lon": 54.083333333333336,
     "tz": "Asia/Muscat"
    },
-   "date": "2027-05-02",
-   "clock": {
-    "zone": "Asia/Muscat",
-    "offsetMinutes": 240,
-    "label": "Asia/Muscat"
-   },
-   "printed": {
-    "fajr": "04:42",
-    "sunrise": "05:58",
-    "dhuhr": "12:26",
-    "asr": "15:37",
-    "maghrib": "18:49",
-    "isha": "20:00"
-   },
-   "instants": {
-    "fajr": "2027-05-02T00:42:00.000Z",
-    "sunrise": "2027-05-02T01:58:00.000Z",
-    "dhuhr": "2027-05-02T08:26:00.000Z",
-    "asr": "2027-05-02T11:37:00.000Z",
-    "maghrib": "2027-05-02T14:49:00.000Z",
-    "isha": "2027-05-02T16:00:00.000Z"
-   }
-  },
-  {
-   "place": {
-    "id": "oman:56",
-    "name": "Salalah",
-    "lat": 17.033333333333335,
-    "lon": 54.083333333333336,
-    "tz": "Asia/Muscat"
-   },
-   "date": "2028-12-31",
+   "date": "2028-01-01",
    "clock": {
     "zone": "Asia/Muscat",
     "offsetMinutes": 240,
@@ -13383,16 +13352,47 @@
     "sunrise": "06:53",
     "dhuhr": "12:32",
     "asr": "15:43",
+    "maghrib": "18:06",
+    "isha": "19:18"
+   },
+   "instants": {
+    "fajr": "2028-01-01T01:36:00.000Z",
+    "sunrise": "2028-01-01T02:53:00.000Z",
+    "dhuhr": "2028-01-01T08:32:00.000Z",
+    "asr": "2028-01-01T11:43:00.000Z",
+    "maghrib": "2028-01-01T14:06:00.000Z",
+    "isha": "2028-01-01T15:18:00.000Z"
+   }
+  },
+  {
+   "place": {
+    "id": "oman:56",
+    "name": "Salalah",
+    "lat": 17.033333333333335,
+    "lon": 54.083333333333336,
+    "tz": "Asia/Muscat"
+   },
+   "date": "2029-12-31",
+   "clock": {
+    "zone": "Asia/Muscat",
+    "offsetMinutes": 240,
+    "label": "Asia/Muscat"
+   },
+   "printed": {
+    "fajr": "05:36",
+    "sunrise": "06:53",
+    "dhuhr": "12:32",
+    "asr": "15:42",
     "maghrib": "18:05",
     "isha": "19:18"
    },
    "instants": {
-    "fajr": "2028-12-31T01:36:00.000Z",
-    "sunrise": "2028-12-31T02:53:00.000Z",
-    "dhuhr": "2028-12-31T08:32:00.000Z",
-    "asr": "2028-12-31T11:43:00.000Z",
-    "maghrib": "2028-12-31T14:05:00.000Z",
-    "isha": "2028-12-31T15:18:00.000Z"
+    "fajr": "2029-12-31T01:36:00.000Z",
+    "sunrise": "2029-12-31T02:53:00.000Z",
+    "dhuhr": "2029-12-31T08:32:00.000Z",
+    "asr": "2029-12-31T11:42:00.000Z",
+    "maghrib": "2029-12-31T14:05:00.000Z",
+    "isha": "2029-12-31T15:18:00.000Z"
    }
   },
   {
@@ -13434,69 +13434,7 @@
     "lon": 56.25,
     "tz": "Asia/Muscat"
    },
-   "date": "2025-09-01",
-   "clock": {
-    "zone": "Asia/Muscat",
-    "offsetMinutes": 240,
-    "label": "Asia/Muscat"
-   },
-   "printed": {
-    "fajr": "04:36",
-    "sunrise": "05:55",
-    "dhuhr": "12:20",
-    "asr": "15:50",
-    "maghrib": "18:40",
-    "isha": "19:54"
-   },
-   "instants": {
-    "fajr": "2025-09-01T00:36:00.000Z",
-    "sunrise": "2025-09-01T01:55:00.000Z",
-    "dhuhr": "2025-09-01T08:20:00.000Z",
-    "asr": "2025-09-01T11:50:00.000Z",
-    "maghrib": "2025-09-01T14:40:00.000Z",
-    "isha": "2025-09-01T15:54:00.000Z"
-   }
-  },
-  {
-   "place": {
-    "id": "oman:73",
-    "name": "Musandam",
-    "lat": 26.183333333333334,
-    "lon": 56.25,
-    "tz": "Asia/Muscat"
-   },
-   "date": "2027-05-02",
-   "clock": {
-    "zone": "Asia/Muscat",
-    "offsetMinutes": 240,
-    "label": "Asia/Muscat"
-   },
-   "printed": {
-    "fajr": "04:14",
-    "sunrise": "05:37",
-    "dhuhr": "12:17",
-    "asr": "15:47",
-    "maghrib": "18:52",
-    "isha": "20:10"
-   },
-   "instants": {
-    "fajr": "2027-05-02T00:14:00.000Z",
-    "sunrise": "2027-05-02T01:37:00.000Z",
-    "dhuhr": "2027-05-02T08:17:00.000Z",
-    "asr": "2027-05-02T11:47:00.000Z",
-    "maghrib": "2027-05-02T14:52:00.000Z",
-    "isha": "2027-05-02T16:10:00.000Z"
-   }
-  },
-  {
-   "place": {
-    "id": "oman:73",
-    "name": "Musandam",
-    "lat": 26.183333333333334,
-    "lon": 56.25,
-    "tz": "Asia/Muscat"
-   },
-   "date": "2028-12-31",
+   "date": "2025-12-31",
    "clock": {
     "zone": "Asia/Muscat",
     "offsetMinutes": 240,
@@ -13511,12 +13449,74 @@
     "isha": "18:56"
    },
    "instants": {
-    "fajr": "2028-12-31T01:40:00.000Z",
-    "sunrise": "2028-12-31T03:02:00.000Z",
-    "dhuhr": "2028-12-31T08:23:00.000Z",
-    "asr": "2028-12-31T11:19:00.000Z",
-    "maghrib": "2028-12-31T13:39:00.000Z",
-    "isha": "2028-12-31T14:56:00.000Z"
+    "fajr": "2025-12-31T01:40:00.000Z",
+    "sunrise": "2025-12-31T03:02:00.000Z",
+    "dhuhr": "2025-12-31T08:23:00.000Z",
+    "asr": "2025-12-31T11:19:00.000Z",
+    "maghrib": "2025-12-31T13:39:00.000Z",
+    "isha": "2025-12-31T14:56:00.000Z"
+   }
+  },
+  {
+   "place": {
+    "id": "oman:73",
+    "name": "Musandam",
+    "lat": 26.183333333333334,
+    "lon": 56.25,
+    "tz": "Asia/Muscat"
+   },
+   "date": "2028-01-01",
+   "clock": {
+    "zone": "Asia/Muscat",
+    "offsetMinutes": 240,
+    "label": "Asia/Muscat"
+   },
+   "printed": {
+    "fajr": "05:40",
+    "sunrise": "07:02",
+    "dhuhr": "12:23",
+    "asr": "15:20",
+    "maghrib": "17:39",
+    "isha": "18:56"
+   },
+   "instants": {
+    "fajr": "2028-01-01T01:40:00.000Z",
+    "sunrise": "2028-01-01T03:02:00.000Z",
+    "dhuhr": "2028-01-01T08:23:00.000Z",
+    "asr": "2028-01-01T11:20:00.000Z",
+    "maghrib": "2028-01-01T13:39:00.000Z",
+    "isha": "2028-01-01T14:56:00.000Z"
+   }
+  },
+  {
+   "place": {
+    "id": "oman:73",
+    "name": "Musandam",
+    "lat": 26.183333333333334,
+    "lon": 56.25,
+    "tz": "Asia/Muscat"
+   },
+   "date": "2029-12-31",
+   "clock": {
+    "zone": "Asia/Muscat",
+    "offsetMinutes": 240,
+    "label": "Asia/Muscat"
+   },
+   "printed": {
+    "fajr": "05:40",
+    "sunrise": "07:02",
+    "dhuhr": "12:23",
+    "asr": "15:19",
+    "maghrib": "17:39",
+    "isha": "18:56"
+   },
+   "instants": {
+    "fajr": "2029-12-31T01:40:00.000Z",
+    "sunrise": "2029-12-31T03:02:00.000Z",
+    "dhuhr": "2029-12-31T08:23:00.000Z",
+    "asr": "2029-12-31T11:19:00.000Z",
+    "maghrib": "2029-12-31T13:39:00.000Z",
+    "isha": "2029-12-31T14:56:00.000Z"
    }
   },
   {
@@ -13589,69 +13589,7 @@
     "lon": 54,
     "tz": "Asia/Muscat"
    },
-   "date": "2025-09-01",
-   "clock": {
-    "zone": "Asia/Muscat",
-    "offsetMinutes": 240,
-    "label": "Asia/Muscat"
-   },
-   "printed": {
-    "fajr": "04:57",
-    "sunrise": "06:10",
-    "dhuhr": "12:29",
-    "asr": "15:48",
-    "maghrib": "18:43",
-    "isha": "19:51"
-   },
-   "instants": {
-    "fajr": "2025-09-01T00:57:00.000Z",
-    "sunrise": "2025-09-01T02:10:00.000Z",
-    "dhuhr": "2025-09-01T08:29:00.000Z",
-    "asr": "2025-09-01T11:48:00.000Z",
-    "maghrib": "2025-09-01T14:43:00.000Z",
-    "isha": "2025-09-01T15:51:00.000Z"
-   }
-  },
-  {
-   "place": {
-    "id": "oman:42",
-    "name": "Raysut",
-    "lat": 16.95,
-    "lon": 54,
-    "tz": "Asia/Muscat"
-   },
-   "date": "2027-05-02",
-   "clock": {
-    "zone": "Asia/Muscat",
-    "offsetMinutes": 240,
-    "label": "Asia/Muscat"
-   },
-   "printed": {
-    "fajr": "04:42",
-    "sunrise": "05:58",
-    "dhuhr": "12:26",
-    "asr": "15:37",
-    "maghrib": "18:49",
-    "isha": "20:00"
-   },
-   "instants": {
-    "fajr": "2027-05-02T00:42:00.000Z",
-    "sunrise": "2027-05-02T01:58:00.000Z",
-    "dhuhr": "2027-05-02T08:26:00.000Z",
-    "asr": "2027-05-02T11:37:00.000Z",
-    "maghrib": "2027-05-02T14:49:00.000Z",
-    "isha": "2027-05-02T16:00:00.000Z"
-   }
-  },
-  {
-   "place": {
-    "id": "oman:42",
-    "name": "Raysut",
-    "lat": 16.95,
-    "lon": 54,
-    "tz": "Asia/Muscat"
-   },
-   "date": "2028-12-31",
+   "date": "2025-12-31",
    "clock": {
     "zone": "Asia/Muscat",
     "offsetMinutes": 240,
@@ -13666,12 +13604,74 @@
     "isha": "19:18"
    },
    "instants": {
-    "fajr": "2028-12-31T01:36:00.000Z",
-    "sunrise": "2028-12-31T02:53:00.000Z",
-    "dhuhr": "2028-12-31T08:32:00.000Z",
-    "asr": "2028-12-31T11:43:00.000Z",
-    "maghrib": "2028-12-31T14:06:00.000Z",
-    "isha": "2028-12-31T15:18:00.000Z"
+    "fajr": "2025-12-31T01:36:00.000Z",
+    "sunrise": "2025-12-31T02:53:00.000Z",
+    "dhuhr": "2025-12-31T08:32:00.000Z",
+    "asr": "2025-12-31T11:43:00.000Z",
+    "maghrib": "2025-12-31T14:06:00.000Z",
+    "isha": "2025-12-31T15:18:00.000Z"
+   }
+  },
+  {
+   "place": {
+    "id": "oman:42",
+    "name": "Raysut",
+    "lat": 16.95,
+    "lon": 54,
+    "tz": "Asia/Muscat"
+   },
+   "date": "2028-01-01",
+   "clock": {
+    "zone": "Asia/Muscat",
+    "offsetMinutes": 240,
+    "label": "Asia/Muscat"
+   },
+   "printed": {
+    "fajr": "05:36",
+    "sunrise": "06:53",
+    "dhuhr": "12:32",
+    "asr": "15:43",
+    "maghrib": "18:06",
+    "isha": "19:18"
+   },
+   "instants": {
+    "fajr": "2028-01-01T01:36:00.000Z",
+    "sunrise": "2028-01-01T02:53:00.000Z",
+    "dhuhr": "2028-01-01T08:32:00.000Z",
+    "asr": "2028-01-01T11:43:00.000Z",
+    "maghrib": "2028-01-01T14:06:00.000Z",
+    "isha": "2028-01-01T15:18:00.000Z"
+   }
+  },
+  {
+   "place": {
+    "id": "oman:42",
+    "name": "Raysut",
+    "lat": 16.95,
+    "lon": 54,
+    "tz": "Asia/Muscat"
+   },
+   "date": "2029-12-31",
+   "clock": {
+    "zone": "Asia/Muscat",
+    "offsetMinutes": 240,
+    "label": "Asia/Muscat"
+   },
+   "printed": {
+    "fajr": "05:36",
+    "sunrise": "06:53",
+    "dhuhr": "12:32",
+    "asr": "15:43",
+    "maghrib": "18:06",
+    "isha": "19:18"
+   },
+   "instants": {
+    "fajr": "2029-12-31T01:36:00.000Z",
+    "sunrise": "2029-12-31T02:53:00.000Z",
+    "dhuhr": "2029-12-31T08:32:00.000Z",
+    "asr": "2029-12-31T11:43:00.000Z",
+    "maghrib": "2029-12-31T14:06:00.000Z",
+    "isha": "2029-12-31T15:18:00.000Z"
    }
   },
   {
@@ -14355,7 +14355,71 @@
     "tz": "Europe/Vienna",
     "ishaDeg": 16
    },
-   "date": "2024-07-30",
+   "date": "2024-08-20",
+   "clock": {
+    "zone": "Europe/Vienna",
+    "offsetMinutes": 120,
+    "label": "Europe/Vienna"
+   },
+   "printed": {
+    "fajr": "03:54",
+    "sunrise": "05:49",
+    "dhuhr": "13:03",
+    "asr": "16:55",
+    "maghrib": "20:07",
+    "isha": "21:46"
+   },
+   "instants": {
+    "fajr": "2024-08-20T01:54:00.000Z",
+    "sunrise": "2024-08-20T03:49:00.000Z",
+    "dhuhr": "2024-08-20T11:03:00.000Z",
+    "asr": "2024-08-20T14:55:00.000Z",
+    "maghrib": "2024-08-20T18:07:00.000Z",
+    "isha": "2024-08-20T19:46:00.000Z"
+   }
+  },
+  {
+   "place": {
+    "id": "iggo:wien",
+    "name": "Wien",
+    "lat": 48.21,
+    "lon": 16.344,
+    "tz": "Europe/Vienna",
+    "ishaDeg": 16
+   },
+   "date": "2026-02-08",
+   "clock": {
+    "zone": "Europe/Vienna",
+    "offsetMinutes": 60,
+    "label": "Europe/Vienna"
+   },
+   "printed": {
+    "fajr": "05:27",
+    "sunrise": "07:06",
+    "dhuhr": "12:14",
+    "asr": "14:42",
+    "maghrib": "17:11",
+    "isha": "18:38"
+   },
+   "instants": {
+    "fajr": "2026-02-08T04:27:00.000Z",
+    "sunrise": "2026-02-08T06:06:00.000Z",
+    "dhuhr": "2026-02-08T11:14:00.000Z",
+    "asr": "2026-02-08T13:42:00.000Z",
+    "maghrib": "2026-02-08T16:11:00.000Z",
+    "isha": "2026-02-08T17:38:00.000Z"
+   }
+  },
+  {
+   "place": {
+    "id": "iggo:wien",
+    "name": "Wien",
+    "lat": 48.21,
+    "lon": 16.344,
+    "tz": "Europe/Vienna",
+    "ishaDeg": 16
+   },
+   "date": "2027-07-31",
    "clock": {
     "zone": "Europe/Vienna",
     "offsetMinutes": 120,
@@ -14370,76 +14434,12 @@
     "isha": "22:17"
    },
    "instants": {
-    "fajr": "2024-07-30T01:25:00.000Z",
-    "sunrise": "2024-07-30T03:21:00.000Z",
-    "dhuhr": "2024-07-30T11:06:00.000Z",
-    "asr": "2024-07-30T15:11:00.000Z",
-    "maghrib": "2024-07-30T18:41:00.000Z",
-    "isha": "2024-07-30T20:17:00.000Z"
-   }
-  },
-  {
-   "place": {
-    "id": "iggo:wien",
-    "name": "Wien",
-    "lat": 48.21,
-    "lon": 16.344,
-    "tz": "Europe/Vienna",
-    "ishaDeg": 16
-   },
-   "date": "2025-12-30",
-   "clock": {
-    "zone": "Europe/Vienna",
-    "offsetMinutes": 60,
-    "label": "Europe/Vienna"
-   },
-   "printed": {
-    "fajr": "05:51",
-    "sunrise": "07:38",
-    "dhuhr": "12:02",
-    "asr": "13:56",
-    "maghrib": "16:16",
-    "isha": "17:50"
-   },
-   "instants": {
-    "fajr": "2025-12-30T04:51:00.000Z",
-    "sunrise": "2025-12-30T06:38:00.000Z",
-    "dhuhr": "2025-12-30T11:02:00.000Z",
-    "asr": "2025-12-30T12:56:00.000Z",
-    "maghrib": "2025-12-30T15:16:00.000Z",
-    "isha": "2025-12-30T16:50:00.000Z"
-   }
-  },
-  {
-   "place": {
-    "id": "iggo:wien",
-    "name": "Wien",
-    "lat": 48.21,
-    "lon": 16.344,
-    "tz": "Europe/Vienna",
-    "ishaDeg": 16
-   },
-   "date": "2027-05-31",
-   "clock": {
-    "zone": "Europe/Vienna",
-    "offsetMinutes": 120,
-    "label": "Europe/Vienna"
-   },
-   "printed": {
-    "fajr": "03:17",
-    "sunrise": "04:53",
-    "dhuhr": "12:57",
-    "asr": "17:09",
-    "maghrib": "20:52",
-    "isha": "22:24"
-   },
-   "instants": {
-    "fajr": "2027-05-31T01:17:00.000Z",
-    "sunrise": "2027-05-31T02:53:00.000Z",
-    "dhuhr": "2027-05-31T10:57:00.000Z",
-    "asr": "2027-05-31T15:09:00.000Z",
-    "maghrib": "2027-05-31T18:52:00.000Z",
-    "isha": "2027-05-31T20:24:00.000Z"
+    "fajr": "2027-07-31T01:25:00.000Z",
+    "sunrise": "2027-07-31T03:21:00.000Z",
+    "dhuhr": "2027-07-31T11:06:00.000Z",
+    "asr": "2027-07-31T15:11:00.000Z",
+    "maghrib": "2027-07-31T18:41:00.000Z",
+    "isha": "2027-07-31T20:17:00.000Z"
    }
   },
   {
@@ -14483,7 +14483,71 @@
     "tz": "Europe/Vienna",
     "ishaDeg": 16
    },
-   "date": "2024-07-30",
+   "date": "2024-08-20",
+   "clock": {
+    "zone": "Europe/Vienna",
+    "offsetMinutes": 120,
+    "label": "Europe/Vienna"
+   },
+   "printed": {
+    "fajr": "04:02",
+    "sunrise": "05:57",
+    "dhuhr": "13:11",
+    "asr": "17:03",
+    "maghrib": "20:16",
+    "isha": "21:55"
+   },
+   "instants": {
+    "fajr": "2024-08-20T02:02:00.000Z",
+    "sunrise": "2024-08-20T03:57:00.000Z",
+    "dhuhr": "2024-08-20T11:11:00.000Z",
+    "asr": "2024-08-20T15:03:00.000Z",
+    "maghrib": "2024-08-20T18:16:00.000Z",
+    "isha": "2024-08-20T19:55:00.000Z"
+   }
+  },
+  {
+   "place": {
+    "id": "iggo:linz",
+    "name": "Linz",
+    "lat": 48.284,
+    "lon": 14.242,
+    "tz": "Europe/Vienna",
+    "ishaDeg": 16
+   },
+   "date": "2026-02-08",
+   "clock": {
+    "zone": "Europe/Vienna",
+    "offsetMinutes": 60,
+    "label": "Europe/Vienna"
+   },
+   "printed": {
+    "fajr": "05:36",
+    "sunrise": "07:15",
+    "dhuhr": "12:22",
+    "asr": "14:51",
+    "maghrib": "17:19",
+    "isha": "18:46"
+   },
+   "instants": {
+    "fajr": "2026-02-08T04:36:00.000Z",
+    "sunrise": "2026-02-08T06:15:00.000Z",
+    "dhuhr": "2026-02-08T11:22:00.000Z",
+    "asr": "2026-02-08T13:51:00.000Z",
+    "maghrib": "2026-02-08T16:19:00.000Z",
+    "isha": "2026-02-08T17:46:00.000Z"
+   }
+  },
+  {
+   "place": {
+    "id": "iggo:linz",
+    "name": "Linz",
+    "lat": 48.284,
+    "lon": 14.242,
+    "tz": "Europe/Vienna",
+    "ishaDeg": 16
+   },
+   "date": "2027-07-31",
    "clock": {
     "zone": "Europe/Vienna",
     "offsetMinutes": 120,
@@ -14498,76 +14562,12 @@
     "isha": "22:25"
    },
    "instants": {
-    "fajr": "2024-07-30T01:34:00.000Z",
-    "sunrise": "2024-07-30T03:29:00.000Z",
-    "dhuhr": "2024-07-30T11:14:00.000Z",
-    "asr": "2024-07-30T15:20:00.000Z",
-    "maghrib": "2024-07-30T18:50:00.000Z",
-    "isha": "2024-07-30T20:25:00.000Z"
-   }
-  },
-  {
-   "place": {
-    "id": "iggo:linz",
-    "name": "Linz",
-    "lat": 48.284,
-    "lon": 14.242,
-    "tz": "Europe/Vienna",
-    "ishaDeg": 16
-   },
-   "date": "2025-12-30",
-   "clock": {
-    "zone": "Europe/Vienna",
-    "offsetMinutes": 60,
-    "label": "Europe/Vienna"
-   },
-   "printed": {
-    "fajr": "06:00",
-    "sunrise": "07:47",
-    "dhuhr": "12:10",
-    "asr": "14:04",
-    "maghrib": "16:24",
-    "isha": "17:59"
-   },
-   "instants": {
-    "fajr": "2025-12-30T05:00:00.000Z",
-    "sunrise": "2025-12-30T06:47:00.000Z",
-    "dhuhr": "2025-12-30T11:10:00.000Z",
-    "asr": "2025-12-30T13:04:00.000Z",
-    "maghrib": "2025-12-30T15:24:00.000Z",
-    "isha": "2025-12-30T16:59:00.000Z"
-   }
-  },
-  {
-   "place": {
-    "id": "iggo:linz",
-    "name": "Linz",
-    "lat": 48.284,
-    "lon": 14.242,
-    "tz": "Europe/Vienna",
-    "ishaDeg": 16
-   },
-   "date": "2027-05-31",
-   "clock": {
-    "zone": "Europe/Vienna",
-    "offsetMinutes": 120,
-    "label": "Europe/Vienna"
-   },
-   "printed": {
-    "fajr": "03:26",
-    "sunrise": "05:01",
-    "dhuhr": "13:06",
-    "asr": "17:18",
-    "maghrib": "21:01",
-    "isha": "22:31"
-   },
-   "instants": {
-    "fajr": "2027-05-31T01:26:00.000Z",
-    "sunrise": "2027-05-31T03:01:00.000Z",
-    "dhuhr": "2027-05-31T11:06:00.000Z",
-    "asr": "2027-05-31T15:18:00.000Z",
-    "maghrib": "2027-05-31T19:01:00.000Z",
-    "isha": "2027-05-31T20:31:00.000Z"
+    "fajr": "2027-07-31T01:34:00.000Z",
+    "sunrise": "2027-07-31T03:29:00.000Z",
+    "dhuhr": "2027-07-31T11:14:00.000Z",
+    "asr": "2027-07-31T15:20:00.000Z",
+    "maghrib": "2027-07-31T18:50:00.000Z",
+    "isha": "2027-07-31T20:25:00.000Z"
    }
   },
   {
@@ -14611,7 +14611,71 @@
     "tz": "Europe/Vienna",
     "ishaDeg": 16
    },
-   "date": "2024-07-30",
+   "date": "2024-08-20",
+   "clock": {
+    "zone": "Europe/Vienna",
+    "offsetMinutes": 120,
+    "label": "Europe/Vienna"
+   },
+   "printed": {
+    "fajr": "04:19",
+    "sunrise": "06:11",
+    "dhuhr": "13:23",
+    "asr": "17:14",
+    "maghrib": "20:25",
+    "isha": "22:01"
+   },
+   "instants": {
+    "fajr": "2024-08-20T02:19:00.000Z",
+    "sunrise": "2024-08-20T04:11:00.000Z",
+    "dhuhr": "2024-08-20T11:23:00.000Z",
+    "asr": "2024-08-20T15:14:00.000Z",
+    "maghrib": "2024-08-20T18:25:00.000Z",
+    "isha": "2024-08-20T20:01:00.000Z"
+   }
+  },
+  {
+   "place": {
+    "id": "iggo:innsbruck",
+    "name": "Innsbruck",
+    "lat": 47.27,
+    "lon": 11.404,
+    "tz": "Europe/Vienna",
+    "ishaDeg": 16
+   },
+   "date": "2026-02-08",
+   "clock": {
+    "zone": "Europe/Vienna",
+    "offsetMinutes": 60,
+    "label": "Europe/Vienna"
+   },
+   "printed": {
+    "fajr": "05:47",
+    "sunrise": "07:24",
+    "dhuhr": "12:34",
+    "asr": "15:05",
+    "maghrib": "17:33",
+    "isha": "18:58"
+   },
+   "instants": {
+    "fajr": "2026-02-08T04:47:00.000Z",
+    "sunrise": "2026-02-08T06:24:00.000Z",
+    "dhuhr": "2026-02-08T11:34:00.000Z",
+    "asr": "2026-02-08T14:05:00.000Z",
+    "maghrib": "2026-02-08T16:33:00.000Z",
+    "isha": "2026-02-08T17:58:00.000Z"
+   }
+  },
+  {
+   "place": {
+    "id": "iggo:innsbruck",
+    "name": "Innsbruck",
+    "lat": 47.27,
+    "lon": 11.404,
+    "tz": "Europe/Vienna",
+    "ishaDeg": 16
+   },
+   "date": "2027-07-31",
    "clock": {
     "zone": "Europe/Vienna",
     "offsetMinutes": 120,
@@ -14623,79 +14687,15 @@
     "dhuhr": "13:26",
     "asr": "17:30",
     "maghrib": "20:58",
-    "isha": "22:42"
+    "isha": "22:41"
    },
    "instants": {
-    "fajr": "2024-07-30T01:39:00.000Z",
-    "sunrise": "2024-07-30T03:44:00.000Z",
-    "dhuhr": "2024-07-30T11:26:00.000Z",
-    "asr": "2024-07-30T15:30:00.000Z",
-    "maghrib": "2024-07-30T18:58:00.000Z",
-    "isha": "2024-07-30T20:42:00.000Z"
-   }
-  },
-  {
-   "place": {
-    "id": "iggo:innsbruck",
-    "name": "Innsbruck",
-    "lat": 47.27,
-    "lon": 11.404,
-    "tz": "Europe/Vienna",
-    "ishaDeg": 16
-   },
-   "date": "2025-12-30",
-   "clock": {
-    "zone": "Europe/Vienna",
-    "offsetMinutes": 60,
-    "label": "Europe/Vienna"
-   },
-   "printed": {
-    "fajr": "06:09",
-    "sunrise": "07:54",
-    "dhuhr": "12:22",
-    "asr": "14:19",
-    "maghrib": "16:39",
-    "isha": "18:12"
-   },
-   "instants": {
-    "fajr": "2025-12-30T05:09:00.000Z",
-    "sunrise": "2025-12-30T06:54:00.000Z",
-    "dhuhr": "2025-12-30T11:22:00.000Z",
-    "asr": "2025-12-30T13:19:00.000Z",
-    "maghrib": "2025-12-30T15:39:00.000Z",
-    "isha": "2025-12-30T17:12:00.000Z"
-   }
-  },
-  {
-   "place": {
-    "id": "iggo:innsbruck",
-    "name": "Innsbruck",
-    "lat": 47.27,
-    "lon": 11.404,
-    "tz": "Europe/Vienna",
-    "ishaDeg": 16
-   },
-   "date": "2027-05-31",
-   "clock": {
-    "zone": "Europe/Vienna",
-    "offsetMinutes": 120,
-    "label": "Europe/Vienna"
-   },
-   "printed": {
-    "fajr": "03:30",
-    "sunrise": "05:16",
-    "dhuhr": "13:17",
-    "asr": "17:27",
-    "maghrib": "21:08",
-    "isha": "22:48"
-   },
-   "instants": {
-    "fajr": "2027-05-31T01:30:00.000Z",
-    "sunrise": "2027-05-31T03:16:00.000Z",
-    "dhuhr": "2027-05-31T11:17:00.000Z",
-    "asr": "2027-05-31T15:27:00.000Z",
-    "maghrib": "2027-05-31T19:08:00.000Z",
-    "isha": "2027-05-31T20:48:00.000Z"
+    "fajr": "2027-07-31T01:39:00.000Z",
+    "sunrise": "2027-07-31T03:44:00.000Z",
+    "dhuhr": "2027-07-31T11:26:00.000Z",
+    "asr": "2027-07-31T15:30:00.000Z",
+    "maghrib": "2027-07-31T18:58:00.000Z",
+    "isha": "2027-07-31T20:41:00.000Z"
    }
   },
   {
@@ -14739,27 +14739,27 @@
     "tz": "Europe/Vienna",
     "ishaDeg": 16
    },
-   "date": "2024-07-30",
+   "date": "2024-08-20",
    "clock": {
     "zone": "Europe/Vienna",
     "offsetMinutes": 120,
     "label": "Europe/Vienna"
    },
    "printed": {
-    "fajr": "03:46",
-    "sunrise": "05:50",
-    "dhuhr": "13:33",
-    "asr": "17:37",
-    "maghrib": "21:06",
-    "isha": "22:47"
+    "fajr": "04:24",
+    "sunrise": "06:17",
+    "dhuhr": "13:30",
+    "asr": "17:21",
+    "maghrib": "20:32",
+    "isha": "22:09"
    },
    "instants": {
-    "fajr": "2024-07-30T01:46:00.000Z",
-    "sunrise": "2024-07-30T03:50:00.000Z",
-    "dhuhr": "2024-07-30T11:33:00.000Z",
-    "asr": "2024-07-30T15:37:00.000Z",
-    "maghrib": "2024-07-30T19:06:00.000Z",
-    "isha": "2024-07-30T20:47:00.000Z"
+    "fajr": "2024-08-20T02:24:00.000Z",
+    "sunrise": "2024-08-20T04:17:00.000Z",
+    "dhuhr": "2024-08-20T11:30:00.000Z",
+    "asr": "2024-08-20T15:21:00.000Z",
+    "maghrib": "2024-08-20T18:32:00.000Z",
+    "isha": "2024-08-20T20:09:00.000Z"
    }
   },
   {
@@ -14771,27 +14771,27 @@
     "tz": "Europe/Vienna",
     "ishaDeg": 16
    },
-   "date": "2025-12-30",
+   "date": "2026-02-08",
    "clock": {
     "zone": "Europe/Vienna",
     "offsetMinutes": 60,
     "label": "Europe/Vienna"
    },
    "printed": {
-    "fajr": "06:16",
-    "sunrise": "08:02",
-    "dhuhr": "12:28",
-    "asr": "14:25",
-    "maghrib": "16:45",
-    "isha": "18:18"
+    "fajr": "05:54",
+    "sunrise": "07:31",
+    "dhuhr": "12:40",
+    "asr": "15:11",
+    "maghrib": "17:39",
+    "isha": "19:05"
    },
    "instants": {
-    "fajr": "2025-12-30T05:16:00.000Z",
-    "sunrise": "2025-12-30T07:02:00.000Z",
-    "dhuhr": "2025-12-30T11:28:00.000Z",
-    "asr": "2025-12-30T13:25:00.000Z",
-    "maghrib": "2025-12-30T15:45:00.000Z",
-    "isha": "2025-12-30T17:18:00.000Z"
+    "fajr": "2026-02-08T04:54:00.000Z",
+    "sunrise": "2026-02-08T06:31:00.000Z",
+    "dhuhr": "2026-02-08T11:40:00.000Z",
+    "asr": "2026-02-08T14:11:00.000Z",
+    "maghrib": "2026-02-08T16:39:00.000Z",
+    "isha": "2026-02-08T18:05:00.000Z"
    }
   },
   {
@@ -14803,27 +14803,27 @@
     "tz": "Europe/Vienna",
     "ishaDeg": 16
    },
-   "date": "2027-05-31",
+   "date": "2027-07-31",
    "clock": {
     "zone": "Europe/Vienna",
     "offsetMinutes": 120,
     "label": "Europe/Vienna"
    },
    "printed": {
-    "fajr": "03:37",
-    "sunrise": "05:22",
-    "dhuhr": "13:24",
-    "asr": "17:34",
-    "maghrib": "21:16",
-    "isha": "22:54"
+    "fajr": "03:47",
+    "sunrise": "05:50",
+    "dhuhr": "13:33",
+    "asr": "17:37",
+    "maghrib": "21:05",
+    "isha": "22:47"
    },
    "instants": {
-    "fajr": "2027-05-31T01:37:00.000Z",
-    "sunrise": "2027-05-31T03:22:00.000Z",
-    "dhuhr": "2027-05-31T11:24:00.000Z",
-    "asr": "2027-05-31T15:34:00.000Z",
-    "maghrib": "2027-05-31T19:16:00.000Z",
-    "isha": "2027-05-31T20:54:00.000Z"
+    "fajr": "2027-07-31T01:47:00.000Z",
+    "sunrise": "2027-07-31T03:50:00.000Z",
+    "dhuhr": "2027-07-31T11:33:00.000Z",
+    "asr": "2027-07-31T15:37:00.000Z",
+    "maghrib": "2027-07-31T19:05:00.000Z",
+    "isha": "2027-07-31T20:47:00.000Z"
    }
   },
   {
