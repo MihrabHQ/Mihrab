@@ -229,7 +229,7 @@ function CardText({ card }: { card: Card }) {
   return (
     <View style={[styles.text, reward && styles.reward, reward && { backgroundColor: palette.accentBg }]}>
       <Text style={[typeStyle('footnote'), styles.strong, { color: reward ? palette.accentSolid : palette.text }]}>
-        {dua ? t(`duas.${dua.id}.title`, { defaultValue: dua.titleEn }) : t('moments.rewardTitle')}
+        {dua ? t(`duas.${dua.id}.title`, { defaultValue: dua.titleEn }) : t('four' in REWARDS[card.id as RewardId] ? 'moments.rewardFour' : 'moments.rewardTitle')}
         {dua?.repeat && dua.repeat > 1 ? `  ×${dua.repeat}` : ''}
       </Text>
       <Text

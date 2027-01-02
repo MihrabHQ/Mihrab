@@ -235,3 +235,10 @@ describe('the one button of the long press', () => {
     expect(at({}, { phase: 'passed' })).toEqual([]);
   });
 });
+
+describe('a reward for four rak\u2019ahs', () => {
+  it('is headed as one: the app does not know whether two or four were prayed', () => {
+    const four = Object.entries(REWARDS).filter(([, r]) => 'four' in r).map(([id]) => id);
+    expect(four.sort()).toEqual(['dhuhrGates', 'dhuhrSunnah']);
+  });
+});

@@ -13,6 +13,10 @@
  * The meanings are `moments.reward.<id>` in the locale files: HadeethEnc's
  * published translation where it has one in that language, the app's own
  * where it has none.
+ *
+ * `four`: the hadith is about four rak'ahs. The app logs "before" and "after",
+ * never how many, and two before Dhuhr is a sunnah too, so the card's heading
+ * says what the reward is for instead of "Its reward".
  */
 export const REWARDS = {
   river: {
@@ -129,11 +133,13 @@ export const REWARDS = {
     arabic:
       'مَنْ حَافَظَ عَلَى أَرْبَعِ رَكَعَاتٍ قَبْلَ الظُّهْرِ وَأَرْبَعٍ بَعْدَهَا حَرَّمَهُ اللَّهُ عَلَى النَّارِ',
     source: 'Sunan Abi Dawud 1269, Jami at-Tirmidhi 428',
+    four: true,
   },
   dhuhrGates: {
     arabic:
       'إِنَّهَا سَاعَةٌ تُفْتَحُ فِيهَا أَبْوَابُ السَّمَاءِ وَأُحِبُّ أَنْ يَصْعَدَ لِي فِيهَا عَمَلٌ صَالِحٌ',
     source: 'Jami at-Tirmidhi 478',
+    four: true,
   },
   duhaJoints: {
     arabic:
@@ -240,6 +246,6 @@ export const REWARDS = {
       'مَنْ نَسِيَ صَلَاةً فَلْيُصَلِّ إِذَا ذَكَرَهَا، لَا كَفَّارَةَ لَهَا إِلَّا ذَلِكَ',
     source: 'Sahih al-Bukhari 597, Sahih Muslim 684',
   },
-} as const satisfies Record<string, { arabic: string; source: string }>;
+} as const satisfies Record<string, { arabic: string; source: string; four?: true }>;
 
 export type RewardId = keyof typeof REWARDS;
