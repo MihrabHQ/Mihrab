@@ -317,12 +317,6 @@ private fun kzSun(jd: Double): DoubleArray {
     return doubleArrayOf(asin(sin(e * RAD) * sin(L * RAD)) / RAD, q / 15 - kzFix(ra, 24.0))
 }
 
-/** The margin the Administration prints a place's day with: Alatau has the north's five minutes from 4 August to 31 December 2027. */
-fun kazakhstanMarginOn(lat: Double, lon: Double, year: Int, month0: Int, day: Int): Double {
-    val d = (year * 100 + month0) * 100 + day
-    return if (abs(lat - 43.681261) < 1e-4 && abs(lon - 77.116046) < 1e-4 && d in 20270704..20271131) 5.0 else kazakhstanMargin(lat)
-}
-
 fun kazakhstanMargin(lat: Double): Double = if (lat >= 48) 5.0 else 3.0
 
 /** Before rounding: the six times, and second the sunset the method prints beside Maghrib. */
@@ -346,7 +340,7 @@ fun kazakhstanRawMinutes(lat: Double, lon: Double, year: Int, month0: Int, day: 
     val portion = (15.0 / 60) * kzFix(sunrise - sunset, 24.0)
     if (!fajr.isFinite() || kzFix(sunrise - fajr, 24.0) > portion) fajr = sunrise - portion
     if (!isha.isFinite() || kzFix(isha - sunset, 24.0) > portion) isha = sunset + portion
-    val margin = kazakhstanMarginOn(lat, lon, year, month0, day)
+    val margin = kazakhstanMargin(lat)
     fun ut(h: Double) = (h - lon / 15) * 60
     return Pair(DayMinutes(ut(fajr), ut(sunrise) - margin, ut(dhuhr) + margin, ut(asr) + margin, ut(sunset) + margin, ut(isha)), ut(sunset))
 }
